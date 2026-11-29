@@ -55,6 +55,15 @@
             }
         };
 
+        window.resetActiveTabLabel = () => {
+            const list = tabs();
+            const tab = list.find((item) => item.classList.contains("is-active"));
+            const label = tab ? tab.querySelector(".chat-tab-label") : null;
+            if (label) {
+                label.textContent = "Chat " + (list.indexOf(tab) + 1);
+            }
+        };
+
         bar.addEventListener("dblclick", (event) => {
             const tab = event.target.closest("[data-chat-tab]");
             if (!tab) return;

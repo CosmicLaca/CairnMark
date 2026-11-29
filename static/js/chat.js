@@ -2521,6 +2521,9 @@
                 activeChatHistory.replaceChildren(activeEmptyStateEl);
                 syncEmptyState();
             }
+            if (typeof window.resetActiveTabLabel === "function") {
+                window.resetActiveTabLabel();
+            }
             if (savedSelect) savedSelect.value = "";
             replaceChatLocalFiles([]);
             chatContext.clear();
