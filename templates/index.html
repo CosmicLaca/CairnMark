@@ -218,7 +218,27 @@
                 </span>
               </span>
             {% endif %}
+            {% if message.role == 'user' %}
+            <div class="chat-user-topright">
+              <time class="chat-message-timestamp" datetime="{{ message.created_at|replace(' ', 'T') }}Z">{{ message.created_at }}</time>
+              <button type="button" class="chat-user-copy-button" title="Copy" aria-label="Copy message" onclick="const c=this.closest('.chat-message').querySelector('.chat-content'); if(c){navigator.clipboard.writeText(c.getAttribute('data-raw')||c.textContent).catch(()=>{});} this.classList.add('is-copied'); setTimeout(()=>this.classList.remove('is-copied'),1500);">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+                  <rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <rect x="4" y="4" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </button>
+              <button type="button" class="chat-user-reuse-button" title="Reuse request" aria-label="Reuse request" onclick="const c=this.closest('.chat-message').querySelector('.chat-content'); const input=document.querySelector('[data-chat-input]')||document.getElementById('chat-user-input'); if(c&&input){input.value=c.getAttribute('data-raw')||c.textContent; input.focus();}">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path d="M17 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M7 23l-4-4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            {% else %}
             <time class="chat-message-timestamp" datetime="{{ message.created_at|replace(' ', 'T') }}Z">{{ message.created_at }}</time>
+            {% endif %}
           </div>
           {% if message.role == 'user' and message.preview_media %}
             {% for media in message.preview_media %}
