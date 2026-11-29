@@ -2662,6 +2662,9 @@
             });
             const messages = payload.messages || [];
             renderHistory(messages);
+            if (typeof window.setActiveTabLabel === "function") {
+                window.setActiveTabLabel(name);
+            }
             replaceChatLocalFiles(payload.attachments || []);
             chatContext.replace(messages.map((message) => ({
                     input_tokens: message.input_tokens || 0,

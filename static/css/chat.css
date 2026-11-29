@@ -4975,3 +4975,14 @@
 .chat-tab-panel.is-active {
     display: block;
 }
+
+.chat-tab-rename-input {
+    width: 120px;
+    max-width: 100%;
+    border: 1px solid rgba(37, 107, 96, 0.35);
+    border-radius: 6px;
+    padding: 2px 6px;
+    font: inherit;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.9);
+}

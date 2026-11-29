@@ -47,6 +47,49 @@
             notifyActiveHistory();
         };
 
+        window.setActiveTabLabel = (text) => {
+            const tab = tabs().find((item) => item.classList.contains("is-active"));
+            const label = tab ? tab.querySelector(".chat-tab-label") : null;
+            if (label && text) {
+                label.textContent = String(text);
+            }
+        };
+
+        bar.addEventListener("dblclick", (event) => {
+            const tab = event.target.closest("[data-chat-tab]");
+            if (!tab) return;
+            const label = tab.querySelector(".chat-tab-label");
+            if (!label || tab.querySelector(".chat-tab-rename-input")) return;
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "chat-tab-rename-input";
+            input.value = label.textContent || "";
+            label.style.display = "none";
+            tab.insertBefore(input, label);
+            input.focus();
+            input.select();
+
+            const finish = (save) => {
+                if (save) {
+                    const value = input.value.trim();
+                    if (value) label.textContent = value;
+                }
+                input.remove();
+                label.style.display = "";
+            };
+
+            input.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    finish(true);
+                } else if (event.key === "Escape") {
+                    event.preventDefault();
+                    finish(false);
+                }
+            });
+            input.addEventListener("blur", () => finish(true));
+        });
+
         const updateAddVisibility = () => {
             addButton.hidden = tabs().length >= MAX_TABS;
         };
