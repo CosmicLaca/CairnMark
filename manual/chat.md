@@ -3,8 +3,8 @@
 ---
 
 The Home page combines model selection, reusable system prompts, generation
-controls, attachments, context management, saved conversations, and optional
-MCP tools.
+controls, attachments, context management, independent chat tabs, saved
+conversations, and optional MCP tools.
 
 <!-- Screenshot placeholder: replace manual/homepage.jpg when the chat UI changes. -->
 <img src="homepage.jpg" width="82%" alt="CairnMark chat workspace">
@@ -13,10 +13,11 @@ MCP tools.
 
 ## Start a conversation
 
-1. Enable providers and models on **[Setup models](model-setup.md)**
-2. Select it under **Active model for the chat**.
-3. Enter an optional system prompt and generation settings.
-4. Type a message and select **Send**.
+1. Select or create the chat tab for this conversation.
+2. Enable providers and models on **[Setup models](model-setup.md)**
+3. Select it under **Active model for the chat**.
+4. Enter an optional system prompt and generation settings.
+5. Type a message and select **Send**.
 
 The assistant bubble records provider, model, response time, token counts, and
 the request body used for debugging. The small **Use this model** action on an
@@ -40,6 +41,39 @@ filtering. Provider, capability, speed, and model-name search filters work
 together, and an empty result is allowed.
 
 <img src="model-filter-01.jpg" width="50%" alt="Chat dialog">
+
+---
+
+## Chat tabs
+
+The conversation area is divided into independent tabs. Each tab owns its own
+messages, context meter, and attachment list. Tabs are identified by an internal
+UUID, so renaming a tab never changes which conversation it contains.
+
+- Select **+** to create an empty tab. New tabs are labeled `Chat 1`, `Chat 2`,
+  and so on, and up to 10 tabs can be open.
+- Double-click a tab title to rename it. Spaces are allowed. Press `Enter` or
+  move focus away to save.
+- Select a tab to switch conversations. Its UUID is saved immediately, and the
+  labels and active tab persist across reloads together with that tab's chat
+  body.
+- The first tab cannot be closed. Use the **×** button on the other tabs to
+  delete a tab and its messages. **Clear** does the same for the active tab.
+- Empty tabs are not stored as chat data. When no tab owns messages, one empty
+  tab is shown.
+
+The **Chat attachments** accordion follows the active tab and is hidden for an
+empty tab. Switching tabs recalculates the context values from that tab's
+conversation and scrolls its restored chat to the end.
+
+Saved-chat actions work on the active tab. **Load** replaces that tab's
+conversation and renames the tab to the saved chat name. **Save chat** opens with
+the current tab title already in the **Chat name** field.
+
+Uploaded image, audio, and video files, generated documents, and webpage
+previews have tab-scoped references in `instance/media.db`. Deleting or clearing
+one tab removes preview files that no other tab or saved chat still uses;
+attachments belonging to other tabs remain unchanged.
 
 ---
 
@@ -226,18 +260,18 @@ a floating preview. If a referenced local file was moved or deleted, its name
 remains visible with a **Missing** notice instead of a download action.
 
 Uploaded files and documents created by MCP tools are registered in
-`instance/media.db` as soon as they become associated with the active chat.
-The accordion reads this index directly instead of parsing the complete
-conversation, which keeps saved-chat loading fast. Saving, loading, replacing,
-importing, or deleting a chat updates its media references as part of the same
-chat action.
+`instance/media.db` with the UUID of the tab that owns them. The accordion for
+each tab is built from that tab's chat body, so switching tabs never shows
+another tab's items. Saving, loading, replacing, importing, clearing, or
+deleting a chat updates only that tab's media references as part of the same
+action.
 
 <img src="chat-attachments.jpg" width="70%" alt="Chat attachments">
 
-Files under `instance/preview/` are reference-aware. Deleting or clearing a
-chat removes a preview file only when no active or saved chat still references
-it. MCP-created files under `Generated-documents/` are never deleted with a
-chat; the user remains responsible for managing that folder.
+Files under `instance/preview/` are tab- and reference-aware. Deleting or
+clearing a tab removes a preview file only when no other tab or saved chat still
+references it. MCP-created files under `Generated-documents/` are never deleted
+with a chat; the user remains responsible for managing that folder.
 
 ---
 
@@ -330,12 +364,17 @@ for the other controls in that dialog.
 
 ## Save, replace, import, and export chats
 
-- **Save chat** stores a named copy in `instance/chathistory.db`.
-- **Load** replaces the active conversation with the selected saved chat.
-- **Replace** overwrites that selected saved chat with the current conversation.
-- **Delete** removes the selected saved chat and clears its active copy.
-- **Export** writes an import-ready JSON document to `Exported-chat/`.
-- **Import** validates an exported document before replacing active history.
+- **Save chat** stores a named copy in `instance/chathistory.db`. The name field
+  starts with the active tab's title.
+- **Load** replaces the active tab's conversation with the selected saved chat
+  and renames that tab to the saved chat name.
+- **Replace** overwrites that selected saved chat with the active tab's
+  conversation.
+- **Delete** removes the selected saved chat and clears the active tab's copy.
+- **Export** writes an import-ready JSON document from the active tab to
+  `Exported-chat/`.
+- **Import** validates an exported document before replacing the active tab's
+  history.
 
 To explore a ready-made example on a new installation, select **Import** and
 open `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json`. The
@@ -345,8 +384,8 @@ can be inspected without first creating a conversation.
 <img src="chat-controls.jpg" width="70%" alt="Chat control">
 <img src="chat-controls-02.jpg" width="70%" alt="Chat control">
 
-Preview files are removed only when neither active history nor another saved
-chat references them.
+Preview files are removed only when no active tab or saved chat references
+them.
 
 ---
 
