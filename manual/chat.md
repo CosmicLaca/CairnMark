@@ -2,419 +2,332 @@
 
 ---
 
-The Home page combines model selection, reusable system prompts, generation
-controls, attachments, context management, independent chat tabs, saved
-conversations, and optional MCP tools.
+The Home page combines model selection, system prompts, generation controls,
+attachments, context management, parallel chat tabs, saved conversations, and
+optional MCP tools.
 
-<!-- Screenshot placeholder: replace manual/homepage.jpg when the chat UI changes. -->
-<img src="homepage.jpg" width="82%" alt="CairnMark chat workspace">
+<img src="homepage.jpg" width="82%" alt="CairnMark Home page with the chat workspace, model selector, and composer">
 
 ---
 
 ## Start a conversation
 
-1. Select or create the chat tab for this conversation.
-2. Enable providers and models on **[Setup models](model-setup.md)**
-3. Select it under **Active model for the chat**.
+1. Select or create a chat tab.
+2. Enable providers and models on **[Setup models](model-setup.md)**.
+3. Select a model under **Active model for the chat**.
 4. Enter an optional system prompt and generation settings.
 5. Type a message and select **Send**.
 
-The assistant bubble records provider, model, response time, token counts, and
-the request body used for debugging. The small **Use this model** action on an
-assistant bubble selects that response's model again if it is still available.
+Each assistant bubble shows the provider, model, response time, token counts,
+and the request body (**Show API request body**) for debugging. **Use this
+model** on a bubble selects that response's model again, if it is still
+available.
 
-<img src="dialog-01.jpg" width="82%" alt="Chat dialog">
+<img src="dialog-01.jpg" width="82%" alt="Chat conversation with assistant response details">
 
 ### Filter the model list
 
-The provider buttons above the model selector limit the list to one provider at
-a time. The icon row below the selector provides additional filters for image,
-video, audio, tool, and reasoning support, followed by the five relative-speed
-categories. An active icon has a green background; select it again to remove
-that filter.
+Provider buttons above the selector show one provider at a time. The icon row
+below it filters by image, video, audio, tool, and reasoning support, followed
+by five relative-speed levels. Select an icon to turn its filter on (green) and
+select it again to turn it off.
 
-Capability filters use **AND** logic. For example, selecting image and
-reasoning support shows only models that support both. Speed filters use
-**OR** logic, so selecting the two fastest speedometers shows models in either
-speed category. Selecting no speedometers—or all five—turns off speed
-filtering. Provider, capability, speed, and model-name search filters work
-together, and an empty result is allowed.
+- Capability filters use **AND**: image + reasoning shows only models with both.
+- Speed filters use **OR**: selecting the two fastest levels shows models in
+  either one. Selecting none, or all five, disables speed filtering.
+- Provider, capability, speed, and name search work together. An empty result
+  is normal.
 
-<img src="model-filter-01.jpg" width="50%" alt="Chat dialog">
+<img src="model-filter-01.jpg" width="50%" alt="Model list filtered by provider, capability, and speed icons">
 
 ---
 
 ## Chat tabs
 
-The conversation area is divided into independent tabs. Each tab owns its own
-messages, context meter, and attachment list. Tabs are identified by an internal
-UUID, so renaming a tab never changes which conversation it contains.
+Chats are split into independent tabs, so you can run several conversations in
+parallel. Every tab has its own messages, context meter, and attachment list.
 
-- Select **+** to create an empty tab. New tabs are labeled `Chat 1`, `Chat 2`,
-  and so on, and up to 10 tabs can be open.
-- Double-click a tab title to rename it. Spaces are allowed. Press `Enter` or
-  move focus away to save.
-- Select a tab to switch conversations. Its UUID is saved immediately, and the
-  labels and active tab persist across reloads together with that tab's chat
-  body.
-- The first tab cannot be closed. Use the **×** button on the other tabs to
-  delete a tab and its messages. **Clear** does the same for the active tab.
-- Empty tabs are not stored as chat data. When no tab owns messages, one empty
-  tab is shown.
+- **+** creates an empty tab (`Chat 1`, `Chat 2`, …). Up to 10 tabs can be open.
+- Double-click a tab title to rename it. Press `Enter` or click elsewhere to
+  save.
+- Tabs and their conversations are restored after a reload.
+- The first tab cannot be closed. **×** on other tabs deletes the tab and its
+  messages. **Clear** does the same for the active tab.
+- Empty tabs are not kept. If no tab has messages, one empty tab is shown.
 
-The **Chat attachments** accordion follows the active tab and is hidden for an
-empty tab. Switching tabs recalculates the context values from that tab's
-conversation and scrolls its restored chat to the end.
+The **Chat attachments** accordion and context values always follow the active
+tab. Saved-chat actions (**Save chat**, **Load**, and so on) also work on the
+active tab: **Load** puts the saved conversation into that tab and renames the
+tab to match, and **Save chat** starts with the tab title as the name.
 
-Saved-chat actions work on the active tab. **Load** replaces that tab's
-conversation and renames the tab to the saved chat name. **Save chat** opens with
-the current tab title already in the **Chat name** field.
-
-Uploaded image, audio, and video files, generated documents, and webpage
-previews have tab-scoped references in `instance/media.db`. Deleting or clearing
-one tab removes preview files that no other tab or saved chat still uses;
-attachments belonging to other tabs remain unchanged.
+Closing or clearing a tab never removes files that another tab or a saved chat
+still uses.
 
 ---
 
 ## Response metadata and failed requests
 
-A failed model request creates an assistant bubble instead of leaving an
-unanswered user message. The bubble contains the error and retains the same
-diagnostic context as a successful response, including provider, model, system
-prompt, request body, and time. Its red error appearance is stored with the
-message and survives page reloads, saved-chat loading, replacement, export, and
-import.
+If a request fails, CairnMark adds a red error bubble instead of leaving your
+message unanswered. It keeps the same details as a successful response
+(provider, model, system prompt, request body, time) and stays red after
+reloads, loading, export, and import.
 
-When a response actually used one or more MCP tools, a tool icon appears next
-to **Show API request body**. Hover over it to see the distinct tools in
-`provider::tool` form. The marker records tools that were called, not merely
-tools that were available, and is preserved with the conversation.
+When a response used MCP tools, a tool icon appears next to **Show API request
+body**. Hover over it to see which tools were actually called, in
+`provider::tool` form.
 
 ### Per-response meters
 
-Two thin meter lines appear in the header of each completed assistant bubble:
+Two thin lines in each completed assistant bubble header show:
 
-- The upper line compares that response's combined input and output tokens with
-  the model-specific maximum context size that was active for the request. It
-  measures only the displayed request-response result, not the accumulated
-  conversation-context estimate above the message composer.
-- The lower line compares the response time with a 300-second reference. A full
-  line therefore represents five minutes.
+- **Upper line:** the response's input + output tokens compared with the
+  model's maximum context size. It measures that one exchange, not the whole
+  conversation.
+- **Lower line:** the response time compared with 300 seconds (a full line is
+  five minutes).
 
-<img src="assistant-icons.jpg" width="85%" alt="Chat dialog">
+<img src="assistant-icons.jpg" width="85%" alt="Assistant bubble header with context and response-time meter lines and tool icon">
 
-Both meters progress from green through blue and orange to red as their
-percentage increases. Hover over a line to see its exact percentage and source
-values. If CairnMark has no saved `n_ctx` value for the model's current local
-start mode, the context line remains grey. Use **Set more parameters** to read
-and cache the model parameters when that information is available.
+Both lines go from green through blue and orange to red as they fill. Hover to
+see exact values. The context line stays grey when the model's context size is
+unknown; use **Set more parameters** once to read it from a local model.
 
 ### Relative model speedometer
 
-After a model completes at least one successful response with reported output
-tokens, a small speedometer appears beside its name in assistant bubbles and in
-all model-selection dropdowns. Hover over it to see the model's cumulative
-average generation speed in tokens per second.
+Once a model has completed a response that reported output tokens, a small
+speedometer appears beside its name in assistant bubbles and model dropdowns.
+Hover to see its average speed in tokens per second.
 
-<img src="speedomaters.jpg" width="50%" alt="Chat dialog">
+<img src="speedomaters.jpg" width="50%" alt="Speedometer icons showing relative model speed levels">
 
-CairnMark calculates each model's speed as cumulative output tokens divided by
-cumulative response time. It then compares that value with the weighted global
-average across all measured models, where the global average equals 100%.
-Higher percentages indicate faster generation:
+A model's speed is compared with the average of all measured models (= 100%):
 
-- 300% or more: very fast;
-- 150% to below 300%: fast;
-- above 100% to below 150%: moderately fast;
-- one third of the global average through 100%: regular; and
-- below one third of the global average: very slow.
+- 300% or more: very fast
+- 150% to below 300%: fast
+- above 100% to below 150%: moderately fast
+- one third of average to 100%: regular
+- below one third of average: very slow
 
-Only completed responses with a positive reported output-token count contribute
-to the measurement. Failed requests and providers that do not report output
-usage are ignored. Early ratings can change noticeably because every new
-successful response updates both the model average and the global baseline.
+Failed requests and providers that don't report output tokens are ignored.
+Ratings can shift noticeably in the beginning, until more responses are
+measured.
 
 ---
 
 ## Saved setup
 
-**Save setup** stores one initial-form row in `instance/cairnmark.db`:
+**Save setup** remembers the main form values:
 
-- selected model;
-- system prompt;
-- temperature, top p, top k, min p, and seed; and
-- recent-message limit.
+- selected model
+- system prompt
+- temperature, top p, top k, min p, and seed
+- recent-message limit
 
-<img src="chat-setup.jpg" width="30%" alt="Chat dialog">
+<img src="chat-setup.jpg" width="30%" alt="Save setup button and saved form values">
 
-The additional parameter modal is not part of this saved setup. Local model
-defaults are cached separately per model.
+The additional parameter modal is not part of the saved setup.
 
 ---
 
 # Controls
 
-<img src="chat-controls.jpg" width="80%" alt="Chat dialog">
+<img src="chat-controls.jpg" width="80%" alt="Chat controls: streaming, reasoning, context, and compaction options">
 
 ## Streaming and cancellation
 
-Enable **Stream responses** to render incoming Markdown while generation is in
-progress. With streaming off, the loading bubble reports character progress
-until the complete answer arrives. The switch is saved when a request is sent.
+**Stream responses** shows the answer as Markdown while it is generated. With
+streaming off, a loading bubble shows character progress until the full answer
+arrives. The switch is saved when you send a request.
 
-**Abort** asks the active request to stop and removes an unanswered final user
-message. Completed assistant messages remain in history.
+**Abort** stops the active request and removes your unanswered last message.
+Completed assistant messages stay.
 
 ---
 
 ## Reasoning controls
 
-For a llama.cpp model whose saved chat-template capabilities report reasoning
-effort support, a **Reasoning** switch appears beside **Stream responses**.
-Turning it on displays the effort levels advertised by that model, such as
-**low**, **medium**, or **xhigh**. CairnMark sends the selected effort with
-thinking enabled for the request.
+For llama.cpp models that support reasoning effort, a **Reasoning** switch
+appears beside **Stream responses**. Turn it on to choose from the levels the
+model offers (for example **low**, **medium**, or **xhigh**). With the switch
+off, thinking is disabled for the request.
 
-With the switch off, CairnMark requests `reasoning_effort: none` and disables
-template thinking. The switch is intentionally not saved and always starts off
-after the page is loaded. Models without saved reasoning support do not show
-either control and receive no reasoning-specific request settings.
-
-Reasoning effort controls hidden model reasoning, not the length of the visible
-answer. Use a maximum-token parameter when a strict response limit is required.
+The switch always starts off after a page reload. Models without reasoning
+support don't show it. Reasoning effort affects hidden thinking, not answer
+length; use a maximum-token parameter for a strict limit.
 
 ---
 
 ## Conversation context
 
-The context meter estimates selected input and output tokens against the active
-model's saved context size. **Prev. messages** keeps complete recent user and
-assistant pairs. **Send all previous** ignores that numeric limit.
+The context meter estimates input and output tokens against the model's context
+size. **Prev. messages** keeps that many recent user/assistant pairs;
+**Send all previous** removes the limit.
 
-Manual **Compact** uses the templates in `System-prompts/compress_system.md` and
-`System-prompts/compress_user.md`. The compacted assistant summary becomes the
-new history boundary. Automatic compaction can trigger at the configured
-percentage when the model's context size is known.
+**Compact** summarizes the conversation with the model, and the summary becomes
+the new starting point. Automatic compaction can run at a chosen percentage when
+the context size is known. The prompts used are editable in
+`System-prompts/compress_system.md` and `compress_user.md`.
 
-Compaction is model-generated summarization, not lossless archiving. Save or
-export important conversations before compacting them.
-
-The trash icon on a compacted summary bubble deletes that compacted summary from
-the stored conversation. The earlier messages remain in history and become the
-active context again, so both context meters are recounted immediately using the
-current **Prev. messages** setting.
+Compaction is a summary, not an archive, but it is **reversible**: the trash
+icon on a compacted summary bubble deletes the summary, the earlier messages
+become active context again, and both meters are recalculated using the current
+**Prev. messages** setting.
 
 ---
 
 ## Attachments
 
-<img src="chat-attachments-01.jpg" width="70%" alt="Attach image">
+<img src="chat-attachments-01.jpg" width="70%" alt="Attachment button in the chat composer">
 
-CairnMark accepts supported images, documents, audio, and video from the chat
-composer. Attachment data is treated as untrusted input and validated before it
-is sent to a provider.
+You can attach supported images, documents, audio, and video. Files are checked
+before being sent to a provider.
 
-- Images are resized for model requests and can retain a local preview.
-- Video is converted at the selected FPS; optional audio analysis becomes a
-  second request when needed.
-- Audio is converted to a provider-compatible format.
-- Documents can be sent as extracted text. MinerU can process supported binary
-  documents when its local endpoint is configured.
-- FFmpeg must be available on `PATH` for video and audio conversion.
+- **Images** are resized for the request and can keep a local preview.
+- **Video** is converted at the FPS you select; optional audio analysis is sent
+  as a second request.
+- **Audio** is converted to a provider-compatible format.
+- **Documents** are sent as extracted text. MinerU can read supported binary
+  documents when its endpoint is configured.
+- **FFmpeg** must be on `PATH` for audio and video conversion.
 
----
-### Image attachment:
+### Image attachment
 
-<img src="media-01.jpg" width="70%" alt="Attach image">
-<img src="media-01a.jpg" width="70%" alt="Analyze image">
+<img src="media-01.jpg" width="70%" alt="Image attached to a chat message">
+<img src="media-01a.jpg" width="70%" alt="Model's analysis of the attached image">
 
----
-### Video attachment:
+### Video attachment
 
-<img src="media-02.jpg" width="70%" alt="Chat video">
-<img src="media-02a.jpg" width="70%" alt="Analyze video">
+<img src="media-02.jpg" width="70%" alt="Video attached with FPS setting">
+<img src="media-02a.jpg" width="70%" alt="Model's analysis of the attached video">
 
----
-### Audio attachment:
+### Audio attachment
 
-<img src="media-03.jpg" width="70%" alt="Chat video">
-<img src="media-03a.jpg" width="70%" alt="Analyze video">
+<img src="media-03.jpg" width="70%" alt="Audio file attached to a chat message">
+<img src="media-03a.jpg" width="70%" alt="Model's analysis of the attached audio">
 
----
-
-The media preference switches are saved independently. Cancelling a parameter
-modal removes its temporary fields from the following request; saving the modal
-keeps them in the page until it is reloaded.
+Media preference switches are saved separately. Cancelling a parameter modal
+drops its temporary fields from the next request; saving keeps them until the
+page is reloaded.
 
 ---
 
 ## Chat attachments accordion
 
-When the current conversation contains related files or links, the collapsed
-**Chat attachments** row appears above the conversation. Open it to browse a
-height-limited, scrollable list grouped under **Images**, **Audios**,
-**Videos**, **Documents**, and **External links**. Local items show their
-filename and a download action. Hovering an available image filename displays
-a floating preview. If a referenced local file was moved or deleted, its name
-remains visible with a **Missing** notice instead of a download action.
+When the active tab contains files or links, a collapsed **Chat attachments**
+row appears above the conversation. Open it for a scrollable list grouped into
+**Images**, **Audios**, **Videos**, **Documents**, and **External links**.
 
-Uploaded files and documents created by MCP tools are registered in
-`instance/media.db` with the UUID of the tab that owns them. The accordion for
-each tab is built from that tab's chat body, so switching tabs never shows
-another tab's items. Saving, loading, replacing, importing, clearing, or
-deleting a chat updates only that tab's media references as part of the same
-action.
+- Local items show the filename and a download action.
+- Hovering an image filename shows a floating preview.
+- If a file was moved or deleted, its name stays with a **Missing** notice.
 
-<img src="chat-attachments.jpg" width="70%" alt="Chat attachments">
+<img src="chat-attachments.jpg" width="70%" alt="Chat attachments accordion listing images, documents, and links">
 
-Files under `instance/preview/` are tab- and reference-aware. Deleting or
-clearing a tab removes a preview file only when no other tab or saved chat still
-references it. MCP-created files under `Generated-documents/` are never deleted
-with a chat; the user remains responsible for managing that folder.
+Deleting or clearing a chat removes only preview copies that nothing else uses.
+Files created by MCP tools in `Generated-documents/` are never deleted with a
+chat; manage that folder yourself.
 
 ---
 
 ## Generated document downloads and previews
 
-When an MCP tool creates a recognized file under `Generated-documents/`, its
-assistant response displays a document card with the filename and download
-action. The card remains associated with the response after a browser reload,
-saved-chat loading, export, and import. In an assistant bubble, all response
-content and document cards appear above a separator; the **Raw** and **Copy**
-actions remain below that line.
+When an MCP tool creates a document in `Generated-documents/`, the assistant
+response shows a card with the filename and a download action. The card stays
+with the response after reloads, loading, export, and import. Response content
+and cards appear above a separator; **Raw** and **Copy** are below it.
 
-Hover over a supported document card to open a floating preview. Generated
-documents listed under **Documents** in the **Chat attachments** accordion use
-the same preview. The panel can grow to 480 pixels wide and 600 pixels high,
-subject to the available browser viewport. Move the pointer from the filename
-into the panel to keep it open and scroll the document. The preview closes
-automatically after the pointer leaves both the filename and preview area, so
-only one document preview can remain open.
+Hover over a card (or a document in the **Chat attachments** accordion) to open
+a floating preview of up to 480 × 600 pixels. Move the pointer into the panel to
+scroll; it closes when the pointer leaves both the name and the panel.
 
-PDF previews use the original file directly from `Generated-documents/`; no
-duplicate PDF is created. Browsers cannot display DOCX or ODT files directly,
-so CairnMark creates a safe, lightweight HTML representation containing their
-readable headings, text formatting, lists, and tables. Text, Markdown, JSON,
-and CSV files use the same HTML preview path. These generated previews are
-stored under `instance/document-previews/` with an added `.html` suffix, for
-example:
+- **PDF** files are shown directly.
+- **DOCX and ODT** files get a lightweight HTML view with headings, text
+  formatting, lists, and tables.
+- **Text, Markdown, JSON, and CSV** files use the same HTML view.
 
-```text
-Generated-documents/renewable-report.docx
-instance/document-previews/renewable-report.docx.html
-```
-
-The cached preview is reused until the source document changes or CairnMark's
-preview format is updated. Preview generation uses Python's standard library
-and does not start LibreOffice or call the MCP service that created the file.
-The HTML view is intended for quick reading; download the original document to
-inspect exact pagination, embedded media, advanced styles, or unsupported
-legacy formats such as `.doc`.
+Previews are for quick reading and don't need LibreOffice. Download the original
+to see exact pagination, embedded media, advanced styles, or legacy formats such
+as `.doc`.
 
 ---
 
 ## Images, audio, and video in answers
 
-Direct public image URLs can appear as previews while retaining the original
-link. CairnMark validates redirects, rejects private-network targets, and limits
-downloads to 25 MB. Sites requiring login, CAPTCHA, hotlink permission, or an
-expiring token remain ordinary links.
+Direct public image URLs can appear as previews and keep their original link.
+Private-network targets are rejected and downloads are limited to 25 MB. Sites
+that need a login, CAPTCHA, hotlink permission, or an expiring token stay
+ordinary links.
 
-Direct audio URLs can become compact players. Supported YouTube and Vimeo watch
-URLs become lazy-loaded video players. Search pages and unsupported hosts remain
-links; CairnMark does not invent a media stream that a tool did not return.
+Direct audio URLs become compact players, and supported YouTube and Vimeo watch
+URLs become video players. Search pages and unsupported hosts stay links.
 
-Uploaded image previews offer Google Lens, TinEye, and Yandex reverse-search
-shortcuts. A local upload cannot be submitted to another site automatically,
-so CairnMark opens the provider's official upload page and leaves sending the
-image as an explicit user action.
+Uploaded image previews offer **Google Lens**, **TinEye**, and **Yandex**
+reverse-search shortcuts. A local upload can't be sent automatically, so
+CairnMark opens the provider's upload page and you send the image yourself.
 
-<img src="embedd-images.jpg" width="70%" alt="Chat attachments">
+<img src="embedd-images.jpg" width="70%" alt="Image preview in a response with download and reverse-search buttons">
 
-Public external images rendered in an assistant response have the same search
-action next to their download control. In this case CairnMark supplies the
-public image URL to the selected reverse-search provider automatically. This is
-available only for successfully loaded external images; inaccessible images
-remain ordinary links.
+Public external images in an answer have the same search button next to their
+download button; here CairnMark passes the image URL to the provider for you.
+Images that fail to load remain ordinary links.
 
 ---
 
 ## Webpage link screenshots
 
-Ordinary public HTTP or HTTPS page links in an assistant response can display a
-320-pixel-high screenshot when hovered. Image, audio, and video URLs continue to
-use their specialized previews. CairnMark captures at most five distinct pages
-per response, follows only safe public destinations, and ignores a page when it
-does not return HTTP 200 or cannot be captured within the configured timeout.
-
-<img src="link-screenshot.jpg" width="70%" alt="Link screenshots">
-
-Preview images use generated identifiers under `instance/preview/`; the remote
-URL is never used as a filename. The URL-to-preview mapping is message metadata,
-so screenshots remain associated with the correct link after reload, saved-chat
+Hovering an ordinary public HTTP/HTTPS link in an answer can show a
+320-pixel-high screenshot. CairnMark captures at most five distinct pages per
+response and skips pages that don't return HTTP 200, aren't safe public
+destinations, or take too long. Screenshots stay with their links after reloads,
 loading, export, and import.
 
+<img src="link-screenshot.jpg" width="70%" alt="Screenshot preview shown when hovering a webpage link">
+
 Right-click the chat tool icon to turn **Capture webpage preview** on or off and
-set its timeout from 1 to 30 seconds. The defaults are enabled and 2 seconds.
-See **[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)**
-for the other controls in that dialog.
+set its timeout (1–30 seconds; default: on, 2 seconds). The other options in
+that dialog are described in
+**[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)**.
 
 ---
 
 ## Save, replace, import, and export chats
 
-- **Save chat** stores a named copy in `instance/chathistory.db`. The name field
-  starts with the active tab's title.
-- **Load** replaces the active tab's conversation with the selected saved chat
-  and renames that tab to the saved chat name.
-- **Replace** overwrites that selected saved chat with the active tab's
-  conversation.
-- **Delete** removes the selected saved chat and clears the active tab's copy.
-- **Export** writes an import-ready JSON document from the active tab to
-  `Exported-chat/`.
-- **Import** validates an exported document before replacing the active tab's
-  history.
+All actions apply to the active tab.
 
-To explore a ready-made example on a new installation, select **Import** and
-open `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json`. The
-included Alpha moonbase conversation demonstrates the imported chat format and
-can be inspected without first creating a conversation.
+- **Save chat** stores a named copy, starting with the tab title as its name.
+- **Load** puts the selected saved chat into the tab and renames the tab.
+- **Replace** overwrites the selected saved chat with the tab's conversation.
+- **Delete** removes the selected saved chat and clears the tab.
+- **Export** writes an import-ready JSON file to `Exported-chat/`.
+- **Import** checks an exported file, then replaces the tab's history.
 
-<img src="chat-controls.jpg" width="70%" alt="Chat control">
-<img src="chat-controls-02.jpg" width="70%" alt="Chat control">
+To try a ready-made example, select **Import** and open
+`Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json`.
 
-Preview files are removed only when no active tab or saved chat references
-them.
+<img src="chat-controls.jpg" width="70%" alt="Save chat, Load, Replace, Delete, Export, and Import buttons">
+<img src="chat-controls-02.jpg" width="70%" alt="Saved chat selection and import or export dialog">
 
 ---
 
 ## MCP tools
 
-The tool button appears only for a model whose saved capability data reports
-tool-call support. See **[MCP tool handling](mcp-tools.md)** for switches, service
-status, global policy, response markers, caching, and execution behavior. The
-complete local SearXNG procedure is in **[tool-setup.md](tool-setup.md)**.
-App-level Weather, Stock, AntV Chart, and LibreOffice examples are documented in
+The tool button appears only for models that support tool calls. See
+**[MCP tool handling](mcp-tools.md)** for switches, status, global policy, and
+behavior. The local SearXNG setup is in **[tool-setup.md](tool-setup.md)**, and
+Weather, Stock, AntV Chart, and LibreOffice examples are in
 **[mcp-tools-examples.md](mcp-tools-examples.md)**.
 
-<img src="tool-connect.jpg" width="35%" alt="Chat control">
+<img src="tool-connect.jpg" width="35%" alt="Chat tool button for connecting MCP tools">
 
 ---
 
 ## Troubleshooting
 
-### The context meter has no maximum
+**The context meter has no maximum.** Open the local model's parameter modal
+once so CairnMark can read its context size. Hosted models may not report one.
 
-Open the local model's parameter modal once so CairnMark can cache its context
-size. Hosted models may not expose an equivalent local `/props` value.
+**Media conversion fails.** Make sure `ffmpeg` is available in the same terminal
+used to start CairnMark, then retry with a smaller file or lower video FPS.
 
-### Media conversion fails
-
-Confirm that `ffmpeg` is available in the same terminal environment used to
-start CairnMark. Retry with a smaller file and a lower video FPS.
-
-### Imported chat is rejected
-
-Import a JSON export produced by CairnMark. Invalid roles, message shapes, or
-unsafe oversized values are rejected without clearing the current conversation.
+**An imported chat is rejected.** Import a JSON file exported by CairnMark.
+Invalid or oversized content is rejected and your current conversation is kept.
