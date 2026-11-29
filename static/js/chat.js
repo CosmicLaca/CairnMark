@@ -24,6 +24,11 @@
             ? (activeChatHistory.querySelector("[data-chat-empty]") || createChatEmptyState())
             : createChatEmptyState();
     };
+    const currentTabUuid = () => (
+        typeof window.getActiveTabUuid === "function"
+            ? window.getActiveTabUuid()
+            : ""
+    );
     const inputEl = document.querySelector("[data-chat-input]");
     const sendBtn = document.querySelector("[data-chat-send]");
     const modelSelect = document.querySelector("[data-chat-model]");
@@ -2345,6 +2350,7 @@
         if (documents.length > 0) {
             requestBody.documents = documents;
         }
+        requestBody.tab_uuid = window.getActiveTabUuid?.() || "";
 
         const modelParams = collectMoreParams();
         Object.assign(modelParams, selectedReasoningParameters());
@@ -2516,13 +2522,26 @@
             return;
         }
         try {
-            await api.request("/chat/clear", { method: "POST" });
+            await api.request("/chat/clear", { method: "POST", body: { tab_uuid: currentTabUuid() } });
             if (activeChatHistory) {
                 activeChatHistory.replaceChildren(activeEmptyStateEl);
                 syncEmptyState();
             }
             if (typeof window.resetActiveTabLabel === "function") {
                 window.resetActiveTabLabel();
+            }
+            if (typeof window.getActiveTabUuid === "function") {
+                const label = document.querySelector(
+                    "[data-chat-tab].is-active .chat-tab-label"
+                );
+                fetch("/chat/tabs/rename", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        tab_uuid: window.getActiveTabUuid(),
+                        name: label ? label.textContent : "",
+                    }),
+                }).catch(() => {});
             }
             if (savedSelect) savedSelect.value = "";
             replaceChatLocalFiles([]);
@@ -2543,7 +2562,7 @@
         try {
             const payload = await api.json("/chat/export", {
                 method: "POST",
-                body: { name },
+                body: { name, tab_uuid: currentTabUuid() },
             });
             window.alert(`Chat exported: ${payload.filename}`);
         } catch (error) {
@@ -2582,7 +2601,7 @@
                 }
                 const payload = await api.json("/chat/import", {
                     method: "POST",
-                    body: { document: documentPayload },
+                    body: { document: documentPayload, tab_uuid: currentTabUuid() },
                 });
                 applyImportedHistory(
                     payload.messages || [],
@@ -2624,7 +2643,7 @@
         try {
             await api.json("/chat/save_chat", {
                 method: "POST",
-                body: { name },
+                body: { name, tab_uuid: currentTabUuid() },
             });
             await refreshSavedChats(name);
             closeSaveModal();
@@ -2661,12 +2680,20 @@
         try {
             const payload = await api.json("/chat/load_chat", {
                 method: "POST",
-                body: { name },
+                body: { name, tab_uuid: currentTabUuid() },
             });
             const messages = payload.messages || [];
             renderHistory(messages);
             if (typeof window.setActiveTabLabel === "function") {
                 window.setActiveTabLabel(name);
+                fetch("/chat/tabs/rename", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        tab_uuid: currentTabUuid(),
+                        name,
+                    }),
+                }).catch(() => {});
             }
             replaceChatLocalFiles(payload.attachments || []);
             chatContext.replace(messages.map((message) => ({

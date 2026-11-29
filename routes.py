@@ -115,6 +115,24 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/tabs/create",
+        "chat_tab_create",
+        chat_controller.create_tab,
+        ("POST",),
+    ),
+    (
+        "/chat/tabs/delete",
+        "chat_tab_delete",
+        chat_controller.delete_tab,
+        ("POST",),
+    ),
+    (
+        "/chat/tabs/rename",
+        "chat_tab_rename",
+        chat_controller.rename_tab,
+        ("POST",),
+    ),
+    (
         "/chat/clear",
         "chat_clear",
         chat_controller.clear,

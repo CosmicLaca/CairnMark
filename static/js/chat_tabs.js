@@ -47,6 +47,11 @@
             notifyActiveHistory();
         };
 
+        window.getActiveTabUuid = () => {
+            const tab = tabs().find((item) => item.classList.contains("is-active"));
+            return tab ? tab.dataset.chatTabIndex : "";
+        };
+
         window.setActiveTabLabel = (text) => {
             const tab = tabs().find((item) => item.classList.contains("is-active"));
             const label = tab ? tab.querySelector(".chat-tab-label") : null;
@@ -81,7 +86,17 @@
             const finish = (save) => {
                 if (save) {
                     const value = input.value.trim();
-                    if (value) label.textContent = value;
+                    if (value) {
+                        label.textContent = value;
+                        fetch("/chat/tabs/rename", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                tab_uuid: tab.dataset.chatTabIndex,
+                                name: value,
+                            }),
+                        }).catch(() => {});
+                    }
                 }
                 input.remove();
                 label.style.display = "";
@@ -106,7 +121,9 @@
         const createTab = () => {
             if (tabs().length >= MAX_TABS) return;
             labelCounter += 1;
-            const tabId = String(++tabIdCounter + 1000);
+            const tabId = window.crypto && typeof window.crypto.randomUUID === "function"
+                ? window.crypto.randomUUID()
+                : String(++tabIdCounter + 1000);
             const label = "Chat " + labelCounter;
 
             const tab = document.createElement("div");
@@ -132,6 +149,12 @@
             panel.appendChild(history);
             panels.appendChild(panel);
 
+            fetch("/chat/tabs/create", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ tab_uuid: tabId, name: label }),
+            }).catch(() => {});
+
             updateAddVisibility();
             activate(tab);
         };
@@ -146,8 +169,14 @@
                     '[data-chat-tab-panel][data-chat-tab-index="' + tab.dataset.chatTabIndex + '"]'
                 );
                 const wasActive = tab.classList.contains("is-active");
+                const tabUuid = tab.dataset.chatTabIndex;
                 tab.remove();
                 if (panel) panel.remove();
+                fetch("/chat/tabs/delete", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ tab_uuid: tabUuid }),
+                }).catch(() => {});
                 if (wasActive) {
                     const remaining = tabs();
                     if (remaining.length) {

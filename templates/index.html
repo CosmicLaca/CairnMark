@@ -143,13 +143,20 @@
 
     <div class="chat-tabs" data-chat-tabs>
       <div class="chat-tab-bar" data-chat-tab-bar role="tablist" aria-label="Chat tabs">
-        <div class="chat-tab is-active" data-chat-tab data-chat-tab-index="0" role="tab" aria-selected="true" tabindex="0">
-          <span class="chat-tab-label">Chat 1</span>
+        {% for tab in chat_tabs %}
+        <div class="chat-tab{% if loop.first %} is-active{% endif %}" data-chat-tab data-chat-tab-index="{{ tab.uuid }}" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="0">
+          <span class="chat-tab-label">{{ tab.label }}</span>
+          {% if not loop.first %}
+          <button type="button" class="chat-tab-close" data-chat-tab-close aria-label="Close tab">×</button>
+          {% endif %}
         </div>
+        {% endfor %}
         <button type="button" class="chat-tab-add" data-chat-tab-add aria-label="Add chat tab" title="Add chat tab">+</button>
       </div>
       <div class="chat-tab-panels" data-chat-tab-panels>
-        <div class="chat-tab-panel is-active" data-chat-tab-panel data-chat-tab-index="0">
+        {% for tab in chat_tabs %}
+        {% set chat_messages = tab.messages %}
+        <div class="chat-tab-panel{% if loop.first %} is-active{% endif %}" data-chat-tab-panel data-chat-tab-index="{{ tab.uuid }}">
           <div class="chat-history" data-chat-history>
       <div class="chat-empty-state" data-chat-empty{% if chat_messages %} hidden{% endif %}>
         <span class="chat-empty-mark" aria-hidden="true">◇</span>
@@ -374,6 +381,7 @@
       {% endfor %}
           </div>
         </div>
+        {% endfor %}
       </div>
     </div>
 

@@ -1,6 +1,7 @@
 """SQLite repository for messages, saved chats, and saved prompts."""
 
 import json
+import uuid
 from datetime import datetime, timedelta, timezone
 from functools import partial
 
@@ -9,6 +10,15 @@ from models.sqlite_store import SQLiteStore
 
 
 CHAT_SCHEMA = """
+CREATE TABLE IF NOT EXISTS chat_tabs (
+    tab_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    uuid TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL DEFAULT '',
+    position INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS chat_messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     role TEXT NOT NULL CHECK (role IN ('user', 'assistant', 'system')),
@@ -22,7 +32,8 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     system_prompt TEXT NOT NULL DEFAULT '',
     saved_system_prompt_name TEXT NOT NULL DEFAULT '',
     request_body TEXT NOT NULL DEFAULT '',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    tab_uuid TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS saved_chats (
@@ -62,6 +73,7 @@ MESSAGE_COLUMNS = (
     "webpage_previews",
     "webpage_preview_checked",
     "generated_documents",
+    "tab_uuid",
     "created_at",
 )
 MESSAGE_DEFAULTS = {
@@ -85,6 +97,7 @@ MESSAGE_DEFAULTS = {
     "webpage_previews": [],
     "webpage_preview_checked": False,
     "generated_documents": [],
+    "tab_uuid": "",
 }
 LATER_MESSAGE_COLUMNS = {
     "model_name": "TEXT NOT NULL DEFAULT ''",
@@ -105,6 +118,7 @@ LATER_MESSAGE_COLUMNS = {
     "webpage_previews": "TEXT NOT NULL DEFAULT ''",
     "webpage_preview_checked": "INTEGER NOT NULL DEFAULT 0",
     "generated_documents": "TEXT NOT NULL DEFAULT ''",
+    "tab_uuid": "TEXT NOT NULL DEFAULT ''",
 }
 SAVED_RECORDS = {
     "chat": ("saved_chats", "messages", True),
@@ -176,7 +190,10 @@ CHAT_STORE = SQLiteStore(
     "CHAT_DATABASE_PATH",
     default_path=PROJECT_ROOT / "instance" / "chathistory.db",
     schema=CHAT_SCHEMA,
-    columns={"chat_messages": LATER_MESSAGE_COLUMNS},
+    columns={
+        "chat_messages": LATER_MESSAGE_COLUMNS,
+        "chat_tabs": {"uuid": "TEXT NOT NULL DEFAULT ''"},
+    },
 )
 
 
@@ -185,20 +202,32 @@ class ChatRepository:
 
     def __init__(self, store=CHAT_STORE):
         self.store = store
+        self.active_tab_uuid = None
 
-    def messages(self, values=_UNSET):
+    def messages(self, values=_UNSET, tab_uuid=None):
         """Read the active conversation, or atomically replace it."""
+        effective_tab = tab_uuid if tab_uuid is not None else self.active_tab_uuid
         if values is not _UNSET:
             normalized, _timestamps_added = _timestamp_saved_messages(values)
+            for message in normalized:
+                if "tab_uuid" not in message or not message.get("tab_uuid"):
+                    message["tab_uuid"] = effective_tab or ""
             with self.store.transaction() as connection:
-                self._replace(connection, normalized)
+                self._replace(connection, normalized, tab_uuid=effective_tab)
             return normalized
         if not self.store.path().exists():
             return []
-        rows = self.store.fetch(
-            "SELECT id, " + ", ".join(MESSAGE_COLUMNS)
-            + " FROM chat_messages ORDER BY id"
-        )
+        if effective_tab:
+            rows = self.store.fetch(
+                "SELECT id, " + ", ".join(MESSAGE_COLUMNS)
+                + " FROM chat_messages WHERE tab_uuid = ? ORDER BY id",
+                (effective_tab,),
+            )
+        else:
+            rows = self.store.fetch(
+                "SELECT id, " + ", ".join(MESSAGE_COLUMNS)
+                + " FROM chat_messages ORDER BY id"
+            )
         messages = []
         for row in rows:
             message = dict(zip(("id", *MESSAGE_COLUMNS), row))
@@ -230,9 +259,11 @@ class ChatRepository:
             messages.append(message)
         return messages
 
-    def add(self, role, content, **metadata):
+    def add(self, role, content, tab_uuid=None, **metadata):
         """Append one message and return its database identifier."""
+        effective_tab = tab_uuid if tab_uuid is not None else self.active_tab_uuid
         message = {**MESSAGE_DEFAULTS, **metadata, "role": role, "content": content}
+        message["tab_uuid"] = effective_tab or metadata.get("tab_uuid", "")
         message["created_at"] = (
             str(message.get("created_at") or "").strip() or _sql_timestamp()
         )
@@ -358,8 +389,12 @@ class ChatRepository:
         )
         return tuple(values.get(column) for column in MESSAGE_COLUMNS)
 
-    def _replace(self, connection, messages):
-        connection.execute("DELETE FROM chat_messages")
+    def _replace(self, connection, messages, tab_uuid=None):
+        effective_tab = tab_uuid if tab_uuid is not None else self.active_tab_uuid
+        if effective_tab:
+            connection.execute("DELETE FROM chat_messages WHERE tab_uuid = ?", (effective_tab,))
+        else:
+            connection.execute("DELETE FROM chat_messages")
         statement = (
             f"INSERT INTO chat_messages ({', '.join(MESSAGE_COLUMNS)}) "
             f"VALUES ({', '.join('?' for _column in MESSAGE_COLUMNS)})"
@@ -370,8 +405,70 @@ class ChatRepository:
         )
 
 
-CHAT_HISTORY = ChatRepository()
+    def tabs(self):
+        rows = self.store.fetch(
+            "SELECT tab_id, uuid, name, position FROM chat_tabs ORDER BY position, tab_id"
+        )
+        return [
+            {"id": row[0], "uuid": row[1], "name": row[2], "position": row[3]}
+            for row in rows
+        ]
 
+    def ensure_tabs(self):
+        tabs = self.tabs()
+        if not tabs:
+            tab_uuid = str(uuid.uuid4())
+            with self.store.transaction() as connection:
+                connection.execute(
+                    "INSERT INTO chat_tabs (uuid, name, position) VALUES (?, ?, ?)",
+                    (tab_uuid, "", 0),
+                )
+                connection.execute(
+                    "UPDATE chat_messages SET tab_uuid = ? "
+                    "WHERE tab_uuid = '' OR tab_uuid IS NULL",
+                    (tab_uuid,),
+                )
+            return self.tabs()
+        missing = [tab for tab in tabs if not tab.get("uuid")]
+        if missing:
+            with self.store.transaction() as connection:
+                for tab in missing:
+                    tab_uuid = str(uuid.uuid4())
+                    connection.execute(
+                        "UPDATE chat_tabs SET uuid = ? WHERE tab_id = ?",
+                        (tab_uuid, tab["id"]),
+                    )
+                    connection.execute(
+                        "UPDATE chat_messages SET tab_uuid = ? "
+                        "WHERE tab_uuid = '' OR tab_uuid IS NULL",
+                        (tab_uuid,),
+                    )
+            tabs = self.tabs()
+        return tabs
+
+    def create_tab(self, name="", tab_uuid=None):
+        tabs = self.tabs()
+        position = (max((tab["position"] for tab in tabs), default=-1) + 1)
+        tab_uuid = tab_uuid or str(uuid.uuid4())
+        self.store.execute(
+            "INSERT INTO chat_tabs (uuid, name, position) VALUES (?, ?, ?)",
+            (tab_uuid, name or "", position),
+        )
+        return {"uuid": tab_uuid, "name": name or "", "position": position}
+
+    def delete_tab(self, tab_uuid):
+        with self.store.transaction() as connection:
+            connection.execute("DELETE FROM chat_messages WHERE tab_uuid = ?", (tab_uuid,))
+            connection.execute("DELETE FROM chat_tabs WHERE uuid = ?", (tab_uuid,))
+
+    def rename_tab(self, tab_uuid, name):
+        self.store.execute(
+            "UPDATE chat_tabs SET name = ?, updated_at = ? WHERE uuid = ?",
+            (name or "", _sql_timestamp(), tab_uuid),
+        )
+
+
+CHAT_HISTORY = ChatRepository()
 # Stable aliases keep existing integrations working while application code can
 # depend on the repository object directly.
 list_chat_messages = CHAT_HISTORY.messages

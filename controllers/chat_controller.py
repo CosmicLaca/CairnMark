@@ -193,17 +193,24 @@ class ChatController:
     def context(self):
         settings = CHAT_SETTINGS.form()
         self.media.ensure_backfilled(self.history)
-        messages = [
-            {
-                **message,
-                "reasoning_effort_used": self._reasoning_effort_used(
-                    message.get("request_body")
-                ),
-            }
-            for message in self._messages_with_context_windows(
-                self.history.messages()
-            )
-        ]
+        chat_tabs = []
+        for index, tab in enumerate(self.history.ensure_tabs(), start=1):
+            messages = [
+                {
+                    **message,
+                    "reasoning_effort_used": self._reasoning_effort_used(
+                        message.get("request_body")
+                    ),
+                }
+                for message in self._messages_with_context_windows(
+                    self.history.messages(tab_uuid=tab["uuid"])
+                )
+            ]
+            chat_tabs.append({
+                **tab,
+                "label": tab.get("name") or f"Chat {index}",
+                "messages": messages,
+            })
         attachment_settings = CHAT_SETTINGS.group("attachments")
         return {
             "chat_settings": settings,
@@ -219,7 +226,8 @@ class ChatController:
             },
             "chat_compact_settings": CHAT_SETTINGS.group("compact"),
             "mineru_settings": CHAT_SETTINGS.group("mineru"),
-            "chat_messages": messages,
+            "chat_tabs": chat_tabs,
+            "chat_messages": chat_tabs[0]["messages"] if chat_tabs else [],
             "chat_local_attachments": self.media.list(),
             "active_models": self.service.active_models(),
             "saved_chats": self.history.saved("list", "chat"),
@@ -347,7 +355,21 @@ class ChatController:
     def _parse_request(self):
         return self.requests.parse(request.get_json(silent=True) or {})
 
+    def _bind_request_tab(self):
+        """Bind the current request to the tab that owns its chat body."""
+        data = request.get_json(silent=True) or {}
+        tab_uuid = str(
+            data.get("tab_uuid") or request.args.get("tab_uuid") or ""
+        ).strip()
+        if tab_uuid:
+            tabs = {tab["uuid"] for tab in self.history.tabs()}
+            if tab_uuid not in tabs:
+                self.history.create_tab(tab_uuid=tab_uuid)
+            self.history.active_tab_uuid = tab_uuid
+        return tab_uuid
+
     def send(self):
+        self._bind_request_tab()
         self.media.ensure_backfilled(self.history)
         try:
             chat_request = self._parse_request()
@@ -817,6 +839,7 @@ class ChatController:
         )
 
     def compact(self):
+        self._bind_request_tab()
         data = request.get_json(silent=True) or {}
         model_spec = (data.get("model") or "").strip()
         try:
@@ -1238,7 +1261,35 @@ class ChatController:
         ),
     )
 
+    def create_tab(self):
+        """Create a persistent tab record and return its UUID."""
+        data = request.get_json(silent=True) or {}
+        name = str(data.get("name") or "").strip()
+        tab_uuid = str(data.get("tab_uuid") or "").strip() or None
+        tab = self.history.create_tab(name=name, tab_uuid=tab_uuid)
+        return jsonify({"tab": tab}), 201
+
+    def delete_tab(self):
+        """Delete a tab and every message that belongs to its UUID."""
+        data = request.get_json(silent=True) or {}
+        tab_uuid = str(data.get("tab_uuid") or "").strip()
+        if not tab_uuid:
+            return jsonify({"error": "tab_uuid is required."}), 400
+        self.history.delete_tab(tab_uuid)
+        return jsonify({"message": "Tab deleted.", "tab_uuid": tab_uuid})
+
+    def rename_tab(self):
+        """Persist a user-edited tab name."""
+        data = request.get_json(silent=True) or {}
+        tab_uuid = str(data.get("tab_uuid") or "").strip()
+        name = str(data.get("name") or "").strip()
+        if not tab_uuid:
+            return jsonify({"error": "tab_uuid is required."}), 400
+        self.history.rename_tab(tab_uuid, name)
+        return jsonify({"message": "Tab renamed.", "tab_uuid": tab_uuid, "name": name})
+
     def clear(self):
+        self._bind_request_tab()
         self.media.ensure_backfilled(self.history)
         self.history.messages([])
         self.media.delete_scope("active")
@@ -1246,6 +1297,7 @@ class ChatController:
 
     def export_chat(self):
         """Export the complete active chat or one selected saved chat."""
+        self._bind_request_tab()
         data = request.get_json(silent=True) or {}
         name = str(data.get("name") or "").strip()
         messages = (
@@ -1269,6 +1321,7 @@ class ChatController:
 
     def import_chat(self):
         """Validate and restore one exported chat as the active conversation."""
+        self._bind_request_tab()
         data = request.get_json(silent=True) or {}
         try:
             messages = self.exports.import_messages(data.get("document"))
@@ -2207,6 +2260,7 @@ class ChatController:
         })
 
     def abort(self):
+        self._bind_request_tab()
         self.media.ensure_backfilled(self.history)
         deleted = self.history.delete_last()
         if deleted:
@@ -2214,6 +2268,7 @@ class ChatController:
         return jsonify({"message": "Request aborted.", "deleted": deleted})
 
     def delete_last_compacted(self):
+        self._bind_request_tab()
         self.media.ensure_backfilled(self.history)
         deleted = self.history.delete_last_compacted()
         if deleted:
@@ -2222,6 +2277,7 @@ class ChatController:
 
     def saved_chat(self, action):
         """List, save, load, replace, or delete a named chat."""
+        self._bind_request_tab()
         self.media.ensure_backfilled(self.history)
         if action == "list":
             return jsonify({"names": self.history.saved("list", "chat")})
@@ -2234,8 +2290,13 @@ class ChatController:
             self.media.copy_active_to_saved(name)
             return jsonify({"message": "Chat saved.", "name": name})
         if action == "load":
-            if not self.history.load(name):
+            saved_messages = self.history.saved("get", "chat", name)
+            if saved_messages is None:
                 return jsonify({"error": "Saved chat not found."}), 404
+            self.history.messages(
+                saved_messages,
+                tab_uuid=self.history.active_tab_uuid or "",
+            )
             self.media.copy_saved_to_active(name)
             messages = self._messages_with_context_windows(
                 self.history.messages()
