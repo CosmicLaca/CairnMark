@@ -26,6 +26,7 @@ stay available on the local machine.
 > - Video upload FPS control and separated audio analysis for video uploads
 > - Local (or remote) MinerU document processing, MinerU MCP supports
 > - Chat attachments accordion with media index and links
+> - Tabbed chat content
 
 ---
 

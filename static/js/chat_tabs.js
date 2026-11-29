@@ -34,8 +34,18 @@
             }
         };
 
-        const activate = (tab) => {
+        const persistActiveTab = (uuid) => {
+            if (!uuid) return;
+            fetch("/chat/tabs/activate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ tab_uuid: uuid }),
+            }).catch(() => {});
+        };
+
+        const activate = (tab, persist = true) => {
             const id = tab.dataset.chatTabIndex;
+            if (persist) persistActiveTab(id);
             tabs().forEach((item) => {
                 const active = item === tab;
                 item.classList.toggle("is-active", active);
@@ -107,7 +117,10 @@
             input.focus();
             input.select();
 
+            let finished = false;
             const finish = (save) => {
+                if (finished) return;
+                finished = true;
                 if (save) {
                     const value = input.value.trim();
                     if (value) {
@@ -127,6 +140,8 @@
             };
 
             input.addEventListener("keydown", (event) => {
+                // Keep typing keys away from the tab bar's activation handler.
+                event.stopPropagation();
                 if (event.key === "Enter") {
                     event.preventDefault();
                     finish(true);
@@ -219,8 +234,9 @@
 
         addButton.addEventListener("click", createTab);
 
-        const firstTab = bar.querySelector("[data-chat-tab]");
-        if (firstTab) activate(firstTab);
+        const initialTab = bar.querySelector("[data-chat-tab].is-active")
+            || bar.querySelector("[data-chat-tab]");
+        if (initialTab) activate(initialTab, false);
         updateAddVisibility();
     };
 

@@ -206,8 +206,10 @@ class ChatController:
         tabs = self.history.content_tabs()
         if tabs:
             self.media.assign_legacy_active_tabs(self.history, tabs)
+            active_tab_uuid = self.history.active_tab()
         else:
             tabs = [{"uuid": str(uuid.uuid4()), "name": "", "position": 0}]
+            active_tab_uuid = tabs[0]["uuid"]
         for index, tab in enumerate(tabs, start=1):
             messages = [
                 {
@@ -223,10 +225,15 @@ class ChatController:
             chat_tabs.append({
                 **tab,
                 "label": tab.get("name") or f"Chat {index}",
+                "is_active": tab["uuid"] == active_tab_uuid,
                 "messages": messages,
                 "attachments": self.media.items_from_messages(messages),
             })
         attachment_settings = CHAT_SETTINGS.group("attachments")
+        active_chat_tab = next(
+            (tab for tab in chat_tabs if tab["is_active"]),
+            chat_tabs[0] if chat_tabs else None,
+        )
         return {
             "chat_settings": settings,
             "chat_attachment_settings": attachment_settings,
@@ -242,9 +249,10 @@ class ChatController:
             "chat_compact_settings": CHAT_SETTINGS.group("compact"),
             "mineru_settings": CHAT_SETTINGS.group("mineru"),
             "chat_tabs": chat_tabs,
-            "chat_messages": chat_tabs[0]["messages"] if chat_tabs else [],
+            "chat_active_tab_uuid": active_chat_tab["uuid"] if active_chat_tab else "",
+            "chat_messages": active_chat_tab["messages"] if active_chat_tab else [],
             "chat_local_attachments": (
-                chat_tabs[0]["attachments"] if chat_tabs else []
+                active_chat_tab["attachments"] if active_chat_tab else []
             ),
             "active_models": self.service.active_models(),
             "saved_chats": self.history.saved("list", "chat"),
@@ -1292,6 +1300,14 @@ class ChatController:
         tab_uuid = str(data.get("tab_uuid") or "").strip() or None
         tab = self.history.create_tab(name=name, tab_uuid=tab_uuid)
         return jsonify({"tab": tab}), 201
+
+    def activate_tab(self):
+        """Persist the tab UUID selected in the browser."""
+        tab_uuid = self._bind_request_tab()
+        if not tab_uuid:
+            return jsonify({"error": "tab_uuid is required."}), 400
+        self.history.set_active_tab(tab_uuid)
+        return jsonify({"message": "Tab activated.", "tab_uuid": tab_uuid})
 
     def delete_tab(self):
         """Delete a tab and every message that belongs to its UUID."""

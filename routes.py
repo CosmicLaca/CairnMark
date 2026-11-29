@@ -121,6 +121,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/tabs/activate",
+        "chat_tab_activate",
+        chat_controller.activate_tab,
+        ("POST",),
+    ),
+    (
         "/chat/tabs/delete",
         "chat_tab_delete",
         chat_controller.delete_tab,

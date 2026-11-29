@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS chat_tabs (
     uuid TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL DEFAULT '',
     position INTEGER NOT NULL DEFAULT 0,
+    is_active INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -194,6 +195,7 @@ CHAT_STORE = SQLiteStore(
         "chat_messages": LATER_MESSAGE_COLUMNS,
         "chat_tabs": {
             "uuid": "TEXT NOT NULL DEFAULT ''",
+            "is_active": "INTEGER NOT NULL DEFAULT 0",
             "updated_at": "TEXT NOT NULL DEFAULT ''",
         },
     },
@@ -410,12 +412,45 @@ class ChatRepository:
 
     def tabs(self):
         rows = self.store.fetch(
-            "SELECT tab_id, uuid, name, position FROM chat_tabs ORDER BY position, tab_id"
+            "SELECT tab_id, uuid, name, position, is_active "
+            "FROM chat_tabs ORDER BY position, tab_id"
         )
         return [
-            {"id": row[0], "uuid": row[1], "name": row[2], "position": row[3]}
+            {
+                "id": row[0],
+                "uuid": row[1],
+                "name": row[2],
+                "position": row[3],
+                "is_active": bool(row[4]),
+            }
             for row in rows
         ]
+
+    def active_tab(self):
+        """Return the UUID marked as active, when one exists."""
+        row = self.store.fetch(
+            "SELECT uuid FROM chat_tabs WHERE is_active = 1 "
+            "ORDER BY position, tab_id LIMIT 1",
+            one=True,
+        )
+        return row[0] if row else ""
+
+    def set_active_tab(self, tab_uuid):
+        """Persist one tab as active and clear the flag from every other tab."""
+        if not tab_uuid:
+            return False
+        with self.store.transaction() as connection:
+            current = connection.execute(
+                "SELECT uuid FROM chat_tabs WHERE uuid = ?", (tab_uuid,)
+            ).fetchone()
+            if not current:
+                return False
+            connection.execute("UPDATE chat_tabs SET is_active = 0")
+            connection.execute(
+                "UPDATE chat_tabs SET is_active = 1, updated_at = ? WHERE uuid = ?",
+                (_sql_timestamp(), tab_uuid),
+            )
+        return True
 
     def ensure_tabs(self):
         tabs = self.tabs()
@@ -473,6 +508,24 @@ class ChatRepository:
                     "WHERE tab_uuid = '' OR tab_uuid IS NULL",
                     (tabs[0]["uuid"],),
                 )
+            known_uuids = {tab["uuid"] for tab in tabs}
+            orphan_uuids = connection.execute(
+                "SELECT DISTINCT tab_uuid FROM chat_messages "
+                "WHERE tab_uuid IS NOT NULL AND tab_uuid <> ''"
+            ).fetchall()
+            next_position = max(
+                (tab["position"] for tab in tabs), default=-1
+            ) + 1
+            for row in orphan_uuids:
+                tab_uuid = row[0]
+                if tab_uuid in known_uuids:
+                    continue
+                connection.execute(
+                    "INSERT INTO chat_tabs (uuid, name, position) VALUES (?, ?, ?)",
+                    (tab_uuid, "", next_position),
+                )
+                known_uuids.add(tab_uuid)
+                next_position += 1
             for tab in tabs:
                 row = connection.execute(
                     "SELECT 1 FROM chat_messages WHERE tab_uuid = ? LIMIT 1",
@@ -483,9 +536,20 @@ class ChatRepository:
                         "DELETE FROM chat_tabs WHERE uuid = ?",
                         (tab["uuid"],),
                     )
-        return [
+        content_tabs = [
             tab
             for tab in self.tabs()
+            if self.messages(tab_uuid=tab["uuid"])
+        ]
+        active_uuid = self.active_tab()
+        if content_tabs and active_uuid not in {
+            tab["uuid"] for tab in content_tabs
+        }:
+            self.set_active_tab(content_tabs[0]["uuid"])
+            content_tabs = self.tabs()
+        return [
+            tab
+            for tab in content_tabs
             if self.messages(tab_uuid=tab["uuid"])
         ]
 
@@ -500,9 +564,14 @@ class ChatRepository:
         return {"uuid": tab_uuid, "name": name or "", "position": position}
 
     def delete_tab(self, tab_uuid):
+        was_active = self.active_tab() == tab_uuid
         with self.store.transaction() as connection:
             connection.execute("DELETE FROM chat_messages WHERE tab_uuid = ?", (tab_uuid,))
             connection.execute("DELETE FROM chat_tabs WHERE uuid = ?", (tab_uuid,))
+        if was_active:
+            remaining = self.tabs()
+            if remaining:
+                self.set_active_tab(remaining[0]["uuid"])
 
     def rename_tab(self, tab_uuid, name):
         self.store.execute(

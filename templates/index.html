@@ -144,7 +144,7 @@
     <div class="chat-tabs" data-chat-tabs>
       <div class="chat-tab-bar" data-chat-tab-bar role="tablist" aria-label="Chat tabs">
         {% for tab in chat_tabs %}
-        <div class="chat-tab{% if loop.first %} is-active{% endif %}" data-chat-tab data-chat-tab-index="{{ tab.uuid }}" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="0">
+        <div class="chat-tab{% if tab.is_active %} is-active{% endif %}" data-chat-tab data-chat-tab-index="{{ tab.uuid }}" role="tab" aria-selected="{{ 'true' if tab.is_active else 'false' }}" tabindex="0">
           <span class="chat-tab-label">{{ tab.label }}</span>
           {% if not loop.first %}
           <button type="button" class="chat-tab-close" data-chat-tab-close aria-label="Close tab">×</button>
@@ -156,7 +156,7 @@
       <div class="chat-tab-panels" data-chat-tab-panels>
         {% for tab in chat_tabs %}
         {% set chat_messages = tab.messages %}
-        <div class="chat-tab-panel{% if loop.first %} is-active{% endif %}" data-chat-tab-panel data-chat-tab-index="{{ tab.uuid }}">
+        <div class="chat-tab-panel{% if tab.is_active %} is-active{% endif %}" data-chat-tab-panel data-chat-tab-index="{{ tab.uuid }}">
           <div class="chat-history" data-chat-history>
       <div class="chat-empty-state" data-chat-empty{% if chat_messages %} hidden{% endif %}>
         <span class="chat-empty-mark" aria-hidden="true">◇</span>
@@ -1205,7 +1205,7 @@
       {{ tab.uuid|tojson }}: {{ tab.attachments|tojson }}{% if not loop.last %},{% endif %}
       {% endfor %}
     };
-    window.CairnmarkActiveChatTabUuid = {{ (chat_tabs[0].uuid if chat_tabs else '')|tojson }};
+    window.CairnmarkActiveChatTabUuid = {{ chat_active_tab_uuid|tojson }};
   </script>
   <script>
     window.CairnmarkChatAttachmentSettings = {
