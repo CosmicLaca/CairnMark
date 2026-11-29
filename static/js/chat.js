@@ -6365,12 +6365,12 @@
         }
     };
 
-    // Render server-side assistant messages as markdown.
-    if (activeChatHistory) {
-        activeChatHistory.querySelectorAll(".chat-message--assistant .chat-content").forEach((el) => {
-            attachAssistantActions(el, el.dataset.raw || el.textContent);
-        });
-    }
+    // Render server-side assistant messages as markdown in every tab.
+    document.querySelectorAll(
+        ".chat-history .chat-message--assistant .chat-content"
+    ).forEach((el) => {
+        attachAssistantActions(el, el.dataset.raw || el.textContent);
+    });
 
     const updateFpsValue = () => {
         if (!fpsSlider || !fpsValue) return;
