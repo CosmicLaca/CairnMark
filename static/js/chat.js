@@ -2666,8 +2666,9 @@
         if (saveModal) {
             saveModal.hidden = false;
             if (saveNameInput) {
-                saveNameInput.value = "";
+                saveNameInput.value = window.getActiveTabLabel?.() || "";
                 saveNameInput.focus();
+                saveNameInput.select();
             }
         }
     };

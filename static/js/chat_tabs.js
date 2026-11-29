@@ -64,6 +64,11 @@
             return tab ? tab.dataset.chatTabIndex : "";
         };
 
+        window.getActiveTabLabel = () => {
+            const tab = tabs().find((item) => item.classList.contains("is-active"));
+            return tab?.querySelector(".chat-tab-label")?.textContent || "";
+        };
+
         window.setActiveTabLabel = (text) => {
             const tab = tabs().find((item) => item.classList.contains("is-active"));
             const label = tab ? tab.querySelector(".chat-tab-label") : null;
