@@ -4,10 +4,25 @@
     const api = window.CairnmarkApi;
     const firstHistoryEl = document.querySelector("[data-chat-history]") || document.querySelector(".chat-history");
     let activeChatHistory = firstHistoryEl;
-    let activeEmptyStateEl = activeChatHistory ? activeChatHistory.querySelector("[data-chat-empty]") : null;
+    const createChatEmptyState = () => {
+        const element = document.createElement("div");
+        element.className = "chat-empty-state";
+        element.dataset.chatEmpty = "";
+        element.innerHTML =
+            '<span class="chat-empty-mark" aria-hidden="true">◇</span>' +
+            "<strong>Conversation ready</strong>" +
+            "<p>Choose an active model in the setup panel, then write the first message below.</p>";
+        return element;
+    };
+
+    let activeEmptyStateEl = activeChatHistory
+        ? (activeChatHistory.querySelector("[data-chat-empty]") || createChatEmptyState())
+        : createChatEmptyState();
     window.setActiveChatHistory = (history) => {
         if (history) activeChatHistory = history;
-        activeEmptyStateEl = activeChatHistory ? activeChatHistory.querySelector("[data-chat-empty]") : null;
+        activeEmptyStateEl = activeChatHistory
+            ? (activeChatHistory.querySelector("[data-chat-empty]") || createChatEmptyState())
+            : createChatEmptyState();
     };
     const inputEl = document.querySelector("[data-chat-input]");
     const sendBtn = document.querySelector("[data-chat-send]");
