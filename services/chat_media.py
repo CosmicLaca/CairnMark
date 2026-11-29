@@ -261,18 +261,20 @@ class ChatMediaService:
         return enriched, changed
 
     def ensure_backfilled(self, history):
-        """Populate media.db once from existing active and saved conversations."""
+        """Populate media.db once from existing active and saved chats."""
         if self.repository.metadata(BACKFILL_KEY) == "complete":
             return
-        active_messages, active_changed = self.enrich_generated_documents(
-            history.messages()
-        )
-        if active_changed:
-            history.messages(active_messages)
-        self.repository.replace(
-            self.records_from_messages(active_messages),
-            "active",
-        )
+        for tab in history.content_tabs():
+            messages, changed = self.enrich_generated_documents(
+                history.messages(tab_uuid=tab["uuid"])
+            )
+            if changed:
+                history.messages(messages, tab_uuid=tab["uuid"])
+            self.repository.replace(
+                self.records_from_messages(messages),
+                "active",
+                tab_uuid=tab["uuid"],
+            )
         for name in history.saved("list", "chat"):
             messages = history.saved("get", "chat", name) or []
             messages, changed = self.enrich_generated_documents(messages)
@@ -284,6 +286,22 @@ class ChatMediaService:
                 name,
             )
         self.repository.metadata(BACKFILL_KEY, "complete")
+
+    def assign_legacy_active_tabs(self, history, tabs):
+        """Map older unowned active media references to their current tab."""
+        if not self.repository.has_legacy_active_tabs() or not tabs:
+            return
+        mapping = {}
+        for tab in tabs:
+            for message in history.messages(tab_uuid=tab["uuid"]):
+                for record in self.records_from_messages([message]):
+                    mapping.setdefault(
+                        (record["source"], record["locator"]), tab["uuid"]
+                    )
+        self.repository.assign_legacy_active_tabs(
+            mapping,
+            default_uuid=tabs[0]["uuid"],
+        )
 
     def _items_from_records(self, records):
         """Convert media records into accordion-ready display items."""
@@ -321,10 +339,10 @@ class ChatMediaService:
             })
         return items
 
-    def list(self, scope_type="active", scope_name=""):
+    def list(self, scope_type="active", scope_name="", tab_uuid=None):
         """Return accordion-ready records with current local availability."""
         return self._items_from_records(
-            self.repository.list(scope_type, scope_name)
+            self.repository.list(scope_type, scope_name, tab_uuid)
         )
 
     def items_from_messages(self, messages):
@@ -341,31 +359,36 @@ class ChatMediaService:
             items.append(item)
         return items
 
-    def add_active(self, records):
-        """Register records for the current unsaved conversation."""
-        self.repository.add(records, "active")
+    def add_active(self, records, tab_uuid=None):
+        """Register records for the active tab's unsaved conversation."""
+        self.repository.add(records, "active", tab_uuid=tab_uuid)
 
-    def replace_active_from_messages(self, messages):
-        """Rebuild active references after import or abort."""
+    def replace_active_from_messages(self, messages, tab_uuid=None):
+        """Rebuild one active tab's references after import or abort."""
         orphaned = self.repository.replace(
             self.records_from_messages(messages),
             "active",
+            tab_uuid=tab_uuid,
         )
         self.delete_preview_files(orphaned)
 
-    def copy_active_to_saved(self, name):
-        """Replace a named saved chat's references from the active chat."""
-        orphaned = self.repository.copy("active", "", "saved", name)
+    def copy_active_to_saved(self, name, tab_uuid=None):
+        """Copy the active tab's references into a named saved chat."""
+        orphaned = self.repository.copy(
+            "active", "", "saved", name, source_tab_uuid=tab_uuid
+        )
         self.delete_preview_files(orphaned)
 
-    def copy_saved_to_active(self, name):
-        """Replace active references from a named saved chat."""
-        orphaned = self.repository.copy("saved", name, "active", "")
+    def copy_saved_to_active(self, name, tab_uuid=None):
+        """Replace one active tab's references from a named saved chat."""
+        orphaned = self.repository.copy(
+            "saved", name, "active", "", target_tab_uuid=tab_uuid
+        )
         self.delete_preview_files(orphaned)
 
-    def delete_scope(self, scope_type, scope_name=""):
-        """Drop one chat reference set and delete newly orphaned previews."""
-        orphaned = self.repository.delete(scope_type, scope_name)
+    def delete_scope(self, scope_type, scope_name="", tab_uuid=None):
+        """Drop one chat or tab's references and delete orphaned previews."""
+        orphaned = self.repository.delete(scope_type, scope_name, tab_uuid)
         self.delete_preview_files(orphaned)
 
     @staticmethod

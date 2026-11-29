@@ -1394,7 +1394,11 @@
         if (!messageId || urls.length === 0) return;
         api.json("/chat/webpage_previews", {
             method: "POST",
-            body: { message_id: messageId, urls },
+            body: {
+                message_id: messageId,
+                urls,
+                tab_uuid: window.getActiveTabUuid?.() || "",
+            },
         }).then((payload) => {
             if (!message.isConnected) return;
             const captured = Array.isArray(payload?.previews) ? payload.previews : [];
@@ -2308,6 +2312,7 @@
                             filename: attachment.name,
                             mime_type: attachment.mime,
                             data: attachment.data,
+                            tab_uuid: window.getActiveTabUuid?.() || "",
                         },
                     });
                     const ext = String(attachment.name || "").split(".").pop().toLowerCase();

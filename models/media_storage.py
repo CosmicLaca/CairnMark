@@ -38,8 +38,9 @@ CREATE TABLE IF NOT EXISTS media_references (
     media_id INTEGER NOT NULL,
     scope_type TEXT NOT NULL CHECK (scope_type IN ('active', 'saved')),
     scope_name TEXT NOT NULL DEFAULT '',
+    tab_uuid TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (media_id, scope_type, scope_name)
+    PRIMARY KEY (media_id, scope_type, scope_name, tab_uuid)
 );
 
 CREATE TABLE IF NOT EXISTS media_metadata (
@@ -47,15 +48,42 @@ CREATE TABLE IF NOT EXISTS media_metadata (
     value TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS media_references_scope
-ON media_references(scope_type, scope_name);
 """
+
+
+def migrate_media_references(connection):
+    """Add tab ownership to media references created by older releases."""
+    columns = {
+        row[1] for row in connection.execute("PRAGMA table_info(media_references)")
+    }
+    if "tab_uuid" not in columns:
+        connection.executescript("""
+        CREATE TABLE media_references_new (
+            media_id INTEGER NOT NULL,
+            scope_type TEXT NOT NULL CHECK (scope_type IN ('active', 'saved')),
+            scope_name TEXT NOT NULL DEFAULT '',
+            tab_uuid TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (media_id, scope_type, scope_name, tab_uuid)
+        );
+        INSERT INTO media_references_new
+            (media_id, scope_type, scope_name, created_at)
+        SELECT media_id, scope_type, scope_name, created_at
+        FROM media_references;
+        DROP TABLE media_references;
+        ALTER TABLE media_references_new RENAME TO media_references;
+        """)
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS media_references_scope "
+        "ON media_references(scope_type, scope_name, tab_uuid)"
+    )
 
 
 MEDIA_STORE = SQLiteStore(
     "MEDIA_DATABASE_PATH",
     default_path=PROJECT_ROOT / "instance" / "media.db",
     schema=MEDIA_SCHEMA,
+    migrate=migrate_media_references,
 )
 
 
@@ -66,10 +94,21 @@ class MediaRepository:
         self.store = store
 
     @staticmethod
-    def _scope(scope_type, scope_name=""):
+    def _scope(scope_type, scope_name="", tab_uuid=None):
         if scope_type not in {"active", "saved"}:
             raise ValueError("Media scope must be active or saved.")
-        return scope_type, str(scope_name or "") if scope_type == "saved" else ""
+        if scope_type == "active":
+            return scope_type, "", (str(tab_uuid) if tab_uuid is not None else None)
+        return scope_type, str(scope_name or ""), ""
+
+    @staticmethod
+    def _reference_where(scope_type, scope_name, tab_uuid):
+        clause = "reference.scope_type = ? AND reference.scope_name = ?"
+        params = [scope_type, scope_name]
+        if scope_type == "active" and tab_uuid is not None:
+            clause += " AND reference.tab_uuid = ?"
+            params.append(tab_uuid)
+        return clause, params
 
     @staticmethod
     def _record(item):
@@ -89,20 +128,25 @@ class MediaRepository:
             category = "document"
         return source, locator, name, category
 
-    def list(self, scope_type="active", scope_name=""):
-        """Return the media records referenced by one chat scope."""
-        scope_type, scope_name = self._scope(scope_type, scope_name)
+    def list(self, scope_type="active", scope_name="", tab_uuid=None):
+        """Return media records referenced by one chat scope or tab."""
+        scope_type, scope_name, tab_uuid = self._scope(
+            scope_type, scope_name, tab_uuid
+        )
         if not self.store.path().exists():
             return []
+        clause, params = self._reference_where(
+            scope_type, scope_name, tab_uuid
+        )
         rows = self.store.fetch(
-            """
+            f"""
             SELECT item.source, item.locator, item.name, item.category
             FROM media_references AS reference
             JOIN media_items AS item ON item.id = reference.media_id
-            WHERE reference.scope_type = ? AND reference.scope_name = ?
+            WHERE {clause}
             ORDER BY item.id
             """,
-            (scope_type, scope_name),
+            tuple(params),
         )
         return [
             {
@@ -114,36 +158,48 @@ class MediaRepository:
             for row in rows
         ]
 
-    def add(self, records, scope_type="active", scope_name=""):
-        """Add media references to a chat without replacing existing ones."""
-        scope_type, scope_name = self._scope(scope_type, scope_name)
+    def add(self, records, scope_type="active", scope_name="", tab_uuid=None):
+        """Add media references to one chat or tab without replacing others."""
+        scope_type, scope_name, tab_uuid = self._scope(
+            scope_type, scope_name, tab_uuid
+        )
         normalized = [self._record(item) for item in records or []]
         normalized = [item for item in normalized if item is not None]
         if not normalized:
             return
         with self.store.transaction() as connection:
-            self._add(connection, normalized, scope_type, scope_name)
+            self._add(connection, normalized, scope_type, scope_name, tab_uuid or "")
 
-    def replace(self, records, scope_type="active", scope_name=""):
-        """Replace one chat's references and return orphaned preview locators."""
-        scope_type, scope_name = self._scope(scope_type, scope_name)
+    def replace(
+        self, records, scope_type="active", scope_name="", tab_uuid=None
+    ):
+        """Replace one chat's or tab's references and return orphaned previews."""
+        scope_type, scope_name, tab_uuid = self._scope(
+            scope_type, scope_name, tab_uuid
+        )
         normalized = [self._record(item) for item in records or []]
         normalized = [item for item in normalized if item is not None]
+        clause, params = self._reference_where(
+            scope_type, scope_name, tab_uuid
+        )
         with self.store.transaction() as connection:
             previous = connection.execute(
-                """
+                f"""
                 SELECT item.id, item.source, item.locator
                 FROM media_references AS reference
                 JOIN media_items AS item ON item.id = reference.media_id
-                WHERE reference.scope_type = ? AND reference.scope_name = ?
+                WHERE {clause}
                 """,
-                (scope_type, scope_name),
+                tuple(params),
             ).fetchall()
+            delete_clause, delete_params = clause.replace("reference.", ""), params
             connection.execute(
-                "DELETE FROM media_references WHERE scope_type = ? AND scope_name = ?",
-                (scope_type, scope_name),
+                f"DELETE FROM media_references WHERE {delete_clause}",
+                tuple(delete_params),
             )
-            self._add(connection, normalized, scope_type, scope_name)
+            self._add(
+                connection, normalized, scope_type, scope_name, tab_uuid or ""
+            )
             orphaned_previews = []
             for media_id, source, locator in previous:
                 reference = connection.execute(
@@ -157,20 +213,29 @@ class MediaRepository:
                 connection.execute("DELETE FROM media_items WHERE id = ?", (media_id,))
         return orphaned_previews
 
-    def copy(self, source_type, source_name, target_type, target_name):
-        """Replace a target chat's references with another chat's references."""
+    def copy(
+        self,
+        source_type,
+        source_name,
+        target_type,
+        target_name,
+        source_tab_uuid=None,
+        target_tab_uuid=None,
+    ):
+        """Copy references between chat scopes, preserving tab ownership."""
         return self.replace(
-            self.list(source_type, source_name),
+            self.list(source_type, source_name, source_tab_uuid),
             target_type,
             target_name,
+            target_tab_uuid,
         )
 
-    def delete(self, scope_type="active", scope_name=""):
-        """Delete one chat's references and return orphaned preview locators."""
-        return self.replace([], scope_type, scope_name)
+    def delete(self, scope_type="active", scope_name="", tab_uuid=None):
+        """Delete one chat's or tab's references and return orphaned previews."""
+        return self.replace([], scope_type, scope_name, tab_uuid)
 
     @staticmethod
-    def _add(connection, records, scope_type, scope_name):
+    def _add(connection, records, scope_type, scope_name, tab_uuid=""):
         for source, locator, name, category in records:
             connection.execute(
                 """
@@ -189,11 +254,50 @@ class MediaRepository:
             connection.execute(
                 """
                 INSERT OR IGNORE INTO media_references
-                    (media_id, scope_type, scope_name)
-                VALUES (?, ?, ?)
+                    (media_id, scope_type, scope_name, tab_uuid)
+                VALUES (?, ?, ?, ?)
                 """,
-                (media_id, scope_type, scope_name),
+                (media_id, scope_type, scope_name, tab_uuid),
             )
+
+    def has_legacy_active_tabs(self):
+        """Report whether active references still need a tab assignment."""
+        if not self.store.path().exists():
+            return False
+        row = self.store.fetch(
+            """
+            SELECT 1 FROM media_references
+            WHERE scope_type = 'active' AND tab_uuid = '' LIMIT 1
+            """,
+            one=True,
+        )
+        return row is not None
+
+    def assign_legacy_active_tabs(self, mapping, default_uuid=""):
+        """Attach legacy active references to the tab that owns their file."""
+        if not self.has_legacy_active_tabs():
+            return
+        with self.store.transaction() as connection:
+            rows = connection.execute(
+                """
+                SELECT reference.media_id, item.source, item.locator
+                FROM media_references AS reference
+                JOIN media_items AS item ON item.id = reference.media_id
+                WHERE reference.scope_type = 'active'
+                  AND reference.scope_name = ''
+                  AND reference.tab_uuid = ''
+                """
+            ).fetchall()
+            for media_id, source, locator in rows:
+                tab_uuid = mapping.get((source, locator), default_uuid)
+                connection.execute(
+                    """
+                    UPDATE media_references SET tab_uuid = ?
+                    WHERE media_id = ? AND scope_type = 'active'
+                      AND scope_name = '' AND tab_uuid = ''
+                    """,
+                    (tab_uuid, media_id),
+                )
 
     def metadata(self, key, value=None):
         """Read a metadata value, or persist it when value is supplied."""
