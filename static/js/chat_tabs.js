@@ -156,12 +156,6 @@
             panel.appendChild(history);
             panels.appendChild(panel);
 
-            fetch("/chat/tabs/create", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ tab_uuid: tabId, name: label }),
-            }).catch(() => {});
-
             updateAddVisibility();
             activate(tab);
         };

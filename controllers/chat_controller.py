@@ -4,6 +4,7 @@ import base64
 import io
 import json
 import re
+import uuid
 import time
 import urllib.request
 import zipfile
@@ -194,7 +195,10 @@ class ChatController:
         settings = CHAT_SETTINGS.form()
         self.media.ensure_backfilled(self.history)
         chat_tabs = []
-        for index, tab in enumerate(self.history.ensure_tabs(), start=1):
+        tabs = self.history.content_tabs()
+        if not tabs:
+            tabs = [{"uuid": str(uuid.uuid4()), "name": "", "position": 0}]
+        for index, tab in enumerate(tabs, start=1):
             messages = [
                 {
                     **message,
@@ -364,7 +368,10 @@ class ChatController:
         if tab_uuid:
             tabs = {tab["uuid"] for tab in self.history.tabs()}
             if tab_uuid not in tabs:
-                self.history.create_tab(tab_uuid=tab_uuid)
+                self.history.create_tab(
+                    name=str(data.get("tab_name") or "").strip(),
+                    tab_uuid=tab_uuid,
+                )
             self.history.active_tab_uuid = tab_uuid
         return tab_uuid
 
@@ -1292,6 +1299,8 @@ class ChatController:
         self._bind_request_tab()
         self.media.ensure_backfilled(self.history)
         self.history.messages([])
+        if self.history.active_tab_uuid:
+            self.history.delete_tab(self.history.active_tab_uuid)
         self.media.delete_scope("active")
         return jsonify({"message": "Chat cleared."})
 

@@ -449,6 +449,46 @@ class ChatRepository:
             tabs = self.tabs()
         return tabs
 
+    def content_tabs(self):
+        """Return only tabs that own messages, pruning empty tab records."""
+        tabs = self.tabs()
+        with self.store.transaction() as connection:
+            legacy = connection.execute(
+                "SELECT 1 FROM chat_messages "
+                "WHERE tab_uuid = '' OR tab_uuid IS NULL LIMIT 1"
+            ).fetchone()
+            if legacy:
+                if not tabs:
+                    tab_uuid = str(uuid.uuid4())
+                    connection.execute(
+                        "INSERT INTO chat_tabs (uuid, name, position) "
+                        "VALUES (?, ?, ?)",
+                        (tab_uuid, "", 0),
+                    )
+                    tabs = [
+                        {"id": 0, "uuid": tab_uuid, "name": "", "position": 0}
+                    ]
+                connection.execute(
+                    "UPDATE chat_messages SET tab_uuid = ? "
+                    "WHERE tab_uuid = '' OR tab_uuid IS NULL",
+                    (tabs[0]["uuid"],),
+                )
+            for tab in tabs:
+                row = connection.execute(
+                    "SELECT 1 FROM chat_messages WHERE tab_uuid = ? LIMIT 1",
+                    (tab["uuid"],),
+                ).fetchone()
+                if not row:
+                    connection.execute(
+                        "DELETE FROM chat_tabs WHERE uuid = ?",
+                        (tab["uuid"],),
+                    )
+        return [
+            tab
+            for tab in self.tabs()
+            if self.messages(tab_uuid=tab["uuid"])
+        ]
+
     def create_tab(self, name="", tab_uuid=None):
         tabs = self.tabs()
         position = (max((tab["position"] for tab in tabs), default=-1) + 1)
