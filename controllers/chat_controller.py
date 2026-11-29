@@ -2213,6 +2213,13 @@ class ChatController:
             self.media.replace_active_from_messages(self.history.messages())
         return jsonify({"message": "Request aborted.", "deleted": deleted})
 
+    def delete_last_compacted(self):
+        self.media.ensure_backfilled(self.history)
+        deleted = self.history.delete_last_compacted()
+        if deleted:
+            self.media.replace_active_from_messages(self.history.messages())
+        return jsonify({"message": "Compacted summary deleted.", "deleted": deleted})
+
     def saved_chat(self, action):
         """List, save, load, replace, or delete a named chat."""
         self.media.ensure_backfilled(self.history)

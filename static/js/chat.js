@@ -1677,6 +1677,39 @@
             header.appendChild(createResponseMeters(meta));
         }
         appendMessageTimestamp(header, meta && meta.created_at);
+        if (meta && meta.compacted) {
+            const topRight = document.createElement("div");
+            topRight.className = "chat-compacted-topright";
+            const ts = header.querySelector(".chat-message-timestamp");
+            if (ts) topRight.appendChild(ts);
+            const trashBtn = document.createElement("button");
+            trashBtn.type = "button";
+            trashBtn.className = "chat-delete-compacted-button";
+            trashBtn.title = "Delete compacted summary";
+            trashBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            trashBtn.addEventListener("click", async () => {
+                try {
+                    const response = await fetch("/chat/delete_last_compacted", { method: "POST" });
+                    const data = await response.json();
+                    if (data.deleted) {
+                        div.remove();
+                        const compactedIndex = chatContext.messages.findLastIndex(
+                            (message) => Boolean(message && message.compacted)
+                        );
+                        if (compactedIndex >= 0) {
+                            chatContext.messages.splice(compactedIndex, 1);
+                        }
+                        if (typeof updateTokenUsage === "function") updateTokenUsage();
+                    } else {
+                        window.alert("Delete failed");
+                    }
+                } catch (error) {
+                    window.alert("Delete failed");
+                }
+            });
+            topRight.appendChild(trashBtn);
+            div.appendChild(topRight);
+        }
         div.appendChild(header);
         if (role === "assistant" && meta) {
             const metaRow = document.createElement("span");
@@ -6473,6 +6506,23 @@
         updateCompactButtonVisibility();
     };
 
+    window.deleteLastCompacted = async () => {
+        try {
+            const response = await fetch("/chat/delete_last_compacted", { method: "POST" });
+            const data = await response.json();
+            if (data.deleted) {
+                const last = document.querySelector(".chat-message--compacted:last-of-type");
+                if (last) last.remove();
+                const idx = chatContext.messages.findLastIndex((m) => m && m.compacted);
+                if (idx >= 0) chatContext.messages.splice(idx, 1);
+                updateTokenUsage();
+            } else {
+                window.alert("Delete failed");
+            }
+        } catch (error) {
+            window.alert("Delete failed");
+        }
+    };
     if (historySwitch) {
         const savedHistoryState =
             (window.CairnmarkChatAttachmentSettings &&

@@ -127,6 +127,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/delete_last_compacted",
+        "chat_delete_last_compacted",
+        chat_controller.delete_last_compacted,
+        ("POST",),
+    ),
+    (
         "/chat/mineru_available",
         "chat_mineru_available",
         chat_controller.mineru_available,

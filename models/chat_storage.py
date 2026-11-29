@@ -256,6 +256,19 @@ class ChatRepository:
             connection.execute("DELETE FROM chat_messages WHERE id = ?", (row[0],))
         return True
 
+    def delete_last_compacted(self):
+        """Remove the most recent compacted summary message."""
+        if not self.store.path().exists():
+            return False
+        with self.store.transaction() as connection:
+            row = connection.execute(
+                "SELECT id FROM chat_messages WHERE compacted = 1 ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            if not row:
+                return False
+            connection.execute("DELETE FROM chat_messages WHERE id = ?", (row[0],))
+        return True
+
     def update_webpage_previews(self, message_id, previews):
         """Attach captured webpage metadata to one assistant message."""
         rowcount, _lastrowid = self.store.execute(
