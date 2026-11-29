@@ -166,6 +166,11 @@ percentage when the model's context size is known.
 Compaction is model-generated summarization, not lossless archiving. Save or
 export important conversations before compacting them.
 
+The trash icon on a compacted summary bubble deletes that compacted summary from
+the stored conversation. The earlier messages remain in history and become the
+active context again, so both context meters are recounted immediately using the
+current **Prev. messages** setting.
+
 ---
 
 ## Attachments
