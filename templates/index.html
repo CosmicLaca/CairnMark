@@ -1193,6 +1193,13 @@
       {% for message in chat_messages %}{"input_tokens": {{ message.input_tokens or 0 }}, "output_tokens": {{ message.output_tokens or 0 }}, "compacted": {{ message.compacted|tojson }}}{% if not loop.last %},{% endif %}
       {% endfor %}
     ];
+    window.CairnmarkChatTabTokens = {
+      {% for tab in chat_tabs %}
+      {{ tab.uuid|tojson }}: [
+        {% for message in tab.messages %}{"input_tokens": {{ message.input_tokens or 0 }}, "output_tokens": {{ message.output_tokens or 0 }}, "compacted": {{ message.compacted|tojson }}}{% if not loop.last %},{% endif %}{% endfor %}
+      ]{% if not loop.last %},{% endif %}
+      {% endfor %}
+    };
   </script>
   <script>
     window.CairnmarkChatAttachmentSettings = {

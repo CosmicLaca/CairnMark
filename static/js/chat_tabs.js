@@ -51,6 +51,9 @@
                 visibleHistory.scrollTop = visibleHistory.scrollHeight;
             }
             notifyActiveHistory();
+            if (typeof window.setActiveChatTokenState === "function") {
+                window.setActiveChatTokenState(id);
+            }
         };
 
         window.getActiveTabUuid = () => {

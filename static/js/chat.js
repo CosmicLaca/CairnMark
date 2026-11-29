@@ -49,6 +49,23 @@
     const chatContext = new window.CairnmarkChatContextState(
         window.CairnmarkChatMessageTokens
     );
+    // Keep token totals per tab so the context meters follow the active tab.
+    const tabTokenState = new Map();
+    Object.entries(window.CairnmarkChatTabTokens || {}).forEach(
+        ([uuid, tokens]) => {
+            tabTokenState.set(uuid, Array.isArray(tokens) ? tokens.slice() : []);
+        }
+    );
+    let activeTokenTabUuid = "";
+    window.setActiveChatTokenState = (uuid) => {
+        const nextUuid = String(uuid || "");
+        if (!nextUuid || nextUuid === activeTokenTabUuid) return;
+        tabTokenState.set(activeTokenTabUuid, chatContext.messages.slice());
+        activeTokenTabUuid = nextUuid;
+        const next = tabTokenState.get(nextUuid) || [];
+        chatContext.messages = next.slice();
+        if (typeof updateTokenUsage === "function") updateTokenUsage();
+    };
     const saveBtn = document.querySelector("[data-chat-save-settings]");
     const clearBtn = document.querySelector("[data-chat-clear]");
     const compactBtn = document.querySelector("[data-chat-compact]");
