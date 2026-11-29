@@ -2686,14 +2686,6 @@
             renderHistory(messages);
             if (typeof window.setActiveTabLabel === "function") {
                 window.setActiveTabLabel(name);
-                fetch("/chat/tabs/rename", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        tab_uuid: currentTabUuid(),
-                        name,
-                    }),
-                }).catch(() => {});
             }
             replaceChatLocalFiles(payload.attachments || []);
             chatContext.replace(messages.map((message) => ({

@@ -192,7 +192,10 @@ CHAT_STORE = SQLiteStore(
     schema=CHAT_SCHEMA,
     columns={
         "chat_messages": LATER_MESSAGE_COLUMNS,
-        "chat_tabs": {"uuid": "TEXT NOT NULL DEFAULT ''"},
+        "chat_tabs": {
+            "uuid": "TEXT NOT NULL DEFAULT ''",
+            "updated_at": "TEXT NOT NULL DEFAULT ''",
+        },
     },
 )
 

@@ -21,7 +21,7 @@ def init_storage(app):
     application_info_store.configure(app)
     model_store.configure(app)
     SETTINGS_STORE.configure(app)
-    CHAT_STORE.configure(app, create=False)
+    CHAT_STORE.configure(app)
     creator_settings_store.configure(app)
     MEDIA_STORE.configure(app)
     mcp_settings_store.configure(app)

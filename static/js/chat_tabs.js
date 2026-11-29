@@ -55,9 +55,16 @@
         window.setActiveTabLabel = (text) => {
             const tab = tabs().find((item) => item.classList.contains("is-active"));
             const label = tab ? tab.querySelector(".chat-tab-label") : null;
-            if (label && text) {
-                label.textContent = String(text);
-            }
+            if (!label || !text) return;
+            label.textContent = String(text);
+            fetch("/chat/tabs/rename", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    tab_uuid: tab.dataset.chatTabIndex,
+                    name: label.textContent,
+                }),
+            }).catch(() => {});
         };
 
         window.resetActiveTabLabel = () => {
