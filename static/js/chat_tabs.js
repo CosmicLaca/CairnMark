@@ -44,6 +44,12 @@
             tabPanels().forEach((panel) => {
                 panel.classList.toggle("is-active", panel.dataset.chatTabIndex === id);
             });
+            // Hidden panels have no layout, so scroll only after the panel
+            // becomes visible. Reading scrollHeight forces the needed layout.
+            const visibleHistory = activeHistory();
+            if (visibleHistory) {
+                visibleHistory.scrollTop = visibleHistory.scrollHeight;
+            }
             notifyActiveHistory();
         };
 

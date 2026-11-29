@@ -7018,7 +7018,10 @@
     });
     if (!modelStateInitialized) setTimeout(updateMoreParamsButtonState, 0);
 
-    if (activeChatHistory) {
-        activeChatHistory.scrollTop = activeChatHistory.scrollHeight;
-    }
+    // Scroll every loaded tab's chat body to the newest message, not just
+    // the initially active one. Server-rendered panels already contain all
+    // their messages at this point, so each container has its final height.
+    document.querySelectorAll(".chat-history").forEach((history) => {
+        history.scrollTop = history.scrollHeight;
+    });
 })();
