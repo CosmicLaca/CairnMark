@@ -1200,6 +1200,12 @@
       ]{% if not loop.last %},{% endif %}
       {% endfor %}
     };
+    window.CairnmarkChatTabAttachments = {
+      {% for tab in chat_tabs %}
+      {{ tab.uuid|tojson }}: {{ tab.attachments|tojson }}{% if not loop.last %},{% endif %}
+      {% endfor %}
+    };
+    window.CairnmarkActiveChatTabUuid = {{ (chat_tabs[0].uuid if chat_tabs else '')|tojson }};
   </script>
   <script>
     window.CairnmarkChatAttachmentSettings = {

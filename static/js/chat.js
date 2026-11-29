@@ -56,7 +56,7 @@
             tabTokenState.set(uuid, Array.isArray(tokens) ? tokens.slice() : []);
         }
     );
-    let activeTokenTabUuid = "";
+    let activeTokenTabUuid = window.CairnmarkActiveChatTabUuid || "";
     window.setActiveChatTokenState = (uuid) => {
         const nextUuid = String(uuid || "");
         if (!nextUuid || nextUuid === activeTokenTabUuid) return;
@@ -240,6 +240,14 @@
     let reverseImageSource = "";
     let reverseImageIsExternal = false;
     const chatLocalFiles = new Map();
+    // Each tab owns its own attachment list, keyed by the tab's UUID.
+    const tabAttachmentState = new Map();
+    Object.entries(window.CairnmarkChatTabAttachments || {}).forEach(
+        ([uuid, items]) => {
+            tabAttachmentState.set(uuid, Array.isArray(items) ? items.slice() : []);
+        }
+    );
+    let activeAttachmentTabUuid = window.CairnmarkActiveChatTabUuid || "";
     let chatFileImageHover = null;
 
     const categoryForFilename = (filename) => {
@@ -581,6 +589,18 @@
     };
 
     replaceChatLocalFiles(window.CairnmarkChatLocalAttachments || []);
+
+    window.setActiveChatAttachments = (uuid) => {
+        const nextUuid = String(uuid || "");
+        if (!nextUuid || nextUuid === activeAttachmentTabUuid) return;
+        tabAttachmentState.set(
+            activeAttachmentTabUuid,
+            [...chatLocalFiles.values()]
+        );
+        activeAttachmentTabUuid = nextUuid;
+        replaceChatLocalFiles(tabAttachmentState.get(nextUuid) || []);
+    };
+
     chatFileList?.addEventListener("scroll", hideChatFileImageHover);
     chatFileAccordion?.addEventListener("toggle", () => {
         if (!chatFileAccordion.open) hideChatFileImageHover();

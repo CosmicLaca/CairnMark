@@ -191,6 +191,10 @@ class ChatController:
         payload["model_context_window"] = model_context_window
         return payload
 
+    def _active_attachments(self):
+        """Return accordion items from the active tab's chat body only."""
+        return self.media.items_from_messages(self.history.messages())
+
     def context(self):
         settings = CHAT_SETTINGS.form()
         self.media.ensure_backfilled(self.history)
@@ -214,6 +218,7 @@ class ChatController:
                 **tab,
                 "label": tab.get("name") or f"Chat {index}",
                 "messages": messages,
+                "attachments": self.media.items_from_messages(messages),
             })
         attachment_settings = CHAT_SETTINGS.group("attachments")
         return {
@@ -232,7 +237,9 @@ class ChatController:
             "mineru_settings": CHAT_SETTINGS.group("mineru"),
             "chat_tabs": chat_tabs,
             "chat_messages": chat_tabs[0]["messages"] if chat_tabs else [],
-            "chat_local_attachments": self.media.list(),
+            "chat_local_attachments": (
+                chat_tabs[0]["attachments"] if chat_tabs else []
+            ),
             "active_models": self.service.active_models(),
             "saved_chats": self.history.saved("list", "chat"),
             "saved_system_prompts": self.history.saved("list", "system_prompt"),
@@ -508,7 +515,7 @@ class ChatController:
                 chat_request,
                 request_body,
             )
-            payload["local_attachments"] = self.media.list()
+            payload["local_attachments"] = self._active_attachments()
             payload["messages"] = self.history.messages()
             return jsonify(payload), 502
 
@@ -604,7 +611,7 @@ class ChatController:
                     chat_request,
                     request_body,
                 )
-                payload["local_attachments"] = self.media.list()
+                payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self.history.messages()
                 return jsonify(payload), 422
             except Exception as error:  # noqa: BLE001
@@ -622,7 +629,7 @@ class ChatController:
                     chat_request,
                     request_body,
                 )
-                payload["local_attachments"] = self.media.list()
+                payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self.history.messages()
                 return jsonify(payload), 502
             elapsed = round(time.monotonic() - started, 2)
@@ -669,7 +676,7 @@ class ChatController:
                 + self.media.external_records(response_text)
                 + tool_preview_records
             )
-            payload["local_attachments"] = self.media.list()
+            payload["local_attachments"] = self._active_attachments()
             payload["message_id"] = assistant_id
             payload["messages"] = self.history.messages()
             speed = self._record_response_speed(
@@ -813,7 +820,7 @@ class ChatController:
                     + self.media.external_records(response_text)
                     + tool_preview_records
                 )
-                payload["local_attachments"] = self.media.list()
+                payload["local_attachments"] = self._active_attachments()
                 payload["message_id"] = assistant_id
                 speed = self._record_response_speed(
                     provider,
@@ -837,7 +844,7 @@ class ChatController:
                     chat_request,
                     request_body,
                 )
-                payload["local_attachments"] = self.media.list()
+                payload["local_attachments"] = self._active_attachments()
                 yield f"data: {json.dumps(payload)}\n\n"
 
         return Response(
@@ -1144,7 +1151,7 @@ class ChatController:
         self.media.add_active(records)
         return jsonify({
             "previews": previews,
-            "attachments": self.media.list(),
+            "attachments": self._active_attachments(),
         })
 
     def save_settings(self):
@@ -1350,7 +1357,7 @@ class ChatController:
         return jsonify({
             "message": "Chat imported.",
             "messages": self._messages_with_context_windows(restored),
-            "attachments": self.media.list(),
+            "attachments": self._active_attachments(),
         })
 
     def _mineru_check(
@@ -2265,7 +2272,7 @@ class ChatController:
         return jsonify({
             "content": extracted,
             "local_filename": local_filename,
-            "attachments": self.media.list(),
+            "attachments": self._active_attachments(),
         })
 
     def abort(self):
@@ -2315,7 +2322,7 @@ class ChatController:
                     "message": "Chat loaded.",
                     "name": name,
                     "messages": messages,
-                    "attachments": self.media.list(),
+                    "attachments": self._active_attachments(),
                 }
             )
         if action == "replace":

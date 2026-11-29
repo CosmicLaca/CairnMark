@@ -285,8 +285,8 @@ class ChatMediaService:
             )
         self.repository.metadata(BACKFILL_KEY, "complete")
 
-    def list(self, scope_type="active", scope_name=""):
-        """Return accordion-ready records with current local availability."""
+    def _items_from_records(self, records):
+        """Convert media records into accordion-ready display items."""
         preview_directory = (
             Path(current_app.config["CHAT_DATABASE_PATH"]).parent / "preview"
         ).resolve()
@@ -294,7 +294,7 @@ class ChatMediaService:
             current_app.config["GENERATED_DOCUMENT_DIRECTORY"]
         ).resolve()
         items = []
-        for record in self.repository.list(scope_type, scope_name):
+        for record in records:
             source = record["source"]
             locator = record["locator"]
             if source == "preview":
@@ -319,6 +319,26 @@ class ChatMediaService:
                 "exists": exists,
                 "category": record["category"],
             })
+        return items
+
+    def list(self, scope_type="active", scope_name=""):
+        """Return accordion-ready records with current local availability."""
+        return self._items_from_records(
+            self.repository.list(scope_type, scope_name)
+        )
+
+    def items_from_messages(self, messages):
+        """Return accordion-ready items for one chat body, by its own content."""
+        items = []
+        seen = set()
+        for item in self._items_from_records(
+            self.records_from_messages(messages)
+        ):
+            key = (item["kind"], item["filename"])
+            if key in seen:
+                continue
+            seen.add(key)
+            items.append(item)
         return items
 
     def add_active(self, records):

@@ -54,6 +54,9 @@
             if (typeof window.setActiveChatTokenState === "function") {
                 window.setActiveChatTokenState(id);
             }
+            if (typeof window.setActiveChatAttachments === "function") {
+                window.setActiveChatAttachments(id);
+            }
         };
 
         window.getActiveTabUuid = () => {
