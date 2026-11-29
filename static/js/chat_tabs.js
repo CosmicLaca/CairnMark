@@ -1,0 +1,133 @@
+(() => {
+    "use strict";
+
+    const MAX_TABS = 10;
+    const EMPTY_STATE_HTML =
+        '<div class="chat-empty-state" data-chat-empty>' +
+        '<span class="chat-empty-mark" aria-hidden="true">◇</span>' +
+        "<strong>Conversation ready</strong>" +
+        "<p>Choose an active model in the setup panel, then write the first message below.</p>" +
+        "</div>";
+
+    const init = () => {
+        const root = document.querySelector("[data-chat-tabs]");
+        if (!root) return;
+        const bar = root.querySelector("[data-chat-tab-bar]");
+        const panels = root.querySelector("[data-chat-tab-panels]");
+        const addButton = root.querySelector("[data-chat-tab-add]");
+        if (!bar || !panels || !addButton) return;
+
+        let tabIdCounter = 0;
+        let labelCounter = panels.querySelectorAll("[data-chat-tab-panel]").length || 1;
+
+        const tabs = () => Array.from(bar.querySelectorAll("[data-chat-tab]"));
+        const tabPanels = () => Array.from(panels.querySelectorAll("[data-chat-tab-panel]"));
+
+        const activeHistory = () => {
+            const panel = tabPanels().find((item) => item.classList.contains("is-active"));
+            return panel ? panel.querySelector(".chat-history") : null;
+        };
+
+        const notifyActiveHistory = () => {
+            if (typeof window.setActiveChatHistory === "function") {
+                window.setActiveChatHistory(activeHistory());
+            }
+        };
+
+        const activate = (tab) => {
+            const id = tab.dataset.chatTabIndex;
+            tabs().forEach((item) => {
+                const active = item === tab;
+                item.classList.toggle("is-active", active);
+                item.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            tabPanels().forEach((panel) => {
+                panel.classList.toggle("is-active", panel.dataset.chatTabIndex === id);
+            });
+            notifyActiveHistory();
+        };
+
+        const updateAddVisibility = () => {
+            addButton.hidden = tabs().length >= MAX_TABS;
+        };
+
+        const createTab = () => {
+            if (tabs().length >= MAX_TABS) return;
+            labelCounter += 1;
+            const tabId = String(++tabIdCounter + 1000);
+            const label = "Chat " + labelCounter;
+
+            const tab = document.createElement("div");
+            tab.className = "chat-tab";
+            tab.dataset.chatTab = "";
+            tab.dataset.chatTabIndex = tabId;
+            tab.setAttribute("role", "tab");
+            tab.tabIndex = 0;
+            tab.innerHTML =
+                '<span class="chat-tab-label"></span>' +
+                '<button type="button" class="chat-tab-close" data-chat-tab-close aria-label="Close tab">×</button>';
+            tab.querySelector(".chat-tab-label").textContent = label;
+            bar.insertBefore(tab, addButton);
+
+            const panel = document.createElement("div");
+            panel.className = "chat-tab-panel";
+            panel.dataset.chatTabPanel = "";
+            panel.dataset.chatTabIndex = tabId;
+
+            const history = document.createElement("div");
+            history.className = "chat-history";
+            history.innerHTML = EMPTY_STATE_HTML;
+            panel.appendChild(history);
+            panels.appendChild(panel);
+
+            updateAddVisibility();
+            activate(tab);
+        };
+
+        bar.addEventListener("click", (event) => {
+            const closeButton = event.target.closest("[data-chat-tab-close]");
+            if (closeButton) {
+                event.stopPropagation();
+                const tab = closeButton.closest("[data-chat-tab]");
+                if (!tab || tab.dataset.chatTabIndex === "0") return;
+                const panel = panels.querySelector(
+                    '[data-chat-tab-panel][data-chat-tab-index="' + tab.dataset.chatTabIndex + '"]'
+                );
+                const wasActive = tab.classList.contains("is-active");
+                tab.remove();
+                if (panel) panel.remove();
+                if (wasActive) {
+                    const remaining = tabs();
+                    if (remaining.length) {
+                        activate(remaining[Math.min(remaining.length - 1, 0)]);
+                    }
+                }
+                updateAddVisibility();
+                return;
+            }
+            const tab = event.target.closest("[data-chat-tab]");
+            if (tab) activate(tab);
+        });
+
+        bar.addEventListener("keydown", (event) => {
+            const tab = event.target.closest("[data-chat-tab]");
+            if (!tab) return;
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                activate(tab);
+            }
+        });
+
+        addButton.addEventListener("click", createTab);
+
+        const firstTab = bar.querySelector("[data-chat-tab]");
+        if (firstTab) activate(firstTab);
+        updateAddVisibility();
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
+    }
+})();

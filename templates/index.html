@@ -141,7 +141,16 @@
       </div>
     </details>
 
-    <div class="chat-history" data-chat-history>
+    <div class="chat-tabs" data-chat-tabs>
+      <div class="chat-tab-bar" data-chat-tab-bar role="tablist" aria-label="Chat tabs">
+        <div class="chat-tab is-active" data-chat-tab data-chat-tab-index="0" role="tab" aria-selected="true" tabindex="0">
+          <span class="chat-tab-label">Chat 1</span>
+        </div>
+        <button type="button" class="chat-tab-add" data-chat-tab-add aria-label="Add chat tab" title="Add chat tab">+</button>
+      </div>
+      <div class="chat-tab-panels" data-chat-tab-panels>
+        <div class="chat-tab-panel is-active" data-chat-tab-panel data-chat-tab-index="0">
+          <div class="chat-history" data-chat-history>
       <div class="chat-empty-state" data-chat-empty{% if chat_messages %} hidden{% endif %}>
         <span class="chat-empty-mark" aria-hidden="true">◇</span>
         <strong>Conversation ready</strong>
@@ -363,6 +372,9 @@
           {% endif %}
         </div>
       {% endfor %}
+          </div>
+        </div>
+      </div>
     </div>
 
     <form class="chat-input-form" data-chat-form>
@@ -1198,4 +1210,5 @@
   <script src="{{ url_for('static', filename='js/chat_context.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/model_select_filter.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/chat_tabs.js') }}" defer></script>
 {% endblock %}

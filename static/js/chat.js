@@ -2,8 +2,13 @@
     "use strict";
 
     const api = window.CairnmarkApi;
-    const historyEl = document.querySelector("[data-chat-history]");
-    const emptyStateEl = document.querySelector("[data-chat-empty]");
+    const firstHistoryEl = document.querySelector("[data-chat-history]") || document.querySelector(".chat-history");
+    let activeChatHistory = firstHistoryEl;
+    let activeEmptyStateEl = activeChatHistory ? activeChatHistory.querySelector("[data-chat-empty]") : null;
+    window.setActiveChatHistory = (history) => {
+        if (history) activeChatHistory = history;
+        activeEmptyStateEl = activeChatHistory ? activeChatHistory.querySelector("[data-chat-empty]") : null;
+    };
     const inputEl = document.querySelector("[data-chat-input]");
     const sendBtn = document.querySelector("[data-chat-send]");
     const modelSelect = document.querySelector("[data-chat-model]");
@@ -788,8 +793,8 @@
         video.addEventListener("ended", () => { video.currentTime = 0; });
     });
 
-    if (historyEl) {
-        historyEl.addEventListener("mouseover", (event) => {
+    if (activeChatHistory) {
+        document.addEventListener("mouseover", (event) => {
             const img = event.target && event.target.closest
                 ? event.target.closest(".chat-user-preview")
                 : null;
@@ -797,7 +802,7 @@
                 showHoverPreview(img.src, event);
             }
         });
-        historyEl.addEventListener("mousemove", (event) => {
+        document.addEventListener("mousemove", (event) => {
             const img = event.target && event.target.closest
                 ? event.target.closest(".chat-user-preview")
                 : null;
@@ -805,7 +810,7 @@
                 positionHoverPreview(event);
             }
         });
-        historyEl.addEventListener("mouseout", (event) => {
+        document.addEventListener("mouseout", (event) => {
             const img = event.target && event.target.closest
                 ? event.target.closest(".chat-user-preview")
                 : null;
@@ -818,7 +823,7 @@
                 }
             }
         });
-        historyEl.addEventListener("click", (event) => {
+        document.addEventListener("click", (event) => {
             const button = event.target.closest("[data-reverse-image-src]");
             if (!button || !reverseImageModal || !reverseImagePreview) return;
             reverseImageSource = button.dataset.reverseImageSrc || "";
@@ -902,16 +907,16 @@
     };
 
     const syncEmptyState = () => {
-        if (!historyEl || !emptyStateEl) return;
-        const hasMessages = Boolean(historyEl.querySelector(".chat-message"));
+        if (!activeChatHistory || !activeEmptyStateEl) return;
+        const hasMessages = Boolean(activeChatHistory.querySelector(".chat-message"));
         if (hasMessages) {
-            emptyStateEl.remove();
+            activeEmptyStateEl.remove();
             return;
         }
-        if (!emptyStateEl.isConnected) {
-            historyEl.prepend(emptyStateEl);
+        if (!activeEmptyStateEl.isConnected) {
+            activeChatHistory.prepend(activeEmptyStateEl);
         }
-        emptyStateEl.hidden = false;
+        activeEmptyStateEl.hidden = false;
     };
 
     const externalImageDownloadUrl = "/chat/external_image_download";
@@ -1630,7 +1635,7 @@
     };
 
     const appendMessage = (role, content, meta) => {
-        if (!historyEl) return;
+        if (!activeChatHistory) return;
         const div = document.createElement("div");
         div.className = `chat-message chat-message--${role}`;
         if (meta && meta.compacted) {
@@ -1944,20 +1949,20 @@
             const separator = document.createElement("hr");
             separator.className = "chat-turn-separator";
             separator.setAttribute("aria-hidden", "true");
-            historyEl.appendChild(separator);
+            activeChatHistory.appendChild(separator);
         }
-        historyEl.appendChild(div);
+        activeChatHistory.appendChild(div);
         addChatLocalFiles(meta?.local_attachments || []);
         syncEmptyState();
-        historyEl.scrollTop = historyEl.scrollHeight;
+        activeChatHistory.scrollTop = activeChatHistory.scrollHeight;
         return div;
     };
 
     const renderHistory = (messages) => {
-        if (!historyEl) return;
+        if (!activeChatHistory) return;
         hideHoverPreview();
         replaceChatLocalFiles([]);
-        historyEl.replaceChildren(emptyStateEl);
+        activeChatHistory.replaceChildren(activeEmptyStateEl);
         (messages || []).forEach((m) => {
             appendMessage(m.role, m.content, {
                 provider: m.provider,
@@ -2027,7 +2032,7 @@
     };
 
     const showLoading = (onAbort, meta = {}) => {
-        if (!historyEl) return null;
+        if (!activeChatHistory) return null;
         const div = document.createElement("div");
         div.className = "chat-message chat-message--assistant is-loading";
         if (meta.compacted) {
@@ -2068,8 +2073,8 @@
             div.appendChild(streamContent);
         }
         div.appendChild(abortBtn);
-        historyEl.appendChild(div);
-        historyEl.scrollTop = historyEl.scrollHeight;
+        activeChatHistory.appendChild(div);
+        activeChatHistory.scrollTop = activeChatHistory.scrollHeight;
         return {
             element: div,
             tokenCount,
@@ -2102,7 +2107,7 @@
             loading.spinner.hidden = true;
             loading.loadingText.hidden = true;
             loading.tokenCount.hidden = true;
-            historyEl.scrollTop = historyEl.scrollHeight;
+            activeChatHistory.scrollTop = activeChatHistory.scrollHeight;
         };
         if (flush) {
             if (loading.renderFrame !== null) {
@@ -2151,7 +2156,7 @@
         return videoFpsValues[index] != null ? videoFpsValues[index] : 2;
     };
 
-    const hasChatMessages = () => Boolean(historyEl?.querySelector(".chat-message"));
+    const hasChatMessages = () => Boolean(activeChatHistory?.querySelector(".chat-message"));
 
     const handleSend = async () => {
         const message = inputEl?.value?.trim() || "";
@@ -2497,8 +2502,8 @@
         }
         try {
             await api.request("/chat/clear", { method: "POST" });
-            if (historyEl) {
-                historyEl.replaceChildren(emptyStateEl);
+            if (activeChatHistory) {
+                activeChatHistory.replaceChildren(activeEmptyStateEl);
                 syncEmptyState();
             }
             if (savedSelect) savedSelect.value = "";
@@ -2667,8 +2672,8 @@
                 body: { name },
             });
             await refreshSavedChats("");
-            if (historyEl) {
-                historyEl.replaceChildren(emptyStateEl);
+            if (activeChatHistory) {
+                activeChatHistory.replaceChildren(activeEmptyStateEl);
                 syncEmptyState();
             }
             replaceChatLocalFiles([]);
@@ -3644,7 +3649,7 @@
                 globalToolSettings.capture_webpage_preview !== true
             );
         }
-        historyEl?.querySelectorAll(".chat-message--assistant .chat-content")
+        activeChatHistory?.querySelectorAll(".chat-message--assistant .chat-content")
             .forEach(hydrateWebpagePreviews);
         updateToolCapabilityStatus();
         updateToolScopeControl();
@@ -6313,8 +6318,8 @@
     };
 
     // Render server-side assistant messages as markdown.
-    if (historyEl) {
-        historyEl.querySelectorAll(".chat-message--assistant .chat-content").forEach((el) => {
+    if (activeChatHistory) {
+        activeChatHistory.querySelectorAll(".chat-message--assistant .chat-content").forEach((el) => {
             attachAssistantActions(el, el.dataset.raw || el.textContent);
         });
     }
@@ -6886,7 +6891,7 @@
     systemPromptEl?.addEventListener("change", clearSavedSystemPrompt);
 
     // Handle message-header actions and prompt/request-body modals (delegated).
-    historyEl?.addEventListener("click", (event) => {
+    document.addEventListener("click", (event) => {
         const useModelButton = event.target.closest("[data-chat-use-model]");
         if (useModelButton) {
             const provider = useModelButton.getAttribute("data-provider")?.trim() || "";
@@ -6973,7 +6978,7 @@
     });
     if (!modelStateInitialized) setTimeout(updateMoreParamsButtonState, 0);
 
-    if (historyEl) {
-        historyEl.scrollTop = historyEl.scrollHeight;
+    if (activeChatHistory) {
+        activeChatHistory.scrollTop = activeChatHistory.scrollHeight;
     }
 })();

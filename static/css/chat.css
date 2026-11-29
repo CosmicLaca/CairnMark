@@ -4908,3 +4908,70 @@
 .chat-model-subfilter .model-speedometer::after {
     display: none;
 }
+
+/* Chat tabs */
+.chat-tabs {
+    display: grid;
+}
+
+.chat-tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.chat-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid rgba(37, 107, 96, 0.22);
+    border-radius: 10px 10px 3px 3px;
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+}
+
+.chat-tab.is-active {
+    background: rgba(111, 214, 195, 0.18);
+    border-bottom-color: transparent;
+}
+
+.chat-tab-label {
+    white-space: nowrap;
+}
+
+.chat-tab-close {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 2px;
+    color: inherit;
+}
+
+.chat-tab-add {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px dashed rgba(37, 107, 96, 0.4);
+    background: transparent;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.chat-tab-panels {
+    position: relative;
+}
+
+.chat-tab-panel {
+    display: none;
+}
+
+.chat-tab-panel.is-active {
+    display: block;
+}
