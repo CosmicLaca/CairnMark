@@ -6851,6 +6851,23 @@
     });
 
     inputEl?.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowUp") {
+            const userContents = document.querySelectorAll(".chat-message--user .chat-content");
+            const lastUserContent = userContents.length
+                ? userContents[userContents.length - 1]
+                : null;
+            if (lastUserContent) {
+                event.preventDefault();
+                inputEl.value =
+                    lastUserContent.getAttribute("data-raw") ||
+                    lastUserContent.textContent ||
+                    "";
+                inputEl.focus();
+                const cursor = inputEl.value.length;
+                inputEl.setSelectionRange(cursor, cursor);
+            }
+            return;
+        }
         if (event.key === "Enter" && !event.shiftKey) {
             event.preventDefault();
             handleSend();
