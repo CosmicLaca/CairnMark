@@ -2522,7 +2522,7 @@
             return;
         }
         try {
-            await api.request("/chat/clear", { method: "POST", body: { tab_uuid: currentTabUuid() } });
+            await api.json("/chat/clear", { method: "POST", body: { tab_uuid: currentTabUuid() } });
             if (activeChatHistory) {
                 activeChatHistory.replaceChildren(activeEmptyStateEl);
                 syncEmptyState();
