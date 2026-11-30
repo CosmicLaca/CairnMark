@@ -2542,6 +2542,323 @@
         }
     };
 
+     const handleForkResponse = async (userMessageEl) => {
+         const contentEl = userMessageEl ? userMessageEl.querySelector(".chat-content") : null;
+         const prompt = contentEl
+             ? (contentEl.getAttribute("data-raw") || contentEl.textContent || "")
+             : "";
+         if (!prompt.trim()) {
+             window.alert("No request to answer again.");
+             return;
+         }
+         const settings = gatherSettings();
+         if (!settings.model) {
+             window.alert("Model is required.");
+             return;
+         }
+         if (globalToolsEnabled === null) {
+             await loadToolGlobalState();
+         }
+         let toolsAllowed;
+         if (
+             globalToolsEnabled === true
+             && enabledMcpServiceNames.length > 0
+             && globalToolSettings.tool_policy === "ask"
+         ) {
+             toolsAllowed = window.confirm("Allow the enabled tools for this response?");
+         }
+
+         let assistantEl = userMessageEl.nextElementSibling;
+         let tabsRoot = null;
+         if (assistantEl && assistantEl.classList && assistantEl.classList.contains("chat-response-tabs")) {
+             tabsRoot = assistantEl;
+         } else {
+             while (assistantEl && !(assistantEl.classList && assistantEl.classList.contains("chat-message--assistant"))) {
+                 assistantEl = assistantEl.nextElementSibling;
+             }
+             if (assistantEl) {
+                 tabsRoot = assistantEl.closest(".chat-response-tabs");
+             }
+         }
+         if (!tabsRoot && !assistantEl) {
+             window.alert("No response to attach the new answer to.");
+             return;
+         }
+         let bar = tabsRoot ? tabsRoot.querySelector(".chat-response-tab-bar") : null;
+         let panels = tabsRoot ? tabsRoot.querySelector(".chat-response-tab-panels") : null;
+         const tabCount = bar ? bar.querySelectorAll(".chat-response-tab").length : 0;
+         if (tabCount >= 10) {
+             window.alert("Maximum of 10 responses reached.");
+             return;
+         }
+
+         const { modal, history: modalHistory, close: closeModal } = openForkModal();
+         const prevHistory = activeChatHistory;
+         window.setActiveChatHistory(modalHistory);
+
+         const controller = new AbortController();
+         let aborted = false;
+         const streamResponseContent = Boolean(
+             streamResponsesSwitch
+             && streamResponsesSwitch.getAttribute("aria-checked") === "true"
+         );
+         const loadingEl = showLoading(() => {
+             aborted = true;
+             controller.abort();
+         }, { streamContent: streamResponseContent });
+
+         const requestBody = {
+             message: prompt,
+             ...settings,
+             history_limit: 0,
+             video_fps: selectedVideoFps(),
+             stream_responses: streamResponseContent,
+             cache_prompt: Boolean(
+                 promptCachingSwitch
+                 && promptCachingSwitch.getAttribute("aria-checked") === "true"
+             ),
+             auto_compact: Boolean(
+                 compactSwitch && compactSwitch.getAttribute("aria-checked") === "true"
+             ),
+         };
+         if (globalToolSettings.automatic_tool_scope === true) {
+             requestBody.automatic_tool_scope_selection = automaticToolScopeSelection();
+         }
+         if (typeof toolsAllowed === "boolean") {
+             requestBody.tools_allowed = toolsAllowed;
+         }
+         requestBody.tab_uuid = window.getActiveTabUuid?.() || "";
+         const modelParams = collectMoreParams();
+         Object.assign(modelParams, selectedReasoningParameters());
+         if (Object.keys(modelParams).length > 0) {
+             requestBody.model_params = modelParams;
+         }
+
+         let finalPayload = null;
+         let accumulated = "";
+         try {
+             const response = await fetch("/chat/send?stream=1", {
+                 method: "POST",
+                 headers: {
+                     "Content-Type": "application/json",
+                     Accept: "text/event-stream",
+                 },
+                 body: JSON.stringify(requestBody),
+                 signal: controller.signal,
+             });
+             if (!response.ok) {
+                 let payload = {};
+                 try { payload = await response.json(); } catch (error) { payload = {}; }
+                 const requestError = new Error(payload.error || `HTTP ${response.status}`);
+                 requestError.chatPayload = payload;
+                 throw requestError;
+             }
+             if (!response.body) {
+                 throw new Error("Streaming is not supported by this browser.");
+             }
+             const reader = response.body.getReader();
+             const decoder = new TextDecoder();
+             let buffer = "";
+             while (true) {
+                 const { done, value } = await reader.read();
+                 if (done) break;
+                 buffer += decoder.decode(value, { stream: true });
+                 const events = buffer.split("\n\n");
+                 buffer = events.pop() || "";
+                 for (const event of events) {
+                     const lines = event.split("\n");
+                     for (const line of lines) {
+                         if (!line.startsWith("data:")) continue;
+                         const raw = line.slice(5).trim();
+                         if (!raw) continue;
+                         let data;
+                         try { data = JSON.parse(raw); } catch (error) { continue; }
+                         if (data.type === "status") {
+                             if (loadingEl && loadingEl.loadingText) {
+                                 loadingEl.loadingText.textContent = data.text || "thinking…";
+                             }
+                         } else if (data.type === "chunk") {
+                             accumulated += data.text || "";
+                             if (streamResponseContent) {
+                                 renderStreamingBubble(loadingEl, accumulated);
+                             } else if (loadingEl && loadingEl.tokenCount) {
+                                 loadingEl.tokenCount.textContent = `${accumulated.length} chars`;
+                             }
+                         } else if (data.type === "done") {
+                             if (streamResponseContent) {
+                                 renderStreamingBubble(loadingEl, accumulated, { flush: true });
+                             } else if (loadingEl && loadingEl.tokenCount) {
+                                 loadingEl.tokenCount.textContent = `${accumulated.length} chars`;
+                             }
+                         } else if (data.type === "result") {
+                             finalPayload = data;
+                         } else if (data.type === "error") {
+                             const requestError = new Error(data.error || "Request failed");
+                             requestError.chatPayload = data;
+                             throw requestError;
+                         }
+                     }
+                 }
+             }
+         } catch (error) {
+             cancelStreamingBubble(loadingEl);
+             if (loadingEl && loadingEl.element) loadingEl.element.remove();
+             closeModal();
+             window.setActiveChatHistory(prevHistory);
+             if (!(error && error.name === "AbortError")) {
+                 const errorMessage = error && error.message ? error.message : String(error);
+                 window.alert(`Request failed: ${errorMessage}`);
+             }
+             return;
+         }
+
+         cancelStreamingBubble(loadingEl);
+         if (loadingEl && loadingEl.element) loadingEl.element.remove();
+         closeModal();
+
+         if (!tabsRoot) {
+             const converted = convertAssistantToResponseTabs(assistantEl);
+             tabsRoot = converted.tabsRoot;
+             bar = converted.bar;
+             panels = converted.panels;
+         }
+
+         const tempContainer = document.createElement("div");
+         window.setActiveChatHistory(tempContainer);
+         let newAssistantEl = null;
+         if (finalPayload) {
+             const generatedDocuments = Array.isArray(finalPayload.generated_documents)
+                 ? finalPayload.generated_documents : [];
+             if (finalPayload.response || generatedDocuments.length > 0) {
+                 chatContext.add({
+                     input_tokens: finalPayload.input_tokens || 0,
+                     output_tokens: finalPayload.output_tokens || 0,
+                     compacted: false,
+                 });
+                 updateTokenUsage();
+                 newAssistantEl = appendMessage("assistant", finalPayload.response, {
+                     provider: finalPayload.provider,
+                     model: finalPayload.model,
+                     time: finalPayload.time,
+                     input_tokens: finalPayload.input_tokens,
+                     output_tokens: finalPayload.output_tokens,
+                     model_context_window: finalPayload.model_context_window,
+                     saved_system_prompt_name: finalPayload.saved_system_prompt_name,
+                     system_prompt: finalPayload.system_prompt,
+                     request_body: finalPayload.request_body,
+                     used_tools: finalPayload.used_tools || [],
+                     generated_documents: generatedDocuments,
+                     local_attachments: finalPayload.local_attachments || [],
+                     message_id: finalPayload.message_id,
+                     webpage_previews: finalPayload.webpage_previews || [],
+                     capture_webpage_previews: !finalPayload.is_error && finalPayload.type !== "error",
+                     is_error: Boolean(finalPayload.is_error || finalPayload.type === "error"),
+                     created_at: finalPayload.created_at,
+                     speed_tier: finalPayload.speed_tier,
+                     average_tokens_per_second: finalPayload.average_tokens_per_second,
+                 });
+             }
+         } else if (accumulated) {
+             newAssistantEl = appendMessage("assistant", accumulated, {});
+         }
+         window.setActiveChatHistory(prevHistory);
+
+         if (!newAssistantEl) {
+             window.alert("No response received.");
+             return;
+         }
+
+         const newIndex = bar.querySelectorAll(".chat-response-tab").length;
+         const newPanel = document.createElement("div");
+         newPanel.className = "chat-response-tab-panel";
+         newPanel.dataset.responseTab = String(newIndex);
+         panels.appendChild(newPanel);
+         newPanel.appendChild(newAssistantEl);
+
+         const tabBtn = document.createElement("button");
+         tabBtn.type = "button";
+         tabBtn.className = "chat-response-tab";
+         tabBtn.dataset.responseTab = String(newIndex);
+         tabBtn.textContent = `Response ${newIndex + 1}`;
+         const usedModel = (finalPayload && (finalPayload.model || finalPayload.provider)) || settings.model;
+         tabBtn.title = `Used ${usedModel} model.`;
+         tabBtn.setAttribute("aria-label", tabBtn.title);
+         bar.appendChild(tabBtn);
+
+         bar.querySelectorAll(".chat-response-tab").forEach((t) => {
+             t.classList.toggle("is-active", t === tabBtn);
+         });
+         panels.querySelectorAll(".chat-response-tab-panel").forEach((p) => {
+             p.classList.toggle("is-active", p === newPanel);
+         });
+     };
+
+     const convertAssistantToResponseTabs = (assistantEl) => {
+         const parent = assistantEl.parentNode;
+         const tabsRoot = document.createElement("div");
+         tabsRoot.className = "chat-response-tabs";
+         const bar = document.createElement("div");
+         bar.className = "chat-response-tab-bar";
+         const panels = document.createElement("div");
+         panels.className = "chat-response-tab-panels";
+         const panel0 = document.createElement("div");
+         panel0.className = "chat-response-tab-panel is-active";
+         panel0.dataset.responseTab = "0";
+         panels.appendChild(panel0);
+         const tab0 = document.createElement("button");
+         tab0.type = "button";
+         tab0.className = "chat-response-tab is-active";
+         tab0.dataset.responseTab = "0";
+         tab0.textContent = "Response 1";
+         const _origRole = assistantEl.querySelector(".chat-role");
+         let _origModel = "";
+         if (_origRole) {
+             const _parts = String(_origRole.textContent || "").split("::");
+             _origModel = (_parts[_parts.length - 1] || "").trim();
+         }
+         tab0.title = _origModel ? `Used ${_origModel} model.` : "Used original response model.";
+         tab0.setAttribute("aria-label", tab0.title);
+         bar.appendChild(tab0);
+         tabsRoot.appendChild(bar);
+         tabsRoot.appendChild(panels);
+         if (parent) parent.insertBefore(tabsRoot, assistantEl);
+         panel0.appendChild(assistantEl);
+         assistantEl.dataset.responseTab = "0";
+         bar.addEventListener("click", (event) => {
+             const btn = event.target.closest(".chat-response-tab");
+             if (!btn) return;
+             const idx = btn.dataset.responseTab;
+             bar.querySelectorAll(".chat-response-tab").forEach((t) => {
+                 t.classList.toggle("is-active", t === btn);
+             });
+             panels.querySelectorAll(".chat-response-tab-panel").forEach((p) => {
+                 p.classList.toggle("is-active", p.dataset.responseTab === idx);
+             });
+         });
+         return { tabsRoot, bar, panels };
+     };
+
+     const openForkModal = () => {
+         const modal = document.createElement("div");
+         modal.className = "chat-fork-modal";
+         modal.innerHTML =
+             '<div class="chat-fork-modal__backdrop"></div>' +
+             '<div class="chat-fork-modal__panel">' +
+             '  <header class="chat-fork-modal__header">' +
+             '    <span>Answering again…</span>' +
+             '    <button type="button" class="chat-fork-modal__close" aria-label="Close">×</button>' +
+             "  </header>" +
+             '  <div class="chat-history chat-fork-modal__history"></div>' +
+             "</div>";
+         document.body.appendChild(modal);
+         const closeBtn = modal.querySelector(".chat-fork-modal__close");
+         const history = modal.querySelector(".chat-history");
+         const close = () => { modal.remove(); };
+         closeBtn.addEventListener("click", close);
+         modal.querySelector(".chat-fork-modal__backdrop").addEventListener("click", close);
+         return { modal, history, close };
+     };
+
     const handleSave = async () => {
         const settings = setupSettings();
         if (saveBtn) saveBtn.disabled = true;
@@ -7078,6 +7395,15 @@
     });
     if (!modelStateInitialized) setTimeout(updateMoreParamsButtonState, 0);
     updateForkButtonTooltips();
+
+    document.addEventListener("click", (event) => {
+        const forkBtn = event.target && event.target.closest
+            ? event.target.closest(".chat-user-fork-button")
+            : null;
+        if (!forkBtn) return;
+        const userMessageEl = forkBtn.closest(".chat-message--user");
+        if (userMessageEl) handleForkResponse(userMessageEl);
+    });
 
     // Scroll every loaded tab's chat body to the newest message, not just
     // the initially active one. Server-rendered panels already contain all
