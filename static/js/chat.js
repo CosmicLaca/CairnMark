@@ -7711,16 +7711,22 @@
             for (const [, els] of groups) {
                 if (els.length < 2) continue;
                 const first = els[0];
+                const prevUserBeforeMove =
+                    first.previousElementSibling
+                    && first.previousElementSibling.classList.contains("chat-message--user")
+                        ? first.previousElementSibling
+                        : null;
                 const userEl = document.querySelector(
                     `.chat-message--user[data-message-id="${first.dataset.parent || ""}"]`
-                );
-                const converted = convertAssistantToResponseTabs(
-                    first,
-                    userEl && userEl.dataset ? userEl.dataset.messageId : ""
-                );
+                ) || prevUserBeforeMove;
+                const userId = userEl && userEl.dataset ? userEl.dataset.messageId : "";
+                const converted = convertAssistantToResponseTabs(first, userId);
                 const bar = converted.bar;
                 const panels = converted.panels;
                 const tabsRoot = converted.tabsRoot;
+                if (userId && !tabsRoot.dataset.userMessageId) {
+                    tabsRoot.dataset.userMessageId = String(userId);
+                }
                 const firstRole = first.querySelector(".chat-role");
                 let firstModel = "";
                 if (firstRole) {
@@ -7757,11 +7763,8 @@
                     tabBtn.setAttribute("aria-label", tabBtn.title);
                     bar.appendChild(tabBtn);
                 }
-                const userEl2 = document.querySelector(
-                    `.chat-message--user[data-message-id="${first.dataset.parent || els[0] && els[0].dataset.parent}"]`
-                ) || first.previousElementSibling;
-                const defaultId = userEl2 && userEl2.dataset
-                    ? (userEl2.dataset.defaultResponse || "0")
+                const defaultId = userEl && userEl.dataset
+                    ? (userEl.dataset.defaultResponse || "0")
                     : "0";
                 // default tab activation
                 let defaultIdx = "0";
