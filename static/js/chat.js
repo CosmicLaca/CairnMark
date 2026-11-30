@@ -7860,7 +7860,7 @@
             if (frame.contentWindow === event.source) {
                 const isFull = frame.dataset.fullDoc !== "false";
                 const minH = isFull ? 120 : 400;
-                const maxH = 8000;
+                const maxH = 1000;
                 const reported = Number(data.height);
                 if (Number.isFinite(reported) && reported > 0) {
                     const h = Math.max(minH, Math.min(maxH, Math.ceil(reported + 20)));
