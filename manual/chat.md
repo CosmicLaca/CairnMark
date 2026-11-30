@@ -25,6 +25,19 @@ available.
 
 <img src="dialog-01.jpg" width="82%" alt="Chat conversation with assistant response details">
 
+### Message actions
+
+Each of your messages has small icons:
+
+- **Copy** puts the message text on the clipboard.
+- **Re-use** puts the message back into the message box, so you can edit it and
+  send it again.
+
+Assistant bubbles have **Raw** (show the unformatted answer) and **Copy**.
+
+The hint line above the message box lists the keyboard shortcuts: `Enter` sends,
+`Shift+Enter` adds a new line, and `↑` edits the last message.
+
 ### Filter the model list
 
 Provider buttons above the selector show one provider at a time. The icon row
@@ -138,6 +151,12 @@ The additional parameter modal is not part of the saved setup.
 **Stream responses** shows the answer as Markdown while it is generated. With
 streaming off, a loading bubble shows character progress until the full answer
 arrives. The switch is saved when you send a request.
+
+**Cache** turns prompt caching on or off. When it is on, the server can reuse
+the unchanged beginning of the conversation instead of processing it again,
+which usually makes follow-up replies start faster. Turn it off if you want
+every request to be processed from scratch, for example when comparing
+timings.
 
 **Abort** stops the active request and removes your unanswered last message.
 Completed assistant messages stay.

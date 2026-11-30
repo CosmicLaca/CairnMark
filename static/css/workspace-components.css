@@ -422,6 +422,7 @@
     padding: 13px 14px;
     line-height: 1.55;
     resize: vertical;
+    font-size: 11pt;
 }
 
 .select-shell select:focus,
