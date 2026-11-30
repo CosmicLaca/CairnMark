@@ -36,7 +36,8 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     tab_uuid TEXT NOT NULL DEFAULT '',
     parent INTEGER NOT NULL DEFAULT 0,
-    default_response INTEGER NOT NULL DEFAULT 0
+    default_response INTEGER NOT NULL DEFAULT 0,
+    feedback INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS saved_chats (
@@ -80,6 +81,7 @@ MESSAGE_COLUMNS = (
     "created_at",
     "parent",
     "default_response",
+    "feedback",
 )
 MESSAGE_DEFAULTS = {
     "role": "user",
@@ -105,6 +107,7 @@ MESSAGE_DEFAULTS = {
     "tab_uuid": "",
     "parent": 0,
     "default_response": 0,
+    "feedback": 1,
 }
 LATER_MESSAGE_COLUMNS = {
     "model_name": "TEXT NOT NULL DEFAULT ''",
@@ -128,6 +131,7 @@ LATER_MESSAGE_COLUMNS = {
     "tab_uuid": "TEXT NOT NULL DEFAULT ''",
     "parent": "INTEGER NOT NULL DEFAULT 0",
     "default_response": "INTEGER NOT NULL DEFAULT 0",
+    "feedback": "INTEGER NOT NULL DEFAULT 1",
 }
 SAVED_RECORDS = {
     "chat": ("saved_chats", "messages", True),
@@ -325,6 +329,21 @@ class ChatRepository:
             WHERE id = ? AND role = 'user'
             """,
             (int(assistant_id or 0), int(user_message_id)),
+        )
+        return rowcount > 0
+
+    def set_feedback(self, message_id, feedback):
+        """Store thumbs feedback for one assistant message."""
+        if not self.store.path().exists():
+            return False
+        value = 1 if int(feedback or 0) else 0
+        rowcount, _lastrowid = self.store.execute(
+            """
+            UPDATE chat_messages
+            SET feedback = ?
+            WHERE id = ? AND role = 'assistant'
+            """,
+            (value, int(message_id)),
         )
         return rowcount > 0
 

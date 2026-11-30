@@ -60,10 +60,25 @@
     const rebuildChatContextFromDom = () => {
         const history = activeChatHistory || document.querySelector(".chat-history");
         if (!history) return;
+        const excludedUserIds = new Set();
+        history.querySelectorAll(".chat-message--assistant").forEach((el) => {
+            const panel = el.closest(".chat-response-tab-panel");
+            if (panel && !panel.classList.contains("is-active")) return;
+            if (String(el.dataset.feedback ?? "1") === "0") {
+                const parent = String(el.dataset.parent || "");
+                if (parent && parent !== "0") {
+                    excludedUserIds.add(parent);
+                }
+            }
+        });
         const messages = [];
         history.querySelectorAll(".chat-message").forEach((el) => {
             const panel = el.closest(".chat-response-tab-panel");
             if (panel && !panel.classList.contains("is-active")) return;
+            const isAssistant = el.classList.contains("chat-message--assistant");
+            const isUser = el.classList.contains("chat-message--user");
+            if (isAssistant && String(el.dataset.feedback ?? "1") === "0") return;
+            if (isUser && excludedUserIds.has(String(el.dataset.messageId || ""))) return;
             messages.push({
                 input_tokens: Number(el.dataset.inputTokens || 0),
                 output_tokens: Number(el.dataset.outputTokens || 0),
@@ -1581,6 +1596,29 @@
             setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
         });
         actions.append(toggleBtn, copyBtn);
+        if (!message.classList.contains("chat-message--compacted")) {
+            const feedback = Number(message.dataset.feedback ?? 1);
+            message.dataset.feedback = String(feedback);
+            const feedbackWrap = document.createElement("div");
+            feedbackWrap.className = "chat-feedback";
+            feedbackWrap.dataset.chatFeedback = "1";
+            const upBtn = document.createElement("button");
+            upBtn.type = "button";
+            upBtn.className = `chat-feedback-btn chat-feedback-up${feedback === 1 ? " is-active" : ""}`;
+            upBtn.dataset.feedback = "1";
+            upBtn.title = "Use in history";
+            upBtn.setAttribute("aria-label", "Use in history");
+            upBtn.textContent = "👍";
+            const downBtn = document.createElement("button");
+            downBtn.type = "button";
+            downBtn.className = `chat-feedback-btn chat-feedback-down${feedback === 0 ? " is-active" : ""}`;
+            downBtn.dataset.feedback = "0";
+            downBtn.title = "Exclude from history";
+            downBtn.setAttribute("aria-label", "Exclude from history");
+            downBtn.textContent = "👎";
+            feedbackWrap.append(upBtn, downBtn);
+            actions.appendChild(feedbackWrap);
+        }
         message.append(separator, actions);
     };
 
@@ -1745,6 +1783,7 @@
         div.dataset.compacted = meta && meta.compacted ? "true" : "false";
         if (role === "assistant") {
             div.dataset.messageId = String(meta?.message_id || "");
+            div.dataset.feedback = String(meta?.feedback ?? 1);
             div.dataset.webpagePreviews = JSON.stringify(meta?.webpage_previews || []);
             div.dataset.captureWebpagePreviews = meta?.capture_webpage_previews
                 ? "true"
@@ -2046,6 +2085,8 @@
             }
         }
 
+
+
         if (role === "user") {
             const separator = document.createElement("hr");
             separator.className = "chat-turn-separator";
@@ -2152,6 +2193,7 @@
         message_id: m.id,
         parent: m.parent || 0,
         default_response: m.default_response || 0,
+        feedback: m.feedback ?? 1,
         webpage_previews: m.webpage_previews || [],
         capture_webpage_previews: !m.is_error
             && !(m.webpage_previews || []).length
@@ -7872,6 +7914,35 @@
     });
 
     document.addEventListener("click", async (event) => {
+        const feedbackBtn = event.target.closest(".chat-feedback-btn");
+        if (feedbackBtn && !feedbackBtn.dataset.feedbackBound) {
+            const msg = feedbackBtn.closest(".chat-message--assistant");
+            if (!msg) return;
+            const value = Number(feedbackBtn.dataset.feedback || 0) ? 1 : 0;
+            msg.dataset.feedback = String(value);
+            msg.querySelectorAll(".chat-feedback-btn").forEach((btn) => {
+                btn.classList.toggle(
+                    "is-active",
+                    String(btn.dataset.feedback) === String(value)
+                );
+            });
+            if (typeof rebuildChatContextFromDom === "function") {
+                rebuildChatContextFromDom();
+                updateTokenUsage();
+            }
+            const messageId = msg.dataset.messageId;
+            if (messageId) {
+                try {
+                    await api.json("/chat/set_feedback", {
+                        method: "POST",
+                        body: { message_id: messageId, feedback: value },
+                    });
+                } catch (error) {
+                    // Keep UI state; next interaction can retry.
+                }
+            }
+            return;
+        }
         const showBtn = event.target.closest(".chat-code-block-show");
         if (showBtn) {
             const block = showBtn.closest(".chat-code-block");

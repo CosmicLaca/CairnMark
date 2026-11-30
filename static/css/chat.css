@@ -769,6 +769,46 @@
     height: 14px;
 }
 
+.chat-feedback {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.chat-message-actions .chat-feedback {
+    margin-top: 0;
+    margin-left: auto;
+}
+
+.chat-feedback-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 22px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 4px;
+    filter: grayscale(1);
+    opacity: 0.45;
+    transition: opacity 120ms ease, filter 120ms ease;
+}
+
+.chat-feedback-btn:hover {
+    opacity: 0.75;
+}
+
+.chat-feedback-btn.is-active {
+    filter: sepia(1) saturate(8) hue-rotate(175deg) brightness(0.95);
+    opacity: 1;
+    background: transparent;
+}
+
+.chat-feedback-btn:focus-visible {
+    outline: 2px solid rgba(126, 200, 227, 0.6);
+    outline-offset: 1px;
+}
+
 .chat-user-topright {
     position: absolute;
     top: 8px;

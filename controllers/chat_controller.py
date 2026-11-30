@@ -520,19 +520,26 @@ class ChatController:
                     item.get("parent") or 0, []
                 ).append(item)
         keep_ids = set()
+        excluded_parent_ids = set()
         for parent, siblings in siblings_by_parent.items():
             if not parent:
                 for sibling in siblings:
+                    if (sibling.get("feedback") or 1) == 0:
+                        continue
                     keep_ids.add(sibling.get("id"))
                 continue
             default_id = defaults.get(parent, 0)
+            chosen = None
             if default_id:
-                match = next(
+                chosen = next(
                     (s for s in siblings if s.get("id") == default_id), None
                 )
-                keep_ids.add((match or siblings[0]).get("id"))
-            else:
-                keep_ids.add(siblings[0].get("id"))
+            if chosen is None:
+                chosen = siblings[0]
+            if (chosen.get("feedback") or 1) == 0:
+                excluded_parent_ids.add(parent)
+                continue
+            keep_ids.add(chosen.get("id"))
         ordered = []
         emitted_assistants = set()
         for item in history:
@@ -542,6 +549,8 @@ class ChatController:
                 if not parent and item.get("id") in keep_ids:
                     ordered.append(item)
                     emitted_assistants.add(item.get("id"))
+                continue
+            if role == "user" and item.get("id") in excluded_parent_ids:
                 continue
             ordered.append(item)
             if role == "user":
@@ -2466,6 +2475,19 @@ class ChatController:
         except (TypeError, ValueError):
             return jsonify({"error": "Invalid message id."}), 400
         saved = self.history.set_default_response(user_message_id, assistant_id)
+        return jsonify({"saved": saved})
+
+    def set_feedback(self):
+        self._bind_request_tab()
+        data = request.get_json(silent=True) or {}
+        message_id = data.get("message_id")
+        feedback = data.get("feedback")
+        try:
+            message_id = int(message_id)
+            feedback = 1 if int(feedback) else 0
+        except (TypeError, ValueError):
+            return jsonify({"error": "Invalid feedback."}), 400
+        saved = self.history.set_feedback(message_id, feedback)
         return jsonify({"saved": saved})
 
     def saved_chat(self, action):

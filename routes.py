@@ -163,6 +163,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/set_feedback",
+        "chat_set_feedback",
+        chat_controller.set_feedback,
+        ("POST",),
+    ),
+    (
         "/chat/mineru_available",
         "chat_mineru_available",
         chat_controller.mineru_available,
