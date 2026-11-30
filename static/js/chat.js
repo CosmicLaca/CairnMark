@@ -2023,6 +2023,74 @@
             separator.className = "chat-turn-separator";
             separator.setAttribute("aria-hidden", "true");
             activeChatHistory.appendChild(separator);
+
+            const topRight = document.createElement("div");
+            topRight.className = "chat-user-topright";
+
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "chat-user-copy-button";
+            copyBtn.title = "Copy";
+            copyBtn.setAttribute("aria-label", "Copy message");
+            copyBtn.innerHTML =
+                '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">' +
+                '<rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>' +
+                '<rect x="4" y="4" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>' +
+                "</svg>";
+            copyBtn.addEventListener("click", () => {
+                const c = div.querySelector(".chat-content");
+                if (c) {
+                    navigator.clipboard
+                        .writeText(c.getAttribute("data-raw") || c.textContent)
+                        .catch(() => {});
+                }
+                copyBtn.classList.add("is-copied");
+                setTimeout(() => copyBtn.classList.remove("is-copied"), 1500);
+            });
+            topRight.appendChild(copyBtn);
+
+            const reuseBtn = document.createElement("button");
+            reuseBtn.type = "button";
+            reuseBtn.className = "chat-user-reuse-button";
+            reuseBtn.title = "Reuse request";
+            reuseBtn.setAttribute("aria-label", "Reuse request");
+            reuseBtn.innerHTML =
+                '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">' +
+                '<path d="M17 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M3 11V9a4 4 0 0 1 4-4h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M7 23l-4-4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M21 13v2a4 4 0 0 1-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                "</svg>";
+            reuseBtn.addEventListener("click", () => {
+                const c = div.querySelector(".chat-content");
+                const input =
+                    document.querySelector("[data-chat-input]") ||
+                    document.getElementById("chat-user-input");
+                if (c && input) {
+                    input.value = c.getAttribute("data-raw") || c.textContent;
+                    input.focus();
+                }
+            });
+            topRight.appendChild(reuseBtn);
+
+            const forkBtn = document.createElement("button");
+            forkBtn.type = "button";
+            forkBtn.className = "chat-user-fork-button";
+            forkBtn.title = "Answer again below with the current settings";
+            forkBtn.setAttribute(
+                "aria-label",
+                "Answer again below with the current settings",
+            );
+            forkBtn.innerHTML =
+                '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<path d="M16 21h5v-5"/>' +
+                '<path d="M8 21H3v-5"/>' +
+                '<path d="M12 2v8.3a4 4 0 0 1-1.172 2.872L3 21"/>' +
+                '<path d="m15 15 6 6"/>' +
+                "</svg>";
+            topRight.appendChild(forkBtn);
+
+            div.appendChild(topRight);
         }
         activeChatHistory.appendChild(div);
         addChatLocalFiles(meta?.local_attachments || []);
