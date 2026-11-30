@@ -57,9 +57,39 @@
         }
     );
     let activeTokenTabUuid = window.CairnmarkActiveChatTabUuid || "";
+    const syncHistoryExcludedStyles = (root) => {
+        const scope = root || activeChatHistory || document;
+        scope.querySelectorAll(".chat-message--assistant").forEach((el) => {
+            const excluded = String(el.dataset.feedback ?? "1") === "0";
+            el.classList.toggle("chat-message--history-excluded", excluded);
+        });
+        const histories = scope.classList && scope.classList.contains("chat-history")
+            ? [scope]
+            : Array.from(scope.querySelectorAll(".chat-history"));
+        histories.forEach((history) => {
+            const excludedUserIds = new Set();
+            history.querySelectorAll(".chat-message--assistant").forEach((el) => {
+                const panel = el.closest(".chat-response-tab-panel");
+                if (panel && !panel.classList.contains("is-active")) return;
+                if (String(el.dataset.feedback ?? "1") === "0") {
+                    const parent = String(el.dataset.parent || "");
+                    if (parent && parent !== "0") excludedUserIds.add(parent);
+                }
+            });
+            history.querySelectorAll(".chat-message--user").forEach((el) => {
+                const uid = String(el.dataset.messageId || "");
+                el.classList.toggle(
+                    "chat-message--history-excluded-user",
+                    excludedUserIds.has(uid)
+                );
+            });
+        });
+    };
+
     const rebuildChatContextFromDom = () => {
         const history = activeChatHistory || document.querySelector(".chat-history");
         if (!history) return;
+        syncHistoryExcludedStyles(history);
         const excludedUserIds = new Set();
         history.querySelectorAll(".chat-message--assistant").forEach((el) => {
             const panel = el.closest(".chat-response-tab-panel");
@@ -7647,6 +7677,9 @@
 
     inputEl?.addEventListener("keydown", (event) => {
         if (event.key === "ArrowUp") {
+            if ((inputEl.value || "").length > 0) {
+                return;
+            }
             const userContents = document.querySelectorAll(".chat-message--user .chat-content");
             const lastUserContent = userContents.length
                 ? userContents[userContents.length - 1]
