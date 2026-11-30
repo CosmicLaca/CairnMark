@@ -156,6 +156,7 @@ class ChatController:
         model,
         chat_request,
         request_body,
+        parent=None,
     ):
         """Persist a failed model call with normal assistant metadata."""
         error_message = str(error).strip() or "The model request failed."
@@ -174,6 +175,7 @@ class ChatController:
             system_prompt=chat_request.system_prompt,
             saved_system_prompt_name=chat_request.saved_prompt_name,
             request_body=json.dumps(request_body),
+            parent=parent if parent is not None else 0,
             is_error=True,
         )
         payload = self.requests.result_payload(
@@ -189,6 +191,7 @@ class ChatController:
         payload["error"] = error_message
         payload["is_error"] = True
         payload["model_context_window"] = model_context_window
+        payload["user_message_id"] = user_message_id
         return payload
 
     def _active_attachments(self):
@@ -471,15 +474,21 @@ class ChatController:
             preview_data.setdefault("preview_media", []).extend(
                 document_preview_media
             )
-        self.history.add(
-            "user",
-            chat_request.user_message,
-            **preview_data,
-        )
-        self.media.add_active(
-            self.media.records_from_messages([preview_data]),
-            tab_uuid=self._active_tab_uuid(),
-        )
+        parent_user_id = chat_request.raw.get("parent_user_id")
+        try:
+            user_message_id = int(parent_user_id) if parent_user_id else None
+        except (TypeError, ValueError):
+            user_message_id = None
+        if user_message_id is None:
+            user_message_id = self.history.add(
+                "user",
+                chat_request.user_message,
+                **preview_data,
+            )
+            self.media.add_active(
+                self.media.records_from_messages([preview_data]),
+                tab_uuid=self._active_tab_uuid(),
+            )
 
         stream_requested = request.args.get("stream") == "1" or "text/event-stream" in (
             request.accept_mimetypes or ""
@@ -487,6 +496,16 @@ class ChatController:
 
         # Build messages list from the most recent turns kept by the user.
         history = self.requests.active_history(self.history.messages())
+        # Forked variants reuse an existing user request: do not persist a
+        # new user message, but include it in this request's history.
+        if chat_request.raw.get("parent_user_id"):
+            history = history + [
+                {
+                    "role": "user",
+                    "content": chat_request.user_message,
+                    "is_error": False,
+                }
+            ]
         history_limit = chat_request.parameters.get("history_limit")
         send_all_previous = self.requests.history_switch(chat_request.raw)
         if send_all_previous:
@@ -529,6 +548,7 @@ class ChatController:
                 model,
                 chat_request,
                 request_body,
+                parent=user_message_id,
             )
             payload["local_attachments"] = self._active_attachments()
             payload["messages"] = self.history.messages()
@@ -625,6 +645,7 @@ class ChatController:
                     model,
                     chat_request,
                     request_body,
+                    parent=user_message_id,
                 )
                 payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self.history.messages()
@@ -643,6 +664,7 @@ class ChatController:
                     model,
                     chat_request,
                     request_body,
+                    parent=user_message_id,
                 )
                 payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self.history.messages()
@@ -670,6 +692,7 @@ class ChatController:
                 system_prompt=chat_request.system_prompt,
                 saved_system_prompt_name=chat_request.saved_prompt_name,
                 request_body=json.dumps(request_body),
+                parent=user_message_id,
                 used_tools=used_tools,
                 generated_documents=generated_documents,
                 preview_images=tool_preview_images,
@@ -694,6 +717,7 @@ class ChatController:
             )
             payload["local_attachments"] = self._active_attachments()
             payload["message_id"] = assistant_id
+            payload["user_message_id"] = user_message_id
             payload["messages"] = self.history.messages()
             speed = self._record_response_speed(
                 provider,
@@ -814,6 +838,7 @@ class ChatController:
                     system_prompt=chat_request.system_prompt,
                     saved_system_prompt_name=chat_request.saved_prompt_name,
                     request_body=json.dumps(request_body),
+                    parent=user_message_id,
                     used_tools=used_tools,
                     generated_documents=generated_documents,
                     preview_images=tool_preview_images,
@@ -839,6 +864,7 @@ class ChatController:
                 )
                 payload["local_attachments"] = self._active_attachments()
                 payload["message_id"] = assistant_id
+                payload["user_message_id"] = user_message_id
                 speed = self._record_response_speed(
                     provider,
                     model,
@@ -860,6 +886,7 @@ class ChatController:
                     model,
                     chat_request,
                     request_body,
+                    parent=user_message_id,
                 )
                 payload["local_attachments"] = self._active_attachments()
                 yield f"data: {json.dumps(payload)}\n\n"
@@ -967,6 +994,7 @@ class ChatController:
                 model_context_window=model_context_window,
                 system_prompt=system_prompt,
                 request_body=request_body,
+                parent=user_message_id,
                 compacted=True,
             )
             payload = {
@@ -1014,6 +1042,7 @@ class ChatController:
                     model_context_window=model_context_window,
                     system_prompt=system_prompt,
                     request_body=request_body,
+                    parent=user_message_id,
                     compacted=True,
                 )
                 payload = {

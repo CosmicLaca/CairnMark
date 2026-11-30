@@ -1699,6 +1699,15 @@
         if (!activeChatHistory) return;
         const div = document.createElement("div");
         div.className = `chat-message chat-message--${role}`;
+        if (role === "user" && meta && meta.message_id) {
+            div.dataset.messageId = String(meta.message_id);
+        }
+        if (role === "assistant" && meta && meta.message_id) {
+            div.dataset.messageId = String(meta.message_id);
+        }
+        if (role === "assistant" && meta && meta.parent) {
+            div.dataset.parent = String(meta.parent);
+        }
         if (meta && meta.compacted) {
             div.classList.add("chat-message--compacted");
         }
@@ -2019,39 +2028,141 @@
         return div;
     };
 
+    const _assistantMeta = (m) => ({
+        provider: m.provider,
+        model: m.model_name,
+        time: m.response_time,
+        input_tokens: m.input_tokens,
+        output_tokens: m.output_tokens,
+        model_context_window: m.model_context_window,
+        saved_system_prompt_name: m.saved_system_prompt_name,
+        system_prompt: m.system_prompt,
+        preview_images: m.preview_images || [],
+        has_audio: Boolean(m.has_audio),
+        preview_media: m.preview_media || [],
+        request_body: m.request_body,
+        used_tools: m.used_tools || [],
+        generated_documents: m.generated_documents || [],
+        message_id: m.id,
+        parent: m.parent || 0,
+        webpage_previews: m.webpage_previews || [],
+        capture_webpage_previews: !m.is_error
+            && !(m.webpage_previews || []).length
+            && !m.webpage_preview_checked,
+        compacted: Boolean(m.compacted),
+        is_error: Boolean(m.is_error),
+        created_at: m.created_at,
+        speed_tier: m.speed_tier,
+        average_tokens_per_second: m.average_tokens_per_second,
+    });
+
     const renderHistory = (messages) => {
         if (!activeChatHistory) return;
         hideHoverPreview();
         replaceChatLocalFiles([]);
         activeChatHistory.replaceChildren(activeEmptyStateEl);
-        (messages || []).forEach((m) => {
-            appendMessage(m.role, m.content, {
-                provider: m.provider,
-                model: m.model_name,
-                time: m.response_time,
-                input_tokens: m.input_tokens,
-                output_tokens: m.output_tokens,
-                model_context_window: m.model_context_window,
-                saved_system_prompt_name: m.saved_system_prompt_name,
-                system_prompt: m.system_prompt,
-                preview_images: m.preview_images || [],
-                has_audio: Boolean(m.has_audio),
-                preview_media: m.preview_media || [],
-                request_body: m.request_body,
-                used_tools: m.used_tools || [],
-                generated_documents: m.generated_documents || [],
-                message_id: m.id,
-                webpage_previews: m.webpage_previews || [],
-                capture_webpage_previews: !m.is_error
-                    && !(m.webpage_previews || []).length
-                    && !m.webpage_preview_checked,
-                compacted: Boolean(m.compacted),
-                is_error: Boolean(m.is_error),
-                created_at: m.created_at,
-                speed_tier: m.speed_tier,
-                average_tokens_per_second: m.average_tokens_per_second,
-            });
-        });
+        const list = messages || [];
+        // Count parents to decide which assistants become tabs.
+        const parentCounts = new Map();
+        for (const m of list) {
+            if (m.role === "assistant" && (m.parent || 0)) {
+                const p = m.parent || 0;
+                parentCounts.set(p, (parentCounts.get(p) || 0) + 1);
+            }
+        }
+        // Build render items, grouping tabbed variants.
+        const items = [];
+        let idx = 0;
+        while (idx < list.length) {
+            const m = list[idx];
+            if (m.role !== "assistant") {
+                items.push({ type: m.role, msg: m });
+                idx++;
+                continue;
+            }
+            const parent = m.parent || 0;
+            if (parent && (parentCounts.get(parent) || 0) > 1) {
+                const grp = [];
+                while (
+                    idx < list.length
+                    && list[idx].role === "assistant"
+                    && ((list[idx].parent || 0) === parent)
+                ) {
+                    grp.push(list[idx]);
+                    idx++;
+                }
+                items.push({ type: "assistants", msgs: grp });
+            } else {
+                items.push({ type: "assistant", msg: m });
+                idx++;
+            }
+        }
+        for (const item of items) {
+            if (item.type === "user") {
+                appendMessage("user", item.msg.content, _assistantMeta(item.msg));
+                continue;
+            }
+            if (item.type === "assistant") {
+                appendMessage("assistant", item.msg.content, _assistantMeta(item.msg));
+                continue;
+            }
+            if (item.type === "assistants") {
+                const assistants = item.msgs || [];
+                if (assistants.length === 0) continue;
+                if (assistants.length === 1) {
+                    appendMessage("assistant", assistants[0].content, _assistantMeta(assistants[0]));
+                    continue;
+                }
+                const firstEl = appendMessage("assistant", assistants[0].content, _assistantMeta(assistants[0]));
+                const converted = convertAssistantToResponseTabs(firstEl);
+                const bar = converted.bar;
+                const panels = converted.panels;
+                const firstRole = firstEl.querySelector(".chat-role");
+                let firstModel = "";
+                if (firstRole) {
+                    const parts = String(firstRole.textContent || "").split("::");
+                    firstModel = (parts[parts.length - 1] || "").trim();
+                }
+                const firstTab = bar.querySelector(".chat-response-tab");
+                if (firstTab) {
+                    firstTab.title = firstModel
+                        ? `Used ${firstModel} model.`
+                        : "Used original response model.";
+                    firstTab.setAttribute("aria-label", firstTab.title);
+                }
+                for (let i = 1; i < assistants.length; i++) {
+                    const m = assistants[i];
+                    const tempContainer = document.createElement("div");
+                    const prevHistory = activeChatHistory;
+                    window.setActiveChatHistory(tempContainer);
+                    const newEl = appendMessage("assistant", m.content, _assistantMeta(m));
+                    window.setActiveChatHistory(prevHistory);
+                    const newIndex = bar.querySelectorAll(".chat-response-tab").length;
+                    const newPanel = document.createElement("div");
+                    newPanel.className = "chat-response-tab-panel";
+                    newPanel.dataset.responseTab = String(newIndex);
+                    panels.appendChild(newPanel);
+                    if (newEl) newPanel.appendChild(newEl);
+                    const tabBtn = document.createElement("button");
+                    tabBtn.type = "button";
+                    tabBtn.className = "chat-response-tab";
+                    tabBtn.dataset.responseTab = String(newIndex);
+                    tabBtn.textContent = `Response ${newIndex + 1}`;
+                    const usedModel = m.model_name || m.provider || "";
+                    tabBtn.title = usedModel
+                        ? `Used ${usedModel} model.`
+                        : "Used response model.";
+                    tabBtn.setAttribute("aria-label", tabBtn.title);
+                    bar.appendChild(tabBtn);
+                }
+                bar.querySelectorAll(".chat-response-tab").forEach((t, idx) => {
+                    t.classList.toggle("is-active", idx === 0);
+                });
+                panels.querySelectorAll(".chat-response-tab-panel").forEach((p, idx) => {
+                    p.classList.toggle("is-active", idx === 0);
+                });
+            }
+        }
         syncEmptyState();
     };
 
@@ -2501,6 +2612,9 @@
             }
             cancelStreamingBubble(loadingEl);
             if (loadingEl && loadingEl.element) loadingEl.element.remove();
+            if (finalPayload && finalPayload.user_message_id && userMessageEl) {
+                userMessageEl.dataset.messageId = String(finalPayload.user_message_id);
+            }
             if (finalPayload) {
                 completedResponse = appendAssistantPayload(finalPayload);
             } else if (accumulated) {
@@ -2627,6 +2741,8 @@
          if (typeof toolsAllowed === "boolean") {
              requestBody.tools_allowed = toolsAllowed;
          }
+         const parentUserId = userMessageEl.dataset.messageId;
+         if (parentUserId) requestBody.parent_user_id = parentUserId;
          requestBody.tab_uuid = window.getActiveTabUuid?.() || "";
          const modelParams = collectMoreParams();
          Object.assign(modelParams, selectedReasoningParameters());
@@ -7404,6 +7520,69 @@
         const userMessageEl = forkBtn.closest(".chat-message--user");
         if (userMessageEl) handleForkResponse(userMessageEl);
     });
+
+    const groupPersistedResponseTabs = () => {
+        document.querySelectorAll(".chat-history").forEach((history) => {
+            const assistants = Array.from(history.querySelectorAll(".chat-message--assistant"));
+            const groups = new Map();
+            for (const el of assistants) {
+                const parent = parseInt(el.dataset.parent || "0", 10) || 0;
+                if (!parent) continue;
+                if (!groups.has(parent)) groups.set(parent, []);
+                groups.get(parent).push(el);
+            }
+            for (const [, els] of groups) {
+                if (els.length < 2) continue;
+                const first = els[0];
+                const converted = convertAssistantToResponseTabs(first);
+                const bar = converted.bar;
+                const panels = converted.panels;
+                const firstRole = first.querySelector(".chat-role");
+                let firstModel = "";
+                if (firstRole) {
+                    const parts = String(firstRole.textContent || "").split("::");
+                    firstModel = (parts[parts.length - 1] || "").trim();
+                }
+                const firstTab = bar.querySelector(".chat-response-tab");
+                if (firstTab) {
+                    firstTab.title = firstModel
+                        ? `Used ${firstModel} model.`
+                        : firstTab.title;
+                    firstTab.setAttribute("aria-label", firstTab.title);
+                }
+                for (let i = 1; i < els.length; i++) {
+                    const el = els[i];
+                    const newIndex = bar.querySelectorAll(".chat-response-tab").length;
+                    const newPanel = document.createElement("div");
+                    newPanel.className = "chat-response-tab-panel";
+                    newPanel.dataset.responseTab = String(newIndex);
+                    panels.appendChild(newPanel);
+                    newPanel.appendChild(el);
+                    const tabBtn = document.createElement("button");
+                    tabBtn.type = "button";
+                    tabBtn.className = "chat-response-tab";
+                    tabBtn.dataset.responseTab = String(newIndex);
+                    tabBtn.textContent = `Response ${newIndex + 1}`;
+                    const roleEl = el.querySelector(".chat-role");
+                    let model = "";
+                    if (roleEl) {
+                        const parts = String(roleEl.textContent || "").split("::");
+                        model = (parts[parts.length - 1] || "").trim();
+                    }
+                    tabBtn.title = model ? `Used ${model} model.` : "Used response model.";
+                    tabBtn.setAttribute("aria-label", tabBtn.title);
+                    bar.appendChild(tabBtn);
+                }
+                bar.querySelectorAll(".chat-response-tab").forEach((t, idx) => {
+                    t.classList.toggle("is-active", idx === 0);
+                });
+                panels.querySelectorAll(".chat-response-tab-panel").forEach((p, idx) => {
+                    p.classList.toggle("is-active", idx === 0);
+                });
+            }
+        });
+    };
+    groupPersistedResponseTabs();
 
     // Scroll every loaded tab's chat body to the newest message, not just
     // the initially active one. Server-rendered panels already contain all

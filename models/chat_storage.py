@@ -34,7 +34,8 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     saved_system_prompt_name TEXT NOT NULL DEFAULT '',
     request_body TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    tab_uuid TEXT NOT NULL DEFAULT ''
+    tab_uuid TEXT NOT NULL DEFAULT '',
+    parent INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS saved_chats (
@@ -76,6 +77,7 @@ MESSAGE_COLUMNS = (
     "generated_documents",
     "tab_uuid",
     "created_at",
+    "parent",
 )
 MESSAGE_DEFAULTS = {
     "role": "user",
@@ -99,6 +101,7 @@ MESSAGE_DEFAULTS = {
     "webpage_preview_checked": False,
     "generated_documents": [],
     "tab_uuid": "",
+    "parent": 0,
 }
 LATER_MESSAGE_COLUMNS = {
     "model_name": "TEXT NOT NULL DEFAULT ''",
@@ -120,6 +123,7 @@ LATER_MESSAGE_COLUMNS = {
     "webpage_preview_checked": "INTEGER NOT NULL DEFAULT 0",
     "generated_documents": "TEXT NOT NULL DEFAULT ''",
     "tab_uuid": "TEXT NOT NULL DEFAULT ''",
+    "parent": "INTEGER NOT NULL DEFAULT 0",
 }
 SAVED_RECORDS = {
     "chat": ("saved_chats", "messages", True),

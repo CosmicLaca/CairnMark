@@ -169,7 +169,7 @@
         {% if message.role == 'user' %}
         <hr class="chat-turn-separator" aria-hidden="true">
         {% endif %}
-        <div class="chat-message chat-message--{{ message.role }}{% if message.compacted %} chat-message--compacted{% endif %}{% if message.is_error %} chat-message--error{% endif %}{% if message.role == 'user' and message.has_audio %} chat-message--has-audio{% endif %}"{% if message.role == 'assistant' %} data-message-id="{{ message.id }}" data-webpage-previews='{{ message.webpage_previews|tojson|forceescape }}' data-capture-webpage-previews="{% if not message.is_error and not message.webpage_previews and not message.webpage_preview_checked %}true{% else %}false{% endif %}"{% endif %}>
+        <div class="chat-message chat-message--{{ message.role }}{% if message.compacted %} chat-message--compacted{% endif %}{% if message.is_error %} chat-message--error{% endif %}{% if message.role == 'user' and message.has_audio %} chat-message--has-audio{% endif %}" data-message-id="{{ message.id }}"{% if message.role == 'assistant' %} data-parent="{{ message.parent|default(0) }}" data-webpage-previews='{{ message.webpage_previews|tojson|forceescape }}' data-capture-webpage-previews="{% if not message.is_error and not message.webpage_previews and not message.webpage_preview_checked %}true{% else %}false{% endif %}"{% endif %}>
           <div class="chat-message-header">
             <span class="chat-role-group">
               <span class="chat-role">
