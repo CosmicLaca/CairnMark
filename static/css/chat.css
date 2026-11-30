@@ -746,6 +746,29 @@
     height: 14px;
 }
 
+.chat-user-fork-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #6f7c77;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.chat-user-fork-button:hover {
+    color: #333;
+}
+
+.chat-user-fork-button svg {
+    width: 14px;
+    height: 14px;
+}
+
 .chat-user-topright {
     position: absolute;
     top: 8px;

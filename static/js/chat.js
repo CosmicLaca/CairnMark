@@ -6930,6 +6930,23 @@
             closeMoreParamsModal();
         }
     });
+    const updateForkButtonTooltips = () => {
+        const selectedOption = modelSelect && modelSelect.selectedOptions && modelSelect.selectedOptions[0];
+        const modelName = (
+            (selectedOption && selectedOption.dataset && selectedOption.dataset.modelName) ||
+            (selectedOption && (selectedOption.textContent || "").trim()) ||
+            (modelSelect && modelSelect.value) ||
+            ""
+        ).trim();
+        const tooltip = modelName
+            ? `Answer again below with ${modelName} and the current settings`
+            : "Answer again below with the current settings";
+        document.querySelectorAll(".chat-user-fork-button").forEach((btn) => {
+            btn.title = tooltip;
+            btn.setAttribute("aria-label", tooltip);
+        });
+    };
+    modelSelect?.addEventListener("change", updateForkButtonTooltips);
     modelSelect?.addEventListener("change", updateMoreParamsButtonState);
     saveSpNameInput?.addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
@@ -7060,6 +7077,7 @@
         );
     });
     if (!modelStateInitialized) setTimeout(updateMoreParamsButtonState, 0);
+    updateForkButtonTooltips();
 
     // Scroll every loaded tab's chat body to the newest message, not just
     // the initially active one. Server-rendered panels already contain all

@@ -253,6 +253,19 @@
                   <path d="M21 13v2a4 4 0 0 1-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </button>
+              {% set _fork_ns = namespace(model_label='') %}
+              {% for _m in active_models %}
+                {% if chat_settings.model_name|trim == (_m.provider ~ '::' ~ _m.model)|trim %}
+                  {% set _fork_ns.model_label = _m.label %}
+                {% endif %}
+              {% endfor %}
+              <button type="button" class="chat-user-fork-button" title="{% if _fork_ns.model_label %}Answer again below with {{ _fork_ns.model_label }} and the current settings{% else %}Answer again below with the current settings{% endif %}" aria-label="{% if _fork_ns.model_label %}Answer again below with {{ _fork_ns.model_label }} and the current settings{% else %}Answer again below with the current settings{% endif %}">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21h5v-5"/><path d="M8 21H3v-5"/>
+                  <path d="M12 2v8.3a4 4 0 0 1-1.172 2.872L3 21"/><path d="m15 15 6 6"/>
+                </svg>
+              </button>
             </div>
             {% else %}
             {% if message.compacted and message.id == last_compacted_id %}
@@ -635,7 +648,7 @@
       <div class="select-shell">
         <select id="chat-model" name="model" data-chat-model data-saved-model="{{ chat_settings.model_name }}" data-model-filter>
             {% for model in active_models %}
-              <option value="{{ model.provider }}::{{ model.model }}"{% if model.speed_tier %} data-speed-tier="{{ model.speed_tier }}" data-average-tokens-per-second="{{ model.average_tokens_per_second }}"{% endif %}
+              <option value="{{ model.provider }}::{{ model.model }}"{% if model.speed_tier %} data-speed-tier="{{ model.speed_tier }}" data-average-tokens-per-second="{{ model.average_tokens_per_second }}"{% endif %} data-model-name="{{ model.label }}"
                 data-model-feature-vision="{{ 'true' if model.modalities and model.modalities.vision else 'false' }}"
                 data-model-feature-video="{{ 'true' if model.modalities and model.modalities.video else 'false' }}"
                 data-model-feature-audio="{{ 'true' if model.modalities and model.modalities.audio else 'false' }}"
