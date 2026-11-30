@@ -76,7 +76,13 @@
     };
     window.setActiveChatTokenState = (uuid) => {
         const nextUuid = String(uuid || "");
-        if (!nextUuid || nextUuid === activeTokenTabUuid) return;
+        if (!nextUuid) return;
+        if (nextUuid === activeTokenTabUuid) {
+            rebuildChatContextFromDom();
+            tabTokenState.set(nextUuid, chatContext.messages.slice());
+            if (typeof updateTokenUsage === "function") updateTokenUsage();
+            return;
+        }
         tabTokenState.set(activeTokenTabUuid, chatContext.messages.slice());
         activeTokenTabUuid = nextUuid;
         rebuildChatContextFromDom();
@@ -2281,6 +2287,9 @@
             }
         }
         syncEmptyState();
+        if (typeof groupPersistedResponseTabs === "function") {
+            groupPersistedResponseTabs();
+        }
         if (typeof rebuildChatContextFromDom === "function") {
             rebuildChatContextFromDom();
         }
@@ -7848,7 +7857,10 @@
         if (!data || data.type !== "cairnmark-code-preview-height") return;
         document.querySelectorAll(".chat-code-block-preview iframe").forEach((frame) => {
             if (frame.contentWindow === event.source) {
-                const h = Math.max(120, Math.min(1200, Number(data.height) || 120));
+                const isFull = frame.dataset.fullDoc !== "false";
+                const minH = isFull ? 120 : 800;
+                const maxH = isFull ? 1200 : 2400;
+                const h = Math.max(minH, Math.min(maxH, Number(data.height) || minH));
                 frame.style.height = `${h}px`;
             }
         });
@@ -7874,11 +7886,19 @@
             }
             if (!preview.dataset.rendered) {
                 const raw = codeEl.textContent || "";
+                const isFull =
+                    /<!doctype/i.test(raw)
+                    || /<html[\s>]/i.test(raw)
+                    || /<body[\s>]/i.test(raw)
+                    || /<head[\s>]/i.test(raw);
                 const cleaned = cleanHtmlForPreview(raw);
                 const frame = document.createElement("iframe");
                 frame.setAttribute("sandbox", "allow-scripts");
                 frame.setAttribute("loading", "lazy");
                 frame.setAttribute("title", "HTML preview");
+                frame.dataset.fullDoc = isFull ? "true" : "false";
+                frame.style.minHeight = isFull ? "120px" : "800px";
+                frame.style.height = isFull ? "120px" : "800px";
                 const srcdoc =
                     `<!DOCTYPE html><html><head><meta charset="UTF-8"><base target="_blank">` +
                     `<style>html,body{margin:0;padding:0;}</style>` +

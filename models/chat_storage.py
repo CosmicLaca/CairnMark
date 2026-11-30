@@ -419,17 +419,100 @@ class ChatRepository:
     def _replace(self, connection, messages, tab_uuid=None):
         effective_tab = tab_uuid if tab_uuid is not None else self.active_tab_uuid
         if effective_tab:
-            connection.execute("DELETE FROM chat_messages WHERE tab_uuid = ?", (effective_tab,))
+            connection.execute(
+                "DELETE FROM chat_messages WHERE tab_uuid = ?",
+                (effective_tab,),
+            )
         else:
             connection.execute("DELETE FROM chat_messages")
+        # Repair stale assistant parent references before remapping. If an
+        # assistant points to a parent ID not present among user messages in
+        # this batch (e.g. corrupted export/import), attach it to the nearest
+        # preceding user message.
+        user_ids = {
+            int(m.get("id"))
+            for m in messages
+            if isinstance(m, dict)
+            and m.get("role") == "user"
+            and str(m.get("id") or "").strip().lstrip("-").isdigit()
+            and int(m.get("id") or 0) > 0
+        }
+        assistant_ids = {
+            int(m.get("id"))
+            for m in messages
+            if isinstance(m, dict)
+            and m.get("role") == "assistant"
+            and str(m.get("id") or "").strip().lstrip("-").isdigit()
+            and int(m.get("id") or 0) > 0
+        }
+        last_user_id = 0
+        for m in messages:
+            if not isinstance(m, dict):
+                continue
+            role = m.get("role")
+            if role == "user":
+                try:
+                    uid = int(m.get("id") or 0)
+                except (TypeError, ValueError):
+                    uid = 0
+                if uid > 0:
+                    last_user_id = uid
+                try:
+                    dr = int(m.get("default_response") or 0)
+                except (TypeError, ValueError):
+                    dr = 0
+                if dr > 0 and dr not in assistant_ids:
+                    m["default_response"] = 0
+                continue
+            if role == "assistant":
+                try:
+                    parent = int(m.get("parent") or 0)
+                except (TypeError, ValueError):
+                    parent = 0
+                if parent not in user_ids and last_user_id > 0:
+                    m["parent"] = last_user_id
+
         statement = (
             f"INSERT INTO chat_messages ({', '.join(MESSAGE_COLUMNS)}) "
             f"VALUES ({', '.join('?' for _column in MESSAGE_COLUMNS)})"
         )
-        connection.executemany(
-            statement,
-            (self._stored_values(message) for message in messages),
-        )
+        id_map = {}
+        new_rows = []
+        for message in messages:
+            old_id = message.get("id")
+            cursor = connection.execute(statement, self._stored_values(message))
+            new_id = cursor.lastrowid
+            if old_id is not None:
+                try:
+                    old_id_int = int(old_id)
+                except (TypeError, ValueError):
+                    old_id_int = 0
+                if old_id_int > 0:
+                    id_map[old_id_int] = new_id
+            new_rows.append((new_id, message))
+        for new_id, message in new_rows:
+            if isinstance(message, dict):
+                message["id"] = new_id
+            old_parent = message.get("parent") or 0
+            old_default = message.get("default_response") or 0
+            try:
+                old_parent = int(old_parent)
+            except (TypeError, ValueError):
+                old_parent = 0
+            try:
+                old_default = int(old_default)
+            except (TypeError, ValueError):
+                old_default = 0
+            new_parent = id_map.get(old_parent, old_parent)
+            new_default = id_map.get(old_default, old_default)
+            if isinstance(message, dict):
+                message["parent"] = new_parent
+                message["default_response"] = new_default
+            if new_parent != old_parent or new_default != old_default:
+                connection.execute(
+                    "UPDATE chat_messages SET parent = ?, default_response = ? WHERE id = ?",
+                    (new_parent, new_default, new_id),
+                )
 
 
     def tabs(self):
