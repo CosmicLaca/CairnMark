@@ -505,6 +505,29 @@ class ChatController:
 
         # Build messages list from the most recent turns kept by the user.
         history = self.requests.active_history(self.history.messages())
+        # Deduplicate forked assistant variants: keep only the default one
+        # (or the first) per user request.
+        defaults = {}
+        for item in history:
+            if item.get("role") == "user":
+                defaults[item.get("id")] = item.get("default_response") or 0
+        seen_parents = set()
+        deduped = []
+        for item in history:
+            if item.get("role") != "assistant":
+                deduped.append(item)
+                continue
+            parent = item.get("parent") or 0
+            default_id = defaults.get(parent, 0)
+            if default_id:
+                if item.get("id") != default_id:
+                    continue
+            else:
+                if parent in seen_parents:
+                    continue
+                seen_parents.add(parent)
+            deduped.append(item)
+        history = deduped
         # Forked variants reuse an existing user request: drop the clicked
         # turn (the user request and all of its assistant variants) from the
         # history so it is not duplicated, then re-add it as the last user
@@ -2380,6 +2403,19 @@ class ChatController:
                 self.history.messages(), tab_uuid=self._active_tab_uuid()
             )
         return jsonify({"message": "Compacted summary deleted.", "deleted": deleted})
+
+    def set_default_response(self):
+        self._bind_request_tab()
+        data = request.get_json(silent=True) or {}
+        user_message_id = data.get("user_message_id")
+        assistant_id = data.get("assistant_id")
+        try:
+            user_message_id = int(user_message_id)
+            assistant_id = int(assistant_id)
+        except (TypeError, ValueError):
+            return jsonify({"error": "Invalid message id."}), 400
+        saved = self.history.set_default_response(user_message_id, assistant_id)
+        return jsonify({"saved": saved})
 
     def saved_chat(self, action):
         """List, save, load, replace, or delete a named chat."""

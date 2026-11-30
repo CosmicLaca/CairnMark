@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     request_body TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     tab_uuid TEXT NOT NULL DEFAULT '',
-    parent INTEGER NOT NULL DEFAULT 0
+    parent INTEGER NOT NULL DEFAULT 0,
+    default_response INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS saved_chats (
@@ -78,6 +79,7 @@ MESSAGE_COLUMNS = (
     "tab_uuid",
     "created_at",
     "parent",
+    "default_response",
 )
 MESSAGE_DEFAULTS = {
     "role": "user",
@@ -102,6 +104,7 @@ MESSAGE_DEFAULTS = {
     "generated_documents": [],
     "tab_uuid": "",
     "parent": 0,
+    "default_response": 0,
 }
 LATER_MESSAGE_COLUMNS = {
     "model_name": "TEXT NOT NULL DEFAULT ''",
@@ -124,6 +127,7 @@ LATER_MESSAGE_COLUMNS = {
     "generated_documents": "TEXT NOT NULL DEFAULT ''",
     "tab_uuid": "TEXT NOT NULL DEFAULT ''",
     "parent": "INTEGER NOT NULL DEFAULT 0",
+    "default_response": "INTEGER NOT NULL DEFAULT 0",
 }
 SAVED_RECORDS = {
     "chat": ("saved_chats", "messages", True),
@@ -308,6 +312,20 @@ class ChatRepository:
                 return False
             connection.execute("DELETE FROM chat_messages WHERE id = ?", (row[0],))
         return True
+
+    def set_default_response(self, user_message_id, assistant_id):
+        """Store the preferred assistant variant for a user request."""
+        if not self.store.path().exists():
+            return False
+        rowcount, _lastrowid = self.store.execute(
+            """
+            UPDATE chat_messages
+            SET default_response = ?
+            WHERE id = ? AND role = 'user'
+            """,
+            (int(assistant_id or 0), int(user_message_id)),
+        )
+        return rowcount > 0
 
     def update_webpage_previews(self, message_id, previews):
         """Attach captured webpage metadata to one assistant message."""

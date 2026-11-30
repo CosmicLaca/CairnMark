@@ -157,6 +157,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/set_default_response",
+        "chat_set_default_response",
+        chat_controller.set_default_response,
+        ("POST",),
+    ),
+    (
         "/chat/mineru_available",
         "chat_mineru_available",
         chat_controller.mineru_available,

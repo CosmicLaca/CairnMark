@@ -1702,6 +1702,9 @@
         if (role === "user" && meta && meta.message_id) {
             div.dataset.messageId = String(meta.message_id);
         }
+        if (role === "user" && meta && (meta.default_response || meta.defaultResponse)) {
+            div.dataset.defaultResponse = String(meta.default_response || meta.defaultResponse || 0);
+        }
         if (role === "assistant" && meta && meta.message_id) {
             div.dataset.messageId = String(meta.message_id);
         }
@@ -2045,6 +2048,7 @@
         generated_documents: m.generated_documents || [],
         message_id: m.id,
         parent: m.parent || 0,
+        default_response: m.default_response || 0,
         webpage_previews: m.webpage_previews || [],
         capture_webpage_previews: !m.is_error
             && !(m.webpage_previews || []).length
@@ -2097,9 +2101,10 @@
                 idx++;
             }
         }
+        let lastUserEl = null;
         for (const item of items) {
             if (item.type === "user") {
-                appendMessage("user", item.msg.content, _assistantMeta(item.msg));
+                lastUserEl = appendMessage("user", item.msg.content, _assistantMeta(item.msg));
                 continue;
             }
             if (item.type === "assistant") {
@@ -2114,7 +2119,10 @@
                     continue;
                 }
                 const firstEl = appendMessage("assistant", assistants[0].content, _assistantMeta(assistants[0]));
-                const converted = convertAssistantToResponseTabs(firstEl);
+                const converted = convertAssistantToResponseTabs(
+                    firstEl,
+                    lastUserEl && lastUserEl.dataset ? lastUserEl.dataset.messageId : ""
+                );
                 const bar = converted.bar;
                 const panels = converted.panels;
                 const firstRole = firstEl.querySelector(".chat-role");
@@ -2155,11 +2163,23 @@
                     tabBtn.setAttribute("aria-label", tabBtn.title);
                     bar.appendChild(tabBtn);
                 }
-                bar.querySelectorAll(".chat-response-tab").forEach((t, idx) => {
-                    t.classList.toggle("is-active", idx === 0);
+                const defaultId = lastUserEl && lastUserEl.dataset
+                    ? (lastUserEl.dataset.defaultResponse || "0")
+                    : "0";
+                let defaultIdx = "0";
+                if (defaultId && defaultId !== "0") {
+                    panels.querySelectorAll(".chat-response-tab-panel").forEach((p) => {
+                        const a = p.querySelector(".chat-message--assistant");
+                        if (a && a.dataset.messageId === defaultId) {
+                            defaultIdx = p.dataset.responseTab;
+                        }
+                    });
+                }
+                bar.querySelectorAll(".chat-response-tab").forEach((t) => {
+                    t.classList.toggle("is-active", t.dataset.responseTab === defaultIdx);
                 });
-                panels.querySelectorAll(".chat-response-tab-panel").forEach((p, idx) => {
-                    p.classList.toggle("is-active", idx === 0);
+                panels.querySelectorAll(".chat-response-tab-panel").forEach((p) => {
+                    p.classList.toggle("is-active", p.dataset.responseTab === defaultIdx);
                 });
             }
         }
@@ -2684,6 +2704,7 @@
 
          let assistantEl = userMessageEl.nextElementSibling;
          let tabsRoot = null;
+         const parentUserId = userMessageEl.dataset.messageId;
          if (assistantEl && assistantEl.classList && assistantEl.classList.contains("chat-response-tabs")) {
              tabsRoot = assistantEl;
          } else {
@@ -2693,6 +2714,9 @@
              if (assistantEl) {
                  tabsRoot = assistantEl.closest(".chat-response-tabs");
              }
+         }
+         if (tabsRoot && !tabsRoot.dataset.userMessageId && parentUserId) {
+             tabsRoot.dataset.userMessageId = parentUserId;
          }
          if (!tabsRoot && !assistantEl) {
              window.alert("No response to attach the new answer to.");
@@ -2891,7 +2915,7 @@
          closeModal();
 
          if (!tabsRoot) {
-             const converted = convertAssistantToResponseTabs(assistantEl);
+             const converted = convertAssistantToResponseTabs(assistantEl, parentUserId);
              tabsRoot = converted.tabsRoot;
              bar = converted.bar;
              panels = converted.panels;
@@ -2967,10 +2991,11 @@
          });
      };
 
-     const convertAssistantToResponseTabs = (assistantEl) => {
+     const convertAssistantToResponseTabs = (assistantEl, userMessageId) => {
          const parent = assistantEl.parentNode;
          const tabsRoot = document.createElement("div");
          tabsRoot.className = "chat-response-tabs";
+         if (userMessageId) tabsRoot.dataset.userMessageId = String(userMessageId);
          const bar = document.createElement("div");
          bar.className = "chat-response-tab-bar";
          const panels = document.createElement("div");
@@ -3008,6 +3033,25 @@
              panels.querySelectorAll(".chat-response-tab-panel").forEach((p) => {
                  p.classList.toggle("is-active", p.dataset.responseTab === idx);
              });
+             const userId = tabsRoot.dataset.userMessageId;
+             const panel = panels.querySelector(
+                 `.chat-response-tab-panel[data-response-tab="${idx}"]`
+             );
+             const assistantEl = panel
+                 ? panel.querySelector(".chat-message--assistant")
+                 : null;
+             const assistantId = assistantEl && assistantEl.dataset.messageId;
+             console.log("setDefault", userId, assistantId);
+             if (userId && assistantId) {
+                 fetch("/chat/set_default_response", {
+                     method: "POST",
+                     headers: { "Content-Type": "application/json" },
+                     body: JSON.stringify({
+                         user_message_id: userId,
+                         assistant_id: assistantId,
+                     }),
+                 }).catch(() => {});
+             }
          });
          return { tabsRoot, bar, panels };
      };
@@ -7592,9 +7636,16 @@
             for (const [, els] of groups) {
                 if (els.length < 2) continue;
                 const first = els[0];
-                const converted = convertAssistantToResponseTabs(first);
+                const userEl = document.querySelector(
+                    `.chat-message--user[data-message-id="${first.dataset.parent || ""}"]`
+                );
+                const converted = convertAssistantToResponseTabs(
+                    first,
+                    userEl && userEl.dataset ? userEl.dataset.messageId : ""
+                );
                 const bar = converted.bar;
                 const panels = converted.panels;
+                const tabsRoot = converted.tabsRoot;
                 const firstRole = first.querySelector(".chat-role");
                 let firstModel = "";
                 if (firstRole) {
@@ -7631,11 +7682,27 @@
                     tabBtn.setAttribute("aria-label", tabBtn.title);
                     bar.appendChild(tabBtn);
                 }
-                bar.querySelectorAll(".chat-response-tab").forEach((t, idx) => {
-                    t.classList.toggle("is-active", idx === 0);
+                const userEl2 = document.querySelector(
+                    `.chat-message--user[data-message-id="${first.dataset.parent || els[0] && els[0].dataset.parent}"]`
+                ) || first.previousElementSibling;
+                const defaultId = userEl2 && userEl2.dataset
+                    ? (userEl2.dataset.defaultResponse || "0")
+                    : "0";
+                // default tab activation
+                let defaultIdx = "0";
+                if (defaultId && defaultId !== "0") {
+                    panels.querySelectorAll(".chat-response-tab-panel").forEach((p) => {
+                        const a = p.querySelector(".chat-message--assistant");
+                        if (a && a.dataset.messageId === defaultId) {
+                            defaultIdx = p.dataset.responseTab;
+                        }
+                    });
+                }
+                bar.querySelectorAll(".chat-response-tab").forEach((t) => {
+                    t.classList.toggle("is-active", t.dataset.responseTab === defaultIdx);
                 });
-                panels.querySelectorAll(".chat-response-tab-panel").forEach((p, idx) => {
-                    p.classList.toggle("is-active", idx === 0);
+                panels.querySelectorAll(".chat-response-tab-panel").forEach((p) => {
+                    p.classList.toggle("is-active", p.dataset.responseTab === defaultIdx);
                 });
             }
         });
