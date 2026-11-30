@@ -32,8 +32,25 @@ Each of your messages has small icons:
 - **Copy** puts the message text on the clipboard.
 - **Re-use** puts the message back into the message box, so you can edit it and
   send it again.
+- **Answer again** re-sends your message with the current model and settings,
+  and stacks the new answer under your message as a response tab.
 
 Assistant bubbles have **Raw** (show the unformatted answer) and **Copy**.
+
+### Response tabs (multiple answers to one request)
+
+When you **Answer again** on a user message, each new answer appears as an
+additional **Response n** tab under that user bubble, up to 10 tabs per request.
+
+- Click a tab to switch between answers. The active tab is highlighted.
+- Each tab shows `Used [model name] model.` as a tooltip.
+- Your last clicked tab is saved as the default for that request and stays active
+  after a reload.
+- Forked variants do **not** pollute conversation history: a later normal request
+  sends only the default (or first) assistant variant per user turn, plus the
+  previous user/assistant pairs kept by the **Prev. messages** setting.
+- Forked variants reuse your original message's attachments, dropping any type
+  the selected model cannot handle (vision, audio, video).
 
 The hint line above the message box lists the keyboard shortcuts: `Enter` sends,
 `Shift+Enter` adds a new line, and `↑` edits the last message.
