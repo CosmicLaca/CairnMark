@@ -529,10 +529,11 @@ class ChatController:
             for item in history
             if item.get("role") != "assistant" or item.get("id") in keep_ids
         ]
-        # Forked variants reuse an existing user request: drop the clicked
-        # turn (the user request and all of its assistant variants) from the
-        # history so it is not duplicated, then re-add it as the last user
-        # message. Previous user/assistant pairs are kept per the history
+        # Forked variants reuse an existing user request: drop every message
+        # sent after the clicked user request, then drop the clicked turn
+        # itself (the user request and its assistant variants) so it is not
+        # duplicated, then re-add the clicked user request as the last user
+        # message. Earlier user/assistant pairs are kept per the history
         # setting.
         parent_user_id = chat_request.raw.get("parent_user_id")
         if parent_user_id:
@@ -541,6 +542,12 @@ class ChatController:
             except (TypeError, ValueError):
                 parent_id = None
             if parent_id is not None:
+                # Remove everything sent after the clicked user request.
+                history = [
+                    item for item in history
+                    if (item.get("id") or 0) <= parent_id
+                ]
+                # Remove the clicked user request and its assistant variants.
                 history = [
                     item for item in history
                     if not (
