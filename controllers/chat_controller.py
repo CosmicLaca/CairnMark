@@ -506,28 +506,29 @@ class ChatController:
         # Build messages list from the most recent turns kept by the user.
         history = self.requests.active_history(self.history.messages())
         # Deduplicate forked assistant variants: keep only the default one
-        # (or the first) per user request.
+        # (or the first) per user request. If the stored default_response ID
+        # no longer exists in history, fall back to the first variant.
         defaults = {}
         for item in history:
             if item.get("role") == "user":
                 defaults[item.get("id")] = item.get("default_response") or 0
-        seen_parents = set()
-        deduped = []
+        siblings_by_parent = {}
         for item in history:
-            if item.get("role") != "assistant":
-                deduped.append(item)
-                continue
-            parent = item.get("parent") or 0
+            if item.get("role") == "assistant":
+                siblings_by_parent.setdefault(item.get("parent") or 0, []).append(item)
+        keep_ids = set()
+        for parent, siblings in siblings_by_parent.items():
             default_id = defaults.get(parent, 0)
             if default_id:
-                if item.get("id") != default_id:
-                    continue
+                match = next((s for s in siblings if s.get("id") == default_id), None)
+                keep_ids.add((match or siblings[0]).get("id"))
             else:
-                if parent in seen_parents:
-                    continue
-                seen_parents.add(parent)
-            deduped.append(item)
-        history = deduped
+                keep_ids.add(siblings[0].get("id"))
+        history = [
+            item
+            for item in history
+            if item.get("role") != "assistant" or item.get("id") in keep_ids
+        ]
         # Forked variants reuse an existing user request: drop the clicked
         # turn (the user request and all of its assistant variants) from the
         # history so it is not duplicated, then re-add it as the last user
