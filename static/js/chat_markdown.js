@@ -8,6 +8,86 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 
+    const highlightCode = (code, language) => {
+        const lang = String(language || "").toLowerCase();
+        const src = String(code);
+        if (!lang) return escapeHtml(src);
+        const esc = escapeHtml;
+        const span = (cls, text) => `<span class="tok-${cls}">${esc(text)}</span>`;
+        const rules = [];
+        const add = (type, re) => rules.push({ type, re });
+        const commonKw = "if|else|for|while|return|function|const|let|var|class|import|from|export|default|async|await|try|catch|finally|throw|new|this|true|false|null|undefined|in|of|switch|case|break|continue|do|typeof|instanceof|void|yield|delete";
+        const pyKw = "if|elif|else|for|while|return|def|class|import|from|as|async|await|try|except|finally|raise|with|pass|lambda|True|False|None|in|is|not|and|or|break|continue|yield|global|nonlocal|assert|del|match|case";
+        const sqlKw = "select|from|where|insert|into|values|update|set|delete|create|table|alter|drop|join|left|right|inner|outer|on|group|by|order|having|limit|offset|and|or|not|null|as|distinct|case|when|then|else|end|union|all|exists|like|in|is|between|primary|key|foreign|references|index|default";
+        if (["javascript", "js", "typescript", "ts", "jsx", "tsx"].includes(lang)) {
+            add("comment", /\/\/[^\n]*|\/\*[\s\S]*?\*\//y);
+            add("string", /`(?:\\[\s\S]|[^`])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/y);
+            add("keyword", new RegExp(`\\b(?:${commonKw}|interface|type|enum|implements|extends|public|private|protected|readonly|static)\\b`, "y"));
+            add("number", /\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?(?:e[+-]?\d+)?)\b/y);
+        } else if (["python", "py"].includes(lang)) {
+            add("comment", /#[^\n]*/y);
+            add("string", /"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/y);
+            add("keyword", new RegExp(`\\b(?:${pyKw})\\b`, "y"));
+            add("number", /\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?(?:e[+-]?\d+)?)\b/y);
+        } else if (["css", "scss", "less"].includes(lang)) {
+            add("comment", /\/\*[\s\S]*?\*\//y);
+            add("string", /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/y);
+            add("atrule", /@[a-zA-Z-]+/y);
+            add("color", /#[0-9a-fA-F]{3,8}\b/y);
+            add("number", /\b\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw|s|ms|deg|fr)?\b/y);
+            add("keyword", /\b(?:!important|inherit|initial|unset|none|auto|block|inline|flex|grid|absolute|relative|fixed|sticky|solid|dashed|dotted|ease|ease-in|ease-out|ease-in-out|linear)\b/y);
+            add("property", /[a-zA-Z-]+(?=\s*:)/y);
+            add("selector", /[.#][a-zA-Z_][\w-]*/y);
+        } else if (["html", "xml", "svg", "markup"].includes(lang)) {
+            add("comment", /<!--[\s\S]*?-->/y);
+            add("tag", /<\/?[a-zA-Z][\w:-]*|\/?>/y);
+            add("attr", /[a-zA-Z_:][\w:.-]*(?==)/y);
+            add("string", /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/y);
+        } else if (["json"].includes(lang)) {
+            add("key", /"(?:\\.|[^"\\])*"(?=\s*:)/y);
+            add("string", /"(?:\\.|[^"\\])*"/y);
+            add("keyword", /\b(?:true|false|null)\b/y);
+            add("number", /-?\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b/y);
+        } else if (["bash", "sh", "shell", "zsh"].includes(lang)) {
+            add("comment", /#[^\n]*/y);
+            add("string", /"(?:\\.|[^"\\])*"|'[^']*'/y);
+            add("keyword", /\b(?:if|then|else|elif|fi|for|do|done|while|in|case|esac|function|return|export|local|echo|cd|set|unset)\b/y);
+            add("number", /\b\d+\b/y);
+        } else if (["sql"].includes(lang)) {
+            add("comment", /--[^\n]*|\/\*[\s\S]*?\*\//y);
+            add("string", /'(?:''|[^'])*'|"(?:\\.|[^"\\])*"/y);
+            add("keyword", new RegExp(`\\b(?:${sqlKw})\\b`, "iy"));
+            add("number", /\b\d+(?:\.\d+)?\b/y);
+        } else {
+            add("comment", /\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*/y);
+            add("string", /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\[\s\S]|[^`])*`/y);
+            add("keyword", new RegExp(`\\b(?:${commonKw})\\b`, "y"));
+            add("number", /\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?(?:e[+-]?\d+)?)\b/y);
+        }
+        if (!rules.length) return esc(src);
+        let out = "";
+        let i = 0;
+        while (i < src.length) {
+            let matched = false;
+            for (let r = 0; r < rules.length; r++) {
+                const rule = rules[r];
+                rule.re.lastIndex = i;
+                const m = rule.re.exec(src);
+                if (m && m.index === i) {
+                    out += span(rule.type, m[0]);
+                    i += m[0].length || 1;
+                    matched = true;
+                    break;
+                }
+            }
+            if (!matched) {
+                out += esc(src[i]);
+                i += 1;
+            }
+        }
+        return out;
+    };
+
     const IMAGE_PATH_PATTERN = /\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/i;
     const AUDIO_PATH_PATTERN = /\.(?:aac|flac|m4a|mp3|oga|ogg|opus|wav)$/i;
     const AUDIO_LABEL_PATTERN = /^\s*(?:(?:direct\s+)?(?:audio\s+)?stream|audio|listen|play|radio)(?:\s+url)?\s*$/i;
@@ -296,8 +376,20 @@
             /```(\w*)\n([\s\S]*?)```/g,
             (_match, language, code) => {
                 const index = codeBlocks.length;
+                const lang = String(language || "").trim();
+                const raw = String(code).replace(/\n$/, "");
+                const highlighted = highlightCode(raw, lang);
+                const langLabel = lang
+                    ? `<span class="chat-code-block-lang">${escapeHtml(lang)}</span>`
+                    : `<span class="chat-code-block-lang">code</span>`;
                 codeBlocks.push(
-                    `<pre><code class="lang-${escapeHtml(language)}">${escapeHtml(code.replace(/\n$/, ""))}</code></pre>`
+                    `<div class="chat-code-block">`
+                    + `<div class="chat-code-block-bar">`
+                    + langLabel
+                    + `<button type="button" class="chat-code-block-copy" aria-label="Copy code">Copy</button>`
+                    + `</div>`
+                    + `<pre><code class="lang-${escapeHtml(lang)}">${highlighted}</code></pre>`
+                    + `</div>`
                 );
                 return `@@CODEBLOCK${index}@@`;
             }

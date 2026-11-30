@@ -7784,6 +7784,26 @@
     };
     groupPersistedResponseTabs();
 
+    document.addEventListener("click", async (event) => {
+        const copyBtn = event.target.closest(".chat-code-block-copy");
+        if (!copyBtn) return;
+        const block = copyBtn.closest(".chat-code-block");
+        const codeEl = block ? block.querySelector("code") : null;
+        if (!codeEl) return;
+        const text = codeEl.textContent || "";
+        try {
+            await navigator.clipboard.writeText(text);
+            copyBtn.textContent = "Copied";
+            copyBtn.classList.add("is-copied");
+        } catch (error) {
+            copyBtn.textContent = "Failed";
+        }
+        setTimeout(() => {
+            copyBtn.textContent = "Copy";
+            copyBtn.classList.remove("is-copied");
+        }, 1500);
+    });
+
     // Scroll every loaded tab's chat body to the newest message, not just
     // the initially active one. Server-rendered panels already contain all
     // their messages at this point, so each container has its final height.

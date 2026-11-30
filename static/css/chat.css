@@ -1316,6 +1316,95 @@
     background: transparent;
 }
 
+.chat-code-block {
+    margin: 0.9rem 0;
+    border: 1px solid rgba(23, 32, 30, 0.12);
+    border-radius: 6px;
+    background: #f3f1ea;
+    overflow: hidden;
+}
+
+.chat-code-block-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0.35rem 0.6rem;
+    background: #e7e3d8;
+    border-bottom: 1px solid rgba(23, 32, 30, 0.1);
+}
+
+.chat-code-block-lang {
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5a655f;
+}
+
+.chat-code-block-copy {
+    border: 1px solid rgba(23, 32, 30, 0.18);
+    border-radius: 4px;
+    background: #fffdf7;
+    color: #33413b;
+    font: inherit;
+    font-size: 0.72rem;
+    line-height: 1;
+    padding: 0.2rem 0.45rem;
+    cursor: pointer;
+}
+
+.chat-code-block-copy:hover {
+    background: #ffffff;
+}
+
+.chat-code-block-copy.is-copied {
+    color: #1f6a4a;
+    border-color: rgba(31, 106, 74, 0.35);
+}
+
+.markdown-content .chat-code-block pre,
+.chat-code-block pre {
+    margin: 0;
+    padding: 0.8rem;
+    border: 0;
+    border-left: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #1f2a27;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.markdown-content .chat-code-block pre code,
+.chat-code-block pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.88em;
+    line-height: 1.5;
+    white-space: inherit;
+    word-break: inherit;
+    overflow-wrap: inherit;
+}
+
+.chat-code-block .tok-comment { color: #6a737d; font-style: italic; }
+.chat-code-block .tok-string  { color: #0a7a4b; }
+.chat-code-block .tok-keyword { color: #7a3db8; font-weight: 600; }
+.chat-code-block .tok-number  { color: #b35a00; }
+.chat-code-block .tok-atrule  { color: #b04a00; font-weight: 600; }
+.chat-code-block .tok-tag     { color: #1f5fbf; }
+.chat-code-block .tok-attr    { color: #7a3db8; }
+.chat-code-block .tok-color   { color: #b35a00; }
+.chat-code-block .tok-key     { color: #1f5fbf; }
+.chat-code-block .tok-property{ color: #1f5fbf; }
+.chat-code-block .tok-selector{ color: #7a3db8; }
+
 .chat-content.markdown-content table,
 .prompt-modal-text.markdown-content table {
     width: max-content;
