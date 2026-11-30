@@ -532,9 +532,10 @@ class ChatController:
         # Forked variants reuse an existing user request: drop every message
         # sent after the clicked user request, then drop the clicked turn
         # itself (the user request and its assistant variants) so it is not
-        # duplicated, then re-add the clicked user request as the last user
-        # message. Earlier user/assistant pairs are kept per the history
-        # setting.
+        # duplicated. Keep the selected/default assistant variant for the
+        # clicked request in history so context includes that answer, then
+        # re-add the clicked user request as the last user message. Earlier
+        # user/assistant pairs are kept per the history setting.
         parent_user_id = chat_request.raw.get("parent_user_id")
         if parent_user_id:
             try:
@@ -542,17 +543,49 @@ class ChatController:
             except (TypeError, ValueError):
                 parent_id = None
             if parent_id is not None:
-                # Remove everything sent after the clicked user request.
+                # Identify the selected/default assistant for this user request
+                # before trimming, because assistant variants have ids > parent_id.
+                clicked_user = next(
+                    (i for i in history if i.get("id") == parent_id),
+                    None,
+                )
+                default_id = (
+                    (clicked_user.get("default_response") or 0)
+                    if clicked_user
+                    else 0
+                )
+                siblings = [
+                    i for i in history
+                    if i.get("role") == "assistant"
+                    and (i.get("parent") or 0) == parent_id
+                ]
+                keep_assistant_id = 0
+                if siblings:
+                    if default_id:
+                        match = next(
+                            (s for s in siblings if s.get("id") == default_id),
+                            None,
+                        )
+                        keep_assistant_id = (match or siblings[0]).get("id") or 0
+                    else:
+                        keep_assistant_id = siblings[0].get("id") or 0
+                # Remove everything sent after the clicked user request, but keep
+                # the selected assistant variant for the clicked request.
                 history = [
                     item for item in history
                     if (item.get("id") or 0) <= parent_id
+                    or item.get("id") == keep_assistant_id
                 ]
-                # Remove the clicked user request and its assistant variants.
+                # Remove the clicked user request and its other assistant variants,
+                # keeping the selected/default assistant response.
                 history = [
                     item for item in history
                     if not (
                         item.get("id") == parent_id
-                        or item.get("parent") == parent_id
+                        or (
+                            item.get("parent") == parent_id
+                            and item.get("id") != keep_assistant_id
+                        )
                     )
                 ]
             history = history + [
