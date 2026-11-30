@@ -379,16 +379,24 @@
                 const lang = String(language || "").trim();
                 const raw = String(code).replace(/\n$/, "");
                 const highlighted = highlightCode(raw, lang);
+                const isHtml = ["html", "htm"].includes(lang.toLowerCase());
                 const langLabel = lang
                     ? `<span class="chat-code-block-lang">${escapeHtml(lang)}</span>`
                     : `<span class="chat-code-block-lang">code</span>`;
+                const showBtn = isHtml
+                    ? `<button type="button" class="chat-code-block-show" aria-label="Show rendered HTML">Show</button>`
+                    : "";
                 codeBlocks.push(
-                    `<div class="chat-code-block">`
+                    `<div class="chat-code-block"${isHtml ? ' data-code-lang="html"' : ""}>`
                     + `<div class="chat-code-block-bar">`
                     + langLabel
+                    + `<div class="chat-code-block-actions">`
+                    + showBtn
                     + `<button type="button" class="chat-code-block-copy" aria-label="Copy code">Copy</button>`
                     + `</div>`
+                    + `</div>`
                     + `<pre><code class="lang-${escapeHtml(lang)}">${highlighted}</code></pre>`
+                    + (isHtml ? `<div class="chat-code-block-preview" hidden></div>` : "")
                     + `</div>`
                 );
                 return `@@CODEBLOCK${index}@@`;

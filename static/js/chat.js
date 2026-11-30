@@ -7784,7 +7784,85 @@
     };
     groupPersistedResponseTabs();
 
+    const cleanHtmlForPreview = (html) => {
+        const src = String(html || "");
+        const isFull = /<!doctype/i.test(src) || /<html[\s>]/i.test(src) || /<body[\s>]/i.test(src) || /<head[\s>]/i.test(src);
+        if (!isFull) return src;
+        try {
+            const doc = new DOMParser().parseFromString(src, "text/html");
+            const headParts = [];
+            doc.head.querySelectorAll("style, script:not([src])").forEach((node) => {
+                headParts.push(node.outerHTML);
+            });
+            const body = doc.body;
+            const attrs = [];
+            Array.from(body.attributes || []).forEach((attr) => {
+                if (attr.name.toLowerCase() === "onload") return;
+                attrs.push(`${attr.name}="${attr.value.replace(/"/g, "&quot;")}"`);
+            });
+            const attrStr = attrs.length ? ` ${attrs.join(" ")}` : "";
+            return `${headParts.join("\n")}\n<div${attrStr}>${body.innerHTML}</div>`;
+        } catch (error) {
+            return src;
+        }
+    };
+
+    window.addEventListener("message", (event) => {
+        const data = event.data || {};
+        if (!data || data.type !== "cairnmark-code-preview-height") return;
+        document.querySelectorAll(".chat-code-block-preview iframe").forEach((frame) => {
+            if (frame.contentWindow === event.source) {
+                const h = Math.max(120, Math.min(1200, Number(data.height) || 120));
+                frame.style.height = `${h}px`;
+            }
+        });
+    });
+
     document.addEventListener("click", async (event) => {
+        const showBtn = event.target.closest(".chat-code-block-show");
+        if (showBtn) {
+            const block = showBtn.closest(".chat-code-block");
+            if (!block) return;
+            const pre = block.querySelector("pre");
+            const preview = block.querySelector(".chat-code-block-preview");
+            const codeEl = block.querySelector("code");
+            if (!pre || !preview || !codeEl) return;
+            const showingCode = showBtn.textContent === "Code";
+            if (showingCode) {
+                preview.hidden = true;
+                pre.hidden = false;
+                showBtn.textContent = "Show";
+                showBtn.classList.remove("is-active");
+                showBtn.setAttribute("aria-label", "Show rendered HTML");
+                return;
+            }
+            if (!preview.dataset.rendered) {
+                const raw = codeEl.textContent || "";
+                const cleaned = cleanHtmlForPreview(raw);
+                const frame = document.createElement("iframe");
+                frame.setAttribute("sandbox", "allow-scripts");
+                frame.setAttribute("loading", "lazy");
+                frame.setAttribute("title", "HTML preview");
+                const srcdoc =
+                    `<!DOCTYPE html><html><head><meta charset="UTF-8"><base target="_blank">` +
+                    `<style>html,body{margin:0;padding:0;}</style>` +
+                    `</head><body>${cleaned}` +
+                    `<script>function __cmReport(){var h=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight,120);parent.postMessage({type:'cairnmark-code-preview-height',height:h},'*');}` +
+                    `window.addEventListener('load',__cmReport);setTimeout(__cmReport,50);setTimeout(__cmReport,250);setTimeout(__cmReport,1000);` +
+                    `new ResizeObserver(__cmReport).observe(document.body);<\/script></body></html>`;
+                frame.srcdoc = srcdoc;
+                preview.innerHTML = "";
+                preview.appendChild(frame);
+                preview.dataset.rendered = "true";
+            }
+            preview.hidden = false;
+            pre.hidden = true;
+            showBtn.textContent = "Code";
+            showBtn.classList.add("is-active");
+            showBtn.setAttribute("aria-label", "Show code");
+            return;
+        }
+
         const copyBtn = event.target.closest(".chat-code-block-copy");
         if (!copyBtn) return;
         const block = copyBtn.closest(".chat-code-block");
