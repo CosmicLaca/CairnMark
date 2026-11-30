@@ -223,8 +223,9 @@ class ChatRepository:
         if values is not _UNSET:
             normalized, _timestamps_added = _timestamp_saved_messages(values)
             for message in normalized:
-                if "tab_uuid" not in message or not message.get("tab_uuid"):
-                    message["tab_uuid"] = effective_tab or ""
+                if not isinstance(message, dict):
+                    continue
+                message["tab_uuid"] = effective_tab or ""
             with self.store.transaction() as connection:
                 self._replace(connection, normalized, tab_uuid=effective_tab)
             return normalized
