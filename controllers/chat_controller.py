@@ -505,9 +505,25 @@ class ChatController:
 
         # Build messages list from the most recent turns kept by the user.
         history = self.requests.active_history(self.history.messages())
-        # Forked variants reuse an existing user request: do not persist a
-        # new user message, but include it in this request's history.
-        if chat_request.raw.get("parent_user_id"):
+        # Forked variants reuse an existing user request: drop the clicked
+        # turn (the user request and all of its assistant variants) from the
+        # history so it is not duplicated, then re-add it as the last user
+        # message. Previous user/assistant pairs are kept per the history
+        # setting.
+        parent_user_id = chat_request.raw.get("parent_user_id")
+        if parent_user_id:
+            try:
+                parent_id = int(parent_user_id)
+            except (TypeError, ValueError):
+                parent_id = None
+            if parent_id is not None:
+                history = [
+                    item for item in history
+                    if not (
+                        item.get("id") == parent_id
+                        or item.get("parent") == parent_id
+                    )
+                ]
             history = history + [
                 {
                     "role": "user",

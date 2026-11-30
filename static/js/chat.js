@@ -2733,7 +2733,6 @@
          const requestBody = {
              message: prompt,
              ...settings,
-             history_limit: 0,
              video_fps: selectedVideoFps(),
              stream_responses: streamResponseContent,
              cache_prompt: Boolean(
