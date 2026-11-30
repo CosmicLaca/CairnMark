@@ -7741,6 +7741,7 @@
             const assistants = Array.from(history.querySelectorAll(".chat-message--assistant"));
             const groups = new Map();
             for (const el of assistants) {
+                if (el.closest(".chat-response-tabs")) continue;
                 const parent = parseInt(el.dataset.parent || "0", 10) || 0;
                 if (!parent) continue;
                 if (!groups.has(parent)) groups.set(parent, []);
@@ -7858,10 +7859,8 @@
         document.querySelectorAll(".chat-code-block-preview iframe").forEach((frame) => {
             if (frame.contentWindow === event.source) {
                 const isFull = frame.dataset.fullDoc !== "false";
-                const minH = isFull ? 120 : 800;
-                const maxH = isFull ? 1200 : 2400;
-                const h = Math.max(minH, Math.min(maxH, Number(data.height) || minH));
-                frame.style.height = `${h}px`;
+                const minH = isFull ? 120 : 400;
+                frame.style.minHeight = `${minH}px`;
             }
         });
     });
@@ -7897,8 +7896,7 @@
                 frame.setAttribute("loading", "lazy");
                 frame.setAttribute("title", "HTML preview");
                 frame.dataset.fullDoc = isFull ? "true" : "false";
-                frame.style.minHeight = isFull ? "120px" : "800px";
-                frame.style.height = isFull ? "120px" : "800px";
+                frame.style.minHeight = isFull ? "120px" : "400px";
                 const srcdoc =
                     `<!DOCTYPE html><html><head><meta charset="UTF-8"><base target="_blank">` +
                     `<style>html,body{margin:0;padding:0;}</style>` +
