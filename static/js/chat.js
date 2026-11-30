@@ -57,13 +57,30 @@
         }
     );
     let activeTokenTabUuid = window.CairnmarkActiveChatTabUuid || "";
+    const rebuildChatContextFromDom = () => {
+        const history = activeChatHistory || document.querySelector(".chat-history");
+        if (!history) return;
+        const messages = [];
+        history.querySelectorAll(".chat-message").forEach((el) => {
+            const panel = el.closest(".chat-response-tab-panel");
+            if (panel && !panel.classList.contains("is-active")) return;
+            messages.push({
+                input_tokens: Number(el.dataset.inputTokens || 0),
+                output_tokens: Number(el.dataset.outputTokens || 0),
+                compacted:
+                    el.dataset.compacted === "true"
+                    || el.classList.contains("chat-message--compacted"),
+            });
+        });
+        chatContext.replace(messages);
+    };
     window.setActiveChatTokenState = (uuid) => {
         const nextUuid = String(uuid || "");
         if (!nextUuid || nextUuid === activeTokenTabUuid) return;
         tabTokenState.set(activeTokenTabUuid, chatContext.messages.slice());
         activeTokenTabUuid = nextUuid;
-        const next = tabTokenState.get(nextUuid) || [];
-        chatContext.messages = next.slice();
+        rebuildChatContextFromDom();
+        tabTokenState.set(nextUuid, chatContext.messages.slice());
         if (typeof updateTokenUsage === "function") updateTokenUsage();
     };
     const saveBtn = document.querySelector("[data-chat-save-settings]");
@@ -1717,6 +1734,9 @@
         if (meta && meta.is_error) {
             div.classList.add("chat-message--error");
         }
+        div.dataset.inputTokens = String(Number(meta?.input_tokens || 0));
+        div.dataset.outputTokens = String(Number(meta?.output_tokens || 0));
+        div.dataset.compacted = meta && meta.compacted ? "true" : "false";
         if (role === "assistant") {
             div.dataset.messageId = String(meta?.message_id || "");
             div.dataset.webpagePreviews = JSON.stringify(meta?.webpage_previews || []);
@@ -2261,6 +2281,9 @@
             }
         }
         syncEmptyState();
+        if (typeof rebuildChatContextFromDom === "function") {
+            rebuildChatContextFromDom();
+        }
     };
 
     const appendAssistantPayload = (payload) => {
@@ -3113,11 +3136,17 @@
              const panel = panels.querySelector(
                  `.chat-response-tab-panel[data-response-tab="${idx}"]`
              );
-             const assistantEl = panel
+             const assistantMsgEl = panel
                  ? panel.querySelector(".chat-message--assistant")
                  : null;
-             const assistantId = assistantEl && assistantEl.dataset.messageId;
+             const assistantId = assistantMsgEl && assistantMsgEl.dataset.messageId;
              if (userId && assistantId) {
+                 const userMsgEl = document.querySelector(
+                     `.chat-message--user[data-message-id="${userId}"]`
+                 );
+                 if (userMsgEl) {
+                     userMsgEl.dataset.defaultResponse = String(assistantId);
+                 }
                  fetch("/chat/set_default_response", {
                      method: "POST",
                      headers: { "Content-Type": "application/json" },
@@ -3126,6 +3155,10 @@
                          assistant_id: assistantId,
                      }),
                  }).catch(() => {});
+             }
+             if (typeof rebuildChatContextFromDom === "function") {
+                 rebuildChatContextFromDom();
+                 updateTokenUsage();
              }
          });
          return { tabsRoot, bar, panels };
@@ -3227,11 +3260,9 @@
     const applyImportedHistory = (messages, attachments) => {
         renderHistory(messages);
         replaceChatLocalFiles(attachments || []);
-        chatContext.replace((messages || []).map((message) => ({
-            input_tokens: message.input_tokens || 0,
-            output_tokens: message.output_tokens || 0,
-            compacted: Boolean(message.compacted),
-        })));
+        if (typeof rebuildChatContextFromDom === "function") {
+            rebuildChatContextFromDom();
+        }
         if (savedSelect) savedSelect.value = "";
         updateTokenUsage();
     };
@@ -3341,11 +3372,9 @@
                 window.setActiveTabLabel(name);
             }
             replaceChatLocalFiles(payload.attachments || []);
-            chatContext.replace(messages.map((message) => ({
-                    input_tokens: message.input_tokens || 0,
-                    output_tokens: message.output_tokens || 0,
-                    compacted: Boolean(message.compacted),
-                })));
+            if (typeof rebuildChatContextFromDom === "function") {
+                rebuildChatContextFromDom();
+            }
             updateTokenUsage();
         } catch (error) {
             window.alert(`Load chat failed: ${error}`);
@@ -7786,6 +7815,10 @@
         });
     };
     groupPersistedResponseTabs();
+    if (typeof rebuildChatContextFromDom === "function") {
+        rebuildChatContextFromDom();
+        updateTokenUsage();
+    }
 
     const cleanHtmlForPreview = (html) => {
         const src = String(html || "");
