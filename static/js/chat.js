@@ -7860,6 +7860,12 @@
             if (frame.contentWindow === event.source) {
                 const isFull = frame.dataset.fullDoc !== "false";
                 const minH = isFull ? 120 : 400;
+                const maxH = 8000;
+                const reported = Number(data.height);
+                if (Number.isFinite(reported) && reported > 0) {
+                    const h = Math.max(minH, Math.min(maxH, Math.ceil(reported + 20)));
+                    frame.style.height = `${h}px`;
+                }
                 frame.style.minHeight = `${minH}px`;
             }
         });
@@ -7902,7 +7908,7 @@
                     `<style>html,body{margin:0;padding:0;}</style>` +
                     `</head><body>${cleaned}` +
                     `<script>function __cmReport(){var h=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight,120);parent.postMessage({type:'cairnmark-code-preview-height',height:h},'*');}` +
-                    `window.addEventListener('load',__cmReport);setTimeout(__cmReport,50);setTimeout(__cmReport,250);setTimeout(__cmReport,1000);` +
+                    `window.addEventListener('load',__cmReport);setTimeout(__cmReport,50);setTimeout(__cmReport,250);setTimeout(__cmReport,1000);setTimeout(__cmReport,2000);` +
                     `new ResizeObserver(__cmReport).observe(document.body);<\/script></body></html>`;
                 frame.srcdoc = srcdoc;
                 preview.innerHTML = "";
