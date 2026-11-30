@@ -506,8 +506,9 @@ class ChatController:
         # Build messages list from the most recent turns kept by the user.
         history = self.requests.active_history(self.history.messages())
         # Deduplicate forked assistant variants: keep only the default one
-        # (or the first) per user request. If the stored default_response ID
-        # no longer exists in history, fall back to the first variant.
+        # (or the first) per user request. Place each kept assistant
+        # immediately after its parent user message so conversation order is
+        # stable even when forked variants were appended later in the DB.
         defaults = {}
         for item in history:
             if item.get("role") == "user":
@@ -515,20 +516,52 @@ class ChatController:
         siblings_by_parent = {}
         for item in history:
             if item.get("role") == "assistant":
-                siblings_by_parent.setdefault(item.get("parent") or 0, []).append(item)
+                siblings_by_parent.setdefault(
+                    item.get("parent") or 0, []
+                ).append(item)
         keep_ids = set()
         for parent, siblings in siblings_by_parent.items():
+            if not parent:
+                for sibling in siblings:
+                    keep_ids.add(sibling.get("id"))
+                continue
             default_id = defaults.get(parent, 0)
             if default_id:
-                match = next((s for s in siblings if s.get("id") == default_id), None)
+                match = next(
+                    (s for s in siblings if s.get("id") == default_id), None
+                )
                 keep_ids.add((match or siblings[0]).get("id"))
             else:
                 keep_ids.add(siblings[0].get("id"))
-        history = [
-            item
-            for item in history
-            if item.get("role") != "assistant" or item.get("id") in keep_ids
-        ]
+        ordered = []
+        emitted_assistants = set()
+        for item in history:
+            role = item.get("role")
+            if role == "assistant":
+                parent = item.get("parent") or 0
+                if not parent and item.get("id") in keep_ids:
+                    ordered.append(item)
+                    emitted_assistants.add(item.get("id"))
+                continue
+            ordered.append(item)
+            if role == "user":
+                uid = item.get("id")
+                for sibling in siblings_by_parent.get(uid, []):
+                    if (
+                        sibling.get("id") in keep_ids
+                        and sibling.get("id") not in emitted_assistants
+                    ):
+                        ordered.append(sibling)
+                        emitted_assistants.add(sibling.get("id"))
+        for item in history:
+            if (
+                item.get("role") == "assistant"
+                and item.get("id") in keep_ids
+                and item.get("id") not in emitted_assistants
+            ):
+                ordered.append(item)
+                emitted_assistants.add(item.get("id"))
+        history = ordered
         # Forked variants reuse an existing user request: drop every message
         # sent after the clicked user request, then drop the clicked turn
         # itself (the user request and its assistant variants) so it is not
@@ -570,11 +603,17 @@ class ChatController:
                     else:
                         keep_assistant_id = siblings[0].get("id") or 0
                 # Remove everything sent after the clicked user request, but keep
-                # the selected assistant variant for the clicked request.
+                # selected assistant variants for kept user turns (their IDs may
+                # be greater than parent_id when they were created as forks).
                 history = [
-                    item for item in history
+                    item
+                    for item in history
                     if (item.get("id") or 0) <= parent_id
-                    or item.get("id") == keep_assistant_id
+                    or (
+                        item.get("role") == "assistant"
+                        and item.get("id") in keep_ids
+                        and (item.get("parent") or 0) <= parent_id
+                    )
                 ]
                 # Remove the clicked user request and its other assistant variants,
                 # keeping the selected/default assistant response.
