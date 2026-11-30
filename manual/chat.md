@@ -55,6 +55,32 @@ additional **Response n** tab under that user bubble, up to 10 tabs per request.
 The hint line above the message box lists the keyboard shortcuts: `Enter` sends,
 `Shift+Enter` adds a new line, and `↑` edits the last message.
 
+### Code and HTML rendering in assistant replies
+
+Assistant replies render Markdown, including fenced code blocks.
+
+- **Code blocks** include a **Copy** button and syntax highlighting. Long lines
+  wrap when possible, and the block keeps a horizontal scroll fallback for code
+  that still needs it.
+- **HTML/HTM code blocks** also include a **Show** / **Code** toggle. **Show**
+  renders a sanitized preview in a sandboxed frame; **Code** returns to the
+  source view. The preview is sized to the rendered content (up to the preview
+  height limit) so you can inspect the output without leaving the chat.
+
+### Chat history feedback
+
+Each assistant reply has thumbs feedback in the action row below the reply
+(next to **Raw** / **Copy**):
+
+- **👍 Use in history** (default) keeps the response in normal conversation
+  history and includes it in context calculations.
+- **👎 Exclude from history** marks the response as unuseful or replaced. When a
+  request is sent, that response and its parent user request are ignored in the
+  model history and are not counted in the context meters.
+
+Click a thumb to change it. The active choice is blue, the inactive choice is
+grey, and the context meters are recalculated immediately.
+
 ### Filter the model list
 
 Provider buttons above the selector show one provider at a time. The icon row
