@@ -1754,7 +1754,9 @@
         if (role === "assistant" && meta?.provider && meta?.model && !meta.compacted) {
             header.appendChild(createResponseMeters(meta));
         }
-        appendMessageTimestamp(header, meta && meta.created_at);
+        if (role !== "user") {
+            appendMessageTimestamp(header, meta && meta.created_at);
+        }
         if (meta && meta.compacted) {
             const topRight = document.createElement("div");
             topRight.className = "chat-compacted-topright";
@@ -2026,6 +2028,13 @@
 
             const topRight = document.createElement("div");
             topRight.className = "chat-user-topright";
+
+            const timestamp = sqlTimestamp(meta && meta.created_at);
+            const timeEl = document.createElement("time");
+            timeEl.className = "chat-message-timestamp";
+            timeEl.dateTime = `${timestamp.replace(" ", "T")}Z`;
+            timeEl.textContent = timestamp;
+            topRight.appendChild(timeEl);
 
             const copyBtn = document.createElement("button");
             copyBtn.type = "button";
