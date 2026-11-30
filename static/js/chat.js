@@ -2773,7 +2773,6 @@
          if (typeof toolsAllowed === "boolean") {
              requestBody.tools_allowed = toolsAllowed;
          }
-         const parentUserId = userMessageEl.dataset.messageId;
          if (parentUserId) requestBody.parent_user_id = parentUserId;
          requestBody.tab_uuid = window.getActiveTabUuid?.() || "";
          const modelParams = collectMoreParams();
@@ -3041,7 +3040,6 @@
                  ? panel.querySelector(".chat-message--assistant")
                  : null;
              const assistantId = assistantEl && assistantEl.dataset.messageId;
-             console.log("setDefault", userId, assistantId);
              if (userId && assistantId) {
                  fetch("/chat/set_default_response", {
                      method: "POST",
