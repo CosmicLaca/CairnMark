@@ -2700,6 +2700,15 @@
          }
          let bar = tabsRoot ? tabsRoot.querySelector(".chat-response-tab-bar") : null;
          let panels = tabsRoot ? tabsRoot.querySelector(".chat-response-tab-panels") : null;
+         // Resolve the original assistant bubble to read its persisted request body.
+         let originalAssistantEl = assistantEl;
+         if (tabsRoot) {
+             const firstPanel = tabsRoot.querySelector(".chat-response-tab-panel");
+             if (firstPanel) {
+                 const found = firstPanel.querySelector(".chat-message--assistant");
+                 if (found) originalAssistantEl = found;
+             }
+         }
          const tabCount = bar ? bar.querySelectorAll(".chat-response-tab").length : 0;
          if (tabCount >= 10) {
              window.alert("Maximum of 10 responses reached.");
@@ -2748,6 +2757,56 @@
          Object.assign(modelParams, selectedReasoningParameters());
          if (Object.keys(modelParams).length > 0) {
              requestBody.model_params = modelParams;
+         }
+
+         // Carry over attachments from the original request body, dropping the
+         // key when the selected model cannot handle the media type.
+         try {
+             const bodyEl = originalAssistantEl
+                 ? originalAssistantEl.querySelector("[data-request-body]")
+                 : null;
+             const rawBody = bodyEl ? bodyEl.getAttribute("data-request-body") : "";
+             if (rawBody) {
+                 const parsed = JSON.parse(rawBody);
+                 const attachments = Array.isArray(parsed && parsed.attachments)
+                     ? parsed.attachments
+                     : [];
+                 if (attachments.length > 0) {
+                     const selectedOption = modelSelect
+                         && modelSelect.selectedOptions
+                         && modelSelect.selectedOptions[0];
+                     const supportsVision = Boolean(
+                         selectedOption
+                         && selectedOption.dataset
+                         && selectedOption.dataset.modelFeatureVision === "true"
+                     );
+                     const supportsAudio = Boolean(
+                         selectedOption
+                         && selectedOption.dataset
+                         && selectedOption.dataset.modelFeatureAudio === "true"
+                     );
+                     const supportsVideo = Boolean(
+                         selectedOption
+                         && selectedOption.dataset
+                         && selectedOption.dataset.modelFeatureVideo === "true"
+                     );
+                     const supported = attachments.filter((attachment) => {
+                         const type = String(
+                             attachment && attachment.type ? attachment.type : ""
+                         ).toLowerCase();
+                         if (type === "image") return supportsVision;
+                         if (type === "audio") return supportsAudio;
+                         if (type === "video") return supportsVideo;
+                         return true;
+                     });
+                     if (supported.length > 0) {
+                         requestBody.attachments = supported;
+                         requestBody.save_original_media = false;
+                     }
+                 }
+             }
+         } catch (error) {
+             // Ignore malformed persisted request bodies.
          }
 
          let finalPayload = null;

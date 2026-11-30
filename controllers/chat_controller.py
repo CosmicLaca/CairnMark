@@ -454,14 +454,23 @@ class ChatController:
         model_context_window = self._model_context_window(provider, model)
 
         save_original_media = bool(chat_request.raw.get("save_original_media"))
-        try:
-            preview_data = self.previews.save_attachments(
-                chat_request.attachments,
-                save_original_media=save_original_media,
-                video_fps=chat_request.video_fps,
-            )
-        except AttachmentProcessingError as error:
-            return jsonify({"error": str(error)}), 422
+        # Forked variants reuse an already-processed attachment: do not
+        # re-save or re-encode it.
+        if chat_request.raw.get("parent_user_id"):
+            preview_data = {
+                "preview_images": [],
+                "preview_media": [],
+                "has_audio": False,
+            }
+        else:
+            try:
+                preview_data = self.previews.save_attachments(
+                    chat_request.attachments,
+                    save_original_media=save_original_media,
+                    video_fps=chat_request.video_fps,
+                )
+            except AttachmentProcessingError as error:
+                return jsonify({"error": str(error)}), 422
         document_preview_media = [
             {
                 "type": "document",
