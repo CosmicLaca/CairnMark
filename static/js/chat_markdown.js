@@ -380,19 +380,26 @@
                 const raw = String(code).replace(/\n$/, "");
                 const highlighted = highlightCode(raw, lang);
                 const isHtml = ["html", "htm"].includes(lang.toLowerCase());
+                const normalizedLang = lang.toLowerCase();
                 const langLabel = lang
                     ? `<span class="chat-code-block-lang">${escapeHtml(lang)}</span>`
                     : `<span class="chat-code-block-lang">code</span>`;
                 const showBtn = isHtml
                     ? `<button type="button" class="chat-code-block-show" aria-label="Show rendered HTML">Show</button>`
                     : "";
+                const saveBtn = `<button type="button" class="chat-code-block-save" aria-label="Save code">Save</button>`;
+                const openBtn = isHtml
+                    ? `<button type="button" class="chat-code-block-open" aria-label="Open HTML in new tab" title="Open in new tab">🌐</button>`
+                    : "";
                 codeBlocks.push(
-                    `<div class="chat-code-block"${isHtml ? ' data-code-lang="html"' : ""}>`
+                    `<div class="chat-code-block" data-code-lang="${escapeHtml(normalizedLang || "text")}">`
                     + `<div class="chat-code-block-bar">`
                     + langLabel
                     + `<div class="chat-code-block-actions">`
                     + showBtn
+                    + saveBtn
                     + `<button type="button" class="chat-code-block-copy" aria-label="Copy code">Copy</button>`
+                    + openBtn
                     + `</div>`
                     + `</div>`
                     + `<pre><code class="lang-${escapeHtml(lang)}">${highlighted}</code></pre>`

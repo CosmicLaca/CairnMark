@@ -1400,7 +1400,9 @@
 }
 
 .chat-code-block-copy,
-.chat-code-block-show {
+.chat-code-block-show,
+.chat-code-block-save,
+.chat-code-block-open {
     border: 1px solid rgba(23, 32, 30, 0.18);
     border-radius: 4px;
     background: #fffdf7;
@@ -1413,11 +1415,18 @@
 }
 
 .chat-code-block-copy:hover,
-.chat-code-block-show:hover {
+.chat-code-block-show:hover,
+.chat-code-block-save:hover,
+.chat-code-block-open:hover {
     background: #ffffff;
 }
 
-.chat-code-block-copy.is-copied {
+.chat-code-block-open {
+    color: #9a8e6c;
+}
+
+.chat-code-block-copy.is-copied,
+.chat-code-block-save.is-saved {
     color: #1f6a4a;
     border-color: rgba(31, 106, 74, 0.35);
 }

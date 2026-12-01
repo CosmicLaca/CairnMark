@@ -7946,6 +7946,58 @@
         });
     });
 
+    let codeExtensionMapPromise = null;
+    const getCodeExtensionMap = () => {
+        if (!codeExtensionMapPromise) {
+            codeExtensionMapPromise = fetch("/static/code_extensions.json", { cache: "force-cache" })
+                .then((response) => (response.ok ? response.json() : {}))
+                .catch(() => ({}));
+        }
+        return codeExtensionMapPromise;
+    };
+
+    const saveCodeBlockText = async (code, lang) => {
+        const normalized = String(lang || "text").toLowerCase().trim() || "text";
+        const extMap = await getCodeExtensionMap();
+        const rawExt = String(extMap[normalized] || "txt").trim() || "txt";
+        // Treat common special names as filenames.
+        const specialFilenames = new Set(["Dockerfile", "Makefile"]);
+        const treatAsFilename = specialFilenames.has(rawExt)
+            || (!rawExt.includes(".") && /^[A-Z]/.test(rawExt) && rawExt === rawExt[0].toUpperCase() + rawExt.slice(1) && !/^[a-z0-9]+$/.test(rawExt) && !/^[A-Z0-9]+$/.test(rawExt));
+        const ext = treatAsFilename ? "txt" : rawExt.replace(/^\.+/, "");
+        const suggestedName = treatAsFilename ? rawExt : `code.${ext}`;
+        const pickerTypes = treatAsFilename
+            ? [{ description: `${normalized} source`, accept: { "text/plain": [".txt"] } }]
+            : [{ description: `${normalized} source`, accept: { "text/plain": [`.${ext}`] } }];
+        const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+
+        if (typeof window.showSaveFilePicker === "function") {
+            try {
+                const handle = await window.showSaveFilePicker({
+                    suggestedName,
+                    types: pickerTypes,
+                });
+                const writable = await handle.createWritable();
+                await writable.write(blob);
+                await writable.close();
+                return "saved";
+            } catch (error) {
+                if (error?.name === "AbortError") return "cancelled";
+                throw error;
+            }
+        }
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = suggestedName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        return "saved";
+    };
+
     document.addEventListener("click", async (event) => {
         const feedbackBtn = event.target.closest(".chat-feedback-btn");
         if (feedbackBtn && !feedbackBtn.dataset.feedbackBound) {
@@ -8024,6 +8076,44 @@
             showBtn.textContent = "Code";
             showBtn.classList.add("is-active");
             showBtn.setAttribute("aria-label", "Show code");
+            return;
+        }
+
+        const openBtn = event.target.closest(".chat-code-block-open");
+        if (openBtn) {
+            const block = openBtn.closest(".chat-code-block");
+            const codeEl = block ? block.querySelector("code") : null;
+            if (!codeEl) return;
+            const html = codeEl.textContent || "";
+            const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            window.open(url, "_blank", "noopener");
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+            return;
+        }
+
+        const saveBtn = event.target.closest(".chat-code-block-save");
+        if (saveBtn) {
+            const block = saveBtn.closest(".chat-code-block");
+            const codeEl = block ? block.querySelector("code") : null;
+            if (!codeEl) return;
+            const text = codeEl.textContent || "";
+            const lang = block ? (block.dataset.codeLang || "text") : "text";
+            const oldLabel = saveBtn.textContent;
+            try {
+                const result = await saveCodeBlockText(text, lang);
+                if (result === "cancelled") {
+                    return;
+                }
+                saveBtn.textContent = "Saved";
+                saveBtn.classList.add("is-saved");
+            } catch (error) {
+                saveBtn.textContent = "Failed";
+            }
+            setTimeout(() => {
+                saveBtn.textContent = oldLabel || "Save";
+                saveBtn.classList.remove("is-saved");
+            }, 1500);
             return;
         }
 
