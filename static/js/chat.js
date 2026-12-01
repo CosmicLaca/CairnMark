@@ -8230,7 +8230,7 @@
 
         const htmlPreviewBtn = event.target.closest(".chat-code-block-html-preview");
         if (htmlPreviewBtn) {
-            const oldLabel = htmlPreviewBtn.textContent;
+            const oldContent = htmlPreviewBtn.innerHTML;
             try {
                 const payload = await ensureHtmlCodePreview(htmlPreviewBtn);
                 const result = await saveHtmlCodePreview(payload);
@@ -8240,7 +8240,7 @@
             } catch (error) {
                 htmlPreviewBtn.textContent = "Failed";
                 setTimeout(() => {
-                    htmlPreviewBtn.textContent = oldLabel || "🖼";
+                    htmlPreviewBtn.innerHTML = oldContent;
                 }, 1500);
             }
             return;
