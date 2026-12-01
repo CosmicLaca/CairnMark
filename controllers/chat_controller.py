@@ -4,6 +4,7 @@ import base64
 import io
 import json
 import math
+import os
 import re
 import uuid
 import time
@@ -1821,59 +1822,124 @@ class ChatController:
     def _table_pdf(headers, rows, aligns):
         try:
             from fpdf import FPDF  # type: ignore
+            from fpdf.fonts import FontFace  # type: ignore
         except Exception as error:  # noqa: BLE001
             raise RuntimeError(
                 "PDF export requires the fpdf2 package. Install requirements.txt."
             ) from error
 
         pdf = FPDF(orientation="L", unit="mm", format="A4")
-        pdf.set_auto_page_break(auto=True, margin=10)
+        pdf.set_auto_page_break(auto=True, margin=12)
+        pdf.set_margins(10, 10, 10)
         pdf.add_page()
-        pdf.set_font("Helvetica", size=9)
-        col_count = max(len(headers), 1)
-        page_width = pdf.w - 20
-        col_width = page_width / col_count
-        line_h = 6
+
+        font_name = "Helvetica"
+        unicode_font = False
+        for regular, bold in (
+            (r"C:\Windows\Fonts\arial.ttf", r"C:\Windows\Fonts\arialbd.ttf"),
+            (r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\segoeuib.ttf"),
+            ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        ):
+            try:
+                if os.path.exists(regular):
+                    pdf.add_font("TableFont", "", regular)
+                    if os.path.exists(bold):
+                        pdf.add_font("TableFont", "B", bold)
+                    else:
+                        pdf.add_font("TableFont", "B", regular)
+                    font_name = "TableFont"
+                    unicode_font = True
+                    break
+            except Exception:  # noqa: BLE001
+                continue
 
         def cell_text(value):
-            text = str(value or "")
-            # fpdf latin-1 core fonts; replace unsupported chars
+            text = str(value or "").replace("\r\n", "\n").replace("\r", "\n")
+            if unicode_font:
+                return text
             return text.encode("latin-1", "replace").decode("latin-1")
 
-        # Header
-        pdf.set_font("Helvetica", "B", 9)
-        for i, header in enumerate(headers):
-            align = {"left": "L", "center": "C", "right": "R"}.get(aligns[i], "L")
-            pdf.cell(col_width, line_h, cell_text(header), border=1, align=align)
-        pdf.ln(line_h)
+        align_map = {"left": "LEFT", "center": "CENTER", "right": "RIGHT"}
+        col_aligns = [align_map.get(str(a or "left").lower(), "LEFT") for a in aligns]
 
-        pdf.set_font("Helvetica", size=9)
-        for row in rows:
-            x = pdf.get_x()
-            y = pdf.get_y()
-            # Calculate max lines in row
-            max_lines = 1
-            for i in range(col_count):
-                text = cell_text(row[i] if i < len(row) else "")
-                lines = pdf.multi_cell(col_width, line_h, text, border=0, align="L", split_only=True)
-                max_lines = max(max_lines, len(lines))
-            row_h = max_lines * line_h
-            if pdf.get_y() + row_h > pdf.page_break_trigger:
-                pdf.add_page()
-                pdf.set_font("Helvetica", "B", 9)
+        pdf.set_font(font_name, size=10)
+        try:
+            headings_style = FontFace(
+                emphasis="BOLD",
+                fill_color=(232, 240, 248),
+                color=(34, 52, 68),
+            )
+            with pdf.table(
+                borders_layout="SINGLE_TOP_LINE",
+                cell_fill_color=(252, 253, 255),
+                cell_fill_mode="ROWS",
+                col_widths=[1] * len(headers),
+                headings_style=headings_style,
+                line_height=6,
+                padding=2,
+                text_align=col_aligns,
+                repeat_headings=1,
+            ) as table:
+                header_row = table.row()
                 for i, header in enumerate(headers):
-                    align = {"left": "L", "center": "C", "right": "R"}.get(aligns[i], "L")
-                    pdf.cell(col_width, line_h, cell_text(header), border=1, align=align)
-                pdf.ln(line_h)
-                pdf.set_font("Helvetica", size=9)
+                    header_row.cell(
+                        cell_text(header),
+                        align=col_aligns[i] if i < len(col_aligns) else "LEFT",
+                    )
+                for row in rows:
+                    body_row = table.row()
+                    for i in range(len(headers)):
+                        value = row[i] if i < len(row) else ""
+                        body_row.cell(
+                            cell_text(value),
+                            align=col_aligns[i] if i < len(col_aligns) else "LEFT",
+                        )
+        except Exception:
+            # Fallback for older fpdf2 without table() support.
+            pdf.set_font(font_name, "B", 9)
+            col_count = max(len(headers), 1)
+            col_width = (pdf.w - 20) / col_count
+            line_h = 6
+            for i, header in enumerate(headers):
+                align = {"left": "L", "center": "C", "right": "R"}.get(
+                    str(aligns[i] if i < len(aligns) else "left").lower(), "L"
+                )
+                pdf.cell(col_width, line_h, cell_text(header), border=1, align=align)
+            pdf.ln(line_h)
+            pdf.set_font(font_name, size=9)
+            for row in rows:
                 y = pdf.get_y()
-            for i in range(col_count):
-                align = {"left": "L", "center": "C", "right": "R"}.get(aligns[i], "L")
-                text = cell_text(row[i] if i < len(row) else "")
-                cx = 10 + i * col_width
-                pdf.set_xy(cx, y)
-                pdf.multi_cell(col_width, line_h, text, border=1, align=align, max_line_height=line_h)
-            pdf.set_y(y + row_h)
+                max_lines = 1
+                for i in range(col_count):
+                    text = cell_text(row[i] if i < len(row) else "")
+                    lines = pdf.multi_cell(
+                        col_width, line_h, text, border=0, align="L", split_only=True
+                    )
+                    max_lines = max(max_lines, len(lines))
+                row_h = max_lines * line_h
+                if y + row_h > pdf.page_break_trigger:
+                    pdf.add_page()
+                    pdf.set_font(font_name, "B", 9)
+                    for i, header in enumerate(headers):
+                        align = {"left": "L", "center": "C", "right": "R"}.get(
+                            str(aligns[i] if i < len(aligns) else "left").lower(), "L"
+                        )
+                        pdf.cell(col_width, line_h, cell_text(header), border=1, align=align)
+                    pdf.ln(line_h)
+                    pdf.set_font(font_name, size=9)
+                    y = pdf.get_y()
+                for i in range(col_count):
+                    align = {"left": "L", "center": "C", "right": "R"}.get(
+                        str(aligns[i] if i < len(aligns) else "left").lower(), "L"
+                    )
+                    text = cell_text(row[i] if i < len(row) else "")
+                    pdf.set_xy(10 + i * col_width, y)
+                    pdf.multi_cell(
+                        col_width, line_h, text, border=1, align=align, max_line_height=line_h
+                    )
+                pdf.set_y(y + row_h)
+
         return bytes(pdf.output())
 
     def import_chat(self):
