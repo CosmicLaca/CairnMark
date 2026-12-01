@@ -8269,6 +8269,7 @@
             const preview = block.querySelector(".chat-code-block-preview");
             const codeEl = block.querySelector("code");
             if (!pre || !preview || !codeEl) return;
+            const accordionBtn = block.querySelector(".chat-code-block-accordion");
             const showingCode = showBtn.textContent === "Code";
             if (showingCode) {
                 preview.hidden = true;
@@ -8276,6 +8277,7 @@
                 showBtn.textContent = "Show";
                 showBtn.classList.remove("is-active");
                 showBtn.setAttribute("aria-label", "Show rendered HTML");
+                if (accordionBtn) accordionBtn.disabled = false;
                 return;
             }
             if (!preview.dataset.rendered) {
@@ -8326,6 +8328,7 @@
             showBtn.textContent = "Code";
             showBtn.classList.add("is-active");
             showBtn.setAttribute("aria-label", "Show code");
+            if (accordionBtn) accordionBtn.disabled = true;
             return;
         }
 
@@ -8361,6 +8364,17 @@
                     htmlPreviewBtn.innerHTML = originalContent;
                 }, 1500);
             }
+            return;
+        }
+
+        const accordionBtn = event.target.closest(".chat-code-block-accordion");
+        if (accordionBtn) {
+            const block = accordionBtn.closest(".chat-code-block");
+            if (!block || accordionBtn.disabled) return;
+            const collapsed = block.classList.toggle("is-collapsed");
+            accordionBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+            accordionBtn.setAttribute("aria-label", collapsed ? "Expand code" : "Collapse code");
+            accordionBtn.title = collapsed ? "Expand code" : "Collapse code";
             return;
         }
 

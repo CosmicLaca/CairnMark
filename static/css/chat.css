@@ -1429,7 +1429,8 @@
 .chat-code-block-show,
 .chat-code-block-save,
 .chat-code-block-open,
-.chat-code-block-html-preview {
+.chat-code-block-html-preview,
+.chat-code-block-accordion {
     border: 1px solid rgba(23, 32, 30, 0.18);
     border-radius: 4px;
     background: #fffdf7;
@@ -1445,7 +1446,8 @@
 .chat-code-block-show:hover,
 .chat-code-block-save:hover,
 .chat-code-block-open:hover,
-.chat-code-block-html-preview:hover {
+.chat-code-block-html-preview:hover,
+.chat-code-block-accordion:hover {
     background: #ffffff;
 }
 
@@ -1484,6 +1486,34 @@
     border-color: rgba(31, 95, 191, 0.35);
 }
 
+.chat-code-block-accordion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.7rem;
+    color: #5a655f;
+}
+
+.chat-code-block-accordion-icon {
+    display: inline-block;
+    font-size: 0.62rem;
+    line-height: 1;
+    transition: transform 0.15s ease;
+}
+
+.chat-code-block.is-collapsed .chat-code-block-accordion .chat-code-block-accordion-icon {
+    transform: rotate(-90deg);
+}
+
+.chat-code-block-accordion:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.chat-code-block-accordion:disabled:hover {
+    background: #fffdf7;
+}
+
 .chat-code-block-preview {
     border-top: 1px solid rgba(23, 32, 30, 0.1);
     background: #ffffff;
@@ -1516,6 +1546,11 @@
     white-space: pre-wrap;
     word-break: break-word;
     overflow-wrap: anywhere;
+}
+
+.chat-code-block.is-collapsed pre {
+    max-height: 400px;
+    overflow-y: auto;
 }
 
 .markdown-content .chat-code-block pre code,

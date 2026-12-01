@@ -402,10 +402,14 @@
                 const previewBtn = isHtml
                     ? `<button type="button" class="chat-code-block-html-preview" aria-label="Preview HTML" title="Preview HTML" data-html-preview-index="${htmlPreviewIndex}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>`
                     : "";
+                const accordionBtn =
+                    `<button type="button" class="chat-code-block-accordion" aria-label="Expand code" aria-expanded="false" title="Expand code">` +
+                    `<span class="chat-code-block-accordion-icon" aria-hidden="true">▼</span>` +
+                    `</button>`;
                 const blockAttrs = ` data-code-lang="${escapeHtml(normalizedLang || "text")}"`
                     + (isHtml ? ` data-html-preview-index="${htmlPreviewIndex}"` : "");
                 codeBlocks.push(
-                    `<div class="chat-code-block"${blockAttrs}>`
+                    `<div class="chat-code-block is-collapsed"${blockAttrs}>`
                     + `<div class="chat-code-block-bar">`
                     + langLabel
                     + `<div class="chat-code-block-actions">`
@@ -414,6 +418,7 @@
                     + `<button type="button" class="chat-code-block-copy" aria-label="Copy code">Copy</button>`
                     + openBtn
                     + previewBtn
+                    + accordionBtn
                     + `</div>`
                     + `</div>`
                     + `<pre><code class="lang-${escapeHtml(lang)}">${highlighted}</code></pre>`
