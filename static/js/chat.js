@@ -2323,45 +2323,52 @@
         replaceChatLocalFiles([]);
         activeChatHistory.replaceChildren(activeEmptyStateEl);
         const list = messages || [];
-        // Count parents to decide which assistants become tabs.
-        const parentCounts = new Map();
+        // Group assistant variants by parent across the full list so forked
+        // responses that were appended later (non-consecutive in DB order) are
+        // rendered together at their first occurrence.
+        const keyByMsg = new WeakMap();
+        for (let i = 0; i < list.length; i++) {
+            const m = list[i];
+            keyByMsg.set(m, m.id != null ? `id:${m.id}` : `idx:${i}`);
+        }
+        const groupedByParent = new Map();
         for (const m of list) {
             if (m.role === "assistant" && (m.parent || 0)) {
                 const p = m.parent || 0;
-                parentCounts.set(p, (parentCounts.get(p) || 0) + 1);
+                if (!groupedByParent.has(p)) groupedByParent.set(p, []);
+                groupedByParent.get(p).push(m);
             }
         }
-        // Build render items, grouping tabbed variants.
+        const consumed = new Set();
+        const userElsById = new Map();
         const items = [];
-        let idx = 0;
-        while (idx < list.length) {
+        for (let idx = 0; idx < list.length; idx++) {
             const m = list[idx];
+            const key = keyByMsg.get(m);
+            if (consumed.has(key)) continue;
             if (m.role !== "assistant") {
                 items.push({ type: m.role, msg: m });
-                idx++;
+                consumed.add(key);
                 continue;
             }
             const parent = m.parent || 0;
-            if (parent && (parentCounts.get(parent) || 0) > 1) {
-                const grp = [];
-                while (
-                    idx < list.length
-                    && list[idx].role === "assistant"
-                    && ((list[idx].parent || 0) === parent)
-                ) {
-                    grp.push(list[idx]);
-                    idx++;
-                }
-                items.push({ type: "assistants", msgs: grp });
+            const group = parent ? (groupedByParent.get(parent) || []) : [];
+            if (parent && group.length > 1) {
+                group.forEach((gm) => consumed.add(keyByMsg.get(gm)));
+                items.push({ type: "assistants", msgs: group, parent });
             } else {
                 items.push({ type: "assistant", msg: m });
-                idx++;
+                consumed.add(key);
             }
         }
+
         let lastUserEl = null;
         for (const item of items) {
             if (item.type === "user") {
                 lastUserEl = appendMessage("user", item.msg.content, _assistantMeta(item.msg));
+                if (lastUserEl && lastUserEl.dataset && lastUserEl.dataset.messageId) {
+                    userElsById.set(String(lastUserEl.dataset.messageId), lastUserEl);
+                }
                 continue;
             }
             if (item.type === "assistant") {
@@ -2371,6 +2378,8 @@
             if (item.type === "assistants") {
                 const assistants = item.msgs || [];
                 if (assistants.length === 0) continue;
+                const parentId = String(item.parent || "");
+                const groupUserEl = userElsById.get(parentId) || lastUserEl;
                 if (assistants.length === 1) {
                     appendMessage("assistant", assistants[0].content, _assistantMeta(assistants[0]));
                     continue;
@@ -2378,7 +2387,7 @@
                 const firstEl = appendMessage("assistant", assistants[0].content, _assistantMeta(assistants[0]));
                 const converted = convertAssistantToResponseTabs(
                     firstEl,
-                    lastUserEl && lastUserEl.dataset ? lastUserEl.dataset.messageId : ""
+                    groupUserEl && groupUserEl.dataset ? groupUserEl.dataset.messageId : parentId
                 );
                 const bar = converted.bar;
                 const panels = converted.panels;
@@ -2420,8 +2429,8 @@
                     tabBtn.setAttribute("aria-label", tabBtn.title);
                     bar.appendChild(tabBtn);
                 }
-                const defaultId = lastUserEl && lastUserEl.dataset
-                    ? (lastUserEl.dataset.defaultResponse || "0")
+                const defaultId = groupUserEl && groupUserEl.dataset
+                    ? (groupUserEl.dataset.defaultResponse || "0")
                     : "0";
                 let defaultIdx = "0";
                 if (defaultId && defaultId !== "0") {
