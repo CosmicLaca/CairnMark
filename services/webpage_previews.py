@@ -169,7 +169,11 @@ class WebpagePreviewService:
                         "document.documentElement ? document.documentElement.offsetHeight : 0,"
                         "1)"
                     )
-                    content_height = max(1, min(int(content_height or 1), WEBPAGE_PREVIEW_MAX_RENDER_HEIGHT))
+                    max_content_height = min(
+                        WEBPAGE_PREVIEW_MAX_RENDER_HEIGHT,
+                        WEBPAGE_PREVIEW_RENDER_WIDTH * 2,
+                    )
+                    content_height = max(1, min(int(content_height or 1), max_content_height))
                     page.set_viewport_size(
                         {"width": WEBPAGE_PREVIEW_RENDER_WIDTH, "height": content_height}
                     )
