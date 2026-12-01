@@ -359,8 +359,8 @@
 .model-speedometer-needle { stroke-width: 1.55; }
 .model-speedometer--very-fast { --speedometer-color: #238464; }
 .model-speedometer--fast { --speedometer-color: #347fa2; }
-.model-speedometer--medium-fast { --speedometer-color: #ba8a26; }
-.model-speedometer--regular { --speedometer-color: #c66b2b; }
+.model-speedometer--average { --speedometer-color: #ba8a26; }
+.model-speedometer--slow { --speedometer-color: #c66b2b; }
 .model-speedometer--very-slow { --speedometer-color: #b64c4c; }
 
 .model-speedometer::after {

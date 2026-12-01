@@ -181,7 +181,7 @@ Both lines change from green through blue and orange to red as they fill. Hover 
 
 ### 4.3 Model speedometer
 
-After a model completes a reply that reports output tokens, a speedometer appears beside its name in assistant bubbles and model dropdowns. Hover to see the average speed in tokens per second.
+After a model completes a reply that reports output tokens, a speedometer appears beside its name in assistant bubbles and model dropdowns. The level is shown only when the model has at least 1,000 total output tokens and at least three eligible models exist for comparison. Speed is calculated as total output tokens divided by total response time, then compared to the median speed of eligible models. Levels: Very fast (2.0× median or above), Fast (1.3× to below 2.0×), Average (0.77× to below 1.3×), Slow (0.5× to below 0.77×), Very slow (below 0.5×). Hover to see tokens/s, the ratio to the median, and the reply count.
 
 <img src="speedomaters.jpg" width="50%" alt="Speedometer icons showing relative model speed levels">
 

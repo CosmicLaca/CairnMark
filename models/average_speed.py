@@ -2,6 +2,7 @@
 
 import math
 import sqlite3
+import statistics
 
 from models.sqlite_store import SQLiteStore
 
@@ -27,21 +28,25 @@ STORE = SQLiteStore(
 )
 
 
-def speed_tier(relative_percent):
-    """Return the display tier for a model relative to the global average."""
-    if relative_percent >= 300:
+MIN_OUTPUT_TOKENS = 1000
+MIN_ELIGIBLE_MODELS = 3
+
+
+def speed_tier(median_ratio):
+    """Return the display tier for a model relative to the eligible median."""
+    if median_ratio >= 2.0:
         return "very-fast"
-    if relative_percent >= 150:
+    if median_ratio >= 1.3:
         return "fast"
-    if relative_percent > 100:
-        return "medium-fast"
-    if relative_percent >= (100 / 3):
-        return "regular"
+    if median_ratio >= 0.77:
+        return "average"
+    if median_ratio >= 0.5:
+        return "slow"
     return "very-slow"
 
 
 class AverageSpeedRepository:
-    """Store totals and derive weighted relative response-speed statistics."""
+    """Store totals and derive median-relative response-speed statistics."""
 
     def __init__(self, store=STORE):
         self.store = store
@@ -81,7 +86,7 @@ class AverageSpeedRepository:
         return self.for_model(provider, model_name)
 
     def statistics(self):
-        """Return speed metadata for every model with at least one response."""
+        """Return speed metadata for models eligible for median comparison."""
         rows = self.store.fetch(
             """
             SELECT model_name, response_time, responses, output_tokens
@@ -89,25 +94,34 @@ class AverageSpeedRepository:
             WHERE responses > 0 AND response_time > 0 AND output_tokens > 0
             """
         )
-        total_time = sum(float(row["response_time"]) for row in rows)
-        total_tokens = sum(int(row["output_tokens"]) for row in rows)
-        if total_time <= 0 or total_tokens <= 0:
-            return {}
-        global_tokens_per_second = total_tokens / total_time
-        results = {}
+        eligible = []
         for row in rows:
-            responses = int(row["responses"])
-            tokens_per_second = (
-                int(row["output_tokens"]) / float(row["response_time"])
+            output_tokens = int(row["output_tokens"])
+            response_time = float(row["response_time"])
+            if output_tokens < MIN_OUTPUT_TOKENS or response_time <= 0:
+                continue
+            eligible.append(
+                {
+                    "model_name": row["model_name"],
+                    "responses": int(row["responses"]),
+                    "tokens_per_second": output_tokens / response_time,
+                }
             )
-            relative_percent = (
-                tokens_per_second / global_tokens_per_second
-            ) * 100
-            results[row["model_name"]] = {
-                "average_tokens_per_second": tokens_per_second,
-                "relative_speed_percent": relative_percent,
-                "speed_tier": speed_tier(relative_percent),
-                "responses": responses,
+        if len(eligible) < MIN_ELIGIBLE_MODELS:
+            return {}
+        median_speed = statistics.median(
+            item["tokens_per_second"] for item in eligible
+        )
+        if median_speed <= 0:
+            return {}
+        results = {}
+        for item in eligible:
+            ratio = item["tokens_per_second"] / median_speed
+            results[item["model_name"]] = {
+                "average_tokens_per_second": item["tokens_per_second"],
+                "median_ratio": ratio,
+                "speed_tier": speed_tier(ratio),
+                "responses": item["responses"],
             }
         return results
 

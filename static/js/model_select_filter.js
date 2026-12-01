@@ -9,8 +9,8 @@
     const speedometerNeedles = {
         "very-fast": "M10 13 L17 9",
         fast: "M10 13 L15 6",
-        "medium-fast": "M10 13 L12 5",
-        regular: "M10 13 L8 5",
+        average: "M10 13 L12 5",
+        slow: "M10 13 L8 5",
         "very-slow": "M10 13 L4 8",
     };
 
@@ -38,10 +38,17 @@
     const createSpeedometer = (option) => {
         const tier = String(option?.dataset.speedTier || "");
         const average = Number(option?.dataset.averageTokensPerSecond);
-        if (!speedometerNeedles[tier] || !Number.isFinite(average)) return null;
+        const medianRatio = Number(option?.dataset.medianRatio);
+        const responses = Number(option?.dataset.speedResponses);
+        if (
+            !speedometerNeedles[tier]
+            || !Number.isFinite(average)
+            || !Number.isFinite(medianRatio)
+            || !Number.isFinite(responses)
+        ) return null;
         return createSpeedometerIcon(
             tier,
-            `Average speed: ${average.toFixed(2)} tokens/sec`,
+            `${average.toFixed(2)} tokens/s · ${medianRatio.toFixed(2)}× median · ${Math.round(responses)} replies`,
         );
     };
 

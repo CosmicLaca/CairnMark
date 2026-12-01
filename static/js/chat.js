@@ -1808,18 +1808,25 @@
         return enabled && effort && effort.toLowerCase() !== "none" ? effort : "";
     };
 
-    const createModelSpeedometer = (tier, averageTokensPerSecond) => {
+    const createModelSpeedometer = (tier, averageTokensPerSecond, medianRatio, responses) => {
         const needles = {
             "very-fast": "M10 13 L17 9",
             fast: "M10 13 L15 6",
-            "medium-fast": "M10 13 L12 5",
-            regular: "M10 13 L8 5",
+            average: "M10 13 L12 5",
+            slow: "M10 13 L8 5",
             "very-slow": "M10 13 L4 8",
         };
         const needle = needles[String(tier || "")];
         const average = Number(averageTokensPerSecond);
-        if (!needle || !Number.isFinite(average)) return null;
-        const tooltip = `Average speed: ${average.toFixed(2)} tokens/sec`;
+        const ratio = Number(medianRatio);
+        const replyCount = Number(responses);
+        if (
+            !needle
+            || !Number.isFinite(average)
+            || !Number.isFinite(ratio)
+            || !Number.isFinite(replyCount)
+        ) return null;
+        const tooltip = `${average.toFixed(2)} tokens/s · ${ratio.toFixed(2)}× median · ${Math.round(replyCount)} replies`;
         const icon = document.createElement("span");
         icon.className = `model-speedometer model-speedometer--${tier}`;
         icon.dataset.tooltip = tooltip;
@@ -1885,6 +1892,8 @@
             const speedometer = createModelSpeedometer(
                 meta.speed_tier,
                 meta.average_tokens_per_second,
+                meta.median_ratio,
+                meta.responses,
             );
             if (speedometer) roleGroup.appendChild(speedometer);
             roleGroup.appendChild(createUseModelButton(meta.provider, meta.model));
@@ -2273,6 +2282,8 @@
         created_at: m.created_at,
         speed_tier: m.speed_tier,
         average_tokens_per_second: m.average_tokens_per_second,
+        median_ratio: m.median_ratio,
+        responses: m.responses,
     });
 
     const renderHistory = (messages) => {
@@ -2438,6 +2449,8 @@
             created_at: payload.created_at,
             speed_tier: payload.speed_tier,
             average_tokens_per_second: payload.average_tokens_per_second,
+            median_ratio: payload.median_ratio,
+            responses: payload.responses,
         });
         return true;
     };
@@ -3170,6 +3183,8 @@
                      created_at: finalPayload.created_at,
                      speed_tier: finalPayload.speed_tier,
                      average_tokens_per_second: finalPayload.average_tokens_per_second,
+                     median_ratio: finalPayload.median_ratio,
+                     responses: finalPayload.responses,
                  });
              }
          } else if (accumulated) {
