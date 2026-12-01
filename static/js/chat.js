@@ -2449,6 +2449,17 @@
                 });
             }
         }
+        // Re-render markdown after dynamic load/import so code block actions
+        // (Show/accordion/save/copy) are in a clean, consistent state.
+        activeChatHistory.querySelectorAll(
+            ".chat-message--assistant .chat-content.markdown-content"
+        ).forEach((contentEl) => {
+            const raw = rawSource.get(contentEl);
+            if (typeof raw === "string") {
+                contentEl.innerHTML = renderMarkdown(raw);
+                hydrateAssistantMedia(contentEl);
+            }
+        });
         syncEmptyState();
         if (typeof groupPersistedResponseTabs === "function") {
             groupPersistedResponseTabs();
