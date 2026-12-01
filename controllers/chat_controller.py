@@ -1276,44 +1276,38 @@ class ChatController:
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    def capture_webpage_previews(self):
-        """Capture ordinary webpage links and persist their UUID mappings."""
+    def capture_webpage_preview(self):
+        """Generate or return a deterministic preview image for a webpage link."""
         self._bind_request_tab()
         self.media.ensure_backfilled(self.history)
         data = request.get_json(silent=True) or {}
-        try:
-            message_id = int(data.get("message_id"))
-        except (TypeError, ValueError):
-            return jsonify({"error": "A valid assistant message ID is required."}), 400
-        urls = data.get("urls")
-        if not isinstance(urls, list):
-            return jsonify({"error": "Webpage preview URLs must be a list."}), 400
-        if not any(
-            message.get("id") == message_id and message.get("role") == "assistant"
-            for message in self.history.messages()
-        ):
-            return jsonify({"error": "Assistant message not found."}), 404
+        url = str(data.get("url") or "").strip()
+        if not url:
+            return jsonify({"error": "A valid webpage URL is required."}), 400
+
         settings = self.mcp_settings.global_settings()
-        if not settings["capture_webpage_preview"]:
-            return jsonify({"previews": [], "disabled": True})
-        previews = self.webpages.capture(
-            urls,
-            timeout_seconds=settings["webpage_preview_timeout"],
-        )
-        self.history.update_webpage_previews(message_id, previews)
-        records = []
-        for preview in previews:
-            record = self.media.preview_record(
-                preview.get("filename"),
-                media_type="image",
+        if not settings.get("capture_webpage_preview", True):
+            return jsonify({"error": "Webpage previews are disabled.", "disabled": True}), 403
+
+        try:
+            filename = self.webpages.ensure_preview(
+                url,
+                timeout_seconds=settings.get("webpage_preview_timeout", 5),
             )
-            if record:
-                records.append(record)
-        records.extend(self.media.external_records("\n".join(urls)))
-        self.media.add_active(records, tab_uuid=self._active_tab_uuid())
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+
+        if not filename:
+            return jsonify({"error": "Webpage preview could not be generated."}), 503
+
+        record = self.media.preview_record(filename, media_type="image")
+        if record:
+            self.media.add_active([record], tab_uuid=self._active_tab_uuid())
+
         return jsonify({
-            "previews": previews,
-            "attachments": self._active_attachments(),
+            "filename": filename,
+            "url": url_for("chat_preview", filename=filename),
+            "download_url": url_for("chat_preview", filename=filename, download=1),
         })
 
     def capture_html_preview(self):

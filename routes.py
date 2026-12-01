@@ -223,9 +223,9 @@ APPLICATION_ROUTES = (
         ("GET",),
     ),
     (
-        "/chat/webpage_previews",
-        "chat_webpage_previews",
-        chat_controller.capture_webpage_previews,
+        "/chat/webpage_preview",
+        "chat_webpage_preview",
+        chat_controller.capture_webpage_preview,
         ("POST",),
     ),
     (

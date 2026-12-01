@@ -12,6 +12,10 @@ from services.html_code_previews import (
     extract_html_code_blocks,
     html_preview_filename,
 )
+from services.webpage_previews import (
+    extract_webpage_preview_urls,
+    webpage_preview_filename,
+)
 
 
 URL_PATTERN = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
@@ -208,15 +212,6 @@ class ChatMediaService:
                 )
                 if record:
                     records.append(record)
-            for preview in message.get("webpage_previews") or []:
-                if not isinstance(preview, dict):
-                    continue
-                record = self.preview_record(
-                    preview.get("filename"),
-                    media_type="image",
-                )
-                if record:
-                    records.append(record)
             if message.get("role") != "assistant":
                 continue
             records.extend(self.external_records(message.get("content")))
@@ -224,6 +219,12 @@ class ChatMediaService:
             preview_dir = Path(current_app.config["CHAT_DATABASE_PATH"]).parent / "preview"
             for html_block in extract_html_code_blocks(message.get("content", "")):
                 filename = html_preview_filename(html_block)
+                if (preview_dir / filename).is_file():
+                    record = self.preview_record(filename, media_type="image")
+                    if record:
+                        records.append(record)
+            for url in extract_webpage_preview_urls(message.get("content", "")):
+                filename = webpage_preview_filename(url)
                 if (preview_dir / filename).is_file():
                     record = self.preview_record(filename, media_type="image")
                     if record:

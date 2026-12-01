@@ -1439,6 +1439,15 @@
     display: block;
 }
 
+.chat-code-block-html-preview .chat-spinner {
+    margin: 0;
+    width: 14px;
+    height: 14px;
+    border-color: rgba(74, 144, 217, 0.25);
+    border-top-color: #4a90d9;
+    vertical-align: middle;
+}
+
 .chat-code-block-copy.is-copied,
 .chat-code-block-save.is-saved {
     color: #1f6a4a;
