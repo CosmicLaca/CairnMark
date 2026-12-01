@@ -8,6 +8,10 @@ from urllib.parse import urlsplit
 from flask import current_app
 
 from models.media_storage import MEDIA, normalize_external_locator
+from services.html_code_previews import (
+    extract_html_code_blocks,
+    html_preview_filename,
+)
 
 
 URL_PATTERN = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
@@ -217,6 +221,13 @@ class ChatMediaService:
                 continue
             records.extend(self.external_records(message.get("content")))
             records.extend(self.local_preview_records(message.get("content")))
+            preview_dir = Path(current_app.config["CHAT_DATABASE_PATH"]).parent / "preview"
+            for html_block in extract_html_code_blocks(message.get("content", "")):
+                filename = html_preview_filename(html_block)
+                if (preview_dir / filename).is_file():
+                    record = self.preview_record(filename, media_type="image")
+                    if record:
+                        records.append(record)
             try:
                 request_body = json.loads(message.get("request_body") or "{}")
                 transcript = request_body.get("messages") or []

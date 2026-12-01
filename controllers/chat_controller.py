@@ -20,6 +20,7 @@ from flask import (
     send_file,
     send_from_directory,
     stream_with_context,
+    url_for,
 )
 
 from models.chat_settings import (
@@ -42,6 +43,10 @@ from services.chat_requests import CHAT_PARAMETER_FIELDS, ChatRequestWorkflow
 from services.chat_tools import ChatToolService
 from services.document_previews import DOCUMENT_PREVIEWS, DocumentPreviewError
 from services.external_images import ExternalImageError, ExternalImageService
+from services.html_code_previews import (
+    HtmlCodePreviewService,
+    extract_html_code_blocks,
+)
 from services.mcp_services import MCP_NAME_PATTERN, McpServiceRegistry
 from services.model_providers import (
     ModelProviderService,
@@ -63,6 +68,7 @@ class ChatController:
         tool_service=None,
         external_image_service=None,
         webpage_preview_service=None,
+        html_preview_service=None,
         history_repository=None,
         media_service=None,
         document_preview_service=None,
@@ -79,6 +85,7 @@ class ChatController:
         self.tools = tool_service
         self.external_images = external_image_service or ExternalImageService()
         self.webpages = webpage_preview_service or WebpagePreviewService(self.previews)
+        self.html_previews = html_preview_service or HtmlCodePreviewService(self.previews)
         self.media = media_service or CHAT_MEDIA
         self.document_previews = document_preview_service or DOCUMENT_PREVIEWS
 
@@ -1307,6 +1314,51 @@ class ChatController:
         return jsonify({
             "previews": previews,
             "attachments": self._active_attachments(),
+        })
+
+    def capture_html_preview(self):
+        """Generate or return a deterministic preview image for an HTML code block."""
+        self._bind_request_tab()
+        self.media.ensure_backfilled(self.history)
+        data = request.get_json(silent=True) or {}
+        try:
+            message_id = int(data.get("message_id"))
+        except (TypeError, ValueError):
+            return jsonify({"error": "A valid assistant message ID is required."}), 400
+        try:
+            block_index = int(data.get("block_index"))
+        except (TypeError, ValueError):
+            return jsonify({"error": "A valid HTML block index is required."}), 400
+        if block_index < 0:
+            return jsonify({"error": "A valid HTML block index is required."}), 400
+
+        message = next(
+            (
+                item
+                for item in self.history.messages()
+                if item.get("id") == message_id and item.get("role") == "assistant"
+            ),
+            None,
+        )
+        if message is None:
+            return jsonify({"error": "Assistant message not found."}), 404
+
+        html_blocks = extract_html_code_blocks(message.get("content", ""))
+        if block_index >= len(html_blocks):
+            return jsonify({"error": "HTML code block not found."}), 404
+
+        filename = self.html_previews.ensure_preview(html_blocks[block_index])
+        if not filename:
+            return jsonify({"error": "HTML preview could not be generated."}), 503
+
+        record = self.media.preview_record(filename, media_type="image")
+        if record:
+            self.media.add_active([record], tab_uuid=self._active_tab_uuid())
+
+        return jsonify({
+            "filename": filename,
+            "url": url_for("chat_preview", filename=filename),
+            "download_url": url_for("chat_preview", filename=filename, download=1),
         })
 
     def save_settings(self):

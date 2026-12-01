@@ -229,6 +229,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/html_preview",
+        "chat_html_preview",
+        chat_controller.capture_html_preview,
+        ("POST",),
+    ),
+    (
         "/chat/saved",
         "chat_saved_list",
         partial(chat_controller.saved_chat, "list"),

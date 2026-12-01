@@ -1237,7 +1237,8 @@
     display: block;
     width: auto;
     max-width: 100%;
-    height: min(320px, calc(100vh - 34px));
+    height: auto;
+    max-height: min(400px, calc(100vh - 34px));
     object-fit: contain;
 }
 
@@ -1402,7 +1403,8 @@
 .chat-code-block-copy,
 .chat-code-block-show,
 .chat-code-block-save,
-.chat-code-block-open {
+.chat-code-block-open,
+.chat-code-block-html-preview {
     border: 1px solid rgba(23, 32, 30, 0.18);
     border-radius: 4px;
     background: #fffdf7;
@@ -1417,7 +1419,8 @@
 .chat-code-block-copy:hover,
 .chat-code-block-show:hover,
 .chat-code-block-save:hover,
-.chat-code-block-open:hover {
+.chat-code-block-open:hover,
+.chat-code-block-html-preview:hover {
     background: #ffffff;
 }
 

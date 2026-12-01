@@ -372,6 +372,7 @@
         if (!text) return "";
         const codeBlocks = [];
         const embeddedVideos = new Set();
+        let htmlBlockIndex = 0;
         let working = String(text).replace(
             /```(\w*)\n([\s\S]*?)```/g,
             (_match, language, code) => {
@@ -384,6 +385,8 @@
                 const langLabel = lang
                     ? `<span class="chat-code-block-lang">${escapeHtml(lang)}</span>`
                     : `<span class="chat-code-block-lang">code</span>`;
+                const htmlPreviewIndex = isHtml ? htmlBlockIndex : -1;
+                if (isHtml) htmlBlockIndex += 1;
                 const showBtn = isHtml
                     ? `<button type="button" class="chat-code-block-show" aria-label="Show rendered HTML">Show</button>`
                     : "";
@@ -391,8 +394,13 @@
                 const openBtn = isHtml
                     ? `<button type="button" class="chat-code-block-open" aria-label="Open HTML in new tab" title="Open in new tab">🌐</button>`
                     : "";
+                const previewBtn = isHtml
+                    ? `<button type="button" class="chat-code-block-html-preview" aria-label="Preview HTML image" title="Preview image" data-html-preview-index="${htmlPreviewIndex}">🖼</button>`
+                    : "";
+                const blockAttrs = ` data-code-lang="${escapeHtml(normalizedLang || "text")}"`
+                    + (isHtml ? ` data-html-preview-index="${htmlPreviewIndex}"` : "");
                 codeBlocks.push(
-                    `<div class="chat-code-block" data-code-lang="${escapeHtml(normalizedLang || "text")}">`
+                    `<div class="chat-code-block"${blockAttrs}>`
                     + `<div class="chat-code-block-bar">`
                     + langLabel
                     + `<div class="chat-code-block-actions">`
@@ -400,6 +408,7 @@
                     + saveBtn
                     + `<button type="button" class="chat-code-block-copy" aria-label="Copy code">Copy</button>`
                     + openBtn
+                    + previewBtn
                     + `</div>`
                     + `</div>`
                     + `<pre><code class="lang-${escapeHtml(lang)}">${highlighted}</code></pre>`

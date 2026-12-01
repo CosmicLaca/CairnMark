@@ -1407,9 +1407,21 @@
         preview.style.visibility = "visible";
     };
 
-    const showWebpagePreview = (link, record) => {
+    const showWebpagePreview = (link, record, options = {}) => {
         const preview = ensureWebpagePreviewHover();
         const image = preview.querySelector("img");
+        const fixedHeight = Number(options.fixedHeight);
+        if (Number.isFinite(fixedHeight) && fixedHeight > 0) {
+            image.style.height = `${fixedHeight}px`;
+            image.style.width = "auto";
+            image.style.maxHeight = `${fixedHeight}px`;
+            preview.style.maxWidth = "min(1200px, calc(100vw - 24px))";
+        } else {
+            image.style.height = "";
+            image.style.width = "";
+            image.style.maxHeight = "";
+            preview.style.maxWidth = "";
+        }
         image.src = `/chat/preview/${encodeURIComponent(record.filename)}`;
         preview.style.visibility = "hidden";
         preview.hidden = false;
@@ -7998,6 +8010,130 @@
         return "saved";
     };
 
+    const htmlCodePreviewCache = new Map();
+    const htmlCodePreviewInflight = new Map();
+
+    const htmlCodePreviewKey = (messageId, blockIndex) => `${messageId}:${blockIndex}`;
+
+    const ensureHtmlCodePreview = async (button) => {
+        const block = button.closest(".chat-code-block");
+        const message = button.closest(".chat-message--assistant");
+        const messageId = Number.parseInt(message?.dataset.messageId || "", 10);
+        const blockIndex = Number.parseInt(
+            button.dataset.htmlPreviewIndex ?? block?.dataset.htmlPreviewIndex ?? "",
+            10
+        );
+        if (!Number.isInteger(messageId) || !Number.isInteger(blockIndex) || blockIndex < 0) {
+            throw new Error("HTML preview target not found.");
+        }
+        const cacheKey = htmlCodePreviewKey(messageId, blockIndex);
+        if (htmlCodePreviewCache.has(cacheKey)) {
+            return htmlCodePreviewCache.get(cacheKey);
+        }
+        if (htmlCodePreviewInflight.has(cacheKey)) {
+            return htmlCodePreviewInflight.get(cacheKey);
+        }
+        const request = api.json("/chat/html_preview", {
+            method: "POST",
+            body: {
+                message_id: messageId,
+                block_index: blockIndex,
+                tab_uuid: window.getActiveTabUuid?.() || "",
+            },
+        }).then((payload) => {
+            htmlCodePreviewCache.set(cacheKey, payload);
+            return payload;
+        }).finally(() => {
+            htmlCodePreviewInflight.delete(cacheKey);
+        });
+        htmlCodePreviewInflight.set(cacheKey, request);
+        return request;
+    };
+
+    const saveHtmlCodePreview = async (payload) => {
+        const filename = payload?.filename || "html-preview.jpg";
+        const downloadUrl = payload?.download_url || `/chat/preview/${encodeURIComponent(filename)}?download=1`;
+        if (typeof window.showSaveFilePicker === "function") {
+            try {
+                const handle = await window.showSaveFilePicker({
+                    suggestedName: filename,
+                    types: [{
+                        description: "JPEG image",
+                        accept: { "image/jpeg": [".jpg", ".jpeg"] },
+                    }],
+                });
+                const response = await fetch(downloadUrl, { cache: "no-store" });
+                if (!response.ok) {
+                    throw new Error("Image download failed.");
+                }
+                const writable = await handle.createWritable();
+                await writable.write(await response.blob());
+                await writable.close();
+                return "saved";
+            } catch (error) {
+                if (error?.name === "AbortError") return "cancelled";
+                throw error;
+            }
+        }
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        return "saved";
+    };
+
+    let activeHtmlPreviewButton = null;
+
+    document.addEventListener("mouseover", async (event) => {
+        const button = event.target.closest(".chat-code-block-html-preview");
+        if (!button || button.contains(event.relatedTarget)) return;
+        activeHtmlPreviewButton = button;
+        try {
+            const payload = await ensureHtmlCodePreview(button);
+            if (activeHtmlPreviewButton !== button || !button.isConnected) return;
+            showWebpagePreview(button, { filename: payload.filename }, { fixedHeight: 400 });
+        } catch (error) {
+            if (activeHtmlPreviewButton === button) {
+                hideWebpagePreview();
+            }
+        }
+    });
+
+    document.addEventListener("mouseout", (event) => {
+        const button = event.target.closest(".chat-code-block-html-preview");
+        if (!button || button.contains(event.relatedTarget)) return;
+        if (activeHtmlPreviewButton === button) {
+            activeHtmlPreviewButton = null;
+        }
+        hideWebpagePreview();
+    });
+
+    document.addEventListener("focusin", async (event) => {
+        const button = event.target.closest(".chat-code-block-html-preview");
+        if (!button) return;
+        activeHtmlPreviewButton = button;
+        try {
+            const payload = await ensureHtmlCodePreview(button);
+            if (activeHtmlPreviewButton !== button || !button.isConnected) return;
+            showWebpagePreview(button, { filename: payload.filename }, { fixedHeight: 400 });
+        } catch (error) {
+            if (activeHtmlPreviewButton === button) {
+                hideWebpagePreview();
+            }
+        }
+    });
+
+    document.addEventListener("focusout", (event) => {
+        const button = event.target.closest(".chat-code-block-html-preview");
+        if (!button) return;
+        if (activeHtmlPreviewButton === button) {
+            activeHtmlPreviewButton = null;
+        }
+        hideWebpagePreview();
+    });
+
     document.addEventListener("click", async (event) => {
         const feedbackBtn = event.target.closest(".chat-feedback-btn");
         if (feedbackBtn && !feedbackBtn.dataset.feedbackBound) {
@@ -8089,6 +8225,24 @@
             const url = URL.createObjectURL(blob);
             window.open(url, "_blank", "noopener");
             setTimeout(() => URL.revokeObjectURL(url), 60000);
+            return;
+        }
+
+        const htmlPreviewBtn = event.target.closest(".chat-code-block-html-preview");
+        if (htmlPreviewBtn) {
+            const oldLabel = htmlPreviewBtn.textContent;
+            try {
+                const payload = await ensureHtmlCodePreview(htmlPreviewBtn);
+                const result = await saveHtmlCodePreview(payload);
+                if (result === "cancelled") {
+                    return;
+                }
+            } catch (error) {
+                htmlPreviewBtn.textContent = "Failed";
+                setTimeout(() => {
+                    htmlPreviewBtn.textContent = oldLabel || "🖼";
+                }, 1500);
+            }
             return;
         }
 
