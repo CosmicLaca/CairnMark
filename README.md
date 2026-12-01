@@ -1,5 +1,14 @@
 # CairnMark
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Python 3.14](https://img.shields.io/badge/python-3.14-blue)](https://www.python.org/)
+[![Status: preview](https://img.shields.io/badge/status-preview-orange)](#version-and-updates)
+[![Platform: Windows 11 | Linux](https://img.shields.io/badge/platform-Windows%2011%20%7C%20Linux-lightgrey)](#quick-start)
+[![Local first](https://img.shields.io/badge/data-local%20only-informational)](#main-features)
+[![MCP tools](https://img.shields.io/badge/MCP-supported-8A2BE2)](manual/mcp-tools.md)
+[![Last commit](https://img.shields.io/github/last-commit/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/commits/main)
+[![GitHub stars](https://img.shields.io/github/stars/CosmicLaca/CairnMark?style=flat)](https://github.com/CosmicLaca/CairnMark/stargazers)
+
 A private, localhost chat workspace for local and hosted AI models, with MCP tool support.
 
 **Preview release · single user · local data**
