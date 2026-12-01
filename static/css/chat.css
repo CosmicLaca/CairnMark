@@ -1641,6 +1641,55 @@
     text-align: right;
 }
 
+.chat-table-export-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    padding: 0.35rem 0.45rem;
+    border: 1px solid var(--line);
+    border-top: 0;
+    background: rgba(107, 163, 214, 0.08);
+    color: #5a7f9e;
+    font-size: 0.72rem;
+}
+
+.chat-table-export-label {
+    margin-right: auto;
+    color: #6a879f;
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+}
+
+.chat-table-export-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.1rem;
+    border: 0;
+    background: transparent;
+    color: #6ba3d6;
+    cursor: pointer;
+    line-height: 1;
+    border-radius: 3px;
+}
+
+.chat-table-export-btn:hover {
+    color: #3d86c6;
+    background: rgba(107, 163, 214, 0.12);
+}
+
+.chat-table-export-btn:focus-visible {
+    outline: 2px solid rgba(107, 163, 214, 0.45);
+    outline-offset: 1px;
+}
+
+.chat-table-export-btn svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+}
+
 .chat-content p,
 .chat-content li,
 .chat-content h1,

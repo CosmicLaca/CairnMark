@@ -259,6 +259,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/export_table",
+        "chat_export_table",
+        chat_controller.export_table,
+        ("POST",),
+    ),
+    (
         "/chat/import",
         "chat_import",
         chat_controller.import_chat,

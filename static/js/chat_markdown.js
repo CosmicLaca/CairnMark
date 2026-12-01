@@ -495,9 +495,24 @@
                     lineIndex += 1;
                 }
                 lineIndex -= 1;
+                const tableExportIcons = {
+                    pdf: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7l3 3V13.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M10 2.5V5.5h3"/><path d="M5 11h1.5a1 1 0 0 0 0-2H5v3m3.5-2H10v2H8.5m3-2h1.5m-1.5 2v-2"/></svg>',
+                    docx: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7l3 3V13.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M10 2.5V5.5h3"/><path d="M4.5 9l1 3 1-2.5 1 2.5 1-3"/></svg>',
+                    xls: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7l3 3V13.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M10 2.5V5.5h3"/><path d="M5.5 9l2 3m0-3l-2 3M9 9v3h1.5"/></svg>',
+                    md: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7l3 3V13.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M10 2.5V5.5h3"/><path d="M4.5 12V9l1.5 1.5L7.5 9v3m1.5 0l1.25-1.5L11.5 12m-1.25-1.5V9"/></svg>',
+                };
+                const tableExportFooter = (
+                    `<div class="chat-table-export-footer" aria-label="Export table">`
+                    + `<span class="chat-table-export-label">Export</span>`
+                    + `<button type="button" class="chat-table-export-btn" data-table-export="pdf" title="Export as PDF" aria-label="Export table as PDF">${tableExportIcons.pdf}</button>`
+                    + `<button type="button" class="chat-table-export-btn" data-table-export="docx" title="Export as Word" aria-label="Export table as Word document">${tableExportIcons.docx}</button>`
+                    + `<button type="button" class="chat-table-export-btn" data-table-export="xls" title="Export as Excel" aria-label="Export table as Excel">${tableExportIcons.xls}</button>`
+                    + `<button type="button" class="chat-table-export-btn" data-table-export="md" title="Export as Markdown" aria-label="Export table as Markdown">${tableExportIcons.md}</button>`
+                    + `</div>`
+                );
                 output.push(
                     `<div class="markdown-table-wrap"><table><thead><tr>${header}</tr></thead>`
-                    + `<tbody>${rows.join("")}</tbody></table></div>`
+                    + `<tbody>${rows.join("")}</tbody></table>${tableExportFooter}</div>`
                 );
                 continue;
             }

@@ -1661,6 +1661,221 @@ class ChatController:
             return jsonify({"error": "Chat export failed."}), 500
         return jsonify({"message": "Chat exported.", "filename": filename})
 
+    def export_table(self):
+        """Export a markdown table as PDF, Word/RTF, Excel XLS, or Markdown."""
+        data = request.get_json(silent=True) or {}
+        fmt = str(data.get("format") or "").strip().lower()
+        headers = data.get("headers")
+        rows = data.get("rows")
+        aligns = data.get("aligns") or []
+        if fmt not in {"pdf", "docx", "xls", "md"}:
+            return jsonify({"error": "Unsupported export format."}), 400
+        if not isinstance(headers, list) or not headers:
+            return jsonify({"error": "Table headers are required."}), 400
+        if not isinstance(rows, list):
+            return jsonify({"error": "Table rows are required."}), 400
+        clean_headers = [str(h or "") for h in headers]
+        clean_rows = []
+        for row in rows:
+            if not isinstance(row, list):
+                row = []
+            clean_rows.append([str(row[i] if i < len(row) else "") for i in range(len(clean_headers))])
+        clean_aligns = [str(a or "left").lower() for a in aligns[: len(clean_headers)]]
+        while len(clean_aligns) < len(clean_headers):
+            clean_aligns.append("left")
+
+        if fmt == "md":
+            content = self._table_markdown(clean_headers, clean_rows, clean_aligns)
+            return send_file(
+                io.BytesIO(content.encode("utf-8")),
+                mimetype="text/markdown; charset=utf-8",
+                as_attachment=True,
+                download_name="table.md",
+            )
+        if fmt == "xls":
+            content = self._table_xls(clean_headers, clean_rows)
+            return send_file(
+                io.BytesIO(content),
+                mimetype="application/vnd.ms-excel",
+                as_attachment=True,
+                download_name="table.xls",
+            )
+        if fmt == "docx":
+            content = self._table_rtf(clean_headers, clean_rows)
+            return send_file(
+                io.BytesIO(content.encode("utf-8")),
+                mimetype="application/rtf",
+                as_attachment=True,
+                download_name="table.rtf",
+            )
+        try:
+            content = self._table_pdf(clean_headers, clean_rows, clean_aligns)
+        except RuntimeError as error:
+            return jsonify({"error": str(error)}), 500
+        return send_file(
+            io.BytesIO(content),
+            mimetype="application/pdf",
+            as_attachment=True,
+            download_name="table.pdf",
+        )
+
+    @staticmethod
+    def _table_markdown(headers, rows, aligns):
+        def esc(value):
+            return str(value or "").replace("|", "\\|").replace("\n", " ")
+
+        def mark(align):
+            if align == "right":
+                return "---:"
+            if align == "center":
+                return ":---:"
+            return "---"
+
+        lines = [
+            "| " + " | ".join(esc(h) for h in headers) + " |",
+            "| " + " | ".join(mark(a) for a in aligns) + " |",
+        ]
+        for row in rows:
+            lines.append("| " + " | ".join(esc(c) for c in row) + " |")
+        return "\n".join(lines)
+
+    @staticmethod
+    def _table_xls(headers, rows):
+        # SpreadsheetML 2003 XML - opens in Excel without extra dependencies.
+        def xml_escape(value):
+            return (
+                str(value or "")
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace('"', "&quot;")
+                .replace("'", "&apos;")
+            )
+
+        def row_xml(cells, style=None):
+            style_attr = f' ss:StyleID="{style}"' if style else ""
+            cells_xml = "".join(
+                f'<Cell{style_attr}><Data ss:Type="String">{xml_escape(c)}</Data></Cell>'
+                for c in cells
+            )
+            return f"<Row>{cells_xml}</Row>"
+
+        lines = [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<?mso-application progid="Excel.Sheet"?>',
+            '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"',
+            ' xmlns:o="urn:schemas-microsoft-com:office:office"',
+            ' xmlns:x="urn:schemas-microsoft-com:office:excel"',
+            ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">',
+            '<Styles><Style ss:ID="Header"><Font ss:Bold="1"/></Style></Styles>',
+            '<Worksheet ss:Name="Table"><Table>',
+            row_xml(headers, "Header"),
+        ]
+        for row in rows:
+            lines.append(row_xml(row))
+        lines.extend(["</Table></Worksheet></Workbook>"])
+        return "\n".join(lines).encode("utf-8")
+
+    @staticmethod
+    def _table_rtf(headers, rows):
+        def rtf_escape(value):
+            out = []
+            for ch in str(value or ""):
+                code = ord(ch)
+                if ch in "\\{}":
+                    out.append("\\" + ch)
+                elif ch == "\n":
+                    out.append(r"\line ")
+                elif code < 128:
+                    out.append(ch)
+                else:
+                    # RTF unicode escape; signed 16-bit
+                    if code > 32767:
+                        code -= 65536
+                    out.append(f"\\u{code}?")
+            return "".join(out)
+
+        col_count = max(len(headers), 1)
+        # Simple fixed-width columns
+        col_width = int(9000 / col_count)
+        cell_rights = [col_width * (i + 1) for i in range(col_count)]
+
+        def row_rtf(cells, bold=False):
+            defs = "".join(f"\\cellx{r}" for r in cell_rights)
+            parts = [r"\trowd" + defs]
+            for i, cell in enumerate(cells):
+                text = rtf_escape(cell)
+                if bold:
+                    text = r"{\b " + text + "}"
+                parts.append(r"\intbl " + text + r"\cell")
+            parts.append(r"\row")
+            return "".join(parts)
+
+        body = [row_rtf(headers, bold=True)]
+        for row in rows:
+            body.append(row_rtf(row))
+        doc = r"{\rtf1\ansi\deff0" + "\n" + "\n".join(body) + "\n}"
+        return doc
+
+    @staticmethod
+    def _table_pdf(headers, rows, aligns):
+        try:
+            from fpdf import FPDF  # type: ignore
+        except Exception as error:  # noqa: BLE001
+            raise RuntimeError(
+                "PDF export requires the fpdf2 package. Install requirements.txt."
+            ) from error
+
+        pdf = FPDF(orientation="L", unit="mm", format="A4")
+        pdf.set_auto_page_break(auto=True, margin=10)
+        pdf.add_page()
+        pdf.set_font("Helvetica", size=9)
+        col_count = max(len(headers), 1)
+        page_width = pdf.w - 20
+        col_width = page_width / col_count
+        line_h = 6
+
+        def cell_text(value):
+            text = str(value or "")
+            # fpdf latin-1 core fonts; replace unsupported chars
+            return text.encode("latin-1", "replace").decode("latin-1")
+
+        # Header
+        pdf.set_font("Helvetica", "B", 9)
+        for i, header in enumerate(headers):
+            align = {"left": "L", "center": "C", "right": "R"}.get(aligns[i], "L")
+            pdf.cell(col_width, line_h, cell_text(header), border=1, align=align)
+        pdf.ln(line_h)
+
+        pdf.set_font("Helvetica", size=9)
+        for row in rows:
+            x = pdf.get_x()
+            y = pdf.get_y()
+            # Calculate max lines in row
+            max_lines = 1
+            for i in range(col_count):
+                text = cell_text(row[i] if i < len(row) else "")
+                lines = pdf.multi_cell(col_width, line_h, text, border=0, align="L", split_only=True)
+                max_lines = max(max_lines, len(lines))
+            row_h = max_lines * line_h
+            if pdf.get_y() + row_h > pdf.page_break_trigger:
+                pdf.add_page()
+                pdf.set_font("Helvetica", "B", 9)
+                for i, header in enumerate(headers):
+                    align = {"left": "L", "center": "C", "right": "R"}.get(aligns[i], "L")
+                    pdf.cell(col_width, line_h, cell_text(header), border=1, align=align)
+                pdf.ln(line_h)
+                pdf.set_font("Helvetica", size=9)
+                y = pdf.get_y()
+            for i in range(col_count):
+                align = {"left": "L", "center": "C", "right": "R"}.get(aligns[i], "L")
+                text = cell_text(row[i] if i < len(row) else "")
+                cx = 10 + i * col_width
+                pdf.set_xy(cx, y)
+                pdf.multi_cell(col_width, line_h, text, border=1, align=align, max_line_height=line_h)
+            pdf.set_y(y + row_h)
+        return bytes(pdf.output())
+
     def import_chat(self):
         """Validate and restore one exported chat as the active conversation."""
         self._bind_request_tab()
