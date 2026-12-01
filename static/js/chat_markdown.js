@@ -349,6 +349,11 @@
             paragraph = [];
         };
         lines.forEach((line) => {
+            if (/^@@CODEBLOCK\d+@@$/.test(line.trim())) {
+                flushParagraph();
+                output.push(line.trim());
+                return;
+            }
             const heading = line.match(/^(#{1,6})\s+(.*)$/);
             if (heading) {
                 flushParagraph();
@@ -418,10 +423,7 @@
                 return `@@CODEBLOCK${index}@@`;
             }
         );
-        working = escapeHtml(working).replace(
-            /@@CODEBLOCK(\d+)@@/g,
-            (_match, index) => codeBlocks[Number(index)]
-        );
+        working = escapeHtml(working);
 
         const output = [];
         let paragraph = [];
@@ -539,7 +541,10 @@
         }
         flushParagraph();
         closeList();
-        return output.join("\n");
+        return output.join("\n").replace(
+            /@@CODEBLOCK(\d+)@@/g,
+            (_match, index) => codeBlocks[Number(index)] || ""
+        );
     };
 
     window.CairnmarkMarkdown = Object.freeze({ render });

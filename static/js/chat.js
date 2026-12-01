@@ -7999,29 +7999,6 @@
         updateTokenUsage();
     }
 
-    const cleanHtmlForPreview = (html) => {
-        const src = String(html || "");
-        const isFull = /<!doctype/i.test(src) || /<html[\s>]/i.test(src) || /<body[\s>]/i.test(src) || /<head[\s>]/i.test(src);
-        if (!isFull) return src;
-        try {
-            const doc = new DOMParser().parseFromString(src, "text/html");
-            const headParts = [];
-            doc.head.querySelectorAll("style, script:not([src])").forEach((node) => {
-                headParts.push(node.outerHTML);
-            });
-            const body = doc.body;
-            const attrs = [];
-            Array.from(body.attributes || []).forEach((attr) => {
-                if (attr.name.toLowerCase() === "onload") return;
-                attrs.push(`${attr.name}="${attr.value.replace(/"/g, "&quot;")}"`);
-            });
-            const attrStr = attrs.length ? ` ${attrs.join(" ")}` : "";
-            return `${headParts.join("\n")}\n<div${attrStr}>${body.innerHTML}</div>`;
-        } catch (error) {
-            return src;
-        }
-    };
-
     window.addEventListener("message", (event) => {
         const data = event.data || {};
         if (!data || data.type !== "cairnmark-code-preview-height") return;
@@ -8308,20 +8285,37 @@
                     || /<html[\s>]/i.test(raw)
                     || /<body[\s>]/i.test(raw)
                     || /<head[\s>]/i.test(raw);
-                const cleaned = cleanHtmlForPreview(raw);
                 const frame = document.createElement("iframe");
                 frame.setAttribute("sandbox", "allow-scripts");
                 frame.setAttribute("loading", "lazy");
                 frame.setAttribute("title", "HTML preview");
                 frame.dataset.fullDoc = isFull ? "true" : "false";
                 frame.style.minHeight = isFull ? "120px" : "400px";
-                const srcdoc =
-                    `<!DOCTYPE html><html><head><meta charset="UTF-8"><base target="_blank">` +
-                    `<style>html,body{margin:0;padding:0;}</style>` +
-                    `</head><body>${cleaned}` +
-                    `<script>function __cmReport(){var h=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight,120);parent.postMessage({type:'cairnmark-code-preview-height',height:h},'*');}` +
+                const resizeScript =
+                    `<script>function __cmReport(){var h=Math.max(document.body?document.body.scrollHeight:0,document.documentElement?document.documentElement.scrollHeight:0,120);parent.postMessage({type:'cairnmark-code-preview-height',height:h},'*');}` +
                     `window.addEventListener('load',__cmReport);setTimeout(__cmReport,50);setTimeout(__cmReport,250);setTimeout(__cmReport,1000);setTimeout(__cmReport,2000);` +
-                    `new ResizeObserver(__cmReport).observe(document.body);<\/script></body></html>`;
+                    `if(window.ResizeObserver){new ResizeObserver(__cmReport).observe(document.body||document.documentElement);}<\/script>`;
+                let srcdoc;
+                if (isFull) {
+                    srcdoc = raw;
+                    if (/<head[\s>]/i.test(srcdoc)) {
+                        srcdoc = srcdoc.replace(/<head([\s>])/i, '<head$1<base target="_blank">');
+                    } else if (/<html[\s>]/i.test(srcdoc)) {
+                        srcdoc = srcdoc.replace(/<html([\s>])/i, '<html$1<head><base target="_blank"></head>');
+                    }
+                    if (/<\/body>/i.test(srcdoc)) {
+                        srcdoc = srcdoc.replace(/<\/body>/i, `${resizeScript}</body>`);
+                    } else if (/<\/html>/i.test(srcdoc)) {
+                        srcdoc = srcdoc.replace(/<\/html>/i, `${resizeScript}</html>`);
+                    } else {
+                        srcdoc += resizeScript;
+                    }
+                } else {
+                    srcdoc =
+                        `<!DOCTYPE html><html><head><meta charset="UTF-8"><base target="_blank">` +
+                        `<style>html,body{margin:0;padding:0;}</style>` +
+                        `</head><body>${raw}${resizeScript}</body></html>`;
+                }
                 frame.srcdoc = srcdoc;
                 preview.innerHTML = "";
                 preview.appendChild(frame);
