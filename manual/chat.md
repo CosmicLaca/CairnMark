@@ -152,6 +152,7 @@ Replies render Markdown with syntax-highlighted code blocks.
 
 - **Copy** copies the code.
 - **Save** opens the system save dialog and stores only the code, with a file extension that matches the language.
+- **Accordion arrow** (right side of the code block header) collapses or expands the source code. Code blocks are collapsed by default to 400 px with a vertical scrollbar; click the arrow to show the full code, and click again to collapse. When an HTML block is shown as a rendered preview, the preview stays at full height and the accordion arrow is disabled until you return to **Code** view.
 
 HTML blocks add four controls:
 
@@ -165,7 +166,18 @@ HTML blocks add four controls:
 
 <img src="chat-code01.jpg" width="90%" alt="HTML code block with Show, Save, Copy, open-in-new-tab, and Preview HTML controls and a floating page preview">
 
-### 4.2 Response details
+### 4.2 Table export
+
+Rendered Markdown tables in assistant replies include an export footer below the table. The footer has light-blue filetype icons and exports **only that table** (not the full response):
+
+- **PDF** — saves as A4 portrait PDF.
+- **DOC** — saves as Word-compatible RTF (`.rtf`).
+- **XLS** — saves as Excel SpreadsheetML (`.xls`).
+- **MD** — saves as a Markdown table (`.md`).
+
+Clicking an icon opens the standard save dialog (or browser download fallback). PDF export requires the `fpdf2` Python package.
+
+### 4.3 Response details
 
 - A failed request adds a red error bubble with the same details as a successful reply (provider, model, system prompt, request body, time). The bubble stays red after reloads, loading, export, and import.
 - A tool icon next to **Show API request body** appears when a reply used MCP tools. Hover over it to list the tools called, in `provider::tool` form.
@@ -179,7 +191,7 @@ Two thin lines in the bubble header show:
 
 Both lines change from green through blue and orange to red as they fill. Hover for exact values. The context line stays grey when the context size is unknown; open **Set more parameters** once to read it from a local model.
 
-### 4.3 Model speedometer
+### 4.4 Model speedometer
 
 After a model completes a reply that reports output tokens, a speedometer appears beside its name in assistant bubbles and model dropdowns. The level is shown only when the model has at least 1,000 total output tokens and at least three eligible models exist for comparison. Speed is calculated as total output tokens divided by total response time, then compared to the median speed of eligible models. Levels: Very fast (2.0× median or above), Fast (1.3× to below 2.0×), Average (0.77× to below 1.3×), Slow (0.5× to below 0.77×), Very slow (below 0.5×). Hover to see tokens/s, the ratio to the median, and the reply count.
 
@@ -199,7 +211,7 @@ Speed is compared with the average of all measured models (100%):
 
 Failed requests and providers that report no output tokens are ignored. Ratings shift until more replies are measured.
 
-### 4.4 Images, audio, and video in answers
+### 4.5 Images, audio, and video in answers
 
 - Direct public image URLs appear as previews and keep their original link. Downloads are limited to 25 MB. Private-network targets, and sites that require a login, CAPTCHA, hotlink permission, or an expiring token, stay ordinary links.
 - Direct audio URLs become compact players. Supported YouTube and Vimeo watch URLs become video players. Search pages and unsupported hosts stay links.
@@ -208,7 +220,7 @@ Failed requests and providers that report no output tokens are ignored. Ratings 
 
 <img src="embedd-images.jpg" width="80%" alt="Image preview in a response with download and reverse-search buttons">
 
-### 4.5 Webpage link screenshots
+### 4.6 Webpage link screenshots
 
 Hovering a public HTTP/HTTPS link in an answer can show a screenshot 320 pixels high. CairnMark captures up to five distinct pages per response and skips pages that do not return HTTP 200, are not safe public destinations, or load too slowly. Screenshots stay with their links after reloads, loading, export, and import.
 
@@ -216,7 +228,7 @@ Hovering a public HTTP/HTTPS link in an answer can show a screenshot 320 pixels 
 
 Right-click the chat tool icon to switch **Capture webpage preview** on or off and set its timeout (1–30 seconds; default: on, 2 seconds). The other options in that dialog are described in **[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)**.
 
-### 4.6 Generated documents
+### 4.7 Generated documents
 
 When an MCP tool creates a document in `Generated-documents/`, the reply shows a card with the filename and a download action. The card stays with the reply after reloads, loading, export, and import. Content and cards appear above a separator, **Raw** and **Copy** below it.
 
