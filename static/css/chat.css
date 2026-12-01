@@ -1686,8 +1686,8 @@
 
 .chat-table-export-btn svg {
     display: block;
-    width: 16px;
-    height: 16px;
+    height: 18px;
+    width: auto;
 }
 
 .chat-content p,

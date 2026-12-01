@@ -496,10 +496,10 @@
                 }
                 lineIndex -= 1;
                 const tableExportIcons = {
-                    pdf: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7l3 3V13.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M10 2.5V5.5h3"/><path d="M5 11h1.5a1 1 0 0 0 0-2H5v3m3.5-2H10v2H8.5m3-2h1.5m-1.5 2v-2"/></svg>',
-                    docx: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7l3 3V13.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M10 2.5V5.5h3"/><path d="M4.5 9l1 3 1-2.5 1 2.5 1-3"/></svg>',
-                    xls: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7l3 3V13.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M10 2.5V5.5h3"/><path d="M5.5 9l2 3m0-3l-2 3M9 9v3h1.5"/></svg>',
-                    md: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7l3 3V13.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M10 2.5V5.5h3"/><path d="M4.5 12V9l1.5 1.5L7.5 9v3m1.5 0l1.25-1.5L11.5 12m-1.25-1.5V9"/></svg>',
+                    pdf: '<svg viewBox="0 0 30 18" width="30" height="18" aria-hidden="true"><text x="15" y="13" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor">PDF</text></svg>',
+                    docx: '<svg viewBox="0 0 34 18" width="34" height="18" aria-hidden="true"><text x="17" y="13" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor">DOC</text></svg>',
+                    xls: '<svg viewBox="0 0 30 18" width="30" height="18" aria-hidden="true"><text x="15" y="13" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor">XLS</text></svg>',
+                    md: '<svg viewBox="0 0 26 18" width="26" height="18" aria-hidden="true"><text x="13" y="13" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor">MD</text></svg>',
                 };
                 const tableExportFooter = (
                     `<div class="chat-table-export-footer" aria-label="Export table">`

@@ -8490,7 +8490,7 @@
                     pdf: "application/pdf",
                     docx: "application/rtf",
                     xls: "application/vnd.ms-excel",
-                    md: "text/markdown;charset=utf-8",
+                    md: "text/markdown",
                 };
                 const ext = extMap[format] || "txt";
                 const suggestedName = `table.${ext}`;
