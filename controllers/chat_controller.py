@@ -3,6 +3,7 @@
 import base64
 import io
 import json
+import math
 import re
 import uuid
 import time
@@ -329,6 +330,98 @@ class ChatController:
             )
             return None
 
+    def _reply_speed_cold_start(self, provider, model):
+        """Return True when this reply is the first after a model switch."""
+        try:
+            messages = self.history.messages(tab_uuid=self._active_tab_uuid())
+        except Exception:  # noqa: BLE001
+            return False
+        current = (str(provider or "").strip(), str(model or "").strip())
+        for message in reversed(messages):
+            if message.get("role") != "assistant" or message.get("compacted"):
+                continue
+            previous = (
+                str(message.get("provider") or "").strip(),
+                str(message.get("model_name") or "").strip(),
+            )
+            return previous != current
+        return True
+
+    def _reply_speed_meter(
+        self,
+        provider,
+        model,
+        elapsed,
+        output_tokens,
+        *,
+        used_tools=None,
+        is_error=False,
+    ):
+        """Compute per-reply speed meter data without risking a valid response."""
+        meter = getattr(self.service, "reply_speed_meter", None)
+        if not callable(meter):
+            return {}
+        try:
+            return meter(
+                provider,
+                model,
+                elapsed,
+                output_tokens,
+                used_tools=used_tools,
+                is_error=is_error,
+                cold_start=self._reply_speed_cold_start(provider, model),
+                subtract_current=False,
+            ) or {}
+        except Exception:  # noqa: BLE001
+            current_app.logger.exception(
+                "Could not compute reply speed meter for provider=%s model=%s",
+                provider,
+                model,
+            )
+            return {}
+
+    @staticmethod
+    def _reply_speed_display(message):
+        """Attach display-only reply speed meter fields to a message dict."""
+        tps = float(message.get("reply_speed_tps") or 0)
+        if tps <= 0:
+            return message
+        basis = str(message.get("reply_speed_basis") or "").strip()
+        ratio = float(message.get("reply_speed_ratio") or 0)
+        ref_tps = float(message.get("reply_speed_ref_tps") or 0)
+        cold_start = bool(message.get("reply_speed_cold_start"))
+        if basis in {"model", "median"} and ratio > 0 and ref_tps > 0:
+            if ratio >= 2.0:
+                tier = "very-fast"
+            elif ratio >= 1.3:
+                tier = "fast"
+            elif ratio >= 0.77:
+                tier = "average"
+            elif ratio >= 0.5:
+                tier = "slow"
+            else:
+                tier = "very-slow"
+            fill = max(0.0, min(1.0, (math.log2(ratio) + 2) / 4)) * 100
+            if basis == "model":
+                basis_label = f"this model's usual ({ref_tps:.1f} t/s)"
+            else:
+                basis_label = f"median ({ref_tps:.1f} t/s)"
+            tooltip = (
+                f"{tps:.2f} t/s, {ratio:.2f}× {basis_label}. "
+                f"{int(message.get('output_tokens') or 0)} tokens in "
+                f"{float(message.get('response_time') or 0):g} s."
+            )
+            if cold_start:
+                tooltip += " Includes model load."
+        else:
+            tier = "unavailable"
+            fill = 100.0
+            tooltip = f"{tps:.2f} t/s"
+        message["reply_speed_tier"] = tier
+        message["reply_speed_fill"] = round(fill, 2)
+        message["reply_speed_tooltip"] = tooltip
+        return message
+
     def _messages_with_context_windows(self, messages):
         """Resolve missing historical n_ctx values from saved model modes."""
         resolved_windows = {}
@@ -378,13 +471,12 @@ class ChatController:
                         resolved_speeds[key] = None
                 speed = resolved_speeds[key]
             metadata = dict(speed or {})
-            enriched.append(
-                {
-                    **message,
-                    "model_context_window": current_window,
-                    **metadata,
-                }
-            )
+            enriched_message = {
+                **message,
+                "model_context_window": current_window,
+                **metadata,
+            }
+            enriched.append(self._reply_speed_display(enriched_message))
         return enriched
 
     def _parse_request(self):
@@ -795,6 +887,20 @@ class ChatController:
             tool_preview_images = [
                 record["locator"] for record in tool_preview_records
             ]
+            reply_meter = self._reply_speed_meter(
+                provider,
+                model,
+                elapsed,
+                usage.get("completion_tokens", 0),
+                used_tools=used_tools,
+                is_error=False,
+            )
+            speed = self._record_response_speed(
+                provider,
+                model,
+                elapsed,
+                usage.get("completion_tokens", 0),
+            )
             assistant_id = self.history.add(
                 "assistant",
                 response_text,
@@ -811,6 +917,7 @@ class ChatController:
                 used_tools=used_tools,
                 generated_documents=generated_documents,
                 preview_images=tool_preview_images,
+                **reply_meter,
             )
             payload = self.requests.result_payload(
                 response_text,
@@ -824,6 +931,8 @@ class ChatController:
             payload["model_context_window"] = model_context_window
             payload["used_tools"] = used_tools
             payload["generated_documents"] = generated_documents
+            payload.update(reply_meter)
+            self._reply_speed_display(payload)
             self.media.add_active(
                 self.media.generated_records(transcript)
                 + self.media.external_records(response_text)
@@ -834,12 +943,6 @@ class ChatController:
             payload["message_id"] = assistant_id
             payload["user_message_id"] = user_message_id
             payload["messages"] = self.history.messages()
-            speed = self._record_response_speed(
-                provider,
-                model,
-                elapsed,
-                usage.get("completion_tokens", 0),
-            )
             if speed:
                 payload.update(speed)
             return jsonify(payload)
@@ -941,6 +1044,20 @@ class ChatController:
                 tool_preview_images = [
                     record["locator"] for record in tool_preview_records
                 ]
+                reply_meter = self._reply_speed_meter(
+                    provider,
+                    model,
+                    elapsed,
+                    usage.get("completion_tokens", 0),
+                    used_tools=used_tools,
+                    is_error=False,
+                )
+                speed = self._record_response_speed(
+                    provider,
+                    model,
+                    elapsed,
+                    usage.get("completion_tokens", 0),
+                )
                 assistant_id = self.history.add(
                     "assistant",
                     response_text,
@@ -957,6 +1074,7 @@ class ChatController:
                     used_tools=used_tools,
                     generated_documents=generated_documents,
                     preview_images=tool_preview_images,
+                    **reply_meter,
                 )
                 payload = self.requests.result_payload(
                     response_text,
@@ -971,6 +1089,8 @@ class ChatController:
                 payload["model_context_window"] = model_context_window
                 payload["used_tools"] = used_tools
                 payload["generated_documents"] = generated_documents
+                payload.update(reply_meter)
+                self._reply_speed_display(payload)
                 self.media.add_active(
                     self.media.generated_records(transcript)
                     + self.media.external_records(response_text)
@@ -980,12 +1100,6 @@ class ChatController:
                 payload["local_attachments"] = self._active_attachments()
                 payload["message_id"] = assistant_id
                 payload["user_message_id"] = user_message_id
-                speed = self._record_response_speed(
-                    provider,
-                    model,
-                    elapsed,
-                    usage.get("completion_tokens", 0),
-                )
                 if speed:
                     payload.update(speed)
                 yield f"data: {json.dumps(payload)}\n\n"

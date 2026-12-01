@@ -1130,6 +1130,33 @@ class ModelProviderService:
             output_tokens,
         )
 
+    def reply_speed_meter(
+        self,
+        provider,
+        model_name,
+        response_time,
+        output_tokens,
+        *,
+        used_tools=None,
+        is_error=False,
+        cold_start=False,
+        subtract_current=False,
+    ):
+        """Return per-reply speed meter data for one assistant response."""
+        meter = getattr(self.average_speeds, "reply_meter", None)
+        if not callable(meter):
+            return {}
+        return meter(
+            provider,
+            model_name,
+            response_time,
+            output_tokens,
+            used_tools=used_tools,
+            is_error=is_error,
+            cold_start=cold_start,
+            subtract_current=subtract_current,
+        )
+
     def model_speed(self, provider, model_name):
         """Return optional average-speed metadata for one model."""
         return self.average_speeds.for_model(provider, model_name)

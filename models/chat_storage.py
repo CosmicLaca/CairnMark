@@ -37,7 +37,12 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     tab_uuid TEXT NOT NULL DEFAULT '',
     parent INTEGER NOT NULL DEFAULT 0,
     default_response INTEGER NOT NULL DEFAULT 0,
-    feedback INTEGER NOT NULL DEFAULT 1
+    feedback INTEGER NOT NULL DEFAULT 1,
+    reply_speed_tps REAL NOT NULL DEFAULT 0,
+    reply_speed_ref_tps REAL NOT NULL DEFAULT 0,
+    reply_speed_ratio REAL NOT NULL DEFAULT 0,
+    reply_speed_basis TEXT NOT NULL DEFAULT '',
+    reply_speed_cold_start INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS saved_chats (
@@ -80,6 +85,11 @@ MESSAGE_COLUMNS = (
     "parent",
     "default_response",
     "feedback",
+    "reply_speed_tps",
+    "reply_speed_ref_tps",
+    "reply_speed_ratio",
+    "reply_speed_basis",
+    "reply_speed_cold_start",
 )
 MESSAGE_DEFAULTS = {
     "role": "user",
@@ -104,6 +114,11 @@ MESSAGE_DEFAULTS = {
     "parent": 0,
     "default_response": 0,
     "feedback": 1,
+    "reply_speed_tps": 0,
+    "reply_speed_ref_tps": 0,
+    "reply_speed_ratio": 0,
+    "reply_speed_basis": "",
+    "reply_speed_cold_start": False,
 }
 LATER_MESSAGE_COLUMNS = {
     "model_name": "TEXT NOT NULL DEFAULT ''",
@@ -126,6 +141,11 @@ LATER_MESSAGE_COLUMNS = {
     "parent": "INTEGER NOT NULL DEFAULT 0",
     "default_response": "INTEGER NOT NULL DEFAULT 0",
     "feedback": "INTEGER NOT NULL DEFAULT 1",
+    "reply_speed_tps": "REAL NOT NULL DEFAULT 0",
+    "reply_speed_ref_tps": "REAL NOT NULL DEFAULT 0",
+    "reply_speed_ratio": "REAL NOT NULL DEFAULT 0",
+    "reply_speed_basis": "TEXT NOT NULL DEFAULT ''",
+    "reply_speed_cold_start": "INTEGER NOT NULL DEFAULT 0",
 }
 SAVED_RECORDS = {
     "chat": ("saved_chats", "messages", True),
@@ -259,6 +279,9 @@ class ChatRepository:
             message["has_audio"] = bool(message["has_audio"])
             message["compacted"] = bool(message["compacted"])
             message["is_error"] = bool(message["is_error"])
+            message["reply_speed_cold_start"] = bool(
+                message["reply_speed_cold_start"]
+            )
             for field, default in MESSAGE_DEFAULTS.items():
                 if message[field] is None:
                     message[field] = default
@@ -406,6 +429,9 @@ class ChatRepository:
         values["has_audio"] = int(bool(values["has_audio"]))
         values["compacted"] = int(bool(values["compacted"]))
         values["is_error"] = int(bool(values["is_error"]))
+        values["reply_speed_cold_start"] = int(
+            bool(values["reply_speed_cold_start"])
+        )
         return tuple(values.get(column) for column in MESSAGE_COLUMNS)
 
     def _replace(self, connection, messages, tab_uuid=None):

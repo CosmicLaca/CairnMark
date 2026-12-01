@@ -1782,13 +1782,36 @@
                 "No model related n_ctx value saved yet... Use Set more parameters button to read."
             ));
         }
-        const responseTime = Math.max(0, Number(meta?.time) || 0);
-        const timePercent = Number(((responseTime / 300) * 100).toFixed(2));
-        meters.appendChild(createResponseMeter(
-            timePercent,
-            responseMeterTone(timePercent),
-            `Response time: ${timePercent}% (${responseTime} sec / 300 sec)`
-        ));
+        const replyTps = Math.max(0, Number(meta?.reply_speed_tps) || 0);
+        if (replyTps > 0) {
+            let tier = String(meta?.reply_speed_tier || "");
+            let fill = Number(meta?.reply_speed_fill);
+            let tooltip = String(meta?.reply_speed_tooltip || "");
+            if (!tier || !Number.isFinite(fill) || !tooltip) {
+                const basis = String(meta?.reply_speed_basis || "");
+                const ratio = Number(meta?.reply_speed_ratio) || 0;
+                const refTps = Number(meta?.reply_speed_ref_tps) || 0;
+                const coldStart = Boolean(meta?.reply_speed_cold_start);
+                if ((basis === "model" || basis === "median") && ratio > 0 && refTps > 0) {
+                    tier = ratio >= 2 ? "very-fast"
+                        : ratio >= 1.3 ? "fast"
+                        : ratio >= 0.77 ? "average"
+                        : ratio >= 0.5 ? "slow"
+                        : "very-slow";
+                    fill = Math.max(0, Math.min(1, (Math.log2(ratio) + 2) / 4)) * 100;
+                    const basisLabel = basis === "model"
+                        ? `this model's usual (${refTps.toFixed(1)} t/s)`
+                        : `median (${refTps.toFixed(1)} t/s)`;
+                    tooltip = `${replyTps.toFixed(2)} t/s, ${ratio.toFixed(2)}× ${basisLabel}. ${Math.max(0, Number(meta?.output_tokens) || 0)} tokens in ${Number(meta?.time || 0)} s.`;
+                    if (coldStart) tooltip += " Includes model load.";
+                } else {
+                    tier = "unavailable";
+                    fill = 100;
+                    tooltip = `${replyTps.toFixed(2)} t/s`;
+                }
+            }
+            meters.appendChild(createResponseMeter(fill, tier, tooltip));
+        }
         return meters;
     };
 
@@ -2284,6 +2307,14 @@
         average_tokens_per_second: m.average_tokens_per_second,
         median_ratio: m.median_ratio,
         responses: m.responses,
+        reply_speed_tps: m.reply_speed_tps,
+        reply_speed_ref_tps: m.reply_speed_ref_tps,
+        reply_speed_ratio: m.reply_speed_ratio,
+        reply_speed_basis: m.reply_speed_basis,
+        reply_speed_cold_start: m.reply_speed_cold_start,
+        reply_speed_tier: m.reply_speed_tier,
+        reply_speed_fill: m.reply_speed_fill,
+        reply_speed_tooltip: m.reply_speed_tooltip,
     });
 
     const renderHistory = (messages) => {
@@ -2451,6 +2482,14 @@
             average_tokens_per_second: payload.average_tokens_per_second,
             median_ratio: payload.median_ratio,
             responses: payload.responses,
+            reply_speed_tps: payload.reply_speed_tps,
+            reply_speed_ref_tps: payload.reply_speed_ref_tps,
+            reply_speed_ratio: payload.reply_speed_ratio,
+            reply_speed_basis: payload.reply_speed_basis,
+            reply_speed_cold_start: payload.reply_speed_cold_start,
+            reply_speed_tier: payload.reply_speed_tier,
+            reply_speed_fill: payload.reply_speed_fill,
+            reply_speed_tooltip: payload.reply_speed_tooltip,
         });
         return true;
     };
@@ -3185,6 +3224,14 @@
                      average_tokens_per_second: finalPayload.average_tokens_per_second,
                      median_ratio: finalPayload.median_ratio,
                      responses: finalPayload.responses,
+                     reply_speed_tps: finalPayload.reply_speed_tps,
+                     reply_speed_ref_tps: finalPayload.reply_speed_ref_tps,
+                     reply_speed_ratio: finalPayload.reply_speed_ratio,
+                     reply_speed_basis: finalPayload.reply_speed_basis,
+                     reply_speed_cold_start: finalPayload.reply_speed_cold_start,
+                     reply_speed_tier: finalPayload.reply_speed_tier,
+                     reply_speed_fill: finalPayload.reply_speed_fill,
+                     reply_speed_tooltip: finalPayload.reply_speed_tooltip,
                  });
              }
          } else if (accumulated) {

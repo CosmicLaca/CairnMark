@@ -682,6 +682,31 @@
     --response-meter-color: #b91c1c;
 }
 
+.chat-response-meter--very-fast {
+    --response-meter-color: #15803d;
+}
+
+.chat-response-meter--fast {
+    --response-meter-color: #347fa2;
+}
+
+.chat-response-meter--average {
+    --response-meter-color: #ba8a26;
+}
+
+.chat-response-meter--slow {
+    --response-meter-color: #c66b2b;
+}
+
+.chat-response-meter--very-slow {
+    --response-meter-color: #b64c4c;
+}
+
+.chat-response-meter--unavailable {
+    --response-meter-color: #9aa39d;
+    --response-meter-track: rgba(154, 163, 157, 0.18);
+}
+
 .chat-response-meter--unknown {
     --response-meter-track: transparent;
 }
