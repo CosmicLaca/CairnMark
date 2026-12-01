@@ -1702,7 +1702,7 @@ class ChatController:
                 download_name="table.xls",
             )
         if fmt == "docx":
-            content = self._table_rtf(clean_headers, clean_rows)
+            content = self._table_rtf(clean_headers, clean_rows, clean_aligns)
             return send_file(
                 io.BytesIO(content.encode("utf-8")),
                 mimetype="application/rtf",
@@ -1778,7 +1778,8 @@ class ChatController:
         return "\n".join(lines).encode("utf-8")
 
     @staticmethod
-    def _table_rtf(headers, rows):
+    def _table_rtf(headers, rows, aligns=None):
+        aligns = aligns or []
         def rtf_escape(value):
             out = []
             for ch in str(value or ""):
@@ -1790,32 +1791,70 @@ class ChatController:
                 elif code < 128:
                     out.append(ch)
                 else:
-                    # RTF unicode escape; signed 16-bit
                     if code > 32767:
                         code -= 65536
                     out.append(f"\\u{code}?")
             return "".join(out)
 
         col_count = max(len(headers), 1)
-        # Simple fixed-width columns
-        col_width = int(9000 / col_count)
+        # A4 portrait: 11906 x 16838 twips, 1 inch (1440 twips) margins.
+        total_width = 11906 - 1440 - 1440
+        col_width = int(total_width / col_count)
         cell_rights = [col_width * (i + 1) for i in range(col_count)]
+        if cell_rights:
+            cell_rights[-1] = total_width
+        align_cmds = []
+        for i in range(col_count):
+            a = str(aligns[i] if i < len(aligns) else "left").lower()
+            align_cmds.append({"right": r"\qr", "center": r"\qc"}.get(a, r"\ql"))
 
-        def row_rtf(cells, bold=False):
-            defs = "".join(f"\\cellx{r}" for r in cell_rights)
-            parts = [r"\trowd" + defs]
+        # Color table: 1=header bg, 2=header text, 3=alt row bg, 4=border
+        color_table = (
+            r"{\colortbl;"
+            r"\red232\green240\blue248;"
+            r"\red34\green52\blue68;"
+            r"\red252\green253\blue255;"
+            r"\red180\green195\blue210;}"
+        )
+
+        def row_rtf(cells, bold=False, header=False, alt=False):
+            defs = [r"\trowd\trgaph120\trleft0"]
+            for i, right in enumerate(cell_rights):
+                border = r"\clbrdrt\brdrs\brdrw10\brdrcf4\clbrdrl\brdrs\brdrw10\brdrcf4\clbrdrb\brdrs\brdrw10\brdrcf4\clbrdrr\brdrs\brdrw10\brdrcf4"
+                fill = r"\clcbpat1" if header else (r"\clcbpat3" if alt else "")
+                defs.append(f"{border}{fill}\\cellx{right}")
+            parts = ["".join(defs)]
             for i, cell in enumerate(cells):
                 text = rtf_escape(cell)
-                if bold:
-                    text = r"{\b " + text + "}"
-                parts.append(r"\intbl " + text + r"\cell")
+                align = align_cmds[i] if i < len(align_cmds) else r"\ql"
+                props = r"\fs20"
+                if header or bold:
+                    props += r"\b\cf2"
+                else:
+                    props += r"\cf0"
+                parts.append(
+                    r"\intbl" + align + props + " " + text + r"\cell"
+                )
             parts.append(r"\row")
             return "".join(parts)
 
-        body = [row_rtf(headers, bold=True)]
-        for row in rows:
-            body.append(row_rtf(row))
-        doc = r"{\rtf1\ansi\deff0" + "\n" + "\n".join(body) + "\n}"
+        body = [row_rtf(headers, header=True)]
+        for idx, row in enumerate(rows):
+            padded = [row[i] if i < len(row) else "" for i in range(col_count)]
+            body.append(row_rtf(padded, alt=(idx % 2 == 1)))
+
+        doc = (
+            r"{\rtf1\ansi\deff0"
+            r"\paperw11906\paperh16838"
+            r"\margl1440\margr1440\margt1440\margb1440"
+            r"{\fonttbl{\f0 Helvetica;}}"
+            + color_table
+            + "\n"
+            + r"\f0\fs20"
+            + "\n"
+            + "\n".join(body)
+            + "\n}"
+        )
         return doc
 
     @staticmethod
@@ -1828,9 +1867,9 @@ class ChatController:
                 "PDF export requires the fpdf2 package. Install requirements.txt."
             ) from error
 
-        pdf = FPDF(orientation="L", unit="mm", format="A4")
-        pdf.set_auto_page_break(auto=True, margin=12)
-        pdf.set_margins(10, 10, 10)
+        pdf = FPDF(orientation="P", unit="mm", format="A4")
+        pdf.set_auto_page_break(auto=True, margin=15)
+        pdf.set_margins(15, 15, 15)
         pdf.add_page()
 
         font_name = "Helvetica"
@@ -1899,7 +1938,7 @@ class ChatController:
             # Fallback for older fpdf2 without table() support.
             pdf.set_font(font_name, "B", 9)
             col_count = max(len(headers), 1)
-            col_width = (pdf.w - 20) / col_count
+            col_width = pdf.epw / col_count
             line_h = 6
             for i, header in enumerate(headers):
                 align = {"left": "L", "center": "C", "right": "R"}.get(
@@ -1934,7 +1973,7 @@ class ChatController:
                         str(aligns[i] if i < len(aligns) else "left").lower(), "L"
                     )
                     text = cell_text(row[i] if i < len(row) else "")
-                    pdf.set_xy(10 + i * col_width, y)
+                    pdf.set_xy(pdf.l_margin + i * col_width, y)
                     pdf.multi_cell(
                         col_width, line_h, text, border=1, align=align, max_line_height=line_h
                     )
