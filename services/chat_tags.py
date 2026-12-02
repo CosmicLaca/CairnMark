@@ -34,8 +34,7 @@ def parse_tags(text):
 def embedding_root(app=None):
     """Return the local embedding models directory."""
     app = app or current_app
-    root = Path(app.root_path).parent / "embedding"
-    return root
+    return Path(app.root_path) / "embedding"
 
 
 def discover_embedding_models(app=None):
@@ -45,12 +44,9 @@ def discover_embedding_models(app=None):
         return []
     models = []
     for path in sorted(root.iterdir()):
-        if path.name.startswith("."):
+        if path.name.startswith(".") or not path.is_dir():
             continue
-        if path.is_dir():
-            models.append({"name": path.name, "path": path.name})
-        elif path.suffix.lower() in {".onnx", ".gguf", ".bin"}:
-            models.append({"name": path.name, "path": path.name})
+        models.append({"name": path.name, "path": path.name})
     return models
 
 

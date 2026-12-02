@@ -886,86 +886,86 @@
   </div>
 </div>
 
-<div class="modal chat-tag-modal" id="chat-tag-modal" data-chat-tag-modal hidden aria-modal="true" role="dialog" aria-labelledby="chat-tag-modal-title">
-  <div class="modal-content">
+<div class="modal chat-tag-modal" id="chat-tag-response-modal" data-chat-tag-response-modal hidden aria-modal="true" role="dialog" aria-labelledby="chat-tag-response-title">
+  <div class="modal-content chat-tag-modal-content">
     <header class="modal-header">
       <div>
-        <span class="modal-eyebrow">Response tags and search</span>
-        <h2 id="chat-tag-modal-title">Tag and search settings</h2>
+        <span class="modal-eyebrow">Assistant response</span>
+        <h2 id="chat-tag-response-title">Response tags</h2>
       </div>
-      <button type="button" class="close-modal-button" data-chat-tag-modal-close>&times;</button>
+      <button type="button" class="close-modal-button" data-chat-tag-response-close>&times;</button>
     </header>
     <div class="modal-body">
-      <section class="field-group" data-chat-tag-response-section hidden>
-        <label for="chat-tag-response-tags">Response tags</label>
-        <textarea id="chat-tag-response-tags" class="system-prompt-textarea" rows="3" data-chat-tag-response-tags placeholder="#tag1 #tag2"></textarea>
-        <p class="field-hint">Tags for the selected assistant response. You can edit them manually.</p>
-        <div class="chat-tag-response-actions">
-          <button type="button" class="modal-save-button" data-chat-tag-save-response>Save tags</button>
-          <button type="button" class="modal-cancel-button" data-chat-tag-generate-response>Generate tags</button>
-        </div>
+      <div class="field-group">
+        <label for="chat-tag-response-tags">Tags</label>
+        <textarea id="chat-tag-response-tags" class="system-prompt-textarea chat-tag-textarea" rows="4" data-chat-tag-response-tags placeholder="#tag1 #tag2"></textarea>
         <p class="field-hint" data-chat-tag-response-status></p>
-      </section>
+      </div>
+    </div>
+    <footer class="modal-footer">
+      <button type="button" class="modal-cancel-button" data-chat-tag-generate-response>Generate tags</button>
+      <button type="button" class="modal-save-button" data-chat-tag-save-response>Save tags</button>
+    </footer>
+  </div>
+</div>
 
-      <section class="field-group">
+<div class="modal chat-tag-modal" id="chat-tag-settings-modal" data-chat-tag-settings-modal hidden aria-modal="true" role="dialog" aria-labelledby="chat-tag-settings-title">
+  <div class="modal-content chat-tag-modal-content">
+    <header class="modal-header">
+      <div>
+        <span class="modal-eyebrow">Chat search</span>
+        <h2 id="chat-tag-settings-title">Tag and search settings</h2>
+      </div>
+      <button type="button" class="close-modal-button" data-chat-tag-settings-close>&times;</button>
+    </header>
+    <div class="modal-body">
+      <section class="field-group chat-tag-settings-group">
         <h3 class="chat-tag-section-title">Tag generation</h3>
         <label for="chat-tag-mode">Tag mode</label>
-        <select id="chat-tag-mode" class="field-select" data-chat-tag-mode>
+        <select id="chat-tag-mode" class="chat-search-select chat-tag-full" data-chat-tag-mode>
           <option value="manual">Manual</option>
           <option value="auto">Auto (after each response)</option>
         </select>
         <label for="chat-tag-model">Tag model</label>
-        <select id="chat-tag-model" class="field-select" data-chat-tag-model>
+        <select id="chat-tag-model" class="chat-search-select chat-tag-full" data-chat-tag-model>
           <option value="">Select model...</option>
           {% for model in active_models %}
-          <option value="{{ model.provider }}::{{ model.name }}">{{ model.provider }} / {{ model.name }}</option>
+          <option value="{{ model.provider }}::{{ model.model }}">{{ model.provider }}::{{ model.model }}</option>
           {% endfor %}
         </select>
         <label for="chat-tag-prompt">Tag generation prompt</label>
-        <textarea id="chat-tag-prompt" class="system-prompt-textarea" rows="4" data-chat-tag-prompt></textarea>
+        <textarea id="chat-tag-prompt" class="system-prompt-textarea chat-tag-textarea" rows="4" data-chat-tag-prompt></textarea>
       </section>
 
-      <section class="field-group">
+      <section class="field-group chat-tag-settings-group">
         <h3 class="chat-tag-section-title">Embedding / semantic search</h3>
-        <label class="chat-search-toggle"><input type="checkbox" data-chat-tag-embedding-enabled> Enable embedding for tags</label>
+        <label class="chat-search-toggle chat-tag-toggle"><input type="checkbox" data-chat-tag-embedding-enabled> Enable embedding for tags</label>
         <label for="chat-tag-embedding-model">Embedding model</label>
-        <select id="chat-tag-embedding-model" class="field-select" data-chat-tag-embedding-model>
+        <select id="chat-tag-embedding-model" class="chat-search-select chat-tag-full" data-chat-tag-embedding-model>
           <option value="">Select embedding model...</option>
           {% for em in chat_embedding_models %}
           <option value="{{ em.path }}">{{ em.name }}</option>
           {% endfor %}
         </select>
         <div class="chat-tag-embedding-grid">
-          <label>Similarity threshold <input type="number" min="0" max="1" step="0.01" class="field-select" data-chat-tag-semantic-threshold></label>
-          <label>Max semantic results <input type="number" min="1" max="100" step="1" class="field-select" data-chat-tag-semantic-max-results></label>
+          <label class="chat-tag-field">Similarity threshold
+            <input type="number" min="0" max="1" step="0.01" class="field-select chat-tag-full" data-chat-tag-semantic-threshold>
+          </label>
+          <label class="chat-tag-field">Max semantic results
+            <input type="number" min="1" max="100" step="1" class="field-select chat-tag-full" data-chat-tag-semantic-max-results>
+          </label>
         </div>
-        <label class="chat-search-toggle"><input type="checkbox" data-chat-tag-normalize-embeddings> Normalize embeddings</label>
-      </section>
-
-      <section class="field-group">
-        <h3 class="chat-tag-section-title">Search defaults</h3>
-        <label for="chat-tag-search-target-default">Default target</label>
-        <select id="chat-tag-search-target-default" class="field-select" data-chat-tag-search-target-default>
-          <option value="body">Body</option>
-          <option value="tags">Tags</option>
-          <option value="both">Body and tags</option>
-        </select>
-        <label for="chat-tag-search-mode-default">Default mode</label>
-        <select id="chat-tag-search-mode-default" class="field-select" data-chat-tag-search-mode-default>
-          <option value="exact">Exact</option>
-          <option value="semantic">Semantic</option>
-        </select>
-        <label class="chat-search-toggle"><input type="checkbox" data-chat-tag-case-sensitive> Case sensitive</label>
-        <label class="chat-search-toggle"><input type="checkbox" data-chat-tag-whole-word> Whole word</label>
-        <label class="chat-search-toggle"><input type="checkbox" data-chat-tag-include-user-requests> Include user requests</label>
+        <label class="chat-search-toggle chat-tag-toggle"><input type="checkbox" data-chat-tag-normalize-embeddings> Normalize embeddings</label>
+        <p class="field-hint" data-chat-tag-settings-status></p>
       </section>
     </div>
     <footer class="modal-footer">
-      <button type="button" class="modal-cancel-button" data-chat-tag-modal-close>Close</button>
+      <button type="button" class="modal-cancel-button" data-chat-tag-settings-close>Close</button>
       <button type="button" class="modal-save-button" data-chat-tag-save-settings>Save settings</button>
     </footer>
   </div>
 </div>
+
 <script type="application/json" id="chat-tag-config">{{ {"settings": chat_tag_search_settings, "embedding_models": chat_embedding_models}|tojson }}</script>
 
 <div class="modal" id="save-chat-modal" data-save-chat-modal hidden aria-modal="true" role="dialog">

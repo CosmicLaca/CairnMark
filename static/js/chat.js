@@ -1789,9 +1789,8 @@
         return wrap;
     };
 
-    const chatTagModal = document.querySelector("[data-chat-tag-modal]");
-    const chatTagModalCloseBtns = document.querySelectorAll("[data-chat-tag-modal-close]");
-    const chatTagResponseSection = document.querySelector("[data-chat-tag-response-section]");
+    const chatTagResponseModal = document.querySelector("[data-chat-tag-response-modal]");
+    const chatTagSettingsModal = document.querySelector("[data-chat-tag-settings-modal]");
     const chatTagResponseTags = document.querySelector("[data-chat-tag-response-tags]");
     const chatTagResponseStatus = document.querySelector("[data-chat-tag-response-status]");
     const chatTagSaveResponseBtn = document.querySelector("[data-chat-tag-save-response]");
@@ -1809,14 +1808,9 @@
         threshold: document.querySelector("[data-chat-tag-semantic-threshold]"),
         maxResults: document.querySelector("[data-chat-tag-semantic-max-results]"),
         normalize: document.querySelector("[data-chat-tag-normalize-embeddings]"),
-        target: document.querySelector("[data-chat-tag-search-target-default]"),
-        searchMode: document.querySelector("[data-chat-tag-search-mode-default]"),
-        caseSensitive: document.querySelector("[data-chat-tag-case-sensitive]"),
-        wholeWord: document.querySelector("[data-chat-tag-whole-word]"),
-        includeUser: document.querySelector("[data-chat-tag-include-user-requests]"),
     });
 
-    const fillChatTagModal = (messageId = null) => {
+    const fillChatTagSettingsModal = () => {
         const settings = chatTagSettings();
         const els = chatTagEls();
         if (els.mode) els.mode.value = settings.tag_mode || "manual";
@@ -1827,13 +1821,11 @@
         if (els.threshold) els.threshold.value = settings.semantic_threshold ?? 0.35;
         if (els.maxResults) els.maxResults.value = settings.semantic_max_results ?? 20;
         if (els.normalize) els.normalize.checked = settings.normalize_embeddings !== false;
-        if (els.target) els.target.value = settings.search_target || "both";
-        if (els.searchMode) els.searchMode.value = settings.search_mode || "exact";
-        if (els.caseSensitive) els.caseSensitive.checked = Boolean(settings.case_sensitive);
-        if (els.wholeWord) els.wholeWord.checked = Boolean(settings.whole_word);
-        if (els.includeUser) els.includeUser.checked = Boolean(settings.include_user_requests);
+    };
+
+    const openChatTagResponseModal = (messageId = null) => {
+        if (!chatTagResponseModal) return;
         chatTagModalMessageId = messageId ? String(messageId) : null;
-        if (chatTagResponseSection) chatTagResponseSection.hidden = !chatTagModalMessageId;
         if (chatTagResponseTags) {
             const msg = chatTagModalMessageId
                 ? activeChatHistory?.querySelector(`.chat-message[data-message-id="${CSS.escape(chatTagModalMessageId)}"]`)
@@ -1841,19 +1833,22 @@
             chatTagResponseTags.value = msg?.dataset.tags || "";
         }
         if (chatTagResponseStatus) chatTagResponseStatus.textContent = "";
+        chatTagResponseModal.hidden = false;
     };
+    const closeChatTagResponseModal = () => { if (chatTagResponseModal) chatTagResponseModal.hidden = true; };
+    const openChatTagSettingsModal = () => {
+        if (!chatTagSettingsModal) return;
+        fillChatTagSettingsModal();
+        if (chatTagResponseStatus) chatTagResponseStatus.textContent = "";
+        chatTagSettingsModal.hidden = false;
+    };
+    const closeChatTagSettingsModal = () => { if (chatTagSettingsModal) chatTagSettingsModal.hidden = true; };
 
-    const openChatTagModal = (messageId = null) => {
-        if (!chatTagModal) return;
-        fillChatTagModal(messageId);
-        chatTagModal.hidden = false;
-    };
-    const closeChatTagModal = () => { if (chatTagModal) chatTagModal.hidden = true; };
-    chatTagModalCloseBtns.forEach((btn) => btn.addEventListener("click", closeChatTagModal));
-    chatTagModal?.addEventListener("click", (event) => {
-        if (event.target === chatTagModal) closeChatTagModal();
-    });
-    chatTagSettingsOpenBtn?.addEventListener("click", () => openChatTagModal(null));
+    document.querySelectorAll("[data-chat-tag-response-close]").forEach((btn) => btn.addEventListener("click", closeChatTagResponseModal));
+    document.querySelectorAll("[data-chat-tag-settings-close]").forEach((btn) => btn.addEventListener("click", closeChatTagSettingsModal));
+    chatTagResponseModal?.addEventListener("click", (event) => { if (event.target === chatTagResponseModal) closeChatTagResponseModal(); });
+    chatTagSettingsModal?.addEventListener("click", (event) => { if (event.target === chatTagSettingsModal) closeChatTagSettingsModal(); });
+    chatTagSettingsOpenBtn?.addEventListener("click", openChatTagSettingsModal);
 
     const applyTagStatusToMessage = (message, status) => {
         if (!message || !status) return;
@@ -1882,8 +1877,13 @@
         btn.setAttribute("aria-label", btn.title);
     };
 
-    const generateTagsForMessage = async (messageId, btn = null) => {
+    const generateTagsForMessage = async (messageId, btn = null, manual = false) => {
         if (!messageId) return;
+        const tagModel = String(chatTagSettings().tag_model || "").trim();
+        if (!tagModel) {
+            if (manual) window.alert("Select a tag generation model in Tag and search settings before generating tags.");
+            return;
+        }
         const msg = activeChatHistory?.querySelector(`.chat-message[data-message-id="${CSS.escape(String(messageId))}"]`);
         if (btn) { btn.disabled = true; btn.classList.add("is-generating"); }
         if (msg) msg.dataset.tagState = "generating";
@@ -1905,6 +1905,7 @@
         } catch (error) {
             if (msg) { msg.dataset.tagState = "failed"; if (btn) updateTagButton(btn, msg); }
             if (chatTagResponseStatus) chatTagResponseStatus.textContent = error.message || "Tag generation failed";
+            if (manual) window.alert(error.message || "Tag generation failed");
         } finally {
             if (btn) { btn.disabled = false; btn.classList.remove("is-generating"); }
             if (msg && btn) updateTagButton(btn, msg);
@@ -1921,17 +1922,18 @@
         btn.addEventListener("click", (event) => {
             event.preventDefault();
             const messageId = message.dataset.messageId;
-            if (messageId) generateTagsForMessage(messageId, btn);
+            if (messageId) generateTagsForMessage(messageId, btn, true);
         });
         btn.addEventListener("contextmenu", (event) => {
             event.preventDefault();
-            openChatTagModal(message.dataset.messageId || null);
+            openChatTagResponseModal(message.dataset.messageId || null);
         });
         return btn;
     };
 
     chatTagSaveSettingsBtn?.addEventListener("click", async () => {
         const els = chatTagEls();
+        const settingsStatus = document.querySelector("[data-chat-tag-settings-status]");
         const payload = {
             tag_mode: els.mode?.value || "manual",
             tag_model: els.model?.value || "",
@@ -1941,13 +1943,25 @@
             semantic_threshold: Number(els.threshold?.value ?? 0.35),
             semantic_max_results: Number(els.maxResults?.value ?? 20),
             normalize_embeddings: Boolean(els.normalize?.checked),
-            search_target: els.target?.value || "both",
-            search_mode: els.searchMode?.value || "exact",
-            case_sensitive: Boolean(els.caseSensitive?.checked),
-            whole_word: Boolean(els.wholeWord?.checked),
-            include_user_requests: Boolean(els.includeUser?.checked),
+            search_target: document.querySelector("[data-chat-search-target]")?.value || chatTagSettings().search_target || "both",
+            search_mode: document.querySelector("[data-chat-search-mode]")?.value || chatTagSettings().search_mode || "exact",
+            case_sensitive: Boolean(document.querySelector("[data-chat-search-case]")?.checked),
+            whole_word: Boolean(document.querySelector("[data-chat-search-whole]")?.checked),
+            include_user_requests: Boolean(document.querySelector("[data-chat-search-user]")?.checked),
         };
+        if (payload.tag_mode === "auto" && !payload.tag_model) {
+            window.alert("Select a tag generation model before enabling auto tag mode.");
+            return;
+        }
+        if (payload.embedding_enabled && !payload.embedding_model) {
+            window.alert("Select an embedding model before enabling semantic embedding.");
+            return;
+        }
+        if (payload.search_mode === "semantic" && (!payload.embedding_enabled || !payload.embedding_model)) {
+            payload.search_mode = "exact";
+        }
         chatTagSaveSettingsBtn.disabled = true;
+        if (settingsStatus) settingsStatus.textContent = "";
         try {
             const response = await fetch("/chat/tag_search_settings", {
                 method: "POST",
@@ -1958,13 +1972,13 @@
             if (!response.ok) throw new Error(data.error || "Could not save tag settings.");
             setChatTagSettings(data.settings || payload);
             initChatSearchControls();
-            if (chatTagResponseStatus) chatTagResponseStatus.textContent = "Settings saved.";
+            if (settingsStatus) settingsStatus.textContent = "Settings saved.";
             document.querySelectorAll(".chat-message--assistant").forEach((msg) => {
                 const b = msg.querySelector("[data-chat-tag-btn]");
                 if (b) updateTagButton(b, msg);
             });
         } catch (error) {
-            if (chatTagResponseStatus) chatTagResponseStatus.textContent = error.message || "Save failed";
+            if (settingsStatus) settingsStatus.textContent = error.message || "Save failed";
         } finally {
             chatTagSaveSettingsBtn.disabled = false;
         }
@@ -1993,7 +2007,7 @@
 
     chatTagGenerateResponseBtn?.addEventListener("click", async () => {
         if (!chatTagModalMessageId) return;
-        await generateTagsForMessage(chatTagModalMessageId, activeChatHistory?.querySelector(`.chat-message[data-message-id="${CSS.escape(chatTagModalMessageId)}"] [data-chat-tag-btn]`));
+        await generateTagsForMessage(chatTagModalMessageId, activeChatHistory?.querySelector(`.chat-message[data-message-id="${CSS.escape(chatTagModalMessageId)}"] [data-chat-tag-btn]`), true);
     });
 
     // ---- Chat search ----
@@ -2126,9 +2140,43 @@
         chatSearchTimer = setTimeout(runChatSearch, 250);
     };
 
+    let chatSearchSaveTimer = null;
+    const saveChatSearchSettings = () => {
+        clearTimeout(chatSearchSaveTimer);
+        chatSearchSaveTimer = setTimeout(async () => {
+            const payload = {
+                ...chatTagSettings(),
+                search_target: chatSearchTarget?.value || "both",
+                search_mode: chatSearchMode?.value || "exact",
+                case_sensitive: Boolean(chatSearchCase?.checked),
+                whole_word: Boolean(chatSearchWhole?.checked),
+                include_user_requests: Boolean(chatSearchUser?.checked),
+            };
+            try {
+                const response = await fetch("/chat/tag_search_settings", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+                const data = await response.json();
+                if (response.ok && data.settings) setChatTagSettings(data.settings);
+            } catch (_) { /* ignore */ }
+        }, 300);
+    };
+
     chatSearchInput?.addEventListener("input", scheduleChatSearch);
     [chatSearchTarget, chatSearchMode, chatSearchCase, chatSearchWhole, chatSearchUser].forEach((el) => {
-        el?.addEventListener("change", runChatSearch);
+        el?.addEventListener("change", () => {
+            if (el === chatSearchMode && chatSearchMode?.value === "semantic") {
+                const s = chatTagSettings();
+                if (!s.embedding_enabled || !String(s.embedding_model || "").trim()) {
+                    window.alert("Configure an embedding model in Tag and search settings before using semantic search.");
+                    chatSearchMode.value = "exact";
+                }
+            }
+            runChatSearch();
+            saveChatSearchSettings();
+        });
     });
     chatSearchPrev?.addEventListener("click", () => setChatSearchIndex(chatSearchIndex - 1));
     chatSearchNext?.addEventListener("click", () => setChatSearchIndex(chatSearchIndex + 1));
