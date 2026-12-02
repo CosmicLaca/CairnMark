@@ -30,6 +30,20 @@ MINERU_TIMEOUT_MAX = 30
 DEFAULT_AUTO_COMPACT_THRESHOLD = 75
 AUTO_COMPACT_THRESHOLD_MIN = 5
 AUTO_COMPACT_THRESHOLD_MAX = 100
+DEFAULT_TAG_PROMPT = (
+    "Create #tags only about the previous assistant response for search engine. "
+    "No need anything else just standard # tags about the provided previous content."
+)
+TAG_SEARCH_TARGETS = ("body", "tags", "both")
+TAG_SEARCH_MODES = ("exact", "semantic")
+DEFAULT_TAG_SEARCH_TARGET = "both"
+DEFAULT_TAG_SEARCH_MODE = "exact"
+DEFAULT_SEMANTIC_THRESHOLD = 0.35
+SEMANTIC_THRESHOLD_MIN = 0.0
+SEMANTIC_THRESHOLD_MAX = 1.0
+DEFAULT_SEMANTIC_MAX_RESULTS = 20
+SEMANTIC_MAX_RESULTS_MIN = 1
+SEMANTIC_MAX_RESULTS_MAX = 100
 CHAT_SETTINGS_COLUMNS = (
     "id",
     "model_name",
@@ -99,6 +113,24 @@ CREATE TABLE IF NOT EXISTS mineru_settings (
     timeout INTEGER NOT NULL DEFAULT 3,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS chat_tag_search_settings (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    tag_mode TEXT NOT NULL DEFAULT 'manual',
+    tag_model TEXT NOT NULL DEFAULT '',
+    tag_prompt TEXT NOT NULL DEFAULT '',
+    embedding_enabled INTEGER NOT NULL DEFAULT 0,
+    embedding_model TEXT NOT NULL DEFAULT '',
+    search_target TEXT NOT NULL DEFAULT 'both',
+    search_mode TEXT NOT NULL DEFAULT 'exact',
+    case_sensitive INTEGER NOT NULL DEFAULT 0,
+    whole_word INTEGER NOT NULL DEFAULT 0,
+    include_user_requests INTEGER NOT NULL DEFAULT 0,
+    semantic_threshold REAL NOT NULL DEFAULT 0.35,
+    semantic_max_results INTEGER NOT NULL DEFAULT 20,
+    normalize_embeddings INTEGER NOT NULL DEFAULT 1,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 """
 
 
@@ -164,6 +196,21 @@ SETTINGS_STORE = SQLiteStore(
         },
         "chat_compact_settings": {
             "threshold": "INTEGER NOT NULL DEFAULT 75",
+        },
+        "chat_tag_search_settings": {
+            "tag_mode": "TEXT NOT NULL DEFAULT 'manual'",
+            "tag_model": "TEXT NOT NULL DEFAULT ''",
+            "tag_prompt": "TEXT NOT NULL DEFAULT ''",
+            "embedding_enabled": "INTEGER NOT NULL DEFAULT 0",
+            "embedding_model": "TEXT NOT NULL DEFAULT ''",
+            "search_target": "TEXT NOT NULL DEFAULT 'both'",
+            "search_mode": "TEXT NOT NULL DEFAULT 'exact'",
+            "case_sensitive": "INTEGER NOT NULL DEFAULT 0",
+            "whole_word": "INTEGER NOT NULL DEFAULT 0",
+            "include_user_requests": "INTEGER NOT NULL DEFAULT 0",
+            "semantic_threshold": "REAL NOT NULL DEFAULT 0.35",
+            "semantic_max_results": "INTEGER NOT NULL DEFAULT 20",
+            "normalize_embeddings": "INTEGER NOT NULL DEFAULT 1",
         },
     },
     migrate=_migrate_chat_settings,
@@ -234,6 +281,64 @@ _SETTING_GROUPS = {
             "timeout": (MINERU_TIMEOUT_MIN, MINERU_TIMEOUT_MAX),
         },
         "reports_configured": True,
+    },
+    "tag_search": {
+        "table": "chat_tag_search_settings",
+        "columns": (
+            "tag_mode",
+            "tag_model",
+            "tag_prompt",
+            "embedding_enabled",
+            "embedding_model",
+            "search_target",
+            "search_mode",
+            "case_sensitive",
+            "whole_word",
+            "include_user_requests",
+            "semantic_threshold",
+            "semantic_max_results",
+            "normalize_embeddings",
+        ),
+        "defaults": {
+            "tag_mode": "manual",
+            "tag_model": "",
+            "tag_prompt": DEFAULT_TAG_PROMPT,
+            "embedding_enabled": False,
+            "embedding_model": "",
+            "search_target": DEFAULT_TAG_SEARCH_TARGET,
+            "search_mode": DEFAULT_TAG_SEARCH_MODE,
+            "case_sensitive": False,
+            "whole_word": False,
+            "include_user_requests": False,
+            "semantic_threshold": DEFAULT_SEMANTIC_THRESHOLD,
+            "semantic_max_results": DEFAULT_SEMANTIC_MAX_RESULTS,
+            "normalize_embeddings": True,
+        },
+        "booleans": {
+            "embedding_enabled",
+            "case_sensitive",
+            "whole_word",
+            "include_user_requests",
+            "normalize_embeddings",
+        },
+        "choices": {
+            "tag_mode": ("manual", "auto"),
+            "search_target": TAG_SEARCH_TARGETS,
+            "search_mode": TAG_SEARCH_MODES,
+        },
+        "text": {"tag_model", "tag_prompt", "embedding_model"},
+        "ranges": {
+            "semantic_max_results": (
+                SEMANTIC_MAX_RESULTS_MIN,
+                SEMANTIC_MAX_RESULTS_MAX,
+            ),
+        },
+        "float_ranges": {
+            "semantic_threshold": (
+                SEMANTIC_THRESHOLD_MIN,
+                SEMANTIC_THRESHOLD_MAX,
+            ),
+        },
     },
 }
 
@@ -400,8 +505,19 @@ class ChatSettingsRepository:
                 value if value is not None and minimum <= value <= maximum
                 else defaults[field]
             )
+        for field, (minimum, maximum) in spec.get("float_ranges", {}).items():
+            value = normalized.get(field)
+            try:
+                value = float(value) if not isinstance(value, bool) else None
+            except (TypeError, ValueError):
+                value = None
+            if value is None or value < minimum or value > maximum:
+                value = defaults[field]
+            normalized[field] = float(value)
         for field in spec.get("text", ()):
             normalized[field] = str(normalized.get(field) or "").strip()
+        if "tag_prompt" in normalized and not normalized["tag_prompt"]:
+            normalized["tag_prompt"] = defaults.get("tag_prompt", DEFAULT_TAG_PROMPT)
         if "endpoint" in normalized:
             normalized["endpoint"] = (
                 normalized["endpoint"].rstrip("/") or defaults["endpoint"]

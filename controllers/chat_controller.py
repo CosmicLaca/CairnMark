@@ -6,6 +6,7 @@ import json
 import math
 import os
 import re
+import threading
 import uuid
 import time
 import urllib.request
@@ -43,6 +44,7 @@ from services.chat_exports import ChatExportRepository
 from services.chat_media import CHAT_MEDIA
 from services.chat_previews import ChatPreviewStore
 from services.chat_requests import CHAT_PARAMETER_FIELDS, ChatRequestWorkflow
+from services.chat_tags import ChatTagService, normalize_tags
 from services.chat_tools import ChatToolService
 from services.document_previews import DOCUMENT_PREVIEWS, DocumentPreviewError
 from services.external_images import ExternalImageError, ExternalImageService
@@ -76,6 +78,7 @@ class ChatController:
         media_service=None,
         document_preview_service=None,
         quality_repository=None,
+        tag_service=None,
     ):
         self.service = service or ModelProviderService()
         self.history = history_repository or CHAT_HISTORY
@@ -93,6 +96,7 @@ class ChatController:
         self.media = media_service or CHAT_MEDIA
         self.document_previews = document_preview_service or DOCUMENT_PREVIEWS
         self.quality = quality_repository or MODEL_QUALITY
+        self.tag_service = tag_service or ChatTagService()
 
     @staticmethod
     def _add_tools_to_request_body(request_body, bindings, transcript):
@@ -225,18 +229,22 @@ class ChatController:
         else:
             tabs = [{"uuid": str(uuid.uuid4()), "name": "", "position": 0}]
             active_tab_uuid = tabs[0]["uuid"]
+        tag_search_settings = CHAT_SETTINGS.group("tag_search")
         for index, tab in enumerate(tabs, start=1):
-            messages = [
-                {
+            tab_messages = self._messages_with_context_windows(
+                self.history.messages(tab_uuid=tab["uuid"])
+            )
+            messages = []
+            for message in tab_messages:
+                entry = {
                     **message,
                     "reasoning_effort_used": self._reasoning_effort_used(
                         message.get("request_body")
                     ),
                 }
-                for message in self._messages_with_context_windows(
-                    self.history.messages(tab_uuid=tab["uuid"])
-                )
-            ]
+                if message.get("role") == "assistant":
+                    entry["tag_status"] = self._tag_status(message, tag_search_settings)
+                messages.append(entry)
             chat_tabs.append({
                 **tab,
                 "label": tab.get("name") or f"Chat {index}",
@@ -263,6 +271,8 @@ class ChatController:
             },
             "chat_compact_settings": CHAT_SETTINGS.group("compact"),
             "mineru_settings": CHAT_SETTINGS.group("mineru"),
+            "chat_tag_search_settings": tag_search_settings,
+            "chat_embedding_models": self._embedding_models(),
             "chat_tabs": chat_tabs,
             "chat_active_tab_uuid": active_chat_tab["uuid"] if active_chat_tab else "",
             "chat_messages": active_chat_tab["messages"] if active_chat_tab else [],
@@ -794,7 +804,7 @@ class ChatController:
                 parent=user_message_id,
             )
             payload["local_attachments"] = self._active_attachments()
-            payload["messages"] = self.history.messages()
+            payload["messages"] = self._public_messages()
             return jsonify(payload), 502
 
         allows_tools = getattr(tool_service, "request_allows_tools", None)
@@ -891,7 +901,7 @@ class ChatController:
                     parent=user_message_id,
                 )
                 payload["local_attachments"] = self._active_attachments()
-                payload["messages"] = self.history.messages()
+                payload["messages"] = self._public_messages()
                 return jsonify(payload), 422
             except Exception as error:  # noqa: BLE001
                 current_app.logger.exception(
@@ -910,7 +920,7 @@ class ChatController:
                     parent=user_message_id,
                 )
                 payload["local_attachments"] = self._active_attachments()
-                payload["messages"] = self.history.messages()
+                payload["messages"] = self._public_messages()
                 return jsonify(payload), 502
             elapsed = round(time.monotonic() - started, 2)
             document_candidates = self._generated_document_candidates(transcript)
@@ -978,10 +988,11 @@ class ChatController:
             payload["local_attachments"] = self._active_attachments()
             payload["message_id"] = assistant_id
             payload["user_message_id"] = user_message_id
-            payload["messages"] = self.history.messages()
+            payload["messages"] = self._public_messages()
             if speed:
                 payload.update(speed)
             payload.update(self._model_quality_stats(provider, model))
+            payload["tag_status"] = self._tag_status_for_id(assistant_id)
             return jsonify(payload)
 
         def generate():
@@ -1140,6 +1151,7 @@ class ChatController:
                 if speed:
                     payload.update(speed)
                 payload.update(self._model_quality_stats(provider, model))
+                payload["tag_status"] = self._tag_status_for_id(assistant_id)
                 yield f"data: {json.dumps(payload)}\n\n"
             except Exception as error:  # noqa: BLE001
                 current_app.logger.exception(
@@ -1569,6 +1581,300 @@ class ChatController:
             settings["randomize_seed"] = seed_value
         CHAT_SETTINGS.group("attachments", settings)
         return jsonify({"message": "Attachment settings saved."})
+
+    # ------------------------------------------------------------------
+    # Tag / search
+    # ------------------------------------------------------------------
+
+    def tag_search_settings(self):
+        """Return or save global tag/search settings."""
+        if request.method == "GET":
+            settings = CHAT_SETTINGS.group("tag_search")
+            return jsonify({
+                "settings": settings,
+                "embedding_models": self.tag_service and self._embedding_models(),
+            })
+        data = request.get_json(silent=True) or {}
+        settings = CHAT_SETTINGS.group("tag_search")
+        for key in (
+            "tag_mode", "tag_model", "tag_prompt", "embedding_model",
+            "search_target", "search_mode",
+        ):
+            if key in data:
+                settings[key] = str(data.get(key) or "")
+        for key in (
+            "embedding_enabled", "case_sensitive", "whole_word",
+            "include_user_requests", "normalize_embeddings",
+        ):
+            if key in data:
+                settings[key] = bool(data.get(key))
+        if "semantic_threshold" in data:
+            try:
+                settings["semantic_threshold"] = float(data["semantic_threshold"])
+            except (TypeError, ValueError):
+                return jsonify({"error": "semantic_threshold must be a number."}), 400
+        if "semantic_max_results" in data:
+            try:
+                settings["semantic_max_results"] = int(data["semantic_max_results"])
+            except (TypeError, ValueError):
+                return jsonify({"error": "semantic_max_results must be an integer."}), 400
+        saved = CHAT_SETTINGS.group("tag_search", settings)
+        return jsonify({"message": "Tag/search settings saved.", "settings": saved})
+
+    def _embedding_models(self):
+        try:
+            from services.chat_tags import discover_embedding_models
+            return discover_embedding_models(current_app)
+        except Exception:
+            current_app.logger.exception("Could not discover embedding models")
+            return []
+
+    def tag_embedding_models(self):
+        return jsonify({"models": self._embedding_models()})
+
+    def _tag_status(self, message, settings=None):
+        settings = settings or CHAT_SETTINGS.group("tag_search")
+        tags = str(message.get("tags") or "").strip()
+        embedding = message.get("tags_embedding") or b""
+        embedding_model = str(message.get("tags_embedding_model") or "").strip()
+        selected_model = str(settings.get("embedding_model") or "").strip()
+        has_tags = bool(tags)
+        has_embedding = bool(embedding)
+        stale = bool(has_embedding and selected_model and embedding_model != selected_model)
+        if not has_tags:
+            state = "no_tags"
+        elif has_embedding and not stale:
+            state = "tags_embedded"
+        elif has_tags and (not has_embedding or stale):
+            state = "embedding_missing_stale" if stale else "embedding_missing"
+        else:
+            state = "tags"
+        return {
+            "tags": tags,
+            "has_tags": has_tags,
+            "has_embedding": has_embedding,
+            "embedding_stale": stale,
+            "state": state,
+        }
+
+    def _tag_status_for_id(self, message_id):
+        message = self.history.get_message(message_id)
+        if not message:
+            return {"tags": "", "has_tags": False, "has_embedding": False, "embedding_stale": False, "state": "no_tags"}
+        return self._tag_status(message)
+
+    def _public_message(self, message, tag_settings=None):
+        data = dict(message)
+        data.pop("tags_embedding", None)
+        if data.get("role") == "assistant":
+            data["tag_status"] = self._tag_status(message, tag_settings)
+            data["tags"] = str(message.get("tags") or "")
+        return data
+
+    def _public_messages(self, messages=None, tab_uuid=None, tag_settings=None):
+        tag_settings = tag_settings or CHAT_SETTINGS.group("tag_search")
+        source = messages if messages is not None else self.history.messages(tab_uuid=tab_uuid)
+        return [self._public_message(m, tag_settings) for m in source]
+
+    def _maybe_auto_tag(self, message_id):
+        settings = CHAT_SETTINGS.group("tag_search")
+        if str(settings.get("tag_mode") or "manual").strip().lower() != "auto":
+            return
+        message = self.history.get_message(message_id)
+        if not message or message.get("role") != "assistant":
+            return
+        if message.get("is_error") or message.get("compacted") or not str(message.get("content") or "").strip():
+            return
+        app = current_app._get_current_object()
+        controller = self
+
+        def run():
+            with app.app_context():
+                try:
+                    controller._generate_tags_for_message(message_id)
+                except Exception:
+                    app.logger.exception("Auto tag generation failed for message %s", message_id)
+
+        threading.Thread(target=run, daemon=True, name=f"chat-tags-{message_id}").start()
+
+    def _generate_tags_for_message(self, message_id, *, force=False):
+        message = self.history.get_message(message_id)
+        if not message or message.get("role") != "assistant":
+            return {"error": "Assistant message not found."}, 404
+        if message.get("is_error") or message.get("compacted"):
+            return {"error": "Tags can only be generated for completed responses."}, 400
+        content = str(message.get("content") or "").strip()
+        if not content:
+            return {"error": "Response content is empty."}, 400
+        settings = CHAT_SETTINGS.group("tag_search")
+        tag_model = str(settings.get("tag_model") or "").strip()
+        if not tag_model or "::" not in tag_model:
+            return {"error": "Select a tag generation model in tag settings."}, 400
+        provider, model = tag_model.split("::", 1)
+        prompt = str(settings.get("tag_prompt") or "").strip() or "Create #tags only about the previous assistant response for search engine. No need anything else just standard # tags about the provided previous content"
+        messages = [
+            {"role": "system", "content": prompt},
+            {"role": "user", "content": content},
+        ]
+        try:
+            raw, _usage = self.service.chat_completion_with_params(
+                provider, model, messages, 0.2, 1.0, 40, extra_parameters={}
+            )
+        except Exception as exc:
+            current_app.logger.exception("Tag generation failed for message %s", message_id)
+            return {"error": str(exc)}, 500
+        tags = normalize_tags(raw)
+        embedding = b""
+        embedding_model = ""
+        if settings.get("embedding_enabled"):
+            embedding_model = str(settings.get("embedding_model") or "").strip()
+            if embedding_model:
+                try:
+                    embedding = self.tag_service.embed_text(tags or raw, embedding_model)
+                except Exception:
+                    current_app.logger.exception("Tag embedding failed for message %s", message_id)
+        self.history.set_message_tags(
+            message_id, tags, embedding=embedding, embedding_model=embedding_model
+        )
+        updated = self.history.get_message(message_id) or {}
+        return {"message": self._public_message(updated, settings), "status": self._tag_status(updated, settings)}, 200
+
+    def generate_message_tags(self, message_id):
+        self._bind_request_tab()
+        result, status = self._generate_tags_for_message(message_id, force=True)
+        if status != 200:
+            return jsonify(result), status
+        return jsonify(result)
+
+    def update_message_tags(self, message_id):
+        self._bind_request_tab()
+        data = request.get_json(silent=True) or {}
+        tags = normalize_tags(data.get("tags", ""))
+        settings = CHAT_SETTINGS.group("tag_search")
+        embedding = None
+        embedding_model = None
+        if settings.get("embedding_enabled"):
+            embedding_model = str(settings.get("embedding_model") or "").strip()
+            if embedding_model and tags:
+                try:
+                    embedding = self.tag_service.embed_text(tags, embedding_model)
+                except Exception:
+                    current_app.logger.exception("Tag embedding failed for message %s", message_id)
+                    embedding = b""
+            else:
+                embedding = b""
+        saved = self.history.set_message_tags(
+            message_id, tags, embedding=embedding, embedding_model=embedding_model
+        )
+        if not saved:
+            return jsonify({"error": "Assistant message not found."}), 404
+        message = self.history.get_message(message_id) or {}
+        return jsonify({"message": self._public_message(message, settings), "status": self._tag_status(message, settings)})
+
+    def search_chat(self):
+        self._bind_request_tab()
+        data = request.get_json(silent=True) or {}
+        query = str(data.get("query") or "").strip()
+        settings = CHAT_SETTINGS.group("tag_search")
+        target = str(data.get("target") or settings.get("search_target") or "both").strip().lower()
+        mode = str(data.get("mode") or settings.get("search_mode") or "exact").strip().lower()
+        case_sensitive = bool(data.get("case_sensitive", settings.get("case_sensitive")))
+        whole_word = bool(data.get("whole_word", settings.get("whole_word")))
+        include_user_requests = bool(data.get("include_user_requests", settings.get("include_user_requests")))
+        messages = self.history.messages(tab_uuid=self._active_tab_uuid())
+        if not query:
+            return jsonify({"matches": [], "notice": "", "query": ""})
+
+        # Parse operators: plain/+ required (AND), - excluded, "phrase" supported.
+        raw_terms = re.findall(r'([+-]?)(?:"([^"]+)"|(\S+))', query)
+        required = []
+        excluded = []
+        for op, phrase, word in raw_terms:
+            term = phrase or word
+            if not term:
+                continue
+            if op == "-":
+                excluded.append(term)
+            else:
+                required.append(term)
+        if not required and not excluded:
+            required = [query]
+
+        def _matches_text(text):
+            hay = str(text or "")
+            needle_terms = required
+            ex_terms = excluded
+            flags = 0 if case_sensitive else re.IGNORECASE
+            def has(term):
+                if whole_word:
+                    return re.search(rf"\b{re.escape(term)}\b", hay, flags) is not None
+                return (term in hay) if case_sensitive else (term.lower() in hay.lower())
+            if required and not all(has(t) for t in required):
+                return False
+            if any(has(t) for t in excluded):
+                return False
+            return bool(required or excluded)
+
+        matches = []
+        notice = ""
+        semantic_used = mode == "semantic"
+        if semantic_used:
+            embedding_model = str(settings.get("embedding_model") or "").strip()
+            if not settings.get("embedding_enabled") or not embedding_model:
+                semantic_used = False
+                notice = "Semantic unavailable: using body word search"
+            else:
+                try:
+                    query_emb = self.tag_service.embed_text(query, embedding_model)
+                except Exception:
+                    semantic_used = False
+                    notice = "Semantic unavailable: using body word search"
+                    query_emb = b""
+        if semantic_used:
+            threshold = float(settings.get("semantic_threshold") or 0.35)
+            max_results = int(settings.get("semantic_max_results") or 20)
+            scored = []
+            missing = 0
+            for m in messages:
+                role = m.get("role")
+                if role == "assistant":
+                    if m.get("compacted") or m.get("is_error"):
+                        continue
+                    emb = m.get("tags_embedding") or b""
+                    emb_model = str(m.get("tags_embedding_model") or "")
+                    if emb and (not embedding_model or emb_model == embedding_model):
+                        score = self.tag_service.cosine_similarity(query_emb, emb)
+                        if score >= threshold:
+                            scored.append((score, m.get("id")))
+                    else:
+                        missing += 1
+                        # Fallback to body word search for messages without usable embeddings.
+                        if _matches_text(m.get("content") or ""):
+                            matches.append(m.get("id"))
+                elif role == "user" and include_user_requests:
+                    if _matches_text(m.get("content") or ""):
+                        matches.append(m.get("id"))
+            scored.sort(reverse=True)
+            for _s, mid in scored[:max_results]:
+                if mid not in matches:
+                    matches.append(mid)
+            if missing:
+                notice = (notice + "; " if notice else "") + f"Semantic partial: {missing} assistant responses missing/stale embeddings; body word fallback used"
+        else:
+            for m in messages:
+                role = m.get("role")
+                if role == "assistant":
+                    if m.get("compacted") or m.get("is_error"):
+                        continue
+                    text = str(m.get("content") or "")
+                    tags = str(m.get("tags") or "")
+                    hay = text if target == "body" else tags if target == "tags" else f"{text}\n{tags}"
+                    if _matches_text(hay):
+                        matches.append(m.get("id"))
+                elif role == "user" and include_user_requests:
+                    if _matches_text(m.get("content") or ""):
+                        matches.append(m.get("id"))
+        return jsonify({"matches": matches, "notice": notice, "query": query})
 
     def save_compact_settings(self):
         """Validate and persist the automatic compaction threshold."""
@@ -3058,8 +3364,8 @@ class ChatController:
             self.media.copy_saved_to_active(
                 name, tab_uuid=self._active_tab_uuid()
             )
-            messages = self._messages_with_context_windows(
-                self.history.messages()
+            messages = self._public_messages(
+                self._messages_with_context_windows(self.history.messages())
             )
             return jsonify(
                 {

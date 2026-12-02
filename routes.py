@@ -175,6 +175,36 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/tag_search_settings",
+        "chat_tag_search_settings",
+        chat_controller.tag_search_settings,
+        ("GET", "POST"),
+    ),
+    (
+        "/chat/tag_embedding_models",
+        "chat_tag_embedding_models",
+        chat_controller.tag_embedding_models,
+        ("GET",),
+    ),
+    (
+        "/chat/message/<int:message_id>/tags/generate",
+        "chat_generate_message_tags",
+        chat_controller.generate_message_tags,
+        ("POST",),
+    ),
+    (
+        "/chat/message/<int:message_id>/tags",
+        "chat_update_message_tags",
+        chat_controller.update_message_tags,
+        ("POST",),
+    ),
+    (
+        "/chat/search",
+        "chat_search",
+        chat_controller.search_chat,
+        ("POST",),
+    ),
+    (
         "/chat/mineru_available",
         "chat_mineru_available",
         chat_controller.mineru_available,

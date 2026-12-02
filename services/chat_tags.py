@@ -1,0 +1,130 @@
+"""Tag extraction and embedding-backed search helpers for chat messages."""
+
+from __future__ import annotations
+
+import re
+import struct
+from pathlib import Path
+
+from flask import current_app
+
+
+TAG_PATTERN = re.compile(r"#[\w-]{1,80}", flags=re.UNICODE)
+
+
+def normalize_tags(text):
+    """Return a space-separated string of unique hashtags in order."""
+    found = TAG_PATTERN.findall(str(text or ""))
+    seen = set()
+    ordered = []
+    for tag in found:
+        key = tag.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        ordered.append(tag)
+    return " ".join(ordered)
+
+
+def parse_tags(text):
+    """Return hashtags from stored text in order."""
+    return TAG_PATTERN.findall(str(text or ""))
+
+
+def embedding_root(app=None):
+    """Return the local embedding models directory."""
+    app = app or current_app
+    root = Path(app.root_path).parent / "embedding"
+    return root
+
+
+def discover_embedding_models(app=None):
+    """List local embedding model folders under the embedding directory."""
+    root = embedding_root(app)
+    if not root.exists() or not root.is_dir():
+        return []
+    models = []
+    for path in sorted(root.iterdir()):
+        if path.name.startswith("."):
+            continue
+        if path.is_dir():
+            models.append({"name": path.name, "path": path.name})
+        elif path.suffix.lower() in {".onnx", ".gguf", ".bin"}:
+            models.append({"name": path.name, "path": path.name})
+    return models
+
+
+def encode_embedding(vector):
+    """Serialize a float embedding vector to bytes."""
+    return struct.pack(f"<{len(vector)}f", *[float(value) for value in vector])
+
+
+def decode_embedding(data):
+    """Deserialize embedding bytes into a list of floats."""
+    if not data:
+        return []
+    count = len(data) // 4
+    return list(struct.unpack(f"<{count}f", data[: count * 4]))
+
+
+class ChatTagService:
+    """Generate hashtags and embeddings for assistant responses."""
+
+    def __init__(self, app=None):
+        self.app = app
+        self._embedder = None
+        self._embedder_model = None
+
+    def _get_app(self):
+        return self.app or current_app
+
+    def _load_embedder(self, model_name):
+        """Lazy-load a FastEmbed TextEmbedding model."""
+        if not model_name:
+            raise ValueError("No embedding model selected.")
+        if self._embedder is not None and self._embedder_model == model_name:
+            return self._embedder
+        try:
+            from fastembed import TextEmbedding
+        except ImportError as exc:
+            raise RuntimeError(
+                "fastembed is not installed. Add fastembed to requirements.txt."
+            ) from exc
+        root = embedding_root(self._get_app())
+        model_path = root / model_name
+        if model_path.exists():
+            # Try to load from local path.
+            try:
+                self._embedder = TextEmbedding(model_name=str(model_path))
+            except TypeError:
+                self._embedder = TextEmbedding(str(model_path))
+            except Exception:
+                self._embedder = TextEmbedding(model_name=model_name)
+        else:
+            self._embedder = TextEmbedding(model_name=model_name)
+        self._embedder_model = model_name
+        return self._embedder
+
+    def embed_text(self, text, model_name):
+        """Return embedding bytes for a single text."""
+        embedder = self._load_embedder(model_name)
+        text = str(text or "").strip()
+        if not text:
+            return b""
+        vectors = list(embedder.embed([text]))
+        if not vectors:
+            return b""
+        return encode_embedding(vectors[0])
+
+    def cosine_similarity(self, left, right):
+        """Compute cosine similarity for two embedding byte vectors."""
+        a = decode_embedding(left)
+        b = decode_embedding(right)
+        if not a or not b or len(a) != len(b):
+            return 0.0
+        dot = sum(x * y for x, y in zip(a, b))
+        norm_a = sum(x * x for x in a) ** 0.5
+        norm_b = sum(y * y for y in b) ** 0.5
+        if norm_a == 0 or norm_b == 0:
+            return 0.0
+        return dot / (norm_a * norm_b)

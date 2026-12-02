@@ -60,6 +60,17 @@
         }
     );
     let activeTokenTabUuid = window.CairnmarkActiveChatTabUuid || "";
+
+    const chatTagConfigEl = document.getElementById("chat-tag-config");
+    let chatTagConfig = { settings: {}, embedding_models: [] };
+    try {
+        chatTagConfig = JSON.parse(chatTagConfigEl?.textContent || "{}") || chatTagConfig;
+    } catch (error) {
+        chatTagConfig = { settings: {}, embedding_models: [] };
+    }
+    const chatTagSettings = () => (chatTagConfig.settings || {});
+    const setChatTagSettings = (settings) => { chatTagConfig.settings = settings || {}; };
+
     const syncHistoryExcludedStyles = (root) => {
         const scope = root || activeChatHistory || document;
         scope.querySelectorAll(".chat-message--assistant").forEach((el) => {
@@ -1778,6 +1789,374 @@
         return wrap;
     };
 
+    const chatTagModal = document.querySelector("[data-chat-tag-modal]");
+    const chatTagModalCloseBtns = document.querySelectorAll("[data-chat-tag-modal-close]");
+    const chatTagResponseSection = document.querySelector("[data-chat-tag-response-section]");
+    const chatTagResponseTags = document.querySelector("[data-chat-tag-response-tags]");
+    const chatTagResponseStatus = document.querySelector("[data-chat-tag-response-status]");
+    const chatTagSaveResponseBtn = document.querySelector("[data-chat-tag-save-response]");
+    const chatTagGenerateResponseBtn = document.querySelector("[data-chat-tag-generate-response]");
+    const chatTagSaveSettingsBtn = document.querySelector("[data-chat-tag-save-settings]");
+    const chatTagSettingsOpenBtn = document.querySelector("[data-chat-tag-settings-open]");
+    let chatTagModalMessageId = null;
+
+    const chatTagEls = () => ({
+        mode: document.querySelector("[data-chat-tag-mode]"),
+        model: document.querySelector("[data-chat-tag-model]"),
+        prompt: document.querySelector("[data-chat-tag-prompt]"),
+        embeddingEnabled: document.querySelector("[data-chat-tag-embedding-enabled]"),
+        embeddingModel: document.querySelector("[data-chat-tag-embedding-model]"),
+        threshold: document.querySelector("[data-chat-tag-semantic-threshold]"),
+        maxResults: document.querySelector("[data-chat-tag-semantic-max-results]"),
+        normalize: document.querySelector("[data-chat-tag-normalize-embeddings]"),
+        target: document.querySelector("[data-chat-tag-search-target-default]"),
+        searchMode: document.querySelector("[data-chat-tag-search-mode-default]"),
+        caseSensitive: document.querySelector("[data-chat-tag-case-sensitive]"),
+        wholeWord: document.querySelector("[data-chat-tag-whole-word]"),
+        includeUser: document.querySelector("[data-chat-tag-include-user-requests]"),
+    });
+
+    const fillChatTagModal = (messageId = null) => {
+        const settings = chatTagSettings();
+        const els = chatTagEls();
+        if (els.mode) els.mode.value = settings.tag_mode || "manual";
+        if (els.model) els.model.value = settings.tag_model || "";
+        if (els.prompt) els.prompt.value = settings.tag_prompt || "";
+        if (els.embeddingEnabled) els.embeddingEnabled.checked = Boolean(settings.embedding_enabled);
+        if (els.embeddingModel) els.embeddingModel.value = settings.embedding_model || "";
+        if (els.threshold) els.threshold.value = settings.semantic_threshold ?? 0.35;
+        if (els.maxResults) els.maxResults.value = settings.semantic_max_results ?? 20;
+        if (els.normalize) els.normalize.checked = settings.normalize_embeddings !== false;
+        if (els.target) els.target.value = settings.search_target || "both";
+        if (els.searchMode) els.searchMode.value = settings.search_mode || "exact";
+        if (els.caseSensitive) els.caseSensitive.checked = Boolean(settings.case_sensitive);
+        if (els.wholeWord) els.wholeWord.checked = Boolean(settings.whole_word);
+        if (els.includeUser) els.includeUser.checked = Boolean(settings.include_user_requests);
+        chatTagModalMessageId = messageId ? String(messageId) : null;
+        if (chatTagResponseSection) chatTagResponseSection.hidden = !chatTagModalMessageId;
+        if (chatTagResponseTags) {
+            const msg = chatTagModalMessageId
+                ? activeChatHistory?.querySelector(`.chat-message[data-message-id="${CSS.escape(chatTagModalMessageId)}"]`)
+                : null;
+            chatTagResponseTags.value = msg?.dataset.tags || "";
+        }
+        if (chatTagResponseStatus) chatTagResponseStatus.textContent = "";
+    };
+
+    const openChatTagModal = (messageId = null) => {
+        if (!chatTagModal) return;
+        fillChatTagModal(messageId);
+        chatTagModal.hidden = false;
+    };
+    const closeChatTagModal = () => { if (chatTagModal) chatTagModal.hidden = true; };
+    chatTagModalCloseBtns.forEach((btn) => btn.addEventListener("click", closeChatTagModal));
+    chatTagModal?.addEventListener("click", (event) => {
+        if (event.target === chatTagModal) closeChatTagModal();
+    });
+    chatTagSettingsOpenBtn?.addEventListener("click", () => openChatTagModal(null));
+
+    const applyTagStatusToMessage = (message, status) => {
+        if (!message || !status) return;
+        message.dataset.tags = String(status.tags || "");
+        message.dataset.tagState = String(status.state || "no_tags");
+        const btn = message.querySelector("[data-chat-tag-btn]");
+        if (btn) updateTagButton(btn, message);
+    };
+
+    const updateTagButton = (btn, message) => {
+        const state = message?.dataset.tagState || "no_tags";
+        const autoMode = (chatTagSettings().tag_mode || "manual") === "auto";
+        btn.dataset.tagState = state;
+        btn.classList.toggle("is-auto", autoMode);
+        const labels = {
+            no_tags: "No tags",
+            tags: "Tags (no embedding)",
+            tags_embedded: "Tags and embedding",
+            embedding_missing: "Tags, embedding missing",
+            embedding_missing_stale: "Tags, embedding stale/missing",
+            generating: "Generating tags...",
+            failed: "Tag generation failed",
+        };
+        const title = labels[state] || "Tags";
+        btn.title = `${title}. Left click: generate tags. Right click: tag settings.`;
+        btn.setAttribute("aria-label", btn.title);
+    };
+
+    const generateTagsForMessage = async (messageId, btn = null) => {
+        if (!messageId) return;
+        const msg = activeChatHistory?.querySelector(`.chat-message[data-message-id="${CSS.escape(String(messageId))}"]`);
+        if (btn) { btn.disabled = true; btn.classList.add("is-generating"); }
+        if (msg) msg.dataset.tagState = "generating";
+        if (msg && btn) updateTagButton(btn, msg);
+        try {
+            const response = await fetch(`/chat/message/${encodeURIComponent(messageId)}/tags/generate`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ tab_uuid: currentTabUuid() }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Tag generation failed");
+            if (msg) applyTagStatusToMessage(msg, data.status);
+            if (chatTagModalMessageId === String(messageId) && chatTagResponseTags) {
+                chatTagResponseTags.value = data.status?.tags || "";
+            }
+            if (chatSearchInput?.value?.trim()) window.reapplyChatSearch?.();
+            return data;
+        } catch (error) {
+            if (msg) { msg.dataset.tagState = "failed"; if (btn) updateTagButton(btn, msg); }
+            if (chatTagResponseStatus) chatTagResponseStatus.textContent = error.message || "Tag generation failed";
+        } finally {
+            if (btn) { btn.disabled = false; btn.classList.remove("is-generating"); }
+            if (msg && btn) updateTagButton(btn, msg);
+        }
+    };
+
+    const createChatTagButton = (message) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chat-tag-btn";
+        btn.dataset.chatTagBtn = "1";
+        btn.textContent = "#";
+        updateTagButton(btn, message);
+        btn.addEventListener("click", (event) => {
+            event.preventDefault();
+            const messageId = message.dataset.messageId;
+            if (messageId) generateTagsForMessage(messageId, btn);
+        });
+        btn.addEventListener("contextmenu", (event) => {
+            event.preventDefault();
+            openChatTagModal(message.dataset.messageId || null);
+        });
+        return btn;
+    };
+
+    chatTagSaveSettingsBtn?.addEventListener("click", async () => {
+        const els = chatTagEls();
+        const payload = {
+            tag_mode: els.mode?.value || "manual",
+            tag_model: els.model?.value || "",
+            tag_prompt: els.prompt?.value || "",
+            embedding_enabled: Boolean(els.embeddingEnabled?.checked),
+            embedding_model: els.embeddingModel?.value || "",
+            semantic_threshold: Number(els.threshold?.value ?? 0.35),
+            semantic_max_results: Number(els.maxResults?.value ?? 20),
+            normalize_embeddings: Boolean(els.normalize?.checked),
+            search_target: els.target?.value || "both",
+            search_mode: els.searchMode?.value || "exact",
+            case_sensitive: Boolean(els.caseSensitive?.checked),
+            whole_word: Boolean(els.wholeWord?.checked),
+            include_user_requests: Boolean(els.includeUser?.checked),
+        };
+        chatTagSaveSettingsBtn.disabled = true;
+        try {
+            const response = await fetch("/chat/tag_search_settings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Could not save tag settings.");
+            setChatTagSettings(data.settings || payload);
+            initChatSearchControls();
+            if (chatTagResponseStatus) chatTagResponseStatus.textContent = "Settings saved.";
+            document.querySelectorAll(".chat-message--assistant").forEach((msg) => {
+                const b = msg.querySelector("[data-chat-tag-btn]");
+                if (b) updateTagButton(b, msg);
+            });
+        } catch (error) {
+            if (chatTagResponseStatus) chatTagResponseStatus.textContent = error.message || "Save failed";
+        } finally {
+            chatTagSaveSettingsBtn.disabled = false;
+        }
+    });
+
+    chatTagSaveResponseBtn?.addEventListener("click", async () => {
+        if (!chatTagModalMessageId) return;
+        chatTagSaveResponseBtn.disabled = true;
+        try {
+            const response = await fetch(`/chat/message/${encodeURIComponent(chatTagModalMessageId)}/tags`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ tags: chatTagResponseTags?.value || "", tab_uuid: currentTabUuid() }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Could not save tags.");
+            const msg = activeChatHistory?.querySelector(`.chat-message[data-message-id="${CSS.escape(chatTagModalMessageId)}"]`);
+            if (msg) applyTagStatusToMessage(msg, data.status);
+            if (chatTagResponseStatus) chatTagResponseStatus.textContent = "Tags saved.";
+        } catch (error) {
+            if (chatTagResponseStatus) chatTagResponseStatus.textContent = error.message || "Save failed";
+        } finally {
+            chatTagSaveResponseBtn.disabled = false;
+        }
+    });
+
+    chatTagGenerateResponseBtn?.addEventListener("click", async () => {
+        if (!chatTagModalMessageId) return;
+        await generateTagsForMessage(chatTagModalMessageId, activeChatHistory?.querySelector(`.chat-message[data-message-id="${CSS.escape(chatTagModalMessageId)}"] [data-chat-tag-btn]`));
+    });
+
+    // ---- Chat search ----
+    const chatSearchInput = document.querySelector("[data-chat-search-input]");
+    const chatSearchTarget = document.querySelector("[data-chat-search-target]");
+    const chatSearchMode = document.querySelector("[data-chat-search-mode]");
+    const chatSearchCase = document.querySelector("[data-chat-search-case]");
+    const chatSearchWhole = document.querySelector("[data-chat-search-whole]");
+    const chatSearchUser = document.querySelector("[data-chat-search-user]");
+    const chatSearchPrev = document.querySelector("[data-chat-search-prev]");
+    const chatSearchNext = document.querySelector("[data-chat-search-next]");
+    const chatSearchCount = document.querySelector("[data-chat-search-count]");
+    const chatSearchNotice = document.querySelector("[data-chat-search-notice]");
+    let chatSearchMatches = [];
+    let chatSearchIndex = -1;
+    let chatSearchTimer = null;
+
+    const clearChatSearchView = () => {
+        activeChatHistory?.querySelectorAll(".chat-search-hidden").forEach((el) => el.classList.remove("chat-search-hidden"));
+        activeChatHistory?.querySelectorAll(".chat-search-current").forEach((el) => el.classList.remove("chat-search-current"));
+    };
+
+    const chatSearchPairElements = (msg) => {
+        if (!msg) return [];
+        const els = new Set([msg]);
+        const role = msg.classList.contains("chat-message--user") ? "user" : "assistant";
+        if (role === "user") {
+            const uid = msg.dataset.messageId;
+            activeChatHistory?.querySelectorAll(`.chat-message--assistant[data-parent="${CSS.escape(uid || "")}"]`).forEach((a) => els.add(a));
+            // include separators immediately before user message
+            let prev = msg.previousElementSibling;
+            if (prev && prev.classList.contains("chat-turn-separator")) els.add(prev);
+        } else {
+            const parent = msg.dataset.parent;
+            if (parent) {
+                const u = activeChatHistory?.querySelector(`.chat-message--user[data-message-id="${CSS.escape(parent)}"]`);
+                if (u) {
+                    els.add(u);
+                    let prev = u.previousElementSibling;
+                    if (prev && prev.classList.contains("chat-turn-separator")) els.add(prev);
+                    activeChatHistory?.querySelectorAll(`.chat-message--assistant[data-parent="${CSS.escape(parent)}"]`).forEach((a) => els.add(a));
+                }
+            }
+        }
+        // include response-tab wrapper if inside
+        els.forEach((el) => {
+            const wrap = el.closest(".chat-response-tabs, .chat-response-tab-panel");
+            if (wrap?.classList.contains("chat-response-tabs")) els.add(wrap);
+        });
+        return Array.from(els);
+    };
+
+    const applyChatSearchResults = (matchIds) => {
+        clearChatSearchView();
+        chatSearchMatches = [];
+        chatSearchIndex = -1;
+        const query = (chatSearchInput?.value || "").trim();
+        if (!query) {
+            if (chatSearchCount) chatSearchCount.textContent = "";
+            return;
+        }
+        const idSet = new Set((matchIds || []).map((id) => String(id)));
+        const visible = new Set();
+        activeChatHistory?.querySelectorAll(".chat-message").forEach((msg) => {
+            const mid = msg.dataset.messageId;
+            if (mid && idSet.has(String(mid))) {
+                chatSearchPairElements(msg).forEach((el) => visible.add(el));
+                chatSearchMatches.push(msg);
+            }
+        });
+        // dedupe matches by message id
+        const seen = new Set();
+        chatSearchMatches = chatSearchMatches.filter((m) => {
+            const id = m.dataset.messageId;
+            if (seen.has(id)) return false;
+            seen.add(id);
+            return true;
+        });
+        activeChatHistory?.querySelectorAll(".chat-message, .chat-turn-separator, .chat-response-tabs").forEach((el) => {
+            if (!visible.has(el)) el.classList.add("chat-search-hidden");
+        });
+        if (chatSearchCount) chatSearchCount.textContent = chatSearchMatches.length ? `0/${chatSearchMatches.length}` : "0/0";
+        if (chatSearchMatches.length) setChatSearchIndex(0);
+    };
+
+    const setChatSearchIndex = (index) => {
+        if (!chatSearchMatches.length) return;
+        chatSearchIndex = (index + chatSearchMatches.length) % chatSearchMatches.length;
+        activeChatHistory?.querySelectorAll(".chat-search-current").forEach((el) => el.classList.remove("chat-search-current"));
+        const msg = chatSearchMatches[chatSearchIndex];
+        if (msg) {
+            msg.classList.add("chat-search-current");
+            msg.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+        if (chatSearchCount) chatSearchCount.textContent = `${chatSearchIndex + 1}/${chatSearchMatches.length}`;
+    };
+
+    const runChatSearch = async () => {
+        const query = (chatSearchInput?.value || "").trim();
+        if (!query) {
+            if (chatSearchNotice) chatSearchNotice.textContent = "";
+            applyChatSearchResults([]);
+            return;
+        }
+        try {
+            const response = await fetch("/chat/search", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    query,
+                    target: chatSearchTarget?.value || "both",
+                    mode: chatSearchMode?.value || "exact",
+                    case_sensitive: Boolean(chatSearchCase?.checked),
+                    whole_word: Boolean(chatSearchWhole?.checked),
+                    include_user_requests: Boolean(chatSearchUser?.checked),
+                    tab_uuid: currentTabUuid(),
+                }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Search failed");
+            if (chatSearchNotice) chatSearchNotice.textContent = data.notice || "";
+            applyChatSearchResults(data.matches || []);
+        } catch (error) {
+            if (chatSearchNotice) chatSearchNotice.textContent = error.message || "Search failed";
+        }
+    };
+
+    const scheduleChatSearch = () => {
+        clearTimeout(chatSearchTimer);
+        chatSearchTimer = setTimeout(runChatSearch, 250);
+    };
+
+    chatSearchInput?.addEventListener("input", scheduleChatSearch);
+    [chatSearchTarget, chatSearchMode, chatSearchCase, chatSearchWhole, chatSearchUser].forEach((el) => {
+        el?.addEventListener("change", runChatSearch);
+    });
+    chatSearchPrev?.addEventListener("click", () => setChatSearchIndex(chatSearchIndex - 1));
+    chatSearchNext?.addEventListener("click", () => setChatSearchIndex(chatSearchIndex + 1));
+    chatSearchInput?.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            if (event.shiftKey) setChatSearchIndex(chatSearchIndex - 1);
+            else if (chatSearchMatches.length) setChatSearchIndex(chatSearchIndex + 1);
+            else runChatSearch();
+        } else if (event.key === "Escape") {
+            chatSearchInput.value = "";
+            if (chatSearchNotice) chatSearchNotice.textContent = "";
+            applyChatSearchResults([]);
+        }
+    });
+
+    window.reapplyChatSearch = runChatSearch;
+
+    function initChatSearchControls() {
+        const s = chatTagSettings();
+        if (chatSearchTarget) chatSearchTarget.value = s.search_target || "both";
+        if (chatSearchMode) chatSearchMode.value = s.search_mode || "exact";
+        if (chatSearchCase) chatSearchCase.checked = Boolean(s.case_sensitive);
+        if (chatSearchWhole) chatSearchWhole.checked = Boolean(s.whole_word);
+        if (chatSearchUser) chatSearchUser.checked = Boolean(s.include_user_requests);
+    }
+    initChatSearchControls();
+
     const attachAssistantActions = (contentEl, raw) => {
         rawSource.set(contentEl, raw);
         contentEl.innerHTML = renderMarkdown(raw);
@@ -1847,6 +2226,13 @@
             downBtn.textContent = "👎";
             feedbackWrap.append(upBtn, downBtn);
             actions.appendChild(feedbackWrap);
+            if (!message.classList.contains("chat-message--error")) {
+                const tagSep = document.createElement("span");
+                tagSep.className = "chat-tag-separator";
+                tagSep.setAttribute("aria-hidden", "true");
+                actions.appendChild(tagSep);
+                actions.appendChild(createChatTagButton(message));
+            }
         }
         message.append(separator, actions);
     };
@@ -2101,6 +2487,9 @@
             div.dataset.messageId = String(meta?.message_id || "");
             div.dataset.feedback = String(meta?.feedback ?? 1);
             div.dataset.modelQuality = String(meta?.model_quality ?? 0);
+            const tagStatus = meta?.tag_status || {};
+            div.dataset.tags = String(meta?.tags ?? tagStatus.tags ?? "");
+            div.dataset.tagState = String(meta?.tag_state ?? tagStatus.state ?? "no_tags");
         }
         const roleSpan = document.createElement("span");
         roleSpan.className = "chat-role";
@@ -2538,6 +2927,8 @@
         reply_speed_tier: m.reply_speed_tier,
         reply_speed_fill: m.reply_speed_fill,
         reply_speed_tooltip: m.reply_speed_tooltip,
+        tags: m.tags || "",
+        tag_status: m.tag_status || { state: m.tag_state || "no_tags", tags: m.tags || "" },
     });
 
     const renderHistory = (messages) => {
@@ -2738,7 +3129,14 @@
             reply_speed_tier: payload.reply_speed_tier,
             reply_speed_fill: payload.reply_speed_fill,
             reply_speed_tooltip: payload.reply_speed_tooltip,
+            tag_status: payload.tag_status,
         });
+        const autoTag = (chatTagSettings().tag_mode || "manual") === "auto";
+        if (autoTag && payload.message_id && !payload.is_error && !payload.type?.includes?.("error")) {
+            const msg = activeChatHistory?.querySelector(`.chat-message[data-message-id="${CSS.escape(String(payload.message_id))}"]`);
+            const btn = msg?.querySelector("[data-chat-tag-btn]");
+            if (msg && btn) generateTagsForMessage(payload.message_id, btn);
+        }
         return true;
     };
 
