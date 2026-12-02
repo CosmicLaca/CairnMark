@@ -31,11 +31,12 @@ Each assistant bubble shows the provider, model, response time, token counts, an
 
 ### 1.2 Model list filters
 
-Provider buttons above the selector show one provider at a time. The icon row below filters by image, video, audio, tool, and reasoning support, then by five relative-speed levels. Select an icon to turn its filter on (green); select it again to turn it off.
+Provider buttons above the selector show one provider at a time. The icon row below filters by image, video, audio, tool, and reasoning support, then by five relative-speed levels and three quality levels. Select an icon to turn its filter on (green); select it again to turn it off.
 
 - Capability filters combine with **AND**: image + reasoning lists only models with both.
 - Speed filters combine with **OR**: the two fastest levels list models in either one. No selection, or all five, disables speed filtering.
-- Provider, capability, speed, and name search work together. An empty result is possible.
+- Quality filters (homepage) combine with **OR**: happy face = quality above 4, neutral face = 3 to 4, sad face = below 3. One or two selected icons show matching rated models and hide unrated models. All three selected show every model with any quality value and hide unrated models. No selection disables quality filtering.
+- Provider, capability, speed, quality, and name search work together. An empty result is possible.
 
 <img src="model-filter-01.jpg" width="50%" alt="Model list filtered by provider, capability, and speed icons">
 
@@ -213,7 +214,19 @@ Speed is compared with the average of all measured models (100%):
 
 Failed requests and providers that report no output tokens are ignored. Ratings shift until more replies are measured.
 
-### 4.5 Images, audio, and video in answers
+### 4.5 Model quality
+
+Each assistant reply (except failed replies) has optional five-star rating below the separator line, in the same row as **Raw** and **Copy**. Stars are grey by default, turn blue on hover, and can be set in 0.5-star steps from 0.5 to 5. Click a rating to save it; click the same rating again to clear it.
+
+A model quality badge appears next to the speedometer in assistant bubbles and model dropdowns when the model has at least 3 ratings. The ring fills in proportion to the weighted quality score, and the center shows the score with one decimal.
+
+- Weighted score: `quality = (3 × m + sum) / (3 + n)`, where `m = 3.5`, `sum` is the total of rating values, and `n` is the number of ratings. This keeps a single high or low rating from outweighing many ratings.
+- Levels: 4.5 or above excellent, 3.5 to 4.4 good, 2.5 to 3.4 mixed, below 2.5 poor.
+- Ratings stay counted in the model totals after a chat is deleted. Importing a chat does not add its ratings to totals again.
+
+Homepage model selector quality filters are described in [1.2 Model list filters](#12-model-list-filters).
+
+### 4.6 Images, audio, and video in answers
 
 - Direct public image URLs appear as previews and keep their original link. Downloads are limited to 25 MB. Private-network targets, and sites that require a login, CAPTCHA, hotlink permission, or an expiring token, stay ordinary links.
 - Direct audio URLs become compact players. Supported YouTube and Vimeo watch URLs become video players. Search pages and unsupported hosts stay links.
@@ -222,7 +235,7 @@ Failed requests and providers that report no output tokens are ignored. Ratings 
 
 <img src="embedd-images.jpg" width="80%" alt="Image preview in a response with download and reverse-search buttons">
 
-### 4.6 Webpage link screenshots
+### 4.7 Webpage link screenshots
 
 Hovering a public HTTP/HTTPS link in an answer can show a screenshot 320 pixels high. CairnMark captures up to five distinct pages per response and skips pages that do not return HTTP 200, are not safe public destinations, or load too slowly. Screenshots stay with their links after reloads, loading, export, and import.
 
@@ -230,7 +243,7 @@ Hovering a public HTTP/HTTPS link in an answer can show a screenshot 320 pixels 
 
 Right-click the chat tool icon to switch **Capture webpage preview** on or off and set its timeout (1–30 seconds; default: on, 2 seconds). The other options in that dialog are described in **[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)**.
 
-### 4.7 Generated documents
+### 4.8 Generated documents
 
 When an MCP tool creates a document in `Generated-documents/`, the reply shows a card with the filename and a download action. The card stays with the reply after reloads, loading, export, and import. Content and cards appear above a separator, **Raw** and **Copy** below it.
 
