@@ -490,11 +490,16 @@ class ChatSettingsRepository:
         for field in spec.get("booleans", ()):
             normalized[field] = bool(normalized.get(field))
         for field, choices in spec.get("choices", {}).items():
-            try:
-                value = float(normalized.get(field))
-            except (TypeError, ValueError):
-                value = defaults[field]
-            normalized[field] = value if value in choices else defaults[field]
+            raw = normalized.get(field, defaults[field])
+            if any(isinstance(choice, str) for choice in choices):
+                value = str(raw).strip().lower() if isinstance(raw, str) else raw
+                normalized[field] = value if value in choices else defaults[field]
+            else:
+                try:
+                    value = float(raw)
+                except (TypeError, ValueError):
+                    value = defaults[field]
+                normalized[field] = value if value in choices else defaults[field]
         for field, (minimum, maximum) in spec.get("ranges", {}).items():
             value = normalized.get(field)
             try:
