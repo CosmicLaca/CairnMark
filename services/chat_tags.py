@@ -74,6 +74,12 @@ class ChatTagService:
     def _get_app(self):
         return self.app or current_app
 
+    _FASTEMBED_NAME_MAP = {
+        "Qwen3-Embedding-0.6B": "Qwen/Qwen3-Embedding-0.6B",
+        "embeddinggemma-300m": "google/embeddinggemma-300m",
+        "nomic-embed-text-v1.5": "nomic-ai/nomic-embed-text-v1.5",
+    }
+
     def _load_embedder(self, model_name):
         """Lazy-load a FastEmbed TextEmbedding model."""
         if not model_name:
@@ -88,18 +94,26 @@ class ChatTagService:
             ) from exc
         root = embedding_root(self._get_app())
         model_path = root / model_name
+        candidates = []
         if model_path.exists():
-            # Try to load from local path.
+            candidates.extend([str(model_path), model_name])
+        mapped = self._FASTEMBED_NAME_MAP.get(model_name)
+        if mapped:
+            candidates.append(mapped)
+        candidates.append(model_name)
+        last_error = None
+        for candidate in candidates:
             try:
-                self._embedder = TextEmbedding(model_name=str(model_path))
-            except TypeError:
-                self._embedder = TextEmbedding(str(model_path))
-            except Exception:
-                self._embedder = TextEmbedding(model_name=model_name)
-        else:
-            self._embedder = TextEmbedding(model_name=model_name)
-        self._embedder_model = model_name
-        return self._embedder
+                self._embedder = TextEmbedding(model_name=candidate)
+                self._embedder_model = model_name
+                return self._embedder
+            except Exception as exc:  # noqa: BLE001
+                last_error = exc
+        raise RuntimeError(
+            f"Embedding model '{model_name}' could not be loaded by FastEmbed. "
+            "Use a FastEmbed-supported ONNX model or a supported model name. "
+            f"Last error: {last_error}"
+        )
 
     def embed_text(self, text, model_name):
         """Return embedding bytes for a single text."""

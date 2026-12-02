@@ -46,8 +46,7 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     reply_speed_basis TEXT NOT NULL DEFAULT '',
     reply_speed_cold_start INTEGER NOT NULL DEFAULT 0,
     tags TEXT NOT NULL DEFAULT '',
-    tags_embedding BLOB NOT NULL DEFAULT X'',
-    tags_embedding_model TEXT NOT NULL DEFAULT ''
+    tags_embedding BLOB NOT NULL DEFAULT X''
 );
 
 CREATE TABLE IF NOT EXISTS saved_chats (
@@ -98,7 +97,6 @@ MESSAGE_COLUMNS = (
     "reply_speed_cold_start",
     "tags",
     "tags_embedding",
-    "tags_embedding_model",
 )
 MESSAGE_DEFAULTS = {
     "role": "user",
@@ -131,7 +129,6 @@ MESSAGE_DEFAULTS = {
     "reply_speed_cold_start": False,
     "tags": "",
     "tags_embedding": b"",
-    "tags_embedding_model": "",
 }
 LATER_MESSAGE_COLUMNS = {
     "model_name": "TEXT NOT NULL DEFAULT ''",
@@ -162,7 +159,6 @@ LATER_MESSAGE_COLUMNS = {
     "reply_speed_cold_start": "INTEGER NOT NULL DEFAULT 0",
     "tags": "TEXT NOT NULL DEFAULT ''",
     "tags_embedding": "BLOB NOT NULL DEFAULT X''",
-    "tags_embedding_model": "TEXT NOT NULL DEFAULT ''",
 }
 SAVED_RECORDS = {
     "chat": ("saved_chats", "messages", True),
@@ -307,9 +303,6 @@ class ChatRepository:
                 else b""
             )
             message["tags"] = str(message.get("tags") or "")
-            message["tags_embedding_model"] = str(
-                message.get("tags_embedding_model") or ""
-            )
             for field, default in MESSAGE_DEFAULTS.items():
                 if message[field] is None:
                     message[field] = default
@@ -440,10 +433,9 @@ class ChatRepository:
             raw_embedding if isinstance(raw_embedding, (bytes, bytearray)) else b""
         )
         message["tags"] = str(message.get("tags") or "")
-        message["tags_embedding_model"] = str(message.get("tags_embedding_model") or "")
         return message
 
-    def set_message_tags(self, message_id, tags, *, embedding=None, embedding_model=None):
+    def set_message_tags(self, message_id, tags, *, embedding=None):
         """Store tags and optional embedding for one assistant message."""
         if not self.store.path().exists():
             return False
@@ -457,9 +449,6 @@ class ChatRepository:
                 embedding = b""
             sets.append("tags_embedding = ?")
             params.append(bytes(embedding))
-        if embedding_model is not None:
-            sets.append("tags_embedding_model = ?")
-            params.append(str(embedding_model or ""))
         params.append(int(message_id))
         rowcount, _lastrowid = self.store.execute(
             f"UPDATE chat_messages SET {', '.join(sets)} WHERE id = ? AND role = 'assistant'",

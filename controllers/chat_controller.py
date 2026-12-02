@@ -1636,24 +1636,19 @@ class ChatController:
         settings = settings or CHAT_SETTINGS.group("tag_search")
         tags = str(message.get("tags") or "").strip()
         embedding = message.get("tags_embedding") or b""
-        embedding_model = str(message.get("tags_embedding_model") or "").strip()
-        selected_model = str(settings.get("embedding_model") or "").strip()
         has_tags = bool(tags)
         has_embedding = bool(embedding)
-        stale = bool(has_embedding and selected_model and embedding_model != selected_model)
         if not has_tags:
             state = "no_tags"
-        elif has_embedding and not stale:
+        elif has_embedding:
             state = "tags_embedded"
-        elif has_tags and (not has_embedding or stale):
-            state = "embedding_missing_stale" if stale else "embedding_missing"
         else:
-            state = "tags"
+            state = "embedding_missing"
         return {
             "tags": tags,
             "has_tags": has_tags,
             "has_embedding": has_embedding,
-            "embedding_stale": stale,
+            "embedding_stale": False,
             "state": state,
         }
 
@@ -1697,7 +1692,7 @@ class ChatController:
 
         threading.Thread(target=run, daemon=True, name=f"chat-tags-{message_id}").start()
 
-    def _generate_tags_for_message(self, message_id, *, force=False):
+    def _generate_tags_for_message(self, message_id, *, force=False, persist=True):
         message = self.history.get_message(message_id)
         if not message or message.get("role") != "assistant":
             return {"error": "Assistant message not found."}, 404
@@ -1724,24 +1719,31 @@ class ChatController:
             current_app.logger.exception("Tag generation failed for message %s", message_id)
             return {"error": str(exc)}, 500
         tags = normalize_tags(raw)
+        if not persist:
+            return {"tags": tags, "saved": False}, 200
         embedding = b""
-        embedding_model = ""
+        embedding_warning = ""
         if settings.get("embedding_enabled"):
             embedding_model = str(settings.get("embedding_model") or "").strip()
             if embedding_model:
                 try:
                     embedding = self.tag_service.embed_text(tags or raw, embedding_model)
-                except Exception:
+                except Exception as exc:
                     current_app.logger.exception("Tag embedding failed for message %s", message_id)
-        self.history.set_message_tags(
-            message_id, tags, embedding=embedding, embedding_model=embedding_model
-        )
+                    embedding_warning = str(exc)
+        self.history.set_message_tags(message_id, tags, embedding=embedding)
         updated = self.history.get_message(message_id) or {}
-        return {"message": self._public_message(updated, settings), "status": self._tag_status(updated, settings)}, 200
+        payload = {"message": self._public_message(updated, settings), "status": self._tag_status(updated, settings), "saved": True}
+        if embedding_warning:
+            payload["warning"] = f"Tags saved, but embedding failed: {embedding_warning}"
+        return payload, 200
 
     def generate_message_tags(self, message_id):
         self._bind_request_tab()
-        result, status = self._generate_tags_for_message(message_id, force=True)
+        data = request.get_json(silent=True) or {}
+        persist = data.get("persist", data.get("save", True))
+        persist = False if str(persist).lower() in ("false", "0", "no") else bool(persist)
+        result, status = self._generate_tags_for_message(message_id, force=True, persist=persist)
         if status != 200:
             return jsonify(result), status
         return jsonify(result)
@@ -1752,24 +1754,26 @@ class ChatController:
         tags = normalize_tags(data.get("tags", ""))
         settings = CHAT_SETTINGS.group("tag_search")
         embedding = None
-        embedding_model = None
+        embedding_warning = ""
         if settings.get("embedding_enabled"):
             embedding_model = str(settings.get("embedding_model") or "").strip()
             if embedding_model and tags:
                 try:
                     embedding = self.tag_service.embed_text(tags, embedding_model)
-                except Exception:
+                except Exception as exc:
                     current_app.logger.exception("Tag embedding failed for message %s", message_id)
                     embedding = b""
+                    embedding_warning = str(exc)
             else:
                 embedding = b""
-        saved = self.history.set_message_tags(
-            message_id, tags, embedding=embedding, embedding_model=embedding_model
-        )
+        saved = self.history.set_message_tags(message_id, tags, embedding=embedding)
         if not saved:
             return jsonify({"error": "Assistant message not found."}), 404
         message = self.history.get_message(message_id) or {}
-        return jsonify({"message": self._public_message(message, settings), "status": self._tag_status(message, settings)})
+        payload = {"message": self._public_message(message, settings), "status": self._tag_status(message, settings)}
+        if embedding_warning:
+            payload["warning"] = f"Tags saved, but embedding failed: {embedding_warning}"
+        return jsonify(payload)
 
     def search_chat(self):
         self._bind_request_tab()
@@ -1841,8 +1845,7 @@ class ChatController:
                     if m.get("compacted") or m.get("is_error"):
                         continue
                     emb = m.get("tags_embedding") or b""
-                    emb_model = str(m.get("tags_embedding_model") or "")
-                    if emb and (not embedding_model or emb_model == embedding_model):
+                    if emb:
                         score = self.tag_service.cosine_similarity(query_emb, emb)
                         if score >= threshold:
                             scored.append((score, m.get("id")))

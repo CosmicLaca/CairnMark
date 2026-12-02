@@ -921,11 +921,12 @@
     <div class="modal-body">
       <section class="field-group chat-tag-settings-group">
         <h3 class="chat-tag-section-title">Tag generation</h3>
-        <label for="chat-tag-mode">Tag mode</label>
-        <select id="chat-tag-mode" class="chat-search-select chat-tag-full" data-chat-tag-mode>
-          <option value="manual">Manual</option>
-          <option value="auto">Auto (after each response)</option>
-        </select>
+        <div class="chat-tag-switch-row">
+          <span class="chat-tag-switch-label">Auto-generate tags after responses</span>
+          <button type="button" class="chat-save-original-switch" data-chat-tag-mode role="switch" aria-checked="false" aria-label="Auto-generate tags after responses">
+            <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
+          </button>
+        </div>
         <label for="chat-tag-model">Tag model</label>
         <select id="chat-tag-model" class="chat-search-select chat-tag-full" data-chat-tag-model>
           <option value="">Select model...</option>
@@ -939,7 +940,12 @@
 
       <section class="field-group chat-tag-settings-group">
         <h3 class="chat-tag-section-title">Embedding / semantic search</h3>
-        <label class="chat-search-toggle chat-tag-toggle"><input type="checkbox" data-chat-tag-embedding-enabled> Enable embedding for tags</label>
+        <div class="chat-tag-switch-row">
+          <span class="chat-tag-switch-label">Enable embedding for tags</span>
+          <button type="button" class="chat-save-original-switch" data-chat-tag-embedding-enabled role="switch" aria-checked="false" aria-label="Enable embedding for tags">
+            <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
+          </button>
+        </div>
         <label for="chat-tag-embedding-model">Embedding model</label>
         <select id="chat-tag-embedding-model" class="chat-search-select chat-tag-full" data-chat-tag-embedding-model>
           <option value="">Select embedding model...</option>
