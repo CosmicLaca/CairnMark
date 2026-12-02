@@ -50,6 +50,16 @@
   </span>
 {%- endmacro %}
 
+{% macro model_quality_badge(score, votes, level='', average=none) -%}
+  {% set score = score|float %}
+  {% set votes = votes|int %}
+  {% if votes >= 3 %}
+    {% set normalized = [0, [5, score]|min]|max %}
+    {% set tooltip = '%.2f'|format(score) ~ ' weighted quality' ~ (' · ' ~ level if level else '') ~ ' · ' ~ '%.2f'|format(average if average is not none else score) ~ ' avg · ' ~ votes ~ ' ratings' %}
+    <span class="model-quality-badge{% if level %} model-quality-badge--{{ level }}{% endif %}" style="--quality-deg: {{ (normalized / 5 * 360)|round(2) }}deg;" data-tooltip="{{ tooltip }}" aria-label="{{ tooltip }}" title="{{ tooltip }}"><span class="model-quality-badge-value">{{ '%.1f'|format(normalized) }}</span></span>
+  {% endif %}
+{%- endmacro %}
+
 {% block content %}
 <div class="breadcrumb">
   <a href="{{ url_for('index') }}">Home</a>
@@ -170,7 +180,7 @@
         {% if message.role == 'user' %}
         <hr class="chat-turn-separator" aria-hidden="true">
         {% endif %}
-        <div class="chat-message chat-message--{{ message.role }}{% if message.compacted %} chat-message--compacted{% endif %}{% if message.is_error %} chat-message--error{% endif %}{% if message.role == 'user' and message.has_audio %} chat-message--has-audio{% endif %}" data-message-id="{{ message.id }}" data-default-response="{{ message.default_response|default(0) }}" data-input-tokens="{{ message.input_tokens|default(0) }}" data-output-tokens="{{ message.output_tokens|default(0) }}" data-compacted="{{ 'true' if message.compacted else 'false' }}"{% if message.role == 'assistant' %} data-parent="{{ message.parent|default(0) }}" data-feedback="{{ message.feedback|default(1) }}"{% endif %}>
+        <div class="chat-message chat-message--{{ message.role }}{% if message.compacted %} chat-message--compacted{% endif %}{% if message.is_error %} chat-message--error{% endif %}{% if message.role == 'user' and message.has_audio %} chat-message--has-audio{% endif %}" data-message-id="{{ message.id }}" data-default-response="{{ message.default_response|default(0) }}" data-input-tokens="{{ message.input_tokens|default(0) }}" data-output-tokens="{{ message.output_tokens|default(0) }}" data-compacted="{{ 'true' if message.compacted else 'false' }}"{% if message.role == 'assistant' %} data-parent="{{ message.parent|default(0) }}" data-feedback="{{ message.feedback|default(1) }}" data-model-quality="{{ message.model_quality|default(0) }}"{% endif %}>
           <div class="chat-message-header">
             <span class="chat-role-group">
               <span class="chat-role">
@@ -184,6 +194,9 @@
               </span>
               {% if message.role == 'assistant' and message.speed_tier and message.average_tokens_per_second is defined and message.median_ratio is defined and message.responses is defined and not message.compacted %}
                 {{ model_speedometer(message.speed_tier, message.average_tokens_per_second, message.median_ratio, message.responses) }}
+              {% endif %}
+              {% if message.role == 'assistant' and message.quality_score is defined and message.quality_votes is defined and not message.compacted and not message.is_error %}
+                {{ model_quality_badge(message.quality_score, message.quality_votes, message.quality_level|default(''), message.quality_average|default(none)) }}
               {% endif %}
               {% if message.role == 'assistant' and message.provider and message.model_name and not message.compacted %}
                 <button

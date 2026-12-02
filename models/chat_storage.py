@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from functools import partial
 
 from config import PROJECT_ROOT
+from models.model_quality import normalize_rating
 from models.sqlite_store import SQLiteStore
 
 
@@ -38,6 +39,7 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     parent INTEGER NOT NULL DEFAULT 0,
     default_response INTEGER NOT NULL DEFAULT 0,
     feedback INTEGER NOT NULL DEFAULT 1,
+    model_quality REAL NOT NULL DEFAULT 0,
     reply_speed_tps REAL NOT NULL DEFAULT 0,
     reply_speed_ref_tps REAL NOT NULL DEFAULT 0,
     reply_speed_ratio REAL NOT NULL DEFAULT 0,
@@ -85,6 +87,7 @@ MESSAGE_COLUMNS = (
     "parent",
     "default_response",
     "feedback",
+    "model_quality",
     "reply_speed_tps",
     "reply_speed_ref_tps",
     "reply_speed_ratio",
@@ -114,6 +117,7 @@ MESSAGE_DEFAULTS = {
     "parent": 0,
     "default_response": 0,
     "feedback": 1,
+    "model_quality": 0,
     "reply_speed_tps": 0,
     "reply_speed_ref_tps": 0,
     "reply_speed_ratio": 0,
@@ -141,6 +145,7 @@ LATER_MESSAGE_COLUMNS = {
     "parent": "INTEGER NOT NULL DEFAULT 0",
     "default_response": "INTEGER NOT NULL DEFAULT 0",
     "feedback": "INTEGER NOT NULL DEFAULT 1",
+    "model_quality": "REAL NOT NULL DEFAULT 0",
     "reply_speed_tps": "REAL NOT NULL DEFAULT 0",
     "reply_speed_ref_tps": "REAL NOT NULL DEFAULT 0",
     "reply_speed_ratio": "REAL NOT NULL DEFAULT 0",
@@ -357,6 +362,40 @@ class ChatRepository:
             (value, int(message_id)),
         )
         return rowcount > 0
+
+    def set_model_quality(self, message_id, rating):
+        """Store or clear one optional quality rating for an assistant message."""
+        if not self.store.path().exists():
+            return {"saved": False}
+        value = normalize_rating(rating)
+        with self.store.transaction() as connection:
+            row = connection.execute(
+                """
+                SELECT model_name, provider, model_quality
+                FROM chat_messages
+                WHERE id = ? AND role = 'assistant'
+                """,
+                (int(message_id),),
+            ).fetchone()
+            if not row:
+                return {"saved": False}
+            previous = normalize_rating(row[2] or 0)
+            effective = 0 if previous == value else value
+            connection.execute(
+                """
+                UPDATE chat_messages
+                SET model_quality = ?
+                WHERE id = ? AND role = 'assistant'
+                """,
+                (effective, int(message_id)),
+            )
+        return {
+            "saved": True,
+            "model_name": row[0],
+            "provider": row[1] or "",
+            "previous": previous,
+            "rating": effective,
+        }
 
     def saved(self, operation, record_type, name=None, value=None):
         """List, read, write, or delete a named chat or system prompt."""

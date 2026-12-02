@@ -392,6 +392,76 @@
     transform: translate(-50%, 0);
 }
 
+.model-quality-badge {
+    --quality-color: #66837b;
+    --quality-deg: 0deg;
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--quality-color) var(--quality-deg),
+        rgba(102, 116, 110, 0.22) 0deg
+    );
+    color: var(--quality-color);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.44rem;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.model-quality-badge::before {
+    content: "";
+    position: absolute;
+    inset: 2.5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+}
+
+.model-quality-badge-value {
+    position: relative;
+    z-index: 1;
+}
+
+.model-quality-badge--excellent { --quality-color: #238464; }
+.model-quality-badge--good { --quality-color: #347fa2; }
+.model-quality-badge--mixed { --quality-color: #ba8a26; }
+.model-quality-badge--poor { --quality-color: #b64c4c; }
+
+.model-quality-badge::after {
+    position: absolute;
+    z-index: 100;
+    top: calc(100% + 7px);
+    left: 50%;
+    width: max-content;
+    max-width: 240px;
+    padding: 5px 8px;
+    color: #f8fbfa;
+    border-radius: 3px;
+    background: #243733;
+    box-shadow: 0 5px 14px rgba(17, 25, 23, 0.18);
+    content: attr(data-tooltip);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.25;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -3px);
+    transition: opacity 120ms ease, transform 120ms ease;
+    white-space: nowrap;
+}
+
+.model-quality-badge:hover::after,
+.model-quality-badge:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
 .searchable-select-option:hover,
 .searchable-select-option.is-selected {
     border-color: rgba(37, 107, 96, 0.28);

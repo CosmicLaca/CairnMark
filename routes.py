@@ -169,6 +169,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/set_model_quality",
+        "chat_set_model_quality",
+        chat_controller.set_model_quality,
+        ("POST",),
+    ),
+    (
         "/chat/mineru_available",
         "chat_mineru_available",
         chat_controller.mineru_available,

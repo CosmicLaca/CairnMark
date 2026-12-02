@@ -844,6 +844,80 @@
     outline-offset: 1px;
 }
 
+.chat-quality {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 0 0 0.25rem;
+}
+
+.chat-quality-stars {
+    display: inline-flex;
+    gap: 2px;
+}
+
+.chat-quality-star {
+    position: relative;
+    display: inline-block;
+    width: 1.05rem;
+    height: 1.05rem;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.chat-quality-star-base,
+.chat-quality-star-fill {
+    position: absolute;
+    inset: 0;
+    line-height: 1;
+}
+
+.chat-quality-star-base {
+    color: #c6ceca;
+}
+
+.chat-quality-star-fill {
+    width: 0;
+    overflow: hidden;
+    color: #2f7fbf;
+    white-space: nowrap;
+}
+
+.chat-quality-star.is-half .chat-quality-star-fill {
+    width: 50%;
+}
+
+.chat-quality-star.is-full .chat-quality-star-fill {
+    width: 100%;
+}
+
+.chat-quality-half {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    width: 50%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.chat-quality-half--left {
+    left: 0;
+}
+
+.chat-quality-half--right {
+    right: 0;
+}
+
+.chat-quality-half:focus-visible {
+    outline: 1px solid rgba(47, 127, 191, 0.7);
+    outline-offset: 1px;
+    border-radius: 2px;
+}
+
 .chat-user-topright {
     position: absolute;
     top: 8px;

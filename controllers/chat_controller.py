@@ -37,6 +37,7 @@ from models.chat_settings import (
 )
 from models.chat_storage import CHAT_HISTORY
 from models.mcp_settings import MCP_SETTINGS
+from models.model_quality import MODEL_QUALITY, normalize_rating
 from services.chat_attachments import AttachmentProcessingError
 from services.chat_exports import ChatExportRepository
 from services.chat_media import CHAT_MEDIA
@@ -74,6 +75,7 @@ class ChatController:
         history_repository=None,
         media_service=None,
         document_preview_service=None,
+        quality_repository=None,
     ):
         self.service = service or ModelProviderService()
         self.history = history_repository or CHAT_HISTORY
@@ -90,6 +92,7 @@ class ChatController:
         self.html_previews = html_preview_service or HtmlCodePreviewService(self.previews)
         self.media = media_service or CHAT_MEDIA
         self.document_previews = document_preview_service or DOCUMENT_PREVIEWS
+        self.quality = quality_repository or MODEL_QUALITY
 
     @staticmethod
     def _add_tools_to_request_body(request_body, bindings, transcript):
@@ -331,6 +334,21 @@ class ChatController:
             )
             return None
 
+    def _model_quality_stats(self, provider, model):
+        """Return optional aggregate quality metadata for one model."""
+        reader = getattr(self.service, "model_quality_stats", None)
+        if not callable(reader):
+            return {}
+        try:
+            return reader(provider, model) or {}
+        except Exception:  # noqa: BLE001
+            current_app.logger.exception(
+                "Could not read model quality for provider=%s model=%s",
+                provider,
+                model,
+            )
+            return {}
+
     def _reply_speed_cold_start(self, provider, model):
         """Return True when this reply is the first after a model switch."""
         try:
@@ -427,7 +445,9 @@ class ChatController:
         """Resolve missing historical n_ctx values from saved model modes."""
         resolved_windows = {}
         resolved_speeds = {}
+        resolved_quality = {}
         speed_reader = getattr(self.service, "model_speed", None)
+        quality_reader = getattr(self.service, "model_quality_stats", None)
         enriched = []
         for message in messages:
             try:
@@ -453,25 +473,40 @@ class ChatController:
                     )
                 current_window = resolved_windows[key]
             speed = None
+            quality = None
             if (
                 message.get("role") == "assistant"
                 and provider
                 and model
-                and callable(speed_reader)
             ):
                 key = (provider, model)
-                if key not in resolved_speeds:
-                    try:
-                        resolved_speeds[key] = speed_reader(provider, model)
-                    except Exception:  # noqa: BLE001
-                        current_app.logger.exception(
-                            "Could not read response speed for provider=%s model=%s",
-                            provider,
-                            model,
-                        )
-                        resolved_speeds[key] = None
-                speed = resolved_speeds[key]
+                if callable(speed_reader):
+                    if key not in resolved_speeds:
+                        try:
+                            resolved_speeds[key] = speed_reader(provider, model)
+                        except Exception:  # noqa: BLE001
+                            current_app.logger.exception(
+                                "Could not read response speed for provider=%s model=%s",
+                                provider,
+                                model,
+                            )
+                            resolved_speeds[key] = None
+                    speed = resolved_speeds[key]
+                if callable(quality_reader):
+                    if key not in resolved_quality:
+                        try:
+                            resolved_quality[key] = quality_reader(provider, model)
+                        except Exception:  # noqa: BLE001
+                            current_app.logger.exception(
+                                "Could not read model quality for provider=%s model=%s",
+                                provider,
+                                model,
+                            )
+                            resolved_quality[key] = None
+                    quality = resolved_quality[key]
             metadata = dict(speed or {})
+            if quality:
+                metadata.update(quality)
             enriched_message = {
                 **message,
                 "model_context_window": current_window,
@@ -946,6 +981,7 @@ class ChatController:
             payload["messages"] = self.history.messages()
             if speed:
                 payload.update(speed)
+            payload.update(self._model_quality_stats(provider, model))
             return jsonify(payload)
 
         def generate():
@@ -1103,6 +1139,7 @@ class ChatController:
                 payload["user_message_id"] = user_message_id
                 if speed:
                     payload.update(speed)
+                payload.update(self._model_quality_stats(provider, model))
                 yield f"data: {json.dumps(payload)}\n\n"
             except Exception as error:  # noqa: BLE001
                 current_app.logger.exception(
@@ -2969,6 +3006,30 @@ class ChatController:
             return jsonify({"error": "Invalid feedback."}), 400
         saved = self.history.set_feedback(message_id, feedback)
         return jsonify({"saved": saved})
+
+    def set_model_quality(self):
+        """Store or clear one optional star rating for an assistant response."""
+        self._bind_request_tab()
+        data = request.get_json(silent=True) or {}
+        message_id = data.get("message_id")
+        rating = data.get("rating")
+        try:
+            message_id = int(message_id)
+            rating = normalize_rating(rating)
+        except (TypeError, ValueError):
+            return jsonify({"error": "Invalid model quality rating."}), 400
+        saved = self.history.set_model_quality(message_id, rating)
+        if not saved.get("saved"):
+            return jsonify({"saved": False})
+        totals = None
+        if saved.get("model_name"):
+            totals = self.quality.apply(
+                saved["model_name"],
+                saved["previous"],
+                saved["rating"],
+                provider=saved.get("provider"),
+            )
+        return jsonify({**saved, "totals": totals})
 
     def saved_chat(self, action):
         """List, save, load, replace, or delete a named chat."""

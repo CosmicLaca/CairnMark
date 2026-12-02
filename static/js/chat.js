@@ -1668,6 +1668,116 @@
         hydrateAssistantAudio(root);
     };
 
+    const paintQualityStars = (wrap, value) => {
+        const rating = Math.max(
+            0,
+            Math.min(5, Math.round((Number(value) || 0) * 2) / 2)
+        );
+        wrap.querySelectorAll(".chat-quality-star").forEach((star) => {
+            const index = Number(star.dataset.star);
+            star.classList.toggle("is-full", rating >= index);
+            star.classList.toggle(
+                "is-half",
+                rating >= index - 0.5 && rating < index
+            );
+        });
+        const label = rating > 0
+            ? `${rating.toFixed(1).replace(/\.0$/, "")} out of 5`
+            : "Unrated";
+        wrap.setAttribute("aria-label", `Model quality: ${label}`);
+    };
+
+    const createQualityStars = (message) => {
+        const wrap = document.createElement("div");
+        wrap.className = "chat-quality";
+        wrap.dataset.chatQuality = "1";
+        const stars = document.createElement("div");
+        stars.className = "chat-quality-stars";
+        stars.setAttribute("role", "group");
+        for (let index = 1; index <= 5; index += 1) {
+            const star = document.createElement("span");
+            star.className = "chat-quality-star";
+            star.dataset.star = String(index);
+            const base = document.createElement("span");
+            base.className = "chat-quality-star-base";
+            base.textContent = "★";
+            base.setAttribute("aria-hidden", "true");
+            const fill = document.createElement("span");
+            fill.className = "chat-quality-star-fill";
+            fill.textContent = "★";
+            fill.setAttribute("aria-hidden", "true");
+            const left = document.createElement("button");
+            left.type = "button";
+            left.className = "chat-quality-half chat-quality-half--left";
+            left.dataset.rating = String(index - 0.5);
+            left.title = `Rate ${index - 0.5} out of 5`;
+            left.setAttribute("aria-label", left.title);
+            const right = document.createElement("button");
+            right.type = "button";
+            right.className = "chat-quality-half chat-quality-half--right";
+            right.dataset.rating = String(index);
+            right.title = `Rate ${index} out of 5`;
+            right.setAttribute("aria-label", right.title);
+            star.append(base, fill, left, right);
+            stars.appendChild(star);
+        }
+        wrap.appendChild(stars);
+        let storedRating = Math.max(
+            0,
+            Math.min(
+                5,
+                Math.round((Number(message.dataset.modelQuality) || 0) * 2) / 2
+            )
+        );
+        wrap.dataset.rating = String(storedRating);
+        paintQualityStars(wrap, storedRating);
+
+        const previewRating = (event) => {
+            const half = event.target.closest(".chat-quality-half");
+            if (!half) return;
+            paintQualityStars(wrap, Number(half.dataset.rating));
+        };
+        const restoreRating = () => paintQualityStars(wrap, storedRating);
+        wrap.addEventListener("pointerover", previewRating);
+        wrap.addEventListener("pointerleave", restoreRating);
+        wrap.addEventListener("focusin", previewRating);
+        wrap.addEventListener("focusout", (event) => {
+            if (!wrap.contains(event.relatedTarget)) restoreRating();
+        });
+        stars.addEventListener("click", async (event) => {
+            const half = event.target.closest(".chat-quality-half");
+            if (!half) return;
+            const value = Number(half.dataset.rating);
+            const previous = storedRating;
+            storedRating = Math.abs(previous - value) < 1e-9 ? 0 : value;
+            wrap.dataset.rating = String(storedRating);
+            paintQualityStars(wrap, storedRating);
+            const messageId = message.dataset.messageId;
+            if (!messageId) return;
+            try {
+                const result = await api.json("/chat/set_model_quality", {
+                    method: "POST",
+                    body: { message_id: messageId, rating: storedRating },
+                });
+                const totals = result?.totals;
+                if (totals && typeof window.updateModelQualityBadges === "function") {
+                    window.updateModelQualityBadges(
+                        totals.model_name,
+                        totals.quality_score,
+                        totals.votes,
+                        totals.quality_level,
+                        totals.average
+                    );
+                }
+            } catch (error) {
+                storedRating = previous;
+                wrap.dataset.rating = String(storedRating);
+                paintQualityStars(wrap, storedRating);
+            }
+        });
+        return wrap;
+    };
+
     const attachAssistantActions = (contentEl, raw) => {
         rawSource.set(contentEl, raw);
         contentEl.innerHTML = renderMarkdown(raw);
@@ -1732,7 +1842,14 @@
             feedbackWrap.append(upBtn, downBtn);
             actions.appendChild(feedbackWrap);
         }
-        message.append(separator, actions);
+        message.append(separator);
+        if (
+            !message.classList.contains("chat-message--compacted")
+            && !message.classList.contains("chat-message--error")
+        ) {
+            message.appendChild(createQualityStars(message));
+        }
+        message.appendChild(actions);
     };
 
     const sqlTimestamp = (value) => {
@@ -1899,6 +2016,63 @@
         return icon;
     };
 
+    const createModelQualityBadge = (score, votes, level, average) => {
+        const qualityScore = Number(score);
+        const voteCount = Number(votes);
+        if (!Number.isFinite(qualityScore) || !Number.isFinite(voteCount) || voteCount < 3) {
+            return null;
+        }
+        const normalized = Math.max(0, Math.min(5, qualityScore));
+        const badge = document.createElement("span");
+        const tier = String(level || "").trim();
+        badge.className = `model-quality-badge${tier ? ` model-quality-badge--${tier}` : ""}`;
+        badge.style.setProperty("--quality-deg", `${(normalized / 5) * 360}deg`);
+        const value = document.createElement("span");
+        value.className = "model-quality-badge-value";
+        value.textContent = normalized.toFixed(1);
+        const avg = Number(average);
+        const avgText = Number.isFinite(avg) ? avg.toFixed(2) : normalized.toFixed(2);
+        const levelText = tier ? ` · ${tier}` : "";
+        const tooltip = `${normalized.toFixed(2)} weighted quality${levelText} · ${avgText} avg · ${Math.round(voteCount)} ratings`;
+        badge.dataset.tooltip = tooltip;
+        badge.setAttribute("aria-label", tooltip);
+        badge.title = tooltip;
+        badge.appendChild(value);
+        return badge;
+    };
+
+    window.updateModelQualityBadges = (modelName, score, votes, level, average) => {
+        const key = String(modelName || "").trim();
+        const plain = key.includes("::") ? key.split("::").slice(1).join("::") : key;
+        document.querySelectorAll(".chat-message--assistant").forEach((message) => {
+            if (message.classList.contains("chat-message--error") || message.classList.contains("chat-message--compacted")) {
+                return;
+            }
+            const useBtn = message.querySelector(".chat-use-model-button");
+            const provider = String(useBtn?.dataset.provider || "").trim();
+            const model = String(useBtn?.dataset.model || "").trim();
+            const messageKey = provider && model ? `${provider}::${model}` : model;
+            if (messageKey !== key && model !== plain) return;
+            const roleGroup = message.querySelector(".chat-role-group");
+            if (!roleGroup) return;
+            const existing = roleGroup.querySelector(".model-quality-badge");
+            const next = createModelQualityBadge(score, votes, level, average);
+            if (existing && next) {
+                existing.replaceWith(next);
+            } else if (existing && !next) {
+                existing.remove();
+            } else if (!existing && next) {
+                const speedometer = roleGroup.querySelector(".model-speedometer");
+                if (speedometer) speedometer.insertAdjacentElement("afterend", next);
+                else {
+                    const useModel = roleGroup.querySelector(".chat-use-model-button");
+                    if (useModel) roleGroup.insertBefore(next, useModel);
+                    else roleGroup.appendChild(next);
+                }
+            }
+        });
+    };
+
     const appendMessage = (role, content, meta) => {
         if (!activeChatHistory) return;
         const div = document.createElement("div");
@@ -1927,6 +2101,7 @@
         if (role === "assistant") {
             div.dataset.messageId = String(meta?.message_id || "");
             div.dataset.feedback = String(meta?.feedback ?? 1);
+            div.dataset.modelQuality = String(meta?.model_quality ?? 0);
         }
         const roleSpan = document.createElement("span");
         roleSpan.className = "chat-role";
@@ -1954,6 +2129,15 @@
                 meta.responses,
             );
             if (speedometer) roleGroup.appendChild(speedometer);
+            if (!meta.is_error) {
+                const qualityBadge = createModelQualityBadge(
+                    meta.quality_score,
+                    meta.quality_votes,
+                    meta.quality_level,
+                    meta.quality_average,
+                );
+                if (qualityBadge) roleGroup.appendChild(qualityBadge);
+            }
             roleGroup.appendChild(createUseModelButton(meta.provider, meta.model));
         }
         header.appendChild(roleGroup);
@@ -2335,6 +2519,7 @@
         parent: m.parent || 0,
         default_response: m.default_response || 0,
         feedback: m.feedback ?? 1,
+        model_quality: m.model_quality ?? 0,
         compacted: Boolean(m.compacted),
         is_error: Boolean(m.is_error),
         created_at: m.created_at,
@@ -2342,6 +2527,10 @@
         average_tokens_per_second: m.average_tokens_per_second,
         median_ratio: m.median_ratio,
         responses: m.responses,
+        quality_votes: m.quality_votes,
+        quality_score: m.quality_score,
+        quality_level: m.quality_level,
+        quality_average: m.quality_average,
         reply_speed_tps: m.reply_speed_tps,
         reply_speed_ref_tps: m.reply_speed_ref_tps,
         reply_speed_ratio: m.reply_speed_ratio,
@@ -2532,11 +2721,16 @@
             local_attachments: payload.local_attachments || [],
             message_id: payload.message_id,
             is_error: Boolean(payload.is_error || payload.type === "error"),
+            model_quality: payload.model_quality ?? 0,
             created_at: payload.created_at,
             speed_tier: payload.speed_tier,
             average_tokens_per_second: payload.average_tokens_per_second,
             median_ratio: payload.median_ratio,
             responses: payload.responses,
+            quality_votes: payload.quality_votes,
+            quality_score: payload.quality_score,
+            quality_level: payload.quality_level,
+            quality_average: payload.quality_average,
             reply_speed_tps: payload.reply_speed_tps,
             reply_speed_ref_tps: payload.reply_speed_ref_tps,
             reply_speed_ratio: payload.reply_speed_ratio,
@@ -3274,11 +3468,16 @@
                      local_attachments: finalPayload.local_attachments || [],
                      message_id: finalPayload.message_id,
                      is_error: Boolean(finalPayload.is_error || finalPayload.type === "error"),
+                     model_quality: finalPayload.model_quality ?? 0,
                      created_at: finalPayload.created_at,
                      speed_tier: finalPayload.speed_tier,
                      average_tokens_per_second: finalPayload.average_tokens_per_second,
                      median_ratio: finalPayload.median_ratio,
                      responses: finalPayload.responses,
+                     quality_votes: finalPayload.quality_votes,
+                     quality_score: finalPayload.quality_score,
+                     quality_level: finalPayload.quality_level,
+                     quality_average: finalPayload.quality_average,
                      reply_speed_tps: finalPayload.reply_speed_tps,
                      reply_speed_ref_tps: finalPayload.reply_speed_ref_tps,
                      reply_speed_ratio: finalPayload.reply_speed_ratio,

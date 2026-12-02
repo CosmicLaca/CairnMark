@@ -11,6 +11,7 @@ def init_storage(app):
     from models.create_benchmark_settings import STORE as creator_settings_store
     from models.mcp_settings import STORE as mcp_settings_store
     from models.media_storage import MEDIA_STORE
+    from models.model_quality import STORE as model_quality_store
     from models.model_storage import STORE as model_store
     from models.parameter_storage import STORE as parameter_store
     from models.run_benchmark_settings import STORE as runner_settings_store
@@ -20,6 +21,7 @@ def init_storage(app):
     benchmark_store.configure(app)
     application_info_store.configure(app)
     model_store.configure(app)
+    model_quality_store.configure(app)
     SETTINGS_STORE.configure(app)
     CHAT_STORE.configure(app)
     creator_settings_store.configure(app)

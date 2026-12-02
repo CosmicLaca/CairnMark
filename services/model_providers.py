@@ -29,6 +29,7 @@ from xai_sdk.chat import system as xai_system
 from xai_sdk.chat import user as xai_user
 
 from models.average_speed import AVERAGE_SPEEDS
+from models.model_quality import MODEL_QUALITY
 from models.model_storage import MODEL_CONFIGURATIONS
 from models.parameter_storage import MODEL_PARAMETERS
 
@@ -1109,11 +1110,13 @@ class ModelProviderService:
         model_repository=None,
         parameter_repository=None,
         average_speed_repository=None,
+        model_quality_repository=None,
     ):
         self.catalog_client = catalog_client or ProviderCatalogClient()
         self.models = model_repository or MODEL_CONFIGURATIONS
         self.parameters = parameter_repository or MODEL_PARAMETERS
         self.average_speeds = average_speed_repository or AVERAGE_SPEEDS
+        self.model_quality = model_quality_repository or MODEL_QUALITY
 
     def record_response_speed(
         self,
@@ -1160,6 +1163,18 @@ class ModelProviderService:
     def model_speed(self, provider, model_name):
         """Return optional average-speed metadata for one model."""
         return self.average_speeds.for_model(provider, model_name)
+
+    def model_quality_stats(self, provider, model_name):
+        """Return optional quality metadata for one model."""
+        stats = self.model_quality.for_model(model_name, provider=provider)
+        if not stats:
+            return None
+        return {
+            "quality_votes": stats["votes"],
+            "quality_score": stats["quality_score"],
+            "quality_level": stats["quality_level"],
+            "quality_average": stats["average"],
+        }
 
     def spec(self, provider):
         """Return a supported provider definition."""
