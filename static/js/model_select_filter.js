@@ -99,6 +99,7 @@
             this.providerFilter = "all";
             this.featureFilters = new Set();
             this.speedFilters = new Set();
+            this.qualityFilters = new Set();
             this.build();
             this.bind();
             this.sync();
@@ -179,6 +180,12 @@
             this.render(this.search.value);
         }
 
+        toggleQualityFilter(tier) {
+            if (this.qualityFilters.has(tier)) this.qualityFilters.delete(tier);
+            else this.qualityFilters.add(tier);
+            this.render(this.search.value);
+        }
+
         render(query = "") {
             const needle = String(query).trim().toLocaleLowerCase();
             this.list.replaceChildren();
@@ -198,6 +205,17 @@
                     && this.speedFilters.size < Object.keys(speedometerNeedles).length;
                 if (filtersBySpeed && !this.speedFilters.has(option.dataset.speedTier || "")) {
                     return;
+                }
+                const qualityTiers = ["high", "mid", "low"];
+                if (this.qualityFilters.size > 0) {
+                    const qualityTier = option.dataset.qualityTier || "";
+                    if (!qualityTier) return;
+                    if (
+                        this.qualityFilters.size < qualityTiers.length
+                        && !this.qualityFilters.has(qualityTier)
+                    ) {
+                        return;
+                    }
                 }
                 const matches = text.toLocaleLowerCase().includes(needle)
                     || value.toLocaleLowerCase().includes(needle);
@@ -270,6 +288,16 @@
                     button.addEventListener("click", () => {
                         instance.toggleSpeedFilter(tier);
                         const active = instance.speedFilters.has(tier);
+                        button.classList.toggle("is-active", active);
+                        button.setAttribute("aria-pressed", String(active));
+                    });
+                });
+
+                container.querySelectorAll("[data-model-quality-filter]").forEach((button) => {
+                    const tier = button.dataset.modelQualityFilter;
+                    button.addEventListener("click", () => {
+                        instance.toggleQualityFilter(tier);
+                        const active = instance.qualityFilters.has(tier);
                         button.classList.toggle("is-active", active);
                         button.setAttribute("aria-pressed", String(active));
                     });
