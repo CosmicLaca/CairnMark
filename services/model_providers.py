@@ -1391,6 +1391,14 @@ class ModelProviderService:
             )
             if speed:
                 entry.update(speed)
+            quality = self.model_quality.for_model(
+                entry["model"], provider=entry["provider"]
+            )
+            if quality:
+                entry["quality_votes"] = quality["votes"]
+                entry["quality_score"] = quality["quality_score"]
+                entry["quality_level"] = quality["quality_level"]
+                entry["quality_average"] = quality["average"]
         return models
 
     def _live_single_model(self, provider):

@@ -52,6 +52,29 @@
         );
     };
 
+    const createQualityBadge = (option) => {
+        const score = Number(option?.dataset.qualityScore);
+        const votes = Number(option?.dataset.qualityVotes);
+        const level = String(option?.dataset.qualityLevel || "").trim();
+        const average = Number(option?.dataset.qualityAverage);
+        if (!Number.isFinite(score) || !Number.isFinite(votes) || votes < 3) return null;
+        const normalized = Math.max(0, Math.min(5, score));
+        const badge = document.createElement("span");
+        badge.className = `model-quality-badge${level ? ` model-quality-badge--${level}` : ""}`;
+        badge.style.setProperty("--quality-deg", `${(normalized / 5) * 360}deg`);
+        const value = document.createElement("span");
+        value.className = "model-quality-badge-value";
+        value.textContent = normalized.toFixed(1);
+        const avgText = Number.isFinite(average) ? average.toFixed(2) : normalized.toFixed(2);
+        const levelText = level ? ` · ${level}` : "";
+        const tooltip = `${normalized.toFixed(2)} weighted quality${levelText} · ${avgText} avg · ${Math.round(votes)} ratings`;
+        badge.dataset.tooltip = tooltip;
+        badge.setAttribute("aria-label", tooltip);
+        badge.title = tooltip;
+        badge.appendChild(value);
+        return badge;
+    };
+
     const setOptionContent = (target, option, fallback) => {
         const label = document.createElement("span");
         label.className = "searchable-select-option-label";
@@ -59,6 +82,8 @@
         target.replaceChildren(label);
         const speedometer = createSpeedometer(option);
         if (speedometer) target.appendChild(speedometer);
+        const quality = createQualityBadge(option);
+        if (quality) target.appendChild(quality);
     };
 
     class SearchableModelSelect {

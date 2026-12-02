@@ -340,8 +340,8 @@
 
 .model-speedometer svg {
     display: block;
-    width: 20px;
-    height: 16px;
+    width: 24px;
+    height: 24px;
     overflow: visible;
 }
 
@@ -400,14 +400,13 @@
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: conic-gradient(
         var(--quality-color) var(--quality-deg),
         rgba(102, 116, 110, 0.22) 0deg
     );
-    color: var(--quality-color);
     font-family: Consolas, "Courier New", monospace;
     font-size: 0.44rem;
     font-weight: 700;
@@ -418,7 +417,7 @@
 .model-quality-badge::before {
     content: "";
     position: absolute;
-    inset: 2.5px;
+    inset: 2px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.92);
 }

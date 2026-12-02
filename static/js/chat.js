@@ -1819,6 +1819,12 @@
             setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
         });
         actions.append(toggleBtn, copyBtn);
+        if (
+            !message.classList.contains("chat-message--compacted")
+            && !message.classList.contains("chat-message--error")
+        ) {
+            actions.appendChild(createQualityStars(message));
+        }
         if (!message.classList.contains("chat-message--compacted")) {
             const feedback = Number(message.dataset.feedback ?? 1);
             message.dataset.feedback = String(feedback);
@@ -1842,14 +1848,7 @@
             feedbackWrap.append(upBtn, downBtn);
             actions.appendChild(feedbackWrap);
         }
-        message.append(separator);
-        if (
-            !message.classList.contains("chat-message--compacted")
-            && !message.classList.contains("chat-message--error")
-        ) {
-            message.appendChild(createQualityStars(message));
-        }
-        message.appendChild(actions);
+        message.append(separator, actions);
     };
 
     const sqlTimestamp = (value) => {

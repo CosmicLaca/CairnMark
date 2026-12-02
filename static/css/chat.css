@@ -851,6 +851,17 @@
     margin: 0 0 0.25rem;
 }
 
+.chat-message-actions .chat-quality {
+    flex: 1 1 0;
+    width: auto;
+    margin: 0;
+    min-width: 0;
+}
+
+.chat-message-actions .chat-quality + .chat-feedback {
+    margin-left: 0;
+}
+
 .chat-quality-stars {
     display: inline-flex;
     gap: 2px;
