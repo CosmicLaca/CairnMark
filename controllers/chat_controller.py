@@ -624,7 +624,7 @@ class ChatController:
         for parent, siblings in siblings_by_parent.items():
             if not parent:
                 for sibling in siblings:
-                    if (sibling.get("feedback") or 1) == 0:
+                    if sibling.get("feedback", 1) == 0:
                         continue
                     keep_ids.add(sibling.get("id"))
                 continue
@@ -636,7 +636,7 @@ class ChatController:
                 )
             if chosen is None:
                 chosen = siblings[0]
-            if (chosen.get("feedback") or 1) == 0:
+            if chosen.get("feedback", 1) == 0:
                 excluded_parent_ids.add(parent)
                 continue
             keep_ids.add(chosen.get("id"))
