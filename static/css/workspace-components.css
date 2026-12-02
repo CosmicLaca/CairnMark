@@ -306,11 +306,11 @@
     align-items: center;
     gap: 7px;
     width: 100%;
-    padding: 8px 10px;
+    padding: 5px 10px;
     color: var(--ink);
     border: 1px solid transparent;
     border-radius: 2px 9px 2px 2px;
-    background: transparent;
+    background: #00000008;
     font: inherit;
     font-size: 0.82rem;
     text-align: left;
