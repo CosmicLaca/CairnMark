@@ -96,6 +96,8 @@ Each of your messages has three icons:
 - **Re-use** puts the message back in the message box for editing and resending.
 - **Answer again** sends the message again with the current model and settings and adds the answer as a response tab (3.3).
 
+Hover over **Answer again** to preview the context for that request. Both context meters update to the history that would be sent from the hovered message onward. The preview follows the same rules as the real request: pairs excluded from history (3.4), unused response tabs, and messages after the hovered request are left out, while the latest compacted summary and **Prev. messages** (2.3) apply. Move the pointer away to restore the current conversation's values. The new answer uses the same context shown in the preview.
+
 <img src="chat-icons.jpg" width="90%" alt="Chat icons">
 
 Assistant bubbles have **Raw** (unformatted answer) and **Copy**.
