@@ -46,6 +46,9 @@
     let sessionCtxMode = null;
     let contextStatus = "idle";
     let compactRequestActive = false;
+    let forkContextPreviewUser = null;
+    let forkContextPreviewButton = null;
+    let forkContextPreviewLocked = false;
     const chatContext = new window.CairnmarkChatContextState(
         window.CairnmarkChatMessageTokens
     );
@@ -86,38 +89,70 @@
         });
     };
 
+    const contextMessageData = (element) => ({
+        input_tokens: Number(element.dataset.inputTokens || 0),
+        output_tokens: Number(element.dataset.outputTokens || 0),
+        compacted:
+            element.dataset.compacted === "true"
+            || element.classList.contains("chat-message--compacted"),
+    });
+
+    const contextMessagesFromDom = (
+        history,
+        { before = null, includeBefore = false, fromLatestCompaction = false } = {}
+    ) => {
+        if (!history) return [];
+        const compacted = fromLatestCompaction
+            ? Array.from(history.querySelectorAll(".chat-message--compacted"))
+            : [];
+        const boundary = compacted.length ? compacted[compacted.length - 1] : null;
+        let boundaryPassed = !boundary;
+        const scoped = [];
+        for (const element of history.querySelectorAll(".chat-message")) {
+            if (before && element === before) break;
+            if (!boundaryPassed) {
+                if (element !== boundary) continue;
+                boundaryPassed = true;
+            }
+            scoped.push(element);
+        }
+        const excludedUserIds = new Set();
+        scoped.forEach((element) => {
+            if (!element.classList.contains("chat-message--assistant")) return;
+            const compacted = element.classList.contains("chat-message--compacted");
+            const panel = element.closest(".chat-response-tab-panel");
+            if (panel && !compacted && !panel.classList.contains("is-active")) return;
+            if (String(element.dataset.feedback ?? "1") !== "0") return;
+            const parent = String(element.dataset.parent || "");
+            if (parent && parent !== "0") excludedUserIds.add(parent);
+        });
+        const messages = [];
+        scoped.forEach((element) => {
+            const compacted = element.classList.contains("chat-message--compacted");
+            const panel = element.closest(".chat-response-tab-panel");
+            if (panel && !compacted && !panel.classList.contains("is-active")) return;
+            const isAssistant = element.classList.contains("chat-message--assistant");
+            const isUser = element.classList.contains("chat-message--user");
+            if (isAssistant && String(element.dataset.feedback ?? "1") === "0") return;
+            if (isUser && excludedUserIds.has(String(element.dataset.messageId || ""))) {
+                return;
+            }
+            if (!isAssistant && !isUser) return;
+            messages.push(contextMessageData(element));
+        });
+        if (includeBefore && before) {
+            // A fork re-sends the clicked user request, so its tokens belong to
+            // the forked prompt even when the request predates compaction.
+            messages.push(contextMessageData(before));
+        }
+        return messages;
+    };
+
     const rebuildChatContextFromDom = () => {
         const history = activeChatHistory || document.querySelector(".chat-history");
         if (!history) return;
         syncHistoryExcludedStyles(history);
-        const excludedUserIds = new Set();
-        history.querySelectorAll(".chat-message--assistant").forEach((el) => {
-            const panel = el.closest(".chat-response-tab-panel");
-            if (panel && !panel.classList.contains("is-active")) return;
-            if (String(el.dataset.feedback ?? "1") === "0") {
-                const parent = String(el.dataset.parent || "");
-                if (parent && parent !== "0") {
-                    excludedUserIds.add(parent);
-                }
-            }
-        });
-        const messages = [];
-        history.querySelectorAll(".chat-message").forEach((el) => {
-            const panel = el.closest(".chat-response-tab-panel");
-            if (panel && !panel.classList.contains("is-active")) return;
-            const isAssistant = el.classList.contains("chat-message--assistant");
-            const isUser = el.classList.contains("chat-message--user");
-            if (isAssistant && String(el.dataset.feedback ?? "1") === "0") return;
-            if (isUser && excludedUserIds.has(String(el.dataset.messageId || ""))) return;
-            messages.push({
-                input_tokens: Number(el.dataset.inputTokens || 0),
-                output_tokens: Number(el.dataset.outputTokens || 0),
-                compacted:
-                    el.dataset.compacted === "true"
-                    || el.classList.contains("chat-message--compacted"),
-            });
-        });
-        chatContext.replace(messages);
+        chatContext.replace(contextMessagesFromDom(history));
     };
     window.setActiveChatTokenState = (uuid) => {
         const nextUuid = String(uuid || "");
@@ -7348,7 +7383,37 @@
 
     const updateTokenUsage = () => {
         if (!tokenUsageEl) return;
-        const usage = chatContext.usage(contextSelection());
+        if (forkContextPreviewUser && !forkContextPreviewUser.isConnected) {
+            forkContextPreviewUser = null;
+            forkContextPreviewButton = null;
+        }
+        if (forkContextPreviewUser && !forkContextPreviewLocked) {
+            const previewPanel = forkContextPreviewUser.closest("[data-chat-tab-panel]");
+            if (previewPanel && !previewPanel.classList.contains("is-active")) {
+                forkContextPreviewUser = null;
+                forkContextPreviewButton = null;
+            }
+        }
+        const normalUsage = chatContext.usage(contextSelection());
+        let usage = normalUsage;
+        if (forkContextPreviewUser) {
+            const preview = new window.CairnmarkChatContextState(
+                contextMessagesFromDom(
+                    forkContextPreviewUser.closest(".chat-history")
+                        || activeChatHistory,
+                    {
+                        before: forkContextPreviewUser,
+                        includeBefore: true,
+                        fromLatestCompaction: true,
+                    }
+                )
+            );
+            preview.setMaxTokens(chatContext.maxTokens);
+            usage = preview.usage({
+                ...contextSelection(),
+                keepCurrent: true,
+            });
+        }
         if (usage.max) {
             const { used, max, percent } = usage;
             tokenUsageEl.textContent = `${used} / ${max} (${percent}%)`;
@@ -7366,7 +7431,6 @@
                     "chat-context-bar-fill--loading"
                 );
             }
-            let overLimit = false;
             if (percent <= 75) {
                 tokenUsageEl.classList.add("chat-token-usage--ok");
                 if (contextBarFillEl) contextBarFillEl.classList.add("chat-context-bar-fill--ok");
@@ -7376,16 +7440,9 @@
             } else {
                 tokenUsageEl.classList.add("chat-token-usage--over");
                 if (contextBarFillEl) contextBarFillEl.classList.add("chat-context-bar-fill--over");
-                overLimit = true;
             }
             if (contextBarFillEl) {
                 contextBarFillEl.style.width = `${Math.min(100, Math.max(0, percent))}%`;
-            }
-            if (sendBtn) {
-                sendBtn.disabled = overLimit;
-                sendBtn.title = overLimit
-                    ? "The context window not enough to send new message"
-                    : "";
             }
         } else {
             if (contextStatus === "checking") {
@@ -7422,10 +7479,13 @@
                     contextBarFillEl.classList.add("chat-context-bar-fill--warn");
                 }
             }
-            if (sendBtn) {
-                sendBtn.disabled = false;
-                sendBtn.title = "";
-            }
+        }
+        const normalOverLimit = Boolean(normalUsage.max) && normalUsage.percent > 95;
+        if (sendBtn) {
+            sendBtn.disabled = normalOverLimit;
+            sendBtn.title = normalOverLimit
+                ? "The context window not enough to send new message"
+                : "";
         }
         updateCompactButtonVisibility();
     };
@@ -7780,6 +7840,54 @@
             btn.setAttribute("aria-label", tooltip);
         });
     };
+
+    const previewForkContext = (userMessageEl, button) => {
+        if (!userMessageEl) return;
+        forkContextPreviewUser = userMessageEl;
+        forkContextPreviewButton = button || null;
+        updateTokenUsage();
+    };
+
+    const clearForkContextPreview = (button = null) => {
+        if (forkContextPreviewLocked) return;
+        if (button && forkContextPreviewButton && forkContextPreviewButton !== button) {
+            return;
+        }
+        forkContextPreviewUser = null;
+        forkContextPreviewButton = null;
+        updateTokenUsage();
+    };
+
+    const releaseForkContextPreview = (button) => {
+        if (button && forkContextPreviewButton !== button) return;
+        forkContextPreviewLocked = false;
+        if (button && button.isConnected && button.matches(":hover")) return;
+        const hovered = document.querySelector(".chat-user-fork-button:hover");
+        if (hovered) {
+            const userMessageEl = hovered.closest(".chat-message--user");
+            if (userMessageEl) {
+                previewForkContext(userMessageEl, hovered);
+                return;
+            }
+        }
+        clearForkContextPreview();
+    };
+
+    document.addEventListener("mouseover", (event) => {
+        if (forkContextPreviewLocked || !(event.target instanceof Element)) return;
+        const button = event.target.closest(".chat-user-fork-button");
+        if (!button || button.contains(event.relatedTarget)) return;
+        const userMessageEl = button.closest(".chat-message--user");
+        if (userMessageEl) previewForkContext(userMessageEl, button);
+    });
+
+    document.addEventListener("mouseout", (event) => {
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest(".chat-user-fork-button");
+        if (!button || button.contains(event.relatedTarget)) return;
+        clearForkContextPreview(button);
+    });
+
     modelSelect?.addEventListener("change", updateForkButtonTooltips);
     modelSelect?.addEventListener("change", updateMoreParamsButtonState);
     saveSpNameInput?.addEventListener("keydown", (event) => {
@@ -7922,7 +8030,12 @@
             : null;
         if (!forkBtn) return;
         const userMessageEl = forkBtn.closest(".chat-message--user");
-        if (userMessageEl) handleForkResponse(userMessageEl);
+        if (!userMessageEl) return;
+        forkContextPreviewLocked = true;
+        previewForkContext(userMessageEl, forkBtn);
+        Promise.resolve(handleForkResponse(userMessageEl)).finally(() => {
+            releaseForkContextPreview(forkBtn);
+        });
     });
 
     const groupPersistedResponseTabs = () => {

@@ -29,7 +29,7 @@
             this.maxTokens = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
         }
 
-        selected({ allPrevious = false, historyLimit = "" } = {}) {
+        selected({ allPrevious = false, historyLimit = "", keepCurrent = false } = {}) {
             const lastCompacted = this.messages.findLastIndex(
                 (message) => Boolean(message && message.compacted)
             );
@@ -38,7 +38,19 @@
                 : this.messages.slice();
             const rawLimit = String(historyLimit ?? "").trim();
             const limit = rawLimit ? Number.parseInt(rawLimit, 10) : Number.NaN;
-            if (allPrevious || !Number.isFinite(limit) || limit < 0) return active;
+            if (allPrevious || !Number.isFinite(limit)) return active;
+            if (keepCurrent) {
+                // Mirror the server's selected_history(keep_current=True): the
+                // current message is always kept and the limit applies only
+                // to the messages before it.
+                const current = active.slice(-1);
+                const previous = active.slice(0, -1);
+                if (limit <= 0) return current;
+                return previous.slice(
+                    Math.max(0, previous.length - (limit * 2))
+                ).concat(current);
+            }
+            if (limit < 0) return active;
             if (active.length === 0 || limit <= 0) return [];
             return active.slice(Math.max(0, active.length - (limit * 2)));
         }
