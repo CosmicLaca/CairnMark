@@ -9,26 +9,51 @@ from pathlib import Path
 from flask import current_app
 
 
-TAG_PATTERN = re.compile(r"#[\w-]{1,80}", flags=re.UNICODE)
+TAG_SPLIT_RE = re.compile(r"[;,\n\r\t]+")
+TAG_HASH_RE = re.compile(r"#[\w-]{1,80}", flags=re.UNICODE)
+TAG_CLEAN_RE = re.compile(r"[^\w\s-]", flags=re.UNICODE)
+TAG_WS_RE = re.compile(r"\s+")
 
 
 def normalize_tags(text):
-    """Return a space-separated string of unique hashtags in order."""
-    found = TAG_PATTERN.findall(str(text or ""))
+    """Return canonical semicolon-separated keywords: `word1; word2;`."""
+    raw = str(text or "").strip()
+    if not raw:
+        return ""
+    # Accept legacy "#tag" format and new semicolon/comma-separated keywords.
+    if ";" in raw or "," in raw or "\n" in raw or "\r" in raw:
+        parts = TAG_SPLIT_RE.split(raw)
+    elif TAG_HASH_RE.search(raw):
+        parts = TAG_HASH_RE.findall(raw)
+    else:
+        parts = TAG_SPLIT_RE.split(raw)
+
     seen = set()
     ordered = []
-    for tag in found:
-        key = tag.lower()
-        if key in seen:
+    for part in parts:
+        token = str(part or "").strip().lower()
+        token = token.lstrip("#")
+        token = TAG_CLEAN_RE.sub(" ", token)
+        token = TAG_WS_RE.sub("-", token).strip("-_")
+        if not token:
             continue
-        seen.add(key)
-        ordered.append(tag)
-    return " ".join(ordered)
+        # Keep keywords compact and useful for search/embedding.
+        token = token[:80].strip("-_")
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        ordered.append(token)
+    if not ordered:
+        return ""
+    return "; ".join(ordered) + ";"
 
 
 def parse_tags(text):
-    """Return hashtags from stored text in order."""
-    return TAG_PATTERN.findall(str(text or ""))
+    """Return normalized keywords from stored text in order."""
+    normalized = normalize_tags(text)
+    if not normalized:
+        return []
+    return [part.strip() for part in normalized.split(";") if part.strip()]
 
 
 def embedding_root(app=None):

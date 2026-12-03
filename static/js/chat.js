@@ -1795,6 +1795,8 @@
     const chatTagResponseStatus = document.querySelector("[data-chat-tag-response-status]");
     const chatTagSaveResponseBtn = document.querySelector("[data-chat-tag-save-response]");
     const chatTagGenerateResponseBtn = document.querySelector("[data-chat-tag-generate-response]");
+    const chatTagReembedResponseBtn = document.querySelector("[data-chat-tag-reembed-response]");
+    const chatTagDeleteResponseBtn = document.querySelector("[data-chat-tag-delete-response]");
     const chatTagSaveSettingsBtn = document.querySelector("[data-chat-tag-save-settings]");
     const chatTagSettingsOpenBtn = document.querySelector("[data-chat-tag-settings-open]");
     let chatTagModalMessageId = null;
@@ -2020,7 +2022,10 @@
 
     chatTagSaveResponseBtn?.addEventListener("click", async () => {
         if (!chatTagModalMessageId) return;
+        const original = chatTagSaveResponseBtn.textContent;
         chatTagSaveResponseBtn.disabled = true;
+        chatTagSaveResponseBtn.classList.add("is-loading");
+        chatTagSaveResponseBtn.textContent = "Saving...";
         try {
             const response = await fetch(`/chat/message/${encodeURIComponent(chatTagModalMessageId)}/tags`, {
                 method: "POST",
@@ -2037,6 +2042,8 @@
             if (chatTagResponseStatus) chatTagResponseStatus.textContent = error.message || "Save failed";
         } finally {
             chatTagSaveResponseBtn.disabled = false;
+            chatTagSaveResponseBtn.classList.remove("is-loading");
+            chatTagSaveResponseBtn.textContent = original;
         }
     });
 
@@ -2069,6 +2076,72 @@
             chatTagGenerateResponseBtn.disabled = false;
             chatTagGenerateResponseBtn.classList.remove("is-loading");
             chatTagGenerateResponseBtn.textContent = original;
+        }
+    });
+
+    chatTagReembedResponseBtn?.addEventListener("click", async () => {
+        if (!chatTagModalMessageId) return;
+        const msg = activeChatHistory?.querySelector(`.chat-message[data-message-id="${CSS.escape(String(chatTagModalMessageId))}"]`);
+        const savedTags = String(msg?.dataset.tags || "").trim();
+        if (!savedTags) {
+            window.alert("No saved tags to embed. Save tags first.");
+            return;
+        }
+        const settings = chatTagSettings();
+        if (!settings.embedding_enabled || !String(settings.embedding_model || "").trim()) {
+            window.alert("Enable embedding and select an embedding model in Tag and search settings first.");
+            return;
+        }
+        const original = chatTagReembedResponseBtn.textContent;
+        chatTagReembedResponseBtn.disabled = true;
+        chatTagReembedResponseBtn.classList.add("is-loading");
+        chatTagReembedResponseBtn.textContent = "Embedding...";
+        if (chatTagResponseStatus) chatTagResponseStatus.textContent = "";
+        try {
+            const response = await fetch(`/chat/message/${encodeURIComponent(chatTagModalMessageId)}/tags/embed`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ tab_uuid: currentTabUuid() }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Embedding failed");
+            if (msg) applyTagStatusToMessage(msg, data.status);
+            if (chatTagResponseStatus) chatTagResponseStatus.textContent = "Embedding regenerated with current settings.";
+        } catch (error) {
+            if (chatTagResponseStatus) chatTagResponseStatus.textContent = error.message || "Embedding failed";
+            window.alert(error.message || "Embedding failed");
+        } finally {
+            chatTagReembedResponseBtn.disabled = false;
+            chatTagReembedResponseBtn.classList.remove("is-loading");
+            chatTagReembedResponseBtn.textContent = original;
+        }
+    });
+
+    chatTagDeleteResponseBtn?.addEventListener("click", async () => {
+        if (!chatTagModalMessageId) return;
+        if (!window.confirm("Delete all saved tags and embedding for this response?")) return;
+        const original = chatTagDeleteResponseBtn.textContent;
+        chatTagDeleteResponseBtn.disabled = true;
+        chatTagDeleteResponseBtn.textContent = "Deleting...";
+        if (chatTagResponseStatus) chatTagResponseStatus.textContent = "";
+        try {
+            const response = await fetch(`/chat/message/${encodeURIComponent(chatTagModalMessageId)}/tags/delete`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ tab_uuid: currentTabUuid() }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Delete failed");
+            const msg = activeChatHistory?.querySelector(`.chat-message[data-message-id="${CSS.escape(String(chatTagModalMessageId))}"]`);
+            if (msg) applyTagStatusToMessage(msg, data.status);
+            if (chatTagResponseTags) chatTagResponseTags.value = "";
+            if (chatTagResponseStatus) chatTagResponseStatus.textContent = "Tags and embedding deleted.";
+        } catch (error) {
+            if (chatTagResponseStatus) chatTagResponseStatus.textContent = error.message || "Delete failed";
+            window.alert(error.message || "Delete failed");
+        } finally {
+            chatTagDeleteResponseBtn.disabled = false;
+            chatTagDeleteResponseBtn.textContent = original;
         }
     });
 

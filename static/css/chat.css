@@ -5966,3 +5966,17 @@
     font-size: 12px;
     padding: 6px 12px;
 }
+
+/* ---- Response tag delete button ---- */
+.chat-tag-delete-response {
+    margin-right: auto;
+    color: #b04a39;
+    border-color: rgba(176, 74, 57, 0.38);
+    background: rgba(176, 74, 57, 0.08);
+}
+.chat-tag-delete-response:hover,
+.chat-tag-delete-response:focus-visible {
+    color: #fff;
+    border-color: #b04a39;
+    background: #b04a39;
+}

@@ -1,5 +1,6 @@
 """SQLite repository for messages, saved chats, and saved prompts."""
 
+import base64
 import json
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -167,6 +168,24 @@ SAVED_RECORDS = {
 _UNSET = object()
 
 
+
+def _normalize_tags_embedding(value):
+    """Return embedding bytes from bytes, memoryview, or base64 text."""
+    if isinstance(value, memoryview):
+        value = value.tobytes()
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return b""
+        try:
+            # validate=True rejects non-base64 chars; add padding if needed
+            padded = raw + "=" * (-len(raw) % 4)
+            return base64.b64decode(padded, validate=True)
+        except Exception:
+            return b""
+    return b""
 def _parse_list(value, *, csv_fallback=False):
     """Decode a stored JSON list, optionally accepting legacy CSV text."""
     if not value:
@@ -295,13 +314,7 @@ class ChatRepository:
             message["reply_speed_cold_start"] = bool(
                 message["reply_speed_cold_start"]
             )
-            raw_embedding = message.get("tags_embedding")
-            if isinstance(raw_embedding, memoryview):
-                raw_embedding = raw_embedding.tobytes()
-            message["tags_embedding"] = (
-                raw_embedding if isinstance(raw_embedding, (bytes, bytearray))
-                else b""
-            )
+            message["tags_embedding"] = _normalize_tags_embedding(message.get("tags_embedding"))
             message["tags"] = str(message.get("tags") or "")
             for field, default in MESSAGE_DEFAULTS.items():
                 if message[field] is None:
@@ -541,6 +554,8 @@ class ChatRepository:
         values["reply_speed_cold_start"] = int(
             bool(values["reply_speed_cold_start"])
         )
+        values["tags_embedding"] = _normalize_tags_embedding(values.get("tags_embedding"))
+        values["tags"] = str(values.get("tags") or "")
         return tuple(values.get(column) for column in MESSAGE_COLUMNS)
 
     def _replace(self, connection, messages, tab_uuid=None):

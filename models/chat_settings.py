@@ -31,9 +31,15 @@ MINERU_TIMEOUT_MAX = 30
 DEFAULT_AUTO_COMPACT_THRESHOLD = 75
 AUTO_COMPACT_THRESHOLD_MIN = 5
 AUTO_COMPACT_THRESHOLD_MAX = 100
-DEFAULT_TAG_PROMPT = (
+OLD_DEFAULT_TAG_PROMPT = (
     "Create #tags only about the previous assistant response for search engine. "
     "No need anything else just standard # tags about the provided previous content."
+)
+DEFAULT_TAG_PROMPT = (
+    "Extract 3-12 concise search keywords from the previous assistant response only. "
+    "Output keywords only: no hashtags, no numbering, no explanations. "
+    "Format exactly as: keyword1; keyword2; keyword3; "
+    "Use lowercase, normalize similar terms, prefer specific reusable keywords, and separate with '; '."
 )
 TAG_SEARCH_TARGETS = ("body", "tags", "both", "none")
 TAG_SEARCH_MODES = ("exact", "semantic")
@@ -537,8 +543,9 @@ class ChatSettingsRepository:
                 except Exception:
                     raw = defaults.get(field, {})
             normalized[field] = raw if isinstance(raw, dict) else defaults.get(field, {})
-        if "tag_prompt" in normalized and not normalized["tag_prompt"]:
-            normalized["tag_prompt"] = defaults.get("tag_prompt", DEFAULT_TAG_PROMPT)
+        if "tag_prompt" in normalized:
+            if not normalized["tag_prompt"] or normalized["tag_prompt"] == OLD_DEFAULT_TAG_PROMPT:
+                normalized["tag_prompt"] = defaults.get("tag_prompt", DEFAULT_TAG_PROMPT)
         if "endpoint" in normalized:
             normalized["endpoint"] = (
                 normalized["endpoint"].rstrip("/") or defaults["endpoint"]

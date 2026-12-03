@@ -935,14 +935,14 @@
         <div class="chat-tag-card-header">
           <div>
             <h3 class="chat-tag-card-title">Tags</h3>
-            <p class="chat-tag-card-desc">Use space-separated hashtags. Generate a preview with the tag model, then save when ready.</p>
+            <p class="chat-tag-card-desc">Keywords separated by semicolon and space. Generate a preview with the tag model, then save when ready.</p>
           </div>
         </div>
         <div class="chat-tag-card-body">
           <div class="chat-tag-field-block">
             <label class="chat-tag-field-label" for="chat-tag-response-tags">Tag list</label>
-            <p class="chat-tag-field-hint">Example: <code>#python #async #error-handling</code></p>
-            <textarea id="chat-tag-response-tags" class="system-prompt-textarea chat-tag-textarea" rows="5" data-chat-tag-response-tags placeholder="#tag1 #tag2 #tag3"></textarea>
+            <p class="chat-tag-field-hint">Example: <code>python; async-io; error-handling;</code></p>
+            <textarea id="chat-tag-response-tags" class="system-prompt-textarea chat-tag-textarea" rows="5" data-chat-tag-response-tags placeholder="word1; word2; word3;"></textarea>
           </div>
           <p class="field-hint chat-tag-status" data-chat-tag-response-status></p>
         </div>
@@ -950,7 +950,9 @@
     </div>
 
     <footer class="modal-footer">
+      <button type="button" class="chat-delete-button chat-tag-delete-response" data-chat-tag-delete-response>Delete tags</button>
       <button type="button" class="modal-cancel-button" data-chat-tag-generate-response>Generate tags</button>
+      <button type="button" class="modal-cancel-button" data-chat-tag-reembed-response>Regenerate embedding</button>
       <button type="button" class="modal-save-button" data-chat-tag-save-response>Save tags</button>
     </footer>
   </div>

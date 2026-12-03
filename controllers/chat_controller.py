@@ -458,6 +458,7 @@ class ChatController:
         resolved_quality = {}
         speed_reader = getattr(self.service, "model_speed", None)
         quality_reader = getattr(self.service, "model_quality_stats", None)
+        tag_settings = CHAT_SETTINGS.group("tag_search")
         enriched = []
         for message in messages:
             try:
@@ -522,7 +523,12 @@ class ChatController:
                 "model_context_window": current_window,
                 **metadata,
             }
-            enriched.append(self._reply_speed_display(enriched_message))
+            enriched_message = self._reply_speed_display(enriched_message)
+            public = dict(enriched_message)
+            public.pop("tags_embedding", None)
+            if public.get("role") == "assistant":
+                public["tag_status"] = self._tag_status(enriched_message, tag_settings)
+            enriched.append(public)
         return enriched
 
     def _parse_request(self):
@@ -1711,7 +1717,7 @@ class ChatController:
         if not tag_model or "::" not in tag_model:
             return {"error": "Select a tag generation model in tag settings."}, 400
         provider, model = tag_model.split("::", 1)
-        prompt = str(settings.get("tag_prompt") or "").strip() or "Create #tags only about the previous assistant response for search engine. No need anything else just standard # tags about the provided previous content"
+        prompt = str(settings.get("tag_prompt") or "").strip() or "Extract 3-12 concise search keywords from the previous assistant response only. Output keywords only: no hashtags, no numbering, no explanations. Format exactly as: keyword1; keyword2; keyword3; Use lowercase, normalize similar terms, prefer specific reusable keywords, and separate with '; '."
         messages = [
             {"role": "system", "content": prompt},
             {"role": "user", "content": content},
@@ -1816,6 +1822,43 @@ class ChatController:
         if embedding_warning:
             payload["warning"] = f"Tags saved, but embedding failed: {embedding_warning}"
         return jsonify(payload)
+
+    def reembed_message_tags(self, message_id):
+        self._bind_request_tab()
+        message = self.history.get_message(message_id)
+        if not message or message.get("role") != "assistant":
+            return jsonify({"error": "Assistant message not found."}), 404
+        tags = str(message.get("tags") or "").strip()
+        if not tags:
+            return jsonify({"error": "No saved tags to embed. Save tags first."}), 400
+        settings = CHAT_SETTINGS.group("tag_search")
+        if not settings.get("embedding_enabled"):
+            return jsonify({"error": "Enable embedding in Tag and search settings first."}), 400
+        embedding_model = str(settings.get("embedding_model") or "").strip()
+        if not embedding_model:
+            return jsonify({"error": "Select an embedding model in Tag and search settings first."}), 400
+        try:
+            embedding = self.tag_service.embed_text(tags, embedding_model)
+        except Exception as exc:
+            current_app.logger.exception("Tag re-embedding failed for message %s", message_id)
+            return jsonify({"error": f"Embedding failed: {exc}"}), 500
+        saved = self.history.set_message_tags(message_id, tags, embedding=embedding)
+        if not saved:
+            return jsonify({"error": "Assistant message not found."}), 404
+        updated = self.history.get_message(message_id) or {}
+        return jsonify({"message": self._public_message(updated, settings), "status": self._tag_status(updated, settings)})
+
+    def delete_message_tags(self, message_id):
+        self._bind_request_tab()
+        message = self.history.get_message(message_id)
+        if not message or message.get("role") != "assistant":
+            return jsonify({"error": "Assistant message not found."}), 404
+        deleted = self.history.set_message_tags(message_id, "", embedding=b"")
+        if not deleted:
+            return jsonify({"error": "Assistant message not found."}), 404
+        settings = CHAT_SETTINGS.group("tag_search")
+        updated = self.history.get_message(message_id) or {}
+        return jsonify({"message": self._public_message(updated, settings), "status": self._tag_status(updated, settings)})
 
     def search_chat(self):
         self._bind_request_tab()

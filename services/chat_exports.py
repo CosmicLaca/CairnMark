@@ -1,5 +1,6 @@
 """Atomic JSON export support for active and saved chats."""
 
+import base64
 import json
 import os
 import re
@@ -59,12 +60,23 @@ class ChatExportRepository:
         filename = (
             f"Exported-{stem_name}-{moment.strftime(FILENAME_TIMESTAMP_FORMAT)}.json"
         )
+        safe_messages = []
+        for message in messages:
+            item = dict(message)
+            embedding = item.get("tags_embedding")
+            if isinstance(embedding, memoryview):
+                embedding = embedding.tobytes()
+            if isinstance(embedding, (bytes, bytearray)) and embedding:
+                item["tags_embedding"] = base64.b64encode(bytes(embedding)).decode("ascii")
+            else:
+                item["tags_embedding"] = ""
+            safe_messages.append(item)
         payload = {
             "format": EXPORT_FORMAT,
             "version": EXPORT_VERSION,
             "exported_at": moment.strftime(SQL_TIMESTAMP_FORMAT),
             "source": {"type": source_type, "name": source_name},
-            "messages": messages,
+            "messages": safe_messages,
         }
         self._atomic_write(
             self.directory / filename,

@@ -199,6 +199,18 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/message/<int:message_id>/tags/embed",
+        "chat_reembed_message_tags",
+        chat_controller.reembed_message_tags,
+        ("POST",),
+    ),
+    (
+        "/chat/message/<int:message_id>/tags/delete",
+        "chat_delete_message_tags",
+        chat_controller.delete_message_tags,
+        ("POST",),
+    ),
+    (
         "/chat/search",
         "chat_search",
         chat_controller.search_chat,
