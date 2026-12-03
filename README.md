@@ -27,6 +27,7 @@ CairnMark puts local and hosted model providers in one browser interface. Reques
 - **Rich replies:** syntax-highlighted code with save buttons, HTML preview in the bubble, document download cards, inline image, audio and video previews, and webpage link screenshots.
 - **Model list:** capability flags (media, tools, reasoning) and relative speed ratings, both usable as filters.
 - **Attachments:** images, documents, audio, and video with FPS control and separate audio analysis, local or remote MinerU document processing, and a chat attachments accordion.
+- **Search on chat:** Auto or manual reponse #tags, keyword search and optional semantic search using local or remote embedding
 
 ---
 

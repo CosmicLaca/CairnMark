@@ -1618,6 +1618,11 @@ class ChatController:
                 settings["semantic_max_results"] = int(data["semantic_max_results"])
             except (TypeError, ValueError):
                 return jsonify({"error": "semantic_max_results must be an integer."}), 400
+        if "tag_generation_params" in data:
+            tgp = data.get("tag_generation_params")
+            if not isinstance(tgp, dict):
+                return jsonify({"error": "tag_generation_params must be an object."}), 400
+            settings["tag_generation_params"] = tgp
         saved = CHAT_SETTINGS.group("tag_search", settings)
         return jsonify({"message": "Tag/search settings saved.", "settings": saved})
 
@@ -1711,9 +1716,46 @@ class ChatController:
             {"role": "system", "content": prompt},
             {"role": "user", "content": content},
         ]
+        # Global tag-generation params (saved in tag search settings only).
+        saved_params = settings.get("tag_generation_params") or {}
+        if not isinstance(saved_params, dict):
+            saved_params = {}
+        allowed_non_local = {"temperature", "top_p", "top_k", "min_p", "max_tokens"}
+        params = dict(saved_params)
+        if provider != "llama.cpp":
+            params = {k: v for k, v in params.items() if k in allowed_non_local}
+
+        def _pnum(key, default):
+            v = params.get(key, default)
+            try:
+                return default if v is None or isinstance(v, bool) else float(v)
+            except (TypeError, ValueError):
+                return default
+
+        temperature = _pnum("temperature", 0.2)
+        top_p = _pnum("top_p", 1.0)
+        top_k = int(_pnum("top_k", 40))
+        min_p = _pnum("min_p", 0.05)
+        max_tokens_raw = params.get("max_tokens", 256)
+        try:
+            max_tokens = int(max_tokens_raw) if max_tokens_raw is not None and not isinstance(max_tokens_raw, bool) else 256
+        except (TypeError, ValueError):
+            max_tokens = 256
+        if max_tokens <= 0:
+            max_tokens = 256
+
+        extra_parameters = dict(params)
+        for k in ("temperature", "top_p", "top_k", "min_p", "max_tokens"):
+            extra_parameters.pop(k, None)
+        # Fixed tag-generation rules.
+        extra_parameters["enable_thinking"] = False
+        extra_parameters["cache_prompt"] = True
+        extra_parameters["stream"] = False
+
         try:
             raw, _usage = self.service.chat_completion_with_params(
-                provider, model, messages, 0.2, 1.0, 40, extra_parameters={}
+                provider, model, messages, temperature, top_p, top_k,
+                max_tokens=max_tokens, min_p=min_p, extra_parameters=extra_parameters
             )
         except Exception as exc:
             current_app.logger.exception("Tag generation failed for message %s", message_id)

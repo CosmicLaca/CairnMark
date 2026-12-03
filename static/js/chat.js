@@ -1791,6 +1791,7 @@
 
     const chatTagResponseModal = document.querySelector("[data-chat-tag-response-modal]");
     const chatTagSettingsModal = document.querySelector("[data-chat-tag-settings-modal]");
+    let updateChatTagParamsState = () => {};
     const chatTagResponseTags = document.querySelector("[data-chat-tag-response-tags]");
     const chatTagResponseStatus = document.querySelector("[data-chat-tag-response-status]");
     const chatTagSaveResponseBtn = document.querySelector("[data-chat-tag-save-response]");
@@ -1841,6 +1842,7 @@
         if (els.normalize) els.normalize.checked = settings.normalize_embeddings !== false;
         syncTagModeSwitch();
         syncEmbeddingEnabledSwitch();
+        updateChatTagParamsState();
     };
 
     const openChatTagResponseModal = (messageId = null) => {
@@ -2006,6 +2008,7 @@
             if (!response.ok) throw new Error(data.error || "Could not save tag settings.");
             setChatTagSettings(data.settings || payload);
             initChatSearchControls();
+            updateChatTagParamsState();
             document.querySelectorAll(".chat-message--assistant").forEach((msg) => {
                 const b = msg.querySelector("[data-chat-tag-btn]");
                 if (b) updateTagButton(b, msg);
@@ -4926,6 +4929,192 @@
         moreParamsCacheState.setAttribute("aria-label", tooltip);
         moreParamsCacheState.hidden = false;
     };
+
+    // ---- Tag generation parameters modal ----
+    const chatTagParamsModal = document.querySelector("[data-chat-tag-params-modal]");
+    const chatTagParamsOpenBtn = document.querySelector("[data-chat-tag-params-open]");
+    const chatTagParamsTitle = document.querySelector("[data-chat-tag-params-title]");
+    const chatTagParamsLoading = document.querySelector("[data-chat-tag-params-loading]");
+    const chatTagParamsContent = document.querySelector("[data-chat-tag-params-content]");
+    const chatTagParamsSaveBtn = document.querySelector("[data-chat-tag-params-save]");
+    const chatTagParamsUnsetBtn = document.querySelector("[data-chat-tag-params-unset]");
+    const chatTagParamsState = document.querySelector("[data-chat-tag-params-state]");
+
+    const setChatTagParamsLoading = (active) => { if (chatTagParamsLoading) chatTagParamsLoading.hidden = !active; };
+    const showChatTagParamsNote = (message) => {
+        if (!chatTagParamsContent) return;
+        const note = document.createElement("p");
+        note.className = "field-hint";
+        note.textContent = message;
+        chatTagParamsContent.appendChild(note);
+    };
+    const isTagParamFiltered = (key, value) => {
+        const name = String(key).toLowerCase();
+        if (name === "samplers" || name === "stream") return true;
+        if (value === null || value === undefined) return true;
+        if (typeof value === "string" && value.toLowerCase() === "none") return true;
+        return false;
+    };
+    const createTagParamInput = (key, value) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "field-group more-params-field";
+        const labelText = labelForParam(key);
+        const labelRow = document.createElement("div");
+        labelRow.className = "more-params-label";
+        const label = document.createElement("label");
+        label.textContent = labelText;
+        label.setAttribute("for", `tag-param-${key}`);
+        labelRow.append(label, createParameterInfo(key, labelText));
+        wrapper.appendChild(labelRow);
+        let input;
+        if (typeof value === "boolean") {
+            const switchWrap = document.createElement("label");
+            switchWrap.className = "more-params-switch";
+            input = document.createElement("input");
+            input.type = "checkbox";
+            input.checked = value;
+            input.className = "more-params-switch-input";
+            const knob = document.createElement("span");
+            knob.className = "more-params-switch-knob";
+            switchWrap.appendChild(input);
+            switchWrap.appendChild(knob);
+            wrapper.appendChild(switchWrap);
+        } else if (typeof value === "number") {
+            input = document.createElement("input");
+            input.type = "number";
+            input.step = Number.isInteger(value) ? "1" : "0.01";
+            input.value = value;
+            wrapper.appendChild(input);
+        } else if (Array.isArray(value)) {
+            input = document.createElement("input");
+            input.type = "text";
+            input.value = JSON.stringify(value);
+            wrapper.appendChild(input);
+        } else {
+            input = document.createElement("input");
+            input.type = "text";
+            input.value = value == null ? "" : String(value);
+            wrapper.appendChild(input);
+        }
+        input.id = `tag-param-${key}`;
+        input.name = key;
+        input.setAttribute("data-chat-tag-param", key);
+        return wrapper;
+    };
+    const renderChatTagParams = (params) => {
+        if (!chatTagParamsContent) return;
+        chatTagParamsContent.replaceChildren();
+        const grid = document.createElement("div");
+        grid.className = "more-params-grid";
+        const keys = Object.keys(params || {}).filter((key) => !isTagParamFiltered(key, params[key]));
+        if (!keys.length) { showChatTagParamsNote("No parameters available."); return; }
+        keys.forEach((key) => grid.appendChild(createTagParamInput(key, params[key])));
+        chatTagParamsContent.appendChild(grid);
+    };
+    const collectChatTagParams = () => {
+        const params = {};
+        if (!chatTagParamsContent) return params;
+        chatTagParamsContent.querySelectorAll("[data-chat-tag-param]").forEach((input) => {
+            const key = input.getAttribute("data-chat-tag-param");
+            if (!key) return;
+            if (input.type === "checkbox") { params[key] = input.checked; return; }
+            const raw = String(input.value ?? "").trim();
+            if (!raw) return;
+            if (input.type === "number") {
+                const value = Number(raw);
+                if (Number.isFinite(value)) params[key] = value;
+                return;
+            }
+            if (raw.startsWith("[") || raw.startsWith("{")) {
+                try { params[key] = JSON.parse(raw); return; } catch (_) {}
+            }
+            params[key] = raw;
+        });
+        return params;
+    };
+    updateChatTagParamsState = () => {
+        if (!chatTagParamsState) return;
+        const saved = chatTagSettings().tag_generation_params || {};
+        const active = saved && typeof saved === "object" && Object.keys(saved).length > 0;
+        chatTagParamsState.textContent = active ? "SET" : "UNSET";
+        chatTagParamsState.classList.toggle("more-params-state-sign--set", active);
+        chatTagParamsState.classList.toggle("more-params-state-sign--unset", !active);
+        chatTagParamsState.hidden = false;
+    };
+    const defaultTagParamsForNonLocal = () => ({
+        temperature: 0.2, top_p: 0.9, top_k: 40, min_p: 0.05, max_tokens: 256,
+    });
+    const openChatTagParamsModal = async () => {
+        if (!chatTagParamsModal) return;
+        const tagModelValue = document.querySelector("[data-chat-tag-model]")?.value || "";
+        const [provider, ...rest] = tagModelValue.split("::");
+        const model = rest.join("::").trim();
+        const providerName = (provider || "").trim();
+        if (chatTagParamsTitle) {
+            chatTagParamsTitle.textContent = model ? `Tag generation parameters for ${model}` : "Tag generation parameters";
+        }
+        chatTagParamsModal.hidden = false;
+        if (chatTagParamsContent) chatTagParamsContent.replaceChildren();
+        setChatTagParamsLoading(true);
+        const saved = chatTagSettings().tag_generation_params;
+        const hasSaved = saved && typeof saved === "object" && Object.keys(saved).length > 0;
+        if (hasSaved) { renderChatTagParams(saved); setChatTagParamsLoading(false); return; }
+        try {
+            if (providerName === "llama.cpp") {
+                if (!model) showChatTagParamsNote("Select a llama.cpp tag model to load its parameters.");
+                else {
+                    const payload = await api.request(`/setup_models/model_params?provider=${encodeURIComponent(providerName)}&model=${encodeURIComponent(model)}`);
+                    renderChatTagParams((payload && payload.params) || {});
+                }
+            } else {
+                renderChatTagParams(defaultTagParamsForNonLocal());
+            }
+        } catch (error) {
+            showChatTagParamsNote(`Failed to load parameters: ${error}`);
+        } finally {
+            setChatTagParamsLoading(false);
+        }
+    };
+    const closeChatTagParamsModal = () => { if (chatTagParamsModal) chatTagParamsModal.hidden = true; };
+    const saveChatTagParams = async () => {
+        const params = collectChatTagParams();
+        if (chatTagParamsSaveBtn) chatTagParamsSaveBtn.disabled = true;
+        try {
+            const response = await fetch("/chat/tag_search_settings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ ...chatTagSettings(), tag_generation_params: params }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Could not save tag generation parameters.");
+            setChatTagSettings(data.settings || { ...chatTagSettings(), tag_generation_params: params });
+            updateChatTagParamsState();
+            closeChatTagParamsModal();
+        } catch (error) { window.alert(error.message || "Save failed"); }
+        finally { if (chatTagParamsSaveBtn) chatTagParamsSaveBtn.disabled = false; }
+    };
+    const unsetChatTagParams = async () => {
+        if (chatTagParamsUnsetBtn) chatTagParamsUnsetBtn.disabled = true;
+        try {
+            const response = await fetch("/chat/tag_search_settings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ ...chatTagSettings(), tag_generation_params: {} }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Could not unset tag generation parameters.");
+            setChatTagSettings(data.settings || { ...chatTagSettings(), tag_generation_params: {} });
+            updateChatTagParamsState();
+            closeChatTagParamsModal();
+        } catch (error) { window.alert(error.message || "Unset failed"); }
+        finally { if (chatTagParamsUnsetBtn) chatTagParamsUnsetBtn.disabled = false; }
+    };
+    chatTagParamsOpenBtn?.addEventListener("click", openChatTagParamsModal);
+    chatTagParamsSaveBtn?.addEventListener("click", saveChatTagParams);
+    chatTagParamsUnsetBtn?.addEventListener("click", unsetChatTagParams);
+    document.querySelectorAll("[data-chat-tag-params-close]").forEach((btn) => btn.addEventListener("click", closeChatTagParamsModal));
+    chatTagParamsModal?.addEventListener("click", (event) => { if (event.target === chatTagParamsModal) closeChatTagParamsModal(); });
+    updateChatTagParamsState();
 
     const loadMoreParams = async (provider, model) => {
         if (moreParamsContent) moreParamsContent.replaceChildren();

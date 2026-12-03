@@ -1,5 +1,6 @@
 """SQLite persistence for chat form, switches, and attachment defaults."""
 
+import json
 from functools import partialmethod
 
 from config import PROJECT_ROOT
@@ -129,6 +130,7 @@ CREATE TABLE IF NOT EXISTS chat_tag_search_settings (
     semantic_threshold REAL NOT NULL DEFAULT 0.35,
     semantic_max_results INTEGER NOT NULL DEFAULT 20,
     normalize_embeddings INTEGER NOT NULL DEFAULT 1,
+    tag_generation_params TEXT NOT NULL DEFAULT '{{}}',
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 """
@@ -211,6 +213,7 @@ SETTINGS_STORE = SQLiteStore(
             "semantic_threshold": "REAL NOT NULL DEFAULT 0.35",
             "semantic_max_results": "INTEGER NOT NULL DEFAULT 20",
             "normalize_embeddings": "INTEGER NOT NULL DEFAULT 1",
+            "tag_generation_params": "TEXT NOT NULL DEFAULT '{}'",
         },
     },
     migrate=_migrate_chat_settings,
@@ -298,6 +301,7 @@ _SETTING_GROUPS = {
             "semantic_threshold",
             "semantic_max_results",
             "normalize_embeddings",
+            "tag_generation_params",
         ),
         "defaults": {
             "tag_mode": "manual",
@@ -313,6 +317,7 @@ _SETTING_GROUPS = {
             "semantic_threshold": DEFAULT_SEMANTIC_THRESHOLD,
             "semantic_max_results": DEFAULT_SEMANTIC_MAX_RESULTS,
             "normalize_embeddings": True,
+            "tag_generation_params": {},
         },
         "booleans": {
             "embedding_enabled",
@@ -339,6 +344,7 @@ _SETTING_GROUPS = {
                 SEMANTIC_THRESHOLD_MAX,
             ),
         },
+        "json": {"tag_generation_params"},
     },
 }
 
@@ -460,14 +466,16 @@ class ChatSettingsRepository:
         assignments = ",\n                ".join(
             f"{column} = excluded.{column}" for column in columns
         )
-        saved = [
-            int(values[column])
-            if column in spec.get("booleans", ())
-            else values[column] or None
-            if name == "mineru" and column == "api_key"
-            else values[column]
-            for column in columns
-        ]
+        saved = []
+        for column in columns:
+            if column in spec.get("booleans", ()):
+                saved.append(int(values[column]))
+            elif column in spec.get("json", ()):
+                saved.append(json.dumps(values.get(column) or {}, ensure_ascii=False))
+            elif name == "mineru" and column == "api_key":
+                saved.append(values[column] or None)
+            else:
+                saved.append(values[column])
         self.store.execute(
             f"""
             INSERT INTO {spec['table']} (id, {', '.join(columns)})
@@ -521,6 +529,14 @@ class ChatSettingsRepository:
             normalized[field] = float(value)
         for field in spec.get("text", ()):
             normalized[field] = str(normalized.get(field) or "").strip()
+        for field in spec.get("json", ()):
+            raw = normalized.get(field, defaults.get(field, {}))
+            if isinstance(raw, str):
+                try:
+                    raw = json.loads(raw)
+                except Exception:
+                    raw = defaults.get(field, {})
+            normalized[field] = raw if isinstance(raw, dict) else defaults.get(field, {})
         if "tag_prompt" in normalized and not normalized["tag_prompt"]:
             normalized["tag_prompt"] = defaults.get("tag_prompt", DEFAULT_TAG_PROMPT)
         if "endpoint" in normalized:

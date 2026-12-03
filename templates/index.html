@@ -996,6 +996,12 @@
               <option value="{{ model.provider }}::{{ model.model }}">{{ model.provider }}::{{ model.model }}</option>
               {% endfor %}
             </select>
+            <div class="chat-tag-params-row">
+              <button type="button" class="save-metadata-button chat-tag-params-button" data-chat-tag-params-open>
+                Set tag generation parameters
+              </button>
+              <span class="more-params-state-sign" data-chat-tag-params-state hidden>UNSET</span>
+            </div>
           </div>
 
           <div class="chat-tag-field-block">
@@ -1065,6 +1071,40 @@
     <footer class="modal-footer">
       <button type="button" class="modal-cancel-button" data-chat-tag-settings-close>Close</button>
       <button type="button" class="modal-save-button" data-chat-tag-save-settings>Save settings</button>
+    </footer>
+  </div>
+</div>
+
+<div class="modal more-params-modal" id="chat-tag-params-modal" data-chat-tag-params-modal hidden aria-modal="true" role="dialog" aria-labelledby="chat-tag-params-title">
+  <div class="modal-content">
+    <header class="modal-header">
+      <div>
+        <span class="modal-eyebrow">Tag generation</span>
+        <h2 id="chat-tag-params-title" data-chat-tag-params-title>Tag generation parameters</h2>
+        <p class="chat-tag-modal-subtitle">Global parameters used only for tag generation. These do not affect regular chat responses.</p>
+      </div>
+      <button type="button" class="close-modal-button" data-chat-tag-params-close>&times;</button>
+    </header>
+    <div class="modal-body">
+      <div class="more-params-loading" data-chat-tag-params-loading hidden>
+        <span class="chat-spinner" aria-hidden="true"></span>
+        <span>Loading parameters…</span>
+      </div>
+      <div data-chat-tag-params-content></div>
+    </div>
+    <footer class="modal-footer more-params-footer">
+      <div class="more-params-footer-left">
+        <button type="button" class="chat-delete-button" data-chat-tag-params-unset>
+          <span aria-hidden="true">×</span>
+          Unset saved parameters
+        </button>
+      </div>
+      <div class="more-params-footer-actions">
+        <button type="button" class="modal-cancel-button" data-chat-tag-params-close>Cancel</button>
+        <button type="button" class="modal-save-button" data-chat-tag-params-save>
+          <span aria-hidden="true">✓</span> Save
+        </button>
+      </div>
     </footer>
   </div>
 </div>

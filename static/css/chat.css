@@ -5954,3 +5954,15 @@
     .chat-tag-grid { grid-template-columns: 1fr; }
     .chat-tag-row { align-items: center; }
 }
+
+/* ---- Tag generation params button ---- */
+.chat-tag-params-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+}
+.chat-tag-params-button {
+    font-size: 12px;
+    padding: 6px 12px;
+}
