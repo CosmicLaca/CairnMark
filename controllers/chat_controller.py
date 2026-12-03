@@ -61,6 +61,34 @@ from services.model_providers import (
 from services.webpage_previews import WebpagePreviewService
 
 
+_SEARCH_STOPWORDS = None
+_SEARCH_STOPWORDS_MTIME = None
+
+
+def _load_search_stopwords():
+    """Load exact-search stopwords from static/search-stopwords.txt."""
+    global _SEARCH_STOPWORDS, _SEARCH_STOPWORDS_MTIME
+    path = Path(current_app.static_folder or (Path(current_app.root_path) / "static")) / "search-stopwords.txt"
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        _SEARCH_STOPWORDS, _SEARCH_STOPWORDS_MTIME = set(), None
+        return _SEARCH_STOPWORDS
+    if _SEARCH_STOPWORDS is not None and _SEARCH_STOPWORDS_MTIME == mtime:
+        return _SEARCH_STOPWORDS
+    words = set()
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip().lower()
+            if not line or line.startswith("#"):
+                continue
+            words.add(line)
+    except OSError:
+        words = set()
+    _SEARCH_STOPWORDS, _SEARCH_STOPWORDS_MTIME = words, mtime
+    return _SEARCH_STOPWORDS
+
+
 class ChatController:
     """Provide chat context and handle chat messages."""
 
@@ -1885,29 +1913,61 @@ class ChatController:
         excluded = []
         for op, phrase, word in raw_terms:
             term = phrase or word
+            quoted = bool(phrase)
             if not term:
                 continue
+            entry = {"term": term, "quoted": quoted}
             if op == "-":
-                excluded.append(term)
+                excluded.append(entry)
             else:
-                required.append(term)
+                required.append(entry)
         if not required and not excluded:
-            required = [query]
+            required = [{"term": query, "quoted": False}]
 
-        def _matches_text(text):
+        stopwords = _load_search_stopwords() if mode == "exact" else set()
+
+        def _filter_stopwords(entries):
+            if not stopwords:
+                return [e["term"] for e in entries]
+            filtered = []
+            for e in entries:
+                if e.get("quoted"):
+                    filtered.append(e["term"])
+                    continue
+                if str(e.get("term") or "").lower() in stopwords:
+                    continue
+                filtered.append(e["term"])
+            if filtered:
+                return filtered
+            # All unquoted terms were stopwords; keep originals to avoid empty search.
+            return [e["term"] for e in entries]
+
+        exact_required = _filter_stopwords(required)
+        exact_excluded = [e["term"] for e in excluded if e.get("quoted") or not stopwords or str(e.get("term") or "").lower() not in stopwords]
+        semantic_required = [e["term"] for e in required]
+        semantic_excluded = [e["term"] for e in excluded]
+
+        def _matches_text(text, req_terms=None, ex_terms=None):
             hay = str(text or "")
-            needle_terms = required
-            ex_terms = excluded
+            req_terms = required if req_terms is None else req_terms
+            ex_terms = excluded if ex_terms is None else ex_terms
+            # Backward compat if called with old-style string lists
+            if req_terms and isinstance(req_terms[0], dict):
+                req_terms = [e["term"] for e in req_terms]
+            if ex_terms and isinstance(ex_terms[0], dict):
+                ex_terms = [e["term"] for e in ex_terms]
             flags = 0 if case_sensitive else re.IGNORECASE
+
             def has(term):
                 if whole_word:
                     return re.search(rf"\b{re.escape(term)}\b", hay, flags) is not None
                 return (term in hay) if case_sensitive else (term.lower() in hay.lower())
-            if required and not all(has(t) for t in required):
+
+            if req_terms and not all(has(t) for t in req_terms):
                 return False
-            if any(has(t) for t in excluded):
+            if any(has(t) for t in ex_terms):
                 return False
-            return bool(required or excluded)
+            return bool(req_terms or ex_terms)
 
         matches = []
         notice = ""
@@ -1924,6 +1984,15 @@ class ChatController:
                     semantic_used = False
                     notice = "Semantic unavailable: using body word search"
                     query_emb = b""
+        if not semantic_used and not stopwords:
+            stopwords = _load_search_stopwords()
+            exact_required = _filter_stopwords(required)
+            exact_excluded = [
+                e["term"]
+                for e in excluded
+                if e.get("quoted") or str(e.get("term") or "").lower() not in stopwords
+            ]
+
         if semantic_used:
             threshold = float(settings.get("semantic_threshold") or 0.35)
             max_results = int(settings.get("semantic_max_results") or 20)
@@ -1942,13 +2011,13 @@ class ChatController:
                                 scored.append((score, m.get("id")))
                         else:
                             missing += 1
-                            if target in ("body", "both") and _matches_text(m.get("content") or ""):
+                            if target in ("body", "both") and _matches_text(m.get("content") or "", semantic_required, semantic_excluded):
                                 matches.append(m.get("id"))
                     elif target == "body":
-                        if _matches_text(m.get("content") or ""):
+                        if _matches_text(m.get("content") or "", semantic_required, semantic_excluded):
                             matches.append(m.get("id"))
                 elif role == "user" and include_user_requests:
-                    if _matches_text(m.get("content") or ""):
+                    if _matches_text(m.get("content") or "", semantic_required, semantic_excluded):
                         matches.append(m.get("id"))
             scored.sort(reverse=True)
             for _s, mid in scored[:max_results]:

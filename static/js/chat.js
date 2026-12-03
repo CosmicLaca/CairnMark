@@ -2189,17 +2189,41 @@
         });
     };
 
+    let chatSearchStopwords = new Set();
+    fetch("/static/search-stopwords.txt")
+        .then((r) => (r.ok ? r.text() : ""))
+        .then((t) => {
+            t.split(/\r?\n/).forEach((line) => {
+                const w = line.trim().toLowerCase();
+                if (w && !w.startsWith("#")) chatSearchStopwords.add(w);
+            });
+        })
+        .catch(() => {});
+
     const chatSearchPositiveTerms = (query) => {
         const terms = [];
         const re = /([+-]?)(?:"([^"]+)"|(\S+))/g;
         let m;
         while ((m = re.exec(String(query || ""))) !== null) {
             const op = m[1] || "";
+            const quoted = m[2] !== undefined;
             const term = m[2] || m[3] || "";
-            if (!term) continue;
-            if (op !== "-") terms.push(term);
+            if (!term || op === "-") continue;
+            if (!quoted && chatSearchStopwords.has(term.toLowerCase())) continue;
+            terms.push(term);
         }
-        return terms.length ? terms : (String(query || "").trim() ? [String(query).trim()] : []);
+        if (terms.length) return terms;
+        const raw = String(query || "").trim();
+        if (!raw) return [];
+        // If all unquoted terms were stopwords, keep original positive terms for highlighting.
+        const fallback = [];
+        const re2 = /([+-]?)(?:"([^"]+)"|(\S+))/g;
+        while ((m = re2.exec(raw)) !== null) {
+            const op = m[1] || "";
+            const term = m[2] || m[3] || "";
+            if (term && op !== "-") fallback.push(term);
+        }
+        return fallback.length ? fallback : [raw];
     };
 
     const highlightChatSearchInElement = (root, params) => {
