@@ -5703,3 +5703,66 @@
     flex: 0 0 1px;
     align-self: center;
 }
+
+/* ---- Search submit composite control (semantic toggle + search button) ---- */
+.chat-search-submit-control {
+    display: inline-flex;
+    align-items: stretch;
+    height: 28px;
+    border: 1px solid #7ab987;
+    border-radius: 4px;
+    background: #dff3e3;
+    overflow: hidden;
+}
+.chat-search-submit-control .chat-search-mode-toggle.chat-toggle-switch {
+    flex: 0 0 36px;
+    min-height: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid rgba(122, 185, 135, 0.55);
+    background: rgba(122, 185, 135, 0.10);
+}
+.chat-search-submit-control .chat-search-mode-toggle .chat-toggle-switch-track {
+    width: 24px;
+    height: 14px;
+    padding: 2px;
+}
+.chat-search-submit-control .chat-search-mode-toggle .chat-toggle-switch-knob {
+    width: 8px;
+    height: 8px;
+}
+.chat-search-submit-control .chat-search-mode-toggle[aria-checked="true"] .chat-toggle-switch-knob {
+    transform: translateX(10px);
+}
+.chat-search-submit-control .chat-search-mode-toggle[aria-checked="true"] .chat-toggle-switch-track {
+    border-color: #3f9b88;
+    background: #6fd6c3;
+}
+.chat-search-submit-control .chat-search-submit {
+    border: 0;
+    border-radius: 0;
+    height: 100%;
+    padding: 0 12px;
+    background: transparent;
+    color: #1f5c2e;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.chat-search-submit-control .chat-search-submit:hover {
+    background: rgba(122, 185, 135, 0.18);
+}
+.chat-search-submit-control .chat-search-submit:active {
+    background: rgba(122, 185, 135, 0.28);
+}
+.chat-search-submit-control .chat-search-submit:focus-visible {
+    outline: 2px solid rgba(95, 166, 114, 0.35);
+    outline-offset: -2px;
+}
+.chat-search-submit-control:focus-within {
+    border-color: #5fa672;
+    box-shadow: 0 0 0 2px rgba(95, 166, 114, 0.15);
+}

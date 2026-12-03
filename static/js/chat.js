@@ -2248,6 +2248,7 @@
     });
     chatSearchMode?.addEventListener("click", () => {
         const isSemantic = chatSearchMode.getAttribute("aria-checked") === "true";
+        const label = document.querySelector("[data-chat-search-mode-label]");
         if (!isSemantic) {
             const s = chatTagSettings();
             if (!s.embedding_enabled || !String(s.embedding_model || "").trim()) {
@@ -2255,12 +2256,10 @@
                 return;
             }
             chatSearchMode.setAttribute("aria-checked", "true");
-            const label = document.querySelector("[data-chat-search-mode-label]");
-            if (label) label.textContent = "Semantic";
+            if (label) label.textContent = "Semantic search";
         } else {
             chatSearchMode.setAttribute("aria-checked", "false");
-            const label = document.querySelector("[data-chat-search-mode-label]");
-            if (label) label.textContent = "Exact";
+            if (label) label.textContent = "Exact search";
         }
         saveChatSearchSettings();
     });
@@ -2300,7 +2299,7 @@
             if (labelEl) labelEl.textContent = on ? onText : offText;
         };
         setChatSearchTarget(s.search_target || "tags");
-        setSearchSwitch(chatSearchMode, document.querySelector("[data-chat-search-mode-label]"), (s.search_mode || "exact") === "semantic", "Semantic", "Exact");
+        setSearchSwitch(chatSearchMode, document.querySelector("[data-chat-search-mode-label]"), (s.search_mode || "exact") === "semantic", "Semantic search", "Exact search");
         setSearchSwitch(chatSearchCase, null, Boolean(s.case_sensitive), "C. Sens.", "C. Sens.");
         setSearchSwitch(chatSearchWhole, null, Boolean(s.whole_word), "Match", "Match");
         setSearchSwitch(chatSearchUser, document.querySelector("[data-chat-search-user-label]"), Boolean(s.include_user_requests), "User", "User");
