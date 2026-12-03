@@ -184,6 +184,8 @@ Ask the model to name the exact tools it called.
 > Find a video named `sample.mp4` under `D:\Media` (or my chosen folder), then
 > inspect it and report duration, resolution, fps, and codec. List the exact MCP
 > tools you called.
+> 
+> <img src="tool-ffmpeg.jpg" width="90%" alt="Os Doctor MCP">
 
 **Expected result:** `find_video_path` then `get_video_info`, with a clear path
 and metadata summary. If multiple files match, the model should report which one
