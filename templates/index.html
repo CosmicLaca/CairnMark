@@ -154,16 +154,18 @@
 
     <div class="chat-tabs" data-chat-tabs>
       <div class="chat-search-bar" data-chat-search-bar>
-        <input type="search" class="chat-search-input" data-chat-search-input placeholder="Search in active chat…" aria-label="Search in active chat">
-        <span class="chat-control-stack chat-search-switch-stack">
-          <span class="chat-control-label" data-chat-search-mode-label>Exact search</span>
-          <div class="chat-search-submit-control">
-            <button type="button" class="chat-search-mode-toggle chat-toggle-switch" data-chat-search-mode role="switch" aria-checked="false" aria-label="Regular keyword search or semantic search" title="Regular keyword search or semantic search">
-              <span class="chat-toggle-switch-track" aria-hidden="true"><span class="chat-toggle-switch-knob"></span></span>
-            </button>
-            <button type="button" class="chat-search-submit" data-chat-search-submit>Search</button>
-          </div>
-        </span>
+        <div class="chat-search-merged">
+          <input type="search" class="chat-search-input" data-chat-search-input placeholder="Search in active chat…" aria-label="Search in active chat">
+          <span class="chat-control-stack chat-search-switch-stack">
+            <span class="chat-control-label" data-chat-search-mode-label>Exact search</span>
+            <div class="chat-search-submit-control">
+              <button type="button" class="chat-search-mode-toggle chat-toggle-switch" data-chat-search-mode role="switch" aria-checked="false" aria-label="Regular keyword search or semantic search" title="Regular keyword search or semantic search">
+                <span class="chat-toggle-switch-track" aria-hidden="true"><span class="chat-toggle-switch-knob"></span></span>
+              </button>
+              <button type="button" class="chat-search-submit" data-chat-search-submit>Search</button>
+            </div>
+          </span>
+        </div>
         <span class="chat-search-sep" aria-hidden="true"></span>
         <span class="chat-control-stack chat-search-switch-stack">
           <span class="chat-control-label" data-chat-search-target-body-label>Body</span>
