@@ -62,6 +62,7 @@ Global, service, and subtool switches limit what the model can call. Execution l
 - **[Official Time MCP example](manual/mcp-tools-examples-3.md)**
 - **[MinerU MCP installation and tests](manual/mcp-tools-examples-mineru.md)**
 - **[ComfyUI MCP settings and usage](manual/mcp-tools-examples-comfyui.md)**
+- **[OS info MCP settings and usage](manual/mcp-tools-examples-os.md)**
 
 ### Benchmark creation and checking (work in progress)
 
