@@ -485,8 +485,18 @@ class ChatRepository:
                 for msg in value:
                     if isinstance(msg, dict):
                         m = dict(msg)
-                        m.pop("tags_embedding", None)
                         m.pop("tag_status", None)
+                        embedding = m.get("tags_embedding")
+                        if isinstance(embedding, memoryview):
+                            embedding = embedding.tobytes()
+                        if isinstance(embedding, (bytes, bytearray)):
+                            m["tags_embedding"] = (
+                                base64.b64encode(bytes(embedding)).decode("ascii")
+                                if embedding
+                                else ""
+                            )
+                        else:
+                            m["tags_embedding"] = m.get("tags_embedding") or ""
                         clean.append(m)
                     else:
                         clean.append(msg)

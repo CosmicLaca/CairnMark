@@ -1893,6 +1893,7 @@
         message.dataset.tagState = String(status.state || "no_tags");
         const btn = message.querySelector("[data-chat-tag-btn]");
         if (btn) updateTagButton(btn, message);
+        window.syncChatSearchAvailability?.();
     };
 
     const updateTagButton = (btn, message) => {
@@ -2418,12 +2419,14 @@
     });
     [chatSearchTargetBody, chatSearchTargetTags].forEach((el) => {
         el?.addEventListener("click", () => {
+            if (el.disabled) return;
             const on = el.getAttribute("aria-checked") === "true";
             el.setAttribute("aria-checked", on ? "false" : "true");
             updateChatSearchSubmitState();
         });
     });
     chatSearchMode?.addEventListener("click", () => {
+        if (chatSearchMode.disabled) return;
         const isSemantic = chatSearchMode.getAttribute("aria-checked") === "true";
         const label = document.querySelector("[data-chat-search-mode-label]");
         if (!isSemantic) {
@@ -2467,7 +2470,47 @@
         }
     });
 
-    window.reapplyChatSearch = runChatSearch;
+    const syncChatSearchAvailability = () => {
+        const s = chatTagSettings();
+        const msgs = Array.from(activeChatHistory?.querySelectorAll(".chat-message--assistant") || []);
+        const hasTags = msgs.some((m) => String(m.dataset.tags || "").trim().length > 0);
+        const hasEmbeddings = msgs.some((m) => String(m.dataset.tagState || "") === "tags_embedded");
+
+        // #Tags switch
+        if (chatSearchTargetTags) {
+            chatSearchTargetTags.disabled = !hasTags;
+            chatSearchTargetTags.classList.toggle("is-disabled", !hasTags);
+            if (!hasTags) {
+                chatSearchTargetTags.setAttribute("aria-checked", "false");
+            } else {
+                const t = String(s.search_target || "tags").toLowerCase();
+                const wantTags = t === "tags" || t === "both";
+                chatSearchTargetTags.setAttribute("aria-checked", wantTags ? "true" : "false");
+            }
+        }
+
+        // Semantic/exact mode switch
+        if (chatSearchMode) {
+            const canSemantic = hasEmbeddings;
+            chatSearchMode.disabled = !canSemantic;
+            chatSearchMode.classList.toggle("is-disabled", !canSemantic);
+            if (!canSemantic) {
+                chatSearchMode.setAttribute("aria-checked", "false");
+                const label = document.querySelector("[data-chat-search-mode-label]");
+                if (label) label.textContent = "Exact search";
+            } else {
+                const wantSemantic = (s.search_mode || "exact") === "semantic";
+                chatSearchMode.setAttribute("aria-checked", wantSemantic ? "true" : "false");
+                const label = document.querySelector("[data-chat-search-mode-label]");
+                if (label) label.textContent = wantSemantic ? "Semantic search" : "Exact search";
+            }
+        }
+
+        // If both Body and Tags ended up false, keep Body on? No - user only said force tags false.
+        updateChatSearchSubmitState();
+    };
+    window.syncChatSearchAvailability = syncChatSearchAvailability;
+    window.reapplyChatSearch = () => { syncChatSearchAvailability(); runChatSearch(); };
 
     function initChatSearchControls() {
         const s = chatTagSettings();
@@ -2480,6 +2523,7 @@
         setSearchSwitch(chatSearchCase, null, Boolean(s.case_sensitive), "C. Sens.", "C. Sens.");
         setSearchSwitch(chatSearchWhole, null, Boolean(s.whole_word), "Match", "Match");
         setSearchSwitch(chatSearchUser, document.querySelector("[data-chat-search-user-label]"), Boolean(s.include_user_requests), "User", "User");
+        syncChatSearchAvailability();
         updateChatSearchSubmitState();
     }
     initChatSearchControls();
@@ -3408,6 +3452,7 @@
         if (typeof rebuildChatContextFromDom === "function") {
             rebuildChatContextFromDom();
         }
+        window.syncChatSearchAvailability?.();
     };
 
     const appendAssistantPayload = (payload) => {

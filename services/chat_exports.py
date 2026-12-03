@@ -68,6 +68,9 @@ class ChatExportRepository:
                 embedding = embedding.tobytes()
             if isinstance(embedding, (bytes, bytearray)) and embedding:
                 item["tags_embedding"] = base64.b64encode(bytes(embedding)).decode("ascii")
+            elif isinstance(embedding, str) and embedding.strip():
+                # Already base64 (e.g. loaded from saved chat JSON).
+                item["tags_embedding"] = embedding.strip()
             else:
                 item["tags_embedding"] = ""
             safe_messages.append(item)

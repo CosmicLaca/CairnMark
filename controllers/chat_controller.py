@@ -243,7 +243,9 @@ class ChatController:
                     ),
                 }
                 if message.get("role") == "assistant":
-                    entry["tag_status"] = self._tag_status(message, tag_search_settings)
+                    entry["tag_status"] = message.get("tag_status") or self._tag_status(
+                        message, tag_search_settings
+                    )
                 messages.append(entry)
             chat_tabs.append({
                 **tab,
@@ -1671,9 +1673,12 @@ class ChatController:
 
     def _public_message(self, message, tag_settings=None):
         data = dict(message)
-        data.pop("tags_embedding", None)
+        raw_embedding = data.pop("tags_embedding", None)
         if data.get("role") == "assistant":
-            data["tag_status"] = self._tag_status(message, tag_settings)
+            if not raw_embedding and isinstance(message.get("tag_status"), dict):
+                data["tag_status"] = message["tag_status"]
+            else:
+                data["tag_status"] = self._tag_status(message, tag_settings)
             data["tags"] = str(message.get("tags") or "")
         return data
 

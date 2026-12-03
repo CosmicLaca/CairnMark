@@ -4397,6 +4397,11 @@
     outline: 2px solid #315d54;
     outline-offset: 2px;
 }
+.chat-toggle-switch:disabled,
+.chat-toggle-switch.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
 
 .chat-toggle-switch-tooltip {
     position: absolute;
