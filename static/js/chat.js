@@ -1791,7 +1791,6 @@
 
     const chatTagResponseModal = document.querySelector("[data-chat-tag-response-modal]");
     const chatTagSettingsModal = document.querySelector("[data-chat-tag-settings-modal]");
-    let updateChatTagParamsState = () => {};
     const chatTagResponseTags = document.querySelector("[data-chat-tag-response-tags]");
     const chatTagResponseStatus = document.querySelector("[data-chat-tag-response-status]");
     const chatTagSaveResponseBtn = document.querySelector("[data-chat-tag-save-response]");
@@ -1842,7 +1841,6 @@
         if (els.normalize) els.normalize.checked = settings.normalize_embeddings !== false;
         syncTagModeSwitch();
         syncEmbeddingEnabledSwitch();
-        updateChatTagParamsState();
     };
 
     const openChatTagResponseModal = (messageId = null) => {
@@ -2008,7 +2006,6 @@
             if (!response.ok) throw new Error(data.error || "Could not save tag settings.");
             setChatTagSettings(data.settings || payload);
             initChatSearchControls();
-            updateChatTagParamsState();
             document.querySelectorAll(".chat-message--assistant").forEach((msg) => {
                 const b = msg.querySelector("[data-chat-tag-btn]");
                 if (b) updateTagButton(b, msg);
@@ -4937,8 +4934,7 @@
     const chatTagParamsLoading = document.querySelector("[data-chat-tag-params-loading]");
     const chatTagParamsContent = document.querySelector("[data-chat-tag-params-content]");
     const chatTagParamsSaveBtn = document.querySelector("[data-chat-tag-params-save]");
-    const chatTagParamsUnsetBtn = document.querySelector("[data-chat-tag-params-unset]");
-    const chatTagParamsState = document.querySelector("[data-chat-tag-params-state]");
+    const chatTagParamsResetBtn = document.querySelector("[data-chat-tag-params-reset]");
 
     const setChatTagParamsLoading = (active) => { if (chatTagParamsLoading) chatTagParamsLoading.hidden = !active; };
     const showChatTagParamsNote = (message) => {
@@ -5032,15 +5028,7 @@
         });
         return params;
     };
-    updateChatTagParamsState = () => {
-        if (!chatTagParamsState) return;
-        const saved = chatTagSettings().tag_generation_params || {};
-        const active = saved && typeof saved === "object" && Object.keys(saved).length > 0;
-        chatTagParamsState.textContent = active ? "SET" : "UNSET";
-        chatTagParamsState.classList.toggle("more-params-state-sign--set", active);
-        chatTagParamsState.classList.toggle("more-params-state-sign--unset", !active);
-        chatTagParamsState.hidden = false;
-    };
+
     const defaultTagParamsForNonLocal = () => ({
         temperature: 0.2, top_p: 0.9, top_k: 40, min_p: 0.05, max_tokens: 256,
     });
@@ -5088,13 +5076,12 @@
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || "Could not save tag generation parameters.");
             setChatTagSettings(data.settings || { ...chatTagSettings(), tag_generation_params: params });
-            updateChatTagParamsState();
             closeChatTagParamsModal();
         } catch (error) { window.alert(error.message || "Save failed"); }
         finally { if (chatTagParamsSaveBtn) chatTagParamsSaveBtn.disabled = false; }
     };
-    const unsetChatTagParams = async () => {
-        if (chatTagParamsUnsetBtn) chatTagParamsUnsetBtn.disabled = true;
+    const resetChatTagParams = async () => {
+        if (chatTagParamsResetBtn) chatTagParamsResetBtn.disabled = true;
         try {
             const response = await fetch("/chat/tag_search_settings", {
                 method: "POST",
@@ -5102,19 +5089,17 @@
                 body: JSON.stringify({ ...chatTagSettings(), tag_generation_params: {} }),
             });
             const data = await response.json();
-            if (!response.ok) throw new Error(data.error || "Could not unset tag generation parameters.");
+            if (!response.ok) throw new Error(data.error || "Could not reset tag generation parameters.");
             setChatTagSettings(data.settings || { ...chatTagSettings(), tag_generation_params: {} });
-            updateChatTagParamsState();
             closeChatTagParamsModal();
-        } catch (error) { window.alert(error.message || "Unset failed"); }
-        finally { if (chatTagParamsUnsetBtn) chatTagParamsUnsetBtn.disabled = false; }
+        } catch (error) { window.alert(error.message || "Reset failed"); }
+        finally { if (chatTagParamsResetBtn) chatTagParamsResetBtn.disabled = false; }
     };
     chatTagParamsOpenBtn?.addEventListener("click", openChatTagParamsModal);
     chatTagParamsSaveBtn?.addEventListener("click", saveChatTagParams);
-    chatTagParamsUnsetBtn?.addEventListener("click", unsetChatTagParams);
+    chatTagParamsResetBtn?.addEventListener("click", resetChatTagParams);
     document.querySelectorAll("[data-chat-tag-params-close]").forEach((btn) => btn.addEventListener("click", closeChatTagParamsModal));
     chatTagParamsModal?.addEventListener("click", (event) => { if (event.target === chatTagParamsModal) closeChatTagParamsModal(); });
-    updateChatTagParamsState();
 
     const loadMoreParams = async (provider, model) => {
         if (moreParamsContent) moreParamsContent.replaceChildren();
