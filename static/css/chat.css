@@ -5775,3 +5775,14 @@
     border-radius: 2px;
     box-shadow: inset 0 -1px 0 rgba(202, 138, 4, 0.35);
 }
+
+/* ---- Search submit disabled ---- */
+.chat-search-submit:disabled,
+.chat-search-submit-control .chat-search-submit:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+.chat-search-submit-control .chat-search-submit:disabled:hover,
+.chat-search-submit-control .chat-search-submit:disabled:active {
+    background: transparent;
+}
