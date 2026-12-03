@@ -2258,10 +2258,46 @@
         });
     };
 
+    let chatSearchTabSnapshot = new Map();
+    let chatSearchMatchedAssistantByGroup = new Map();
+
+    const snapshotChatSearchResponseTabs = () => {
+        if (chatSearchTabSnapshot.size) return;
+        activeChatHistory?.querySelectorAll(".chat-response-tabs").forEach((root) => {
+            const active = root.querySelector(".chat-response-tab.is-active");
+            chatSearchTabSnapshot.set(root, active?.dataset.responseTab || "0");
+        });
+    };
+
+    const restoreChatSearchResponseTabs = () => {
+        chatSearchTabSnapshot.forEach((tabId, root) => {
+            if (!root?.isConnected) return;
+            root.querySelectorAll(".chat-response-tab").forEach((t) => {
+                t.classList.toggle("is-active", t.dataset.responseTab === tabId);
+            });
+            root.querySelectorAll(".chat-response-tab-panel").forEach((p) => {
+                p.classList.toggle("is-active", p.dataset.responseTab === tabId);
+            });
+        });
+        chatSearchTabSnapshot = new Map();
+        chatSearchMatchedAssistantByGroup = new Map();
+    };
+
+    const activateChatSearchResponseTab = (tabsRoot, tabId) => {
+        if (!tabsRoot || tabId == null) return;
+        tabsRoot.querySelectorAll(".chat-response-tab").forEach((t) => {
+            t.classList.toggle("is-active", t.dataset.responseTab === String(tabId));
+        });
+        tabsRoot.querySelectorAll(".chat-response-tab-panel").forEach((p) => {
+            p.classList.toggle("is-active", p.dataset.responseTab === String(tabId));
+        });
+    };
+
     const clearChatSearchView = () => {
         clearChatSearchHighlights();
         activeChatHistory?.querySelectorAll(".chat-search-hidden").forEach((el) => el.classList.remove("chat-search-hidden"));
         activeChatHistory?.querySelectorAll(".chat-search-current").forEach((el) => el.classList.remove("chat-search-current"));
+        restoreChatSearchResponseTabs();
     };
 
     const chatSearchPairElements = (msg) => {
@@ -2271,7 +2307,6 @@
         if (role === "user") {
             const uid = msg.dataset.messageId;
             activeChatHistory?.querySelectorAll(`.chat-message--assistant[data-parent="${CSS.escape(uid || "")}"]`).forEach((a) => els.add(a));
-            // include separators immediately before user message
             let prev = msg.previousElementSibling;
             if (prev && prev.classList.contains("chat-turn-separator")) els.add(prev);
         } else {
@@ -2286,33 +2321,75 @@
                 }
             }
         }
-        // include response-tab wrapper if inside
         els.forEach((el) => {
-            const wrap = el.closest(".chat-response-tabs, .chat-response-tab-panel");
-            if (wrap?.classList.contains("chat-response-tabs")) els.add(wrap);
+            const wrap = el.closest(".chat-response-tabs");
+            if (wrap) els.add(wrap);
         });
         return Array.from(els);
     };
 
     const applyChatSearchResults = (matchIds) => {
         clearChatSearchView();
+        snapshotChatSearchResponseTabs();
         chatSearchMatches = [];
         chatSearchIndex = -1;
         const query = (chatSearchInput?.value || "").trim();
         if (!query) {
             if (chatSearchCount) chatSearchCount.textContent = "";
+            restoreChatSearchResponseTabs();
             return;
         }
         const idSet = new Set((matchIds || []).map((id) => String(id)));
         const visible = new Set();
+        chatSearchMatchedAssistantByGroup = new Map(); // tabsRoot -> first matched tabId
+        const groupsWithUserOnlyMatch = new Set();
+
         activeChatHistory?.querySelectorAll(".chat-message").forEach((msg) => {
             const mid = msg.dataset.messageId;
             if (mid && idSet.has(String(mid))) {
                 chatSearchPairElements(msg).forEach((el) => visible.add(el));
                 chatSearchMatches.push(msg);
+
+                const tabsRoot = msg.closest(".chat-response-tabs");
+                if (tabsRoot) {
+                    if (msg.classList.contains("chat-message--assistant")) {
+                        const panel = msg.closest(".chat-response-tab-panel");
+                        const tabId = panel?.dataset.responseTab;
+                        if (tabId != null && !chatSearchMatchedAssistantByGroup.has(tabsRoot)) {
+                            chatSearchMatchedAssistantByGroup.set(tabsRoot, tabId);
+                        }
+                    } else if (msg.classList.contains("chat-message--user")) {
+                        groupsWithUserOnlyMatch.add(tabsRoot);
+                    }
+                }
             }
         });
-        // dedupe matches by message id
+
+        // If user matched inside a response-tabs group context, we need to know which group.
+        // User messages are not inside .chat-response-tabs; handle by checking their assistant children groups.
+        activeChatHistory?.querySelectorAll(".chat-message--user").forEach((u) => {
+            const uid = u.dataset.messageId;
+            if (!uid || !idSet.has(String(uid))) return;
+            const assistants = activeChatHistory.querySelectorAll(`.chat-message--assistant[data-parent="${CSS.escape(uid)}"]`);
+            assistants.forEach((a) => {
+                const root = a.closest(".chat-response-tabs");
+                if (root) groupsWithUserOnlyMatch.add(root);
+            });
+        });
+
+        // Activate matched assistant tab; if only user matched, keep default (snapshot).
+        groupsWithUserOnlyMatch.forEach((root) => {
+            if (chatSearchMatchedAssistantByGroup.has(root)) {
+                activateChatSearchResponseTab(root, chatSearchMatchedAssistantByGroup.get(root));
+            } else {
+                const snap = chatSearchTabSnapshot.get(root);
+                if (snap != null) activateChatSearchResponseTab(root, snap);
+            }
+        });
+        chatSearchMatchedAssistantByGroup.forEach((tabId, root) => {
+            activateChatSearchResponseTab(root, tabId);
+        });
+
         const seen = new Set();
         chatSearchMatches = chatSearchMatches.filter((m) => {
             const id = m.dataset.messageId;
@@ -2334,6 +2411,23 @@
         activeChatHistory?.querySelectorAll(".chat-search-current").forEach((el) => el.classList.remove("chat-search-current"));
         const msg = chatSearchMatches[chatSearchIndex];
         if (msg) {
+            const panel = msg.closest(".chat-response-tab-panel");
+            const tabsRoot = msg.closest(".chat-response-tabs");
+            if (panel && tabsRoot) {
+                activateChatSearchResponseTab(tabsRoot, panel.dataset.responseTab);
+            } else if (msg.classList.contains("chat-message--user")) {
+                const uid = msg.dataset.messageId;
+                activeChatHistory?.querySelectorAll(`.chat-message--assistant[data-parent="${CSS.escape(uid || "")}"]`).forEach((a) => {
+                    const root = a.closest(".chat-response-tabs");
+                    if (!root) return;
+                    if (chatSearchMatchedAssistantByGroup.has(root)) {
+                        activateChatSearchResponseTab(root, chatSearchMatchedAssistantByGroup.get(root));
+                    } else {
+                        const snap = chatSearchTabSnapshot.get(root);
+                        if (snap != null) activateChatSearchResponseTab(root, snap);
+                    }
+                });
+            }
             msg.classList.add("chat-search-current");
             msg.scrollIntoView({ block: "center", behavior: "smooth" });
         }
@@ -2346,7 +2440,8 @@
         const body = chatSearchTargetBody?.getAttribute("aria-checked") === "true";
         const tags = chatSearchTargetTags?.getAttribute("aria-checked") === "true";
         const user = chatSearchUser?.getAttribute("aria-checked") === "true";
-        chatSearchSubmit.disabled = queryEmpty || (!body && !tags && !user);
+        const hasMessages = !!activeChatHistory?.querySelector(".chat-message");
+        chatSearchSubmit.disabled = queryEmpty || (!body && !tags && !user) || !hasMessages;
     };
 
     const runChatSearch = async () => {
@@ -3176,6 +3271,7 @@
             separator.className = "chat-turn-separator";
             separator.setAttribute("aria-hidden", "true");
             activeChatHistory.appendChild(separator);
+            updateChatSearchSubmitState();
 
             const topRight = document.createElement("div");
             topRight.className = "chat-user-topright";
@@ -3253,6 +3349,7 @@
             div.appendChild(topRight);
         }
         activeChatHistory.appendChild(div);
+        updateChatSearchSubmitState();
         addChatLocalFiles(meta?.local_attachments || []);
         syncEmptyState();
         activeChatHistory.scrollTop = activeChatHistory.scrollHeight;
@@ -3555,6 +3652,7 @@
         }
         div.appendChild(abortBtn);
         activeChatHistory.appendChild(div);
+        updateChatSearchSubmitState();
         activeChatHistory.scrollTop = activeChatHistory.scrollHeight;
         return {
             element: div,
