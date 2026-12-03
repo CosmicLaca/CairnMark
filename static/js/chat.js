@@ -4532,6 +4532,7 @@
             replaceChatLocalFiles([]);
             chatContext.clear();
             updateTokenUsage();
+            window.syncChatSearchAvailability?.();
         } catch (error) {
             window.alert(`Clear failed: ${error}`);
         }
@@ -4703,6 +4704,7 @@
                 chatContext.clear();
                 updateTokenUsage();
             }
+            window.syncChatSearchAvailability?.();
         } catch (error) {
             window.alert(`Delete chat failed: ${error}`);
         }
