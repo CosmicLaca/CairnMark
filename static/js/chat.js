@@ -2074,6 +2074,7 @@
 
     // ---- Chat search ----
     const chatSearchInput = document.querySelector("[data-chat-search-input]");
+    const chatSearchSubmit = document.querySelector("[data-chat-search-submit]");
     const chatSearchTargetBody = document.querySelector("[data-chat-search-target-body]");
     const chatSearchTargetTags = document.querySelector("[data-chat-search-target-tags]");
     const getChatSearchTarget = () => {
@@ -2213,11 +2214,6 @@
         }
     };
 
-    const scheduleChatSearch = () => {
-        clearTimeout(chatSearchTimer);
-        chatSearchTimer = setTimeout(runChatSearch, 250);
-    };
-
     let chatSearchSaveTimer = null;
     const saveChatSearchSettings = () => {
         clearTimeout(chatSearchSaveTimer);
@@ -2242,12 +2238,11 @@
         }, 300);
     };
 
-    chatSearchInput?.addEventListener("input", scheduleChatSearch);
+    chatSearchSubmit?.addEventListener("click", runChatSearch);
     [chatSearchTargetBody, chatSearchTargetTags].forEach((el) => {
         el?.addEventListener("click", () => {
             const on = el.getAttribute("aria-checked") === "true";
             el.setAttribute("aria-checked", on ? "false" : "true");
-            runChatSearch();
             saveChatSearchSettings();
         });
     });
@@ -2267,19 +2262,17 @@
             const label = document.querySelector("[data-chat-search-mode-label]");
             if (label) label.textContent = "Exact";
         }
-        runChatSearch();
         saveChatSearchSettings();
     });
     [
-        [chatSearchCase, document.querySelector("[data-chat-search-case-label]"), "C. Sens.", "C. Ins."],
-        [chatSearchWhole, document.querySelector("[data-chat-search-whole-label]"), "Match word", "Partial"],
+        [chatSearchCase, null, "C. Sens.", "C. Sens."],
+        [chatSearchWhole, null, "Match", "Match"],
         [chatSearchUser, document.querySelector("[data-chat-search-user-label]"), "User", "User"],
     ].forEach(([el, labelEl, onText, offText]) => {
         el?.addEventListener("click", () => {
             const on = el.getAttribute("aria-checked") === "true";
             el.setAttribute("aria-checked", on ? "false" : "true");
             if (labelEl) labelEl.textContent = on ? offText : onText;
-            runChatSearch();
             saveChatSearchSettings();
         });
     });
@@ -2290,7 +2283,7 @@
             event.preventDefault();
             if (event.shiftKey) setChatSearchIndex(chatSearchIndex - 1);
             else if (chatSearchMatches.length) setChatSearchIndex(chatSearchIndex + 1);
-            else runChatSearch();
+            else chatSearchSubmit?.click();
         } else if (event.key === "Escape") {
             chatSearchInput.value = "";
             if (chatSearchNotice) chatSearchNotice.textContent = "";
@@ -2308,8 +2301,8 @@
         };
         setChatSearchTarget(s.search_target || "tags");
         setSearchSwitch(chatSearchMode, document.querySelector("[data-chat-search-mode-label]"), (s.search_mode || "exact") === "semantic", "Semantic", "Exact");
-        setSearchSwitch(chatSearchCase, document.querySelector("[data-chat-search-case-label]"), Boolean(s.case_sensitive), "C. Sens.", "C. Ins.");
-        setSearchSwitch(chatSearchWhole, document.querySelector("[data-chat-search-whole-label]"), Boolean(s.whole_word), "Match word", "Partial");
+        setSearchSwitch(chatSearchCase, null, Boolean(s.case_sensitive), "C. Sens.", "C. Sens.");
+        setSearchSwitch(chatSearchWhole, null, Boolean(s.whole_word), "Match", "Match");
         setSearchSwitch(chatSearchUser, document.querySelector("[data-chat-search-user-label]"), Boolean(s.include_user_requests), "User", "User");
     }
     initChatSearchControls();

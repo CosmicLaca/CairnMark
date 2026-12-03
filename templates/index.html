@@ -154,7 +154,9 @@
 
     <div class="chat-tabs" data-chat-tabs>
       <div class="chat-search-bar" data-chat-search-bar>
-        <input type="search" class="chat-search-input" data-chat-search-input placeholder="Search in active chat…" aria-label="Search in active chat">
+        <input type="search" class="chat-search-input" data-chat-search-input placeholder="Search in active chat\u2026" aria-label="Search in active chat">
+        <button type="button" class="chat-search-submit" data-chat-search-submit>Search</button>
+        <span class="chat-search-sep" aria-hidden="true"></span>
         <span class="chat-control-stack chat-search-switch-stack">
           <span class="chat-control-label" data-chat-search-target-body-label>Body</span>
           <button type="button" class="chat-save-original-switch chat-search-switch" data-chat-search-target-body role="switch" aria-checked="false" aria-label="Search on assistant response body" title="Search on assistant response body">
@@ -168,26 +170,27 @@
           </button>
         </span>
         <span class="chat-control-stack chat-search-switch-stack">
+          <span class="chat-control-label" data-chat-search-user-label>User</span>
+          <button type="button" class="chat-save-original-switch chat-search-switch" data-chat-search-user role="switch" aria-checked="false" aria-label="Search on user requests" title="Search on user requests">
+            <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
+          </button>
+        </span>
+        <span class="chat-search-sep" aria-hidden="true"></span>
+        <span class="chat-control-stack chat-search-switch-stack">
           <span class="chat-control-label" data-chat-search-mode-label>Exact</span>
           <button type="button" class="chat-save-original-switch chat-search-switch" data-chat-search-mode role="switch" aria-checked="false" aria-label="Regular keyword search or semantic search" title="Regular keyword search or semantic search">
             <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
           </button>
         </span>
         <span class="chat-control-stack chat-search-switch-stack">
-          <span class="chat-control-label" data-chat-search-case-label>C. Ins.</span>
+          <span class="chat-control-label">C. Sens.</span>
           <button type="button" class="chat-save-original-switch chat-search-switch" data-chat-search-case role="switch" aria-checked="false" aria-label="Case sensitive or insensitive" title="Case sensitive or insensitive">
             <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
           </button>
         </span>
         <span class="chat-control-stack chat-search-switch-stack">
-          <span class="chat-control-label" data-chat-search-whole-label>Partial</span>
+          <span class="chat-control-label">Match</span>
           <button type="button" class="chat-save-original-switch chat-search-switch" data-chat-search-whole role="switch" aria-checked="false" aria-label="Match whole word or partial match" title="Match whole word or partial match">
-            <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
-          </button>
-        </span>
-        <span class="chat-control-stack chat-search-switch-stack">
-          <span class="chat-control-label" data-chat-search-user-label>User</span>
-          <button type="button" class="chat-save-original-switch chat-search-switch" data-chat-search-user role="switch" aria-checked="false" aria-label="Search on user requests" title="Search on user requests">
             <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
           </button>
         </span>

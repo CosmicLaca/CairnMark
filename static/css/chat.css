@@ -5667,3 +5667,39 @@
     transform: scale(0.85);
     transform-origin: center;
 }
+
+/* ---- Search submit button ---- */
+.chat-search-submit {
+    border: 1px solid #7ab987;
+    background: #dff3e3;
+    color: #1f5c2e;
+    border-radius: 4px;
+    padding: 0 12px;
+    height: 24px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.chat-search-submit:hover {
+    background: #cfead5;
+    border-color: #5fa672;
+}
+.chat-search-submit:active {
+    background: #c2e0ca;
+}
+.chat-search-submit:focus-visible {
+    outline: 2px solid rgba(95, 166, 114, 0.35);
+    outline-offset: 1px;
+}
+
+/* ---- Search bar separators ---- */
+.chat-search-sep {
+    width: 1px;
+    height: 28px;
+    background: var(--line, #d7e0db);
+    flex: 0 0 1px;
+    align-self: center;
+}
