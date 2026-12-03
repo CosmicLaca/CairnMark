@@ -1844,14 +1844,17 @@ class ChatController:
                 if role == "assistant":
                     if m.get("compacted") or m.get("is_error"):
                         continue
-                    emb = m.get("tags_embedding") or b""
-                    if emb:
-                        score = self.tag_service.cosine_similarity(query_emb, emb)
-                        if score >= threshold:
-                            scored.append((score, m.get("id")))
-                    else:
-                        missing += 1
-                        # Fallback to body word search for messages without usable embeddings.
+                    if target in ("tags", "both"):
+                        emb = m.get("tags_embedding") or b""
+                        if emb:
+                            score = self.tag_service.cosine_similarity(query_emb, emb)
+                            if score >= threshold:
+                                scored.append((score, m.get("id")))
+                        else:
+                            missing += 1
+                            if target in ("body", "both") and _matches_text(m.get("content") or ""):
+                                matches.append(m.get("id"))
+                    elif target == "body":
                         if _matches_text(m.get("content") or ""):
                             matches.append(m.get("id"))
                 elif role == "user" and include_user_requests:
@@ -1861,13 +1864,15 @@ class ChatController:
             for _s, mid in scored[:max_results]:
                 if mid not in matches:
                     matches.append(mid)
-            if missing:
+            if missing and target in ("tags", "both"):
                 notice = (notice + "; " if notice else "") + f"Semantic partial: {missing} assistant responses missing/stale embeddings; body word fallback used"
         else:
             for m in messages:
                 role = m.get("role")
                 if role == "assistant":
                     if m.get("compacted") or m.get("is_error"):
+                        continue
+                    if target == "none":
                         continue
                     text = str(m.get("content") or "")
                     tags = str(m.get("tags") or "")

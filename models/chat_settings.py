@@ -34,9 +34,9 @@ DEFAULT_TAG_PROMPT = (
     "Create #tags only about the previous assistant response for search engine. "
     "No need anything else just standard # tags about the provided previous content."
 )
-TAG_SEARCH_TARGETS = ("body", "tags", "both")
+TAG_SEARCH_TARGETS = ("body", "tags", "both", "none")
 TAG_SEARCH_MODES = ("exact", "semantic")
-DEFAULT_TAG_SEARCH_TARGET = "both"
+DEFAULT_TAG_SEARCH_TARGET = "tags"
 DEFAULT_TAG_SEARCH_MODE = "exact"
 DEFAULT_SEMANTIC_THRESHOLD = 0.35
 SEMANTIC_THRESHOLD_MIN = 0.0

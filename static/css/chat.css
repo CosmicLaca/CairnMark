@@ -5562,8 +5562,8 @@
     min-width: 140px;
     border: 1px solid var(--line, #d7e0db);
     border-radius: 4px;
-    padding: 4px 8px;
-    font-size: 12px;
+    padding: 8px 8px;
+    font-size: 16px;
     background: rgba(255,255,255,0.8);
 }
 .chat-search-select {
@@ -5591,6 +5591,9 @@
     font-size: 11px;
     line-height: 1;
     padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 .chat-search-count { min-width: 42px; text-align: center; font-size: 11px; color: var(--ink-muted, #5f6d66); }
 .chat-search-notice { flex-basis: 100%; font-size: 11px; color: #ba7517; }
@@ -5647,4 +5650,20 @@
 .chat-save-original-switch:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+}
+
+/* ---- Search bar switches ---- */
+.chat-search-switch-stack {
+    gap: 2px;
+    align-items: center;
+}
+.chat-search-switch-stack .chat-control-label {
+    font-size: 10px;
+    line-height: 1;
+    min-height: 12px;
+    white-space: nowrap;
+}
+.chat-search-switch {
+    transform: scale(0.85);
+    transform-origin: center;
 }
