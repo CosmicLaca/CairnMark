@@ -1,5 +1,6 @@
 opencode.json
 AGENTS.md
+AI_RULES.md
 .playwright-mcp
 embedding
 *.bak
@@ -83,3 +84,4 @@ Icon?
 
 # Secrets
 .secret/
+.dyad/
