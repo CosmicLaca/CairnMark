@@ -2326,6 +2326,13 @@
     };
 
     chatSearchSubmit?.addEventListener("click", runChatSearch);
+    chatSearchInput?.addEventListener("input", () => {
+        if (!(chatSearchInput.value || "").trim()) {
+            chatSearchLastParams = null;
+            if (chatSearchNotice) chatSearchNotice.textContent = "";
+            applyChatSearchResults([]);
+        }
+    });
     [chatSearchTargetBody, chatSearchTargetTags].forEach((el) => {
         el?.addEventListener("click", () => {
             const on = el.getAttribute("aria-checked") === "true";
