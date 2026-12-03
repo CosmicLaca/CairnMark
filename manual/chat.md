@@ -12,7 +12,8 @@ The Home page holds model selection, system prompt, generation controls, attachm
 4. [Replies](#4-replies)
 5. [Attachments](#5-attachments)
 6. [MCP tools](#6-mcp-tools)
-7. [Troubleshooting](#7-troubleshooting)
+7. [Search and tags](#7-search-and-tags)
+8. [Troubleshooting](#8-troubleshooting)
 
 ---
 
@@ -317,7 +318,52 @@ The tool button appears for models that support tool calls.
 
 ---
 
-## 7. Troubleshooting
+## 7. Search and tags
+
+The search bar above the chat tab headers searches the active tab. Type a query and select **Search** (or press **Enter** when no match is active). Search does not run while typing. **Enter**/`Shift+Enter` moves between matches when matches exist, **Escape** or clearing the input restores the full chat.
+
+### 7.1 Search controls
+
+- **Mode**: **Exact search** (keyword/phrase matching) or **Semantic search** (embedding similarity on tags). Semantic search is disabled when the active chat has no embedded tags; when embeddings exist, the last saved mode is restored.
+- **C. Sens.**: case-sensitive word matching.
+- **Match**: whole-word matching.
+- **User**: include user requests in word search. User-request search is word/phrase matching only.
+- **Body**: search assistant response body.
+- **#Tags**: search saved response tags. Disabled when the active chat has no saved tags; when tags exist, the last saved target state is restored.
+
+Query rules for word search: plain terms use AND, `-term` excludes, and `"phrase"` matches a phrase. Exact search highlights matched words in user and assistant bubbles. Search is disabled when the query is empty, or when **Body**, **#Tags**, and **User** are all off.
+
+Semantic search is tag-only. If embeddings are unavailable or some tagged responses have no embedding, Cairnmark shows a notice and falls back to body word search for those missing embeddings.
+
+### 7.2 Tag and search settings
+
+Select the gear button on the right side of the search bar to open **Tag and search settings**. **Save settings** persists the settings and closes the modal.
+
+- **Tag generation mode**: **Manual** generates tags only on demand; **Auto** generates tags after eligible assistant responses. Auto mode requires a tag model.
+- **Tag model**: `provider::model` used for tag generation. If the tag model does not support tool calls, MCP tool checks for tag generation are skipped.
+- **Tag generation prompt**: prompt sent to the tag model. The default asks for concise, normalized keywords in `keyword1; keyword2; keyword3;` format.
+- **Set tag generation parameters**: opens global tag-generation parameters. For llama.cpp models, all cached `/props` parameters are available (same source as model parameters, cached in DB). For other providers, temperature, top p, top k, min p, and max tokens are shown. Saved parameters are global for tag generation only and are not mixed with regular chat response parameters. Tag generation always disables reasoning, enables prompt caching, does not stream, and does not use MCP tools.
+
+Embedding settings:
+
+- **Enable embeddings**: turns semantic embedding generation on/off. Disabled when no embedding model is selected.
+- **Embedding model**: local embedding model used for tag embeddings.
+- **Similarity threshold**: minimum cosine similarity for semantic matches.
+- **Max semantic results**: maximum semantic matches returned.
+- **Normalize embeddings**: normalizes embedding vectors before similarity calculation.
+
+### 7.3 Response tags
+
+Assistant responses show a **#** tag icon next to the feedback thumbs. The icon state reflects whether tags/embeddings exist.
+
+- **Left click** the # icon: generate tags for that response (spinner while generating).
+- **Right click** the # icon: open **Response tags**. You can edit tags, **Generate tags** (preview only), **Save tags** (persists and closes; generates embedding if embedding is enabled), **Regenerate embedding** (rebuilds embedding from saved tags using current embedding settings), or **Delete tags** (removes tags and embedding).
+
+Tags are saved as normalized keywords separated by semicolon and space, for example: `python; async-io; error-handling;`. Saved tags are required before regenerating embeddings.
+
+---
+
+## 8. Troubleshooting
 
 **The context meter has no maximum.** Open the local model's parameter modal once to read its context size. Hosted models may not report one.
 
