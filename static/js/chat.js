@@ -2104,7 +2104,88 @@
     let chatSearchIndex = -1;
     let chatSearchTimer = null;
 
+    let chatSearchLastParams = null;
+
+    const clearChatSearchHighlights = () => {
+        activeChatHistory?.querySelectorAll(".chat-search-mark").forEach((mark) => {
+            const parent = mark.parentNode;
+            if (!parent) return;
+            parent.replaceChild(document.createTextNode(mark.textContent || ""), mark);
+            parent.normalize();
+        });
+    };
+
+    const chatSearchPositiveTerms = (query) => {
+        const terms = [];
+        const re = /([+-]?)(?:"([^"]+)"|(\S+))/g;
+        let m;
+        while ((m = re.exec(String(query || ""))) !== null) {
+            const op = m[1] || "";
+            const term = m[2] || m[3] || "";
+            if (!term) continue;
+            if (op !== "-") terms.push(term);
+        }
+        return terms.length ? terms : (String(query || "").trim() ? [String(query).trim()] : []);
+    };
+
+    const highlightChatSearchInElement = (root, params) => {
+        if (!root || !params || params.mode !== "exact") return;
+        const terms = chatSearchPositiveTerms(params.query).filter(Boolean);
+        if (!terms.length) return;
+        const flags = params.case_sensitive ? "g" : "gi";
+        const pattern = terms.map((t) => params.whole_word ? `\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\$&")}\b` : t.replace(/[.*+?^${}()|[\]\\]/g, "\$&")).join("|");
+        if (!pattern) return;
+        let regex;
+        try { regex = new RegExp(pattern, flags); } catch (_) { return; }
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+            acceptNode(node) {
+                if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                const p = node.parentElement;
+                if (!p) return NodeFilter.FILTER_REJECT;
+                if (p.closest(".chat-search-mark, script, style, textarea")) return NodeFilter.FILTER_REJECT;
+                regex.lastIndex = 0;
+                return regex.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+            }
+        });
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach((node) => {
+            const text = node.nodeValue || "";
+            regex.lastIndex = 0;
+            let last = 0;
+            let match;
+            const frag = document.createDocumentFragment();
+            let changed = false;
+            while ((match = regex.exec(text)) !== null) {
+                const start = match.index;
+                const end = start + match[0].length;
+                if (end <= last) { regex.lastIndex = start + 1; continue; }
+                if (start > last) frag.appendChild(document.createTextNode(text.slice(last, start)));
+                const mark = document.createElement("mark");
+                mark.className = "chat-search-mark";
+                mark.textContent = text.slice(start, end);
+                frag.appendChild(mark);
+                last = end;
+                changed = true;
+                if (match[0].length === 0) regex.lastIndex += 1;
+            }
+            if (!changed) return;
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode?.replaceChild(frag, node);
+        });
+    };
+
+    const applyChatSearchHighlights = (params) => {
+        clearChatSearchHighlights();
+        if (!params || params.mode !== "exact" || !String(params.query || "").trim()) return;
+        activeChatHistory?.querySelectorAll(".chat-message:not(.chat-search-hidden)").forEach((msg) => {
+            const content = msg.querySelector(".chat-content");
+            if (content) highlightChatSearchInElement(content, params);
+        });
+    };
+
     const clearChatSearchView = () => {
+        clearChatSearchHighlights();
         activeChatHistory?.querySelectorAll(".chat-search-hidden").forEach((el) => el.classList.remove("chat-search-hidden"));
         activeChatHistory?.querySelectorAll(".chat-search-current").forEach((el) => el.classList.remove("chat-search-current"));
     };
@@ -2168,6 +2249,7 @@
         activeChatHistory?.querySelectorAll(".chat-message, .chat-turn-separator, .chat-response-tabs").forEach((el) => {
             if (!visible.has(el)) el.classList.add("chat-search-hidden");
         });
+        applyChatSearchHighlights(chatSearchLastParams);
         if (chatSearchCount) chatSearchCount.textContent = chatSearchMatches.length ? `0/${chatSearchMatches.length}` : "0/0";
         if (chatSearchMatches.length) setChatSearchIndex(0);
     };
@@ -2187,29 +2269,34 @@
     const runChatSearch = async () => {
         const query = (chatSearchInput?.value || "").trim();
         if (!query) {
+            chatSearchLastParams = null;
             if (chatSearchNotice) chatSearchNotice.textContent = "";
             applyChatSearchResults([]);
             return;
         }
+        const params = {
+            query,
+            target: getChatSearchTarget(),
+            mode: chatSearchMode?.getAttribute("aria-checked") === "true" ? "semantic" : "exact",
+            case_sensitive: chatSearchCase?.getAttribute("aria-checked") === "true",
+            whole_word: chatSearchWhole?.getAttribute("aria-checked") === "true",
+            include_user_requests: chatSearchUser?.getAttribute("aria-checked") === "true",
+            tab_uuid: currentTabUuid(),
+        };
+        chatSearchLastParams = params;
         try {
             const response = await fetch("/chat/search", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    query,
-                    target: getChatSearchTarget(),
-                    mode: chatSearchMode?.getAttribute("aria-checked") === "true" ? "semantic" : "exact",
-                    case_sensitive: chatSearchCase?.getAttribute("aria-checked") === "true",
-                    whole_word: chatSearchWhole?.getAttribute("aria-checked") === "true",
-                    include_user_requests: chatSearchUser?.getAttribute("aria-checked") === "true",
-                    tab_uuid: currentTabUuid(),
-                }),
+                body: JSON.stringify(params),
             });
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || "Search failed");
             if (chatSearchNotice) chatSearchNotice.textContent = data.notice || "";
             applyChatSearchResults(data.matches || []);
         } catch (error) {
+            chatSearchLastParams = null;
+            clearChatSearchHighlights();
             if (chatSearchNotice) chatSearchNotice.textContent = error.message || "Search failed";
         }
     };
