@@ -2325,7 +2325,7 @@
         }, 300);
     };
 
-    chatSearchSubmit?.addEventListener("click", runChatSearch);
+    chatSearchSubmit?.addEventListener("click", () => { saveChatSearchSettings(); runChatSearch(); });
     chatSearchInput?.addEventListener("input", () => {
         if (!(chatSearchInput.value || "").trim()) {
             chatSearchLastParams = null;
@@ -2337,7 +2337,6 @@
         el?.addEventListener("click", () => {
             const on = el.getAttribute("aria-checked") === "true";
             el.setAttribute("aria-checked", on ? "false" : "true");
-            saveChatSearchSettings();
         });
     });
     chatSearchMode?.addEventListener("click", () => {
@@ -2355,7 +2354,6 @@
             chatSearchMode.setAttribute("aria-checked", "false");
             if (label) label.textContent = "Exact search";
         }
-        saveChatSearchSettings();
     });
     [
         [chatSearchCase, null, "C. Sens.", "C. Sens."],
@@ -2366,7 +2364,6 @@
             const on = el.getAttribute("aria-checked") === "true";
             el.setAttribute("aria-checked", on ? "false" : "true");
             if (labelEl) labelEl.textContent = on ? offText : onText;
-            saveChatSearchSettings();
         });
     });
     chatSearchPrev?.addEventListener("click", () => setChatSearchIndex(chatSearchIndex - 1));
