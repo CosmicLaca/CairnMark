@@ -5703,7 +5703,7 @@
 /* ---- Search bar separators ---- */
 .chat-search-sep {
     width: 1px;
-    height: 28px;
+    height: 40px;
     background: var(--line, #d7e0db);
     flex: 0 0 1px;
     align-self: center;
