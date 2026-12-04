@@ -927,6 +927,106 @@
     background: #f2cfca;
 }
 
+.auto-review-run-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    color: #315d54;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.auto-review-run-status-text {
+    flex: 1;
+}
+
+.auto-review-abort-button[hidden] {
+    display: none !important;
+}
+
+.auto-review-run-status .status-spinner[hidden] {
+    display: none !important;
+}
+
+.auto-review-explanation {
+    min-height: 54px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 2px 12px 2px 2px;
+    background: rgba(255, 255, 255, 0.42);
+    color: #42514d;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.auto-review-json-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.auto-review-json-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.auto-review-json-actions[hidden] {
+    display: none !important;
+}
+
+.auto-review-json[readonly] {
+    background: rgba(245, 243, 236, 0.9);
+}
+
+.auto-review-json-diff {
+    margin: 0;
+    padding: 10px 0;
+    border: 1px solid var(--line);
+    border-radius: 2px 12px 2px 2px;
+    background: #f8f6ef;
+    overflow: auto;
+    max-height: 420px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.74rem;
+    line-height: 1.55;
+}
+
+.auto-review-json-diff[hidden] {
+    display: none !important;
+}
+
+.auto-review-diff-line {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 8px;
+    padding: 1px 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.auto-review-diff-sign {
+    color: #7a8681;
+    user-select: none;
+}
+
+.auto-review-diff-line.is-added {
+    background: rgba(111, 214, 195, 0.18);
+    color: #1f5f56;
+}
+
+.auto-review-diff-line.is-removed {
+    background: rgba(220, 120, 110, 0.16);
+    color: #8f2f24;
+}
+
+.auto-review-diff-line.is-same {
+    color: #42514d;
+}
+
 .benchmark-meta-actions {
     display: inline-flex;
     align-items: center;

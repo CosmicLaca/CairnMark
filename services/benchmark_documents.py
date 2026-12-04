@@ -17,12 +17,13 @@ from services.benchmark_categories import UNCATEGORIZED
 BENCHMARK_ITEMS_KEY = "benchmarks"
 DIFFICULTY_LEVELS = ("Easy", "Normal", "Hard")
 EDITABLE_BENCHMARK_ITEM_KEYS = {
+    "response",
     "answer_type",
     "accepted_answers",
     "numeric_tolerance",
     "key_points",
 }
-PROTECTED_BENCHMARK_ITEM_KEYS = {"request", "response", "answers"}
+PROTECTED_BENCHMARK_ITEM_KEYS = {"request", "answers"}
 
 
 class BenchmarkRepository:
@@ -120,7 +121,11 @@ class BenchmarkRepository:
 
         normalized = {}
         for key, value in updates.items():
-            if key == "answer_type":
+            if key == "response":
+                if not isinstance(value, str):
+                    raise ValueError("response must be a string.")
+                normalized[key] = value
+            elif key == "answer_type":
                 if not isinstance(value, str) or not value.strip():
                     raise ValueError("answer_type must be a non-empty string.")
                 normalized[key] = value.strip()

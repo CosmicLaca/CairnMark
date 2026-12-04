@@ -316,6 +316,65 @@
   </div>
 </div>
 
+<div class="modal chat-tag-modal" id="auto-review-result-modal" data-auto-review-result-modal hidden aria-modal="true" role="dialog" aria-labelledby="auto-review-result-title">
+  <div class="modal-content chat-tag-modal-content">
+    <header class="modal-header chat-tag-modal-header">
+      <div class="chat-tag-modal-title-wrap">
+        <span class="modal-eyebrow">Auto review</span>
+        <h2 id="auto-review-result-title">Check the review</h2>
+        <p class="chat-tag-modal-subtitle">Review the proposed changes before applying them to this benchmark item.</p>
+      </div>
+      <button type="button" class="close-modal-button" data-auto-review-result-close aria-label="Close">&times;</button>
+    </header>
+
+    <div class="modal-body chat-tag-modal-body">
+      <section class="chat-tag-card">
+        <div class="chat-tag-card-header">
+          <div>
+            <h3 class="chat-tag-card-title">Review result</h3>
+            <p class="chat-tag-card-desc">The model explains the review and proposes corrected JSON values.</p>
+          </div>
+        </div>
+        <div class="chat-tag-card-body">
+          <div class="auto-review-run-status" data-auto-review-run-status>
+            <span class="status-spinner" data-auto-review-run-spinner aria-hidden="true" hidden></span>
+            <span class="auto-review-run-status-text" data-auto-review-run-status-text>Waiting for review...</span>
+            <button type="button" class="status-abort-button auto-review-abort-button" data-auto-review-abort hidden>Abort</button>
+          </div>
+
+          <div class="chat-tag-field-block">
+            <label class="chat-tag-field-label">Evaluation summary</label>
+            <p class="chat-tag-field-hint">Short explanation of the review.</p>
+            <div class="auto-review-explanation" data-auto-review-explanation></div>
+          </div>
+
+          <div class="chat-tag-field-block">
+            <div class="auto-review-json-header">
+              <div>
+                <label class="chat-tag-field-label" for="auto-review-json">Proposed benchmark JSON</label>
+                <p class="chat-tag-field-hint">Only values will be applied. Keys remain unchanged. Differences from the original are highlighted.</p>
+              </div>
+              <button type="button" class="modal-cancel-button" data-auto-review-json-edit>Edit</button>
+            </div>
+            <div class="auto-review-json-diff" data-auto-review-json-diff aria-label="Proposed JSON diff"></div>
+            <textarea id="auto-review-json" class="system-prompt-textarea chat-tag-textarea auto-review-json" rows="16" data-auto-review-json readonly hidden></textarea>
+            <div class="auto-review-json-actions" data-auto-review-json-actions hidden>
+              <button type="button" class="modal-cancel-button" data-auto-review-json-cancel>Cancel</button>
+              <button type="button" class="modal-save-button" data-auto-review-json-save>Save</button>
+            </div>
+          </div>
+          <p class="field-hint chat-tag-status" data-auto-review-result-error></p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="modal-cancel-button" data-auto-review-result-cancel>Cancel</button>
+      <button type="button" class="modal-save-button" data-auto-review-apply>Apply</button>
+    </footer>
+  </div>
+</div>
+
 <div class="modal chat-tag-modal" id="auto-review-settings-modal" data-auto-review-modal hidden aria-modal="true" role="dialog" aria-labelledby="auto-review-settings-title">
   <div class="modal-content chat-tag-modal-content">
     <header class="modal-header chat-tag-modal-header">
@@ -346,6 +405,11 @@
               <option value="{{ model.provider }}::{{ model.model }}" {% if auto_review_settings.model == model.provider ~ '::' ~ model.model %}selected{% endif %}>{{ model.provider }}::{{ model.model }}</option>
               {% endfor %}
             </select>
+            <div class="chat-tag-params-row">
+              <button type="button" class="save-metadata-button chat-tag-params-button" data-auto-review-params-open>
+                Set review generation parameters
+              </button>
+            </div>
           </div>
 
           <div class="chat-tag-field-block">
@@ -367,6 +431,41 @@
     <footer class="modal-footer">
       <button type="button" class="modal-cancel-button" data-auto-review-cancel>Cancel</button>
       <button type="button" class="modal-save-button" data-auto-review-save>Save settings</button>
+    </footer>
+  </div>
+</div>
+
+<div class="modal more-params-modal" id="auto-review-params-modal" data-auto-review-params-modal hidden aria-modal="true" role="dialog" aria-labelledby="auto-review-params-title">
+  <div class="modal-content more-params-modal-content">
+    <header class="modal-header">
+      <div class="chat-tag-modal-title-wrap">
+        <span class="modal-eyebrow">Auto review</span>
+        <h2 id="auto-review-params-title" data-auto-review-params-title>Review generation parameters</h2>
+        <p class="chat-tag-modal-subtitle">Parameters used only for Auto review.</p>
+      </div>
+      <button type="button" class="close-modal-button" data-auto-review-params-close>&times;</button>
+    </header>
+    <div class="modal-body">
+      <div class="more-params-loading" data-auto-review-params-loading hidden>
+        <span class="more-params-spinner" aria-hidden="true"></span>
+        <span>Loading parameters...</span>
+      </div>
+      <div data-auto-review-params-content></div>
+    </div>
+    <footer class="modal-footer">
+      <div class="more-params-footer-left">
+        <button type="button" class="chat-delete-button" data-auto-review-params-reset>
+          Reset
+          <span class="chat-info"><span aria-hidden="true">i</span><span class="chat-info-tooltip" role="tooltip">Reset parameters to default values.</span></span>
+        </button>
+      </div>
+      <div class="more-params-footer-right">
+        <button type="button" class="modal-cancel-button" data-auto-review-params-close>Cancel</button>
+        <button type="button" class="modal-save-button" data-auto-review-params-save>
+          <span aria-hidden="true">&#x2713;</span>
+          Save
+        </button>
+      </div>
     </footer>
   </div>
 </div>

@@ -403,6 +403,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/run_benchmark/auto_review/run",
+        "run_benchmark_auto_review_run",
+        benchmark_controller.run_auto_review,
+        ("POST",),
+    ),
+    (
         "/run_benchmark/<filename>",
         "run_benchmark_select",
         partial(benchmark_controller.select, page=RUN_BENCHMARK_PAGE),

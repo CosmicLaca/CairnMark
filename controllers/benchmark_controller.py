@@ -1,6 +1,7 @@
 """Controller and view context for benchmark file organization."""
 
 import json
+import re
 import time
 from pathlib import Path
 
@@ -34,6 +35,7 @@ from services.benchmark_documents import (
 from services.chat_requests import ChatRequestWorkflow
 from services.model_providers import (
     ModelProviderService,
+    ProviderCatalogError,
     ProviderOfflineError,
     ProviderValidationError,
 )
@@ -146,6 +148,7 @@ class BenchmarkController:
             "model": saved.get("model", ""),
             "system_prompt": system_prompt,
             "user_prompt_template": read_prompt_template("review_user.md"),
+            "generation_params": saved.get("generation_params", {}) or {},
         }
 
     def auto_review_settings(self):
@@ -160,6 +163,125 @@ class BenchmarkController:
         except ValueError as error:
             return jsonify({"error": str(error)}), 400
         return jsonify(self._auto_review_payload())
+
+    @staticmethod
+    def _extract_review_payload(raw_text):
+        """Extract explanation and proposed JSON item from a review response."""
+        text = (raw_text or "").strip()
+        if not text:
+            raise ValueError("The review model returned an empty response.")
+        match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL)
+        json_text = match.group(1) if match else None
+        if not json_text:
+            start = text.find("{")
+            end = text.rfind("}")
+            if start != -1 and end != -1 and end > start:
+                json_text = text[start : end + 1]
+        if not json_text:
+            raise ValueError("The review model did not return a JSON proposal.")
+        try:
+            proposed = json.loads(json_text)
+        except json.JSONDecodeError as error:
+            raise ValueError("The review model returned invalid JSON.") from error
+        if not isinstance(proposed, dict):
+            raise ValueError("The review proposal must be a JSON object.")
+        explanation = text
+        if match:
+            explanation = (text[: match.start()] + text[match.end() :]).strip()
+        explanation = re.sub(r"\n{3,}", "\n\n", explanation).strip()
+        if not explanation:
+            explanation = "Review completed. Proposed JSON is shown below."
+        return {"explanation": explanation, "proposed_item": proposed}
+
+    def run_auto_review(self):
+        """Run Auto review for one benchmark item and return a proposal."""
+        data = request.get_json(silent=True) or {}
+        item = data.get("item")
+        if not isinstance(item, dict):
+            return jsonify({"error": "Benchmark item is required."}), 400
+
+        settings = AUTO_REVIEW_SETTINGS.get()
+        model_value = (settings.get("model") or "").strip()
+        if not model_value or "::" not in model_value:
+            return jsonify({"error": "Select a Review model in Auto review settings."}), 400
+        provider, model = model_value.split("::", 1)
+        system_prompt = (settings.get("system_prompt") or "").strip() or read_prompt_template(
+            "review_system.md"
+        )
+        user_template = read_prompt_template("review_user.md")
+        user_prompt = user_template.replace(
+            "{{benchmark_item}}",
+            json.dumps(item, indent=2, ensure_ascii=False),
+        )
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ]
+
+        saved_params = settings.get("generation_params") or {}
+        if not isinstance(saved_params, dict):
+            saved_params = {}
+        allowed_non_local = {"temperature", "top_p", "top_k", "min_p", "max_tokens"}
+        params = dict(saved_params)
+        if provider != "llama.cpp":
+            params = {k: v for k, v in params.items() if k in allowed_non_local}
+
+        def _pnum(key, default):
+            value = params.get(key, default)
+            try:
+                return default if value is None or isinstance(value, bool) else float(value)
+            except (TypeError, ValueError):
+                return default
+
+        temperature = _pnum("temperature", 0.2)
+        top_p = _pnum("top_p", 1.0)
+        top_k = int(_pnum("top_k", 40))
+        min_p = _pnum("min_p", 0.05)
+        max_tokens_raw = params.get("max_tokens", 1024)
+        try:
+            max_tokens = (
+                int(max_tokens_raw)
+                if max_tokens_raw is not None and not isinstance(max_tokens_raw, bool)
+                else 1024
+            )
+        except (TypeError, ValueError):
+            max_tokens = 1024
+        if max_tokens <= 0:
+            max_tokens = 1024
+
+        extra_parameters = dict(params)
+        for key in ("temperature", "top_p", "top_k", "min_p", "max_tokens"):
+            extra_parameters.pop(key, None)
+        extra_parameters["enable_thinking"] = False
+        extra_parameters["cache_prompt"] = True
+        extra_parameters["stream"] = False
+
+        try:
+            raw, _usage = self.service.chat_completion_with_params(
+                provider,
+                model,
+                messages,
+                temperature,
+                top_p,
+                top_k,
+                max_tokens=max_tokens,
+                min_p=min_p,
+                timeout=300,
+                extra_parameters=extra_parameters,
+            )
+        except ProviderValidationError as error:
+            return jsonify({"error": str(error)}), 400
+        except (ProviderOfflineError, ProviderCatalogError) as error:
+            return jsonify({"error": str(error)}), 502
+        except Exception:
+            current_app.logger.exception("Auto review failed")
+            return jsonify({"error": "Auto review failed."}), 500
+
+        try:
+            payload = self._extract_review_payload(str(raw))
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 502
+        return jsonify(payload)
 
     def _has_model_answers(self, filename):
         """Return True when a benchmark file contains runnable model answers."""
