@@ -2466,11 +2466,19 @@ class ModelProviderService:
             return {}
         spec = PROVIDER_SPECS[provider]
         mapping = dict(spec.extra_body_parameters)
-        result = {
-            mapping.get(key, key): value
-            for key, value in extra_parameters.items()
-            if key in LOCAL_MODEL_PARAMETER_KEYS and value is not None
-        }
+        result = {}
+        for key, value in extra_parameters.items():
+            if key not in LOCAL_MODEL_PARAMETER_KEYS or value is None:
+                continue
+            # 0/-1 means "unset" for token limits; omit so the provider uses its default.
+            if key in {"max_tokens", "n_predict"}:
+                try:
+                    numeric = float(value)
+                except (TypeError, ValueError):
+                    numeric = None
+                if numeric is not None and numeric <= 0:
+                    continue
+            result[mapping.get(key, key)] = value
         if (
             provider == "llama.cpp"
             and isinstance(extra_parameters.get("enable_thinking"), bool)

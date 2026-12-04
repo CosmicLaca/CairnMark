@@ -66,6 +66,22 @@ Select a file to edit its category, difficulty, notes, generation prompt, and
 model name. Creating a category before any benchmark uses it stores that name in
 the database; category matching is case-insensitive.
 
+### Edit benchmark item fields
+
+Inside the **View benchmark** preview, each benchmark item shows editable
+metadata fields below the request/response. Only values are editable; keys and
+the original `request` are not changed by this editor.
+
+- `answer_type` is selected from allowed values.
+- `numeric_tolerance` can be set as a number or left empty.
+- `accepted_answers` and `key_points` are edited as row-by-row lists (add/remove
+  rows).
+
+Use **Save** to persist the current item's field changes to the benchmark JSON
+file, or **Reset** to restore that item's original loaded values. Unsaved
+metadata edits are discarded when the preview is closed or reloaded. The
+response text editor keeps its own immediate save action.
+
 ## Run a benchmark
 
 <!-- Screenshot placeholder: replace manual/run-benchmark.jpg when needed. -->
@@ -102,6 +118,47 @@ records the model answer and response time in that request's `answers` array.
 The file is replaced atomically in its original directory. Unknown keys such as
 `answer_type` are preserved. Optional logs are written to
 `Benchmark-prompts/logs/`.
+
+## Auto review
+
+The **Auto review** control in a benchmark item's header opens a review flow for
+that item.
+
+### Review settings
+
+Use the setup (wheel) button to open **Auto review settings**:
+
+- **Review model** selects the model used for review.
+- **Auto review system prompt** is editable. The default comes from
+  `System-prompts/review_system.md`; if you save a custom prompt it overrides
+  the default. **Reset to default** removes the saved prompt and reloads the
+  external file.
+- **Auto review user prompt** is shown as a preview and is editable before a
+  run, but it is not saved. The template comes from
+  `System-prompts/review_user.md` and is filled with the current item context
+  (`request`, review JSON without `request`, category, topic, and difficulty).
+- **Set review generation parameters** configures review-only generation
+  parameters (saved separately from tag-generation settings).
+
+**Save settings** persists the review model, system prompt, and review
+generation parameters. Settings are loaded when the modal opens.
+
+### Review result
+
+Running Auto review opens **Check the review**. While the model is responding,
+you can **Abort** the review. When a result is returned, CairnMark shows a short
+explanation and a proposed JSON diff. The diff view keeps git-style changes,
+shows line numbers, highlights the `request` line, and soft-wraps `\n` for
+display only.
+
+The proposed JSON can be edited with **Edit/Save/Cancel** in the modal
+(front-end only). **Apply** updates the current benchmark item in the view,
+including the response value, but it does not write the file. Use the benchmark
+item's **Save** button to persist applied changes to JSON. **Cancel** closes the
+modal without changing the view.
+
+If the review fails, the error is shown and Apply is disabled. The debug (eye)
+button can show the raw response payload for inspection.
 
 ## File expectations
 

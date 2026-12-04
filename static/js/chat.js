@@ -5110,7 +5110,13 @@
             if (!raw) return;
             if (input.type === "number") {
                 const value = Number(raw);
-                if (Number.isFinite(value)) params[key] = value;
+                if (Number.isFinite(value)) {
+                    // <=0 means "unset" for token limits; omit from request body.
+                    if ((key === "max_tokens" || key === "n_predict") && value <= 0) {
+                        return;
+                    }
+                    params[key] = value;
+                }
                 return;
             }
             if (raw.startsWith("[") || raw.startsWith("{")) {
