@@ -891,15 +891,19 @@
 .benchmark-meta-auto-review-group {
     display: inline-flex;
     align-items: stretch;
+    overflow: hidden;
+    border: 1px solid rgba(176, 74, 57, 0.35);
+    border-radius: 2px 9px 2px 2px;
+    background: #f6ddda;
 }
 
 .benchmark-meta-setup-wheel {
-    min-width: 38px;
-    padding: 4px 10px;
+    min-width: 34px;
+    padding: 4px 8px;
     color: #7a4a1e;
-    border-color: rgba(176, 74, 57, 0.35);
-    border-right: 0;
-    border-radius: 2px 0 0 2px;
+    border: 0;
+    border-right: 1px solid rgba(176, 74, 57, 0.25);
+    border-radius: 0;
     background: #f7e3c8;
     font-size: 0.85rem;
 }
@@ -912,15 +916,14 @@
 
 .benchmark-meta-auto-review {
     color: #8f2f24;
-    border-color: rgba(176, 74, 57, 0.35);
-    border-radius: 0 9px 2px 0;
-    background: #f6ddda;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
 }
 
 .benchmark-meta-auto-review:hover,
 .benchmark-meta-auto-review:focus-visible {
     color: #7a241b;
-    border-color: rgba(176, 74, 57, 0.55);
     background: #f2cfca;
 }
 

@@ -414,6 +414,7 @@
         setupWheelButton.dataset.autoReviewSetup = "true";
         setupWheelButton.setAttribute("aria-label", "Auto review setup");
         setupWheelButton.title = "Auto review setup";
+        setupWheelButton._benchmarkEntry = entry;
         const autoReviewButton = createElement(
             "button",
             "benchmark-meta-button benchmark-meta-auto-review",
@@ -1045,6 +1046,102 @@
         });
     });
     closePreviewButton?.addEventListener("click", () => closePreview(true));
+
+    const autoReviewModal = document.querySelector("[data-auto-review-modal]");
+    const autoReviewModel = autoReviewModal?.querySelector("[data-auto-review-model]");
+    const autoReviewSystemPrompt = autoReviewModal?.querySelector("[data-auto-review-system-prompt]");
+    const autoReviewUserPrompt = autoReviewModal?.querySelector("[data-auto-review-user-prompt]");
+    const autoReviewStatus = autoReviewModal?.querySelector("[data-auto-review-status]");
+    const autoReviewSave = autoReviewModal?.querySelector("[data-auto-review-save]");
+    const autoReviewCancel = autoReviewModal?.querySelector("[data-auto-review-cancel]");
+    const autoReviewClose = autoReviewModal?.querySelector("[data-auto-review-close]");
+    let autoReviewEntry = null;
+    let autoReviewUserPromptTemplate = "";
+
+    const setAutoReviewStatus = (message, isError = false) => {
+        if (!autoReviewStatus) return;
+        autoReviewStatus.textContent = message;
+        autoReviewStatus.classList.toggle("is-error", isError);
+    };
+
+    const autoReviewBenchmarkJson = () => {
+        if (!autoReviewEntry || typeof autoReviewEntry !== "object") return "";
+        return JSON.stringify(autoReviewEntry, null, 2);
+    };
+
+    const renderAutoReviewUserPrompt = () => {
+        if (!autoReviewUserPrompt) return;
+        const template = autoReviewUserPromptTemplate || "{{benchmark_item}}";
+        autoReviewUserPrompt.value = template.replace(
+            /\{\{\s*benchmark_item\s*\}\}/g,
+            autoReviewBenchmarkJson()
+        );
+    };
+
+    const openAutoReviewModal = async (entry) => {
+        if (!autoReviewModal) return;
+        autoReviewEntry = entry && typeof entry === "object" ? entry : null;
+        setAutoReviewStatus("");
+        autoReviewModal.hidden = false;
+        try {
+            const settings = await api.json("/run_benchmark/auto_review/settings");
+            if (autoReviewModel) autoReviewModel.value = settings.model || "";
+            if (autoReviewSystemPrompt) {
+                autoReviewSystemPrompt.value = settings.system_prompt || "";
+            }
+            autoReviewUserPromptTemplate = settings.user_prompt_template || "";
+            renderAutoReviewUserPrompt();
+        } catch (error) {
+            setAutoReviewStatus(`Could not load settings: ${error.message || error}`, true);
+        }
+    };
+
+    const closeAutoReviewModal = () => {
+        if (!autoReviewModal) return;
+        autoReviewModal.hidden = true;
+        setAutoReviewStatus("");
+    };
+
+    const saveAutoReviewSettings = async () => {
+        if (!autoReviewModal) return;
+        setAutoReviewStatus("Saving…");
+        try {
+            const saved = await api.json("/run_benchmark/auto_review/settings/save", {
+                method: "POST",
+                body: {
+                    model: autoReviewModel?.value || "",
+                    system_prompt: autoReviewSystemPrompt?.value || "",
+                },
+            });
+            if (autoReviewModel) autoReviewModel.value = saved.model || "";
+            if (autoReviewSystemPrompt) {
+                autoReviewSystemPrompt.value = saved.system_prompt || "";
+            }
+            autoReviewUserPromptTemplate =
+                saved.user_prompt_template || autoReviewUserPromptTemplate;
+            // User prompt is intentionally not saved; keep the current edited value.
+            closeAutoReviewModal();
+        } catch (error) {
+            setAutoReviewStatus(`Save failed: ${error.message || error}`, true);
+        }
+    };
+
+    document.addEventListener("click", (event) => {
+        const setupButton = event.target.closest("[data-auto-review-setup]");
+        if (!setupButton) return;
+        event.preventDefault();
+        event.stopPropagation();
+        void openAutoReviewModal(setupButton._benchmarkEntry || null);
+    });
+
+    autoReviewClose?.addEventListener("click", closeAutoReviewModal);
+    autoReviewCancel?.addEventListener("click", closeAutoReviewModal);
+    autoReviewSave?.addEventListener("click", () => {
+        void saveAutoReviewSettings();
+    });
+    autoReviewModal?.addEventListener("click", (event) => {
+        if (event.target === autoReviewModal) closeAutoReviewModal();
+    });
 
     activateTab(tabs[0]);
 })();

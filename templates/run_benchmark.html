@@ -315,6 +315,61 @@
     </footer>
   </div>
 </div>
+
+<div class="modal chat-tag-modal" id="auto-review-settings-modal" data-auto-review-modal hidden aria-modal="true" role="dialog" aria-labelledby="auto-review-settings-title">
+  <div class="modal-content chat-tag-modal-content">
+    <header class="modal-header chat-tag-modal-header">
+      <div class="chat-tag-modal-title-wrap">
+        <span class="modal-eyebrow">Auto review</span>
+        <h2 id="auto-review-settings-title">Auto review settings</h2>
+        <p class="chat-tag-modal-subtitle">Configure the model and prompt used for automatic benchmark review.</p>
+      </div>
+      <button type="button" class="close-modal-button" data-auto-review-close aria-label="Close">&times;</button>
+    </header>
+
+    <div class="modal-body chat-tag-modal-body">
+      <section class="chat-tag-card">
+        <div class="chat-tag-card-header">
+          <div>
+            <h3 class="chat-tag-card-title">Review model</h3>
+            <p class="chat-tag-card-desc">Select the model that will review benchmark answers.</p>
+          </div>
+        </div>
+
+        <div class="chat-tag-card-body">
+          <div class="chat-tag-field-block">
+            <label class="chat-tag-field-label" for="auto-review-model">Review model</label>
+            <p class="chat-tag-field-hint">Model used for Auto review.</p>
+            <select id="auto-review-model" class="chat-search-select chat-tag-full" data-auto-review-model>
+              <option value="">Select model...</option>
+              {% for model in active_models %}
+              <option value="{{ model.provider }}::{{ model.model }}" {% if auto_review_settings.model == model.provider ~ '::' ~ model.model %}selected{% endif %}>{{ model.provider }}::{{ model.model }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="chat-tag-field-block">
+            <label class="chat-tag-field-label" for="auto-review-system-prompt">Auto review system prompt</label>
+            <p class="chat-tag-field-hint">Instructions sent to the review model. Saved settings keep this prompt.</p>
+            <textarea id="auto-review-system-prompt" class="system-prompt-textarea chat-tag-textarea" rows="6" data-auto-review-system-prompt>{{ auto_review_settings.system_prompt }}</textarea>
+          </div>
+
+          <div class="chat-tag-field-block">
+            <label class="chat-tag-field-label" for="auto-review-user-prompt">Auto review user prompt</label>
+            <p class="chat-tag-field-hint">Request sent for the selected benchmark item. This is not saved; you can edit it before review.</p>
+            <textarea id="auto-review-user-prompt" class="system-prompt-textarea chat-tag-textarea" rows="8" data-auto-review-user-prompt></textarea>
+          </div>
+          <p class="field-hint chat-tag-status" data-auto-review-status></p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="modal-cancel-button" data-auto-review-cancel>Cancel</button>
+      <button type="button" class="modal-save-button" data-auto-review-save>Save settings</button>
+    </footer>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}

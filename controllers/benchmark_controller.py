@@ -15,6 +15,7 @@ from flask import (
 )
 
 from models.benchmark_metadata import BENCHMARK_METADATA
+from models.auto_review_settings import AUTO_REVIEW_SETTINGS
 from models.run_benchmark_settings import RUN_BENCHMARK_SETTINGS
 from services.benchmark_categories import (
     UNCATEGORIZED,
@@ -87,6 +88,7 @@ class BenchmarkController:
             "run_benchmark-SYSTEM.md",
         )
         context["run_benchmark_settings"] = self.settings.get()
+        context["auto_review_settings"] = self._auto_review_payload()
         return context
 
     @staticmethod
@@ -133,6 +135,31 @@ class BenchmarkController:
         except ValueError as error:
             return jsonify({"error": str(error)}), 400
         return jsonify(saved)
+
+    def _auto_review_payload(self):
+        """Return Auto review settings with file defaults for prompts."""
+        saved = AUTO_REVIEW_SETTINGS.get()
+        system_prompt = saved.get("system_prompt") or read_prompt_template(
+            "review_system.md"
+        )
+        return {
+            "model": saved.get("model", ""),
+            "system_prompt": system_prompt,
+            "user_prompt_template": read_prompt_template("review_user.md"),
+        }
+
+    def auto_review_settings(self):
+        """Return saved Auto review settings."""
+        return jsonify(self._auto_review_payload())
+
+    def save_auto_review_settings(self):
+        """Persist Auto review settings."""
+        data = request.get_json(silent=True) or {}
+        try:
+            AUTO_REVIEW_SETTINGS.save(data)
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+        return jsonify(self._auto_review_payload())
 
     def _has_model_answers(self, filename):
         """Return True when a benchmark file contains runnable model answers."""

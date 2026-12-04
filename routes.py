@@ -391,6 +391,18 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/run_benchmark/auto_review/settings",
+        "run_benchmark_auto_review_settings",
+        benchmark_controller.auto_review_settings,
+        ("GET",),
+    ),
+    (
+        "/run_benchmark/auto_review/settings/save",
+        "run_benchmark_auto_review_settings_save",
+        benchmark_controller.save_auto_review_settings,
+        ("POST",),
+    ),
+    (
         "/run_benchmark/<filename>",
         "run_benchmark_select",
         partial(benchmark_controller.select, page=RUN_BENCHMARK_PAGE),
