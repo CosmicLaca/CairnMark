@@ -571,7 +571,7 @@ class CreateBenchmarkController:
         timestamp = datetime.now().strftime("%Y%m%d%H%M")
         safe_category = self._sanitize_filename_part(category)
         filename = self.repository.unique_filename(
-            f"Benchamrk-prompts-{timestamp}-{safe_category}-{difficulty}"
+            f"Benchmark-prompts-{timestamp}-{safe_category}-{difficulty}"
         )
         try:
             self.repository.create(filename, document)

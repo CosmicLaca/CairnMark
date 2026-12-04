@@ -16,6 +16,13 @@ from services.benchmark_categories import UNCATEGORIZED
 
 BENCHMARK_ITEMS_KEY = "benchmarks"
 DIFFICULTY_LEVELS = ("Easy", "Normal", "Hard")
+EDITABLE_BENCHMARK_ITEM_KEYS = {
+    "answer_type",
+    "accepted_answers",
+    "numeric_tolerance",
+    "key_points",
+}
+PROTECTED_BENCHMARK_ITEM_KEYS = {"request", "response", "answers"}
 
 
 class BenchmarkRepository:
@@ -69,9 +76,8 @@ class BenchmarkRepository:
             json.dumps(content, indent=2, ensure_ascii=False),
         )
 
-    def update_response(self, filename, topic_index, request_index, response):
-        """Validate and atomically update one expected response value."""
-        content = self.load(filename)
+    def _get_benchmark_item(self, content, topic_index, request_index):
+        """Return the mutable benchmark item for validated indices."""
         if not isinstance(content, list):
             raise ValueError("Unsupported benchmark structure.")
         if topic_index < 0 or topic_index >= len(content):
@@ -87,9 +93,55 @@ class BenchmarkRepository:
         )
         if request_index < 0 or request_index >= len(items):
             raise ValueError("Request index out of range.")
-        if not isinstance(items[request_index], dict):
+        item = items[request_index]
+        if not isinstance(item, dict):
             raise ValueError("Invalid request entry.")
-        items[request_index]["response"] = response
+        return item
+
+    def update_response(self, filename, topic_index, request_index, response):
+        """Validate and atomically update one expected response value."""
+        content = self.load(filename)
+        item = self._get_benchmark_item(content, topic_index, request_index)
+        item["response"] = response
+        self.save(filename, content)
+
+    def update_item(self, filename, topic_index, request_index, updates):
+        """Validate and atomically update editable metadata fields for one item."""
+        if not isinstance(updates, dict) or not updates:
+            raise ValueError("No updates provided.")
+        unknown = set(updates) - EDITABLE_BENCHMARK_ITEM_KEYS
+        if unknown:
+            names = ", ".join(sorted(unknown))
+            raise ValueError(f"Unsupported field(s): {names}.")
+        protected = set(updates) & PROTECTED_BENCHMARK_ITEM_KEYS
+        if protected:
+            names = ", ".join(sorted(protected))
+            raise ValueError(f"Protected field(s): {names}.")
+
+        normalized = {}
+        for key, value in updates.items():
+            if key == "answer_type":
+                if not isinstance(value, str) or not value.strip():
+                    raise ValueError("answer_type must be a non-empty string.")
+                normalized[key] = value.strip()
+            elif key in {"accepted_answers", "key_points"}:
+                if not isinstance(value, list) or not all(
+                    isinstance(entry, str) for entry in value
+                ):
+                    raise ValueError(f"{key} must be a list of strings.")
+                normalized[key] = [entry.strip() for entry in value if entry.strip()]
+            elif key == "numeric_tolerance":
+                if value is not None and not isinstance(value, (int, float)):
+                    raise ValueError("numeric_tolerance must be a number or null.")
+                if isinstance(value, bool):
+                    raise ValueError("numeric_tolerance must be a number or null.")
+                normalized[key] = value
+            else:
+                normalized[key] = value
+
+        content = self.load(filename)
+        item = self._get_benchmark_item(content, topic_index, request_index)
+        item.update(normalized)
         self.save(filename, content)
 
     def create(self, filename, content):

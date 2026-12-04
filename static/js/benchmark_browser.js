@@ -53,6 +53,45 @@
     const printableValue = (value) =>
         typeof value === "string" ? value : JSON.stringify(value, null, 2);
 
+    const META_FIELD_ORDER = [
+        "answer_type",
+        "accepted_answers",
+        "numeric_tolerance",
+        "key_points",
+    ];
+    const HIDDEN_META_KEYS = new Set(["request", "response", "answers"]);
+    const ANSWER_TYPE_OPTIONS = ["exact", "numeric", "open"];
+    const NUMERIC_TOLERANCE_OPTIONS = [null, 0, 0.001, 0.01, 0.05, 0.1, 0.5, 1];
+
+    const formatToleranceValue = (value) =>
+        value === null || value === undefined ? "null" : String(value);
+
+    const parseToleranceValue = (raw) => {
+        if (raw === "null") return null;
+        const number = Number(raw);
+        return Number.isFinite(number) ? number : null;
+    };
+
+    const normalizeListValue = (value) =>
+        Array.isArray(value)
+            ? value.map((item) => (typeof item === "string" ? item : String(item)))
+            : [];
+
+    const updateBenchmarkItem = async (filename, topicIndex, requestIndex, updates) => {
+        // Front-end only: backend endpoint will be implemented in the next step.
+        return api.json(
+            `/run_benchmark/${encodeURIComponent(filename)}/update_item`,
+            {
+                method: "POST",
+                body: {
+                    topic_index: topicIndex,
+                    request_index: requestIndex,
+                    updates,
+                },
+            }
+        );
+    };
+
     const benchmarkSections = (content) => {
         // Only the new structure is supported: an array of objects, each
         // with a single topic key mapping to { benchmarks: [...] }.
@@ -215,6 +254,303 @@
         textarea.focus();
     };
 
+    const META_FIELD_DESCRIPTIONS = {
+        answer_type:
+            "How the answer should be evaluated: exact, numeric, or open.",
+        accepted_answers:
+            "Alternative answers accepted as correct. One value per row.",
+        numeric_tolerance:
+            "Allowed relative numeric error. Use null when not applicable.",
+        key_points:
+            "Required points for open-answer evaluation. One point per row.",
+    };
+
+    const metaStatus = (container, message, isError = false) => {
+        let status = container.querySelector(".benchmark-meta-status");
+        if (!status) {
+            status = createElement("span", "benchmark-meta-status");
+            container.append(status);
+        }
+        status.textContent = message;
+        status.classList.toggle("is-error", isError);
+    };
+
+    const cloneMetaValue = (value) => JSON.parse(JSON.stringify(value ?? null));
+
+    const defaultMetaValue = (key, value) => {
+        if (key === "answer_type") return typeof value === "string" ? value : "exact";
+        if (key === "numeric_tolerance") return value === undefined ? null : value;
+        if (key === "accepted_answers" || key === "key_points") return normalizeListValue(value);
+        if (value === undefined) return "";
+        return value;
+    };
+
+    const metaDescription = (key) =>
+        META_FIELD_DESCRIPTIONS[key] || "Editable benchmark item metadata value.";
+
+    const createMetaListEditor = (field, values, onChange) => {
+        const container = createElement("div", "benchmark-meta-list-editor");
+        const list = createElement("div", "benchmark-meta-list");
+        list.dataset.metaList = field;
+
+        const collectItems = () =>
+            [...list.querySelectorAll("[data-meta-item-input]")].map(
+                (input) => input.value
+            );
+
+        const emit = () => onChange(collectItems());
+
+        const renderItems = (items) => {
+            list.replaceChildren();
+            items.forEach((itemValue, index) => {
+                const itemRow = createElement("div", "benchmark-meta-list-item");
+                const input = document.createElement("input");
+                input.type = "text";
+                input.className = "benchmark-meta-list-input";
+                input.value = itemValue;
+                input.placeholder =
+                    field === "key_points" ? "Key point" : "Accepted answer";
+                input.setAttribute("aria-label", `${field} ${index + 1}`);
+                input.dataset.metaItemInput = "true";
+                input.addEventListener("input", emit);
+
+                const removeButton = createElement(
+                    "button",
+                    "topic-remove-button benchmark-meta-remove",
+                    ""
+                );
+                removeButton.type = "button";
+                removeButton.setAttribute("aria-label", `Delete ${field} ${index + 1}`);
+                removeButton.innerHTML =
+                    '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.5 1h3l.6 1.2H14v1.3h-1.1l-.7 10.2a1.4 1.4 0 0 1-1.4 1.3H5.2a1.4 1.4 0 0 1-1.4-1.3L3.1 3.5H2V2.2h3.9L6.5 1Zm-1.3 2.5.6 9.9h5.4l.6-9.9H5.2Z"/></svg>';
+                removeButton.addEventListener("click", () => {
+                    const nextItems = collectItems().filter(
+                        (_, itemIndex) => itemIndex !== index
+                    );
+                    renderItems(nextItems);
+                    onChange(nextItems);
+                });
+
+                itemRow.append(input, removeButton);
+                list.append(itemRow);
+            });
+        };
+
+        const addButton = createElement("button", "topic-add-button benchmark-meta-add", "");
+        addButton.type = "button";
+        addButton.innerHTML = `<span aria-hidden="true">+</span>Add ${
+            field === "key_points" ? "key point" : "answer"
+        }`;
+        addButton.addEventListener("click", () => {
+            const nextItems = [...collectItems(), ""];
+            renderItems(nextItems);
+            onChange(nextItems);
+            const inputs = list.querySelectorAll("[data-meta-item-input]");
+            inputs[inputs.length - 1]?.focus();
+        });
+
+        renderItems(values);
+        container.append(list, addButton);
+
+        return {
+            element: container,
+            getValue: collectItems,
+            setValue: renderItems,
+        };
+    };
+
+    const createMetaSelect = (field, value, options, formatter, parser, onChange) => {
+        const select = document.createElement("select");
+        select.className = "benchmark-meta-select";
+        const values = [...options];
+        const hasValue = values.some((option) => Object.is(option, value));
+        if (!hasValue) values.push(value);
+        values.forEach((option) => {
+            const optionEl = document.createElement("option");
+            optionEl.value = formatter(option);
+            optionEl.textContent = formatter(option);
+            optionEl.selected =
+                Object.is(option, value) || formatter(option) === formatter(value);
+            select.append(optionEl);
+        });
+        select.addEventListener("change", () => onChange(parser(select.value)));
+        return {
+            element: select,
+            getValue: () => parser(select.value),
+            setValue: (nextValue) => {
+                const next = formatter(nextValue);
+                if (![...select.options].some((option) => option.value === next)) {
+                    const optionEl = document.createElement("option");
+                    optionEl.value = next;
+                    optionEl.textContent = next;
+                    select.append(optionEl);
+                }
+                select.value = next;
+            },
+        };
+    };
+
+    const renderBenchmarkMeta = (item, entry, sectionIndex, entryIndex) => {
+        const meta = createElement("div", "benchmark-meta");
+
+        const header = createElement("div", "benchmark-meta-header");
+        const heading = createElement("div", "benchmark-meta-heading");
+        heading.append(createElement("span", "benchmark-meta-title", "Benchmark fields"));
+        heading.append(
+            createElement(
+                "small",
+                "benchmark-meta-subtitle",
+                "Edit values, then save or reset this benchmark item."
+            )
+        );
+        const actions = createElement("div", "benchmark-meta-actions");
+        const resetButton = createElement("button", "benchmark-meta-button is-secondary", "Reset");
+        resetButton.type = "button";
+        const saveButton = createElement("button", "benchmark-meta-button is-primary", "Save");
+        saveButton.type = "button";
+        actions.append(resetButton, saveButton);
+        header.append(heading, actions);
+        meta.append(header);
+
+        const keys = [
+            ...META_FIELD_ORDER,
+            ...Object.keys(entry).filter(
+                (key) => !HIDDEN_META_KEYS.has(key) && !META_FIELD_ORDER.includes(key)
+            ),
+        ];
+
+        const original = {};
+        const current = {};
+        const editors = {};
+
+        keys.forEach((key) => {
+            original[key] = cloneMetaValue(defaultMetaValue(key, entry[key]));
+            current[key] = cloneMetaValue(original[key]);
+
+            const row = createElement("div", "benchmark-meta-row");
+            row.dataset.field = key;
+            row.dataset.topicIndex = String(sectionIndex);
+            row.dataset.requestIndex = String(entryIndex);
+
+            const keyCell = createElement("div", "benchmark-meta-key-cell");
+            keyCell.append(createElement("span", "benchmark-meta-key", key));
+            keyCell.append(createElement("p", "benchmark-meta-description", metaDescription(key)));
+            row.append(keyCell);
+
+            const control = createElement("div", "benchmark-meta-control");
+            let editor;
+            if (key === "answer_type") {
+                editor = createMetaSelect(
+                    key,
+                    current[key],
+                    ANSWER_TYPE_OPTIONS,
+                    (v) => String(v),
+                    (v) => v,
+                    (value) => {
+                        current[key] = value;
+                    }
+                );
+            } else if (key === "numeric_tolerance") {
+                editor = createMetaSelect(
+                    key,
+                    current[key],
+                    NUMERIC_TOLERANCE_OPTIONS,
+                    formatToleranceValue,
+                    parseToleranceValue,
+                    (value) => {
+                        current[key] = value;
+                    }
+                );
+            } else if (key === "accepted_answers" || key === "key_points") {
+                editor = createMetaListEditor(key, current[key], (value) => {
+                    current[key] = value;
+                });
+            } else {
+                const input = document.createElement("input");
+                input.type = "text";
+                input.className = "benchmark-meta-text";
+                const textValue =
+                    current[key] === null || current[key] === undefined
+                        ? ""
+                        : typeof current[key] === "string"
+                          ? current[key]
+                          : String(current[key]);
+                input.value = textValue;
+                input.addEventListener("input", () => {
+                    current[key] = input.value;
+                });
+                editor = {
+                    element: input,
+                    getValue: () => input.value,
+                    setValue: (nextValue) => {
+                        input.value =
+                            nextValue === null || nextValue === undefined
+                                ? ""
+                                : String(nextValue);
+                    },
+                };
+            }
+
+            control.append(editor.element);
+            row.append(control);
+            meta.append(row);
+            editors[key] = editor;
+        });
+
+        resetButton.addEventListener("click", () => {
+            keys.forEach((key) => {
+                current[key] = cloneMetaValue(original[key]);
+                editors[key].setValue(current[key]);
+            });
+            metaStatus(actions, "Reset to original values.");
+        });
+
+        saveButton.addEventListener("click", async () => {
+            saveButton.disabled = true;
+            resetButton.disabled = true;
+            metaStatus(actions, "Saving…");
+            const updates = {};
+            keys.forEach((key) => {
+                const value = editors[key].getValue();
+                if (key === "accepted_answers" || key === "key_points") {
+                    updates[key] = normalizeListValue(value)
+                        .map((entryValue) => entryValue.trim())
+                        .filter((entryValue) => entryValue.length > 0);
+                } else if (key === "numeric_tolerance") {
+                    updates[key] = value;
+                } else if (key === "answer_type") {
+                    updates[key] = String(value).trim();
+                } else {
+                    updates[key] = value;
+                }
+            });
+
+            try {
+                await updateBenchmarkItem(
+                    currentPreviewFilename,
+                    sectionIndex,
+                    entryIndex,
+                    updates
+                );
+                keys.forEach((key) => {
+                    original[key] = cloneMetaValue(updates[key]);
+                    current[key] = cloneMetaValue(updates[key]);
+                    editors[key].setValue(current[key]);
+                });
+                metaStatus(actions, "Saved.");
+            } catch (error) {
+                metaStatus(actions, `Save failed: ${error.message || error}`, true);
+            } finally {
+                saveButton.disabled = false;
+                resetButton.disabled = false;
+            }
+        });
+
+        if (keys.length) {
+            item.append(meta);
+        }
+    };
+
     const renderBenchmark = (content) => {
         const sections = benchmarkSections(content);
         const fragment = document.createDocumentFragment();
@@ -319,6 +655,7 @@
                 responseBlock.append(responseLabel, responseText, editButton);
 
                 item.append(requestBlock, responseBlock);
+                renderBenchmarkMeta(item, entry, sectionIndex, entryIndex);
                 promptList.append(item);
             });
             details.append(promptList);

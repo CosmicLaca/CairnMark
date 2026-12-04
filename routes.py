@@ -409,6 +409,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/run_benchmark/<filename>/update_item",
+        "benchmark_update_item",
+        benchmark_controller.update_item,
+        ("POST",),
+    ),
+    (
         "/run_benchmark/<filename>/process_one",
         "benchmark_process_one",
         benchmark_controller.process_one,

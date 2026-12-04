@@ -401,6 +401,34 @@ class BenchmarkController:
             return jsonify({"error": "Could not update the response."}), 500
         return jsonify({"message": "Response updated.", "filename": filename})
 
+    def update_item(self, filename):
+        """Update editable metadata fields for one benchmark item."""
+        if not self.repository.contains(filename):
+            abort(404)
+        data = request.get_json(silent=True) or {}
+        try:
+            topic_index = int(data.get("topic_index"))
+            request_index = int(data.get("request_index"))
+        except (TypeError, ValueError):
+            return jsonify({"error": "Invalid indices."}), 400
+        updates = data.get("updates")
+        if not isinstance(updates, dict):
+            return jsonify({"error": "Updates must be an object."}), 400
+
+        try:
+            self.repository.update_item(
+                filename,
+                topic_index,
+                request_index,
+                updates,
+            )
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+        except OSError:
+            current_app.logger.exception("Could not update benchmark item %s", filename)
+            return jsonify({"error": "Could not update the benchmark item."}), 500
+        return jsonify({"message": "Benchmark item updated.", "filename": filename})
+
     def content(self, filename):
         """Return one benchmark document for the selection-page preview."""
         return jsonify({"filename": filename, "content": self.load_content(filename)})
