@@ -403,13 +403,34 @@
                 "Edit values, then save or reset this benchmark item."
             )
         );
+        const reviewAction = createElement("div", "benchmark-meta-review");
+        const reviewGroup = createElement("div", "benchmark-meta-auto-review-group");
+        const setupWheelButton = createElement(
+            "button",
+            "benchmark-meta-button benchmark-meta-setup-wheel",
+            "⚙"
+        );
+        setupWheelButton.type = "button";
+        setupWheelButton.dataset.autoReviewSetup = "true";
+        setupWheelButton.setAttribute("aria-label", "Auto review setup");
+        setupWheelButton.title = "Auto review setup";
+        const autoReviewButton = createElement(
+            "button",
+            "benchmark-meta-button benchmark-meta-auto-review",
+            "Auto review"
+        );
+        autoReviewButton.type = "button";
+        autoReviewButton.dataset.autoReview = "true";
+        reviewGroup.append(setupWheelButton, autoReviewButton);
+        reviewAction.append(reviewGroup);
+
         const actions = createElement("div", "benchmark-meta-actions");
         const resetButton = createElement("button", "benchmark-meta-button is-secondary", "Reset");
         resetButton.type = "button";
         const saveButton = createElement("button", "benchmark-meta-button is-primary", "Save");
         saveButton.type = "button";
         actions.append(resetButton, saveButton);
-        header.append(heading, actions);
+        header.append(heading, reviewAction, actions);
         meta.append(header);
 
         const keys = [
