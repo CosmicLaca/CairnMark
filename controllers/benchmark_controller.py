@@ -172,6 +172,80 @@ class BenchmarkController:
         return jsonify(self._auto_review_payload())
 
     @staticmethod
+    def _repair_truncated_json(text):
+        """Best-effort repair for truncated JSON objects."""
+        candidate = (text or "").strip()
+        if not candidate:
+            return candidate
+        # Drop trailing incomplete escape.
+        if candidate.endswith("\\"):
+            candidate = candidate[:-1]
+
+        # Escape raw control chars inside strings for robustness.
+        sanitized = []
+        in_string = False
+        escape = False
+        for char in candidate:
+            if escape:
+                sanitized.append(char)
+                escape = False
+                continue
+            if char == "\\":
+                sanitized.append(char)
+                escape = True
+                continue
+            if char == '"':
+                sanitized.append(char)
+                in_string = not in_string
+                continue
+            if in_string and char == "\n":
+                sanitized.append("\\n")
+                continue
+            if in_string and char == "\r":
+                sanitized.append("\\r")
+                continue
+            if in_string and char == "\t":
+                sanitized.append("\\t")
+                continue
+            if in_string and ord(char) < 32:
+                continue
+            sanitized.append(char)
+            if not in_string:
+                if char in "{[":
+                    pass
+                elif char in "}]":
+                    pass
+        candidate = "".join(sanitized)
+
+        in_string = False
+        escape = False
+        stack = []
+        for char in candidate:
+            if escape:
+                escape = False
+                continue
+            if char == "\\":
+                escape = True
+                continue
+            if char == '"':
+                in_string = not in_string
+                continue
+            if in_string:
+                continue
+            if char in "{[":
+                stack.append("}" if char == "{" else "]")
+            elif char in "}]" and stack and char == stack[-1]:
+                stack.pop()
+        repaired = candidate
+        if in_string:
+            repaired += '"'
+        # Remove trailing comma/colon fragments.
+        repaired = re.sub(r"[,:]\s*$", "", repaired)
+        while stack:
+            repaired += stack.pop()
+        return repaired
+
+    @staticmethod
     def _extract_review_payload(raw_text):
         """Extract explanation and proposed JSON item from a review response."""
         text = (raw_text or "").strip()
@@ -180,21 +254,37 @@ class BenchmarkController:
         match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL)
         json_text = match.group(1) if match else None
         if not json_text:
-            start = text.find("{")
-            end = text.rfind("}")
-            if start != -1 and end != -1 and end > start:
-                json_text = text[start : end + 1]
+            fenced = re.search(r"```(?:json)?\s*(\{.*)", text, re.DOTALL)
+            if fenced:
+                json_text = fenced.group(1)
+            else:
+                start = text.find("{")
+                end = text.rfind("}")
+                if start != -1 and end != -1 and end > start:
+                    json_text = text[start : end + 1]
+                elif start != -1:
+                    json_text = text[start:]
         if not json_text:
             raise ValueError("The review model did not return a JSON proposal.")
-        try:
-            proposed = json.loads(json_text)
-        except json.JSONDecodeError as error:
-            raise ValueError("The review model returned invalid JSON.") from error
+
+        proposed = None
+        for candidate in (json_text, BenchmarkController._repair_truncated_json(json_text)):
+            try:
+                proposed = json.loads(candidate)
+                break
+            except json.JSONDecodeError:
+                continue
+        if proposed is None:
+            raise ValueError("The review model returned invalid JSON.")
         if not isinstance(proposed, dict):
             raise ValueError("The review proposal must be a JSON object.")
         explanation = text
         if match:
             explanation = (text[: match.start()] + text[match.end() :]).strip()
+        else:
+            fenced_start = re.search(r"```(?:json)?\s*\{", text, re.DOTALL)
+            if fenced_start:
+                explanation = text[: fenced_start.start()].strip()
         explanation = re.sub(r"\n{3,}", "\n\n", explanation).strip()
         if not explanation:
             explanation = "Review completed. Proposed JSON is shown below."
@@ -251,17 +341,18 @@ class BenchmarkController:
         top_p = _pnum("top_p", 1.0)
         top_k = int(_pnum("top_k", 40))
         min_p = _pnum("min_p", 0.05)
-        max_tokens_raw = params.get("max_tokens", 1024)
+        max_tokens_raw = params.get("max_tokens", None)
         try:
             max_tokens = (
                 int(max_tokens_raw)
                 if max_tokens_raw is not None and not isinstance(max_tokens_raw, bool)
-                else 1024
+                else None
             )
         except (TypeError, ValueError):
-            max_tokens = 1024
-        if max_tokens <= 0:
-            max_tokens = 1024
+            max_tokens = None
+        # -1/0 means undefined; omit and let the provider/model decide.
+        if max_tokens is not None and max_tokens <= 0:
+            max_tokens = None
 
         extra_parameters = dict(params)
         for key in ("temperature", "top_p", "top_k", "min_p", "max_tokens"):

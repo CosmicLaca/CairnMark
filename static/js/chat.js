@@ -4079,7 +4079,9 @@
                 }
                 return;
             }
-            appendAssistantPayload(error && error.chatPayload);
+            chatContext.removeLast();
+            if (userMessageEl) userMessageEl.remove();
+            syncEmptyState();
             const errorMessage = error && error.message ? error.message : String(error);
             window.alert(`Request failed: ${errorMessage}`);
         } finally {

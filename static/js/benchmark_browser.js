@@ -1467,7 +1467,13 @@
             if (autoReviewExplanation) {
                 autoReviewExplanation.textContent = result.explanation || "";
             }
-            const proposedJson = JSON.stringify(result.proposed_item || {}, null, 2);
+            const proposedItem = result && result.proposed_item;
+            if (!proposedItem || typeof proposedItem !== "object" || Array.isArray(proposedItem)) {
+                throw Object.assign(new Error("The review model did not return a JSON proposal."), {
+                    payload: { debug: result?.debug || result || null },
+                });
+            }
+            const proposedJson = JSON.stringify(proposedItem, null, 2);
             if (autoReviewJson) autoReviewJson.value = proposedJson;
             renderAutoReviewDiff(autoReviewOriginalJson, proposedJson);
             showAutoReviewDiffView();
@@ -1477,6 +1483,7 @@
             setAutoReviewRunStatus("Review ready. Check the proposal before applying.", false);
             if (autoReviewApply) autoReviewApply.disabled = false;
         } catch (error) {
+            if (autoReviewApply) autoReviewApply.disabled = true;
             if (error?.name === "AbortError") {
                 setAutoReviewRunStatus("Auto review aborted.", false);
                 setAutoReviewResultError("");
@@ -1485,7 +1492,6 @@
                 const debug = error?.payload?.debug || error?.debug || null;
                 setAutoReviewResultError(error.message || String(error), debug);
             }
-            if (autoReviewApply) autoReviewApply.disabled = false;
         } finally {
             if (autoReviewAbort) {
                 autoReviewAbort.hidden = true;

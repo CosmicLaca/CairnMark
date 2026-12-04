@@ -363,6 +363,16 @@ class ChatRepository:
             connection.execute("DELETE FROM chat_messages WHERE id = ?", (row[0],))
         return True
 
+    def delete_message(self, message_id):
+        """Remove one message by id."""
+        if not self.store.path().exists() or not message_id:
+            return False
+        _rowcount, _lastrowid = self.store.execute(
+            "DELETE FROM chat_messages WHERE id = ?",
+            (message_id,),
+        )
+        return _rowcount > 0
+
     def set_default_response(self, user_message_id, assistant_id):
         """Store the preferred assistant variant for a user request."""
         if not self.store.path().exists():

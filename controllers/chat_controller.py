@@ -201,27 +201,20 @@ class ChatController:
         chat_request,
         request_body,
         parent=None,
+        delete_user_message=False,
     ):
-        """Persist a failed model call with normal assistant metadata."""
+        """Build a failed-response payload without persisting failed chat rows."""
         error_message = str(error).strip() or "The model request failed."
         response_text = f"Request failed: {error_message}"
         usage = {"prompt_tokens": 0, "completion_tokens": 0}
         model_context_window = self._model_context_window(provider, model)
-        self.history.add(
-            "assistant",
-            response_text,
-            model_name=model,
-            provider=provider,
-            response_time=elapsed,
-            input_tokens=0,
-            output_tokens=0,
-            model_context_window=model_context_window,
-            system_prompt=chat_request.system_prompt,
-            saved_system_prompt_name=chat_request.saved_prompt_name,
-            request_body=json.dumps(request_body),
-            parent=parent if parent is not None else 0,
-            is_error=True,
-        )
+        if delete_user_message and parent:
+            try:
+                self.history.delete_message(parent)
+            except Exception:
+                current_app.logger.exception(
+                    "Could not delete failed user message id=%s", parent
+                )
         payload = self.requests.result_payload(
             response_text,
             elapsed,
@@ -235,7 +228,7 @@ class ChatController:
         payload["error"] = error_message
         payload["is_error"] = True
         payload["model_context_window"] = model_context_window
-        payload["user_message_id"] = user_message_id
+        payload["user_message_id"] = parent
         return payload
 
     def _active_attachments(self):
@@ -669,7 +662,8 @@ class ChatController:
             user_message_id = int(parent_user_id) if parent_user_id else None
         except (TypeError, ValueError):
             user_message_id = None
-        if user_message_id is None:
+        created_user_message = user_message_id is None
+        if created_user_message:
             user_message_id = self.history.add(
                 "user",
                 chat_request.user_message,
@@ -838,6 +832,7 @@ class ChatController:
                 chat_request,
                 request_body,
                 parent=user_message_id,
+                delete_user_message=created_user_message,
             )
             payload["local_attachments"] = self._active_attachments()
             payload["messages"] = self._public_messages()
@@ -935,6 +930,7 @@ class ChatController:
                     chat_request,
                     request_body,
                     parent=user_message_id,
+                    delete_user_message=created_user_message,
                 )
                 payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self._public_messages()
@@ -954,6 +950,7 @@ class ChatController:
                     chat_request,
                     request_body,
                     parent=user_message_id,
+                    delete_user_message=created_user_message,
                 )
                 payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self._public_messages()
@@ -1202,6 +1199,7 @@ class ChatController:
                     chat_request,
                     request_body,
                     parent=user_message_id,
+                    delete_user_message=created_user_message,
                 )
                 payload["local_attachments"] = self._active_attachments()
                 yield f"data: {json.dumps(payload)}\n\n"

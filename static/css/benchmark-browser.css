@@ -1021,6 +1021,11 @@
     display: none !important;
 }
 
+#auto-review-result-modal [data-auto-review-apply]:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
 .auto-review-debug-pre {
     margin: 0;
     padding: 14px;
