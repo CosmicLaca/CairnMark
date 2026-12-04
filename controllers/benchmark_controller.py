@@ -296,6 +296,16 @@ class BenchmarkController:
         item = data.get("item")
         if not isinstance(item, dict):
             return jsonify({"error": "Benchmark item is required."}), 400
+        filename = str(data.get("filename") or "").strip()
+        topic = str(data.get("topic") or "").strip()
+        category = str(data.get("category") or "").strip()
+        difficulty = str(data.get("difficulty") or "").strip()
+        if filename:
+            metadata = self.metadata.metadata(filename) or {}
+            if not category:
+                category = str(metadata.get("category") or "").strip()
+            if not difficulty:
+                difficulty = str(metadata.get("difficulty") or "").strip()
 
         settings = AUTO_REVIEW_SETTINGS.get()
         model_value = (settings.get("model") or "").strip()
@@ -310,12 +320,12 @@ class BenchmarkController:
         review_item = {
             key: value for key, value in item.items() if key != "request"
         }
-        user_prompt = user_template.replace(
-            "{{request}}",
-            str(original_request),
-        ).replace(
-            "{{benchmark_item}}",
-            json.dumps(review_item, indent=2, ensure_ascii=False),
+        user_prompt = (
+            user_template.replace("{{request}}", str(original_request))
+            .replace("{{benchmark_item}}", json.dumps(review_item, indent=2, ensure_ascii=False))
+            .replace("{{category}}", category)
+            .replace("{{topic}}", topic)
+            .replace("{{difficulty}}", difficulty)
         )
         messages = [
             {"role": "system", "content": system_prompt},

@@ -390,7 +390,7 @@
         };
     };
 
-    const renderBenchmarkMeta = (item, entry, sectionIndex, entryIndex) => {
+    const renderBenchmarkMeta = (item, entry, sectionIndex, entryIndex, topicName = "") => {
         const meta = createElement("div", "benchmark-meta");
 
         const header = createElement("div", "benchmark-meta-header");
@@ -415,6 +415,7 @@
         setupWheelButton.setAttribute("aria-label", "Auto review setup");
         setupWheelButton.title = "Auto review setup";
         setupWheelButton._benchmarkEntry = entry;
+        setupWheelButton._reviewContext = { topic: topicName || "" };
         const autoReviewButton = createElement(
             "button",
             "benchmark-meta-button benchmark-meta-auto-review",
@@ -554,6 +555,7 @@
         meta._collectValues = collectValues;
         meta._applyValues = applyValues;
         meta._getCurrentItem = () => ({ ...entry, ...collectValues() });
+        meta._reviewContext = { filename: currentPreviewFilename || "", topic: topicName || "" };
         autoReviewButton._benchmarkMeta = meta;
 
         resetButton.addEventListener("click", () => {
@@ -707,7 +709,7 @@
                 responseBlock.append(responseLabel, responseText, editButton);
 
                 item.append(requestBlock, responseBlock);
-                const meta = renderBenchmarkMeta(item, entry, sectionIndex, entryIndex);
+                const meta = renderBenchmarkMeta(item, entry, sectionIndex, entryIndex, sectionName);
                 meta._responseText = responseText;
                 meta._entry = entry;
                 const originalResponse = entry?.response ?? "";
@@ -1123,11 +1125,22 @@
     const autoReviewResetSystemPrompt = autoReviewModal?.querySelector("[data-auto-review-reset-system-prompt]");
     let autoReviewEntry = null;
     let autoReviewUserPromptTemplate = "";
+    let autoReviewContext = { filename: "", topic: "" };
 
     const setAutoReviewStatus = (message, isError = false) => {
         if (!autoReviewStatus) return;
         autoReviewStatus.textContent = message;
         autoReviewStatus.classList.toggle("is-error", isError);
+    };
+
+    const getAutoReviewFileMeta = (filename) => {
+        const button = [...document.querySelectorAll("[data-create-benchmark]")].find(
+            (item) => item.dataset.filename === filename
+        );
+        return {
+            category: button?.dataset.category || "",
+            difficulty: button?.dataset.difficulty || "",
+        };
     };
 
     const autoReviewBenchmarkJson = () => {
@@ -1143,9 +1156,13 @@
             autoReviewEntry && typeof autoReviewEntry.request === "string"
                 ? autoReviewEntry.request
                 : String(autoReviewEntry?.request ?? "");
+        const fileMeta = getAutoReviewFileMeta(autoReviewContext.filename || currentPreviewFilename || "");
         autoReviewUserPrompt.value = template
             .replace(/\{\{\s*request\s*\}\}/g, requestText)
-            .replace(/\{\{\s*benchmark_item\s*\}\}/g, autoReviewBenchmarkJson());
+            .replace(/\{\{\s*benchmark_item\s*\}\}/g, autoReviewBenchmarkJson())
+            .replace(/\{\{\s*category\s*\}\}/g, fileMeta.category)
+            .replace(/\{\{\s*difficulty\s*\}\}/g, fileMeta.difficulty)
+            .replace(/\{\{\s*topic\s*\}\}/g, autoReviewContext.topic || "");
     };
 
     const syncAutoReviewResetButton = (isSaved) => {
@@ -1153,9 +1170,13 @@
         autoReviewResetSystemPrompt.hidden = !isSaved;
     };
 
-    const openAutoReviewModal = async (entry) => {
+    const openAutoReviewModal = async (entry, context = {}) => {
         if (!autoReviewModal) return;
         autoReviewEntry = entry && typeof entry === "object" ? entry : null;
+        autoReviewContext = {
+            filename: context.filename || currentPreviewFilename || "",
+            topic: context.topic || "",
+        };
         setAutoReviewStatus("");
         autoReviewModal.hidden = false;
         try {
@@ -1459,9 +1480,17 @@
         setAutoReviewRunStatus("Running Auto review...", true);
         try {
             const item = meta?._getCurrentItem ? meta._getCurrentItem() : null;
+            const context = meta?._reviewContext || {};
+            const fileMeta = getAutoReviewFileMeta(context.filename || currentPreviewFilename || "");
             const result = await api.json("/run_benchmark/auto_review/run", {
                 method: "POST",
-                body: { item },
+                body: {
+                    item,
+                    filename: context.filename || currentPreviewFilename || "",
+                    topic: context.topic || "",
+                    category: fileMeta.category || "",
+                    difficulty: fileMeta.difficulty || "",
+                },
                 signal: autoReviewAbortController.signal,
             });
             if (autoReviewExplanation) {
@@ -1516,7 +1545,10 @@
         if (!setupButton) return;
         event.preventDefault();
         event.stopPropagation();
-        void openAutoReviewModal(setupButton._benchmarkEntry || null);
+        void openAutoReviewModal(
+            setupButton._benchmarkEntry || null,
+            setupButton._reviewContext || {}
+        );
     });
 
     autoReviewJsonEdit?.addEventListener("click", startAutoReviewJsonEdit);
