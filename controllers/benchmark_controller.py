@@ -141,12 +141,14 @@ class BenchmarkController:
     def _auto_review_payload(self):
         """Return Auto review settings with file defaults for prompts."""
         saved = AUTO_REVIEW_SETTINGS.get()
-        system_prompt = saved.get("system_prompt") or read_prompt_template(
+        saved_system_prompt = (saved.get("system_prompt") or "").strip()
+        system_prompt = saved_system_prompt or read_prompt_template(
             "review_system.md"
         )
         return {
             "model": saved.get("model", ""),
             "system_prompt": system_prompt,
+            "system_prompt_is_saved": bool(saved_system_prompt),
             "user_prompt_template": read_prompt_template("review_user.md"),
             "generation_params": saved.get("generation_params", {}) or {},
         }
@@ -162,6 +164,11 @@ class BenchmarkController:
             AUTO_REVIEW_SETTINGS.save(data)
         except ValueError as error:
             return jsonify({"error": str(error)}), 400
+        return jsonify(self._auto_review_payload())
+
+    def reset_auto_review_system_prompt(self):
+        """Delete saved system prompt and fall back to the external file."""
+        AUTO_REVIEW_SETTINGS.reset_system_prompt()
         return jsonify(self._auto_review_payload())
 
     @staticmethod
@@ -209,9 +216,16 @@ class BenchmarkController:
             "review_system.md"
         )
         user_template = read_prompt_template("review_user.md")
+        original_request = item.get("request", "")
+        review_item = {
+            key: value for key, value in item.items() if key != "request"
+        }
         user_prompt = user_template.replace(
+            "{{request}}",
+            str(original_request),
+        ).replace(
             "{{benchmark_item}}",
-            json.dumps(item, indent=2, ensure_ascii=False),
+            json.dumps(review_item, indent=2, ensure_ascii=False),
         )
         messages = [
             {"role": "system", "content": system_prompt},
@@ -257,7 +271,7 @@ class BenchmarkController:
         extra_parameters["stream"] = False
 
         try:
-            raw, _usage = self.service.chat_completion_with_params(
+            raw, usage = self.service.chat_completion_with_params(
                 provider,
                 model,
                 messages,
@@ -277,10 +291,34 @@ class BenchmarkController:
             current_app.logger.exception("Auto review failed")
             return jsonify({"error": "Auto review failed."}), 500
 
+        raw_text = raw if isinstance(raw, str) else str(raw or "")
+        debug_payload = {
+            "provider": provider,
+            "model": model,
+            "usage": usage,
+            "raw_response": raw_text,
+        }
         try:
-            payload = self._extract_review_payload(str(raw))
+            payload = self._extract_review_payload(raw_text)
         except ValueError as error:
-            return jsonify({"error": str(error)}), 502
+            return (
+                jsonify(
+                    {
+                        "error": str(error),
+                        "debug": debug_payload,
+                    }
+                ),
+                502,
+            )
+        proposed_item = payload.get("proposed_item")
+        if isinstance(proposed_item, dict):
+            merged = {"request": original_request}
+            for key, value in proposed_item.items():
+                if key != "request":
+                    merged[key] = value
+            payload["proposed_item"] = merged
+        payload["model"] = model_value
+        payload["debug"] = debug_payload
         return jsonify(payload)
 
     def _has_model_answers(self, filename):

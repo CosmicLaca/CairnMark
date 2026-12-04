@@ -1120,6 +1120,7 @@
     const autoReviewSave = autoReviewModal?.querySelector("[data-auto-review-save]");
     const autoReviewCancel = autoReviewModal?.querySelector("[data-auto-review-cancel]");
     const autoReviewClose = autoReviewModal?.querySelector("[data-auto-review-close]");
+    const autoReviewResetSystemPrompt = autoReviewModal?.querySelector("[data-auto-review-reset-system-prompt]");
     let autoReviewEntry = null;
     let autoReviewUserPromptTemplate = "";
 
@@ -1131,16 +1132,25 @@
 
     const autoReviewBenchmarkJson = () => {
         if (!autoReviewEntry || typeof autoReviewEntry !== "object") return "";
-        return JSON.stringify(autoReviewEntry, null, 2);
+        const { request, ...reviewItem } = autoReviewEntry;
+        return JSON.stringify(reviewItem, null, 2);
     };
 
     const renderAutoReviewUserPrompt = () => {
         if (!autoReviewUserPrompt) return;
         const template = autoReviewUserPromptTemplate || "{{benchmark_item}}";
-        autoReviewUserPrompt.value = template.replace(
-            /\{\{\s*benchmark_item\s*\}\}/g,
-            autoReviewBenchmarkJson()
-        );
+        const requestText =
+            autoReviewEntry && typeof autoReviewEntry.request === "string"
+                ? autoReviewEntry.request
+                : String(autoReviewEntry?.request ?? "");
+        autoReviewUserPrompt.value = template
+            .replace(/\{\{\s*request\s*\}\}/g, requestText)
+            .replace(/\{\{\s*benchmark_item\s*\}\}/g, autoReviewBenchmarkJson());
+    };
+
+    const syncAutoReviewResetButton = (isSaved) => {
+        if (!autoReviewResetSystemPrompt) return;
+        autoReviewResetSystemPrompt.hidden = !isSaved;
     };
 
     const openAutoReviewModal = async (entry) => {
@@ -1155,6 +1165,7 @@
                 autoReviewSystemPrompt.value = settings.system_prompt || "";
             }
             autoReviewUserPromptTemplate = settings.user_prompt_template || "";
+            syncAutoReviewResetButton(Boolean(settings.system_prompt_is_saved));
             renderAutoReviewUserPrompt();
         } catch (error) {
             setAutoReviewStatus(`Could not load settings: ${error.message || error}`, true);
@@ -1184,6 +1195,7 @@
             }
             autoReviewUserPromptTemplate =
                 saved.user_prompt_template || autoReviewUserPromptTemplate;
+            syncAutoReviewResetButton(Boolean(saved.system_prompt_is_saved));
             // User prompt is intentionally not saved; keep the current edited value.
             closeAutoReviewModal();
         } catch (error) {
@@ -1206,18 +1218,30 @@
     const autoReviewResultError = autoReviewResultModal?.querySelector("[data-auto-review-result-error]");
     const autoReviewAbort = autoReviewResultModal?.querySelector("[data-auto-review-abort]");
     const autoReviewJsonDiff = autoReviewResultModal?.querySelector("[data-auto-review-json-diff]");
+    const autoReviewModelLabel = autoReviewResultModal?.querySelector("[data-auto-review-model-label]");
+    const autoReviewDebugOpen = autoReviewResultModal?.querySelector("[data-auto-review-debug-open]");
+    const autoReviewDebugModal = document.querySelector("[data-auto-review-debug-modal]");
+    const autoReviewDebugContent = autoReviewDebugModal?.querySelector("[data-auto-review-debug-content]");
+    const autoReviewDebugCloseButtons = [...document.querySelectorAll("[data-auto-review-debug-close]")];
     let activeAutoReviewMeta = null;
     let autoReviewJsonDraft = "";
     let autoReviewAbortController = null;
     let autoReviewOriginalJson = "";
+    let autoReviewDebugPayload = null;
 
     const setAutoReviewRunStatus = (message, running) => {
         if (autoReviewRunStatusText) autoReviewRunStatusText.textContent = message;
         if (autoReviewRunSpinner) autoReviewRunSpinner.hidden = !running;
     };
 
-    const setAutoReviewResultError = (message = "") => {
+    const setAutoReviewDebug = (payload) => {
+        autoReviewDebugPayload = payload || null;
+        if (autoReviewDebugOpen) autoReviewDebugOpen.hidden = !autoReviewDebugPayload;
+    };
+
+    const setAutoReviewResultError = (message = "", debug = null) => {
         if (autoReviewResultError) autoReviewResultError.textContent = message;
+        setAutoReviewDebug(debug);
     };
 
     const diffLines = (originalText, proposedText) => {
@@ -1252,21 +1276,64 @@
         return result;
     };
 
+    const isRequestDiffLine = (text) => /^\s*"request"\s*:/.test(text || "");
+
+    const appendDiffText = (target, text, boldRequest) => {
+        const raw = String(text ?? "");
+        const parts = raw.split("\\n");
+        parts.forEach((part, index) => {
+            if (index > 0) {
+                const nl = document.createElement("span");
+                nl.className = "auto-review-diff-nl";
+                nl.textContent = "\\n";
+                target.appendChild(nl);
+                target.appendChild(document.createElement("br"));
+            }
+            if (!part) return;
+            if (boldRequest) {
+                const keyMatch = part.match(/^(\s*"request"\s*:\s*)(.*)$/);
+                if (keyMatch) {
+                    const key = document.createElement("strong");
+                    key.className = "auto-review-diff-request";
+                    key.textContent = keyMatch[1];
+                    const value = document.createElement("strong");
+                    value.className = "auto-review-diff-request";
+                    value.textContent = keyMatch[2];
+                    target.append(key, value);
+                    return;
+                }
+                const strong = document.createElement("strong");
+                strong.className = "auto-review-diff-request";
+                strong.textContent = part;
+                target.appendChild(strong);
+                return;
+            }
+            target.appendChild(document.createTextNode(part));
+        });
+    };
+
     const renderAutoReviewDiff = (originalText, proposedText) => {
         if (!autoReviewJsonDiff) return;
         autoReviewJsonDiff.replaceChildren();
         const lines = diffLines(originalText, proposedText);
+        let oldNo = 0;
+        let newNo = 0;
         lines.forEach((line) => {
+            if (line.type !== "added") oldNo += 1;
+            if (line.type !== "removed") newNo += 1;
             const row = document.createElement("div");
             row.className = `auto-review-diff-line is-${line.type}`;
+            const lineNo = document.createElement("span");
+            lineNo.className = "auto-review-diff-lineno";
+            lineNo.textContent = line.type === "removed" ? String(oldNo) : String(newNo);
             const sign = line.type === "added" ? "+" : line.type === "removed" ? "-" : " ";
             const marker = document.createElement("span");
             marker.className = "auto-review-diff-sign";
             marker.textContent = sign;
             const text = document.createElement("span");
             text.className = "auto-review-diff-text";
-            text.textContent = line.text;
-            row.append(marker, text);
+            appendDiffText(text, line.text, isRequestDiffLine(line.text));
+            row.append(lineNo, marker, text);
             autoReviewJsonDiff.appendChild(row);
         });
     };
@@ -1303,6 +1370,7 @@
         activeAutoReviewMeta = null;
         autoReviewJsonDraft = "";
         autoReviewOriginalJson = "";
+        if (autoReviewModelLabel) autoReviewModelLabel.textContent = "";
         if (autoReviewJson) {
             autoReviewJson.value = "";
             autoReviewJson.readOnly = true;
@@ -1365,6 +1433,9 @@
         activeAutoReviewMeta = meta;
         setAutoReviewResultError("");
         if (autoReviewExplanation) autoReviewExplanation.textContent = "";
+        if (autoReviewModelLabel) {
+            autoReviewModelLabel.textContent = autoReviewModel?.value || "";
+        }
         const originalItem = meta?._getCurrentItem ? meta._getCurrentItem() : {};
         autoReviewOriginalJson = JSON.stringify(originalItem, null, 2);
         if (autoReviewJson) {
@@ -1400,14 +1471,19 @@
             if (autoReviewJson) autoReviewJson.value = proposedJson;
             renderAutoReviewDiff(autoReviewOriginalJson, proposedJson);
             showAutoReviewDiffView();
+            if (autoReviewModelLabel && result.model) {
+                autoReviewModelLabel.textContent = result.model;
+            }
             setAutoReviewRunStatus("Review ready. Check the proposal before applying.", false);
             if (autoReviewApply) autoReviewApply.disabled = false;
         } catch (error) {
             if (error?.name === "AbortError") {
                 setAutoReviewRunStatus("Auto review aborted.", false);
+                setAutoReviewResultError("");
             } else {
                 setAutoReviewRunStatus("Auto review failed.", false);
-                setAutoReviewResultError(error.message || String(error));
+                const debug = error?.payload?.debug || error?.debug || null;
+                setAutoReviewResultError(error.message || String(error), debug);
             }
             if (autoReviewApply) autoReviewApply.disabled = false;
         } finally {
@@ -1463,10 +1539,40 @@
         }
     });
 
+    autoReviewDebugOpen?.addEventListener("click", () => {
+        if (!autoReviewDebugModal || !autoReviewDebugContent) return;
+        autoReviewDebugContent.textContent = JSON.stringify(autoReviewDebugPayload || {}, null, 2);
+        autoReviewDebugModal.hidden = false;
+    });
+    autoReviewDebugCloseButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            if (autoReviewDebugModal) autoReviewDebugModal.hidden = true;
+        });
+    });
+    autoReviewDebugModal?.addEventListener("click", (event) => {
+        if (event.target === autoReviewDebugModal) autoReviewDebugModal.hidden = true;
+    });
+
     autoReviewClose?.addEventListener("click", closeAutoReviewModal);
     autoReviewCancel?.addEventListener("click", closeAutoReviewModal);
     autoReviewSave?.addEventListener("click", () => {
         void saveAutoReviewSettings();
+    });
+    autoReviewResetSystemPrompt?.addEventListener("click", async () => {
+        setAutoReviewStatus("Resetting system prompt...");
+        try {
+            const result = await api.json("/run_benchmark/auto_review/settings/reset_system_prompt", {
+                method: "POST",
+                body: {},
+            });
+            if (autoReviewSystemPrompt) {
+                autoReviewSystemPrompt.value = result.system_prompt || "";
+            }
+            syncAutoReviewResetButton(Boolean(result.system_prompt_is_saved));
+            setAutoReviewStatus("System prompt reset to the external default.");
+        } catch (error) {
+            setAutoReviewStatus(`Reset failed: ${error.message || error}`, true);
+        }
     });
     autoReviewModal?.addEventListener("click", (event) => {
         if (event.target === autoReviewModal) closeAutoReviewModal();

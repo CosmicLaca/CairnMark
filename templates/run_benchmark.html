@@ -331,7 +331,7 @@
       <section class="chat-tag-card">
         <div class="chat-tag-card-header">
           <div>
-            <h3 class="chat-tag-card-title">Review result</h3>
+            <h3 class="chat-tag-card-title">Review result <span class="auto-review-model-label" data-auto-review-model-label></span></h3>
             <p class="chat-tag-card-desc">The model explains the review and proposes corrected JSON values.</p>
           </div>
         </div>
@@ -363,7 +363,14 @@
               <button type="button" class="modal-save-button" data-auto-review-json-save>Save</button>
             </div>
           </div>
-          <p class="field-hint chat-tag-status" data-auto-review-result-error></p>
+          <div class="auto-review-error-row">
+            <p class="field-hint chat-tag-status auto-review-error-text" data-auto-review-result-error></p>
+            <button type="button" class="auto-review-debug-button" data-auto-review-debug-open hidden aria-label="Show raw response" title="Show raw response">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M12 5c5.05 0 9.27 3.11 11 7-1.73 3.89-5.95 7-11 7S2.73 15.89 1 12c1.73-3.89 5.95-7 11-7Zm0 2C8.24 7 5.02 9.24 3.35 12 5.02 14.76 8.24 17 12 17s6.98-2.24 8.65-5C18.98 9.24 15.76 7 12 7Zm0 2.5A2.5 2.5 0 1 1 9.5 12 2.5 2.5 0 0 1 12 9.5Z"/>
+              </svg>
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -371,6 +378,25 @@
     <footer class="modal-footer">
       <button type="button" class="modal-cancel-button" data-auto-review-result-cancel>Cancel</button>
       <button type="button" class="modal-save-button" data-auto-review-apply>Apply</button>
+    </footer>
+  </div>
+</div>
+
+<div class="modal chat-tag-modal" id="auto-review-debug-modal" data-auto-review-debug-modal hidden aria-modal="true" role="dialog" aria-labelledby="auto-review-debug-title">
+  <div class="modal-content chat-tag-modal-content">
+    <header class="modal-header chat-tag-modal-header">
+      <div class="chat-tag-modal-title-wrap">
+        <span class="modal-eyebrow">Auto review</span>
+        <h2 id="auto-review-debug-title">Raw review response</h2>
+        <p class="chat-tag-modal-subtitle">Full response payload for debugging parsing or model issues.</p>
+      </div>
+      <button type="button" class="close-modal-button" data-auto-review-debug-close aria-label="Close">&times;</button>
+    </header>
+    <div class="modal-body chat-tag-modal-body">
+      <pre class="auto-review-debug-pre" data-auto-review-debug-content></pre>
+    </div>
+    <footer class="modal-footer">
+      <button type="button" class="modal-cancel-button" data-auto-review-debug-close>Close</button>
     </footer>
   </div>
 </div>
@@ -413,8 +439,13 @@
           </div>
 
           <div class="chat-tag-field-block">
-            <label class="chat-tag-field-label" for="auto-review-system-prompt">Auto review system prompt</label>
-            <p class="chat-tag-field-hint">Instructions sent to the review model. Saved settings keep this prompt.</p>
+            <div class="auto-review-system-prompt-header">
+              <div>
+                <label class="chat-tag-field-label" for="auto-review-system-prompt">Auto review system prompt</label>
+                <p class="chat-tag-field-hint">Instructions sent to the review model. Saved settings keep this prompt.</p>
+              </div>
+              <button type="button" class="modal-cancel-button auto-review-reset-prompt-button" data-auto-review-reset-system-prompt {% if not auto_review_settings.system_prompt_is_saved %}hidden{% endif %}>Reset to default</button>
+            </div>
             <textarea id="auto-review-system-prompt" class="system-prompt-textarea chat-tag-textarea" rows="6" data-auto-review-system-prompt>{{ auto_review_settings.system_prompt }}</textarea>
           </div>
 

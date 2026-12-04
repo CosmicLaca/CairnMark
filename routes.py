@@ -403,6 +403,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/run_benchmark/auto_review/settings/reset_system_prompt",
+        "run_benchmark_auto_review_settings_reset_system_prompt",
+        benchmark_controller.reset_auto_review_system_prompt,
+        ("POST",),
+    ),
+    (
         "/run_benchmark/auto_review/run",
         "run_benchmark_auto_review_run",
         benchmark_controller.run_auto_review,

@@ -125,5 +125,24 @@ class AutoReviewSettingsRepository:
         )
         return saved
 
+    def reset_system_prompt(self):
+        """Clear saved system prompt so the external default is used."""
+        self._ensure_schema()
+        existing = self.get()
+        self.store.execute(
+            """
+            INSERT INTO auto_review_settings (id, model, system_prompt, generation_params)
+            VALUES (1, ?, '', ?)
+            ON CONFLICT(id) DO UPDATE SET
+                system_prompt = '',
+                updated_at = CURRENT_TIMESTAMP
+            """,
+            (
+                existing.get("model", ""),
+                json.dumps(existing.get("generation_params", {}) or {}),
+            ),
+        )
+        return self.get()
+
 
 AUTO_REVIEW_SETTINGS = AutoReviewSettingsRepository()
