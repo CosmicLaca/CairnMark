@@ -1,7 +1,7 @@
 (() => {
     "use strict";
 
-    const NAVIGATION_SELECTOR = ".sidebar-nav .menu-item";
+    const NAVIGATION_SELECTOR = ".sidebar-nav .menu-item, .workspace-bar .breadcrumb a";
     const PERSISTENT_ATTRIBUTE = "data-navigation-persist";
     const prefetchedPages = new Map();
     let navigationController = null;
