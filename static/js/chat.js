@@ -234,6 +234,7 @@
     const moreParamsCloseBtns = document.querySelectorAll("[data-more-params-close]");
     const moreParamsSaveBtn = document.querySelector("[data-more-params-save]");
     const moreParamsLoading = document.querySelector("[data-more-params-loading]");
+    const moreParamsLoadingLabel = document.querySelector("[data-more-params-loading-label]");
     const moreParamsContent = document.querySelector("[data-more-params-content]");
     const moreParamsDisabledSign = document.querySelector("[data-more-params-disabled]");
     const moreParamsStateSign = document.querySelector("[data-more-params-state]");
@@ -5061,7 +5062,10 @@
         return wrapper;
     };
 
-    const setMoreParamsLoading = (active) => {
+    const setMoreParamsLoading = (active, label) => {
+        if (moreParamsLoadingLabel && label) {
+            moreParamsLoadingLabel.textContent = label;
+        }
         if (!moreParamsLoading) return;
         moreParamsLoading.hidden = !active;
     };
@@ -5367,14 +5371,24 @@
     const loadMoreParams = async (provider, model) => {
         if (moreParamsContent) moreParamsContent.replaceChildren();
         setMoreParamsDeleteVisible(false);
-        setMoreParamsLoading(true);
+        setMoreParamsLoading(true, "Loading parameters…");
         try {
             const payload = await api.request(
                 `/setup_models/model_params?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`
             );
-            setMoreParamsLoading(false);
             renderMoreParams((payload && payload.params) || {});
-            renderMoreParamsMoeSign(payload && payload.moe);
+            // Parameters arrived; keep spinner visible while reading GGUF metadata.
+            setMoreParamsLoading(true, "Getting metadata...");
+            try {
+                const metadata = await api.request(
+                    `/setup_models/model_metadata?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`
+                );
+                renderMoreParamsMoeSign(metadata && metadata.moe);
+            } catch (metadataError) {
+                // Metadata is optional; keep loaded parameters visible.
+                renderMoreParamsMoeSign((payload && payload.moe) || 0);
+            }
+            setMoreParamsLoading(false);
             setMoreParamsDeleteVisible(true);
             moreParamsModelKey = `${provider}::${model}`;
             await refreshSavedModelState(provider, model);
@@ -8427,7 +8441,7 @@
         resetMoreParamsModal();
 
         // Yield to the browser so the loading spinner paints before fetching.
-        setMoreParamsLoading(true);
+        setMoreParamsLoading(true, "Loading parameters…");
         await new Promise((resolve) => setTimeout(resolve, 0));
         await loadMoreParams(provider, model);
     };

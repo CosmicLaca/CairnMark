@@ -200,6 +200,35 @@ class ProviderController:
             )
             return jsonify({"error": "Could not read saved model parameters"}), 500
 
+    def model_metadata(self):
+        """Return MoE metadata for a local provider model."""
+        provider = request.args.get("provider", "").strip()
+        model = request.args.get("model", "").strip()
+        if not provider or not model or len(provider) > 100 or len(model) > 300:
+            return jsonify({"error": "A valid provider and model are required"}), 400
+        try:
+            return jsonify(self.service.fetch_model_metadata(provider, model))
+        except ProviderValidationError as error:
+            return jsonify({"error": str(error)}), 400
+        except ProviderCatalogError as error:
+            current_app.logger.warning(
+                "Could not read model metadata for %s/%s: %s",
+                provider,
+                model,
+                error,
+            )
+            return jsonify({"error": str(error)}), 502
+        except sqlite3.Error:
+            current_app.logger.exception(
+                "Could not read or save model metadata for %s/%s", provider, model
+            )
+            return jsonify({"error": "Could not load saved model metadata"}), 500
+        except CATALOG_ERRORS:
+            current_app.logger.exception(
+                "Could not read model metadata for %s/%s", provider, model
+            )
+            return jsonify({"error": "Could not read model metadata"}), 502
+
     def delete_model_params(self):
         """Delete cached generation parameters for a local provider model."""
         data = request.get_json(silent=True)

@@ -475,6 +475,12 @@ APPLICATION_ROUTES = (
         ("GET",),
     ),
     (
+        "/setup_models/model_metadata",
+        "get_model_metadata",
+        provider_controller.model_metadata,
+        ("GET",),
+    ),
+    (
         "/chat/mcp_configuration",
         "chat_mcp_configuration",
         chat_controller.mcp_configuration,

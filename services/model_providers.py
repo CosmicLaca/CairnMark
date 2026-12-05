@@ -1792,8 +1792,7 @@ class ModelProviderService:
         saved_params = self.parameters.value(parameter_key)
         if saved_params is not None and ctx_mode is not None:
             saved_n_ctx = ModelProviderService._display_n_ctx(saved_params, ctx_mode)
-            moe_known = isinstance(saved_params, dict) and "moe" in saved_params
-            if saved_n_ctx is not None and moe_known:
+            if saved_n_ctx is not None:
                 return {
                     "params": ModelProviderService._display_params(saved_params),
                     "modalities": ModelProviderService._display_field(
@@ -1805,18 +1804,16 @@ class ModelProviderService:
                     "source": "database",
                 }
         if saved_params is not None and ctx_mode is None:
-            moe_known = isinstance(saved_params, dict) and "moe" in saved_params
-            if moe_known:
-                return {
-                    "params": ModelProviderService._display_params(saved_params),
-                    "modalities": ModelProviderService._display_field(
-                        saved_params, "modalities"
-                    ),
-                    "moe": ModelProviderService._display_moe(saved_params),
-                    "n_ctx": ModelProviderService._display_n_ctx(saved_params),
-                    "ctx_mode": None,
-                    "source": "database",
-                }
+            return {
+                "params": ModelProviderService._display_params(saved_params),
+                "modalities": ModelProviderService._display_field(
+                    saved_params, "modalities"
+                ),
+                "moe": ModelProviderService._display_moe(saved_params),
+                "n_ctx": ModelProviderService._display_n_ctx(saved_params),
+                "ctx_mode": None,
+                "source": "database",
+            }
 
         configuration = self.models.provider(provider)
         if not configuration:
@@ -1868,11 +1865,7 @@ class ModelProviderService:
         if n_ctx is None and isinstance(payload, dict):
             n_ctx = payload.get("n_ctx")
 
-        # MoE metadata from the local GGUF file (best effort).
         model_path = payload.get("model_path") if isinstance(payload, dict) else None
-        moe_expert_count = self._gguf_moe_expert_count(model_path)
-        if moe_expert_count is None:
-            moe_expert_count = self._display_moe(saved_params)
 
         # When only the context size for a new mode is needed, keep the
         # previously saved parameters/modalities and just add that mode.
@@ -1891,8 +1884,8 @@ class ModelProviderService:
             if n_ctx is not None:
                 modes[ctx_mode] = n_ctx
                 merged["n_ctx_modes"] = modes
-            if moe_expert_count is not None:
-                merged["moe"] = int(moe_expert_count)
+            if model_path:
+                merged["model_path"] = str(model_path)
             self.parameters.value(parameter_key, merged)
             return {
                 "params": ModelProviderService._display_params(merged),
@@ -1911,8 +1904,10 @@ class ModelProviderService:
             full["modalities"] = modalities
         if chat_template_caps is not None:
             full["chat_template_caps"] = chat_template_caps
-        if moe_expert_count is not None:
-            full["moe"] = int(moe_expert_count)
+        if model_path:
+            full["model_path"] = str(model_path)
+        if isinstance(saved_params, dict) and "moe" in saved_params:
+            full["moe"] = self._display_moe(saved_params)
         if ctx_mode is not None and n_ctx is not None:
             modes = {}
             if isinstance(saved_params, dict):
@@ -1921,6 +1916,10 @@ class ModelProviderService:
                     modes = dict(existing)
             modes[ctx_mode] = n_ctx
             full["n_ctx_modes"] = modes
+        elif isinstance(saved_params, dict):
+            existing_modes = saved_params.get("n_ctx_modes")
+            if isinstance(existing_modes, dict):
+                full["n_ctx_modes"] = dict(existing_modes)
 
         if not full:
             raise ProviderCatalogError("Unexpected parameter response")
@@ -1929,11 +1928,63 @@ class ModelProviderService:
         return {
             "params": params if isinstance(params, dict) else {},
             "modalities": modalities if isinstance(modalities, dict) else {},
-            "moe": int(moe_expert_count) if moe_expert_count is not None else 0,
+            "moe": self._display_moe(full),
             "n_ctx": n_ctx,
             "ctx_mode": ctx_mode,
             "source": "provider",
         }
+
+    def fetch_model_metadata(self, provider, model):
+        """Return GGUF MoE metadata for a local model, caching the result."""
+        if provider not in ("llama.cpp", "vllm"):
+            self.spec(provider)
+            return {"moe": 0, "source": "database"}
+
+        parameter_key = f"{provider}::{model}"
+        saved_params = self.parameters.value(parameter_key)
+        if isinstance(saved_params, dict) and "moe" in saved_params:
+            return {
+                "moe": self._display_moe(saved_params),
+                "source": "database",
+            }
+
+        model_path = None
+        if isinstance(saved_params, dict):
+            raw_path = saved_params.get("model_path")
+            if raw_path:
+                model_path = str(raw_path)
+
+        if not model_path:
+            configuration = self.models.provider(provider)
+            if not configuration:
+                raise ProviderValidationError("Provider is not configured")
+            ip = (configuration.get("ip") or "").rstrip("/")
+            port = configuration.get("port")
+            if not ip or not port:
+                raise ProviderValidationError("Provider connection is incomplete")
+            url = (
+                f"{ip}:{port}/props?model="
+                f"{urllib.parse.quote(str(model), safe='')}"
+            )
+            try:
+                with urllib.request.urlopen(url) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+            except Exception as error:  # noqa: BLE001
+                raise ProviderCatalogError(
+                    "Could not read model metadata"
+                ) from error
+            model_path = payload.get("model_path") if isinstance(payload, dict) else None
+
+        moe_expert_count = self._gguf_moe_expert_count(model_path)
+        if moe_expert_count is None:
+            moe_expert_count = 0
+
+        merged = dict(saved_params) if isinstance(saved_params, dict) else {}
+        if model_path:
+            merged["model_path"] = str(model_path)
+        merged["moe"] = int(moe_expert_count)
+        self.parameters.value(parameter_key, merged)
+        return {"moe": int(moe_expert_count), "source": "provider"}
 
     def model_params_status(self, provider, model):
         """Return saved parameter/context state without reading ``/props``."""
@@ -2074,6 +2125,7 @@ class ModelProviderService:
             "n_ctx_modes",
             "n_ctx",
             "moe",
+            "model_path",
         }
         return any(key not in metadata_keys for key in saved_params)
 
