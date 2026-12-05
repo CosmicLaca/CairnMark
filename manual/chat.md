@@ -148,7 +148,7 @@ To try an example, select **Import** and open `Exported-chat/Exported-Alpha_moon
 
 ## 4. Replies
 
-### 4.1 Code and HTML
+### 4.1 Code, HTML, and SVG
 
 Replies render Markdown with syntax-highlighted code blocks.
 
@@ -156,13 +156,18 @@ Replies render Markdown with syntax-highlighted code blocks.
 
 - **Copy** copies the code.
 - **Save** opens the system save dialog and stores only the code, with a file extension that matches the language.
-- The **accordion arrow** on the right of the header collapses or expands the source. Code blocks start collapsed at 400 px with a vertical scrollbar. When an HTML block shows its rendered preview, the preview keeps its full height and the arrow is disabled until you return to **Code**.
+- The **accordion arrow** on the right of the header collapses or expands the source. Code blocks start collapsed at 400 px with a vertical scrollbar. When an HTML or SVG block shows its rendered preview, the preview keeps its full height and the arrow is disabled until you return to **Code**.
 
 HTML blocks add three controls:
 
 - **Show** renders a sanitized preview in a sandboxed frame. **Code** returns to the source.
 - **Open in new tab** (globe icon) opens the raw HTML in a new browser tab.
 - **Preview HTML** (image icon) shows the whole page as a floating preview on hover. A click opens the save dialog for the preview as a JPEG.
+
+SVG blocks (` ```svg `) add a **Show** / **Code** toggle:
+
+- **Show** renders the SVG source as a vector image inside the code block.
+- **Code** returns to the source.
 
 <img src="html-preview.jpg" width="90%" alt="HTML code block with Show, Save, Copy, open-in-new-tab, and Preview HTML controls and a floating page preview">
 
