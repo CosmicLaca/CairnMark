@@ -64,6 +64,10 @@ UUID_MODEL_PREFIX = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-"
     r"[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}:(.+)$"
 )
+SPLIT_GGUF_SHARD = re.compile(
+    r"^(?P<prefix>.*)-(?P<index>\d{5})-of-(?P<total>\d{5})\.gguf$",
+    re.IGNORECASE,
+)
 
 
 def rounded_size_gb(size_bytes):
@@ -308,13 +312,43 @@ class ProviderSdkClient:
         return getattr(container, key, None)
 
     @staticmethod
-    def _path_size_bytes(raw_path):
+    def _split_gguf_total_bytes(path):
+        """Return total bytes for all shards of a split GGUF, if applicable."""
+        match = SPLIT_GGUF_SHARD.match(path.name)
+        if not match:
+            return None
+        prefix = match.group("prefix")
+        total = match.group("total")
+        total_size = 0
+        found = False
+        try:
+            for sibling in path.parent.iterdir():
+                if not sibling.is_file():
+                    continue
+                sibling_match = SPLIT_GGUF_SHARD.match(sibling.name)
+                if not sibling_match:
+                    continue
+                if sibling_match.group("prefix") != prefix:
+                    continue
+                if sibling_match.group("total") != total:
+                    continue
+                total_size += sibling.stat().st_size
+                found = True
+        except OSError:
+            return None
+        return total_size if found else None
+
+    @classmethod
+    def _path_size_bytes(cls, raw_path):
         """Return a local file's size, or a local directory's contents size."""
         if not raw_path:
             return None
         try:
             path = Path(str(raw_path))
             if path.is_file():
+                split_total = cls._split_gguf_total_bytes(path)
+                if split_total is not None:
+                    return split_total
                 return path.stat().st_size
             if path.is_dir():
                 return sum(
@@ -352,20 +386,35 @@ class ProviderSdkClient:
         """
         if not spec.local:
             return None
-        meta = cls._field_value(model, "meta")
-        reported = cls._field_value(meta, "size")
-        if isinstance(reported, (int, float)) and reported > 0:
-            return int(reported)
         status = cls._field_value(model, "status")
         model_path = cls._argument_value(
             cls._field_value(status, "args"),
             ("--model", "-m"),
         )
-        for candidate in (
+        candidates = (
             cls._field_value(model, "root"),
             cls._field_value(model, "path"),
             model_path,
-        ):
+        )
+        # Split GGUF shards are loaded by one file but the real model size is
+        # the sum of all sibling shards (e.g. 00001-of-00002 + 00002-of-00002).
+        for candidate in candidates:
+            if not candidate:
+                continue
+            try:
+                path = Path(str(candidate))
+            except OSError:
+                continue
+            if path.is_file():
+                split_total = cls._split_gguf_total_bytes(path)
+                if split_total is not None:
+                    return split_total
+
+        meta = cls._field_value(model, "meta")
+        reported = cls._field_value(meta, "size")
+        if isinstance(reported, (int, float)) and reported > 0:
+            return int(reported)
+        for candidate in candidates:
             size = cls._path_size_bytes(candidate)
             if size:
                 return size

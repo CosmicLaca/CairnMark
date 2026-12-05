@@ -9601,6 +9601,24 @@
         return [headerLine, sepLine, ...body].join("\n");
     };
 
+    const stripLeakedThinkTags = (value) => String(value || "")
+        .replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, "")
+        .replace(/<thinking\b[^>]*>[\s\S]*?<\/thinking>/gi, "")
+        .trim();
+
+    const repairSvgSource = (value) => {
+        let text = stripLeakedThinkTags(value);
+        // Remove stray fenced-code wrappers accidentally left inside the block.
+        text = text.replace(/^```[a-zA-Z0-9_-]*\s*\n?/i, "").replace(/\n?```\s*$/i, "").trim();
+        const lower = text.toLowerCase();
+        const start = lower.indexOf("<svg");
+        const end = lower.lastIndexOf("</svg>");
+        if (start !== -1 && end !== -1 && end >= start) {
+            text = text.slice(start, end + "</svg>".length).trim();
+        }
+        return text;
+    };
+
     const htmlCodePreviewCache = new Map();
     const htmlCodePreviewInflight = new Map();
 
@@ -9816,19 +9834,24 @@
             if (!preview.dataset.rendered) {
                 const raw = codeEl.textContent || "";
                 if (isSvg) {
+                    const svgSource = repairSvgSource(raw);
                     const img = document.createElement("img");
                     img.className = "chat-code-block-svg-image";
                     img.alt = "Rendered SVG preview";
-                    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(raw)}`;
+                    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgSource || raw)}`;
                     preview.innerHTML = "";
                     preview.appendChild(img);
                     preview.dataset.rendered = "true";
                 } else {
+                    const htmlSource = stripLeakedThinkTags(raw)
+                        .replace(/^```[a-zA-Z0-9_-]*\s*\n?/i, "")
+                        .replace(/\n?```\s*$/i, "")
+                        .trim() || raw;
                     const isFull =
-                        /<!doctype/i.test(raw)
-                        || /<html[\s>]/i.test(raw)
-                        || /<body[\s>]/i.test(raw)
-                        || /<head[\s>]/i.test(raw);
+                        /<!doctype/i.test(htmlSource)
+                        || /<html[\s>]/i.test(htmlSource)
+                        || /<body[\s>]/i.test(htmlSource)
+                        || /<head[\s>]/i.test(htmlSource);
                 const frame = document.createElement("iframe");
                 frame.setAttribute("sandbox", "allow-scripts");
                 frame.setAttribute("loading", "lazy");
@@ -9841,7 +9864,7 @@
                     `if(window.ResizeObserver){new ResizeObserver(__cmReport).observe(document.body||document.documentElement);}<\/script>`;
                 let srcdoc;
                 if (isFull) {
-                    srcdoc = raw;
+                    srcdoc = htmlSource;
                     if (/<head[\s>]/i.test(srcdoc)) {
                         srcdoc = srcdoc.replace(/<head([\s>])/i, '<head$1<base target="_blank">');
                     } else if (/<html[\s>]/i.test(srcdoc)) {
@@ -9858,7 +9881,7 @@
                     srcdoc =
                         `<!DOCTYPE html><html><head><meta charset="UTF-8"><base target="_blank">` +
                         `<style>html,body{margin:0;padding:0;}</style>` +
-                        `</head><body>${raw}${resizeScript}</body></html>`;
+                        `</head><body>${htmlSource}${resizeScript}</body></html>`;
                 }
                 frame.srcdoc = srcdoc;
                 preview.innerHTML = "";

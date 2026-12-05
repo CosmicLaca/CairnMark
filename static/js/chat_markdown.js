@@ -373,17 +373,39 @@
         return output.join("\n");
     };
 
+    const stripLeakedThinkTags = (value) => String(value || "")
+        .replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, "")
+        .replace(/<thinking\b[^>]*>[\s\S]*?<\/thinking>/gi, "");
+
     const render = (text) => {
         if (!text) return "";
         const codeBlocks = [];
         const embeddedVideos = new Set();
         let htmlBlockIndex = 0;
-        let working = String(text).replace(
+        let working = stripLeakedThinkTags(String(text));
+        // Repair broken model output: fenced svg/html block that contains another
+        // opening fence right after an optional leaked think tag.
+        working = working.replace(/(```(svg|html|htm)\s*\n)\s*```(?:svg|html|htm|xml)?\s*\n/gi, "$1");
+        working = working.replace(
             /```(\w*)\n([\s\S]*?)```/g,
             (_match, language, code) => {
                 const index = codeBlocks.length;
                 const lang = String(language || "").trim();
-                const raw = String(code).replace(/\n$/, "");
+                let raw = stripLeakedThinkTags(String(code)).replace(/\n$/, "").trimEnd();
+                const normalizedLangEarly = lang.toLowerCase();
+                if (["svg", "html", "htm"].includes(normalizedLangEarly)) {
+                    raw = raw.trim();
+                    // Repair broken model output that nests a fence inside the block.
+                    raw = raw.replace(/^```[a-zA-Z0-9_-]*\s*\n?/i, "").replace(/\n?```\s*$/i, "").trim();
+                    if (normalizedLangEarly === "svg") {
+                        const lower = raw.toLowerCase();
+                        const start = lower.indexOf("<svg");
+                        const end = lower.lastIndexOf("</svg>");
+                        if (start !== -1 && end !== -1 && end >= start) {
+                            raw = raw.slice(start, end + "</svg>".length).trim();
+                        }
+                    }
+                }
                 const highlighted = highlightCode(raw, lang);
                 const isHtml = ["html", "htm"].includes(lang.toLowerCase());
                 const normalizedLang = lang.toLowerCase();
