@@ -246,7 +246,7 @@
                   data-model="{{ message.model_name }}"
                   aria-label="Use this model: {{ message.model_name }}"
                 >
-                  <span aria-hidden="true">↥</span>
+                  <img src="{{ url_for('static', filename='icons/bubble-use-model.svg') }}" alt="" aria-hidden="true" draggable="false">
                   <span class="chat-use-model-tooltip" role="tooltip">Use this model</span>
                 </button>
               {% endif %}
@@ -361,16 +361,11 @@
                 <span class="chat-saved-prompt-name">{{ message.saved_system_prompt_name }}</span>
               {% endif %}
               <span class="chat-prompt-icon" data-system-prompt="{{ message.system_prompt|e }}" data-action="system-prompt" title="Show system prompt">
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-                  <path fill="currentColor" d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm1 2v8h8V4H4zm1 1h6v1H5V5zm0 2h6v1H5V7zm0 2h4v1H5V9z"/>
-                </svg>
+                <img src="{{ url_for('static', filename='icons/bubble-system-prompt.svg') }}" alt="" aria-hidden="true" draggable="false">
               </span>
               {% if message.request_body %}
               <span class="chat-prompt-icon" data-action="request-body" data-request-body="{{ message.request_body|e }}" title="Show API request body">
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-                  <circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                  <path fill="currentColor" d="M6 9l3 3 3-3"/>
-                </svg>
+                <img src="{{ url_for('static', filename='icons/bubble-request-body.svg') }}" alt="" aria-hidden="true" draggable="false">
               </span>
               {% endif %}
               {% if message.reasoning_effort_used %}
@@ -380,9 +375,10 @@
                 </svg>
               </span>
               {% endif %}
-              {% if message.used_tools %}
-              <span class="chat-used-tools-icon" title="{{ message.used_tools|join(', ') }}" aria-label="{{ message.used_tools|join(', ') }}">
-                <span aria-hidden="true">🛠</span>
+              {% set has_tool_key = message.request_body and ('"tools"' in message.request_body) %}
+              {% if message.used_tools or has_tool_key %}
+              <span class="chat-used-tools-icon" data-tooltip="{{ message.used_tools|join(', ') if message.used_tools else 'Tool call used' }}" aria-label="{{ message.used_tools|join(', ') if message.used_tools else 'Tool call used' }}">
+                <img src="{{ url_for('static', filename='icons/support-tool.svg') }}" alt="" aria-hidden="true" draggable="false">
               </span>
               {% endif %}
             </span>

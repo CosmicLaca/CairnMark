@@ -2754,14 +2754,16 @@
         button.setAttribute("data-provider", provider);
         button.setAttribute("data-model", model);
         button.setAttribute("aria-label", `Use this model: ${model}`);
-        const arrow = document.createElement("span");
-        arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = "↥";
+        const icon = document.createElement("img");
+        icon.src = "/static/icons/bubble-use-model.svg";
+        icon.alt = "";
+        icon.draggable = false;
+        icon.setAttribute("aria-hidden", "true");
         const tooltip = document.createElement("span");
         tooltip.className = "chat-use-model-tooltip";
         tooltip.setAttribute("role", "tooltip");
         tooltip.textContent = "Use this model";
-        button.append(arrow, tooltip);
+        button.append(icon, tooltip);
         return button;
     };
 
@@ -3080,19 +3082,15 @@
             }
             const promptIcon = document.createElement("span");
             promptIcon.className = "chat-prompt-icon";
+            promptIcon.setAttribute("data-action", "system-prompt");
             promptIcon.setAttribute("data-system-prompt", meta.system_prompt || "");
             promptIcon.title = "Show system prompt";
-            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-            svg.setAttribute("viewBox", "0 0 16 16");
-            svg.setAttribute("width", "14");
-            svg.setAttribute("height", "14");
-            svg.setAttribute("aria-hidden", "true");
-            svg.setAttribute("focusable", "false");
-            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            path.setAttribute("fill", "currentColor");
-            path.setAttribute("d", "M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm1 2v8h8V4H4zm1 1h6v1H5V5zm0 2h6v1H5V7zm0 2h4v1H5V9z");
-            svg.appendChild(path);
-            promptIcon.appendChild(svg);
+            const promptImg = document.createElement("img");
+            promptImg.src = "/static/icons/bubble-system-prompt.svg";
+            promptImg.alt = "";
+            promptImg.draggable = false;
+            promptImg.setAttribute("aria-hidden", "true");
+            promptIcon.appendChild(promptImg);
             metaRow.appendChild(promptIcon);
             if (meta.request_body) {
                 const bodyIcon = document.createElement("span");
@@ -3101,25 +3099,12 @@
                 // Ensure the request_body is stored as a string in the attribute
                 bodyIcon.setAttribute("data-request-body", typeof meta.request_body === "string" ? meta.request_body : JSON.stringify(meta.request_body));
                 bodyIcon.title = "Show API request body";
-                const bodySvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                bodySvg.setAttribute("viewBox", "0 0 16 16");
-                bodySvg.setAttribute("width", "14");
-                bodySvg.setAttribute("height", "14");
-                bodySvg.setAttribute("aria-hidden", "true");
-                bodySvg.setAttribute("focusable", "false");
-                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                circle.setAttribute("cx", "8");
-                circle.setAttribute("cy", "8");
-                circle.setAttribute("r", "5.5");
-                circle.setAttribute("fill", "none");
-                circle.setAttribute("stroke", "currentColor");
-                circle.setAttribute("stroke-width", "1.5");
-                const bodyPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                bodyPath.setAttribute("fill", "currentColor");
-                bodyPath.setAttribute("d", "M6 9l3 3 3-3");
-                bodySvg.appendChild(circle);
-                bodySvg.appendChild(bodyPath);
-                bodyIcon.appendChild(bodySvg);
+                const bodyImg = document.createElement("img");
+                bodyImg.src = "/static/icons/bubble-request-body.svg";
+                bodyImg.alt = "";
+                bodyImg.draggable = false;
+                bodyImg.setAttribute("aria-hidden", "true");
+                bodyIcon.appendChild(bodyImg);
                 metaRow.appendChild(bodyIcon);
             }
             const reasoningEffort = requestReasoningEffort(meta.request_body);
@@ -3153,12 +3138,26 @@
             const usedTools = Array.isArray(meta.used_tools)
                 ? [...new Set(meta.used_tools.map(String).filter(Boolean))]
                 : [];
-            if (usedTools.length > 0) {
+            let requestBodyObj = meta.request_body;
+            if (typeof requestBodyObj === "string") {
+                try { requestBodyObj = JSON.parse(requestBodyObj); } catch (_error) { requestBodyObj = null; }
+            }
+            const requestTools = requestBodyObj && (requestBodyObj.tools || requestBodyObj.video_request?.tools);
+            const hasToolKey = Array.isArray(requestTools)
+                ? requestTools.length > 0
+                : Boolean(requestTools);
+            if (usedTools.length > 0 || hasToolKey) {
                 const toolIcon = document.createElement("span");
                 toolIcon.className = "chat-used-tools-icon";
-                toolIcon.setAttribute("aria-label", usedTools.join(", "));
-                toolIcon.title = usedTools.join(", ");
-                toolIcon.textContent = "🛠";
+                const label = usedTools.length > 0 ? usedTools.join(", ") : "Tool call used";
+                toolIcon.setAttribute("aria-label", label);
+                toolIcon.dataset.tooltip = label;
+                const img = document.createElement("img");
+                img.src = "/static/icons/support-tool.svg";
+                img.alt = "";
+                img.draggable = false;
+                img.setAttribute("aria-hidden", "true");
+                toolIcon.appendChild(img);
                 metaRow.appendChild(toolIcon);
             }
             div.appendChild(metaRow);

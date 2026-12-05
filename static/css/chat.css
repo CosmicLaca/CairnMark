@@ -974,25 +974,25 @@
     position: relative;
     display: inline-grid;
     flex: 0 0 auto;
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     padding: 0;
     place-items: center;
-    color: #256b60;
-    border: 1px solid rgba(37, 107, 96, 0.28);
-    border-radius: 50%;
-    background: rgba(111, 214, 195, 0.12);
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
     cursor: pointer;
-    font: inherit;
-    font-size: 0.72rem;
-    line-height: 1;
+}
+
+.chat-use-model-button img {
+    display: block;
+    width: 20px;
+    height: 20px;
 }
 
 .chat-use-model-button:hover,
 .chat-use-model-button:focus-visible {
-    color: #174b42;
-    border-color: rgba(37, 107, 96, 0.5);
-    background: rgba(111, 214, 195, 0.24);
+    filter: brightness(1.12);
 }
 
 .chat-use-model-tooltip {
@@ -1089,12 +1089,21 @@
 
 .chat-prompt-icon {
     display: inline-flex;
-    color: #3c897c;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
     cursor: pointer;
 }
 
+.chat-prompt-icon img {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
 .chat-prompt-icon:hover {
-    color: var(--ink);
+    filter: brightness(1.12);
 }
 
 .chat-generated-documents {
@@ -1177,15 +1186,48 @@
 }
 
 .chat-used-tools-icon {
+    position: relative;
     display: inline-flex;
-    color: #3c897c;
-    font-size: 0.86rem;
-    line-height: 1;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
     cursor: help;
 }
 
-.chat-used-tools-icon:hover {
-    color: var(--ink);
+.chat-used-tools-icon img {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.chat-used-tools-icon::after {
+    position: absolute;
+    z-index: 100;
+    top: calc(100% + 7px);
+    left: 50%;
+    width: max-content;
+    max-width: 280px;
+    padding: 5px 8px;
+    color: #f8fbfa;
+    border-radius: 3px;
+    background: #243733;
+    box-shadow: 0 5px 14px rgba(17, 25, 23, 0.18);
+    content: attr(data-tooltip);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.25;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -3px);
+    transition: opacity 120ms ease, transform 120ms ease;
+    white-space: normal;
+}
+
+.chat-used-tools-icon:hover::after,
+.chat-used-tools-icon:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
 }
 
 .chat-content {
