@@ -1618,6 +1618,15 @@
     background: #ffffff;
 }
 
+.chat-code-block-preview .chat-code-block-svg-image {
+    display: block;
+    max-width: min(100%, 480px);
+    height: auto;
+    margin: 0 auto;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
 .markdown-content .chat-code-block pre,
 .chat-code-block pre {
     margin: 0;

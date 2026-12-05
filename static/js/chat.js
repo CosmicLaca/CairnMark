@@ -9803,23 +9803,33 @@
             const codeEl = block.querySelector("code");
             if (!pre || !preview || !codeEl) return;
             const accordionBtn = block.querySelector(".chat-code-block-accordion");
+            const isSvg = block.dataset.svgPreview === "true";
             const showingCode = showBtn.textContent === "Code";
             if (showingCode) {
                 preview.hidden = true;
                 pre.hidden = false;
                 showBtn.textContent = "Show";
                 showBtn.classList.remove("is-active");
-                showBtn.setAttribute("aria-label", "Show rendered HTML");
+                showBtn.setAttribute("aria-label", isSvg ? "Show rendered SVG" : "Show rendered HTML");
                 if (accordionBtn) accordionBtn.disabled = false;
                 return;
             }
             if (!preview.dataset.rendered) {
                 const raw = codeEl.textContent || "";
-                const isFull =
-                    /<!doctype/i.test(raw)
-                    || /<html[\s>]/i.test(raw)
-                    || /<body[\s>]/i.test(raw)
-                    || /<head[\s>]/i.test(raw);
+                if (isSvg) {
+                    const img = document.createElement("img");
+                    img.className = "chat-code-block-svg-image";
+                    img.alt = "Rendered SVG preview";
+                    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(raw)}`;
+                    preview.innerHTML = "";
+                    preview.appendChild(img);
+                    preview.dataset.rendered = "true";
+                } else {
+                    const isFull =
+                        /<!doctype/i.test(raw)
+                        || /<html[\s>]/i.test(raw)
+                        || /<body[\s>]/i.test(raw)
+                        || /<head[\s>]/i.test(raw);
                 const frame = document.createElement("iframe");
                 frame.setAttribute("sandbox", "allow-scripts");
                 frame.setAttribute("loading", "lazy");
@@ -9855,6 +9865,7 @@
                 preview.innerHTML = "";
                 preview.appendChild(frame);
                 preview.dataset.rendered = "true";
+                }
             }
             preview.hidden = false;
             pre.hidden = true;

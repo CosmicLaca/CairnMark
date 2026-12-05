@@ -387,13 +387,15 @@
                 const highlighted = highlightCode(raw, lang);
                 const isHtml = ["html", "htm"].includes(lang.toLowerCase());
                 const normalizedLang = lang.toLowerCase();
+                const isSvg = normalizedLang === "svg";
                 const langLabel = lang
                     ? `<span class="chat-code-block-lang">${escapeHtml(lang)}</span>`
                     : `<span class="chat-code-block-lang">code</span>`;
                 const htmlPreviewIndex = isHtml ? htmlBlockIndex : -1;
                 if (isHtml) htmlBlockIndex += 1;
-                const showBtn = isHtml
-                    ? `<button type="button" class="chat-code-block-show" aria-label="Show rendered HTML">Show</button>`
+                const showLabel = isHtml ? "Show rendered HTML" : "Show rendered SVG";
+                const showBtn = (isHtml || isSvg)
+                    ? `<button type="button" class="chat-code-block-show" aria-label="${showLabel}">Show</button>`
                     : "";
                 const saveBtn = `<button type="button" class="chat-code-block-save" aria-label="Save code">Save</button>`;
                 const openBtn = isHtml
@@ -407,7 +409,8 @@
                     `<span class="chat-code-block-accordion-icon" aria-hidden="true">▼</span>` +
                     `</button>`;
                 const blockAttrs = ` data-code-lang="${escapeHtml(normalizedLang || "text")}"`
-                    + (isHtml ? ` data-html-preview-index="${htmlPreviewIndex}"` : "");
+                    + (isHtml ? ` data-html-preview-index="${htmlPreviewIndex}"` : "")
+                    + (isSvg ? ` data-svg-preview="true"` : "");
                 codeBlocks.push(
                     `<div class="chat-code-block is-collapsed"${blockAttrs}>`
                     + `<div class="chat-code-block-bar">`
@@ -422,7 +425,7 @@
                     + `</div>`
                     + `</div>`
                     + `<pre><code class="lang-${escapeHtml(lang)}">${highlighted}</code></pre>`
-                    + (isHtml ? `<div class="chat-code-block-preview" hidden></div>` : "")
+                    + ((isHtml || isSvg) ? `<div class="chat-code-block-preview" hidden></div>` : "")
                     + `</div>`
                 );
                 return `@@CODEBLOCK${index}@@`;
