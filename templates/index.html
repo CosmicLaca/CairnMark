@@ -725,19 +725,20 @@
                 data-model-feature-audio="{{ 'true' if model.modalities and model.modalities.audio else 'false' }}"
                 data-model-feature-tools="{{ 'true' if model.chat_template_caps and model.chat_template_caps.supports_tool_calls else 'false' }}"
                 data-model-feature-reasoning="{{ 'true' if model.chat_template_caps and model.chat_template_caps.supports_reasoning_effort else 'false' }}"
+                {% if model.moe is defined and model.moe %} data-moe="{{ model.moe }}"{% endif %}
                 {% if chat_settings.model_name|trim == (model.provider ~ "::" ~ model.model)|trim %}selected{% endif %}>
-                {{ model.label }}{% if model.modalities and model.modalities.vision %} 📷{% endif %}{% if model.modalities and model.modalities.video %} 🎥{% endif %}{% if model.modalities and model.modalities.audio %} 🎤{% endif %}{% if model.chat_template_caps and model.chat_template_caps.supports_tool_calls %} 🔧{% endif %}{% if model.chat_template_caps and model.chat_template_caps.supports_reasoning_effort %} 🧠︎{% endif %}
+                {{ model.label }}
               </option>
             {% endfor %}
           </select>
         </div>
         <div class="chat-model-subfilters" data-model-subfilters data-model-subfilters-for="chat-model" aria-label="Model sub-filters">
           <div class="chat-model-subfilter-group" aria-label="Model capability filters">
-            <button type="button" class="chat-model-subfilter" data-model-feature-filter="vision" aria-label="Filter models with image support" aria-pressed="false" title="Image support"><span aria-hidden="true">📷</span></button>
-            <button type="button" class="chat-model-subfilter" data-model-feature-filter="video" aria-label="Filter models with video support" aria-pressed="false" title="Video support"><span aria-hidden="true">🎥</span></button>
-            <button type="button" class="chat-model-subfilter" data-model-feature-filter="audio" aria-label="Filter models with audio support" aria-pressed="false" title="Audio support"><span aria-hidden="true">🎤</span></button>
-            <button type="button" class="chat-model-subfilter" data-model-feature-filter="tools" aria-label="Filter models with tool support" aria-pressed="false" title="Tool support"><span aria-hidden="true">🔧</span></button>
-            <button type="button" class="chat-model-subfilter" data-model-feature-filter="reasoning" aria-label="Filter models with reasoning support" aria-pressed="false" title="Reasoning support"><span aria-hidden="true">🧠︎</span></button>
+            <button type="button" class="chat-model-subfilter" data-model-feature-filter="vision" aria-label="Filter models with image support" aria-pressed="false" title="Image support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-image.svg') }}" alt="" draggable="false"></span></button>
+            <button type="button" class="chat-model-subfilter" data-model-feature-filter="video" aria-label="Filter models with video support" aria-pressed="false" title="Video support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-video.svg') }}" alt="" draggable="false"></span></button>
+            <button type="button" class="chat-model-subfilter" data-model-feature-filter="audio" aria-label="Filter models with audio support" aria-pressed="false" title="Audio support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-audio.svg') }}" alt="" draggable="false"></span></button>
+            <button type="button" class="chat-model-subfilter" data-model-feature-filter="tools" aria-label="Filter models with tool support" aria-pressed="false" title="Tool support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-tool.svg') }}" alt="" draggable="false"></span></button>
+            <button type="button" class="chat-model-subfilter" data-model-feature-filter="reasoning" aria-label="Filter models with reasoning support" aria-pressed="false" title="Reasoning support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-reasoning.svg') }}" alt="" draggable="false"></span></button>
           </div>
           <div class="chat-model-subfilter-group" aria-label="Model speed filters">
             <button type="button" class="chat-model-subfilter" data-model-speed-filter="very-fast" aria-label="Filter very fast models" aria-pressed="false" title="Very fast models"></button>
@@ -747,9 +748,9 @@
             <button type="button" class="chat-model-subfilter" data-model-speed-filter="very-slow" aria-label="Filter very slow models" aria-pressed="false" title="Very slow models"></button>
           </div>
           <div class="chat-model-subfilter-group" aria-label="Model quality filters">
-            <button type="button" class="chat-model-subfilter" data-model-quality-filter="high" aria-label="Filter high quality models (above 4)" aria-pressed="false" title="Quality above 4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="19" cy="19" r="18" fill="none" stroke="#1d9e75" stroke-width="2"/><circle cx="13" cy="14" r="2" fill="#1d9e75"/><circle cx="25" cy="14" r="2" fill="#1d9e75"/><path d="M11 24C16.333 29.333 21.667 29.333 27 24" fill="none" stroke="#1d9e75" stroke-width="2" stroke-linecap="round"/></svg></button>
-            <button type="button" class="chat-model-subfilter" data-model-quality-filter="mid" aria-label="Filter medium quality models (3 to 4)" aria-pressed="false" title="Quality between 3 and 4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="19" cy="19" r="18" fill="none" stroke="#ba7517" stroke-width="2"/><circle cx="13" cy="14" r="2" fill="#ba7517"/><circle cx="25" cy="14" r="2" fill="#ba7517"/><line x1="12" y1="26" x2="26" y2="26" fill="none" stroke="#ba7517" stroke-width="2" stroke-linecap="round"/></svg></button>
-            <button type="button" class="chat-model-subfilter" data-model-quality-filter="low" aria-label="Filter low quality models (below 3)" aria-pressed="false" title="Quality below 3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="19" cy="19" r="18" fill="none" stroke="#e24b4a" stroke-width="2"/><circle cx="13" cy="14" r="2" fill="#e24b4a"/><circle cx="25" cy="14" r="2" fill="#e24b4a"/><path d="M11 30C16.333 24.667 21.667 24.667 27 30" fill="none" stroke="#e24b4a" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <button type="button" class="chat-model-subfilter" data-model-quality-filter="high" aria-label="Filter high quality models (above 4)" aria-pressed="false" title="Quality above 4"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/quality-good.svg') }}" alt="" draggable="false"></span></button>
+            <button type="button" class="chat-model-subfilter" data-model-quality-filter="mid" aria-label="Filter medium quality models (3 to 4)" aria-pressed="false" title="Quality between 3 and 4"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/quality-mid.svg') }}" alt="" draggable="false"></span></button>
+            <button type="button" class="chat-model-subfilter" data-model-quality-filter="low" aria-label="Filter low quality models (below 3)" aria-pressed="false" title="Quality below 3"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/quality-poor.svg') }}" alt="" draggable="false"></span></button>
           </div>
         </div>
       {% else %}
@@ -1189,6 +1190,7 @@
     <header class="modal-header">
       <div class="more-params-title-row">
         <h2 data-more-params-title>Additional model parameters</h2>
+        <span class="more-params-capability-signs" data-more-params-capability-signs></span>
         <span class="more-params-moe-sign" data-more-params-moe-sign hidden title="Mixture-of-Experts model" aria-label="Mixture-of-Experts model">
           <img class="more-params-moe-icon" src="{{ url_for('static', filename='icons/moe-expert.svg') }}" alt="" aria-hidden="true">
           <span>MoE</span>

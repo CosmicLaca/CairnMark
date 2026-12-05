@@ -1359,6 +1359,9 @@ class ModelProviderService:
             )
             if caps:
                 entry["chat_template_caps"] = caps
+            moe = self._display_moe(saved)
+            if moe > 0:
+                entry["moe"] = moe
         return entry
 
     def active_models(self):
@@ -1798,6 +1801,9 @@ class ModelProviderService:
                     "modalities": ModelProviderService._display_field(
                         saved_params, "modalities"
                     ),
+                    "chat_template_caps": ModelProviderService._display_field(
+                        saved_params, "chat_template_caps"
+                    ),
                     "moe": ModelProviderService._display_moe(saved_params),
                     "n_ctx": saved_n_ctx,
                     "ctx_mode": ctx_mode,
@@ -1808,6 +1814,9 @@ class ModelProviderService:
                 "params": ModelProviderService._display_params(saved_params),
                 "modalities": ModelProviderService._display_field(
                     saved_params, "modalities"
+                ),
+                "chat_template_caps": ModelProviderService._display_field(
+                    saved_params, "chat_template_caps"
                 ),
                 "moe": ModelProviderService._display_moe(saved_params),
                 "n_ctx": ModelProviderService._display_n_ctx(saved_params),
@@ -1835,6 +1844,9 @@ class ModelProviderService:
                     "params": ModelProviderService._display_params(saved_params),
                     "modalities": ModelProviderService._display_field(
                         saved_params, "modalities"
+                    ),
+                    "chat_template_caps": ModelProviderService._display_field(
+                        saved_params, "chat_template_caps"
                     ),
                     "moe": ModelProviderService._display_moe(saved_params),
                     "n_ctx": ModelProviderService._display_n_ctx(
@@ -1890,6 +1902,9 @@ class ModelProviderService:
             return {
                 "params": ModelProviderService._display_params(merged),
                 "modalities": ModelProviderService._display_field(merged, "modalities"),
+                "chat_template_caps": ModelProviderService._display_field(
+                    merged, "chat_template_caps"
+                ),
                 "moe": ModelProviderService._display_moe(merged),
                 "n_ctx": n_ctx,
                 "ctx_mode": ctx_mode,
@@ -1928,6 +1943,9 @@ class ModelProviderService:
         return {
             "params": params if isinstance(params, dict) else {},
             "modalities": modalities if isinstance(modalities, dict) else {},
+            "chat_template_caps": (
+                chat_template_caps if isinstance(chat_template_caps, dict) else {}
+            ),
             "moe": self._display_moe(full),
             "n_ctx": n_ctx,
             "ctx_mode": ctx_mode,

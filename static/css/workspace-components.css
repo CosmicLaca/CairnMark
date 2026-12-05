@@ -326,42 +326,22 @@
 }
 
 .model-speedometer {
-    --speedometer-color: #66837b;
     position: relative;
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
     width: 20px;
-    height: 16px;
-    color: var(--speedometer-color);
+    height: 20px;
     vertical-align: middle;
 }
 
-.model-speedometer svg {
+.model-speedometer svg,
+.model-speedometer img {
     display: block;
-    width: 24px;
-    height: 24px;
-    overflow: visible;
+    width: 20px;
+    height: 20px;
 }
-
-.model-speedometer-dial,
-.model-speedometer-ticks,
-.model-speedometer-needle {
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.model-speedometer-dial { stroke-width: 1.55; }
-.model-speedometer-ticks { stroke-width: 1; opacity: 0.62; }
-.model-speedometer-needle { stroke-width: 1.55; }
-.model-speedometer--very-fast { --speedometer-color: #238464; }
-.model-speedometer--fast { --speedometer-color: #347fa2; }
-.model-speedometer--average { --speedometer-color: #ba8a26; }
-.model-speedometer--slow { --speedometer-color: #c66b2b; }
-.model-speedometer--very-slow { --speedometer-color: #b64c4c; }
 
 .model-speedometer::after {
     position: absolute;
@@ -388,6 +368,59 @@
 
 .model-speedometer:hover::after,
 .model-speedometer:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.model-moe-icon,
+.model-feature-icon {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
+}
+
+.model-moe-icon svg,
+.model-moe-icon img,
+.model-feature-icon svg,
+.model-feature-icon img {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.model-moe-icon::after,
+.model-feature-icon::after {
+    position: absolute;
+    z-index: 100;
+    top: calc(100% + 7px);
+    left: 50%;
+    width: max-content;
+    max-width: 240px;
+    padding: 5px 8px;
+    color: #f8fbfa;
+    border-radius: 3px;
+    background: #243733;
+    box-shadow: 0 5px 14px rgba(17, 25, 23, 0.18);
+    content: attr(data-tooltip);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.25;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -3px);
+    transition: opacity 120ms ease, transform 120ms ease;
+    white-space: nowrap;
+}
+
+.model-moe-icon:hover::after,
+.model-moe-icon:focus-visible::after,
+.model-feature-icon:hover::after,
+.model-feature-icon:focus-visible::after {
     opacity: 1;
     transform: translate(-50%, 0);
 }

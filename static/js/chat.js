@@ -231,6 +231,7 @@
     const moreParamsModal = document.querySelector("[data-more-params-modal]");
     const moreParamsTitle = document.querySelector("[data-more-params-title]");
     const moreParamsMoeSign = document.querySelector("[data-more-params-moe-sign]");
+    const moreParamsCapabilitySigns = document.querySelector("[data-more-params-capability-signs]");
     const moreParamsCloseBtns = document.querySelectorAll("[data-more-params-close]");
     const moreParamsSaveBtn = document.querySelector("[data-more-params-save]");
     const moreParamsLoading = document.querySelector("[data-more-params-loading]");
@@ -2861,19 +2862,19 @@
     };
 
     const createModelSpeedometer = (tier, averageTokensPerSecond, medianRatio, responses) => {
-        const needles = {
-            "very-fast": "M10 13 L17 9",
-            fast: "M10 13 L15 6",
-            average: "M10 13 L12 5",
-            slow: "M10 13 L8 5",
-            "very-slow": "M10 13 L4 8",
+        const speedIconFiles = {
+            "very-fast": "speed-very-fast.svg",
+            fast: "speed-fast.svg",
+            average: "speed-average.svg",
+            slow: "speed-slow.svg",
+            "very-slow": "speed-very-slow.svg",
         };
-        const needle = needles[String(tier || "")];
+        const iconName = speedIconFiles[String(tier || "")];
         const average = Number(averageTokensPerSecond);
         const ratio = Number(medianRatio);
         const replyCount = Number(responses);
         if (
-            !needle
+            !iconName
             || !Number.isFinite(average)
             || !Number.isFinite(ratio)
             || !Number.isFinite(replyCount)
@@ -2883,13 +2884,12 @@
         icon.className = `model-speedometer model-speedometer--${tier}`;
         icon.dataset.tooltip = tooltip;
         icon.setAttribute("aria-label", tooltip);
-        icon.innerHTML = `
-            <svg viewBox="0 0 20 16" aria-hidden="true" focusable="false">
-                <path class="model-speedometer-dial" d="M2 13 A8 8 0 0 1 18 13"></path>
-                <path class="model-speedometer-ticks" d="M3.1 10.2l1.4.5M5.5 6.5l1.1 1M10 5v1.6M14.5 6.5l-1.1 1M16.9 10.2l-1.4.5"></path>
-                <path class="model-speedometer-needle" d="${needle}"></path>
-                <circle cx="10" cy="13" r="1.25" fill="currentColor"></circle>
-            </svg>`;
+        const img = document.createElement("img");
+        img.src = `/static/icons/${iconName}`;
+        img.alt = "";
+        img.setAttribute("aria-hidden", "true");
+        img.draggable = false;
+        icon.appendChild(img);
         return icon;
     };
 
@@ -2913,7 +2913,6 @@
         const tooltip = `${normalized.toFixed(2)} weighted quality${levelText} · ${avgText} avg · ${Math.round(voteCount)} ratings`;
         badge.dataset.tooltip = tooltip;
         badge.setAttribute("aria-label", tooltip);
-        badge.title = tooltip;
         badge.appendChild(value);
         return badge;
     };
@@ -5083,6 +5082,40 @@
         moreParamsContent.appendChild(note);
     };
 
+    const renderMoreParamsCapabilitySigns = (modalities, capabilities) => {
+        if (!moreParamsCapabilitySigns) return;
+        moreParamsCapabilitySigns.replaceChildren();
+        const items = [];
+        if (modalities && modalities.vision === true) {
+            items.push({ icon: "support-image.svg", label: "Image support" });
+        }
+        if (modalities && modalities.video === true) {
+            items.push({ icon: "support-video.svg", label: "Video support" });
+        }
+        if (modalities && modalities.audio === true) {
+            items.push({ icon: "support-audio.svg", label: "Audio support" });
+        }
+        if (capabilities && capabilities.supports_tool_calls === true) {
+            items.push({ icon: "support-tool.svg", label: "Tool support" });
+        }
+        if (capabilities && capabilities.supports_reasoning_effort === true) {
+            items.push({ icon: "support-reasoning.svg", label: "Reasoning support" });
+        }
+        items.forEach((item) => {
+            const badge = document.createElement("span");
+            badge.className = "more-params-capability-sign";
+            badge.dataset.tooltip = item.label;
+            badge.setAttribute("aria-label", item.label);
+            const img = document.createElement("img");
+            img.src = `/static/icons/${item.icon}`;
+            img.alt = "";
+            img.draggable = false;
+            img.setAttribute("aria-hidden", "true");
+            badge.appendChild(img);
+            moreParamsCapabilitySigns.appendChild(badge);
+        });
+    };
+
     const renderMoreParamsMoeSign = (moeCount) => {
         if (!moreParamsMoeSign) return;
         const count = Number(moeCount);
@@ -5377,6 +5410,7 @@
                 `/setup_models/model_params?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`
             );
             renderMoreParams((payload && payload.params) || {});
+            renderMoreParamsCapabilitySigns(payload?.modalities, payload?.chat_template_caps);
             // Parameters arrived; keep spinner visible while reading GGUF metadata.
             setMoreParamsLoading(true, "Getting metadata...");
             try {
@@ -5395,6 +5429,7 @@
         } catch (error) {
             setMoreParamsLoading(false);
             setMoreParamsDeleteVisible(false);
+            renderMoreParamsCapabilitySigns(null, null);
             renderMoreParamsMoeSign(0);
             showMoreParamsNote(`Failed to load parameters: ${error}`);
             updateMoreParamsSign();
@@ -5407,16 +5442,16 @@
     // be supported by every model), so it is rendered first in every state.
     const DOCUMENT_UPLOAD_ICON = {
         key: "document",
-        glyph: "📄",
+        icon: "support-document.svg",
         label: "Upload document",
         shortLabel: "File",
         accept: ".txt,.md,.doc,.rtf,.docx",
         attachmentType: "document",
     };
     const MEDIA_UPLOAD_ICONS = [
-        { key: "vision", glyph: "📷", label: "Upload image", shortLabel: "Image", accept: "image/*", attachmentType: "image" },
-        { key: "video", glyph: "🎥", label: "Upload video", shortLabel: "Video", accept: ".mp4,video/mp4", attachmentType: "video" },
-        { key: "audio", glyph: "🎤", label: "Upload audio", shortLabel: "Audio", accept: ".mp3,.wav,audio/mpeg,audio/wav", attachmentType: "audio" },
+        { key: "vision", icon: "support-image.svg", label: "Upload image", shortLabel: "Image", accept: "image/*", attachmentType: "image" },
+        { key: "video", icon: "support-video.svg", label: "Upload video", shortLabel: "Video", accept: ".mp4,video/mp4", attachmentType: "video" },
+        { key: "audio", icon: "support-audio.svg", label: "Upload audio", shortLabel: "Audio", accept: ".mp3,.wav,audio/mpeg,audio/wav", attachmentType: "audio" },
     ];
 
     const createMediaUploadButton = (item) => {
@@ -5435,7 +5470,15 @@
         const glyph = document.createElement("span");
         glyph.className = "chat-media-glyph";
         glyph.setAttribute("aria-hidden", "true");
-        glyph.textContent = item.glyph;
+        if (item.icon) {
+            const img = document.createElement("img");
+            img.src = `/static/icons/${item.icon}`;
+            img.alt = "";
+            img.draggable = false;
+            glyph.appendChild(img);
+        } else {
+            glyph.textContent = item.glyph || "";
+        }
         const tooltip = document.createElement("span");
         tooltip.className = "chat-media-tooltip";
         tooltip.setAttribute("role", "tooltip");
@@ -8455,6 +8498,7 @@
         setMoreParamsLoading(false);
         setMoreParamsDeleteVisible(false);
         moreParamsModelKey = "";
+        renderMoreParamsCapabilitySigns(null, null);
         renderMoreParamsMoeSign(0);
         updateMoreParamsSign();
     };

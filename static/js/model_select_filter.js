@@ -6,17 +6,17 @@
         navigationListeners.abort();
     }, { once: true });
 
-    const speedometerNeedles = {
-        "very-fast": "M10 13 L17 9",
-        fast: "M10 13 L15 6",
-        average: "M10 13 L12 5",
-        slow: "M10 13 L8 5",
-        "very-slow": "M10 13 L4 8",
+    const SPEEDOMETER_ICON_FILES = {
+        "very-fast": "speed-very-fast.svg",
+        fast: "speed-fast.svg",
+        average: "speed-average.svg",
+        slow: "speed-slow.svg",
+        "very-slow": "speed-very-slow.svg",
     };
 
     const createSpeedometerIcon = (tier, tooltip = "") => {
-        const needle = speedometerNeedles[tier];
-        if (!needle) return null;
+        const iconName = SPEEDOMETER_ICON_FILES[tier];
+        if (!iconName) return null;
         const icon = document.createElement("span");
         icon.className = `model-speedometer model-speedometer--${tier}`;
         if (tooltip) {
@@ -25,13 +25,12 @@
         } else {
             icon.setAttribute("aria-hidden", "true");
         }
-        icon.innerHTML = `
-            <svg viewBox="0 0 20 16" aria-hidden="true" focusable="false">
-                <path class="model-speedometer-dial" d="M2 13 A8 8 0 0 1 18 13"></path>
-                <path class="model-speedometer-ticks" d="M3.1 10.2l1.4.5M5.5 6.5l1.1 1M10 5v1.6M14.5 6.5l-1.1 1M16.9 10.2l-1.4.5"></path>
-                <path class="model-speedometer-needle" d="${needle}"></path>
-                <circle cx="10" cy="13" r="1.25" fill="currentColor"></circle>
-            </svg>`;
+        const img = document.createElement("img");
+        img.src = `/static/icons/${iconName}`;
+        img.alt = "";
+        img.setAttribute("aria-hidden", "true");
+        img.draggable = false;
+        icon.appendChild(img);
         return icon;
     };
 
@@ -41,7 +40,7 @@
         const medianRatio = Number(option?.dataset.medianRatio);
         const responses = Number(option?.dataset.speedResponses);
         if (
-            !speedometerNeedles[tier]
+            !SPEEDOMETER_ICON_FILES[tier]
             || !Number.isFinite(average)
             || !Number.isFinite(medianRatio)
             || !Number.isFinite(responses)
@@ -70,9 +69,57 @@
         const tooltip = `${normalized.toFixed(2)} weighted quality${levelText} · ${avgText} avg · ${Math.round(votes)} ratings`;
         badge.dataset.tooltip = tooltip;
         badge.setAttribute("aria-label", tooltip);
-        badge.title = tooltip;
         badge.appendChild(value);
         return badge;
+    };
+
+    const createSupportIcon = (className, tooltip, iconName) => {
+        const icon = document.createElement("span");
+        icon.className = className;
+        icon.dataset.tooltip = tooltip;
+        icon.setAttribute("aria-label", tooltip);
+        const img = document.createElement("img");
+        img.src = `/static/icons/${iconName}`;
+        img.alt = "";
+        img.setAttribute("aria-hidden", "true");
+        img.draggable = false;
+        icon.appendChild(img);
+        return icon;
+    };
+
+    const createVisionSupportIcon = (option) => {
+        if (!option || option.dataset.modelFeatureVision !== "true") return null;
+        return createSupportIcon("model-feature-icon model-feature-icon--vision", "Image support", "support-image.svg");
+    };
+
+    const createVideoSupportIcon = (option) => {
+        if (!option || option.dataset.modelFeatureVideo !== "true") return null;
+        return createSupportIcon("model-feature-icon model-feature-icon--video", "Video support", "support-video.svg");
+    };
+
+    const createAudioSupportIcon = (option) => {
+        if (!option || option.dataset.modelFeatureAudio !== "true") return null;
+        return createSupportIcon("model-feature-icon model-feature-icon--audio", "Audio support", "support-audio.svg");
+    };
+
+    const createToolSupportIcon = (option) => {
+        if (!option || option.dataset.modelFeatureTools !== "true") return null;
+        return createSupportIcon("model-feature-icon model-feature-icon--tool", "Tool support", "support-tool.svg");
+    };
+
+    const createReasoningSupportIcon = (option) => {
+        if (!option || option.dataset.modelFeatureReasoning !== "true") return null;
+        return createSupportIcon("model-feature-icon model-feature-icon--reasoning", "Reasoning support", "support-reasoning.svg");
+    };
+
+    const createMoeIcon = (option) => {
+        const count = Number(option?.dataset.moe);
+        if (!Number.isFinite(count) || count <= 0) return null;
+        return createSupportIcon(
+            "model-moe-icon",
+            `Mixture-of-Experts model (${Math.round(count)} experts)`,
+            "support-moe.svg"
+        );
     };
 
     const setOptionContent = (target, option, fallback) => {
@@ -80,6 +127,18 @@
         label.className = "searchable-select-option-label";
         label.textContent = option ? option.textContent.trim() : fallback;
         target.replaceChildren(label);
+        const vision = createVisionSupportIcon(option);
+        if (vision) target.appendChild(vision);
+        const video = createVideoSupportIcon(option);
+        if (video) target.appendChild(video);
+        const audio = createAudioSupportIcon(option);
+        if (audio) target.appendChild(audio);
+        const tool = createToolSupportIcon(option);
+        if (tool) target.appendChild(tool);
+        const reasoning = createReasoningSupportIcon(option);
+        if (reasoning) target.appendChild(reasoning);
+        const moe = createMoeIcon(option);
+        if (moe) target.appendChild(moe);
         const speedometer = createSpeedometer(option);
         if (speedometer) target.appendChild(speedometer);
         const quality = createQualityBadge(option);
@@ -202,7 +261,7 @@
                 );
                 if (!hasAllFeatures) return;
                 const filtersBySpeed = this.speedFilters.size > 0
-                    && this.speedFilters.size < Object.keys(speedometerNeedles).length;
+                    && this.speedFilters.size < Object.keys(SPEEDOMETER_ICON_FILES).length;
                 if (filtersBySpeed && !this.speedFilters.has(option.dataset.speedTier || "")) {
                     return;
                 }
