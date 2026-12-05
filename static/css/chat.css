@@ -3986,6 +3986,44 @@
     display: none;
 }
 
+.more-params-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.more-params-title-row h2 {
+    margin: 0;
+}
+
+.more-params-moe-sign[hidden] {
+    display: none !important;
+}
+
+.more-params-moe-sign {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid #bfd8c8;
+    background: #eef8f2;
+    color: #1f6a3a;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.more-params-moe-icon {
+    width: 16px;
+    height: 16px;
+    display: block;
+    filter: brightness(0) saturate(100%) invert(30%) sepia(24%) saturate(1200%) hue-rotate(98deg) brightness(92%) contrast(90%);
+}
+
 .more-params-modal .modal-content {
     max-height: 60vh;
 }

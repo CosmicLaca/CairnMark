@@ -230,6 +230,7 @@
     const moreParamsBtn = document.querySelector("[data-chat-more-params]");
     const moreParamsModal = document.querySelector("[data-more-params-modal]");
     const moreParamsTitle = document.querySelector("[data-more-params-title]");
+    const moreParamsMoeSign = document.querySelector("[data-more-params-moe-sign]");
     const moreParamsCloseBtns = document.querySelectorAll("[data-more-params-close]");
     const moreParamsSaveBtn = document.querySelector("[data-more-params-save]");
     const moreParamsLoading = document.querySelector("[data-more-params-loading]");
@@ -5078,6 +5079,18 @@
         moreParamsContent.appendChild(note);
     };
 
+    const renderMoreParamsMoeSign = (moeCount) => {
+        if (!moreParamsMoeSign) return;
+        const count = Number(moeCount);
+        const isMoe = Number.isFinite(count) && count > 0;
+        moreParamsMoeSign.hidden = !isMoe;
+        if (isMoe) {
+            const label = `Mixture-of-Experts model (${count} experts)`;
+            moreParamsMoeSign.title = label;
+            moreParamsMoeSign.setAttribute("aria-label", label);
+        }
+    };
+
     const renderMoreParams = (params) => {
         if (!moreParamsContent) return;
         const grid = document.createElement("div");
@@ -5361,12 +5374,14 @@
             );
             setMoreParamsLoading(false);
             renderMoreParams((payload && payload.params) || {});
+            renderMoreParamsMoeSign(payload && payload.moe);
             setMoreParamsDeleteVisible(true);
             moreParamsModelKey = `${provider}::${model}`;
             await refreshSavedModelState(provider, model);
         } catch (error) {
             setMoreParamsLoading(false);
             setMoreParamsDeleteVisible(false);
+            renderMoreParamsMoeSign(0);
             showMoreParamsNote(`Failed to load parameters: ${error}`);
             updateMoreParamsSign();
         }
@@ -8426,6 +8441,7 @@
         setMoreParamsLoading(false);
         setMoreParamsDeleteVisible(false);
         moreParamsModelKey = "";
+        renderMoreParamsMoeSign(0);
         updateMoreParamsSign();
     };
 

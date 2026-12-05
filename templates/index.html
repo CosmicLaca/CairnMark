@@ -1187,7 +1187,13 @@
 <div class="modal more-params-modal" id="more-params-modal" data-more-params-modal hidden aria-modal="true" role="dialog">
   <div class="modal-content">
     <header class="modal-header">
-      <h2 data-more-params-title>Additional model parameters</h2>
+      <div class="more-params-title-row">
+        <h2 data-more-params-title>Additional model parameters</h2>
+        <span class="more-params-moe-sign" data-more-params-moe-sign hidden title="Mixture-of-Experts model" aria-label="Mixture-of-Experts model">
+          <img class="more-params-moe-icon" src="{{ url_for('static', filename='icons/moe-expert.svg') }}" alt="" aria-hidden="true">
+          <span>MoE</span>
+        </span>
+      </div>
       <button type="button" class="close-modal-button" data-more-params-close>&times;</button>
     </header>
     <div class="modal-body">

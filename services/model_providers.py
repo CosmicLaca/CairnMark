@@ -2,6 +2,7 @@
 
 import inspect
 import json
+import logging
 import re
 import urllib.error
 import urllib.parse
@@ -32,6 +33,9 @@ from models.average_speed import AVERAGE_SPEEDS
 from models.model_quality import MODEL_QUALITY
 from models.model_storage import MODEL_CONFIGURATIONS
 from models.parameter_storage import MODEL_PARAMETERS
+
+
+logger = logging.getLogger(__name__)
 
 
 class ProviderValidationError(ValueError):
@@ -1777,6 +1781,7 @@ class ModelProviderService:
                 "n_ctx": ModelProviderService._display_n_ctx(saved, ctx_mode),
                 "ctx_mode": ctx_mode,
                 "tier": tier,
+                "moe": 0,
                 "source": "database",
             }
         ctx_mode = (
@@ -1787,26 +1792,31 @@ class ModelProviderService:
         saved_params = self.parameters.value(parameter_key)
         if saved_params is not None and ctx_mode is not None:
             saved_n_ctx = ModelProviderService._display_n_ctx(saved_params, ctx_mode)
-            if saved_n_ctx is not None:
+            moe_known = isinstance(saved_params, dict) and "moe" in saved_params
+            if saved_n_ctx is not None and moe_known:
                 return {
                     "params": ModelProviderService._display_params(saved_params),
                     "modalities": ModelProviderService._display_field(
                         saved_params, "modalities"
                     ),
+                    "moe": ModelProviderService._display_moe(saved_params),
                     "n_ctx": saved_n_ctx,
                     "ctx_mode": ctx_mode,
                     "source": "database",
                 }
         if saved_params is not None and ctx_mode is None:
-            return {
-                "params": ModelProviderService._display_params(saved_params),
-                "modalities": ModelProviderService._display_field(
-                    saved_params, "modalities"
-                ),
-                "n_ctx": ModelProviderService._display_n_ctx(saved_params),
-                "ctx_mode": None,
-                "source": "database",
-            }
+            moe_known = isinstance(saved_params, dict) and "moe" in saved_params
+            if moe_known:
+                return {
+                    "params": ModelProviderService._display_params(saved_params),
+                    "modalities": ModelProviderService._display_field(
+                        saved_params, "modalities"
+                    ),
+                    "moe": ModelProviderService._display_moe(saved_params),
+                    "n_ctx": ModelProviderService._display_n_ctx(saved_params),
+                    "ctx_mode": None,
+                    "source": "database",
+                }
 
         configuration = self.models.provider(provider)
         if not configuration:
@@ -1829,6 +1839,7 @@ class ModelProviderService:
                     "modalities": ModelProviderService._display_field(
                         saved_params, "modalities"
                     ),
+                    "moe": ModelProviderService._display_moe(saved_params),
                     "n_ctx": ModelProviderService._display_n_ctx(
                         saved_params, ctx_mode
                     ),
@@ -1857,6 +1868,12 @@ class ModelProviderService:
         if n_ctx is None and isinstance(payload, dict):
             n_ctx = payload.get("n_ctx")
 
+        # MoE metadata from the local GGUF file (best effort).
+        model_path = payload.get("model_path") if isinstance(payload, dict) else None
+        moe_expert_count = self._gguf_moe_expert_count(model_path)
+        if moe_expert_count is None:
+            moe_expert_count = self._display_moe(saved_params)
+
         # When only the context size for a new mode is needed, keep the
         # previously saved parameters/modalities and just add that mode.
         updating_mode_only = (
@@ -1874,10 +1891,13 @@ class ModelProviderService:
             if n_ctx is not None:
                 modes[ctx_mode] = n_ctx
                 merged["n_ctx_modes"] = modes
+            if moe_expert_count is not None:
+                merged["moe"] = int(moe_expert_count)
             self.parameters.value(parameter_key, merged)
             return {
                 "params": ModelProviderService._display_params(merged),
                 "modalities": ModelProviderService._display_field(merged, "modalities"),
+                "moe": ModelProviderService._display_moe(merged),
                 "n_ctx": n_ctx,
                 "ctx_mode": ctx_mode,
                 "source": "provider",
@@ -1891,6 +1911,8 @@ class ModelProviderService:
             full["modalities"] = modalities
         if chat_template_caps is not None:
             full["chat_template_caps"] = chat_template_caps
+        if moe_expert_count is not None:
+            full["moe"] = int(moe_expert_count)
         if ctx_mode is not None and n_ctx is not None:
             modes = {}
             if isinstance(saved_params, dict):
@@ -1907,6 +1929,7 @@ class ModelProviderService:
         return {
             "params": params if isinstance(params, dict) else {},
             "modalities": modalities if isinstance(modalities, dict) else {},
+            "moe": int(moe_expert_count) if moe_expert_count is not None else 0,
             "n_ctx": n_ctx,
             "ctx_mode": ctx_mode,
             "source": "provider",
@@ -1945,6 +1968,7 @@ class ModelProviderService:
             "params_saved": params_saved,
             "modalities": self._display_field(saved, "modalities"),
             "chat_template_caps": self._display_field(saved, "chat_template_caps"),
+            "moe": self._display_moe(saved),
             "ctx_mode": ctx_mode,
             "n_ctx": n_ctx,
             "tier": tier,
@@ -1980,6 +2004,49 @@ class ModelProviderService:
     round_model_param = _round_model_param_value
 
     @staticmethod
+    def _gguf_moe_expert_count(model_path):
+        """Return the MoE expert count from GGUF metadata, or None when unknown."""
+        if not model_path:
+            return None
+        path = Path(str(model_path))
+        if not path.exists():
+            return None
+        try:
+            from gguf import GGUFReader  # type: ignore[import-not-found]
+        except Exception:
+            logger.warning("gguf package is unavailable; cannot read MoE metadata")
+            return None
+        try:
+            reader = GGUFReader(str(path))
+        except Exception:
+            logger.exception("Could not read GGUF metadata from %s", path)
+            return None
+
+        count = 0
+        for key, field in reader.fields.items():
+            lower = str(key).lower()
+            if "expert_count" not in lower:
+                continue
+            try:
+                raw = field.parts[-1]
+                if hasattr(raw, "tolist"):
+                    raw = raw.tolist()
+                if isinstance(raw, (list, tuple)):
+                    raw = raw[0] if raw else 0
+                count = max(count, int(raw))
+            except Exception:
+                count = max(count, 1)
+
+        if count > 0:
+            return count
+        # Presence of expert/moe metadata still indicates an MoE model.
+        for key in reader.fields:
+            lower = str(key).lower()
+            if "expert" in lower or "moe" in lower:
+                return 1
+        return 0
+
+    @staticmethod
     def _display_params(saved_params):
         """Return only the generation parameters for the modal.
 
@@ -2001,7 +2068,13 @@ class ModelProviderService:
             return False
         if "params" in saved_params:
             return isinstance(saved_params["params"], dict)
-        metadata_keys = {"modalities", "chat_template_caps", "n_ctx_modes", "n_ctx"}
+        metadata_keys = {
+            "modalities",
+            "chat_template_caps",
+            "n_ctx_modes",
+            "n_ctx",
+            "moe",
+        }
         return any(key not in metadata_keys for key in saved_params)
 
     @staticmethod
@@ -2010,6 +2083,18 @@ class ModelProviderService:
         if isinstance(saved_params, dict) and isinstance(saved_params.get(field), dict):
             return saved_params[field]
         return {}
+
+    @staticmethod
+    def _display_moe(saved_params):
+        """Return the saved MoE expert count (0 when unknown/not MoE)."""
+        if not isinstance(saved_params, dict):
+            return 0
+        value = saved_params.get("moe")
+        if isinstance(value, bool):
+            return int(value)
+        if isinstance(value, (int, float)):
+            return max(0, int(value))
+        return 0
 
     @staticmethod
     def _display_n_ctx(saved_params, mode=None):
