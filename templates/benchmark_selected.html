@@ -8,18 +8,16 @@
 
 {% block title %}Organize benchmark - Cairnmark Benchmark Tool{% endblock %}
 
-{% block content %}
-<div class="breadcrumb">
+{% block breadcrumb %}
   <a href="{{ url_for('index') }}">Home</a> <span>&gt;</span>
   <a href="{{ url_for('run_benchmark') }}">Run benchmark</a> <span>&gt;</span>
   Organize
-</div>
+{% endblock %}
+{% block section_index %}Prompt set metadata{% endblock %}
+{% block page_title %}Prepare benchmark{% endblock %}
+{% block page_lede %}<p class="section-lede">Place this prompt set on the map before running it.</p>{% endblock %}
 
-<div class="content-header benchmark-editor-header">
-  <span class="section-index">Prompt set metadata</span>
-  <h1>Prepare benchmark</h1>
-  <p class="section-lede">Place this prompt set on the map before running it.</p>
-</div>
+{% block content %}
 
 {% if saved %}
   <div class="save-confirmation" role="status">

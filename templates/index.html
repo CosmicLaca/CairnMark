@@ -32,21 +32,9 @@
 {%- endmacro %}
 
 {% macro model_speedometer(tier, tokens_per_second, median_ratio, responses) -%}
-  {% set needle = {
-    'very-fast': 'M10 13 L17 9',
-    'fast': 'M10 13 L15 6',
-    'average': 'M10 13 L12 5',
-    'slow': 'M10 13 L8 5',
-    'very-slow': 'M10 13 L4 8'
-  }.get(tier, 'M10 13 L10 5') %}
   {% set tooltip = '%.2f'|format(tokens_per_second) ~ ' tokens/s · ' ~ '%.2f'|format(median_ratio) ~ '× median · ' ~ responses ~ ' replies' %}
   <span class="model-speedometer model-speedometer--{{ tier }}" data-tooltip="{{ tooltip }}" aria-label="{{ tooltip }}">
-    <svg viewBox="0 0 20 16" aria-hidden="true" focusable="false">
-      <path class="model-speedometer-dial" d="M2 13 A8 8 0 0 1 18 13"/>
-      <path class="model-speedometer-ticks" d="M3.1 10.2l1.4.5M5.5 6.5l1.1 1M10 5v1.6M14.5 6.5l-1.1 1M16.9 10.2l-1.4.5"/>
-      <path class="model-speedometer-needle" d="{{ needle }}"/>
-      <circle cx="10" cy="13" r="1.25" fill="currentColor"/>
-    </svg>
+    <img src="{{ url_for('static', filename='icons/speed-' ~ tier ~ '.svg') }}" alt="" aria-hidden="true" draggable="false">
   </span>
 {%- endmacro %}
 
@@ -56,20 +44,18 @@
   {% if votes >= 3 %}
     {% set normalized = [0, [5, score]|min]|max %}
     {% set tooltip = '%.2f'|format(score) ~ ' weighted quality' ~ (' · ' ~ level if level else '') ~ ' · ' ~ '%.2f'|format(average if average is not none else score) ~ ' avg · ' ~ votes ~ ' ratings' %}
-    <span class="model-quality-badge{% if level %} model-quality-badge--{{ level }}{% endif %}" style="--quality-deg: {{ (normalized / 5 * 360)|round(2) }}deg;" data-tooltip="{{ tooltip }}" aria-label="{{ tooltip }}" title="{{ tooltip }}"><span class="model-quality-badge-value">{{ '%.1f'|format(normalized) }}</span></span>
+    <span class="model-quality-badge{% if level %} model-quality-badge--{{ level }}{% endif %}" style="--quality-deg: {{ (normalized / 5 * 360)|round(2) }}deg;" data-tooltip="{{ tooltip }}" aria-label="{{ tooltip }}"><span class="model-quality-badge-value">{{ '%.1f'|format(normalized) }}</span></span>
   {% endif %}
 {%- endmacro %}
 
-{% block content %}
-<div class="breadcrumb">
+{% block breadcrumb %}
   <a href="{{ url_for('index') }}">Home</a>
-</div>
+{% endblock %}
+{% block section_index %}Live console{% endblock %}
+{% block page_title %}{{ page.title }}{% endblock %}
+{% block page_lede %}<p class="section-lede">A quiet workspace for testing an active model, tuning its instructions, and keeping useful conversations close at hand.</p>{% endblock %}
 
-<div class="content-header">
-  <span class="section-index">Live console</span>
-  <h1>{{ page.title }}</h1>
-  <p class="section-lede">A quiet workspace for testing an active model, tuning its instructions, and keeping useful conversations close at hand.</p>
-</div>
+{% block content %}
 
 <div class="chat-layout">
   <section class="chat-main content" aria-labelledby="chat-title">

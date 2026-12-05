@@ -6,18 +6,16 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/benchmark-browser.css') }}">
 {% endblock %}
 
-{% block content %}
-<div class="breadcrumb">
+{% block breadcrumb %}
   <a href="{{ url_for('index') }}">Home</a> &gt;
   <a href="{{ url_for('index') }}">Benchmark</a> &gt;
   {{ page.title }}
-</div>
+{% endblock %}
+{% block section_index %}Prototype waypoint{% endblock %}
+{% block page_title %}{{ page.title }}{% endblock %}
+{% block page_lede %}<p class="section-lede">Interface marker reserved for the next development stage.</p>{% endblock %}
 
-<div class="content-header">
-  <span class="section-index">Prototype waypoint</span>
-  <h1>{{ page.title }}</h1>
-  <p class="section-lede">Interface marker reserved for the next development stage.</p>
-</div>
+{% block content %}
 
 <div id="evaluate-benchmark-status" class="save-confirmation" role="status" hidden></div>
 

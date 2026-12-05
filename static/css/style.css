@@ -526,27 +526,47 @@ body.is-resizing .main-content {
     position: sticky;
     z-index: 4;
     top: 0;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 2px;
     min-height: 52px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 0 clamp(20px, 4vw, 58px);
+    padding: 10px clamp(20px, 4vw, 58px);
     color: var(--ink-soft);
     border-bottom: 1px solid rgba(23, 32, 30, 0.13);
     background: rgba(248, 245, 237, 0.72);
     backdrop-filter: blur(12px);
-    font-family: Consolas, "Courier New", monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
 }
 
-.workspace-route::before {
-    margin-right: 9px;
-    color: var(--ember);
-    content: "◆";
+.workspace-bar-leading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    padding-top: 2px;
+}
+
+.workspace-bar-center {
+    min-width: 0;
+    text-align: center;
+    align-self: center;
+}
+
+.workspace-bar-center .section-lede {
+    margin: 4px 0 0;
     font-size: 0.6rem;
+    line-height: 1.35;
+}
+
+.workspace-page-title {
+    margin: 0;
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
 }
 
 .workspace-status {
@@ -558,7 +578,14 @@ body.is-resizing .main-content {
 .workspace-status-group {
     display: inline-flex;
     align-items: center;
+    justify-content: flex-end;
+    justify-self: end;
+    align-self: center;
     gap: 12px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
 }
 
 .workspace-version {
@@ -640,7 +667,7 @@ body.is-resizing .main-content {
     position: relative;
     width: 100%;
     min-height: 0;
-    padding: clamp(28px, 3.5vw, 84px) clamp(24px, 4vw, 112px);
+    padding: clamp(28px, 3.5vw, 28px) clamp(24px, 4vw, 40px);
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -651,12 +678,17 @@ body.is-resizing .main-content {
     display: flex;
     align-items: center;
     gap: 9px;
-    margin-bottom: 28px;
+    margin: 0;
     color: #68736f;
     font-family: Consolas, "Courier New", monospace;
     font-size: 0.66rem;
     letter-spacing: 0.11em;
     text-transform: uppercase;
+}
+
+.breadcrumb:empty,
+.section-index:empty {
+    display: none;
 }
 
 .breadcrumb a {
@@ -682,6 +714,7 @@ body.is-resizing .main-content {
     font-weight: 700;
     letter-spacing: 0.17em;
     text-transform: uppercase;
+    margin-top: 12px;
 }
 
 .section-index::before,

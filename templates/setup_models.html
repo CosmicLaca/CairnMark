@@ -196,18 +196,16 @@
 </div>
 {% endmacro %}
 
-{% block content %}
-<div class="breadcrumb">
+{% block breadcrumb %}
   <a href="{{ url_for('index') }}">Home</a> &gt;
   <a href="{{ url_for('index') }}">Benchmark</a> &gt;
   {{ page.title }}
-</div>
+{% endblock %}
+{% block section_index %}Provider registry{% endblock %}
+{% block page_title %}{{ page.title }}{% endblock %}
+{% block page_lede %}<p class="section-lede">Connect local inference servers and choose which models Cairnmark can use.</p>{% endblock %}
 
-<div class="content-header">
-  <span class="section-index">Provider registry</span>
-  <h1>{{ page.title }}</h1>
-  <p class="section-lede">Connect local inference servers and choose which models Cairnmark can use.</p>
-</div>
+{% block content %}
 
 <nav class="category-browser provider-browser" aria-label="Model providers">
   <span class="category-browser-label">Model providers</span>

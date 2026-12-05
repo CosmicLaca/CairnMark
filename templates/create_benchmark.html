@@ -60,18 +60,16 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/create-benchmark.css') }}">
 {% endblock %}
 
-{% block content %}
-<div class="breadcrumb">
+{% block breadcrumb %}
   <a href="{{ url_for('index') }}">Home</a> &gt;
   <a href="{{ url_for('index') }}">Benchmark</a> &gt;
   {{ page.title }}
-</div>
+{% endblock %}
+{% block section_index %}Prompt authoring{% endblock %}
+{% block page_title %}{{ page.title }}{% endblock %}
+{% block page_lede %}<p class="section-lede">Set up the category and model for a new benchmark prompt set.</p>{% endblock %}
 
-<div class="content-header">
-  <span class="section-index">Prompt authoring</span>
-  <h1>{{ page.title }}</h1>
-  <p class="section-lede">Set up the category and model for a new benchmark prompt set.</p>
-</div>
+{% block content %}
 
 <div id="create-benchmark-status" class="save-confirmation" role="status" hidden></div>
 

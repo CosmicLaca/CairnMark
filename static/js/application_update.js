@@ -1,12 +1,8 @@
 (() => {
     "use strict";
 
-    const button = document.querySelector("[data-application-update]");
-    if (!button) return;
-
-    const label = button.querySelector("[data-update-label]");
-    const updateUrl = button.dataset.updateUrl;
-    const statusUrl = button.dataset.updateStatusUrl;
+    if (window.__cairnmarkUpdateBound) return;
+    window.__cairnmarkUpdateBound = true;
 
     const readJson = async (response) => {
         const payload = await response.json().catch(() => ({}));
@@ -16,7 +12,7 @@
         return payload;
     };
 
-    const waitForRestart = async () => {
+    const waitForRestart = async (statusUrl, button, label) => {
         const deadline = Date.now() + 120000;
         while (Date.now() < deadline) {
             await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -36,8 +32,10 @@
                 // Connection failures are expected while the server restarts.
                 if (error instanceof TypeError) continue;
                 window.alert(`CairnMark update failed: ${error.message || error}`);
-                button.disabled = false;
-                button.classList.remove("is-updating");
+                if (button) {
+                    button.disabled = false;
+                    button.classList.remove("is-updating");
+                }
                 if (label) label.textContent = "Update";
                 return;
             }
@@ -45,12 +43,21 @@
         window.alert(
             "The update did not finish within two minutes. Check instance/application-update.log."
         );
-        button.disabled = false;
-        button.classList.remove("is-updating");
+        if (button) {
+            button.disabled = false;
+            button.classList.remove("is-updating");
+        }
         if (label) label.textContent = "Update";
     };
 
-    button.addEventListener("click", async () => {
+    document.addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-application-update]");
+        if (!button) return;
+        const label = button.querySelector("[data-update-label]");
+        const updateUrl = button.dataset.updateUrl;
+        const statusUrl = button.dataset.updateStatusUrl;
+        if (!updateUrl || !statusUrl) return;
+
         const confirmed = window.confirm(
             "Update CairnMark now? The local server will restart in a visible terminal."
         );
@@ -65,7 +72,7 @@
                 headers: { Accept: "application/json" },
             });
             await readJson(response);
-            await waitForRestart();
+            await waitForRestart(statusUrl, button, label);
         } catch (error) {
             window.alert(`CairnMark update could not start: ${error.message || error}`);
             button.disabled = false;

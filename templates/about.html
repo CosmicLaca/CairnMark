@@ -4,11 +4,14 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
 {% endblock %}
 
-{% block content %}
-<div class="breadcrumb">
+{% block breadcrumb %}
   <a href="{{ url_for('index') }}">Home</a> <span>/</span>
   About
-</div>
+{% endblock %}
+{% block section_index %}Reference{% endblock %}
+{% block page_title %}{{ page.title }}{% endblock %}
+
+{% block content %}
 
 <article class="content markdown-content">
   {{ readme_html }}

@@ -83,9 +83,14 @@
 
     <main class="main-content" id="workspace-content">
         <header class="workspace-bar">
-            <span class="workspace-route">
-                CM / {{ (request.endpoint or 'error')|replace('_', ' ')|upper }}
-            </span>
+            <div class="workspace-bar-leading">
+                <div class="breadcrumb">{% block breadcrumb %}{% endblock %}</div>
+                <div class="section-index">{% block section_index %}{% endblock %}</div>
+            </div>
+            <div class="workspace-bar-center">
+                <h1 class="workspace-page-title">{% block page_title %}{{ page.title if page is defined else 'Cairnmark' }}{% endblock %}</h1>
+                {% block page_lede %}{% endblock %}
+            </div>
             <div class="workspace-status-group">
                 <span class="workspace-status"><i aria-hidden="true"></i> Local workspace</span>
                 <span class="workspace-version">

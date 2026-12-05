@@ -4,12 +4,15 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
 {% endblock %}
 
-{% block content %}
-<div class="breadcrumb">
+{% block breadcrumb %}
   <a href="{{ url_for('index') }}">Home</a> <span>/</span>
   <a href="{{ url_for('about') }}">Manual</a> <span>/</span>
   {{ manual_title }}
-</div>
+{% endblock %}
+{% block section_index %}Manual{% endblock %}
+{% block page_title %}{{ manual_title }}{% endblock %}
+
+{% block content %}
 
 <article class="content markdown-content">
   {{ manual_html }}

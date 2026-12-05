@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 
+{% block breadcrumb %}{% endblock %}
+{% block section_index %}Field interruption{% endblock %}
+{% block page_title %}500 - Internal Server Error{% endblock %}
+{% block page_lede %}{% endblock %}
+
 {% block content %}
 <div class="error-content">
-    <span class="section-index">Field interruption</span>
-    <h1>500 - Internal Server Error</h1>
     <p>Sorry, something went wrong on our end.</p>
     <a href="{{ url_for('index') }}">Go back to home</a>
 </div>

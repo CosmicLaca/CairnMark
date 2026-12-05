@@ -156,10 +156,6 @@
                 link.removeAttribute("aria-current");
             }
         });
-
-        const currentRoute = document.querySelector(".workspace-route");
-        const targetRoute = targetDocument.querySelector(".workspace-route");
-        if (currentRoute && targetRoute) currentRoute.textContent = targetRoute.textContent;
     };
 
     const swapWorkspace = (targetDocument) => {
@@ -168,10 +164,15 @@
         if (!currentCanvas || !targetCanvas) {
             throw new Error("The target page has no workspace canvas.");
         }
+        const currentBar = document.querySelector(".workspace-bar");
+        const targetBar = targetDocument.querySelector(".workspace-bar");
         const nextCanvas = document.importNode(targetCanvas, true);
         nextCanvas.scrollTop = 0;
         activateStagedStyles();
         removeCurrentRouteScripts();
+        if (currentBar && targetBar) {
+            currentBar.replaceWith(document.importNode(targetBar, true));
+        }
         currentCanvas.replaceWith(nextCanvas);
         updateNavigationState(targetDocument);
         document.title = targetDocument.title;
