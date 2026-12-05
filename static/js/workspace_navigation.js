@@ -143,11 +143,11 @@
     };
 
     const updateNavigationState = (targetDocument) => {
-        const targetActive = targetDocument.querySelector(`${NAVIGATION_SELECTOR}.active`);
+        const targetActive = targetDocument.querySelector(".sidebar-nav .menu-item.active");
         const targetHref = targetActive
             ? new URL(targetActive.href, window.location.href).pathname
             : "";
-        document.querySelectorAll(NAVIGATION_SELECTOR).forEach((link) => {
+        document.querySelectorAll(".sidebar-nav .menu-item").forEach((link) => {
             const active = new URL(link.href, window.location.href).pathname === targetHref;
             link.classList.toggle("active", active);
             if (active) {

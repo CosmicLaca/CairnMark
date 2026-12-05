@@ -1620,7 +1620,10 @@
 
 .chat-code-block-preview .chat-code-block-svg-image {
     display: block;
-    max-width: min(100%, 480px);
+    width: auto;
+    max-width: 100%;
+    min-height: 200px;
+    max-height: 600px;
     height: auto;
     margin: 0 auto;
     padding: 16px;
