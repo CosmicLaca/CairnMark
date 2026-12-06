@@ -343,6 +343,9 @@
           <div class="auto-review-run-status" data-auto-review-run-status>
             <span class="status-spinner" data-auto-review-run-spinner aria-hidden="true" hidden></span>
             <span class="auto-review-run-status-text" data-auto-review-run-status-text>Waiting for review...</span>
+            <button type="button" class="chat-prompt-icon auto-review-request-body-icon" data-auto-review-request-body title="Show API request body" hidden>
+              <img src="{{ url_for('static', filename='icons/auto-review-request-body.svg') }}" alt="" aria-hidden="true" draggable="false" width="16" height="16">
+            </button>
             <button type="button" class="status-abort-button auto-review-abort-button" data-auto-review-abort hidden>Abort</button>
           </div>
 
@@ -439,6 +442,15 @@
               <button type="button" class="save-metadata-button chat-tag-params-button" data-auto-review-params-open>
                 Set review generation parameters
               </button>
+              <div class="auto-review-lora-control" data-auto-review-lora-control hidden>
+                <label class="chat-lora-scale-field auto-review-lora-switch-field">
+                  <span class="chat-lora-scale-label">Use LoRA</span>
+                  <button type="button" class="chat-save-original-switch chat-search-switch" data-auto-review-use-lora role="switch" aria-checked="false" aria-label="Use LoRA">
+                    <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
+                  </button>
+                </label>
+                <span class="chat-lora-saved-indicator auto-review-lora-indicator" data-auto-review-lora-indicator aria-label="Saved LoRA settings"></span>
+              </div>
             </div>
           </div>
 
@@ -501,6 +513,21 @@
           Save
         </button>
       </div>
+    </footer>
+  </div>
+</div>
+
+<div class="modal" id="request-body-modal" data-request-body-modal hidden aria-modal="true" role="dialog">
+  <div class="modal-content prompt-modal-content request-body-modal-content">
+    <header class="modal-header">
+      <h2>API request body</h2>
+      <button type="button" class="close-modal-button" data-request-body-close>&times;</button>
+    </header>
+    <div class="modal-body">
+      <div class="prompt-modal-text request-body-json" data-request-body-text></div>
+    </div>
+    <footer class="modal-footer">
+      <button type="button" class="modal-cancel-button" data-request-body-close>Close</button>
     </footer>
   </div>
 </div>

@@ -1433,3 +1433,35 @@
         padding-top: 0;
     }
 }
+
+/* Auto review LoRA control */
+.auto-review-lora-control {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-left: 8px;
+}
+
+.auto-review-lora-control[hidden] {
+    display: none !important;
+}
+
+.auto-review-lora-switch-field {
+    align-items: center;
+}
+
+.auto-review-lora-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+}
+
+.auto-review-lora-indicator img {
+    position: relative;
+    top: -11px;
+    width: 30px;
+    height: 30px;
+    display: block;
+}

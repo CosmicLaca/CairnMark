@@ -151,6 +151,7 @@ class BenchmarkController:
             "system_prompt_is_saved": bool(saved_system_prompt),
             "user_prompt_template": read_prompt_template("review_user.md"),
             "generation_params": saved.get("generation_params", {}) or {},
+            "use_lora": bool(saved.get("use_lora", False)),
         }
 
     def auto_review_settings(self):
@@ -371,6 +372,33 @@ class BenchmarkController:
         extra_parameters["cache_prompt"] = True
         extra_parameters["stream"] = False
 
+        use_lora = data.get("use_lora")
+        use_saved_lora = None
+        if use_lora is True:
+            use_saved_lora = True
+        elif use_lora is False:
+            use_saved_lora = False
+
+        request_body = {
+            "model": model,
+            "messages": messages,
+            "temperature": temperature,
+            "top_p": top_p,
+            "top_k": top_k,
+        }
+        if min_p is not None:
+            request_body["min_p"] = min_p
+        if max_tokens is not None:
+            request_body["max_tokens"] = max_tokens
+        for key, value in extra_parameters.items():
+            if value is not None:
+                request_body[key] = value
+        request_body.update(
+            self.service._llama_lora_extra_body(
+                provider, model, use_saved_lora=use_saved_lora
+            )
+        )
+
         try:
             raw, usage = self.service.chat_completion_with_params(
                 provider,
@@ -383,6 +411,7 @@ class BenchmarkController:
                 min_p=min_p,
                 timeout=300,
                 extra_parameters=extra_parameters,
+                use_saved_lora=use_saved_lora,
             )
         except ProviderValidationError as error:
             return jsonify({"error": str(error)}), 400
@@ -420,6 +449,7 @@ class BenchmarkController:
             payload["proposed_item"] = merged
         payload["model"] = model_value
         payload["debug"] = debug_payload
+        payload["request_body"] = request_body
         return jsonify(payload)
 
     def _has_model_answers(self, filename):

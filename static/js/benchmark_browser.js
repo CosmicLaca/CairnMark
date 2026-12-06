@@ -1123,6 +1123,10 @@
     const autoReviewCancel = autoReviewModal?.querySelector("[data-auto-review-cancel]");
     const autoReviewClose = autoReviewModal?.querySelector("[data-auto-review-close]");
     const autoReviewResetSystemPrompt = autoReviewModal?.querySelector("[data-auto-review-reset-system-prompt]");
+    const autoReviewLoraControl = autoReviewModal?.querySelector("[data-auto-review-lora-control]");
+    const autoReviewUseLora = autoReviewModal?.querySelector("[data-auto-review-use-lora]");
+    const autoReviewLoraIndicator = autoReviewModal?.querySelector("[data-auto-review-lora-indicator]");
+    let autoReviewLoraSettings = [];
     let autoReviewEntry = null;
     let autoReviewUserPromptTemplate = "";
     let autoReviewContext = { filename: "", topic: "" };
@@ -1132,6 +1136,59 @@
         autoReviewStatus.textContent = message;
         autoReviewStatus.classList.toggle("is-error", isError);
     };
+
+    const refreshAutoReviewLoraControl = async () => {
+        if (!autoReviewLoraControl) return;
+        const modelSpec = String(autoReviewModel?.value || "").trim();
+        const modelName = modelSpec.includes("::")
+            ? modelSpec.split("::").slice(1).join("::")
+            : modelSpec;
+        autoReviewLoraSettings = [];
+        autoReviewLoraControl.hidden = true;
+        if (autoReviewLoraIndicator) {
+            autoReviewLoraIndicator.replaceChildren();
+            autoReviewLoraIndicator.removeAttribute("title");
+            autoReviewLoraIndicator.removeAttribute("data-tooltip");
+            autoReviewLoraIndicator.removeAttribute("aria-label");
+        }
+        if (!modelName) return;
+        try {
+            const result = await api.json(`/chat/lora_settings?model=${encodeURIComponent(modelName)}`);
+            const loras = Array.isArray(result?.loras) ? result.loras : [];
+            if (!loras.length) return;
+            autoReviewLoraSettings = loras;
+            const items = loras.map((item, index) => {
+                const rawName = String(item?.name || item?.path || "").trim();
+                const name = rawName ? rawName.split(/[\\/]/).pop() : `LoRA ${item?.id ?? index}`;
+                const scale = Number(item?.scale);
+                return { name, scale: Number.isFinite(scale) ? Math.round(scale * 10) / 10 : 0 };
+            });
+            const tooltip = `Saved LoRA settings:\n${items.map((item) => `${item.name}: scale ${item.scale}`).join("\n")}`;
+            if (autoReviewLoraIndicator) {
+                autoReviewLoraIndicator.title = tooltip;
+                autoReviewLoraIndicator.setAttribute("aria-label", tooltip);
+                const img = document.createElement("img");
+                img.src = "/static/icons/lora.svg";
+                img.alt = "";
+                img.setAttribute("aria-hidden", "true");
+                img.draggable = false;
+                autoReviewLoraIndicator.replaceChildren(img);
+            }
+            if (autoReviewUseLora) autoReviewUseLora.setAttribute("aria-checked", "true");
+            autoReviewLoraControl.hidden = false;
+        } catch (_error) {
+            autoReviewLoraSettings = [];
+            autoReviewLoraControl.hidden = true;
+        }
+    };
+
+    autoReviewUseLora?.addEventListener("click", () => {
+        const on = autoReviewUseLora.getAttribute("aria-checked") === "true";
+        autoReviewUseLora.setAttribute("aria-checked", on ? "false" : "true");
+    });
+    autoReviewModel?.addEventListener("change", () => {
+        void refreshAutoReviewLoraControl();
+    });
 
     const getAutoReviewFileMeta = (filename) => {
         const button = [...document.querySelectorAll("[data-create-benchmark]")].find(
@@ -1179,8 +1236,9 @@
         };
         setAutoReviewStatus("");
         autoReviewModal.hidden = false;
+        let settings = null;
         try {
-            const settings = await api.json("/run_benchmark/auto_review/settings");
+            settings = await api.json("/run_benchmark/auto_review/settings");
             if (autoReviewModel) autoReviewModel.value = settings.model || "";
             if (autoReviewSystemPrompt) {
                 autoReviewSystemPrompt.value = settings.system_prompt || "";
@@ -1190,6 +1248,10 @@
             renderAutoReviewUserPrompt();
         } catch (error) {
             setAutoReviewStatus(`Could not load settings: ${error.message || error}`, true);
+        }
+        await refreshAutoReviewLoraControl();
+        if (autoReviewUseLora && autoReviewLoraControl && !autoReviewLoraControl.hidden) {
+            autoReviewUseLora.setAttribute("aria-checked", settings?.use_lora ? "true" : "false");
         }
     };
 
@@ -1208,6 +1270,7 @@
                 body: {
                     model: autoReviewModel?.value || "",
                     system_prompt: autoReviewSystemPrompt?.value || "",
+                    use_lora: autoReviewUseLora?.getAttribute("aria-checked") === "true",
                 },
             });
             if (autoReviewModel) autoReviewModel.value = saved.model || "";
@@ -1249,6 +1312,34 @@
     let autoReviewAbortController = null;
     let autoReviewOriginalJson = "";
     let autoReviewDebugPayload = null;
+    let autoReviewRequestBody = null;
+    const autoReviewRequestBodyButton = autoReviewResultModal?.querySelector("[data-auto-review-request-body]");
+    const requestBodyModal = document.querySelector("[data-request-body-modal]");
+    const requestBodyText = requestBodyModal?.querySelector("[data-request-body-text]");
+
+    const openRequestBodyModal = (body) => {
+        if (!requestBodyModal) return;
+        if (requestBodyText) {
+            requestBodyText.replaceChildren();
+            const pre = document.createElement("pre");
+            pre.className = "request-body-json-block";
+            pre.textContent = typeof body === "string" ? body : JSON.stringify(body, null, 2);
+            requestBodyText.appendChild(pre);
+        }
+        requestBodyModal.hidden = false;
+    };
+    const closeRequestBodyModal = () => {
+        if (requestBodyModal) requestBodyModal.hidden = true;
+    };
+    document.querySelectorAll("[data-request-body-close]").forEach((button) => {
+        button.addEventListener("click", closeRequestBodyModal);
+    });
+    requestBodyModal?.addEventListener("click", (event) => {
+        if (event.target === requestBodyModal) closeRequestBodyModal();
+    });
+    autoReviewRequestBodyButton?.addEventListener("click", () => {
+        if (autoReviewRequestBody) openRequestBodyModal(autoReviewRequestBody);
+    });
 
     const setAutoReviewRunStatus = (message, running) => {
         if (autoReviewRunStatusText) autoReviewRunStatusText.textContent = message;
@@ -1391,6 +1482,9 @@
         activeAutoReviewMeta = null;
         autoReviewJsonDraft = "";
         autoReviewOriginalJson = "";
+        autoReviewRequestBody = null;
+        if (autoReviewRequestBodyButton) autoReviewRequestBodyButton.hidden = true;
+        closeRequestBodyModal();
         if (autoReviewModelLabel) autoReviewModelLabel.textContent = "";
         if (autoReviewJson) {
             autoReviewJson.value = "";
@@ -1453,6 +1547,8 @@
         if (!autoReviewResultModal) return;
         activeAutoReviewMeta = meta;
         setAutoReviewResultError("");
+        autoReviewRequestBody = null;
+        if (autoReviewRequestBodyButton) autoReviewRequestBodyButton.hidden = true;
         if (autoReviewExplanation) autoReviewExplanation.textContent = "";
         if (autoReviewModelLabel) {
             autoReviewModelLabel.textContent = autoReviewModel?.value || "";
@@ -1490,6 +1586,10 @@
                     topic: context.topic || "",
                     category: fileMeta.category || "",
                     difficulty: fileMeta.difficulty || "",
+                    use_lora:
+                        autoReviewLoraControl && !autoReviewLoraControl.hidden
+                            ? autoReviewUseLora?.getAttribute("aria-checked") === "true"
+                            : null,
                 },
                 signal: autoReviewAbortController.signal,
             });
@@ -1511,6 +1611,8 @@
             }
             setAutoReviewRunStatus("Review ready. Check the proposal before applying.", false);
             if (autoReviewApply) autoReviewApply.disabled = false;
+            autoReviewRequestBody = result.request_body || null;
+            if (autoReviewRequestBodyButton) autoReviewRequestBodyButton.hidden = !autoReviewRequestBody;
         } catch (error) {
             if (autoReviewApply) autoReviewApply.disabled = true;
             if (error?.name === "AbortError") {

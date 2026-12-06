@@ -2765,7 +2765,7 @@ class ModelProviderService:
             return False
         return any(str(arg) == "--lora" for arg in args)
 
-    def _llama_lora_extra_body(self, provider, model):
+    def _llama_lora_extra_body(self, provider, model, *, use_saved_lora=None):
         """Return llama.cpp LoRA request body from saved per-model settings."""
         if provider != "llama.cpp":
             return {}
@@ -2777,7 +2777,10 @@ class ModelProviderService:
             return {}
         payload = []
         for index, item in enumerate(loras):
-            scale = float(item.get("scale", 0.0)) if item.get("enabled") else 0.0
+            if use_saved_lora is False:
+                scale = 0.0
+            else:
+                scale = float(item.get("scale", 0.0)) if item.get("enabled") else 0.0
             entry = {"scale": round(scale, 1)}
             lora_id = item.get("id")
             if isinstance(lora_id, int) and not isinstance(lora_id, bool):
@@ -3012,6 +3015,7 @@ class ModelProviderService:
         dry_multiplier=None, seed=None, timeout=300, extra_parameters=None,
         attachments=None,
         documents=None,
+        use_saved_lora=None,
     ):
         """Send a chat history with provider-specific parameter handling."""
         spec, configuration, base_url = self._completion_context(provider)
@@ -3028,7 +3032,7 @@ class ModelProviderService:
         )
         extra_body = {
             **self.local_extra_parameters(provider, extra_parameters),
-            **self._llama_lora_extra_body(provider, model),
+            **self._llama_lora_extra_body(provider, model, use_saved_lora=use_saved_lora),
         }
         return self.catalog_client.sdk_client.chat_completion(
             spec,
@@ -3062,6 +3066,7 @@ class ModelProviderService:
         extra_parameters=None,
         attachments=None,
         documents=None,
+        use_saved_lora=None,
     ):
         """Return one OpenAI-compatible completion with structured tool calls."""
         spec, configuration, base_url = self._completion_context(provider)
@@ -3092,7 +3097,7 @@ class ModelProviderService:
         body_parameters = {
             **sdk._extra_body(spec, parameters),
             **self.local_extra_parameters(provider, extra_parameters),
-            **self._llama_lora_extra_body(provider, model),
+            **self._llama_lora_extra_body(provider, model, use_saved_lora=use_saved_lora),
         }
         combined_attachments = list(attachments or [])
         for document in (documents or []):
@@ -3178,12 +3183,13 @@ class ModelProviderService:
         dry_multiplier=None, seed=None, timeout=300, extra_parameters=None,
         attachments=None,
         documents=None,
+        use_saved_lora=None,
     ):
         """Yield chat response chunks as they are produced by the provider."""
         spec, configuration, base_url = self._completion_context(provider)
         extra_body = {
             **self.local_extra_parameters(provider, extra_parameters),
-            **self._llama_lora_extra_body(provider, model),
+            **self._llama_lora_extra_body(provider, model, use_saved_lora=use_saved_lora),
         }
         parameters = self._sampling_parameters(
             temperature,

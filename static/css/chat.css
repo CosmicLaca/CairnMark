@@ -5107,6 +5107,11 @@
     white-space: pre;
 }
 
+.request-body-modal-content .modal-body {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
 .request-body-json {
     display: grid;
     gap: 18px;
