@@ -1665,11 +1665,32 @@
     width: auto;
     max-width: 100%;
     min-height: 200px;
-    max-height: 600px;
+    max-height: 400px;
     height: auto;
     margin: 0 auto;
-    padding: 16px;
+    padding: 10px;
     box-sizing: border-box;
+    border: 1px solid #d8dddb;
+    border-radius: 8px;
+    background: #f7f8f8;
+}
+
+.chat-code-block-preview .chat-code-block-svg-single {
+    display: block;
+    padding: 16px;
+}
+
+.chat-code-block-preview .chat-code-block-svg-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 16px;
+}
+
+.chat-code-block-preview .chat-code-block-svg-gallery .chat-code-block-svg-image {
+    margin: 0;
 }
 
 .markdown-content .chat-code-block pre,

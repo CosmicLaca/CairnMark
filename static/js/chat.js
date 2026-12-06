@@ -9606,18 +9606,21 @@
         .replace(/<thinking\b[^>]*>[\s\S]*?<\/thinking>/gi, "")
         .trim();
 
-    const repairSvgSource = (value) => {
-        let text = stripLeakedThinkTags(value);
+    const extractSvgSources = (value) => {
+        let text = stripLeakedThinkTags(String(value || ""));
         // Remove stray fenced-code wrappers accidentally left inside the block.
         text = text.replace(/^```[a-zA-Z0-9_-]*\s*\n?/i, "").replace(/\n?```\s*$/i, "").trim();
-        const lower = text.toLowerCase();
-        const start = lower.indexOf("<svg");
-        const end = lower.lastIndexOf("</svg>");
-        if (start !== -1 && end !== -1 && end >= start) {
-            text = text.slice(start, end + "</svg>".length).trim();
+        const matches = [];
+        const re = /<svg\b[\s\S]*?<\/svg>/gi;
+        let match;
+        while ((match = re.exec(text)) !== null) {
+            matches.push(match[0].trim());
         }
-        return text;
+        if (matches.length > 0) return matches;
+        return text ? [text] : [""];
     };
+
+    const repairSvgSource = (value) => extractSvgSources(value).join("\n\n");
 
     const htmlCodePreviewCache = new Map();
     const htmlCodePreviewInflight = new Map();
@@ -9834,13 +9837,31 @@
             if (!preview.dataset.rendered) {
                 const raw = codeEl.textContent || "";
                 if (isSvg) {
-                    const svgSource = repairSvgSource(raw);
-                    const img = document.createElement("img");
-                    img.className = "chat-code-block-svg-image";
-                    img.alt = "Rendered SVG preview";
-                    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgSource || raw)}`;
+                    const svgSources = extractSvgSources(raw);
                     preview.innerHTML = "";
-                    preview.appendChild(img);
+                    const container = document.createElement("div");
+                    container.className = svgSources.length > 1
+                        ? "chat-code-block-svg-gallery"
+                        : "chat-code-block-svg-single";
+                    svgSources.forEach((svgSource, index) => {
+                        const img = document.createElement("img");
+                        img.className = "chat-code-block-svg-image";
+                        img.alt = svgSources.length > 1 ? `Rendered SVG preview ${index + 1}` : "Rendered SVG preview";
+                        const sizeMatchH = svgSource.match(/\bheight\s*=\s*["']([0-9.]+)/i);
+                        const vb = svgSource.match(/\bviewBox\s*=\s*["']\s*[0-9.\-]+\s+[0-9.\-]+\s+([0-9.]+)\s+([0-9.]+)/i);
+                        const intrinsicH = sizeMatchH ? Number(sizeMatchH[1]) : (vb ? Number(vb[2]) : 0);
+                        let displayH = 200;
+                        if (intrinsicH > 0) {
+                            displayH = Math.min(400, Math.max(200, intrinsicH));
+                        }
+                        img.style.height = `${displayH}px`;
+                        img.style.minHeight = `${displayH}px`;
+                        img.style.maxHeight = `${displayH}px`;
+                        img.style.width = "auto";
+                        img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgSource || raw)}`;
+                        container.appendChild(img);
+                    });
+                    preview.appendChild(container);
                     preview.dataset.rendered = "true";
                 } else {
                     const htmlSource = stripLeakedThinkTags(raw)

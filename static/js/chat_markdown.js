@@ -398,12 +398,18 @@
                     // Repair broken model output that nests a fence inside the block.
                     raw = raw.replace(/^```[a-zA-Z0-9_-]*\s*\n?/i, "").replace(/\n?```\s*$/i, "").trim();
                     if (normalizedLangEarly === "svg") {
-                        const lower = raw.toLowerCase();
-                        const start = lower.indexOf("<svg");
-                        const end = lower.lastIndexOf("</svg>");
-                        if (start !== -1 && end !== -1 && end >= start) {
-                            raw = raw.slice(start, end + "</svg>".length).trim();
+                        const svgMatches = raw.match(/<svg\b[\s\S]*?<\/svg>/gi) || [];
+                        if (svgMatches.length === 1) {
+                            raw = svgMatches[0].trim();
+                        } else if (svgMatches.length === 0) {
+                            const lower = raw.toLowerCase();
+                            const start = lower.indexOf("<svg");
+                            const end = lower.lastIndexOf("</svg>");
+                            if (start !== -1 && end !== -1 && end >= start) {
+                                raw = raw.slice(start, end + "</svg>".length).trim();
+                            }
                         }
+                        // Multiple SVG roots: keep full source so each can be previewed.
                     }
                 }
                 const highlighted = highlightCode(raw, lang);
