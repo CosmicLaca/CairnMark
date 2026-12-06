@@ -1021,6 +1021,24 @@
     display: none !important;
 }
 
+#auto-review-result-modal .modal-content {
+    display: flex;
+    flex-direction: column;
+    max-height: min(800px, calc(100vh - 40px));
+}
+
+#auto-review-result-modal .modal-body.chat-tag-modal-body {
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.auto-review-card {
+    border: 1px solid var(--line, #d7e0db);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(246,250,248,0.55));
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+}
+
 #auto-review-result-modal [data-auto-review-apply]:disabled {
     cursor: not-allowed;
     opacity: 0.6;
@@ -1084,8 +1102,6 @@
     border: 1px solid var(--line);
     border-radius: 2px 12px 2px 2px;
     background: #f8f6ef;
-    overflow: auto;
-    max-height: 420px;
     font-family: Consolas, "Courier New", monospace;
     font-size: 0.74rem;
     line-height: 1.55;
