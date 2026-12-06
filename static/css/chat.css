@@ -159,7 +159,7 @@
 }
 
 .chat-lora-toolbar {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     margin-top: 10px;
 }
@@ -170,6 +170,25 @@
 
 .chat-lora-toolbar-copy {
     min-width: 0;
+}
+
+.chat-lora-saved-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    justify-self: end;
+}
+
+.chat-lora-saved-indicator[hidden] {
+    display: none !important;
+}
+
+.chat-lora-saved-indicator img {
+    width: 22px;
+    height: 22px;
+    display: block;
 }
 
 .chat-file-accordion {
@@ -1118,6 +1137,20 @@
 
 .chat-prompt-icon:hover {
     filter: brightness(1.12);
+}
+
+.chat-lora-used-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+}
+
+.chat-lora-used-icon img {
+    display: block;
+    width: 20px;
+    height: 20px;
 }
 
 .chat-generated-documents {

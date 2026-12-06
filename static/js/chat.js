@@ -2847,6 +2847,63 @@
         return meters;
     };
 
+    const loraUsageFromRequestBody = (requestBody) => {
+        if (!requestBody) return [];
+        let body = requestBody;
+        if (typeof body === "string") {
+            try {
+                body = JSON.parse(body);
+            } catch (_error) {
+                return [];
+            }
+        }
+        if (!body || typeof body !== "object") return [];
+        const loras = Array.isArray(body.lora) ? body.lora : [];
+        return loras
+            .map((item, index) => {
+                const scale = Number(item?.scale);
+                if (!Number.isFinite(scale) || scale <= 0) return null;
+                const rawName = String(item?.name || item?.path || "").trim();
+                const name = rawName ? rawName.split(/[\\/]/).pop() : `LoRA ${item?.id ?? index}`;
+                return { name, scale: Math.round(scale * 10) / 10 };
+            })
+            .filter(Boolean);
+    };
+
+    const loraUsageTooltip = (items) =>
+        `LoRA active:\n${items.map((item) => `${item.name}: scale ${item.scale}`).join("\n")}`;
+
+    const appendLoraUsageIcon = (metaRow, requestBody, afterEl = null) => {
+        if (!metaRow) return;
+        metaRow.querySelector(".chat-lora-used-icon")?.remove();
+        const items = loraUsageFromRequestBody(requestBody);
+        if (!items.length) return;
+        const icon = document.createElement("span");
+        icon.className = "chat-lora-used-icon";
+        const tooltip = loraUsageTooltip(items);
+        icon.setAttribute("data-tooltip", tooltip);
+        icon.setAttribute("aria-label", tooltip);
+        icon.title = tooltip;
+        const img = document.createElement("img");
+        img.src = "/static/icons/lora.svg";
+        img.alt = "";
+        img.setAttribute("aria-hidden", "true");
+        img.draggable = false;
+        icon.appendChild(img);
+        if (afterEl && afterEl.parentElement === metaRow) {
+            afterEl.insertAdjacentElement("afterend", icon);
+        } else {
+            metaRow.appendChild(icon);
+        }
+    };
+
+    const decorateLoraUsageIcons = (root = document) => {
+        root.querySelectorAll('[data-action="request-body"][data-request-body]').forEach((bodyIcon) => {
+            const metaRow = bodyIcon.closest(".chat-meta-row") || bodyIcon.parentElement;
+            appendLoraUsageIcon(metaRow, bodyIcon.getAttribute("data-request-body") || "", bodyIcon);
+        });
+    };
+
     const requestReasoningEffort = (requestBody) => {
         if (!requestBody) return "";
         let body = requestBody;
@@ -3106,6 +3163,7 @@
                 bodyImg.setAttribute("aria-hidden", "true");
                 bodyIcon.appendChild(bodyImg);
                 metaRow.appendChild(bodyIcon);
+                appendLoraUsageIcon(metaRow, meta.request_body, bodyIcon);
             }
             const reasoningEffort = requestReasoningEffort(meta.request_body);
             if (reasoningEffort) {
@@ -10178,6 +10236,45 @@
         });
     };
 
+    const refreshLoraSavedIndicator = async () => {
+        const indicator = document.querySelector("[data-chat-lora-saved-indicator]");
+        if (!indicator) return;
+        const selected = getSelectedChatModel();
+        const modelId = selected.model || selected.label;
+        indicator.hidden = true;
+        indicator.replaceChildren();
+        indicator.removeAttribute("data-tooltip");
+        indicator.removeAttribute("title");
+        if (!modelId) return;
+        try {
+            const response = await fetch(`/chat/lora_settings?model=${encodeURIComponent(modelId)}`, {
+                headers: { Accept: "application/json" },
+            });
+            const result = await response.json().catch(() => ({}));
+            const loras = Array.isArray(result?.loras) ? result.loras : [];
+            if (!loras.length) return;
+            const items = loras.map((item, index) => {
+                const rawName = String(item?.name || item?.path || "").trim();
+                const name = rawName ? rawName.split(/[\\/]/).pop() : `LoRA ${item?.id ?? index}`;
+                const scale = Number(item?.scale);
+                return { name, scale: Number.isFinite(scale) ? Math.round(scale * 10) / 10 : 0 };
+            });
+            const tooltip = `Saved LoRA settings:\n${items.map((item) => `${item.name}: scale ${item.scale}`).join("\n")}`;
+            indicator.setAttribute("data-tooltip", tooltip);
+            indicator.setAttribute("aria-label", tooltip);
+            indicator.title = tooltip;
+            const img = document.createElement("img");
+            img.src = "/static/icons/lora.svg";
+            img.alt = "";
+            img.setAttribute("aria-hidden", "true");
+            img.draggable = false;
+            indicator.appendChild(img);
+            indicator.hidden = false;
+        } catch (_error) {
+            // No indicator when saved settings cannot be loaded.
+        }
+    };
+
     const loadLoraAdapters = async ({ reload = false } = {}) => {
         if (!loraModal) return;
         const selected = getSelectedChatModel();
@@ -10260,6 +10357,7 @@
             clearLoraStatus();
             setLoraSaveVisible(true);
             closeLoraModal();
+            void refreshLoraSavedIndicator();
         } catch (error) {
             setLoraStatus(`Could not save LoRA settings. ${error?.message || "Request failed."}`, { error: true });
             setLoraSaveVisible(true);
@@ -10283,6 +10381,10 @@
     loraModal?.addEventListener("click", (event) => {
         if (event.target === loraModal) closeLoraModal();
     });
+    chatModelSelect?.addEventListener("change", () => { void refreshLoraSavedIndicator(); });
+    void refreshLoraSavedIndicator();
+
+    decorateLoraUsageIcons(document);
 
     // Scroll every loaded tab's chat body to the newest message, not just
     // the initially active one. Server-rendered panels already contain all

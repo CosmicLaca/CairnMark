@@ -2666,6 +2666,11 @@ class ModelProviderService:
             loras.append(entry)
         return loras
 
+    def saved_llama_lora_settings(self, model_name):
+        """Return saved LoRA settings for one model from the local database."""
+        saved = LORA_SETTINGS.value(str(model_name or "").strip())
+        return self._normalize_saved_loras(saved)
+
     def save_llama_lora_settings(self, model_name, loras):
         """Persist LoRA switch/scale settings for one llama.cpp model."""
         model_key = str(model_name or "").strip()
@@ -2779,6 +2784,9 @@ class ModelProviderService:
                 entry["id"] = lora_id
             else:
                 entry["id"] = index
+            name = str(item.get("name") or "").strip()
+            if name:
+                entry["name"] = name
             payload.append(entry)
         return {"lora": payload}
 

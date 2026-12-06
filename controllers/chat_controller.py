@@ -3632,5 +3632,13 @@ class ChatController:
             return jsonify({"error": str(error)}), 400
         return jsonify({"message": "LoRA settings saved.", **saved})
 
+    def lora_settings(self):
+        """Return saved LoRA settings for one model from the local database."""
+        model_name = str(request.args.get("model") or "").strip()
+        if not model_name:
+            return jsonify({"model": "", "loras": [], "detected": False})
+        loras = self.service.saved_llama_lora_settings(model_name)
+        return jsonify({"model": model_name, "loras": loras, "detected": bool(loras)})
+
 
 chat_controller = ChatController()
