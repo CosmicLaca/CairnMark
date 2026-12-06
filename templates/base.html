@@ -83,6 +83,12 @@
 
     <main class="main-content" id="workspace-content">
         <header class="workspace-bar">
+            <div class="workspace-bar-page-icon" aria-hidden="true">
+                {%- for item in navigation -%}
+                {%- set is_active = request.endpoint == item.endpoint or (request.endpoint == 'run_benchmark_select' and item.endpoint == 'run_benchmark') -%}
+                {%- if is_active %}{{ item.icon }}{% endif -%}
+                {%- endfor -%}
+            </div>
             <div class="workspace-bar-leading">
                 <div class="breadcrumb">{% block breadcrumb %}{% endblock %}</div>
                 <div class="section-index">{% block section_index %}{% endblock %}</div>
