@@ -61,6 +61,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/lora_adapters",
+        "chat_lora_adapters",
+        chat_controller.lora_adapters,
+        ("GET",),
+    ),
+    (
         "/chat/save_settings",
         "chat_save_settings",
         chat_controller.save_settings,

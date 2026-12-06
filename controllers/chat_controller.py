@@ -3595,5 +3595,26 @@ class ChatController:
             return jsonify({"error": "Saved system prompt not found."}), 404
         return jsonify({"message": "System prompt deleted.", "name": name})
 
+    def lora_adapters(self):
+        """Return detected LoRA adapters for the selected llama.cpp model."""
+        model_name = str(request.args.get("model") or "").strip()
+        if not model_name:
+            return (
+                jsonify(
+                    {
+                        "configured": False,
+                        "online": False,
+                        "detected": False,
+                        "model": "",
+                        "loras": [],
+                        "error": "No model selected.",
+                    }
+                ),
+                400,
+            )
+        result = self.service.detect_llama_loras(model_name)
+        status_code = 200 if not result.get("error") else 502
+        return jsonify(result), status_code
+
 
 chat_controller = ChatController()

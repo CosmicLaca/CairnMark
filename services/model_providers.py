@@ -2524,6 +2524,138 @@ class ModelProviderService:
             raise ProviderValidationError(str(payload["error"]))
         return payload
 
+    def detect_llama_loras(self, model_name, timeout=3):
+        """Detect LoRA adapters loaded for a configured llama.cpp model."""
+        configuration = self.saved_connection("llama.cpp")
+        if not configuration:
+            return {
+                "configured": False,
+                "online": False,
+                "detected": False,
+                "model": model_name,
+                "loras": [],
+            }
+
+        models_url = self.catalog_client.models_url(
+            configuration["ip"],
+            configuration["port"],
+        )
+        parsed = urllib.parse.urlsplit(models_url)
+        base = (parsed.scheme, parsed.netloc)
+        headers = {"Accept": "application/json"}
+        api_key = configuration.get("api_key")
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+
+        def _get_json(path, query=""):
+            request = urllib.request.Request(
+                urllib.parse.urlunsplit((base[0], base[1], path, query, "")),
+                headers=headers,
+            )
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return json.load(response)
+
+        try:
+            models_payload = _get_json("/v1/models")
+        except (OSError, TimeoutError, urllib.error.URLError, ValueError, json.JSONDecodeError):
+            return {
+                "configured": True,
+                "online": False,
+                "detected": False,
+                "model": model_name,
+                "loras": [],
+            }
+
+        models = []
+        if isinstance(models_payload, dict):
+            if isinstance(models_payload.get("data"), list):
+                models = models_payload["data"]
+            elif isinstance(models_payload.get("models"), list):
+                models = models_payload["models"]
+        model_entry = next(
+            (
+                entry
+                for entry in models
+                if isinstance(entry, dict)
+                and str(entry.get("id") or entry.get("model") or entry.get("name") or "")
+                == str(model_name)
+            ),
+            None,
+        )
+        if not model_entry or not self._model_entry_has_lora_data(model_entry):
+            return {
+                "configured": True,
+                "online": True,
+                "detected": False,
+                "model": model_name,
+                "loras": [],
+            }
+
+        try:
+            adapters_payload = _get_json(
+                "/lora-adapters",
+                urllib.parse.urlencode({"model": model_name}),
+            )
+        except (OSError, TimeoutError, urllib.error.URLError, ValueError, json.JSONDecodeError):
+            return {
+                "configured": True,
+                "online": True,
+                "detected": False,
+                "model": model_name,
+                "loras": [],
+                "error": "Could not load LoRA adapters.",
+            }
+
+        loras = self._extract_lora_adapters(adapters_payload)
+        return {
+            "configured": True,
+            "online": True,
+            "detected": bool(loras),
+            "model": model_name,
+            "loras": loras,
+        }
+
+    @staticmethod
+    def _model_entry_has_lora_data(entry):
+        if not isinstance(entry, dict):
+            return False
+        for key in ("loras", "lora_adapters", "lora"):
+            value = entry.get(key)
+            if isinstance(value, list) and value:
+                return True
+        return bool(re.search(r"--lora\b", json.dumps(entry), flags=re.IGNORECASE))
+
+    @staticmethod
+    def _extract_lora_adapters(payload):
+        if isinstance(payload, list):
+            items = payload
+        elif isinstance(payload, dict):
+            items = None
+            for key in ("lora_adapters", "adapters", "data"):
+                value = payload.get(key)
+                if isinstance(value, list):
+                    items = value
+                    break
+            if items is None:
+                items = []
+        else:
+            items = []
+
+        loras = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            raw_path = str(item.get("path") or item.get("name") or item.get("id") or "").strip()
+            if not raw_path:
+                continue
+            loras.append(
+                {
+                    "path": raw_path,
+                    "name": Path(raw_path.replace("\\", "/")).name or raw_path,
+                }
+            )
+        return loras
+
     def _completion_context(self, provider):
         """Return SDK inputs shared by all completion entry points."""
         configuration = self.saved_connection(provider)

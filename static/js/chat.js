@@ -10060,7 +10060,7 @@
         }, 1500);
     });
 
-    // ---- LoRA setup modal (front-end only) ----
+    // ---- LoRA setup modal ----
     const loraSetupButton = document.querySelector("[data-chat-lora-setup]");
     const loraModal = document.querySelector("[data-chat-lora-modal]");
     const loraModelNameEl = document.querySelector("[data-chat-lora-model-name]");
@@ -10068,6 +10068,7 @@
     const loraStatusTextEl = document.querySelector("[data-chat-lora-status-text]");
     const loraListEl = document.querySelector("[data-chat-lora-list]");
     const loraSaveButton = document.querySelector("[data-chat-lora-save]");
+    const loraReloadButton = document.querySelector("[data-chat-lora-reload]");
     const chatModelSelect = document.querySelector("[data-chat-model]");
 
     const getSelectedChatModel = () => {
@@ -10104,15 +10105,6 @@
         if (loraSaveButton) loraSaveButton.hidden = !visible;
     };
 
-    const modelEntryHasLoraData = (entry) => {
-        if (!entry || typeof entry !== "object") return false;
-        if (Array.isArray(entry.loras) && entry.loras.length) return true;
-        if (Array.isArray(entry.lora_adapters) && entry.lora_adapters.length) return true;
-        if (Array.isArray(entry.lora) && entry.lora.length) return true;
-        // Detect explicit --lora launch/config data in the /v1/models payload.
-        return /--lora\b/i.test(JSON.stringify(entry));
-    };
-
     const renderLoraRows = (adapters) => {
         if (!loraListEl) return;
         loraListEl.replaceChildren();
@@ -10132,6 +10124,26 @@
                 nameWrap.appendChild(pathEl);
             }
 
+            const controls = document.createElement("div");
+            controls.className = "chat-lora-controls";
+
+            const scaleField = document.createElement("label");
+            scaleField.className = "chat-lora-scale-field";
+            const scaleLabel = document.createElement("span");
+            scaleLabel.className = "chat-lora-scale-label";
+            scaleLabel.textContent = "scale";
+            const scaleInput = document.createElement("input");
+            scaleInput.type = "number";
+            scaleInput.className = "chat-lora-scale-input";
+            scaleInput.min = "0";
+            scaleInput.step = "0.1";
+            scaleInput.value = "0";
+            scaleInput.disabled = true;
+            scaleInput.inputMode = "decimal";
+            scaleInput.dataset.chatLoraScale = String(index);
+            scaleInput.setAttribute("aria-label", `Scale for ${baseName}`);
+            scaleField.append(scaleLabel, scaleInput);
+
             const switchLabel = document.createElement("label");
             switchLabel.className = "chat-control-stack chat-search-switch-stack chat-lora-switch";
 
@@ -10147,34 +10159,20 @@
                 '<span class="chat-save-original-track" aria-hidden="true">' +
                 '<span class="chat-save-original-knob"></span></span>';
             switchBtn.addEventListener("click", () => {
-                const on = switchBtn.getAttribute("aria-checked") === "true";
-                switchBtn.setAttribute("aria-checked", on ? "false" : "true");
+                const nextOn = switchBtn.getAttribute("aria-checked") !== "true";
+                switchBtn.setAttribute("aria-checked", nextOn ? "true" : "false");
+                scaleInput.disabled = !nextOn;
+                scaleInput.value = nextOn ? "1" : "0";
             });
 
             switchLabel.appendChild(switchBtn);
-            row.append(nameWrap, switchLabel);
+            controls.append(scaleField, switchLabel);
+            row.append(nameWrap, controls);
             loraListEl.appendChild(row);
         });
     };
 
-    const fetchJson = async (url) => {
-        const response = await fetch(url, { headers: { Accept: "application/json" } });
-        if (!response.ok) {
-            throw new Error(`Request failed (${response.status})`);
-        }
-        return response.json();
-    };
-
-    const extractLoraAdapters = (payload) => {
-        if (Array.isArray(payload)) return payload;
-        if (!payload || typeof payload !== "object") return [];
-        if (Array.isArray(payload.lora_adapters)) return payload.lora_adapters;
-        if (Array.isArray(payload.adapters)) return payload.adapters;
-        if (Array.isArray(payload.data)) return payload.data;
-        return [];
-    };
-
-    const openLoraModal = async () => {
+    const loadLoraAdapters = async () => {
         if (!loraModal) return;
         const selected = getSelectedChatModel();
         const modelId = selected.model || selected.label;
@@ -10182,32 +10180,26 @@
         if (loraListEl) loraListEl.replaceChildren();
         setLoraSaveVisible(false);
         clearLoraStatus();
-        loraModal.hidden = false;
 
         if (!modelId) {
-            setLoraStatus(`No LoRA detected for selected model.`, { error: false });
+            setLoraStatus("No LoRA detected for selected model.", { error: false });
             return;
         }
 
-        const baseUrl = "http://127.0.0.1:8080";
+        setLoraStatus("Checking LoRA adapters…", { loading: true });
         try {
-            // First endpoint is fast: only continue when it exposes LoRA data for this model.
-            const modelsPayload = await fetchJson(`${baseUrl}/v1/models`);
-            const models = Array.isArray(modelsPayload?.data)
-                ? modelsPayload.data
-                : (Array.isArray(modelsPayload?.models) ? modelsPayload.models : []);
-            const modelEntry = models.find((entry) => String(entry?.id || entry?.model || entry?.name || "") === modelId);
+            const response = await fetch(`/chat/lora_adapters?model=${encodeURIComponent(modelId)}`, {
+                headers: { Accept: "application/json" },
+            });
+            const result = await response.json().catch(() => ({}));
+            const adapters = Array.isArray(result?.loras) ? result.loras : [];
 
-            if (!modelEntry || !modelEntryHasLoraData(modelEntry)) {
-                setLoraStatus(`No LoRA detected for ${modelId} model.`, { error: false });
-                return;
-            }
-
-            setLoraStatus("Checking loaded LoRA adapters…", { loading: true });
-            const adaptersPayload = await fetchJson(`${baseUrl}/lora-adapters?model=${encodeURIComponent(modelId)}`);
-            const adapters = extractLoraAdapters(adaptersPayload);
-            if (!adapters.length) {
-                setLoraStatus(`No LoRA detected for ${modelId} model.`, { error: false });
+            if (!result?.detected || !adapters.length) {
+                if (result?.error) {
+                    setLoraStatus(`Could not load LoRA adapters. ${result.error}`, { error: true });
+                } else {
+                    setLoraStatus(`No LoRA detected for ${modelId} model.`, { error: false });
+                }
                 return;
             }
 
@@ -10219,11 +10211,18 @@
         }
     };
 
+    const openLoraModal = () => {
+        if (!loraModal) return;
+        loraModal.hidden = false;
+        void loadLoraAdapters();
+    };
+
     const closeLoraModal = () => {
         if (loraModal) loraModal.hidden = true;
     };
 
-    loraSetupButton?.addEventListener("click", () => { void openLoraModal(); });
+    loraSetupButton?.addEventListener("click", openLoraModal);
+    loraReloadButton?.addEventListener("click", () => { void loadLoraAdapters(); });
     loraSaveButton?.addEventListener("click", () => {
         // Front-end only for now; backend save will be wired later.
         closeLoraModal();
