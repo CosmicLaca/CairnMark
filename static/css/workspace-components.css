@@ -544,11 +544,11 @@
 
 .save-metadata-button {
     display: inline-flex;
-    min-height: 47px;
+    min-height: 28px;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    padding: 0 18px;
+    gap: 5px;
+    padding: 0 10px;
     color: #eff7e8;
     border: 1px solid var(--sidebar);
     border-radius: 2px 12px 2px 2px;
