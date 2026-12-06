@@ -1074,6 +1074,46 @@
   </div>
 </div>
 
+<div class="modal chat-tag-modal" id="chat-lora-modal" data-chat-lora-modal hidden aria-modal="true" role="dialog" aria-labelledby="chat-lora-title">
+  <div class="modal-content chat-tag-modal-content">
+    <header class="modal-header chat-tag-modal-header">
+      <div class="chat-tag-modal-title-wrap">
+        <span class="modal-eyebrow">Model adapters</span>
+        <h2 id="chat-lora-title">LoRA setup for <span data-chat-lora-model-name>selected model</span></h2>
+        <p class="chat-tag-modal-subtitle">Inspect and toggle LoRA adapters loaded for the active model.</p>
+      </div>
+      <button type="button" class="close-modal-button" data-chat-lora-close>&times;</button>
+    </header>
+
+    <div class="modal-body chat-tag-modal-body">
+      <section class="chat-tag-card">
+        <div class="chat-tag-card-header">
+          <div>
+            <h3 class="chat-tag-card-title">Found LoRAs</h3>
+            <p class="chat-tag-card-desc">Adapters detected for the selected model.</p>
+          </div>
+          <div class="chat-lora-switch-header">
+            <span class="chat-tag-row-label">On/Off</span>
+          </div>
+        </div>
+
+        <div class="chat-tag-card-body">
+          <div class="chat-lora-status" data-chat-lora-status>
+            <span class="chat-spinner" aria-hidden="true" hidden></span>
+            <span data-chat-lora-status-text>Loading LoRA adapters…</span>
+          </div>
+          <div class="chat-lora-list" data-chat-lora-list></div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="modal-cancel-button" data-chat-lora-close>Close</button>
+      <button type="button" class="modal-save-button" data-chat-lora-save hidden>Save LoRA setting</button>
+    </footer>
+  </div>
+</div>
+
 <div class="modal more-params-modal" id="chat-tag-params-modal" data-chat-tag-params-modal hidden aria-modal="true" role="dialog" aria-labelledby="chat-tag-params-title">
   <div class="modal-content">
     <header class="modal-header">

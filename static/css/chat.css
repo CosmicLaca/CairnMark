@@ -6167,6 +6167,74 @@
     .chat-tag-row { align-items: center; }
 }
 
+/* ---- LoRA setup modal ---- */
+.chat-lora-switch-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    min-width: 72px;
+    padding-bottom: 2px;
+}
+
+.chat-lora-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 24px;
+    color: var(--ink-muted, #5f6d66);
+    font-size: 12px;
+}
+
+.chat-lora-status[hidden],
+.chat-lora-list:empty {
+    display: none;
+}
+
+.chat-lora-status.is-error {
+    color: #a44a3a;
+}
+
+.chat-lora-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-lora-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(215, 224, 219, 0.9);
+}
+
+.chat-lora-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.chat-lora-row:first-child {
+    padding-top: 0;
+}
+
+.chat-lora-name {
+    min-width: 0;
+    color: var(--ink, #233);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.chat-lora-name-path {
+    display: block;
+    margin-top: 2px;
+    color: var(--ink-muted, #5f6d66);
+    font-size: 10px;
+    font-weight: 400;
+    word-break: break-all;
+}
+
 /* ---- Tag generation params button ---- */
 .chat-tag-params-row {
     display: flex;

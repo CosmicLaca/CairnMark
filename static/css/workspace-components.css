@@ -544,7 +544,7 @@
 
 .save-metadata-button {
     display: inline-flex;
-    min-height: 28px;
+    min-height: 36px;
     align-items: center;
     justify-content: center;
     gap: 5px;
