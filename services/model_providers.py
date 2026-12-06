@@ -2524,7 +2524,7 @@ class ModelProviderService:
             raise ProviderValidationError(str(payload["error"]))
         return payload
 
-    def detect_llama_loras(self, model_name, timeout=3, *, reload=False):
+    def detect_llama_loras(self, model_name, timeout=None, *, reload=False):
         """Detect LoRA adapters loaded for a configured llama.cpp model."""
         configuration = self.saved_connection("llama.cpp")
         if not configuration:
@@ -2552,7 +2552,8 @@ class ModelProviderService:
                 urllib.parse.urlunsplit((base[0], base[1], path, query, "")),
                 headers=headers,
             )
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            kwargs = {"timeout": timeout} if timeout is not None else {}
+            with urllib.request.urlopen(request, **kwargs) as response:
                 return json.load(response)
 
         try:
@@ -2609,14 +2610,14 @@ class ModelProviderService:
                 "/lora-adapters",
                 urllib.parse.urlencode({"model": model_name}),
             )
-        except (OSError, TimeoutError, urllib.error.URLError, ValueError, json.JSONDecodeError):
+        except (OSError, TimeoutError, urllib.error.URLError, ValueError, json.JSONDecodeError) as error:
             return {
                 "configured": True,
                 "online": True,
                 "detected": False,
                 "model": model_name,
                 "loras": [],
-                "error": "Could not load LoRA adapters.",
+                "error": f"Could not load LoRA adapters: {error}",
             }
 
         loras = self._extract_lora_adapters(adapters_payload)
@@ -2709,7 +2710,7 @@ class ModelProviderService:
         LORA_SETTINGS.value(model_key, payload)
         return payload
 
-    def _llama_model_has_runtime_lora(self, model_name, timeout=2):
+    def _llama_model_has_runtime_lora(self, model_name, timeout=None):
         """Return True when /v1/models reports a --lora arg for this model."""
         configuration = self.saved_connection("llama.cpp")
         if not configuration:
@@ -2728,7 +2729,8 @@ class ModelProviderService:
             headers=headers,
         )
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            kwargs = {"timeout": timeout} if timeout is not None else {}
+            with urllib.request.urlopen(request, **kwargs) as response:
                 payload = json.load(response)
         except (OSError, TimeoutError, urllib.error.URLError, ValueError, json.JSONDecodeError):
             return False

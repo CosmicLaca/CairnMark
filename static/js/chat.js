@@ -10204,7 +10204,7 @@
 
             if (!result?.detected || !adapters.length) {
                 if (result?.error) {
-                    setLoraStatus(`Could not load LoRA adapters. ${result.error}`, { error: true });
+                    setLoraStatus(String(result.error), { error: true });
                 } else {
                     setLoraStatus(`No LoRA detected for ${modelId} model.`, { error: false });
                 }
