@@ -4874,6 +4874,10 @@
     vertical-align: middle;
 }
 
+.chat-spinner[hidden] {
+    display: none !important;
+}
+
 .chat-loading-text {
     color: #6f7c77;
     font-size: 0.78rem;

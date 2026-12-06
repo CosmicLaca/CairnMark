@@ -2709,9 +2709,60 @@ class ModelProviderService:
         LORA_SETTINGS.value(model_key, payload)
         return payload
 
+    def _llama_model_has_runtime_lora(self, model_name, timeout=2):
+        """Return True when /v1/models reports a --lora arg for this model."""
+        configuration = self.saved_connection("llama.cpp")
+        if not configuration:
+            return False
+        models_url = self.catalog_client.models_url(
+            configuration["ip"],
+            configuration["port"],
+        )
+        parsed = urllib.parse.urlsplit(models_url)
+        headers = {"Accept": "application/json"}
+        api_key = configuration.get("api_key")
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+        request = urllib.request.Request(
+            urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, "/v1/models", "", "")),
+            headers=headers,
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                payload = json.load(response)
+        except (OSError, TimeoutError, urllib.error.URLError, ValueError, json.JSONDecodeError):
+            return False
+
+        models = []
+        if isinstance(payload, dict):
+            if isinstance(payload.get("data"), list):
+                models = payload["data"]
+            elif isinstance(payload.get("models"), list):
+                models = payload["models"]
+
+        model_entry = next(
+            (
+                entry
+                for entry in models
+                if isinstance(entry, dict)
+                and str(entry.get("id") or entry.get("model") or entry.get("name") or "")
+                == str(model_name)
+            ),
+            None,
+        )
+        if not isinstance(model_entry, dict):
+            return False
+        status = model_entry.get("status")
+        args = status.get("args") if isinstance(status, dict) else None
+        if not isinstance(args, list):
+            return False
+        return any(str(arg) == "--lora" for arg in args)
+
     def _llama_lora_extra_body(self, provider, model):
         """Return llama.cpp LoRA request body from saved per-model settings."""
         if provider != "llama.cpp":
+            return {}
+        if not self._llama_model_has_runtime_lora(model):
             return {}
         saved = LORA_SETTINGS.value(str(model))
         loras = self._normalize_saved_loras(saved)
