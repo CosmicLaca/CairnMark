@@ -139,15 +139,18 @@ Use the setup (wheel) button to open **Auto review settings**:
   (`request`, review JSON without `request`, category, topic, and difficulty).
 - **Set review generation parameters** configures review-only generation
   parameters (saved separately from tag-generation settings).
+- **Use LoRA** appears only when the selected review model has saved LoRA settings in the local database (same saved setup as Chat). The LoRA icon tooltip shows saved LoRA names and scales. Default is off. When on, Auto review uses the saved LoRA scales; when off, it sends LoRA scales as `0`. LoRA is included in the request only when the running llama.cpp model reports a `--lora` runtime argument.
 
-**Save settings** persists the review model, system prompt, and review
-generation parameters. Settings are loaded when the modal opens.
+**Save settings** persists the review model, system prompt, review generation
+parameters, and the Use LoRA switch state. Settings are loaded when the modal opens.
 
 ### Review result
 
 Running Auto review opens **Check the review**. While the model is responding,
 you can **Abort** the review. When a result is returned, CairnMark shows a short
-explanation and a proposed JSON diff. The diff view keeps git-style changes,
+explanation and a proposed JSON diff. The ready status also shows a request-body
+icon; click it to inspect the temporary API request body used for that review
+(not saved to the database). The diff view keeps git-style changes,
 shows line numbers, highlights the `request` line, and soft-wraps `\n` for
 display only.
 
