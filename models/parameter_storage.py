@@ -11,6 +11,11 @@ CREATE TABLE IF NOT EXISTS model_parameters (
     parameter_key TEXT PRIMARY KEY,
     parameters TEXT NOT NULL,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS lora_settings (
+    model_key TEXT PRIMARY KEY,
+    settings TEXT NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )
 """
 STORE = SQLiteStore(
@@ -68,4 +73,42 @@ class ModelParameterRepository:
         return rowcount > 0
 
 
+class LoraSettingsRepository:
+    """Read and save per-model LoRA settings."""
+
+    def __init__(self, store=STORE):
+        self.store = store
+
+    def value(self, model_key, settings=_UNSET):
+        """Read one LoRA settings dict, or save it when supplied."""
+        if settings is _UNSET:
+            if not self.store.path().exists():
+                return None
+            row = self.store.fetch(
+                "SELECT settings FROM lora_settings WHERE model_key = ?",
+                (model_key,),
+                one=True,
+            )
+            if not row:
+                return None
+            try:
+                value = json.loads(row[0])
+            except (TypeError, ValueError):
+                return None
+            return value if isinstance(value, dict) else None
+
+        self.store.execute(
+            """
+            INSERT INTO lora_settings (model_key, settings)
+            VALUES (?, ?)
+            ON CONFLICT(model_key) DO UPDATE SET
+                settings = excluded.settings,
+                updated_at = CURRENT_TIMESTAMP
+            """,
+            (model_key, json.dumps(settings, ensure_ascii=False)),
+        )
+        return settings
+
+
 MODEL_PARAMETERS = ModelParameterRepository()
+LORA_SETTINGS = LoraSettingsRepository()

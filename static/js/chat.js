@@ -10110,9 +10110,15 @@
         loraListEl.replaceChildren();
         adapters.forEach((adapter, index) => {
             const rawPath = String(adapter.path || adapter.name || adapter.id || "").trim();
-            const baseName = rawPath ? rawPath.split(/[\\/]/).pop() : `LoRA ${index + 1}`;
+            const baseName = String(adapter.name || "").trim() || (rawPath ? rawPath.split(/[\\/]/).pop() : `LoRA ${index + 1}`);
+            const enabled = Boolean(adapter.enabled);
+            const parsedScale = Number(adapter.scale);
+            const scaleValue = Number.isFinite(parsedScale) ? parsedScale : (enabled ? 1 : 0);
+
             const row = document.createElement("div");
             row.className = "chat-lora-row";
+            row.dataset.loraPath = rawPath;
+            row.dataset.loraName = baseName;
 
             const nameWrap = document.createElement("div");
             nameWrap.className = "chat-lora-name";
@@ -10137,8 +10143,8 @@
             scaleInput.className = "chat-lora-scale-input";
             scaleInput.min = "0";
             scaleInput.step = "0.1";
-            scaleInput.value = "0";
-            scaleInput.disabled = true;
+            scaleInput.value = enabled ? String(scaleValue) : "0";
+            scaleInput.disabled = !enabled;
             scaleInput.inputMode = "decimal";
             scaleInput.dataset.chatLoraScale = String(index);
             scaleInput.setAttribute("aria-label", `Scale for ${baseName}`);
@@ -10152,7 +10158,7 @@
             switchBtn.className = "chat-save-original-switch chat-search-switch";
             switchBtn.dataset.chatLoraToggle = String(index);
             switchBtn.setAttribute("role", "switch");
-            switchBtn.setAttribute("aria-checked", "false");
+            switchBtn.setAttribute("aria-checked", enabled ? "true" : "false");
             switchBtn.setAttribute("aria-label", `LoRA On/Off ${baseName}`);
             switchBtn.title = `Toggle ${baseName}`;
             switchBtn.innerHTML =
@@ -10172,7 +10178,7 @@
         });
     };
 
-    const loadLoraAdapters = async () => {
+    const loadLoraAdapters = async ({ reload = false } = {}) => {
         if (!loraModal) return;
         const selected = getSelectedChatModel();
         const modelId = selected.model || selected.label;
@@ -10186,9 +10192,11 @@
             return;
         }
 
-        setLoraStatus("Checking LoRA adapters…", { loading: true });
+        setLoraStatus(reload ? "Reloading LoRA adapters…" : "Checking LoRA adapters…", { loading: true });
         try {
-            const response = await fetch(`/chat/lora_adapters?model=${encodeURIComponent(modelId)}`, {
+            const params = new URLSearchParams({ model: modelId });
+            if (reload) params.set("reload", "1");
+            const response = await fetch(`/chat/lora_adapters?${params.toString()}`, {
                 headers: { Accept: "application/json" },
             });
             const result = await response.json().catch(() => ({}));
@@ -10211,10 +10219,57 @@
         }
     };
 
+    const collectLoraSettings = () => {
+        if (!loraListEl) return [];
+        return Array.from(loraListEl.querySelectorAll(".chat-lora-row")).map((row) => {
+            const switchBtn = row.querySelector("[data-chat-lora-toggle]");
+            const scaleInput = row.querySelector("[data-chat-lora-scale]");
+            const enabled = switchBtn?.getAttribute("aria-checked") === "true";
+            const scale = Number(scaleInput?.value ?? 0);
+            return {
+                name: String(row.dataset.loraName || "").trim(),
+                path: String(row.dataset.loraPath || "").trim(),
+                enabled,
+                scale: Number.isFinite(scale) ? scale : (enabled ? 1 : 0),
+            };
+        });
+    };
+
+    const saveLoraSettings = async () => {
+        const selected = getSelectedChatModel();
+        const modelId = selected.model || selected.label;
+        if (!modelId) {
+            setLoraStatus("No active model is selected.", { error: true });
+            return;
+        }
+        const loras = collectLoraSettings();
+        setLoraStatus("Saving LoRA settings…", { loading: true });
+        try {
+            const response = await fetch("/chat/lora_adapters/save", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                },
+                body: JSON.stringify({ model: modelId, loras }),
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(result?.error || `Request failed (${response.status})`);
+            }
+            clearLoraStatus();
+            setLoraSaveVisible(true);
+            closeLoraModal();
+        } catch (error) {
+            setLoraStatus(`Could not save LoRA settings. ${error?.message || "Request failed."}`, { error: true });
+            setLoraSaveVisible(true);
+        }
+    };
+
     const openLoraModal = () => {
         if (!loraModal) return;
         loraModal.hidden = false;
-        void loadLoraAdapters();
+        void loadLoraAdapters({ reload: false });
     };
 
     const closeLoraModal = () => {
@@ -10222,11 +10277,8 @@
     };
 
     loraSetupButton?.addEventListener("click", openLoraModal);
-    loraReloadButton?.addEventListener("click", () => { void loadLoraAdapters(); });
-    loraSaveButton?.addEventListener("click", () => {
-        // Front-end only for now; backend save will be wired later.
-        closeLoraModal();
-    });
+    loraReloadButton?.addEventListener("click", () => { void loadLoraAdapters({ reload: true }); });
+    loraSaveButton?.addEventListener("click", () => { void saveLoraSettings(); });
     document.querySelectorAll("[data-chat-lora-close]").forEach((btn) => btn.addEventListener("click", closeLoraModal));
     loraModal?.addEventListener("click", (event) => {
         if (event.target === loraModal) closeLoraModal();

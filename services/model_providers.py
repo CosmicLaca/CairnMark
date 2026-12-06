@@ -32,7 +32,7 @@ from xai_sdk.chat import user as xai_user
 from models.average_speed import AVERAGE_SPEEDS
 from models.model_quality import MODEL_QUALITY
 from models.model_storage import MODEL_CONFIGURATIONS
-from models.parameter_storage import MODEL_PARAMETERS
+from models.parameter_storage import LORA_SETTINGS, MODEL_PARAMETERS
 
 
 logger = logging.getLogger(__name__)
@@ -2524,7 +2524,7 @@ class ModelProviderService:
             raise ProviderValidationError(str(payload["error"]))
         return payload
 
-    def detect_llama_loras(self, model_name, timeout=3):
+    def detect_llama_loras(self, model_name, timeout=3, *, reload=False):
         """Detect LoRA adapters loaded for a configured llama.cpp model."""
         configuration = self.saved_connection("llama.cpp")
         if not configuration:
@@ -2591,6 +2591,19 @@ class ModelProviderService:
                 "loras": [],
             }
 
+        if not reload:
+            saved = LORA_SETTINGS.value(str(model_name))
+            saved_loras = self._normalize_saved_loras(saved)
+            if saved_loras:
+                return {
+                    "configured": True,
+                    "online": True,
+                    "detected": True,
+                    "model": model_name,
+                    "loras": saved_loras,
+                    "source": "saved",
+                }
+
         try:
             adapters_payload = _get_json(
                 "/lora-adapters",
@@ -2613,7 +2626,108 @@ class ModelProviderService:
             "detected": bool(loras),
             "model": model_name,
             "loras": loras,
+            "source": "live",
         }
+
+    @staticmethod
+    def _normalize_saved_loras(saved):
+        if not isinstance(saved, dict):
+            return []
+        items = saved.get("loras")
+        if not isinstance(items, list):
+            return []
+        loras = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            raw_path = str(item.get("path") or item.get("name") or "").strip()
+            if not raw_path:
+                continue
+            name = str(
+                item.get("name") or Path(raw_path.replace("\\", "/")).name or raw_path
+            ).strip()
+            enabled = bool(item.get("enabled"))
+            try:
+                scale = float(item.get("scale", 0.0))
+            except (TypeError, ValueError):
+                scale = 0.0
+            if not enabled:
+                scale = 0.0
+            entry = {
+                "path": raw_path,
+                "name": name,
+                "enabled": enabled,
+                "scale": round(scale, 1),
+            }
+            lora_id = item.get("id")
+            if isinstance(lora_id, int) and not isinstance(lora_id, bool):
+                entry["id"] = lora_id
+            loras.append(entry)
+        return loras
+
+    def save_llama_lora_settings(self, model_name, loras):
+        """Persist LoRA switch/scale settings for one llama.cpp model."""
+        model_key = str(model_name or "").strip()
+        if not model_key:
+            raise ProviderValidationError("Model name is required.")
+        if not isinstance(loras, list):
+            raise ProviderValidationError("LoRA settings must be a list.")
+
+        normalized = []
+        for index, item in enumerate(loras):
+            if not isinstance(item, dict):
+                raise ProviderValidationError(f"LoRA entry {index + 1} is invalid.")
+            raw_path = str(item.get("path") or item.get("name") or "").strip()
+            if not raw_path:
+                raise ProviderValidationError(
+                    f"LoRA entry {index + 1} is missing a name."
+                )
+            name = str(
+                item.get("name") or Path(raw_path.replace("\\", "/")).name or raw_path
+            ).strip()
+            enabled = bool(item.get("enabled"))
+            try:
+                scale = float(item.get("scale", 0.0))
+            except (TypeError, ValueError) as error:
+                raise ProviderValidationError(
+                    f"LoRA scale for {name} is invalid."
+                ) from error
+            if not enabled:
+                scale = 0.0
+            entry = {
+                "path": raw_path,
+                "name": name,
+                "enabled": enabled,
+                "scale": round(scale, 1),
+            }
+            lora_id = item.get("id")
+            if isinstance(lora_id, int) and not isinstance(lora_id, bool):
+                entry["id"] = lora_id
+            normalized.append(entry)
+
+        payload = {"model": model_key, "loras": normalized}
+        LORA_SETTINGS.value(model_key, payload)
+        return payload
+
+    def _llama_lora_extra_body(self, provider, model):
+        """Return llama.cpp LoRA request body from saved per-model settings."""
+        if provider != "llama.cpp":
+            return {}
+        saved = LORA_SETTINGS.value(str(model))
+        loras = self._normalize_saved_loras(saved)
+        if not loras:
+            return {}
+        payload = []
+        for index, item in enumerate(loras):
+            scale = float(item.get("scale", 0.0)) if item.get("enabled") else 0.0
+            entry = {"scale": round(scale, 1)}
+            lora_id = item.get("id")
+            if isinstance(lora_id, int) and not isinstance(lora_id, bool):
+                entry["id"] = lora_id
+            else:
+                entry["id"] = index
+            payload.append(entry)
+        return {"lora": payload}
 
     @staticmethod
     def _model_entry_has_lora_data(entry):
@@ -2648,12 +2762,14 @@ class ModelProviderService:
             raw_path = str(item.get("path") or item.get("name") or item.get("id") or "").strip()
             if not raw_path:
                 continue
-            loras.append(
-                {
-                    "path": raw_path,
-                    "name": Path(raw_path.replace("\\", "/")).name or raw_path,
-                }
-            )
+            entry = {
+                "path": raw_path,
+                "name": Path(raw_path.replace("\\", "/")).name or raw_path,
+            }
+            lora_id = item.get("id")
+            if isinstance(lora_id, int) and not isinstance(lora_id, bool):
+                entry["id"] = lora_id
+            loras.append(entry)
         return loras
 
     def _completion_context(self, provider):
@@ -2849,6 +2965,10 @@ class ModelProviderService:
             dry_multiplier=dry_multiplier,
             seed=seed,
         )
+        extra_body = {
+            **self.local_extra_parameters(provider, extra_parameters),
+            **self._llama_lora_extra_body(provider, model),
+        }
         return self.catalog_client.sdk_client.chat_completion(
             spec,
             configuration.get("api_key"),
@@ -2857,7 +2977,7 @@ class ModelProviderService:
             base_url,
             parameters=parameters,
             timeout=timeout,
-            extra_body=self.local_extra_parameters(provider, extra_parameters),
+            extra_body=extra_body,
             attachments=attachments,
             documents=documents,
         )
@@ -2911,6 +3031,7 @@ class ModelProviderService:
         body_parameters = {
             **sdk._extra_body(spec, parameters),
             **self.local_extra_parameters(provider, extra_parameters),
+            **self._llama_lora_extra_body(provider, model),
         }
         combined_attachments = list(attachments or [])
         for document in (documents or []):
@@ -2999,7 +3120,10 @@ class ModelProviderService:
     ):
         """Yield chat response chunks as they are produced by the provider."""
         spec, configuration, base_url = self._completion_context(provider)
-        extra_body = self.local_extra_parameters(provider, extra_parameters)
+        extra_body = {
+            **self.local_extra_parameters(provider, extra_parameters),
+            **self._llama_lora_extra_body(provider, model),
+        }
         parameters = self._sampling_parameters(
             temperature,
             top_p,

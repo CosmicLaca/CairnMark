@@ -394,6 +394,10 @@ class ChatRequestWorkflow:
         filtered_extra = self.service.local_extra_parameters(
             provider, extra_parameters
         )
+        lora_extra = {}
+        lora_builder = getattr(self.service, "_llama_lora_extra_body", None)
+        if callable(lora_builder):
+            lora_extra = lora_builder(provider, model)
 
         def one(messages, attachments):
             body = {"model": model, "messages": messages}
@@ -405,6 +409,7 @@ class ChatRequestWorkflow:
                 }
             )
             body.update(filtered_extra)
+            body.update(lora_extra)
             if attachments:
                 body["attachments"] = [
                     {

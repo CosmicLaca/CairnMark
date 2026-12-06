@@ -3598,6 +3598,11 @@ class ChatController:
     def lora_adapters(self):
         """Return detected LoRA adapters for the selected llama.cpp model."""
         model_name = str(request.args.get("model") or "").strip()
+        reload = str(request.args.get("reload") or "").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+        }
         if not model_name:
             return (
                 jsonify(
@@ -3612,9 +3617,20 @@ class ChatController:
                 ),
                 400,
             )
-        result = self.service.detect_llama_loras(model_name)
+        result = self.service.detect_llama_loras(model_name, reload=reload)
         status_code = 200 if not result.get("error") else 502
         return jsonify(result), status_code
+
+    def save_lora_settings(self):
+        """Persist LoRA adapter switch/scale settings for one model."""
+        payload = request.get_json(silent=True) or {}
+        model_name = str(payload.get("model") or "").strip()
+        loras = payload.get("loras")
+        try:
+            saved = self.service.save_llama_lora_settings(model_name, loras)
+        except ProviderValidationError as error:
+            return jsonify({"error": str(error)}), 400
+        return jsonify({"message": "LoRA settings saved.", **saved})
 
 
 chat_controller = ChatController()
