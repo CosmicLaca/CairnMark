@@ -2847,37 +2847,66 @@
         return meters;
     };
 
-    const loraUsageFromRequestBody = (requestBody) => {
-        if (!requestBody) return [];
-        let body = requestBody;
-        if (typeof body === "string") {
-            try {
-                body = JSON.parse(body);
-            } catch (_error) {
-                return [];
-            }
+    const loraSettingsCache = new Map();
+
+    const getSavedLoraSettings = async (modelId) => {
+        const key = String(modelId || "").trim();
+        if (!key) return [];
+        if (loraSettingsCache.has(key)) return loraSettingsCache.get(key);
+        try {
+            const response = await fetch(`/chat/lora_settings?model=${encodeURIComponent(key)}`, {
+                headers: { Accept: "application/json" },
+            });
+            const result = await response.json().catch(() => ({}));
+            const loras = Array.isArray(result?.loras) ? result.loras : [];
+            loraSettingsCache.set(key, loras);
+            return loras;
+        } catch (_error) {
+            loraSettingsCache.set(key, []);
+            return [];
         }
-        if (!body || typeof body !== "object") return [];
-        const loras = Array.isArray(body.lora) ? body.lora : [];
-        return loras
-            .map((item, index) => {
-                const scale = Number(item?.scale);
-                if (!Number.isFinite(scale) || scale <= 0) return null;
-                const rawName = String(item?.name || item?.path || "").trim();
-                const name = rawName ? rawName.split(/[\\/]/).pop() : `LoRA ${item?.id ?? index}`;
-                return { name, scale: Math.round(scale * 10) / 10 };
-            })
-            .filter(Boolean);
     };
 
     const loraUsageTooltip = (items) =>
         `LoRA active:\n${items.map((item) => `${item.name}: scale ${item.scale}`).join("\n")}`;
 
-    const appendLoraUsageIcon = (metaRow, requestBody, afterEl = null) => {
+    const appendLoraUsageIcon = async (metaRow, requestBody, afterEl = null) => {
         if (!metaRow) return;
         metaRow.querySelector(".chat-lora-used-icon")?.remove();
-        const items = loraUsageFromRequestBody(requestBody);
-        if (!items.length) return;
+        let body = requestBody;
+        if (typeof body === "string") {
+            try {
+                body = JSON.parse(body);
+            } catch (_error) {
+                return;
+            }
+        }
+        if (!body || typeof body !== "object") return;
+        const loras = Array.isArray(body.lora) ? body.lora : [];
+        const active = loras
+            .map((item, index) => ({ item, index, scale: Number(item?.scale) }))
+            .filter(({ scale }) => Number.isFinite(scale) && scale > 0);
+        if (!active.length) return;
+
+        let saved = [];
+        const needsName = active.some(({ item }) => !String(item?.name || item?.path || "").trim());
+        if (needsName) {
+            saved = await getSavedLoraSettings(body.model || "");
+        }
+        const savedById = new Map();
+        saved.forEach((item, idx) => {
+            if (Number.isInteger(item?.id)) savedById.set(item.id, item);
+            if (!savedById.has(idx)) savedById.set(idx, item);
+        });
+
+        const items = active.map(({ item, index }) => {
+            const id = Number.isInteger(item?.id) ? item.id : index;
+            const savedItem = savedById.get(id) || {};
+            const rawName = String(item?.name || item?.path || savedItem?.name || savedItem?.path || "").trim();
+            const name = rawName ? rawName.split(/[\\/]/).pop() : `LoRA ${id}`;
+            return { name, scale: Math.round(Number(item.scale) * 10) / 10 };
+        });
+
         const icon = document.createElement("span");
         icon.className = "chat-lora-used-icon";
         const tooltip = loraUsageTooltip(items);
@@ -2900,7 +2929,7 @@
     const decorateLoraUsageIcons = (root = document) => {
         root.querySelectorAll('[data-action="request-body"][data-request-body]').forEach((bodyIcon) => {
             const metaRow = bodyIcon.closest(".chat-meta-row") || bodyIcon.parentElement;
-            appendLoraUsageIcon(metaRow, bodyIcon.getAttribute("data-request-body") || "", bodyIcon);
+            void appendLoraUsageIcon(metaRow, bodyIcon.getAttribute("data-request-body") || "", bodyIcon);
         });
     };
 
@@ -10354,6 +10383,7 @@
             if (!response.ok) {
                 throw new Error(result?.error || `Request failed (${response.status})`);
             }
+            loraSettingsCache.delete(modelId);
             clearLoraStatus();
             setLoraSaveVisible(true);
             closeLoraModal();

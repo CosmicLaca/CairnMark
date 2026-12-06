@@ -24,10 +24,11 @@ CairnMark puts local and hosted model providers in one browser interface. Reques
 - **Tabbed chats** and **response tabs**: run parallel conversations, and answer one prompt again with another model or settings.
 - **Context control:** manual history limit for small-context models (or send everything), manual and automatic compaction, undoable compaction, context metering, and 👍/👎 history control per reply.
 - **MCP tools:** llama.cpp-managed and CairnMark-managed servers side by side, optional import from OpenCode, per-request tool scope, and automatic start and stop of local endpoints.
-- **Rich replies:** syntax-highlighted code with save buttons, HTML preview in the bubble, document download cards, inline image, audio and video previews, and webpage link screenshots.
+- **Rich replies:** syntax-highlighted code with save buttons, HTML and SVG preview in the bubble, document download cards, inline image, audio and video previews, and webpage link screenshots.
 - **Model list:** capability flags (media, tools, reasoning) and relative speed ratings, both usable as filters.
 - **Attachments:** images, documents, audio, and video with FPS control and separate audio analysis, local or remote MinerU document processing, and a chat attachments accordion.
 - **Search on chat:** Auto or manual reponse #tags, keyword search and optional semantic search using local or remote embedding
+- **LoRA support** Setup LoRA adapters via llama.cpp and use or disable on the application
 
 ---
 

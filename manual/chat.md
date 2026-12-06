@@ -47,6 +47,20 @@ Provider buttons above the selector show one provider at a time. The icon row be
 
 <img src="chat-setup.jpg" width="30%" alt="Save setup button and saved form values">
 
+### 1.4 LoRA adapters (llama.cpp)
+
+Use **LoRA setup** below the model selector to manage LoRA adapters for the selected llama.cpp model.
+
+- **Open:** select **LoRA setup**. CairnMark checks the model on the configured llama.cpp server (`/v1/models`) for LoRA data. If no LoRA is detected for that model, the modal shows a message and no request is sent to the slower adapter endpoint.
+- **Load:** when LoRA data exists, saved LoRA settings for that model are loaded from the local database. If no saved settings exist yet, CairnMark reads the loaded adapters from llama.cpp (`/lora-adapters?model=...`).
+- **Reload LoRA list:** re-reads the current adapter list from llama.cpp and replaces the modal list.
+- **Controls:** each adapter row has an On/Off switch and a `scale` value (`0.1` step). Off sets scale to `0` and disables the input. On enables the input and sets scale to `1` by default (you can adjust it).
+- **Save LoRA setting:** stores the current switch/scale values per model in the local database.
+
+When sending a chat request, CairnMark checks the selected model's runtime `--lora` state on `/v1/models` first. The request body includes a `lora` key only when that runtime LoRA check confirms LoRA is available and saved settings exist for the model. Enabled adapters send their saved scale; disabled adapters send scale `0`.
+
+Assistant replies show a LoRA icon next to the request-body icon when any used LoRA scale is greater than `0` (tooltip shows LoRA names and scales). The LoRA setup frame also shows the same icon when saved LoRA settings exist for the selected model.
+
 ---
 
 ## 2. Generation controls
