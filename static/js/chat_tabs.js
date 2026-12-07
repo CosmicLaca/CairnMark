@@ -573,6 +573,16 @@ ${items.map((item, index) => {
             return params;
         };
 
+        const isTabFilteredParam = (key, value) => {
+            const name = String(key).toLowerCase();
+            if (name === "samplers" || name === "stream") return true;
+            if (name === "temperature" || name === "top_p" || name === "top_k" || name === "seed" || name === "min_p") return true;
+            if (value === null || value === undefined) return true;
+            if (typeof value === "string" && value.toLowerCase() === "none") return true;
+            return false;
+        };
+        const labelForTabParam = (key) => String(key).replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
         const closeTabMoreParams = () => { if (tabMoreParamsModal) tabMoreParamsModal.hidden = true; };
         const openTabMoreParams = async () => {
             if (!tabMoreParamsModal) return;
@@ -585,7 +595,8 @@ ${items.map((item, index) => {
             if (loading) loading.hidden = true;
             tabMoreParamsAvailable = params.length > 0;
             setTabMoreParamsButtonState(tabMoreParamsAvailable, state.moreParams && Object.keys(state.moreParams).length > 0 ? "Set" : (state.moreParamsUnset ? "Unset" : ""));
-            if (!params.length) {
+            const visible = params.filter((param) => !isTabFilteredParam(param.key, param.value));
+            if (!visible.length) {
                 const note = document.createElement("div");
                 note.className = "more-params-note";
                 note.textContent = "No parameters returned by the provider.";
@@ -595,23 +606,52 @@ ${items.map((item, index) => {
             }
             const grid = document.createElement("div");
             grid.className = "more-params-grid";
-            params.forEach((param) => {
+            visible.forEach((param) => {
                 const key = String(param?.key || param?.name || "");
                 if (!key) return;
-                const group = document.createElement("div");
-                group.className = "field-group";
+                const wrapper = document.createElement("div");
+                wrapper.className = "field-group more-params-field";
+                const labelRow = document.createElement("div");
+                labelRow.className = "more-params-label";
                 const label = document.createElement("label");
-                label.textContent = key;
-                label.htmlFor = `tab-more-param-${key}`;
-                const input = document.createElement("input");
-                input.type = "text";
-                input.id = `tab-more-param-${key}`;
-                input.dataset.tabParamKey = key;
+                label.textContent = labelForTabParam(key);
+                label.setAttribute("for", `tab-more-param-${key}`);
+                labelRow.appendChild(label);
+                wrapper.appendChild(labelRow);
+
                 const hasTab = state.moreParams && Object.prototype.hasOwnProperty.call(state.moreParams, key);
                 const saved = hasTab ? state.moreParams[key] : param?.value;
-                input.value = saved === undefined || saved === null ? "" : String(saved);
-                group.append(label, input);
-                grid.appendChild(group);
+
+                if (typeof param.value === "boolean" || typeof saved === "boolean") {
+                    const switchWrap = document.createElement("label");
+                    switchWrap.className = "more-params-switch";
+                    const input = document.createElement("input");
+                    input.type = "checkbox";
+                    input.checked = Boolean(saved);
+                    input.className = "more-params-switch-input";
+                    input.id = `tab-more-param-${key}`;
+                    input.name = key;
+                    input.dataset.tabParamKey = key;
+                    input.dataset.paramType = "boolean";
+                    const knob = document.createElement("span");
+                    knob.className = "more-params-switch-knob";
+                    switchWrap.append(input, knob);
+                    wrapper.appendChild(switchWrap);
+                } else {
+                    const input = document.createElement("input");
+                    if (typeof param.value === "number") {
+                        input.type = "number";
+                        input.step = Number.isInteger(param.value) ? "1" : "0.01";
+                    } else {
+                        input.type = "text";
+                    }
+                    input.id = `tab-more-param-${key}`;
+                    input.dataset.tabParamKey = key;
+                    input.dataset.paramType = typeof param.value === "number" ? "number" : "text";
+                    input.value = saved === undefined || saved === null ? "" : String(saved);
+                    wrapper.appendChild(input);
+                }
+                grid.appendChild(wrapper);
             });
             tabMoreParamsList.appendChild(grid);
             tabMoreParamsModal.hidden = false;
@@ -632,8 +672,19 @@ ${items.map((item, index) => {
             const next = {};
             tabMoreParamsList?.querySelectorAll("[data-tab-param-key]").forEach((input) => {
                 const key = input.dataset.tabParamKey || "";
-                const value = input.value;
-                if (key && value !== "") next[key] = value;
+                if (!key) return;
+                if (input.dataset.paramType === "boolean") {
+                    next[key] = !!input.checked;
+                    return;
+                }
+                const raw = String(input.value ?? "").trim();
+                if (raw === "") return;
+                if (input.dataset.paramType === "number") {
+                    const value = Number(raw);
+                    if (Number.isFinite(value)) next[key] = value;
+                    return;
+                }
+                next[key] = raw;
             });
             state.moreParams = next;
             state.moreParamsUnset = false;
