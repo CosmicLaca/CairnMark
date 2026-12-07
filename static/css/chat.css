@@ -5631,11 +5631,15 @@
     line-height: 1;
     padding: 0 2px;
     color: inherit;
-    opacity: 0.8;
+    opacity: 0.45;
 }
 
 .chat-tab-settings:hover,
 .chat-tab-settings:focus-visible {
+    opacity: 0.8;
+}
+
+.chat-tab-settings.is-enabled {
     opacity: 1;
 }
 
@@ -5889,6 +5893,16 @@
 .chat-tag-toggle { font-size: 12px; color: var(--ink, #233); }
 .chat-tag-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-muted, #5f6d66); }
 .chat-tag-embedding-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+
+#chat-tab-settings-modal .chat-tag-modal-content {
+  max-height: min(1200px, calc(100vh - 32px));
+  display: flex;
+  flex-direction: column;
+}
+#chat-tab-settings-modal .modal-body.chat-tag-modal-body {
+  overflow-y: auto;
+  min-height: 0;
+}
 
 .chat-tag-modal button.is-loading {
     position: relative;

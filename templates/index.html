@@ -958,6 +958,245 @@
   </div>
 </div>
 
+<div class="modal chat-tag-modal" id="chat-tab-settings-modal" data-chat-tab-settings-modal hidden aria-modal="true" role="dialog" aria-labelledby="chat-tab-settings-title">
+  <div class="modal-content chat-tag-modal-content">
+    <header class="modal-header chat-tag-modal-header">
+      <div class="chat-tag-modal-title-wrap">
+        <span class="modal-eyebrow">Per-tab setup</span>
+        <h2 id="chat-tab-settings-title"><span data-tab-settings-name>Chat 1</span> tab related settings</h2>
+        <p class="chat-tag-modal-subtitle">Individual tab related settings, overwrite the global system setting if enabled.</p>
+      </div>
+      <button type="button" class="close-modal-button" data-chat-tab-settings-close>&times;</button>
+    </header>
+
+    <div class="modal-body chat-tag-modal-body">
+      <section class="chat-tag-card">
+        <div class="chat-tag-card-body">
+          <div class="chat-tag-row chat-tag-row--switch">
+            <div class="chat-tag-row-text">
+              <span class="chat-tag-row-label">Enable tab setup</span>
+              <span class="chat-tag-row-hint">When off, this tab uses the global chat setup. When on, this tab uses the settings below.</span>
+            </div>
+            <button type="button" class="chat-save-original-switch" data-tab-settings-enabled role="switch" aria-checked="false" aria-label="Enable tab setup">
+              <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="chat-tag-card">
+        <div class="chat-tag-card-header">
+          <div>
+            <h3 class="chat-tag-card-title">Chat setup</h3>
+            <p class="chat-tag-card-desc">Same settings as the right sidebar. Default values come from the system-wide setup.</p>
+          </div>
+        </div>
+        <div class="chat-tag-card-body">
+          <div class="field-group">
+            <label for="tab-chat-model">Model</label>
+            <span class="field-hint">The active model used when this tab setup is enabled.</span>
+            <div class="select-shell">
+              <select id="tab-chat-model" name="tab_model" data-tab-chat-model>
+                {% for model in active_models %}
+                  <option value="{{ model.provider }}::{{ model.model }}" {% if chat_settings.model_name|trim == (model.provider ~ "::" ~ model.model)|trim %}selected{% endif %}>{{ model.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="chat-saved-bar chat-history-toolbar chat-lora-toolbar" aria-label="LoRA setup">
+            <div class="chat-saved-row chat-lora-toolbar-action">
+              <button type="button" class="save-metadata-button chat-lora-setup-button" data-tab-lora-setup>
+                <span aria-hidden="true">+</span>
+                LoRA setup
+              </button>
+            </div>
+            <div class="chat-lora-toolbar-copy">
+              <span class="chat-toolbar-kicker">Adapters</span>
+              <label>LoRA configuration</label>
+            </div>
+            <span class="chat-lora-saved-indicator" data-tab-lora-saved-indicator hidden aria-label="Saved LoRA settings"></span>
+          </div>
+
+          <div class="field-group chat-prompt-field">
+            <label for="tab-chat-system-prompt">System prompt</label>
+            <span class="field-hint">Instructions for the model.</span>
+            <div class="select-shell">
+              <select id="tab-saved-sp" class="chat-saved-prompts-select" data-tab-saved-sp>
+                <option value="">— select —</option>
+                {% for name in saved_system_prompts %}
+                  <option value="{{ name }}">{{ name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <textarea id="tab-chat-system-prompt" rows="4" data-tab-chat-system-prompt>{{ chat_settings.system_prompt }}</textarea>
+            <div class="chat-sp-actions">
+              <button type="button" class="save-metadata-button" data-tab-save-sp-open>
+                <span aria-hidden="true">◆</span>
+                Save system prompt
+              </button>
+              <button type="button" class="chat-delete-button" data-tab-delete-sp>
+                <span aria-hidden="true">×</span>
+                Delete system prompt
+              </button>
+            </div>
+          </div>
+
+          <fieldset class="field-group chat-parameters-field">
+            <legend>Generation parameters</legend>
+            <span class="field-hint">Leave a field empty to omit that parameter from the request.</span>
+            <div class="chat-parameter-grid">
+              <div class="field-group">
+                <label for="tab-chat-temperature">Temperature</label>
+                <input type="number" id="tab-chat-temperature" step="0.1" min="0" max="2" value="{{ chat_settings.temperature if chat_settings.temperature is not none else '' }}" data-tab-chat-temperature>
+              </div>
+              <div class="field-group">
+                <label for="tab-chat-top-p">Top P</label>
+                <input type="number" id="tab-chat-top-p" step="0.05" min="0" max="1" value="{{ chat_settings.top_p if chat_settings.top_p is not none else '' }}" data-tab-chat-top-p>
+              </div>
+              <div class="field-group">
+                <label for="tab-chat-top-k">Top K</label>
+                <input type="number" id="tab-chat-top-k" step="1" min="0" max="200" value="{{ chat_settings.top_k if chat_settings.top_k is not none else '' }}" data-tab-chat-top-k>
+              </div>
+              <div class="field-group">
+                <label for="tab-chat-seed">Seed</label>
+                <div class="chat-seed-control">
+                  <button type="button" class="chat-toggle-switch" data-tab-chat-seed-switch role="switch" aria-checked="{{ 'true' if chat_seed_settings.randomize_seed else 'false' }}" aria-label="Randomize seed" title="Randomize seed">
+                    <span class="chat-toggle-switch-track" aria-hidden="true"><span class="chat-toggle-switch-knob"></span></span>
+                    <span class="chat-toggle-switch-tooltip" role="tooltip">Randomize seed</span>
+                  </button>
+                  <input type="number" id="tab-chat-seed" step="1" min="-1" value="{{ chat_settings.seed if chat_settings.seed is not none else '' }}" data-tab-chat-seed>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="tab-chat-min-p">Min P</label>
+                <input type="number" id="tab-chat-min-p" step="0.01" min="0" max="1" value="{{ chat_settings.min_p if chat_settings.min_p is not none else '' }}" data-tab-chat-min-p>
+              </div>
+              <div class="field-group">
+                <label for="tab-chat-history-limit">Prev. messages</label>
+                <div class="chat-seed-control">
+                  <button type="button" class="chat-toggle-switch" data-tab-chat-history-switch role="switch" aria-checked="{{ 'true' if chat_history_settings.send_all_previous else 'false' }}" aria-label="Send all previous messages" title="Send all previous messages">
+                    <span class="chat-toggle-switch-track" aria-hidden="true"><span class="chat-toggle-switch-knob"></span></span>
+                    <span class="chat-toggle-switch-tooltip" role="tooltip">Send all previous messages</span>
+                  </button>
+                  <input type="number" id="tab-chat-history-limit" step="1" min="0" value="{{ chat_settings.history_limit if chat_settings.history_limit is not none else '' }}" data-tab-chat-history-limit>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="chat-more-params-row">
+            <button class="save-metadata-button chat-more-params-button" type="button" data-tab-more-params disabled>
+              <span class="more-params-cache-state" data-tab-more-params-led>
+                <span class="more-params-cache-led" aria-hidden="true"></span>
+                <span class="more-params-cache-tooltip" data-tab-more-params-led-tooltip role="tooltip"></span>
+              </span>
+              <span aria-hidden="true"></span>Set more parameters
+              <span class="more-params-state-sign" data-tab-more-params-state hidden>UNSET</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="modal-footer chat-tag-modal-footer">
+      <span class="chat-tag-modal-status" data-tab-settings-status aria-live="polite"></span>
+      <div class="chat-tag-modal-actions">
+        <button type="button" class="modal-cancel-button" data-chat-tab-settings-close>Cancel</button>
+        <button type="button" class="modal-save-button" data-tab-settings-save>
+          <span class="mcp-save-idle-icon" aria-hidden="true">✓</span>
+          <span data-tab-settings-save-label>Save setup</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div class="modal chat-tag-modal" id="tab-lora-modal" data-tab-lora-modal hidden aria-modal="true" role="dialog" aria-labelledby="tab-lora-modal-title">
+  <div class="modal-content chat-tag-modal-content">
+    <header class="modal-header chat-tag-modal-header">
+      <div class="chat-tag-modal-title-wrap">
+        <span class="modal-eyebrow">Model adapters</span>
+        <h2 id="tab-lora-modal-title">LoRA setup for <span data-tab-lora-model-name>selected model</span></h2>
+        <p class="chat-tag-modal-subtitle">Saved LoRA settings from local database for this tab. Adjust on/off and scale only (no detection/reload).</p>
+      </div>
+      <button type="button" class="close-modal-button" data-tab-lora-close>&times;</button>
+    </header>
+
+    <div class="modal-body chat-tag-modal-body">
+      <section class="chat-tag-card">
+        <div class="chat-tag-card-header">
+          <div>
+            <h3 class="chat-tag-card-title">Found LoRAs</h3>
+            <p class="chat-tag-card-desc">Adapters saved for the selected model.</p>
+          </div>
+          <div class="chat-lora-switch-header">
+            <span class="chat-tag-row-label">On/Off</span>
+          </div>
+        </div>
+
+        <div class="chat-tag-card-body">
+          <div class="chat-lora-status" data-tab-lora-status aria-live="polite"></div>
+          <div class="chat-lora-list" data-tab-lora-list></div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="modal-cancel-button" data-tab-lora-close>Close</button>
+      <button type="button" class="modal-save-button" data-tab-lora-save>Set</button>
+    </footer>
+  </div>
+</div>
+
+<div class="modal" id="tab-save-sp-modal" data-tab-save-sp-modal hidden aria-modal="true" role="dialog" aria-labelledby="tab-save-sp-title">
+  <div class="modal-content prompt-modal-content">
+    <header class="modal-header">
+      <div>
+        <span class="modal-eyebrow">Per-tab prompt</span>
+        <h2 id="tab-save-sp-title">Save system prompt</h2>
+        <p class="field-hint">Save this system prompt for the current tab setup.</p>
+      </div>
+      <button type="button" class="close-modal-button" data-tab-save-sp-close>&times;</button>
+    </header>
+    <div class="modal-body">
+      <div class="field-group">
+        <label for="tab-save-sp-name">Prompt name</label>
+        <input type="text" id="tab-save-sp-name" data-tab-save-sp-name maxlength="120" placeholder="Name">
+      </div>
+    </div>
+    <footer class="modal-footer">
+      <div class="chat-lora-footer-actions">
+        <button type="button" class="modal-cancel-button" data-tab-save-sp-close>Cancel</button>
+        <button type="button" class="modal-save-button" data-tab-save-sp-confirm>Save</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div class="modal" id="tab-more-params-modal" data-tab-more-params-modal hidden aria-modal="true" role="dialog" aria-labelledby="tab-more-params-title">
+  <div class="modal-content prompt-modal-content more-params-modal-content">
+    <header class="modal-header">
+      <div>
+        <span class="modal-eyebrow">Per-tab parameters</span>
+        <h2 id="tab-more-params-title">Set more parameters</h2>
+        <p class="field-hint">Shows system-wide saved parameters as defaults. Changes are used only for this tab.</p>
+      </div>
+      <button type="button" class="close-modal-button" data-tab-more-params-close>&times;</button>
+    </header>
+    <div class="modal-body more-params-body">
+      <div class="chat-lora-status" data-tab-more-params-status aria-live="polite"></div>
+      <div class="more-params-list" data-tab-more-params-list></div>
+    </div>
+    <footer class="modal-footer">
+      <div class="chat-lora-footer-actions">
+        <button type="button" class="modal-cancel-button" data-tab-more-params-unset>Unset</button>
+        <button type="button" class="modal-save-button" data-tab-more-params-set>Set</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
 <div class="modal chat-tag-modal" id="chat-tag-settings-modal" data-chat-tag-settings-modal hidden aria-modal="true" role="dialog" aria-labelledby="chat-tag-settings-title">
   <div class="modal-content chat-tag-modal-content">
     <header class="modal-header chat-tag-modal-header">
