@@ -5641,6 +5641,8 @@
 
 .chat-tab-settings.is-enabled {
     opacity: 1;
+    color: #b70000;
+    font-weight: bold;
 }
 
 .chat-tab-label {
