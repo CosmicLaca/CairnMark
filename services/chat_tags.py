@@ -20,7 +20,7 @@ def normalize_tags(text):
     raw = str(text or "").strip()
     if not raw:
         return ""
-    # Accept legacy "#tag" format and new semicolon/comma-separated keywords.
+
     if ";" in raw or "," in raw or "\n" in raw or "\r" in raw:
         parts = TAG_SPLIT_RE.split(raw)
     elif TAG_HASH_RE.search(raw):
@@ -37,7 +37,7 @@ def normalize_tags(text):
         token = TAG_WS_RE.sub("-", token).strip("-_")
         if not token:
             continue
-        # Keep keywords compact and useful for search/embedding.
+
         token = token[:80].strip("-_")
         if not token or token in seen:
             continue
@@ -151,7 +151,7 @@ class ChatTagService:
         if model_path.exists():
             candidates.append(str(model_path))
         candidates.append(model_name)
-        # dedupe preserving order
+
         seen = set()
         uniq = []
         for c in candidates:
@@ -166,7 +166,7 @@ class ChatTagService:
                 self._embedder_model = model_name
                 self._embedder_backend = "fastembed"
                 return self._embedder
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 last_error = exc
         raise RuntimeError(
             f"Embedding model '{model_name}' could not be loaded. "
@@ -182,17 +182,17 @@ class ChatTagService:
         root = embedding_root(self._get_app())
         model_path = root / model_name
 
-        # Prefer sentence-transformers for local HF/safetensors models.
+
         if self._is_hf_local_dir(model_path):
             try:
                 return self._load_sentence_transformer(model_name, model_path)
             except Exception:
-                # Fall back to FastEmbed if possible.
+
                 if self._has_onnx(model_path) or self._FASTEMBED_NAME_MAP.get(model_name):
                     return self._load_fastembed(model_name, model_path)
                 raise
 
-        # ONNX/local or supported FastEmbed model.
+
         if self._has_onnx(model_path) or self._FASTEMBED_NAME_MAP.get(model_name) or not model_path.exists():
             try:
                 return self._load_fastembed(model_name, model_path)
@@ -201,7 +201,7 @@ class ChatTagService:
                     return self._load_sentence_transformer(model_name, model_path)
                 raise
 
-        # Unknown local folder: try sentence-transformers, then FastEmbed.
+
         try:
             return self._load_sentence_transformer(model_name, model_path)
         except Exception:
@@ -221,7 +221,7 @@ class ChatTagService:
             except Exception:
                 vector = list(vector)
             return encode_embedding(vector)
-        # FastEmbed
+
         vectors = list(self._embedder.embed([text]))
         if not vectors:
             return b""

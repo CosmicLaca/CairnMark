@@ -52,7 +52,6 @@
     const chatContext = new window.CairnmarkChatContextState(
         window.CairnmarkChatMessageTokens
     );
-    // Keep token totals per tab so the context meters follow the active tab.
     const tabTokenState = new Map();
     Object.entries(window.CairnmarkChatTabTokens || {}).forEach(
         ([uuid, tokens]) => {
@@ -152,8 +151,6 @@
             messages.push(contextMessageData(element));
         });
         if (includeBefore && before) {
-            // A fork re-sends the clicked user request, so its tokens belong to
-            // the forked prompt even when the request predates compaction.
             messages.push(contextMessageData(before));
         }
         return messages;
@@ -357,7 +354,6 @@
     let reverseImageSource = "";
     let reverseImageIsExternal = false;
     const chatLocalFiles = new Map();
-    // Each tab owns its own attachment list, keyed by the tab's UUID.
     const tabAttachmentState = new Map();
     Object.entries(window.CairnmarkChatTabAttachments || {}).forEach(
         ([uuid, items]) => {
@@ -765,7 +761,6 @@
             });
         }
     } catch (error) {
-        // Discovery still works when browser storage is unavailable or invalid.
     }
     let mcpSettingsSequence = 0;
     let mcpDefaultTimeoutMs = 10000;
@@ -829,7 +824,6 @@
             );
             applyParameterHelp();
         } catch (error) {
-            // Keep server-rendered help and modal fallbacks when the local file is unavailable.
         }
         return parameterHelp;
     };
@@ -878,11 +872,7 @@
         wrapper.appendChild(button);
         return wrapper;
     };
-
-    // Toggle state per message
     const rawSource = new WeakMap();
-
-    // Floating hover preview keeps the embedded thumbnail size unchanged.
     let hoverPreviewEl = null;
     let hoverPreviewImg = null;
     let lastHoverPoint = null;
@@ -943,26 +933,16 @@
         if (hoverPreviewEl) hoverPreviewEl.hidden = true;
         lastHoverPoint = null;
     };
-
-    // Capture phase catches scrolling inside the chat history container too.
     window.addEventListener("scroll", hideHoverPreview, true);
     document.addEventListener("cairnmark:navigation-before", () => {
         window.removeEventListener("scroll", hideHoverPreview, true);
     }, { once: true });
-
-    // Server-rendered preview thumbnails (initial page load) do not get the
-    // per-element hover listeners attached by appendMessage, so delegate.
-    // Wire up any server-rendered audio players.
     document.querySelectorAll(".chat-audio-player").forEach((item) => {
         chatMedia.wire(item, "audio");
     });
-
-    // Wire up any server-rendered video players.
     document.querySelectorAll(".chat-video-player").forEach((item) => {
         chatMedia.wire(item, "video");
     });
-
-    // Auto-rewind native video players on end.
     document.querySelectorAll("video.chat-user-media-player").forEach((video) => {
         video.addEventListener("ended", () => { video.currentTime = 0; });
     });
@@ -1397,7 +1377,6 @@
                 try {
                     label = new URL(url).hostname || label;
                 } catch (error) {
-                    // The Markdown renderer already validates the URL.
                 }
                 const player = chatMedia.createAudio(
                     url,
@@ -2148,8 +2127,6 @@
             chatTagDeleteResponseBtn.textContent = original;
         }
     });
-
-    // ---- Chat search ----
     const chatSearchInput = document.querySelector("[data-chat-search-input]");
     const chatSearchSubmit = document.querySelector("[data-chat-search-submit]");
     const chatSearchTargetBody = document.querySelector("[data-chat-search-target-body]");
@@ -2218,7 +2195,6 @@
         if (terms.length) return terms;
         const raw = String(query || "").trim();
         if (!raw) return [];
-        // If all unquoted terms were stopwords, keep original positive terms for highlighting.
         const fallback = [];
         const re2 = /([+-]?)(?:"([^"]+)"|(\S+))/g;
         while ((m = re2.exec(raw)) !== null) {
@@ -2368,7 +2344,7 @@
         }
         const idSet = new Set((matchIds || []).map((id) => String(id)));
         const visible = new Set();
-        chatSearchMatchedAssistantByGroup = new Map(); // tabsRoot -> first matched tabId
+        chatSearchMatchedAssistantByGroup = new Map();
         const groupsWithUserOnlyMatch = new Set();
 
         activeChatHistory?.querySelectorAll(".chat-message").forEach((msg) => {
@@ -2391,9 +2367,6 @@
                 }
             }
         });
-
-        // If user matched inside a response-tabs group context, we need to know which group.
-        // User messages are not inside .chat-response-tabs; handle by checking their assistant children groups.
         activeChatHistory?.querySelectorAll(".chat-message--user").forEach((u) => {
             const uid = u.dataset.messageId;
             if (!uid || !idSet.has(String(uid))) return;
@@ -2403,8 +2376,6 @@
                 if (root) groupsWithUserOnlyMatch.add(root);
             });
         });
-
-        // Activate matched assistant tab; if only user matched, keep default (snapshot).
         groupsWithUserOnlyMatch.forEach((root) => {
             if (chatSearchMatchedAssistantByGroup.has(root)) {
                 activateChatSearchResponseTab(root, chatSearchMatchedAssistantByGroup.get(root));
@@ -2526,7 +2497,7 @@
                 });
                 const data = await response.json();
                 if (response.ok && data.settings) setChatTagSettings(data.settings);
-            } catch (_) { /* ignore */ }
+            } catch (_) { }
         }, 300);
     };
 
@@ -2597,8 +2568,6 @@
         const msgs = Array.from(activeChatHistory?.querySelectorAll(".chat-message--assistant") || []);
         const hasTags = msgs.some((m) => String(m.dataset.tags || "").trim().length > 0);
         const hasEmbeddings = msgs.some((m) => String(m.dataset.tagState || "") === "tags_embedded");
-
-        // #Tags switch
         if (chatSearchTargetTags) {
             chatSearchTargetTags.disabled = !hasTags;
             chatSearchTargetTags.classList.toggle("is-disabled", !hasTags);
@@ -2610,8 +2579,6 @@
                 chatSearchTargetTags.setAttribute("aria-checked", wantTags ? "true" : "false");
             }
         }
-
-        // Semantic/exact mode switch
         if (chatSearchMode) {
             const canSemantic = hasEmbeddings;
             chatSearchMode.disabled = !canSemantic;
@@ -2627,8 +2594,6 @@
                 if (label) label.textContent = wantSemantic ? "Semantic search" : "Exact search";
             }
         }
-
-        // If both Body and Tags ended up false, keep Body on? No - user only said force tags false.
         updateChatSearchSubmitState();
     };
     window.syncChatSearchAvailability = syncChatSearchAvailability;
@@ -3182,7 +3147,6 @@
                 const bodyIcon = document.createElement("span");
                 bodyIcon.className = "chat-prompt-icon";
                 bodyIcon.setAttribute("data-action", "request-body");
-                // Ensure the request_body is stored as a string in the attribute
                 bodyIcon.setAttribute("data-request-body", typeof meta.request_body === "string" ? meta.request_body : JSON.stringify(meta.request_body));
                 bodyIcon.title = "Show API request body";
                 const bodyImg = document.createElement("img");
@@ -3294,7 +3258,6 @@
             div.classList.add("chat-message--has-audio");
         }
             const previewMedia = (meta && Array.isArray(meta.preview_media)) ? meta.preview_media : [];
-            // Audio player (composer style) placed below the role label.
             const audioMedia = previewMedia.filter((m) => m && m.type === "audio");
             audioMedia.forEach((item) => {
                 const src = item.url || (item.filename ? `/chat/preview/${encodeURIComponent(item.filename)}` : null);
@@ -3516,9 +3479,6 @@
         replaceChatLocalFiles([]);
         activeChatHistory.replaceChildren(activeEmptyStateEl);
         const list = messages || [];
-        // Group assistant variants by parent across the full list so forked
-        // responses that were appended later (non-consecutive in DB order) are
-        // rendered together at their first occurrence.
         const keyByMsg = new WeakMap();
         for (let i = 0; i < list.length; i++) {
             const m = list[i];
@@ -3642,8 +3602,6 @@
                 });
             }
         }
-        // Re-render markdown after dynamic load/import so code block actions
-        // (Show/accordion/save/copy) are in a clean, consistent state.
         activeChatHistory.querySelectorAll(
             ".chat-message--assistant .chat-content.markdown-content"
         ).forEach((contentEl) => {
@@ -3822,9 +3780,6 @@
         const value = converter(raw);
         return Number.isFinite(value) ? value : null;
     };
-
-    // Only these fields belong to the saved chat setup; modal overrides are
-    // session-only and must never be persisted by Save setup.
     const setupSettings = () => ({
         model: modelSelect?.value || "",
         system_prompt: systemPromptEl?.value || "",
@@ -3954,7 +3909,6 @@
                         content: payload.content,
                     };
                     replaceChatLocalFiles(payload.attachments || []);
-                    // Update the already-rendered document icon? Not needed.
                 } catch (error) {
                     if (loadingEl && loadingEl.element) loadingEl.element.remove();
                     window.alert(`Document processing failed: ${error}`);
@@ -4124,7 +4078,6 @@
                 try {
                     await api.request("/chat/abort", { method: "POST" });
                 } catch (error) {
-                    // Ignore abort persistence failures.
                 }
                 return;
             }
@@ -4162,7 +4115,6 @@
                 try {
                     await api.request("/chat/abort", { method: "POST" });
                 } catch (error) {
-                    // Ignore abort persistence failures.
                 }
                 return;
             }
@@ -4229,7 +4181,6 @@
          }
          let bar = tabsRoot ? tabsRoot.querySelector(".chat-response-tab-bar") : null;
          let panels = tabsRoot ? tabsRoot.querySelector(".chat-response-tab-panels") : null;
-         // Resolve the original assistant bubble to read its persisted request body.
          let originalAssistantEl = assistantEl;
          if (tabsRoot) {
              const firstPanel = tabsRoot.querySelector(".chat-response-tab-panel");
@@ -4285,9 +4236,6 @@
          if (Object.keys(modelParams).length > 0) {
              requestBody.model_params = modelParams;
          }
-
-         // Carry over attachments from the original request body, dropping the
-         // key when the selected model cannot handle the media type.
          try {
              const bodyEl = originalAssistantEl
                  ? originalAssistantEl.querySelector("[data-request-body]")
@@ -4333,7 +4281,6 @@
                  }
              }
          } catch (error) {
-             // Ignore malformed persisted request bodies.
          }
 
          let finalPayload = null;
@@ -5240,8 +5187,6 @@
         moreParamsContent.appendChild(grid);
         updateMoreParamsSign();
     };
-
-    // Read the applied modal inputs; Cancel removes them so nothing is sent.
     const collectMoreParams = () => {
         const params = {};
         if (!moreParamsContent) return params;
@@ -5257,7 +5202,6 @@
             if (input.type === "number") {
                 const value = Number(raw);
                 if (Number.isFinite(value)) {
-                    // <=0 means "unset" for token limits; omit from request body.
                     if ((key === "max_tokens" || key === "n_predict") && value <= 0) {
                         return;
                     }
@@ -5270,17 +5214,12 @@
                     params[key] = JSON.parse(raw);
                     return;
                 } catch (error) {
-                    // Fall through and send the text unchanged.
                 }
             }
             params[key] = raw;
         });
         return params;
     };
-
-    // Mirror the modal state on the button: SET when inputs exist and will be
-    // sent with the next request, UNSET when the modal is empty and any
-    // parameters are ignored. Hidden while the button is disabled.
     const updateMoreParamsSign = () => {
         if (!moreParamsStateSign) return;
         if (!moreParamsBtn || moreParamsBtn.disabled) {
@@ -5322,8 +5261,6 @@
         moreParamsCacheState.setAttribute("aria-label", tooltip);
         moreParamsCacheState.hidden = false;
     };
-
-    // ---- Tag generation parameters modal ----
     const chatTagParamsModal = document.querySelector("[data-chat-tag-params-modal]");
     const chatTagParamsOpenBtn = document.querySelector("[data-chat-tag-params-open]");
     const chatTagParamsTitle = document.querySelector("[data-chat-tag-params-title]");
@@ -5507,7 +5444,6 @@
             );
             renderMoreParams((payload && payload.params) || {});
             renderMoreParamsCapabilitySigns(payload?.modalities, payload?.chat_template_caps);
-            // Parameters arrived; keep spinner visible while reading GGUF metadata.
             setMoreParamsLoading(true, "Getting metadata...");
             try {
                 const metadata = await api.request(
@@ -5515,7 +5451,6 @@
                 );
                 renderMoreParamsMoeSign(metadata && metadata.moe);
             } catch (metadataError) {
-                // Metadata is optional; keep loaded parameters visible.
                 renderMoreParamsMoeSign((payload && payload.moe) || 0);
             }
             setMoreParamsLoading(false);
@@ -5531,11 +5466,6 @@
             updateMoreParamsSign();
         }
     };
-
-    // Media upload icons shown under the message input, driven by the saved
-    // modalities for the selected local model. Icons only: no click handling yet.
-    // The document icon is always available (document processing is assumed to
-    // be supported by every model), so it is rendered first in every state.
     const DOCUMENT_UPLOAD_ICON = {
         key: "document",
         icon: "support-document.svg",
@@ -5601,7 +5531,6 @@
     const renderMediaUploads = (modalities) => {
         if (!mediaUploadsEl) return;
         mediaUploadsEl.replaceChildren();
-        // Document upload is always shown, regardless of model modalities.
         mediaUploadsEl.appendChild(createMediaUploadButton(DOCUMENT_UPLOAD_ICON));
         const active = MEDIA_UPLOAD_ICONS.filter(
             (item) => modalities && modalities[item.key] === true
@@ -6748,13 +6677,9 @@
                 cacheDefinitions = true;
             }
         } catch (error) {
-            // Fall back to the universal default schema when no service-specific
-            // settings file exists. Do not cache that fallback under the service
-            // name, so a schema added later is discovered without a page reload.
             if (name !== "default") {
                 definitions = await loadMcpSetupDefinitions("default");
             } else {
-                // Most stdio MCP services do not require service-specific settings.
             }
         }
         if (cacheDefinitions) mcpSetupDefinitions.set(name, definitions);
@@ -6976,7 +6901,6 @@
                 JSON.stringify(Array.from(knownLlamaTools.values()))
             );
         } catch (error) {
-            // The live list remains available for this page when storage is blocked.
         }
     };
 
@@ -7313,7 +7237,6 @@
             });
             controls.appendChild(setupButton);
         } catch (error) {
-            // Service-specific configuration is optional.
         }
 
         const toolList = document.createElement("div");
@@ -8256,8 +8179,6 @@
                     },
                 };
             }
-
-            // Binary document compatible with MinerU.
             const dataUrl = await readFileAsDataURL(file);
             const parts = dataUrl.split(",");
             const mime = file.type || mimeForName(file.name);
@@ -8568,8 +8489,6 @@
             showMoreParamsNote("Additional parameters are only available for local providers (llama.cpp, vLLM).");
             return;
         }
-
-        // Keep the saved inputs untouched when the same model's modal is reopened.
         if (moreParamsModelKey === modelValue && moreParamsContent && moreParamsContent.children.length > 0) {
             setMoreParamsLoading(false);
             moreParamsModal.hidden = false;
@@ -8578,8 +8497,6 @@
 
         moreParamsModal.hidden = false;
         resetMoreParamsModal();
-
-        // Yield to the browser so the loading spinner paints before fetching.
         setMoreParamsLoading(true, "Loading parameters…");
         await new Promise((resolve) => setTimeout(resolve, 0));
         await loadMoreParams(provider, model);
@@ -8617,7 +8534,6 @@
             if (moreParamsDeleteBtn) moreParamsDeleteBtn.disabled = false;
             return;
         }
-        // Re-read from the provider; the fresh defaults are cached again.
         await loadMoreParams(provider, model);
         if (moreParamsDeleteBtn) moreParamsDeleteBtn.disabled = false;
     };
@@ -8714,8 +8630,6 @@
             window.alert(`Save failed: ${error}`);
         }
     };
-
-    // Render server-side assistant messages as markdown in every tab.
     document.querySelectorAll(
         ".chat-history .chat-message--assistant .chat-content"
     ).forEach((el) => {
@@ -9457,12 +9371,8 @@
             savedSpSelect.dispatchEvent(new Event("change", { bubbles: true }));
         }
     };
-
-    // A manual edit is no longer associated with the loaded saved prompt.
     systemPromptEl?.addEventListener("input", clearSavedSystemPrompt);
     systemPromptEl?.addEventListener("change", clearSavedSystemPrompt);
-
-    // Handle message-header actions and prompt/request-body modals (delegated).
     document.addEventListener("click", (event) => {
         const useModelButton = event.target.closest("[data-chat-use-model]");
         if (useModelButton) {
@@ -9514,8 +9424,6 @@
             modelStateInitialized = true;
         }
     }
-
-    // Keep the always-available document icon visible from first paint.
     void loadParameterHelp();
     void loadToolGlobalState();
     renderMediaUploads(null);
@@ -9634,7 +9542,6 @@
                 const defaultId = userEl && userEl.dataset
                     ? (userEl.dataset.defaultResponse || "0")
                     : "0";
-                // default tab activation
                 let defaultIdx = "0";
                 if (defaultId && defaultId !== "0") {
                     panels.querySelectorAll(".chat-response-tab-panel").forEach((p) => {
@@ -9691,7 +9598,6 @@
         const normalized = String(lang || "text").toLowerCase().trim() || "text";
         const extMap = await getCodeExtensionMap();
         const rawExt = String(extMap[normalized] || "txt").trim() || "txt";
-        // Treat common special names as filenames.
         const specialFilenames = new Set(["Dockerfile", "Makefile"]);
         const treatAsFilename = specialFilenames.has(rawExt)
             || (!rawExt.includes(".") && /^[A-Z]/.test(rawExt) && rawExt === rawExt[0].toUpperCase() + rawExt.slice(1) && !/^[a-z0-9]+$/.test(rawExt) && !/^[A-Z0-9]+$/.test(rawExt));
@@ -9788,7 +9694,6 @@
 
     const extractSvgSources = (value) => {
         let text = stripLeakedThinkTags(String(value || ""));
-        // Remove stray fenced-code wrappers accidentally left inside the block.
         text = text.replace(/^```[a-zA-Z0-9_-]*\s*\n?/i, "").replace(/\n?```\s*$/i, "").trim();
         const matches = [];
         const re = /<svg\b[\s\S]*?<\/svg>/gi;
@@ -9989,7 +9894,6 @@
                         body: { message_id: messageId, feedback: value },
                     });
                 } catch (error) {
-                    // Keep UI state; next interaction can retry.
                 }
             }
             return;
@@ -10239,8 +10143,6 @@
             copyBtn.classList.remove("is-copied");
         }, 1500);
     });
-
-    // ---- LoRA setup modal ----
     const loraSetupButton = document.querySelector("[data-chat-lora-setup]");
     const loraModal = document.querySelector("[data-chat-lora-modal]");
     const loraModelNameEl = document.querySelector("[data-chat-lora-model-name]");
@@ -10393,7 +10295,6 @@
             indicator.appendChild(img);
             indicator.hidden = false;
         } catch (_error) {
-            // No indicator when saved settings cannot be loaded.
         }
     };
 
@@ -10508,10 +10409,6 @@
     void refreshLoraSavedIndicator();
 
     decorateLoraUsageIcons(document);
-
-    // Scroll every loaded tab's chat body to the newest message, not just
-    // the initially active one. Server-rendered panels already contain all
-    // their messages at this point, so each container has its final height.
     document.querySelectorAll(".chat-history").forEach((history) => {
         history.scrollTop = history.scrollHeight;
     });

@@ -3,12 +3,13 @@
 import argparse
 import os
 import signal
-import sqlite3
 import subprocess
 import sys
 import time
-from datetime import date
 from pathlib import Path
+from sqlite3 import Error as DatabaseError
+
+from models.update_storage import UpdateStorage
 
 
 UPDATE_REPOSITORY = "https://github.com/CosmicLaca/CairnMark.git"
@@ -74,7 +75,7 @@ def stop_parent(pid):
 
 
 def _assert_allowed(command, project_root):
-    # Local import keeps detached helper self-contained.
+
     from services.command_policy import is_internal_update_command
 
     if not is_internal_update_command(command, project_root=project_root):
@@ -121,35 +122,8 @@ def git_pull(project_root, output):
 
 
 def record_result(database, *, commit="", error=""):
-    """Record updater completion without importing potentially replaced code."""
-    with sqlite3.connect(database, timeout=10) as connection:
-        if error:
-            connection.execute(
-                """
-                UPDATE application_updates
-                SET update_in_progress = 0,
-                    last_error = ?,
-                    updated_at = CURRENT_TIMESTAMP
-                WHERE id = 1
-                """,
-                (error,),
-            )
-        else:
-            connection.execute(
-                """
-                UPDATE application_updates
-                SET last_checked_date = ?,
-                    local_commit = ?,
-                    remote_commit = ?,
-                    update_available = 0,
-                    update_in_progress = 0,
-                    last_error = '',
-                    last_update_at = CURRENT_TIMESTAMP,
-                    updated_at = CURRENT_TIMESTAMP
-                WHERE id = 1
-                """,
-                (date.today().isoformat(), commit, commit),
-            )
+    """Record updater completion through the persistence boundary."""
+    UpdateStorage.record_result(database, commit=commit, error=error)
 
 
 def restart(project_root, dev_mode, output):
@@ -205,12 +179,12 @@ def main():
         output.flush()
         try:
             commit = git_pull(project_root, output)
-        except Exception as exc:  # noqa: BLE001 - persist helper failures
+        except Exception as exc:
             error = str(exc)
             output.write(f"Update failed: {error}\n")
         try:
             record_result(database, commit=commit, error=error)
-        except sqlite3.Error as exc:
+        except DatabaseError as exc:
             output.write(f"Could not save update status: {exc}\n")
         output.flush()
         if error:
@@ -222,7 +196,7 @@ def main():
             output.write(f"{restart_error}\n")
             try:
                 record_result(database, error=restart_error)
-            except sqlite3.Error as database_error:
+            except DatabaseError as database_error:
                 output.write(f"Could not save restart failure: {database_error}\n")
             output.flush()
             return 1
@@ -236,7 +210,7 @@ def main():
             output.write(f"{restart_error}\n")
             try:
                 record_result(database, error=restart_error)
-            except sqlite3.Error as database_error:
+            except DatabaseError as database_error:
                 output.write(f"Could not save restart failure: {database_error}\n")
             output.flush()
             return 1

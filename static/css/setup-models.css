@@ -1,6 +1,6 @@
-/* Provider cards, configuration dialogs, and model controls. */
 
-/* Modal styles */
+
+
 .modal {
     display: none;
     position: fixed;
@@ -129,7 +129,7 @@
 .model-list-content {
     flex: 1;
     overflow-y: auto;
-    max-height: calc(400px - 40px); /* Adjust for header height */
+    max-height: calc(400px - 40px);
 }
 
 .model-list ul {
@@ -155,7 +155,7 @@
     flex: 1;
 }
 
-/* Toggle switch styles */
+
 .switch {
     position: relative;
     display: inline-block;
@@ -201,12 +201,12 @@ input:checked + .slider:before {
     transform: translateX(15px);
 }
 
-/* Body class when modal is open */
+
 body.modal-open {
     overflow: hidden;
 }
 
-/* Responsive adjustments */
+
 @media (max-width: 768px) {
     .modal-content {
         margin: 10% auto;
@@ -227,7 +227,7 @@ body.modal-open {
     }
 }
 
-/* Extra large screens */
+
 @media (min-width: 1920px) {
     .modal-content {
         width: 60%;
@@ -236,7 +236,7 @@ body.modal-open {
 }
 
 
-/* Model provider workspace */
+
 .provider-browser {
     margin-bottom: 20px;
 }
@@ -290,7 +290,7 @@ body.modal-open {
     padding-inline: 7px;
 }
 
-/* Connection state affects only the numbered provider badge. */
+
 .provider-tab[data-provider-tab].provider-tab--offline > span {
     color: #71837b;
     border-color: rgba(238, 243, 233, 0.14);
@@ -780,7 +780,7 @@ body.modal-open {
     cursor: not-allowed;
 }
 
-/* Provider setup modal */
+
 .model-setup-modal {
     inset: 0;
     width: auto;

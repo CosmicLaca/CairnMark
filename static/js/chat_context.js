@@ -40,9 +40,6 @@
             const limit = rawLimit ? Number.parseInt(rawLimit, 10) : Number.NaN;
             if (allPrevious || !Number.isFinite(limit)) return active;
             if (keepCurrent) {
-                // Mirror the server's selected_history(keep_current=True): the
-                // current message is always kept and the limit applies only
-                // to the messages before it.
                 const current = active.slice(-1);
                 const previous = active.slice(0, -1);
                 if (limit <= 0) return current;

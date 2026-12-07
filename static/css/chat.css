@@ -1,4 +1,4 @@
-/* Home conversation console. Shared controls come from workspace-components.css. */
+
 
 .chat-layout {
     display: grid;
@@ -520,7 +520,7 @@
     display: none;
 }
 
-/* Floating hover preview: never changes the size of the embedded thumbnail. */
+
 .chat-hover-preview {
     position: fixed;
     z-index: 10000;
@@ -1793,7 +1793,7 @@
     border-collapse: collapse;
 }
 
-/* Let rendered content influence column widths while keeping the table in-bubble. */
+
 .chat-message--assistant .chat-content.markdown-content table {
     width: 100%;
     min-width: 0;
@@ -4386,7 +4386,7 @@
     left: auto;
 }
 
-/* The first two rows open downward so their help stays clear of the modal header. */
+
 .more-params-grid > .more-params-field:nth-child(-n + 12) .chat-info-tooltip {
     top: calc(100% + 9px);
     bottom: auto;
@@ -4781,7 +4781,7 @@
     font-size: 0.82rem;
 }
 
-/* Help panels near the card edge open leftwards so they stay inside the setup card. */
+
 .chat-parameter-label--end .chat-info-tooltip {
     right: -8px;
     left: auto;
@@ -4846,10 +4846,7 @@
     }
 }
 
-/*
- * Keep the 2880 physical-pixel breakpoint consistent when browser/Windows
- * scaling reduces the viewport's CSS-pixel width.
- */
+
 @media (min-width: 2881px),
        (min-width: 2305px) and (min-resolution: 1.25dppx),
        (min-width: 1921px) and (min-resolution: 1.5dppx),
@@ -5593,7 +5590,7 @@
     display: none;
 }
 
-/* Chat tabs */
+
 .chat-tabs {
     display: grid;
 }
@@ -5694,7 +5691,7 @@
 }
 
 
-/* Response variant tabs (forked answers) */
+
 .chat-response-tabs {
     display: flex;
     flex-direction: column;
@@ -5726,7 +5723,7 @@
     display: block;
 }
 
-/* Fork modal */
+
 .chat-fork-modal {
     position: fixed;
     inset: 0;
@@ -5771,7 +5768,7 @@
     padding: 12px;
 }
 
-/* ---- Chat tag button ---- */
+
 .chat-tag-separator {
     width: 1px;
     height: 18px;
@@ -5821,7 +5818,7 @@
 .chat-tag-btn[data-tag-state="no_tags"] { opacity: 0.55; }
 .chat-tag-btn.is-auto[data-tag-state="no_tags"] { opacity: 0.35; }
 
-/* ---- Chat search bar ---- */
+
 .chat-search-bar {
     display: flex;
     flex-wrap: wrap;
@@ -5879,14 +5876,14 @@
 .chat-search-hidden { display: none !important; }
 .chat-search-current { outline: 2px solid rgba(31,88,70,.35); outline-offset: 2px; }
 
-/* ---- Tag modal ---- */
+
 .chat-tag-modal .modal-content { max-width: 720px; }
 .chat-tag-section-title { margin: 10px 0 6px; font-size: 13px; }
 .chat-tag-embedding-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 8px 0; }
 .chat-tag-embedding-grid input { width: 100%; }
 .chat-tag-response-actions { display: flex; gap: 8px; margin-top: 8px; }
 
-/* ---- Tag modal formatting ---- */
+
 .chat-tag-modal-content { max-width: 760px; width: min(760px, 92vw); }
 .chat-tag-settings-group { display: flex; flex-direction: column; gap: 8px; }
 .chat-tag-settings-group label { font-size: 12px; color: var(--ink-muted, #5f6d66); }
@@ -5928,7 +5925,7 @@
     animation: chat-tag-spin .7s linear infinite;
 }
 
-/* ---- Tag settings switches ---- */
+
 .chat-tag-switch-row {
     display: flex;
     align-items: center;
@@ -5942,7 +5939,7 @@
     cursor: not-allowed;
 }
 
-/* ---- Search bar switches ---- */
+
 .chat-search-switch-stack {
     gap: 2px;
     align-items: center;
@@ -5958,7 +5955,7 @@
     transform-origin: center;
 }
 
-/* ---- Search submit button ---- */
+
 .chat-search-submit {
     border: 1px solid #7ab987;
     background: #dff3e3;
@@ -5985,7 +5982,7 @@
     outline-offset: 1px;
 }
 
-/* ---- Search bar separators ---- */
+
 .chat-search-sep {
     width: 1px;
     height: 40px;
@@ -5994,7 +5991,7 @@
     align-self: center;
 }
 
-/* ---- Search submit composite control (semantic toggle + search button) ---- */
+
 .chat-search-submit-control {
     display: inline-flex;
     align-items: stretch;
@@ -6057,7 +6054,7 @@
     box-shadow: 0 0 0 2px rgba(95, 166, 114, 0.15);
 }
 
-/* ---- Search word highlight ---- */
+
 .chat-search-mark {
     background: rgba(255, 235, 59, 0.55);
     color: inherit;
@@ -6066,7 +6063,7 @@
     box-shadow: inset 0 -1px 0 rgba(202, 138, 4, 0.35);
 }
 
-/* ---- Search submit disabled ---- */
+
 .chat-search-submit:disabled,
 .chat-search-submit-control .chat-search-submit:disabled {
     cursor: not-allowed;
@@ -6077,7 +6074,7 @@
     background: transparent;
 }
 
-/* ---- Merged search input + search button ---- */
+
 .chat-search-merged {
     display: flex;
     align-items: flex-end;
@@ -6111,7 +6108,7 @@
     border-color: #5fa672;
 }
 
-/* ---- Tag & search settings modal redesign ---- */
+
 .chat-tag-modal-content {
     max-width: 820px;
     width: min(820px, 94vw);
@@ -6244,7 +6241,7 @@
     .chat-tag-row { align-items: center; }
 }
 
-/* ---- LoRA setup modal ---- */
+
 .chat-lora-reload-button {
     margin-right: auto;
 }
@@ -6357,7 +6354,7 @@
     background: rgba(215, 224, 219, 0.2);
 }
 
-/* ---- Tag generation params button ---- */
+
 .chat-tag-params-row {
     display: flex;
     align-items: center;
@@ -6369,7 +6366,7 @@
     padding: 6px 12px;
 }
 
-/* ---- Response tag delete button ---- */
+
 .chat-tag-delete-response {
     margin-right: auto;
     color: #b04a39;

@@ -140,7 +140,7 @@ class ModelQualityRepository:
         if not key or not self.store.path().exists():
             return None
         candidates = [key]
-        # Legacy rows were stored without provider qualification.
+
         if provider is not None and model_name:
             plain = str(model_name or "").strip()
             if plain and plain not in candidates:

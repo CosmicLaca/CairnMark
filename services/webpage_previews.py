@@ -116,7 +116,7 @@ class WebpagePreviewService:
         for options in ({}, {"channel": "chrome"}, {"channel": "msedge"}):
             try:
                 return playwright.chromium.launch(headless=True, **options)
-            except Exception as error:  # noqa: BLE001
+            except Exception as error:
                 last_error = error
         raise last_error
 
@@ -145,19 +145,19 @@ class WebpagePreviewService:
                     page.set_default_timeout(timeout_ms)
                     try:
                         page.goto(validated, wait_until="load", timeout=timeout_ms)
-                    except Exception:  # noqa: BLE001
+                    except Exception:
                         try:
                             page.goto(
                                 validated,
                                 wait_until="domcontentloaded",
                                 timeout=timeout_ms,
                             )
-                        except Exception:  # noqa: BLE001
+                        except Exception:
                             return None
-                    # Give late-loading resources a bounded chance to settle.
+
                     try:
                         page.wait_for_load_state("networkidle", timeout=min(2500, timeout_ms))
-                    except Exception:  # noqa: BLE001
+                    except Exception:
                         pass
                     page.wait_for_timeout(350)
 
@@ -197,10 +197,10 @@ class WebpagePreviewService:
                     if page is not None:
                         try:
                             page.close()
-                        except Exception:  # noqa: BLE001
+                        except Exception:
                             pass
                     browser.close()
-        except Exception as error:  # noqa: BLE001
+        except Exception as error:
             destination.unlink(missing_ok=True)
             current_app.logger.warning("Webpage preview could not be generated: %s", error)
             return None

@@ -1,4 +1,4 @@
-/* Benchmark file browser, difficulty filters, and JSON preview. */
+
 
 .benchmark-file-list {
     display: grid;
@@ -1434,7 +1434,7 @@
     }
 }
 
-/* Auto review LoRA control */
+
 .auto-review-lora-control {
     display: inline-flex;
     align-items: flex-end;

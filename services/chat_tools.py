@@ -574,7 +574,7 @@ class ChatToolService:
         for service, settings in reversed(list(dependencies.items())):
             try:
                 stop_dependency(service, settings)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 LOGGER.warning(
                     "Could not stop request-owned MCP dependency %s",
                     service,
@@ -850,7 +850,7 @@ class ChatToolService:
                             dependency_ready=True,
                         )
                         consecutive_failures = 0
-                except Exception as error:  # noqa: BLE001
+                except Exception as error:
                     result_text = f"Tool call failed: {error}"
                     consecutive_failures += 1
                 transcript.append(

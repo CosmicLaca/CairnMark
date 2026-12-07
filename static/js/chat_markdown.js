@@ -383,8 +383,6 @@
         const embeddedVideos = new Set();
         let htmlBlockIndex = 0;
         let working = stripLeakedThinkTags(String(text));
-        // Repair broken model output: fenced svg/html block that contains another
-        // opening fence right after an optional leaked think tag.
         working = working.replace(/(```(svg|html|htm)\s*\n)\s*```(?:svg|html|htm|xml)?\s*\n/gi, "$1");
         working = working.replace(
             /```(\w*)\n([\s\S]*?)```/g,
@@ -395,7 +393,6 @@
                 const normalizedLangEarly = lang.toLowerCase();
                 if (["svg", "html", "htm"].includes(normalizedLangEarly)) {
                     raw = raw.trim();
-                    // Repair broken model output that nests a fence inside the block.
                     raw = raw.replace(/^```[a-zA-Z0-9_-]*\s*\n?/i, "").replace(/\n?```\s*$/i, "").trim();
                     if (normalizedLangEarly === "svg") {
                         const svgMatches = raw.match(/<svg\b[\s\S]*?<\/svg>/gi) || [];
@@ -409,7 +406,6 @@
                                 raw = raw.slice(start, end + "</svg>".length).trim();
                             }
                         }
-                        // Multiple SVG roots: keep full source so each can be previewed.
                     }
                 }
                 const highlighted = highlightCode(raw, lang);

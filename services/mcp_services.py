@@ -74,7 +74,7 @@ class _PersistentStdioClient:
     def _run(self):
         try:
             asyncio.run(self._serve())
-        except Exception as error:  # noqa: BLE001
+        except Exception as error:
             self.start_error = error
             self.ready.set()
 
@@ -111,7 +111,7 @@ class _PersistentStdioClient:
                                 by_alias=True,
                                 exclude_none=True,
                             ))
-                        except Exception as error:  # noqa: BLE001
+                        except Exception as error:
                             future.set_exception(error)
 
     def call(self, tool_name, arguments):

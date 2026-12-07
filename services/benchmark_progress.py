@@ -87,8 +87,8 @@ class BenchmarkStreamParser:
         frame = self._stack[-1]
         if frame.kind != "object" or frame.role not in ("wrapper", "root"):
             return
-        # A wrapper object holds exactly one topic key; a top-level object
-        # holds one topic key per generated topic.
+
+
         if frame.role == "wrapper":
             if frame.consumed:
                 return
@@ -112,7 +112,7 @@ class BenchmarkStreamParser:
         elif parent.role == "topic" and self._last_key == "benchmarks":
             role = "pairs"
         elif parent.role in ("root", "wrapper"):
-            # The model mapped a topic directly to an array of pairs.
+
             role = "pairs"
         else:
             role = None

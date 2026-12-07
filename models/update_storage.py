@@ -1,5 +1,8 @@
 """SQLite persistence for daily application update checks."""
 
+import sqlite3
+from datetime import date
+
 from config import PROJECT_ROOT
 from models.sqlite_store import SQLiteStore
 
@@ -100,6 +103,39 @@ class UpdateStorage:
             WHERE id = 1
             """
         )
+
+    @staticmethod
+    def record_result(database, *, commit="", error=""):
+        """Persist the detached updater result through an explicit database path."""
+        with sqlite3.connect(database, timeout=10) as connection:
+            connection.execute("PRAGMA busy_timeout = 10000")
+            if error:
+                connection.execute(
+                    """
+                    UPDATE application_updates
+                    SET update_in_progress = 0,
+                        last_error = ?,
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE id = 1
+                    """,
+                    (error,),
+                )
+                return
+            connection.execute(
+                """
+                UPDATE application_updates
+                SET last_checked_date = ?,
+                    local_commit = ?,
+                    remote_commit = ?,
+                    update_available = 0,
+                    update_in_progress = 0,
+                    last_error = '',
+                    last_update_at = CURRENT_TIMESTAMP,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = 1
+                """,
+                (date.today().isoformat(), commit, commit),
+            )
 
     @staticmethod
     def _defaults():

@@ -55,8 +55,6 @@
             tabPanels().forEach((panel) => {
                 panel.classList.toggle("is-active", panel.dataset.chatTabIndex === id);
             });
-            // Hidden panels have no layout, so scroll only after the panel
-            // becomes visible. Reading scrollHeight forces the needed layout.
             const visibleHistory = activeHistory();
             if (visibleHistory) {
                 visibleHistory.scrollTop = visibleHistory.scrollHeight;
@@ -145,7 +143,6 @@
             };
 
             input.addEventListener("keydown", (event) => {
-                // Keep typing keys away from the tab bar's activation handler.
                 event.stopPropagation();
                 if (event.key === "Enter") {
                     event.preventDefault();
@@ -244,8 +241,6 @@
                 activate(tab);
             }
         });
-
-        // Per-tab setup modal (front-end only for now).
         const settingsModal = document.querySelector("[data-chat-tab-settings-modal]");
         const settingsName = settingsModal?.querySelector("[data-tab-settings-name]");
         const settingsCloseButtons = settingsModal?.querySelectorAll("[data-chat-tab-settings-close]") || [];
@@ -333,7 +328,6 @@
                     const result = await fetch(`/chat/tab_setup?tab_uuid=${encodeURIComponent(tabId)}`).then((r) => r.json());
                     if (result && typeof result === "object" && result.settings && Object.keys(result.settings).length > 0) {
                         state = { enabled: !!result.enabled, ...result.settings };
-                        // normalize shape
                         if (!state.setup) state.setup = result.settings.setup || getSystemSetup();
                     } else {
                         state = { enabled: false, setup: getSystemSetup(), loras: [], moreParams: {}, moreParamsUnset: false };
@@ -385,8 +379,6 @@
             tabSettingsState.set(id, state);
             return state;
         };
-
-        // LoRA (DB only, no detect/reload)
         const tabLoraIndicator = settingsModal?.querySelector("[data-tab-lora-saved-indicator]");
         const tabLoraModal = document.querySelector("[data-tab-lora-modal]");
         const tabLoraList = tabLoraModal?.querySelector("[data-tab-lora-list]");
@@ -435,7 +427,6 @@ ${items.map((item, index) => {
             try {
                 const result = await fetch(`/chat/lora_settings?model=${encodeURIComponent(modelName)}`).then(r => r.json());
                 const dbLoras = Array.isArray(result?.loras) ? result.loras : [];
-                // Merge with tab-local overrides if present.
                 const local = Array.isArray(state.loras) ? state.loras : [];
                 const byId = new Map(local.map(item => [String(item?.id ?? item?.name ?? ""), item]));
                 state.loras = dbLoras.map((item, index) => {
@@ -512,13 +503,11 @@ ${items.map((item, index) => {
             closeTabLoraModal();
         });
         settingsModal?.querySelector("[data-tab-chat-model]")?.addEventListener("change", () => { void loadTabLoraSettings(); void refreshTabMoreParamsAvailability(); });
-
-        // System prompt (tab-local)
         const tabSavedSp = settingsModal?.querySelector("[data-tab-saved-sp]");
         const tabSpTextarea = settingsModal?.querySelector("[data-tab-chat-system-prompt]");
         const tabSaveSpModal = document.querySelector("[data-tab-save-sp-modal]");
         const tabSaveSpName = tabSaveSpModal?.querySelector("[data-tab-save-sp-name]");
-        const tabLocalPrompts = new Map(); // tabId -> [{name, text}]
+        const tabLocalPrompts = new Map();
 
         const getTabPrompts = () => {
             const id = currentTabId();
@@ -568,8 +557,6 @@ ${items.map((item, index) => {
             refreshTabPromptSelect();
             if (tabSavedSp) tabSavedSp.value = "";
         });
-
-        // More parameters (tab-local, default from system-wide read backend)
         const tabMoreParamsModal = document.querySelector("[data-tab-more-params-modal]");
         const tabMoreParamsList = tabMoreParamsModal?.querySelector("[data-tab-more-params-list]");
         const tabMoreParamsStatus = tabMoreParamsModal?.querySelector("[data-tab-more-params-status]");
@@ -751,8 +738,6 @@ ${items.map((item, index) => {
             setTabMoreParamsButtonState(tabMoreParamsAvailable, "Set");
             closeTabMoreParams();
         });
-
-        // Refresh per-tab lora indicator when opening modal.
         const _origOpenTabSettings = openTabSettings;
         openTabSettings = async (tab) => {
             await _origOpenTabSettings(tab);
@@ -779,7 +764,6 @@ ${items.map((item, index) => {
                         syncTabDataset(tab, state);
                     }
                 } catch (_error) {
-                    // ignore
                 }
             }
         };
@@ -814,7 +798,6 @@ ${items.map((item, index) => {
                     body: JSON.stringify({ tab_uuid: tabId, enabled, settings: state }),
                 });
             } catch (_error) {
-                // Front-end state is still updated; save error is non-blocking here.
             }
             const tab = tabs().find((item) => item.dataset.chatTabIndex === tabId);
             setGearState(tab, enabled);

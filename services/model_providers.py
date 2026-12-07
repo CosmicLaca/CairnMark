@@ -8,7 +8,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-# (No process-wide cache: the browser caches the mode for one page load.)
+
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -249,8 +249,8 @@ PROVIDER_SPECS = {
 
 CUSTOM_PROVIDER_SENTINEL = "__custom__"
 
-# Sampling fields reported by local providers that may be forwarded as request
-# body overrides from the chat parameter modal.
+
+
 LOCAL_MODEL_PARAMETER_KEYS = frozenset(
     {
         "dry_allowed_length",
@@ -396,8 +396,8 @@ class ProviderSdkClient:
             cls._field_value(model, "path"),
             model_path,
         )
-        # Split GGUF shards are loaded by one file but the real model size is
-        # the sum of all sibling shards (e.g. 00001-of-00002 + 00002-of-00002).
+
+
         for candidate in candidates:
             if not candidate:
                 continue
@@ -1747,7 +1747,7 @@ class ModelProviderService:
         """Detect the llama.cpp router-mode context setting (--ctx-size/--fit)."""
         if provider != "llama.cpp":
             return None
-        # No process-wide cache: the browser caches the mode for one page load.
+
         configuration = self.models.provider(provider)
         if not configuration:
             return None
@@ -1759,7 +1759,7 @@ class ModelProviderService:
         try:
             with urllib.request.urlopen(f"{ip}:{port}/models", timeout=5) as response:
                 payload = json.loads(response.read().decode("utf-8"))
-        except Exception:  # noqa: BLE001
+        except Exception:
             return None
         data = payload.get("data") if isinstance(payload, dict) else None
         if not isinstance(data, list) or not data:
@@ -1809,7 +1809,7 @@ class ModelProviderService:
         try:
             with urllib.request.urlopen(url, timeout=5) as response:
                 return response.status == 200
-        except Exception:  # noqa: BLE001
+        except Exception:
             return False
 
     def fetch_model_params(self, provider, model):
@@ -1887,7 +1887,7 @@ class ModelProviderService:
         try:
             with urllib.request.urlopen(url) as response:
                 payload = json.loads(response.read().decode("utf-8"))
-        except Exception as error:  # noqa: BLE001
+        except Exception as error:
             if saved_params is not None:
                 return {
                     "params": ModelProviderService._display_params(saved_params),
@@ -1908,7 +1908,7 @@ class ModelProviderService:
                 "Could not read model parameters"
             ) from error
 
-        # Default generation settings (existing behaviour).
+
         settings = payload.get("default_generation_settings") or {}
         params = settings.get("params") if isinstance(settings, dict) else None
         if isinstance(params, dict):
@@ -1917,7 +1917,7 @@ class ModelProviderService:
                 for key, value in params.items()
             }
 
-        # New capability fields.
+
         modalities = payload.get("modalities") if isinstance(payload, dict) else None
         chat_template_caps = payload.get("chat_template_caps") if isinstance(payload, dict) else None
         n_ctx = None
@@ -1928,8 +1928,8 @@ class ModelProviderService:
 
         model_path = payload.get("model_path") if isinstance(payload, dict) else None
 
-        # When only the context size for a new mode is needed, keep the
-        # previously saved parameters/modalities and just add that mode.
+
+
         updating_mode_only = (
             saved_params is not None
             and ctx_mode is not None
@@ -1960,7 +1960,7 @@ class ModelProviderService:
                 "source": "provider",
             }
 
-        # Store everything together so callers can read any subset.
+
         full = {}
         if params is not None:
             full["params"] = params
@@ -2036,7 +2036,7 @@ class ModelProviderService:
             try:
                 with urllib.request.urlopen(url) as response:
                     payload = json.loads(response.read().decode("utf-8"))
-            except Exception as error:  # noqa: BLE001
+            except Exception as error:
                 raise ProviderCatalogError(
                     "Could not read model metadata"
                 ) from error
@@ -2115,7 +2115,7 @@ class ModelProviderService:
             ]
         return value
 
-    # Backwards/alternative names for the same rounding helper.
+
     _round_param_value = _round_model_param_value
     _round_params = _round_model_param_value
     _round_to_accuracy = _round_model_param_value
@@ -2130,7 +2130,7 @@ class ModelProviderService:
         if not path.exists():
             return None
         try:
-            from gguf import GGUFReader  # type: ignore[import-not-found]
+            from gguf import GGUFReader
         except Exception:
             logger.warning("gguf package is unavailable; cannot read MoE metadata")
             return None
@@ -2157,7 +2157,7 @@ class ModelProviderService:
 
         if count > 0:
             return count
-        # Presence of expert/moe metadata still indicates an MoE model.
+
         for key in reader.fields:
             lower = str(key).lower()
             if "expert" in lower or "moe" in lower:
@@ -2771,7 +2771,7 @@ class ModelProviderService:
             return {}
         if not self._llama_model_has_runtime_lora(model):
             return {}
-        # Per-tab/per-request explicit LoRA selection.
+
         if isinstance(use_saved_lora, dict) and isinstance(use_saved_lora.get("loras"), list):
             loras = self._normalize_saved_loras(use_saved_lora)
         else:
@@ -2992,7 +2992,7 @@ class ModelProviderService:
         for key, value in extra_parameters.items():
             if key not in LOCAL_MODEL_PARAMETER_KEYS or value is None:
                 continue
-            # 0/-1 means "unset" for token limits; omit so the provider uses its default.
+
             if key in {"max_tokens", "n_predict"}:
                 try:
                     numeric = float(value)
@@ -3232,7 +3232,7 @@ class ModelProviderService:
                 }
             return usage
 
-        # OpenAI-compatible providers.
+
         if spec.sdk_client == "openai":
             kwargs = self.catalog_client.sdk_client._provided_parameters(
                 parameters,
@@ -3284,7 +3284,7 @@ class ModelProviderService:
                             stream_options={"include_usage": True},
                             **kwargs,
                         )
-                    except Exception:  # noqa: BLE001
+                    except Exception:
                         stream = client.chat.completions.create(
                             model=model,
                             messages=messages,
@@ -3312,10 +3312,10 @@ class ModelProviderService:
                             }
                     yield {"type": "done", "usage": finish(usage)}
                     return
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
-        # Anthropic.
+
         if spec.sdk_client == "anthropic":
             try:
                 kwargs = self.catalog_client.sdk_client._provided_parameters(
@@ -3370,10 +3370,10 @@ class ModelProviderService:
                         }
                     yield {"type": "done", "usage": finish(usage)}
                     return
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
-        # Google Gemini.
+
         if spec.sdk_client == "google":
             try:
                 sdk = self.catalog_client.sdk_client
@@ -3426,10 +3426,10 @@ class ModelProviderService:
                             }
                 yield {"type": "done", "usage": finish(usage)}
                 return
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
-        # Mistral.
+
         if spec.sdk_client == "mistral":
             try:
                 kwargs = self.catalog_client.sdk_client._provided_parameters(
@@ -3482,10 +3482,10 @@ class ModelProviderService:
                             }
                 yield {"type": "done", "usage": finish(usage)}
                 return
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
-        # OpenRouter.
+
         if spec.sdk_client == "openrouter":
             try:
                 kwargs = self.catalog_client.sdk_client._provided_parameters(
@@ -3539,10 +3539,10 @@ class ModelProviderService:
                             }
                 yield {"type": "done", "usage": finish(usage)}
                 return
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
-        # xAI Grok.
+
         if spec.sdk_client == "xai":
             try:
                 factories = {
@@ -3595,10 +3595,10 @@ class ModelProviderService:
                     client.close()
                 yield {"type": "done", "usage": finish(usage)}
                 return
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
-        # Fallback to the non-streaming implementation.
+
         content, usage = self.catalog_client.sdk_client.chat_completion(
             spec,
             api_key,

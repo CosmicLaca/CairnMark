@@ -94,6 +94,8 @@ class CreateBenchmarkSettingsRepository:
 
     def _ensure_schema(self):
         self.store.execute(SETTINGS_SCHEMA)
+        with self.store.transaction() as connection:
+            _remove_saved_seed_columns(connection)
         columns = {
             row[1]
             for row in self.store.fetch("PRAGMA table_info(create_benchmark_settings)")

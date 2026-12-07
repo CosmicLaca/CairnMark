@@ -135,7 +135,7 @@ class ProviderController:
         try:
             available = self.service.check_props_available(provider)
             return jsonify({"available": available})
-        except Exception:  # noqa: BLE001
+        except Exception:
             current_app.logger.exception(
                 "Could not check props availability for %s", provider
             )
@@ -149,7 +149,7 @@ class ProviderController:
         try:
             mode = self.service.detect_ctx_mode(provider)
             return jsonify({"ctx_mode": mode})
-        except Exception:  # noqa: BLE001
+        except Exception:
             current_app.logger.exception(
                 "Could not detect ctx mode for %s", provider
             )

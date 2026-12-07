@@ -245,7 +245,7 @@ class ChatRequestWorkflow:
             else:
                 try:
                     decoded = base64.b64decode(data, validate=True)
-                except Exception as error:  # noqa: BLE001
+                except Exception as error:
                     raise ValueError("Attachment data must be valid base64.") from error
                 if not decoded or len(decoded) > ATTACHMENT_DATA_LIMIT:
                     raise ValueError("Attachment data is too large.")
@@ -254,7 +254,7 @@ class ChatRequestWorkflow:
                 preview_data = preview_data.strip()
                 try:
                     base64.b64decode(preview_data, validate=True)
-                except Exception as error:  # noqa: BLE001
+                except Exception as error:
                     raise ValueError("Preview data must be valid base64.") from error
             else:
                 preview_data = None

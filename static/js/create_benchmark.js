@@ -293,7 +293,6 @@
             entry.subservices.forEach((name) => {
                 const key = subserviceUiStateKey(entry.displayName, name);
                 const scopeKey = `${entry.displayName}::${name}`;
-                // Default off when no saved data; otherwise restore saved selection.
                 toolSubserviceUiStates.set(key, hasSaved ? saved.has(scopeKey) : false);
             });
         });
@@ -465,7 +464,6 @@
         statusEl.classList.toggle("is-error", !!isError);
         statusEl.classList.add("save-confirmation");
         statusEl.classList.remove("form-errors");
-        // Render message with an optional spinner while running.
         statusEl.textContent = "";
         if (isRunning) {
             const spinner = document.createElement("span");
@@ -556,15 +554,10 @@
             userPrompt = userPrompt.replace(/\{\{user_topics\}\}/g, firstTopic);
             userPromptTextarea.value = userPrompt;
         }
-
-        // Disable the multiline inputs so they stay readable but not editable.
         disablePromptInputs(true);
         if (createButton) createButton.disabled = true;
         const generationController = new AbortController();
         activeGenerationController = generationController;
-
-        // The server streams the model output and reports the topic and the
-        // number of finished pairs it has actually parsed so far.
         const progressMessage = (state) => {
             const pairs = Number.isFinite(state.pairs) ? state.pairs : 0;
             const expected = Number.isFinite(state.expected) ? state.expected : null;
@@ -574,8 +567,6 @@
 
         try {
             setStatus("Validating configuration...", false, true);
-
-            // Small delay so the user sees the state transition.
             await abortableDelay(150, generationController.signal);
 
             setStatus("Checking model server status...", false, true);
@@ -642,8 +633,6 @@
                 false,
                 false
             );
-
-            // Reset generated prompt text while preserving the current topics.
             resetPromptInputs();
         } catch (error) {
             if (generationController.signal.aborted || error?.name === "AbortError") {

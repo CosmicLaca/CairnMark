@@ -101,7 +101,7 @@ class HtmlCodePreviewService:
         for options in ({}, {"channel": "chrome"}, {"channel": "msedge"}):
             try:
                 return playwright.chromium.launch(headless=True, **options)
-            except Exception as error:  # noqa: BLE001
+            except Exception as error:
                 last_error = error
         raise last_error
 
@@ -149,15 +149,15 @@ class HtmlCodePreviewService:
                     page.set_default_timeout(timeout_ms)
                     try:
                         page.set_content(wrapped, wait_until="load", timeout=timeout_ms)
-                    except Exception:  # noqa: BLE001
-                        # Fall back to DOM content if external resources hang.
+                    except Exception:
+
                         try:
                             page.set_content(
                                 wrapped,
                                 wait_until="domcontentloaded",
                                 timeout=timeout_ms,
                             )
-                        except Exception:  # noqa: BLE001
+                        except Exception:
                             pass
                     page.wait_for_timeout(250)
                     content_height = page.evaluate(
@@ -180,7 +180,7 @@ class HtmlCodePreviewService:
                         aspect = src_width / max(src_height, 1)
                         target_height = max(1, int(round(math.sqrt(HTML_PREVIEW_TARGET_PIXELS / max(aspect, 1e-6)))))
                         target_width = max(1, int(round(target_height * aspect)))
-                        # Keep total pixels close to 2MP after rounding.
+
                         if target_width * target_height > 0:
                             scale = math.sqrt(HTML_PREVIEW_TARGET_PIXELS / (target_width * target_height))
                             target_width = max(1, int(round(target_width * scale)))
@@ -193,10 +193,10 @@ class HtmlCodePreviewService:
                     if page is not None:
                         try:
                             page.close()
-                        except Exception:  # noqa: BLE001
+                        except Exception:
                             pass
                     browser.close()
-        except Exception as error:  # noqa: BLE001
+        except Exception as error:
             destination.unlink(missing_ok=True)
             current_app.logger.warning("HTML code preview could not be generated: %s", error)
             return None

@@ -42,7 +42,6 @@
                 JSON.stringify({ collapsed, width: expandedWidth })
             );
         } catch (_error) {
-            // The controls remain functional when browser storage is unavailable.
         }
     };
 

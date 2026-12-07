@@ -1,4 +1,4 @@
-/* Benchmark creator-only elements; shared setup controls use chat.css. */
+
 
 .benchmark-log-toggle {
     display: flex;
@@ -38,8 +38,7 @@
     display: none;
 }
 
-/* Reset the shared .save-confirmation span circle styling inside this
-   container so only explicit icon spans are circles. */
+
 #create-benchmark-status span {
     display: inline;
     width: auto;
@@ -98,8 +97,7 @@
     background: #b04a39;
 }
 
-/* The generic span reset above outranks a bare class selector, so the
-   spinner must be scoped to keep its own size. */
+
 #create-benchmark-status .status-spinner {
     display: inline-block;
     width: 18px;
@@ -374,7 +372,7 @@
     }
 }
 
-/* LoRA control below model selector */
+
 .create-benchmark-lora-control {
     display: inline-flex;
     align-items: flex-end;

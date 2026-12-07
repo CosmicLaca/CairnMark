@@ -182,7 +182,7 @@ def _normalize_tags_embedding(value):
         if not raw:
             return b""
         try:
-            # validate=True rejects non-base64 chars; add padding if needed
+
             padded = raw + "=" * (-len(raw) % 4)
             return base64.b64decode(padded, validate=True)
         except Exception:
@@ -591,10 +591,10 @@ class ChatRepository:
             )
         else:
             connection.execute("DELETE FROM chat_messages")
-        # Repair stale assistant parent references before remapping. If an
-        # assistant points to a parent ID not present among user messages in
-        # this batch (e.g. corrupted export/import), attach it to the nearest
-        # preceding user message.
+
+
+
+
         user_ids = {
             int(m.get("id"))
             for m in messages
@@ -875,8 +875,8 @@ class ChatRepository:
 
 
 CHAT_HISTORY = ChatRepository()
-# Stable aliases keep existing integrations working while application code can
-# depend on the repository object directly.
+
+
 list_chat_messages = CHAT_HISTORY.messages
 replace_chat_messages = CHAT_HISTORY.messages
 clear_chat_messages = partial(CHAT_HISTORY.messages, [])

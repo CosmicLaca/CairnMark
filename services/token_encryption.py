@@ -34,12 +34,12 @@ def decrypt_token(ciphertext):
     if not ciphertext:
         return None
     if not KEY_FILE.exists():
-        # No encryption key yet: treat stored value as a legacy plain token.
+
         return ciphertext
     try:
         key = KEY_FILE.read_bytes().strip()
         return Fernet(key).decrypt(ciphertext.encode("ascii")).decode("utf-8")
     except (InvalidToken, ValueError, OSError):
-        # Fall back to treating the stored value as a legacy plain token
-        # so existing setups keep working until they are re-saved.
+
+
         return ciphertext

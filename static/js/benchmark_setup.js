@@ -1,0 +1,243 @@
+(() => {
+    "use strict";
+
+    const numberValue = (input) => {
+        const raw = String(input?.value ?? "").trim();
+        if (!raw) return null;
+        const value = Number(raw);
+        return Number.isFinite(value) ? value : null;
+    };
+
+    const modelParts = (model) => {
+        const parts = String(model?.value || "").split("::");
+        return {
+            provider: parts[0] || "",
+            name: parts.slice(1).join("::"),
+        };
+    };
+
+    const createInput = (name, value, idPrefix, dataAttribute) => {
+        const group = document.createElement("div");
+        group.className = "field-group more-params-field";
+        const labelRow = document.createElement("div");
+        labelRow.className = "more-params-label";
+        const label = document.createElement("label");
+        label.textContent = name
+            .replaceAll("_", " ")
+            .replace(/^./, (letter) => letter.toUpperCase());
+        label.htmlFor = `${idPrefix}-${name}`;
+        labelRow.appendChild(label);
+        group.appendChild(labelRow);
+        const input = document.createElement("input");
+        input.id = `${idPrefix}-${name}`;
+        input.setAttribute(dataAttribute, name);
+        if (typeof value === "boolean") {
+            const switchWrap = document.createElement("label");
+            switchWrap.className = "more-params-switch";
+            input.type = "checkbox";
+            input.checked = value;
+            input.className = "more-params-switch-input";
+            const knob = document.createElement("span");
+            knob.className = "more-params-switch-knob";
+            switchWrap.append(input, knob);
+            group.appendChild(switchWrap);
+            return group;
+        }
+        if (typeof value === "number") {
+            input.type = "number";
+            input.step = "any";
+            input.value = String(value);
+        } else {
+            input.type = "text";
+            input.value = Array.isArray(value)
+                ? JSON.stringify(value)
+                : String(value ?? "");
+        }
+        group.appendChild(input);
+        return group;
+    };
+
+    const create = (options) => {
+        const api = window.CairnmarkApi;
+        const model = document.querySelector(options.model);
+        const fields = Object.fromEntries(
+            Object.entries(options.fields).map(([name, selector]) => [
+                name,
+                document.querySelector(selector),
+            ])
+        );
+        const seedSwitch = options.seedSwitch
+            ? document.querySelector(options.seedSwitch)
+            : null;
+        const createLog = document.querySelector(options.createLog);
+        const saveButton = document.querySelector(options.saveButton);
+        const message = document.querySelector(options.message);
+        const moreButton = document.querySelector(options.moreButton);
+        const moreState = document.querySelector(options.moreState);
+        const modal = document.querySelector(options.modal);
+        const modalContent = document.querySelector(options.modalContent);
+        const setButton = document.querySelector(options.setButton);
+        const unsetButtons = document.querySelectorAll(options.unsetButton);
+        let extraParameters = {};
+        let loadedModel = "";
+
+        const values = (forRequest = false) => {
+            const result = Object.fromEntries(
+                Object.entries(fields).map(([name, input]) => [
+                    name,
+                    numberValue(input),
+                ])
+            );
+            if (seedSwitch) {
+                const randomize = seedSwitch.getAttribute("aria-checked") === "true";
+                result.randomize_seed = randomize;
+                if (forRequest && randomize && fields.seed) {
+                    result.seed = Math.floor(Math.random() * 4294967296);
+                    fields.seed.value = String(result.seed);
+                }
+            }
+            result.create_log = Boolean(createLog?.checked);
+            return result;
+        };
+
+        const updateState = () => {
+            if (!moreState || moreButton?.disabled) {
+                if (moreState) moreState.hidden = true;
+                return;
+            }
+            const active = Object.keys(extraParameters).length > 0;
+            moreState.textContent = active ? "SET" : "UNSET";
+            if (options.stateClasses) {
+                moreState.classList.toggle("more-params-state-sign--set", active);
+                moreState.classList.toggle("more-params-state-sign--unset", !active);
+            }
+            moreState.hidden = false;
+        };
+
+        const updateMoreButton = () => {
+            const selected = modelParts(model);
+            if (loadedModel && loadedModel !== model?.value) extraParameters = {};
+            if (moreButton) {
+                moreButton.disabled = !["llama.cpp", "vllm"].includes(
+                    selected.provider
+                ) || !selected.name;
+            }
+            updateState();
+        };
+
+        const openMore = async () => {
+            const selected = modelParts(model);
+            if (!modal || !modalContent || !selected.name) return;
+            modal.hidden = false;
+            modalContent.textContent = "Loading parameters…";
+            try {
+                const payload = await api.request(
+                    `/setup_models/model_params?provider=${encodeURIComponent(selected.provider)}`
+                    + `&model=${encodeURIComponent(selected.name)}`
+                );
+                const ignored = new Set([
+                    "temperature",
+                    "top_p",
+                    "top_k",
+                    "seed",
+                    "min_p",
+                    "stream",
+                    "samplers",
+                ]);
+                modalContent.replaceChildren();
+                const grid = document.createElement("div");
+                grid.className = "more-params-grid";
+                Object.entries(payload?.params || {}).forEach(([name, value]) => {
+                    if (!ignored.has(name) && value !== null) {
+                        grid.appendChild(
+                            createInput(
+                                name,
+                                value,
+                                options.inputIdPrefix,
+                                options.inputDataAttribute
+                            )
+                        );
+                    }
+                });
+                if (grid.children.length) {
+                    modalContent.appendChild(grid);
+                } else {
+                    modalContent.textContent =
+                        "No additional parameters were returned by this model.";
+                }
+                loadedModel = model.value;
+            } catch (error) {
+                modalContent.textContent = `Failed to load parameters: ${error}`;
+            }
+        };
+
+        const collectExtra = () => {
+            const collected = {};
+            modalContent?.querySelectorAll(
+                `[${options.inputDataAttribute}]`
+            ).forEach((input) => {
+                const name = input.getAttribute(options.inputDataAttribute);
+                if (input.type === "checkbox") {
+                    collected[name] = input.checked;
+                    return;
+                }
+                const raw = input.value.trim();
+                if (!raw) return;
+                if (input.type === "number") {
+                    const numeric = Number(raw);
+                    if (Number.isFinite(numeric)) collected[name] = numeric;
+                    return;
+                }
+                try {
+                    collected[name] = JSON.parse(raw);
+                } catch (_error) {
+                    collected[name] = raw;
+                }
+            });
+            return collected;
+        };
+
+        seedSwitch?.addEventListener("click", () => {
+            const enabled = seedSwitch.getAttribute("aria-checked") !== "true";
+            seedSwitch.setAttribute("aria-checked", String(enabled));
+        });
+        saveButton?.addEventListener("click", async () => {
+            saveButton.disabled = true;
+            try {
+                await api.json(options.saveUrl, {
+                    method: "POST",
+                    body: values(),
+                });
+                if (message) message.textContent = options.savedMessage;
+            } catch (error) {
+                if (message) message.textContent = `Save failed: ${error}`;
+            } finally {
+                saveButton.disabled = false;
+            }
+        });
+        moreButton?.addEventListener("click", openMore);
+        setButton?.addEventListener("click", () => {
+            extraParameters = collectExtra();
+            if (modal) modal.hidden = true;
+            updateState();
+        });
+        unsetButtons.forEach((button) => button.addEventListener("click", () => {
+            extraParameters = {};
+            if (modal) modal.hidden = true;
+            updateState();
+        }));
+        modal?.addEventListener("click", (event) => {
+            if (event.target === modal) modal.hidden = true;
+        });
+        model?.addEventListener("change", updateMoreButton);
+        updateMoreButton();
+        return {
+            requestValues: () => ({
+                ...values(Boolean(options.randomizeForRequest)),
+                model_params: extraParameters,
+            }),
+        };
+    };
+
+    window.CairnmarkBenchmarkSetupFactory = Object.freeze({ create });
+})();

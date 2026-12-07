@@ -2,7 +2,6 @@
     "use strict";
 
     const api = window.CairnmarkApi;
-    // Each topic section stores its request-response pairs under this key.
     const BENCHMARK_ITEMS_KEY = "benchmarks";
     const tabs = [...document.querySelectorAll("[data-category-trigger]")];
     const panels = [...document.querySelectorAll("[data-category-panel]")];
@@ -78,7 +77,6 @@
             : [];
 
     const updateBenchmarkItem = async (filename, topicIndex, requestIndex, updates) => {
-        // Front-end only: backend endpoint will be implemented in the next step.
         return api.json(
             `/run_benchmark/${encodeURIComponent(filename)}/update_item`,
             {
@@ -93,8 +91,6 @@
     };
 
     const benchmarkSections = (content) => {
-        // Only the new structure is supported: an array of objects, each
-        // with a single topic key mapping to { benchmarks: [...] }.
         if (!Array.isArray(content)) {
             return [];
         }
@@ -201,7 +197,6 @@
         requestIndex,
         currentValue
     ) => {
-        // Avoid duplicate editors.
         if (responseBlock.querySelector(".response-editor")) return;
 
         responseTextEl.hidden = true;
@@ -803,7 +798,6 @@
     };
 
     const showCreateSetup = (button) => {
-        // Close any other open panel first.
         if (activeViewButton) {
             closePreview();
         }
@@ -950,8 +944,6 @@
             if (runButton) runButton.disabled = false;
             return;
         }
-
-        // Count total request-response pairs.
         let total = 0;
         content.forEach((section) => {
             if (section && typeof section === "object") {
@@ -1007,8 +999,6 @@
             if (runButton) runButton.disabled = false;
             return;
         }
-
-        // Save result.
         setRunStatus("Saving benchmark JSON…", false, true);
         try {
             const createLog = Boolean(generationSettings.create_log);
@@ -1280,7 +1270,6 @@
             autoReviewUserPromptTemplate =
                 saved.user_prompt_template || autoReviewUserPromptTemplate;
             syncAutoReviewResetButton(Boolean(saved.system_prompt_is_saved));
-            // User prompt is intentionally not saved; keep the current edited value.
             closeAutoReviewModal();
         } catch (error) {
             setAutoReviewStatus(`Save failed: ${error.message || error}`, true);
@@ -1361,7 +1350,6 @@
         const b = String(proposedText || "").split("\n");
         const n = a.length;
         const m = b.length;
-        // Simple LCS table (small JSON blocks).
         const dp = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
         for (let i = n - 1; i >= 0; i -= 1) {
             for (let j = m - 1; j >= 0; j -= 1) {
@@ -1717,8 +1705,6 @@
     autoReviewModal?.addEventListener("click", (event) => {
         if (event.target === autoReviewModal) closeAutoReviewModal();
     });
-
-    // ---- Auto review generation parameters modal ----
     const autoReviewParamsModal = document.querySelector("[data-auto-review-params-modal]");
     const autoReviewParamsOpenBtn = document.querySelector("[data-auto-review-params-open]");
     const autoReviewParamsTitle = document.querySelector("[data-auto-review-params-title]");

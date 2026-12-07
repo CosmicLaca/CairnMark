@@ -28,6 +28,7 @@ class SQLiteStore:
         self.migrate = migrate
         self.default_path = default_path
         self.row_factory = row_factory
+        self._database_identity = None
 
     def path(self, config=None):
         """Resolve this store's configured path against the project root."""
@@ -40,8 +41,13 @@ class SQLiteStore:
         return path if path.is_absolute() else PROJECT_ROOT / path
 
     def connect(self):
-        """Open the database and safely apply idempotent schema updates."""
-        return self._open(self.path())
+        """Open the database and rebuild its schema if the file disappeared."""
+        path = self.path()
+        identity = self._identity(path)
+        return self._open(
+            path,
+            initialize=identity is None or identity != self._database_identity,
+        )
 
     def fetch(self, statement, parameters=(), *, one=False):
         """Run a read query and return one row or every matching row."""
@@ -74,34 +80,53 @@ class SQLiteStore:
         """Normalize the application path and optionally create the schema."""
         path = self.path(app.config)
         app.config[self.config_key] = str(path)
-        if create:
-            connection = self._open(path)
+        if create or path.exists():
+            connection = self._open(path, initialize=True)
             connection.close()
 
-    def _open(self, path):
+    def _open(self, path, *, initialize=False):
         path.parent.mkdir(parents=True, exist_ok=True)
-        connection = sqlite3.connect(path)
+        connection = sqlite3.connect(path, timeout=5)
         connection.execute("PRAGMA busy_timeout = 5000")
+        connection.execute("PRAGMA foreign_keys = ON")
         if self.row_factory is not None:
             connection.row_factory = self.row_factory
         try:
-            if self.schema:
-                connection.executescript(self.schema)
-            for table, columns in self.columns.items():
-                existing = {
-                    row[1]
-                    for row in connection.execute(f"PRAGMA table_info({table})")
-                }
-                for column, definition in columns.items():
-                    if column not in existing:
-                        connection.execute(
-                            f"ALTER TABLE {table} "
-                            f"ADD COLUMN {column} {definition}"
+            if initialize:
+                connection.execute("PRAGMA journal_mode = WAL")
+                connection.execute("PRAGMA synchronous = NORMAL")
+                if self.schema:
+                    connection.executescript(self.schema)
+                for table, columns in self.columns.items():
+                    existing = {
+                        row[1]
+                        for row in connection.execute(
+                            f"PRAGMA table_info({table})"
                         )
-            if self.migrate is not None:
-                self.migrate(connection)
-            connection.commit()
+                    }
+                    for column, definition in columns.items():
+                        if column not in existing:
+                            connection.execute(
+                                f"ALTER TABLE {table} "
+                                f"ADD COLUMN {column} {definition}"
+                            )
+                if self.migrate is not None:
+                    self.migrate(connection)
+                connection.commit()
+                self._database_identity = self._identity(path)
         except Exception:
             connection.close()
             raise
         return connection
+
+    @staticmethod
+    def _identity(path):
+        try:
+            metadata = path.stat()
+        except OSError:
+            return None
+        inode = getattr(metadata, "st_ino", 0)
+        return (
+            getattr(metadata, "st_dev", 0),
+            inode or getattr(metadata, "st_ctime_ns", 0),
+        )

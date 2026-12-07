@@ -13,7 +13,7 @@ from controllers.provider_controller import provider_controller
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 README_PATH = PROJECT_ROOT / "README.md"
-TOOL_SETUP_PATH = PROJECT_ROOT / "tool-setup.md"
+TOOL_SETUP_PATH = PROJECT_ROOT / "manual" / "tool-setup.md"
 MARKDOWN_EXTENSIONS = ("fenced_code", "tables", "sane_lists")
 
 
@@ -25,7 +25,7 @@ def render_markdown_document(path):
         current_app.logger.exception("Could not read %s", path)
         return Markup("<p>This manual page is currently unavailable.</p>")
 
-    # Manual Markdown is maintained inside this repository and is trusted.
+
     return Markup(
         markdown.markdown(
             markdown_text,

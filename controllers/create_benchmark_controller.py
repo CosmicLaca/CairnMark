@@ -349,7 +349,7 @@ class CreateBenchmarkController:
         if not isinstance(tool_scope, list):
             tool_scope = []
         tool_scope = [str(item) for item in tool_scope if str(item).strip()]
-        # Save LoRA/tool settings when the user clicked Create benchmark.
+
         try:
             current_settings = self.settings.get()
             current_settings["use_lora"] = bool(use_lora)
@@ -594,11 +594,11 @@ class CreateBenchmarkController:
                             if content:
                                 yield {"type": "activity"}
                             event = {"type": "done"}
-                            # Skip the normal stream loop; fall through to parse.
+
                             class _Done(Exception):
                                 pass
-                            # handled below by using content
-                            # emit nothing else
+
+
                             pass
                         else:
                             for event in self.service.benchmark_generation_stream(
@@ -620,7 +620,7 @@ class CreateBenchmarkController:
                                     if first_chunk or activity_characters >= 128:
                                         activity_characters = 0
                                         yield {"type": "activity"}
-                    except Exception as error:  # noqa: BLE001 - provider boundary
+                    except Exception as error:
                         current_app.logger.exception(
                             "Benchmark generation failed for provider=%s model=%s",
                             provider,
@@ -693,7 +693,7 @@ class CreateBenchmarkController:
                 creation_log[topic_name] = {"generations": generations}
             topics_done += 1
 
-        # The model uses INSERT OR IGNORE and returns the canonical spelling.
+
         create_category(category)
 
         timestamp = datetime.now().strftime("%Y%m%d%H%M")

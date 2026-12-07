@@ -55,7 +55,7 @@ class ChatPreviewStore:
             filename = f"preview-{uuid.uuid4().hex}.{extension}"
             (self.directory() / filename).write_bytes(decoded)
             return filename
-        except Exception:  # noqa: BLE001
+        except Exception:
             current_app.logger.exception("Chat preview could not be saved")
             return None
 
@@ -71,7 +71,7 @@ class ChatPreviewStore:
             filename = f"attachment-{uuid.uuid4().hex}{suffix}"
             (self.directory() / filename).write_bytes(decoded)
             return filename
-        except Exception:  # noqa: BLE001
+        except Exception:
             current_app.logger.exception("Original chat attachment could not be saved")
             return None
 
@@ -95,7 +95,7 @@ class ChatPreviewStore:
             filename = f"mcp-image-{uuid.uuid4().hex}{extension}"
             (self.directory() / filename).write_bytes(decoded)
             return filename
-        except Exception:  # noqa: BLE001
+        except Exception:
             current_app.logger.exception("MCP image preview could not be saved")
             return None
 

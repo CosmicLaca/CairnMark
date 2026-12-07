@@ -26,19 +26,23 @@ STORE = SQLiteStore(
 _UNSET = object()
 
 
-class ModelParameterRepository:
-    """Read, update, and remove cached model parameters."""
+class JsonObjectRepository:
+    """Read, replace, and optionally delete keyed JSON objects."""
 
-    def __init__(self, store=STORE):
+    def __init__(self, table, key_column, value_column, store=STORE):
+        self.table = table
+        self.key_column = key_column
+        self.value_column = value_column
         self.store = store
 
-    def value(self, key, parameters=_UNSET):
-        """Read one parameter dictionary, or save it when supplied."""
-        if parameters is _UNSET:
+    def value(self, key, value=_UNSET):
+        """Read one object, or save it when a value is supplied."""
+        if value is _UNSET:
             if not self.store.path().exists():
                 return None
             row = self.store.fetch(
-                "SELECT parameters FROM model_parameters WHERE parameter_key = ?",
+                f"SELECT {self.value_column} FROM {self.table} "
+                f"WHERE {self.key_column} = ?",
                 (key,),
                 one=True,
             )
@@ -51,63 +55,50 @@ class ModelParameterRepository:
             return value if isinstance(value, dict) else None
 
         self.store.execute(
-            """
-            INSERT INTO model_parameters (parameter_key, parameters)
+            f"""
+            INSERT INTO {self.table} ({self.key_column}, {self.value_column})
             VALUES (?, ?)
-            ON CONFLICT(parameter_key) DO UPDATE SET
-                parameters = excluded.parameters,
+            ON CONFLICT({self.key_column}) DO UPDATE SET
+                {self.value_column} = excluded.{self.value_column},
                 updated_at = CURRENT_TIMESTAMP
             """,
-            (key, json.dumps(parameters, ensure_ascii=False)),
+            (key, json.dumps(value, ensure_ascii=False)),
         )
-        return parameters
+        return value
 
     def delete(self, key):
-        """Remove cached parameters for one provider/model key."""
+        """Remove one keyed object when the repository supports deletion."""
         if not self.store.path().exists():
             return False
         rowcount, _lastrowid = self.store.execute(
-            "DELETE FROM model_parameters WHERE parameter_key = ?",
+            f"DELETE FROM {self.table} WHERE {self.key_column} = ?",
             (key,),
         )
         return rowcount > 0
 
 
-class LoraSettingsRepository:
+class ModelParameterRepository(JsonObjectRepository):
+    """Read, update, and remove cached model parameters."""
+
+    def __init__(self, store=STORE):
+        super().__init__(
+            "model_parameters",
+            "parameter_key",
+            "parameters",
+            store,
+        )
+
+
+class LoraSettingsRepository(JsonObjectRepository):
     """Read and save per-model LoRA settings."""
 
     def __init__(self, store=STORE):
-        self.store = store
-
-    def value(self, model_key, settings=_UNSET):
-        """Read one LoRA settings dict, or save it when supplied."""
-        if settings is _UNSET:
-            if not self.store.path().exists():
-                return None
-            row = self.store.fetch(
-                "SELECT settings FROM lora_settings WHERE model_key = ?",
-                (model_key,),
-                one=True,
-            )
-            if not row:
-                return None
-            try:
-                value = json.loads(row[0])
-            except (TypeError, ValueError):
-                return None
-            return value if isinstance(value, dict) else None
-
-        self.store.execute(
-            """
-            INSERT INTO lora_settings (model_key, settings)
-            VALUES (?, ?)
-            ON CONFLICT(model_key) DO UPDATE SET
-                settings = excluded.settings,
-                updated_at = CURRENT_TIMESTAMP
-            """,
-            (model_key, json.dumps(settings, ensure_ascii=False)),
+        super().__init__(
+            "lora_settings",
+            "model_key",
+            "settings",
+            store,
         )
-        return settings
 
 
 MODEL_PARAMETERS = ModelParameterRepository()

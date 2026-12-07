@@ -66,8 +66,6 @@
             ? name
             : `${name} (${size} GB)`;
     }
-
-    // Modality icons read from locally saved parameter data (llama.cpp only).
     const MODALITY_ICONS = [
         {key: 'vision', glyph: '📷', label: 'Vision input'},
         {key: 'video', glyph: '🎥', label: 'Video input'},
@@ -302,8 +300,6 @@
                 nameElement.className = 'model-name-text';
                 nameElement.textContent = modelDisplayLabel(model, apiProvider);
                 nameShell.appendChild(nameElement);
-
-                // Show saved modality icons (DB data only).
                 if (model.modalities && typeof model.modalities === 'object') {
                     MODALITY_ICONS.forEach((icon) => {
                         if (model.modalities[icon.key] === true) {
@@ -316,8 +312,6 @@
                         }
                     });
                 }
-
-                // A usable tool loop requires structured assistant tool calls.
                 const caps = model.chat_template_caps;
                 if (caps && typeof caps === 'object'
                     && caps.supports_tool_calls === true) {
@@ -602,8 +596,6 @@
             refreshProviderStatus();
         }
     });
-
-    // ---- Model settings modal (n_ctx, modalities, chat_template_caps) ----
     const modelSettingsModal = document.getElementById('model-settings-modal');
     const modelSettingsTitle = modelSettingsModal?.querySelector('#model-settings-title');
     const modelSettingsNctx = document.getElementById('model-settings-n-ctx');

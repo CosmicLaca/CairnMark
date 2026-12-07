@@ -1,7 +1,6 @@
 """Controller and view context for benchmark file organization."""
 
 import json
-import re
 import time
 from pathlib import Path
 
@@ -32,6 +31,7 @@ from services.benchmark_documents import (
     has_model_answers,
     read_prompt_template,
 )
+from services.benchmark_review import BENCHMARK_REVIEW_PARSER
 from services.chat_requests import ChatRequestWorkflow
 from services.model_providers import (
     ModelProviderService,
@@ -55,11 +55,13 @@ class BenchmarkController:
         repository=None,
         metadata_repository=None,
         settings_repository=None,
+        review_parser=None,
     ):
         self.service = service or ModelProviderService()
         self.repository = repository or BenchmarkRepository()
         self.metadata = metadata_repository or BENCHMARK_METADATA
         self.settings = settings_repository or RUN_BENCHMARK_SETTINGS
+        self.review_parser = review_parser or BENCHMARK_REVIEW_PARSER
 
     def list_files(self):
         """Return prompt JSON filenames in stable display order."""
@@ -172,238 +174,9 @@ class BenchmarkController:
         AUTO_REVIEW_SETTINGS.reset_system_prompt()
         return jsonify(self._auto_review_payload())
 
-    @staticmethod
-    def _repair_truncated_json(text):
-        """Best-effort repair for truncated JSON objects."""
-        candidate = (text or "").strip()
-        if not candidate:
-            return candidate
-        # Drop trailing incomplete escape.
-        if candidate.endswith("\\"):
-            candidate = candidate[:-1]
-
-        # Escape raw control chars inside strings for robustness.
-        sanitized = []
-        in_string = False
-        escape = False
-        for char in candidate:
-            if escape:
-                sanitized.append(char)
-                escape = False
-                continue
-            if char == "\\":
-                sanitized.append(char)
-                escape = True
-                continue
-            if char == '"':
-                sanitized.append(char)
-                in_string = not in_string
-                continue
-            if in_string and char == "\n":
-                sanitized.append("\\n")
-                continue
-            if in_string and char == "\r":
-                sanitized.append("\\r")
-                continue
-            if in_string and char == "\t":
-                sanitized.append("\\t")
-                continue
-            if in_string and ord(char) < 32:
-                continue
-            sanitized.append(char)
-            if not in_string:
-                if char in "{[":
-                    pass
-                elif char in "}]":
-                    pass
-        candidate = "".join(sanitized)
-
-        in_string = False
-        escape = False
-        stack = []
-        for char in candidate:
-            if escape:
-                escape = False
-                continue
-            if char == "\\":
-                escape = True
-                continue
-            if char == '"':
-                in_string = not in_string
-                continue
-            if in_string:
-                continue
-            if char in "{[":
-                stack.append("}" if char == "{" else "]")
-            elif char in "}]" and stack and char == stack[-1]:
-                stack.pop()
-        repaired = candidate
-        if in_string:
-            repaired += '"'
-        # Remove trailing comma/colon fragments.
-        repaired = re.sub(r"[,:]\s*$", "", repaired)
-        while stack:
-            repaired += stack.pop()
-        return repaired
-
-    @staticmethod
-    @staticmethod
-    def _extract_json_objects(text):
-        """Return top-level JSON object candidates found in text."""
-        candidates = []
-        start = None
-        depth = 0
-        in_string = False
-        escape = False
-        for index, char in enumerate(text):
-            if in_string:
-                if escape:
-                    escape = False
-                elif char == "\\":
-                    escape = True
-                elif char == '"':
-                    in_string = False
-                continue
-            if char == '"':
-                in_string = True
-            elif char == "{":
-                if depth == 0:
-                    start = index
-                depth += 1
-            elif char == "}" and depth > 0:
-                depth -= 1
-                if depth == 0 and start is not None:
-                    candidates.append(text[start : index + 1])
-                    start = None
-        if depth > 0 and start is not None:
-            candidates.append(text[start:])
-        return candidates
-
-    @staticmethod
-    def _looks_like_review_proposal(obj):
-        """Heuristic: object contains benchmark review item fields."""
-        if not isinstance(obj, dict):
-            return False
-        proposal_keys = {
-            "response",
-            "answer_type",
-            "accepted_answers",
-            "numeric_tolerance",
-            "key_points",
-        }
-        return bool(proposal_keys.intersection(obj.keys()))
-
-    @classmethod
-    def _parse_json_candidate(cls, candidate):
-        for value in (candidate, BenchmarkController._repair_truncated_json(candidate)):
-            try:
-                parsed = json.loads(value)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(parsed, dict):
-                return parsed
-        return None
-
     def _extract_review_payload(self, raw_text):
         """Extract explanation and proposed JSON item from a review response."""
-        text = (raw_text or "").strip()
-        if not text:
-            raise ValueError("The review model returned an empty response.")
-
-        # 1) Current behavior: fenced JSON block first.
-        match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL)
-        json_text = match.group(1) if match else None
-        if not json_text:
-            fenced = re.search(r"```(?:json)?\s*(\{.*)", text, re.DOTALL)
-            if fenced:
-                json_text = fenced.group(1)
-        candidates = []
-        if json_text:
-            candidates.append(json_text)
-        # 2) Original whole-range fallback.
-        start = text.find("{")
-        end = text.rfind("}")
-        if start != -1 and end != -1 and end > start:
-            whole = text[start : end + 1]
-            if whole not in candidates:
-                candidates.append(whole)
-        elif start != -1:
-            tail = text[start:]
-            if tail not in candidates:
-                candidates.append(tail)
-        # 3) Fault-tolerant: individual top-level JSON objects.
-        for obj_text in self._extract_json_objects(text):
-            if obj_text not in candidates:
-                candidates.append(obj_text)
-        # 4) Repair: missing closing brace between explanation object and proposal object.
-        split_match = re.search(
-            r'\n\s*(?=\{\s*"(?:response|answer_type|accepted_answers|key_points|numeric_tolerance|proposed_item|request)"\s*:)',
-            text,
-        )
-        if split_match:
-            prefix = text[: split_match.start()].strip()
-            suffix = text[split_match.start() :].strip()
-            if prefix.startswith("{"):
-                repaired_prefix = prefix if prefix.endswith("}") else prefix + "\n}"
-                for part in (repaired_prefix, suffix):
-                    if part not in candidates:
-                        candidates.append(part)
-
-        parsed_objects = []
-        for candidate in candidates:
-            parsed = self._parse_json_candidate(candidate)
-            if parsed is not None:
-                parsed_objects.append(parsed)
-
-        if not parsed_objects:
-            raise ValueError("The review model did not return a valid JSON proposal.")
-
-        # Prefer explicit wrapper shape.
-        for obj in parsed_objects:
-            proposed_item = obj.get("proposed_item")
-            if isinstance(proposed_item, dict):
-                explanation = str(obj.get("explanation") or "").strip()
-                return {
-                    "explanation": explanation or "Review completed. Proposed JSON is shown below.",
-                    "proposed_item": proposed_item,
-                }
-
-        # Prefer object that looks like a benchmark proposal.
-        proposed = None
-        for obj in parsed_objects:
-            if self._looks_like_review_proposal(obj):
-                proposed = obj
-                break
-        if proposed is None:
-            proposed = parsed_objects[0]
-
-        # Explanation: prefer a separate explanation-only object, else surrounding text.
-        explanation = ""
-        for obj in parsed_objects:
-            if obj is proposed:
-                continue
-            if set(obj.keys()) <= {"explanation"} and str(obj.get("explanation") or "").strip():
-                explanation = str(obj.get("explanation") or "").strip()
-                break
-        if not explanation:
-            explanation = text
-            if match:
-                explanation = (text[: match.start()] + text[match.end() :]).strip()
-            else:
-                fenced_start = re.search(r"```(?:json)?\s*\{", text, re.DOTALL)
-                if fenced_start:
-                    explanation = text[: fenced_start.start()].strip()
-            explanation = re.sub(r"\n{3,}", "\n\n", explanation).strip()
-            if explanation:
-                maybe = self._parse_json_candidate(explanation)
-                if isinstance(maybe, dict) and self._looks_like_review_proposal(maybe):
-                    explanation = ""
-                elif isinstance(maybe, dict) and set(maybe.keys()) <= {"explanation"}:
-                    explanation = str(maybe.get("explanation") or "").strip()
-        if not explanation:
-            explanation = "Review completed. Proposed JSON is shown below."
-        return {"explanation": explanation, "proposed_item": proposed}
-
+        return self.review_parser.parse(raw_text)
     def run_auto_review(self):
         """Run Auto review for one benchmark item and return a proposal."""
         data = request.get_json(silent=True) or {}
@@ -474,7 +247,7 @@ class BenchmarkController:
             )
         except (TypeError, ValueError):
             max_tokens = None
-        # -1/0 means undefined; omit and let the provider/model decide.
+
         if max_tokens is not None and max_tokens <= 0:
             max_tokens = None
 
@@ -733,7 +506,7 @@ class BenchmarkController:
                 **parameters,
                 extra_parameters=extra_parameters,
             )
-        except Exception as error:  # noqa: BLE001
+        except Exception as error:
             current_app.logger.exception(
                 "Benchmark request failed for provider=%s model=%s",
                 provider,

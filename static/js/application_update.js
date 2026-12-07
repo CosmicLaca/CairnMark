@@ -29,7 +29,6 @@
                     return;
                 }
             } catch (error) {
-                // Connection failures are expected while the server restarts.
                 if (error instanceof TypeError) continue;
                 window.alert(`CairnMark update failed: ${error.message || error}`);
                 if (button) {

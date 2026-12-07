@@ -1,4 +1,4 @@
-/* Shared application shell and reusable page foundations. */
+
 
 :root {
     --ink: #17201e;
@@ -54,7 +54,7 @@ html.is-workspace-navigating .menu-item {
     cursor: progress;
 }
 
-/* Keep the application shell visually stable during same-origin navigation. */
+
 @view-transition {
     navigation: auto;
 }
@@ -800,7 +800,7 @@ body.is-resizing .main-content {
 }
 
 
-/* Collapsed navigation state. */
+
 
 body.sidebar-collapsed .sidebar-header {
     min-height: 128px;

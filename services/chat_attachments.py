@@ -45,7 +45,7 @@ def resize_image_attachment(attachment):
                 "data": base64.b64encode(output.getvalue()).decode("ascii"),
                 "mime_type": "image/jpeg",
             }
-    except Exception:  # noqa: BLE001
+    except Exception:
         return attachment
 
 
@@ -61,7 +61,7 @@ def convert_video_attachment(attachment, fps=2):
         ) from error
     try:
         decoded = base64.b64decode(attachment["data"], validate=True)
-    except Exception as error:  # noqa: BLE001
+    except Exception as error:
         raise AttachmentProcessingError("Video attachment data is invalid.") from error
 
     try:
@@ -115,7 +115,7 @@ def convert_video_attachment(attachment, fps=2):
             }
     except AttachmentProcessingError:
         raise
-    except Exception as error:  # noqa: BLE001
+    except Exception as error:
         current_app.logger.exception("Video attachment could not be converted")
         raise AttachmentProcessingError(
             "Video attachment could not be converted without audio."
@@ -133,7 +133,7 @@ def convert_audio_attachment(attachment, *, fallback_to_original=True):
         return fallback
     try:
         decoded = base64.b64decode(attachment["data"], validate=True)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return fallback
 
     try:
@@ -161,7 +161,7 @@ def convert_audio_attachment(attachment, *, fallback_to_original=True):
                 "mime_type": "audio/mpeg",
                 "preview_data": attachment.get("preview_data"),
             }
-    except Exception:  # noqa: BLE001
+    except Exception:
         current_app.logger.exception("Audio attachment could not be converted")
         return fallback
 
@@ -180,7 +180,7 @@ def video_has_audio(data):
             return any(
                 stream.get("codec_type") == "audio" for stream in streams
             )
-    except Exception:  # noqa: BLE001
+    except Exception:
         return False
 
 
@@ -212,7 +212,7 @@ def merge_video_audio(video_data, audio_data):
             ).overwrite_output().run(quiet=True)
             merged = output_path.read_bytes()
             return base64.b64encode(merged).decode("ascii") if merged else None
-    except Exception:  # noqa: BLE001
+    except Exception:
         current_app.logger.exception("Video and audio could not be merged")
         return None
 

@@ -175,7 +175,7 @@ def _migrate_chat_settings(connection):
         connection.execute("DROP TABLE chat_settings")
         connection.execute("ALTER TABLE chat_settings_new RENAME TO chat_settings")
 
-    # Preserve the pre-history-table value when upgrading an older database.
+
     connection.execute(
         """
         INSERT INTO chat_history_settings (id, send_all_previous)
@@ -554,8 +554,8 @@ class ChatSettingsRepository:
             normalized["configured"] = configured
         return normalized
 
-    # Keep the former focused repository API without maintaining duplicate
-    # implementations. New code can use ``form`` and ``group`` directly.
+
+
     save_form = form
     attachments = partialmethod(group, "attachments")
     compact = partialmethod(group, "compact")

@@ -4,13 +4,10 @@ import base64
 import io
 import json
 import math
-import os
 import re
 import threading
 import uuid
 import time
-import urllib.request
-import zipfile
 from dataclasses import replace
 from functools import partialmethod
 from pathlib import Path
@@ -47,6 +44,10 @@ from services.chat_requests import CHAT_PARAMETER_FIELDS, ChatRequestWorkflow
 from services.chat_tags import ChatTagService, normalize_tags
 from services.chat_tools import ChatToolService
 from services.document_previews import DOCUMENT_PREVIEWS, DocumentPreviewError
+from services.document_processing import (
+    MINERU_DOCUMENTS,
+    DocumentProcessingError,
+)
 from services.external_images import ExternalImageError, ExternalImageService
 from services.html_code_previews import (
     HtmlCodePreviewService,
@@ -58,6 +59,7 @@ from services.model_providers import (
     ProviderOfflineError,
     ProviderValidationError,
 )
+from services.table_exports import TABLE_EXPORTS, TableExportError
 from services.webpage_previews import WebpagePreviewService
 
 
@@ -107,6 +109,8 @@ class ChatController:
         document_preview_service=None,
         quality_repository=None,
         tag_service=None,
+        table_export_service=None,
+        document_processing_service=None,
     ):
         self.service = service or ModelProviderService()
         self.history = history_repository or CHAT_HISTORY
@@ -125,6 +129,10 @@ class ChatController:
         self.document_previews = document_preview_service or DOCUMENT_PREVIEWS
         self.quality = quality_repository or MODEL_QUALITY
         self.tag_service = tag_service or ChatTagService()
+        self.table_exports = table_export_service or TABLE_EXPORTS
+        self.document_processing = (
+            document_processing_service or MINERU_DOCUMENTS
+        )
 
     @staticmethod
     def _add_tools_to_request_body(request_body, bindings, transcript):
@@ -359,7 +367,7 @@ class ChatController:
             return None
         try:
             return recorder(provider, model, elapsed, output_tokens)
-        except Exception:  # noqa: BLE001
+        except Exception:
             current_app.logger.exception(
                 "Could not record response speed for provider=%s model=%s",
                 provider,
@@ -374,7 +382,7 @@ class ChatController:
             return {}
         try:
             return reader(provider, model) or {}
-        except Exception:  # noqa: BLE001
+        except Exception:
             current_app.logger.exception(
                 "Could not read model quality for provider=%s model=%s",
                 provider,
@@ -386,7 +394,7 @@ class ChatController:
         """Return True when this reply is the first after a model switch."""
         try:
             messages = self.history.messages(tab_uuid=self._active_tab_uuid())
-        except Exception:  # noqa: BLE001
+        except Exception:
             return False
         current = (str(provider or "").strip(), str(model or "").strip())
         for message in reversed(messages):
@@ -424,7 +432,7 @@ class ChatController:
                 cold_start=self._reply_speed_cold_start(provider, model),
                 subtract_current=False,
             ) or {}
-        except Exception:  # noqa: BLE001
+        except Exception:
             current_app.logger.exception(
                 "Could not compute reply speed meter for provider=%s model=%s",
                 provider,
@@ -518,7 +526,7 @@ class ChatController:
                     if key not in resolved_speeds:
                         try:
                             resolved_speeds[key] = speed_reader(provider, model)
-                        except Exception:  # noqa: BLE001
+                        except Exception:
                             current_app.logger.exception(
                                 "Could not read response speed for provider=%s model=%s",
                                 provider,
@@ -530,7 +538,7 @@ class ChatController:
                     if key not in resolved_quality:
                         try:
                             resolved_quality[key] = quality_reader(provider, model)
-                        except Exception:  # noqa: BLE001
+                        except Exception:
                             current_app.logger.exception(
                                 "Could not read model quality for provider=%s model=%s",
                                 provider,
@@ -599,7 +607,7 @@ class ChatController:
             except (TypeError, ValueError):
                 continue
 
-        # Per-tab history mode: if enabled, tab switch decides all-vs-limit.
+
         raw = dict(chat_request.raw or {})
         history_all = setup.get("history_all")
         if history_all is None:
@@ -617,7 +625,7 @@ class ChatController:
                 if v in (None, ""):
                     continue
                 extra[str(k)] = v
-        # LoRA: pass explicit per-tab selection when present.
+
         loras = settings.get("loras")
         if isinstance(loras, list):
             extra["_tab_lora_settings"] = {"loras": loras}
@@ -704,8 +712,8 @@ class ChatController:
         model_context_window = self._model_context_window(provider, model)
 
         save_original_media = bool(chat_request.raw.get("save_original_media"))
-        # Forked variants reuse an already-processed attachment: do not
-        # re-save or re-encode it.
+
+
         if chat_request.raw.get("parent_user_id"):
             preview_data = {
                 "preview_images": [],
@@ -754,12 +762,12 @@ class ChatController:
             request.accept_mimetypes or ""
         )
 
-        # Build messages list from the most recent turns kept by the user.
+
         history = self.requests.active_history(self.history.messages())
-        # Deduplicate forked assistant variants: keep only the default one
-        # (or the first) per user request. Place each kept assistant
-        # immediately after its parent user message so conversation order is
-        # stable even when forked variants were appended later in the DB.
+
+
+
+
         defaults = {}
         for item in history:
             if item.get("role") == "user":
@@ -822,12 +830,12 @@ class ChatController:
                 ordered.append(item)
                 emitted_assistants.add(item.get("id"))
         history = ordered
-        # Forked variants reuse an existing user request: drop every message
-        # sent after the clicked user request, then drop the clicked turn
-        # itself (the user request and all its assistant variants). Never keep
-        # any assistant variant for the clicked request — the clicked user
-        # request must be the last element in messages. Earlier user/assistant
-        # pairs are kept per the history setting.
+
+
+
+
+
+
         parent_user_id = chat_request.raw.get("parent_user_id")
         if parent_user_id:
             try:
@@ -835,10 +843,10 @@ class ChatController:
             except (TypeError, ValueError):
                 parent_id = None
             if parent_id is not None:
-                # Remove everything sent after the clicked user request, but keep
-                # selected assistant variants for earlier kept user turns (their
-                # IDs may be greater than parent_id when they were created as
-                # forks). Never keep any assistant variant for the clicked request.
+
+
+
+
                 history = [
                     item
                     for item in history
@@ -849,7 +857,7 @@ class ChatController:
                         and (item.get("parent") or 0) < parent_id
                     )
                 ]
-                # Remove the clicked user request and all its assistant variants.
+
                 history = [
                     item
                     for item in history
@@ -1011,7 +1019,7 @@ class ChatController:
                 payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self._public_messages()
                 return jsonify(payload), 422
-            except Exception as error:  # noqa: BLE001
+            except Exception as error:
                 current_app.logger.exception(
                     "Chat request failed for provider=%s model=%s",
                     provider,
@@ -1305,7 +1313,7 @@ class ChatController:
                 payload.update(self._model_quality_stats(provider, model))
                 payload["tag_status"] = self._tag_status_for_id(assistant_id)
                 yield f"data: {json.dumps(payload)}\n\n"
-            except Exception as error:  # noqa: BLE001
+            except Exception as error:
                 current_app.logger.exception(
                     "Chat stream failed for provider=%s model=%s", provider, model
                 )
@@ -1349,7 +1357,7 @@ class ChatController:
             "min_p": settings.get("min_p"),
         }
 
-        # Read the compaction prompts from disk.
+
         try:
             prompt_directory = Path(current_app.config["SYSTEM_PROMPT_DIRECTORY"])
             system_prompt = (
@@ -1364,7 +1372,7 @@ class ChatController:
                 500,
             )
 
-        # Select the previous messages to compact.
+
         history = self.requests.active_history(
             [
                 message
@@ -1406,7 +1414,7 @@ class ChatController:
                     messages,
                     **request_parameters,
                 )
-            except Exception as error:  # noqa: BLE001
+            except Exception as error:
                 current_app.logger.exception(
                     "Compact request failed for provider=%s model=%s",
                     provider,
@@ -1492,7 +1500,7 @@ class ChatController:
                     "message_id": assistant_id,
                 }
                 yield f"data: {json.dumps(payload)}\n\n"
-            except Exception as error:  # noqa: BLE001
+            except Exception as error:
                 current_app.logger.exception(
                     "Compact stream failed for provider=%s model=%s", provider, model
                 )
@@ -1735,9 +1743,9 @@ class ChatController:
         CHAT_SETTINGS.group("attachments", settings)
         return jsonify({"message": "Attachment settings saved."})
 
-    # ------------------------------------------------------------------
-    # Tag / search
-    # ------------------------------------------------------------------
+
+
+
 
     def tag_search_settings(self):
         """Return or save global tag/search settings."""
@@ -1872,7 +1880,7 @@ class ChatController:
             {"role": "system", "content": prompt},
             {"role": "user", "content": content},
         ]
-        # Global tag-generation params (saved in tag search settings only).
+
         saved_params = settings.get("tag_generation_params") or {}
         if not isinstance(saved_params, dict):
             saved_params = {}
@@ -1903,7 +1911,7 @@ class ChatController:
         extra_parameters = dict(params)
         for k in ("temperature", "top_p", "top_k", "min_p", "max_tokens"):
             extra_parameters.pop(k, None)
-        # Fixed tag-generation rules.
+
         extra_parameters["enable_thinking"] = False
         extra_parameters["cache_prompt"] = True
         extra_parameters["stream"] = False
@@ -2024,7 +2032,7 @@ class ChatController:
         if not query:
             return jsonify({"matches": [], "notice": "", "query": ""})
 
-        # Parse operators: plain/+ required (AND), - excluded, "phrase" supported.
+
         raw_terms = re.findall(r'([+-]?)(?:"([^"]+)"|(\S+))', query)
         required = []
         excluded = []
@@ -2056,7 +2064,7 @@ class ChatController:
                 filtered.append(e["term"])
             if filtered:
                 return filtered
-            # All unquoted terms were stopwords; keep originals to avoid empty search.
+
             return [e["term"] for e in entries]
 
         exact_required = _filter_stopwords(required)
@@ -2068,7 +2076,7 @@ class ChatController:
             hay = str(text or "")
             req_terms = required if req_terms is None else req_terms
             ex_terms = excluded if ex_terms is None else ex_terms
-            # Backward compat if called with old-style string lists
+
             if req_terms and isinstance(req_terms[0], dict):
                 req_terms = [e["term"] for e in req_terms]
             if ex_terms and isinstance(ex_terms[0], dict):
@@ -2315,321 +2323,23 @@ class ChatController:
     def export_table(self):
         """Export a markdown table as PDF, Word/RTF, Excel XLS, or Markdown."""
         data = request.get_json(silent=True) or {}
-        fmt = str(data.get("format") or "").strip().lower()
-        headers = data.get("headers")
-        rows = data.get("rows")
-        aligns = data.get("aligns") or []
-        if fmt not in {"pdf", "docx", "xls", "md"}:
-            return jsonify({"error": "Unsupported export format."}), 400
-        if not isinstance(headers, list) or not headers:
-            return jsonify({"error": "Table headers are required."}), 400
-        if not isinstance(rows, list):
-            return jsonify({"error": "Table rows are required."}), 400
-        clean_headers = [str(h or "") for h in headers]
-        clean_rows = []
-        for row in rows:
-            if not isinstance(row, list):
-                row = []
-            clean_rows.append([str(row[i] if i < len(row) else "") for i in range(len(clean_headers))])
-        clean_aligns = [str(a or "left").lower() for a in aligns[: len(clean_headers)]]
-        while len(clean_aligns) < len(clean_headers):
-            clean_aligns.append("left")
-
-        if fmt == "md":
-            content = self._table_markdown(clean_headers, clean_rows, clean_aligns)
-            return send_file(
-                io.BytesIO(content.encode("utf-8")),
-                mimetype="text/markdown; charset=utf-8",
-                as_attachment=True,
-                download_name="table.md",
-            )
-        if fmt == "xls":
-            content = self._table_xls(clean_headers, clean_rows)
-            return send_file(
-                io.BytesIO(content),
-                mimetype="application/vnd.ms-excel",
-                as_attachment=True,
-                download_name="table.xls",
-            )
-        if fmt == "docx":
-            content = self._table_rtf(clean_headers, clean_rows, clean_aligns)
-            return send_file(
-                io.BytesIO(content.encode("utf-8")),
-                mimetype="application/rtf",
-                as_attachment=True,
-                download_name="table.rtf",
-            )
         try:
-            content = self._table_pdf(clean_headers, clean_rows, clean_aligns)
-        except RuntimeError as error:
+            filename, mime_type, content = self.table_exports.render(
+                data.get("format"),
+                data.get("headers"),
+                data.get("rows"),
+                data.get("aligns"),
+            )
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+        except TableExportError as error:
             return jsonify({"error": str(error)}), 500
         return send_file(
             io.BytesIO(content),
-            mimetype="application/pdf",
+            mimetype=mime_type,
             as_attachment=True,
-            download_name="table.pdf",
+            download_name=filename,
         )
-
-    @staticmethod
-    def _table_markdown(headers, rows, aligns):
-        def esc(value):
-            return str(value or "").replace("|", "\\|").replace("\n", " ")
-
-        def mark(align):
-            if align == "right":
-                return "---:"
-            if align == "center":
-                return ":---:"
-            return "---"
-
-        lines = [
-            "| " + " | ".join(esc(h) for h in headers) + " |",
-            "| " + " | ".join(mark(a) for a in aligns) + " |",
-        ]
-        for row in rows:
-            lines.append("| " + " | ".join(esc(c) for c in row) + " |")
-        return "\n".join(lines)
-
-    @staticmethod
-    def _table_xls(headers, rows):
-        # SpreadsheetML 2003 XML - opens in Excel without extra dependencies.
-        def xml_escape(value):
-            return (
-                str(value or "")
-                .replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace('"', "&quot;")
-                .replace("'", "&apos;")
-            )
-
-        def row_xml(cells, style=None):
-            style_attr = f' ss:StyleID="{style}"' if style else ""
-            cells_xml = "".join(
-                f'<Cell{style_attr}><Data ss:Type="String">{xml_escape(c)}</Data></Cell>'
-                for c in cells
-            )
-            return f"<Row>{cells_xml}</Row>"
-
-        lines = [
-            '<?xml version="1.0" encoding="UTF-8"?>',
-            '<?mso-application progid="Excel.Sheet"?>',
-            '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"',
-            ' xmlns:o="urn:schemas-microsoft-com:office:office"',
-            ' xmlns:x="urn:schemas-microsoft-com:office:excel"',
-            ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">',
-            '<Styles><Style ss:ID="Header"><Font ss:Bold="1"/></Style></Styles>',
-            '<Worksheet ss:Name="Table"><Table>',
-            row_xml(headers, "Header"),
-        ]
-        for row in rows:
-            lines.append(row_xml(row))
-        lines.extend(["</Table></Worksheet></Workbook>"])
-        return "\n".join(lines).encode("utf-8")
-
-    @staticmethod
-    def _table_rtf(headers, rows, aligns=None):
-        aligns = aligns or []
-        def rtf_escape(value):
-            out = []
-            for ch in str(value or ""):
-                code = ord(ch)
-                if ch in "\\{}":
-                    out.append("\\" + ch)
-                elif ch == "\n":
-                    out.append(r"\line ")
-                elif code < 128:
-                    out.append(ch)
-                else:
-                    if code > 32767:
-                        code -= 65536
-                    out.append(f"\\u{code}?")
-            return "".join(out)
-
-        col_count = max(len(headers), 1)
-        # A4 portrait: 11906 x 16838 twips, 1 inch (1440 twips) margins.
-        total_width = 11906 - 1440 - 1440
-        col_width = int(total_width / col_count)
-        cell_rights = [col_width * (i + 1) for i in range(col_count)]
-        if cell_rights:
-            cell_rights[-1] = total_width
-        align_cmds = []
-        for i in range(col_count):
-            a = str(aligns[i] if i < len(aligns) else "left").lower()
-            align_cmds.append({"right": r"\qr", "center": r"\qc"}.get(a, r"\ql"))
-
-        # Color table: 1=header bg, 2=header text, 3=alt row bg, 4=border
-        color_table = (
-            r"{\colortbl;"
-            r"\red232\green240\blue248;"
-            r"\red34\green52\blue68;"
-            r"\red252\green253\blue255;"
-            r"\red180\green195\blue210;}"
-        )
-
-        def row_rtf(cells, bold=False, header=False, alt=False):
-            defs = [r"\trowd\trgaph120\trleft0"]
-            for i, right in enumerate(cell_rights):
-                border = r"\clbrdrt\brdrs\brdrw10\brdrcf4\clbrdrl\brdrs\brdrw10\brdrcf4\clbrdrb\brdrs\brdrw10\brdrcf4\clbrdrr\brdrs\brdrw10\brdrcf4"
-                fill = r"\clcbpat1" if header else (r"\clcbpat3" if alt else "")
-                defs.append(f"{border}{fill}\\cellx{right}")
-            parts = ["".join(defs)]
-            for i, cell in enumerate(cells):
-                text = rtf_escape(cell)
-                align = align_cmds[i] if i < len(align_cmds) else r"\ql"
-                props = r"\fs20"
-                if header or bold:
-                    props += r"\b\cf2"
-                else:
-                    props += r"\cf0"
-                parts.append(
-                    r"\intbl" + align + props + " " + text + r"\cell"
-                )
-            parts.append(r"\row")
-            return "".join(parts)
-
-        body = [row_rtf(headers, header=True)]
-        for idx, row in enumerate(rows):
-            padded = [row[i] if i < len(row) else "" for i in range(col_count)]
-            body.append(row_rtf(padded, alt=(idx % 2 == 1)))
-
-        doc = (
-            r"{\rtf1\ansi\deff0"
-            r"\paperw11906\paperh16838"
-            r"\margl1440\margr1440\margt1440\margb1440"
-            r"{\fonttbl{\f0 Helvetica;}}"
-            + color_table
-            + "\n"
-            + r"\f0\fs20"
-            + "\n"
-            + "\n".join(body)
-            + "\n}"
-        )
-        return doc
-
-    @staticmethod
-    def _table_pdf(headers, rows, aligns):
-        try:
-            from fpdf import FPDF  # type: ignore
-            from fpdf.fonts import FontFace  # type: ignore
-        except Exception as error:  # noqa: BLE001
-            raise RuntimeError(
-                "PDF export requires the fpdf2 package. Install requirements.txt."
-            ) from error
-
-        pdf = FPDF(orientation="P", unit="mm", format="A4")
-        pdf.set_auto_page_break(auto=True, margin=15)
-        pdf.set_margins(15, 15, 15)
-        pdf.add_page()
-
-        font_name = "Helvetica"
-        unicode_font = False
-        for regular, bold in (
-            (r"C:\Windows\Fonts\arial.ttf", r"C:\Windows\Fonts\arialbd.ttf"),
-            (r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\segoeuib.ttf"),
-            ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-        ):
-            try:
-                if os.path.exists(regular):
-                    pdf.add_font("TableFont", "", regular)
-                    if os.path.exists(bold):
-                        pdf.add_font("TableFont", "B", bold)
-                    else:
-                        pdf.add_font("TableFont", "B", regular)
-                    font_name = "TableFont"
-                    unicode_font = True
-                    break
-            except Exception:  # noqa: BLE001
-                continue
-
-        def cell_text(value):
-            text = str(value or "").replace("\r\n", "\n").replace("\r", "\n")
-            if unicode_font:
-                return text
-            return text.encode("latin-1", "replace").decode("latin-1")
-
-        align_map = {"left": "LEFT", "center": "CENTER", "right": "RIGHT"}
-        col_aligns = [align_map.get(str(a or "left").lower(), "LEFT") for a in aligns]
-
-        pdf.set_font(font_name, size=10)
-        try:
-            headings_style = FontFace(
-                emphasis="BOLD",
-                fill_color=(232, 240, 248),
-                color=(34, 52, 68),
-            )
-            with pdf.table(
-                borders_layout="SINGLE_TOP_LINE",
-                cell_fill_color=(252, 253, 255),
-                cell_fill_mode="ROWS",
-                col_widths=[1] * len(headers),
-                headings_style=headings_style,
-                line_height=6,
-                padding=2,
-                text_align=col_aligns,
-                repeat_headings=1,
-            ) as table:
-                header_row = table.row()
-                for i, header in enumerate(headers):
-                    header_row.cell(
-                        cell_text(header),
-                        align=col_aligns[i] if i < len(col_aligns) else "LEFT",
-                    )
-                for row in rows:
-                    body_row = table.row()
-                    for i in range(len(headers)):
-                        value = row[i] if i < len(row) else ""
-                        body_row.cell(
-                            cell_text(value),
-                            align=col_aligns[i] if i < len(col_aligns) else "LEFT",
-                        )
-        except Exception:
-            # Fallback for older fpdf2 without table() support.
-            pdf.set_font(font_name, "B", 9)
-            col_count = max(len(headers), 1)
-            col_width = pdf.epw / col_count
-            line_h = 6
-            for i, header in enumerate(headers):
-                align = {"left": "L", "center": "C", "right": "R"}.get(
-                    str(aligns[i] if i < len(aligns) else "left").lower(), "L"
-                )
-                pdf.cell(col_width, line_h, cell_text(header), border=1, align=align)
-            pdf.ln(line_h)
-            pdf.set_font(font_name, size=9)
-            for row in rows:
-                y = pdf.get_y()
-                max_lines = 1
-                for i in range(col_count):
-                    text = cell_text(row[i] if i < len(row) else "")
-                    lines = pdf.multi_cell(
-                        col_width, line_h, text, border=0, align="L", split_only=True
-                    )
-                    max_lines = max(max_lines, len(lines))
-                row_h = max_lines * line_h
-                if y + row_h > pdf.page_break_trigger:
-                    pdf.add_page()
-                    pdf.set_font(font_name, "B", 9)
-                    for i, header in enumerate(headers):
-                        align = {"left": "L", "center": "C", "right": "R"}.get(
-                            str(aligns[i] if i < len(aligns) else "left").lower(), "L"
-                        )
-                        pdf.cell(col_width, line_h, cell_text(header), border=1, align=align)
-                    pdf.ln(line_h)
-                    pdf.set_font(font_name, size=9)
-                    y = pdf.get_y()
-                for i in range(col_count):
-                    align = {"left": "L", "center": "C", "right": "R"}.get(
-                        str(aligns[i] if i < len(aligns) else "left").lower(), "L"
-                    )
-                    text = cell_text(row[i] if i < len(row) else "")
-                    pdf.set_xy(pdf.l_margin + i * col_width, y)
-                    pdf.multi_cell(
-                        col_width, line_h, text, border=1, align=align, max_line_height=line_h
-                    )
-                pdf.set_y(y + row_h)
-
-        return bytes(pdf.output())
 
     def import_chat(self):
         """Validate and restore one exported chat as the active conversation."""
@@ -2644,7 +2354,7 @@ class ChatController:
         messages, _changed = self.media.enrich_generated_documents(messages)
         try:
             self.history.messages(messages)
-        except Exception:  # noqa: BLE001
+        except Exception:
             current_app.logger.exception("Could not import chat")
             return jsonify({"error": "Chat import failed."}), 500
 
@@ -2664,25 +2374,11 @@ class ChatController:
         api_key=None,
         timeout=DEFAULT_MINERU_TIMEOUT,
     ):
-        endpoint = str(endpoint or "").strip().rstrip("/")
-        if not endpoint:
-            return False
-        urls = (
-            f"{endpoint}/v1/health",
-            f"{endpoint}/",
+        return self.document_processing.is_available(
+            endpoint,
+            api_key or "",
+            timeout,
         )
-        headers = {}
-        if api_key:
-            headers["Authorization"] = f"Bearer {api_key}"
-        for url in urls:
-            try:
-                request_obj = urllib.request.Request(url, headers=headers)
-                with urllib.request.urlopen(request_obj, timeout=timeout) as response:
-                    if getattr(response, "status", None) == 200:
-                        return True
-            except Exception:  # noqa: BLE001
-                continue
-        return False
 
     def mineru_available(self):
         """Report whether the local MinerU document service is reachable."""
@@ -3438,7 +3134,7 @@ class ChatController:
             return jsonify({"error": "Document data is required."}), 400
         try:
             file_bytes = base64.b64decode(raw_data.strip(), validate=True)
-        except Exception as error:  # noqa: BLE001
+        except Exception:
             return jsonify({"error": "Document data must be valid base64."}), 400
         if not file_bytes:
             return jsonify({"error": "Document data is empty."}), 400
@@ -3459,115 +3155,21 @@ class ChatController:
         api_key = str(settings.get("api_key") or "").strip()
         if not endpoint:
             return jsonify({"error": "MinerU endpoint is not configured."}), 400
-
-        headers = {"Content-Type": "application/json"}
-        if api_key:
-            headers["Authorization"] = f"Bearer {api_key}"
-
-        # Create task.
         try:
-            create_payload = {"files": [{"file_name": filename, "bytes": len(file_bytes)}]}
-            create_request = urllib.request.Request(
-                f"{endpoint}/v1/tasks",
-                data=json.dumps(create_payload).encode("utf-8"),
-                headers=headers,
-                method="POST",
+            extracted = self.document_processing.process(
+                endpoint,
+                api_key,
+                filename,
+                file_bytes,
             )
-            with urllib.request.urlopen(create_request, timeout=30) as response:
-                created = json.loads(response.read().decode("utf-8"))
-        except Exception as error:  # noqa: BLE001
-            return jsonify({"error": f"MinerU task creation failed: {error}"}), 502
-
-        task_id = created.get("task_id")
-        files = created.get("files") or []
-        if not task_id or not files:
-            return jsonify({"error": "MinerU did not return a task."}), 502
-        file_info = files[0]
-        file_id = file_info.get("file_id")
-        upload = file_info.get("upload") or {}
-        upload_url = upload.get("url")
-        upload_headers = dict(upload.get("headers") or {})
-        if api_key:
-            upload_headers.setdefault("Authorization", f"Bearer {api_key}")
-
-        # Upload file.
-        try:
-            upload_request = urllib.request.Request(
-                upload_url,
-                data=file_bytes,
-                headers=upload_headers,
-                method="PUT",
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+        except DocumentProcessingError as error:
+            current_app.logger.exception(
+                "MinerU document processing failed for %s",
+                filename,
             )
-            with urllib.request.urlopen(upload_request, timeout=60):
-                pass
-        except Exception as error:  # noqa: BLE001
-            return jsonify({"error": f"MinerU upload failed: {error}"}), 502
-
-        # Poll task status.
-        deadline = time.monotonic() + 120
-        status = created.get("status")
-        detail = None
-        while time.monotonic() < deadline:
-            try:
-                status_request = urllib.request.Request(
-                    f"{endpoint}/v1/tasks/{task_id}",
-                    headers=headers,
-                    method="GET",
-                )
-                with urllib.request.urlopen(status_request, timeout=30) as response:
-                    detail = json.loads(response.read().decode("utf-8"))
-                status = detail.get("status")
-                if status in {"completed", "partial", "failed", "canceled"}:
-                    break
-            except Exception as error:  # noqa: BLE001
-                return jsonify({"error": f"MinerU status check failed: {error}"}), 502
-            time.sleep(1)
-
-        if not detail or status not in {"completed", "partial"}:
-            file_error = None
-            if detail and detail.get("files"):
-                file_error = detail["files"][0].get("error")
-            message = "MinerU processing failed."
-            if file_error:
-                message = f"{message} {file_error.get('message', '')}".strip()
-            return jsonify({"error": message}), 502
-
-        file_detail = (detail.get("files") or [{}])[0]
-        result_url = file_detail.get("result_url")
-        if not result_url:
-            return jsonify({"error": "MinerU did not return a result."}), 502
-
-        # Download result ZIP and extract text.
-        try:
-            result_request = urllib.request.Request(result_url, headers=headers, method="GET")
-            with urllib.request.urlopen(result_request, timeout=60) as response:
-                result_bytes = response.read()
-        except Exception as error:  # noqa: BLE001
-            return jsonify({"error": f"MinerU result download failed: {error}"}), 502
-
-        extracted = ""
-        try:
-            archive = zipfile.ZipFile(io.BytesIO(result_bytes))
-            if "markdown.md" in archive.namelist():
-                extracted = archive.read("markdown.md").decode("utf-8", errors="replace").strip()
-            if not extracted and "middle_json.json" in archive.namelist():
-                middle = json.loads(archive.read("middle_json.json").decode("utf-8"))
-                texts = []
-                for page in middle.get("pages", []) or []:
-                    for block in page.get("blocks", []) or []:
-                        if block.get("type") != "text":
-                            continue
-                        for content_item in block.get("content", []) or []:
-                            if isinstance(content_item, dict) and content_item.get("type") == "text":
-                                value = content_item.get("content")
-                                if isinstance(value, str) and value.strip():
-                                    texts.append(value.strip())
-                extracted = "\n\n".join(texts).strip()
-        except Exception as error:  # noqa: BLE001
-            return jsonify({"error": f"MinerU result parsing failed: {error}"}), 502
-
-        if not extracted:
-            return jsonify({"error": "MinerU did not return text content."}), 502
+            return jsonify({"error": str(error)}), 502
         return jsonify({
             "content": extracted,
             "local_filename": local_filename,
