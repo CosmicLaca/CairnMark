@@ -298,15 +298,33 @@
             gear.classList.toggle("is-disabled", !enabled);
         };
 
-        let openTabSettings = (tab) => {
+        let openTabSettings = async (tab) => {
             if (!settingsModal || !tab) return;
             const tabId = tab.dataset.chatTabIndex || "";
             const label = tab.querySelector(".chat-tab-label")?.textContent?.trim() || "Chat";
             if (settingsName) settingsName.textContent = label;
             settingsModal.dataset.tabId = tabId;
-            const state = tabSettingsState.get(tabId) || { enabled: false, setup: getSystemSetup() };
+
+            let state = tabSettingsState.get(tabId);
+            if (!state) {
+                try {
+                    const result = await fetch(`/chat/tab_setup?tab_uuid=${encodeURIComponent(tabId)}`).then((r) => r.json());
+                    if (result && typeof result === "object" && result.settings && Object.keys(result.settings).length > 0) {
+                        state = { enabled: !!result.enabled, ...result.settings };
+                        // normalize shape
+                        if (!state.setup) state.setup = result.settings.setup || getSystemSetup();
+                    } else {
+                        state = { enabled: false, setup: getSystemSetup(), loras: [], moreParams: {}, moreParamsUnset: false };
+                    }
+                } catch (_error) {
+                    state = { enabled: false, setup: getSystemSetup(), loras: [], moreParams: {}, moreParamsUnset: false };
+                }
+                tabSettingsState.set(tabId, state);
+            }
+
             settingsEnabled?.setAttribute("aria-checked", state.enabled ? "true" : "false");
             applySetupToModal(state.setup || getSystemSetup());
+            setGearState(tab, !!state.enabled);
             settingsModal.hidden = false;
         };
 
@@ -713,20 +731,52 @@ ${items.map((item, index) => {
 
         // Refresh per-tab lora indicator when opening modal.
         const _origOpenTabSettings = openTabSettings;
-        openTabSettings = (tab) => {
-            _origOpenTabSettings(tab);
+        openTabSettings = async (tab) => {
+            await _origOpenTabSettings(tab);
             refreshTabPromptSelect();
             void loadTabLoraSettings();
             void refreshTabMoreParamsAvailability();
         };
 
-        settingsSave?.addEventListener("click", () => {
+
+        const syncTabSetupStates = async () => {
+            for (const tab of tabs()) {
+                const id = tab.dataset.chatTabIndex || "";
+                if (!id) continue;
+                try {
+                    const r = await fetch(`/chat/tab_setup?tab_uuid=${encodeURIComponent(id)}`);
+                    if (!r.ok) continue;
+                    const result = await r.json();
+                    if (result && typeof result === "object") {
+                        const saved = (result.settings && typeof result.settings === "object") ? result.settings : {};
+                        const state = { enabled: !!result.enabled, ...saved };
+                        if (!state.setup) state.setup = getSystemSetup();
+                        tabSettingsState.set(id, state);
+                        setGearState(tab, !!state.enabled);
+                    }
+                } catch (_error) {
+                    // ignore
+                }
+            }
+        };
+        void syncTabSetupStates();
+
+        settingsSave?.addEventListener("click", async () => {
             const tabId = settingsModal?.dataset?.tabId || "";
             const enabled = settingsEnabled?.getAttribute("aria-checked") === "true";
             const state = getTabState();
             state.enabled = enabled;
             state.setup = readModalSetup();
             tabSettingsState.set(tabId, state);
+            try {
+                await fetch("/chat/tab_setup/save", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ tab_uuid: tabId, enabled, settings: state }),
+                });
+            } catch (_error) {
+                // Front-end state is still updated; save error is non-blocking here.
+            }
             const tab = tabs().find((item) => item.dataset.chatTabIndex === tabId);
             setGearState(tab, enabled);
             closeTabSettings();

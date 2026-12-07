@@ -21,7 +21,7 @@ CairnMark puts local and hosted model providers in one browser interface. Reques
 
 ## Highlights
 
-- **Tabbed chats** and **response tabs**: run parallel conversations, and answer one prompt again with another model or settings.
+- **Tabbed chats** and **response tabs**: run parallel conversations, and answer one prompt again with another model or settings. Individual per tab settings for generation parameters.
 - **Context control:** manual history limit for small-context models (or send everything), manual and automatic compaction, undoable compaction, context metering, and 👍/👎 history control per reply.
 - **MCP tools:** llama.cpp-managed and CairnMark-managed servers side by side, optional import from OpenCode, per-request tool scope, and automatic start and stop of local endpoints.
 - **Rich replies:** syntax-highlighted code with save buttons, HTML and SVG preview in the bubble, document download cards, inline image, audio and video previews, and webpage link screenshots.

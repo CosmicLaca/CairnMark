@@ -157,6 +157,18 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/tab_setup",
+        "chat_tab_setup_get",
+        chat_controller.get_tab_setup,
+        ("GET",),
+    ),
+    (
+        "/chat/tab_setup/save",
+        "chat_tab_setup_save",
+        chat_controller.save_tab_setup,
+        ("POST",),
+    ),
+    (
         "/chat/clear",
         "chat_clear",
         chat_controller.clear,

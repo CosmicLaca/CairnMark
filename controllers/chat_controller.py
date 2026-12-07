@@ -557,6 +557,57 @@ class ChatController:
     def _parse_request(self):
         return self.requests.parse(request.get_json(silent=True) or {})
 
+    def _apply_tab_setup(self, chat_request):
+        """Override request with per-tab setup when tab setup is enabled."""
+        tab_uuid = self._active_tab_uuid()
+        if not tab_uuid:
+            return chat_request
+        setup_row = self.history.get_tab_setup(tab_uuid)
+        if not setup_row.get("exists") or not setup_row.get("enabled"):
+            return chat_request
+        settings = setup_row.get("settings") or {}
+        setup = settings.get("setup") or {}
+        if not isinstance(setup, dict):
+            setup = {}
+
+        model_spec = str(setup.get("model") or chat_request.model_spec).strip() or chat_request.model_spec
+        system_prompt = str(setup.get("systemPrompt") or "")
+        saved_prompt_name = str(setup.get("savedPromptName") or "")
+
+        parameters = dict(chat_request.parameters)
+        for key, src in (("temperature", "temperature"), ("top_p", "topP"), ("top_k", "topK"), ("seed", "seed"), ("history_limit", "historyLimit")):
+            val = setup.get(src)
+            if val in (None, ""):
+                continue
+            try:
+                if key in ("top_k", "seed", "history_limit"):
+                    parameters[key] = int(val)
+                else:
+                    parameters[key] = float(val)
+            except (TypeError, ValueError):
+                continue
+
+        extra = dict(chat_request.extra_parameters)
+        more_params = settings.get("moreParams")
+        if isinstance(more_params, dict):
+            for k, v in more_params.items():
+                if v in (None, ""):
+                    continue
+                extra[str(k)] = v
+        # LoRA: pass explicit per-tab selection when present.
+        loras = settings.get("loras")
+        if isinstance(loras, list):
+            extra["_tab_lora_settings"] = {"loras": loras}
+
+        return replace(
+            chat_request,
+            model_spec=model_spec,
+            system_prompt=system_prompt,
+            saved_prompt_name=saved_prompt_name,
+            parameters=parameters,
+            extra_parameters=extra,
+        )
+
     def _bind_request_tab(self):
         """Bind the current request to the tab that owns its chat body."""
         data = request.get_json(silent=True) or {}
@@ -580,6 +631,7 @@ class ChatController:
             chat_request = self._parse_request()
         except ValueError as error:
             return jsonify({"error": str(error)}), 400
+        chat_request = self._apply_tab_setup(chat_request)
 
         if not chat_request.user_message:
             return jsonify({"error": "Message is required."}), 400
@@ -2177,6 +2229,29 @@ class ChatController:
             return jsonify({"error": "tab_uuid is required."}), 400
         self.history.rename_tab(tab_uuid, name)
         return jsonify({"message": "Tab renamed.", "tab_uuid": tab_uuid, "name": name})
+
+    def get_tab_setup(self):
+        """Return saved per-tab setup settings."""
+        tab_uuid = str(request.args.get("tab_uuid") or "").strip()
+        if not tab_uuid:
+            return jsonify({"error": "tab_uuid is required."}), 400
+        setup = self.history.get_tab_setup(tab_uuid)
+        if not setup.get("exists"):
+            return jsonify({"error": "Tab not found."}), 404
+        return jsonify({"tab_uuid": tab_uuid, "enabled": setup["enabled"], "settings": setup["settings"]})
+
+    def save_tab_setup(self):
+        """Save per-tab setup settings (used only when enabled)."""
+        data = request.get_json(silent=True) or {}
+        tab_uuid = str(data.get("tab_uuid") or "").strip()
+        if not tab_uuid:
+            return jsonify({"error": "tab_uuid is required."}), 400
+        enabled = bool(data.get("enabled"))
+        settings = data.get("settings")
+        if not isinstance(settings, dict):
+            settings = {}
+        self.history.save_tab_setup(tab_uuid, enabled, settings)
+        return jsonify({"message": "Tab setup saved.", "tab_uuid": tab_uuid, "enabled": enabled})
 
     def clear(self):
         self._bind_request_tab()

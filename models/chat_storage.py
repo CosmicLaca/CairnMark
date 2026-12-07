@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS chat_tabs (
     name TEXT NOT NULL DEFAULT '',
     position INTEGER NOT NULL DEFAULT 0,
     is_active INTEGER NOT NULL DEFAULT 0,
+    setup_enabled INTEGER NOT NULL DEFAULT 0,
+    setup_json TEXT NOT NULL DEFAULT '{}',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -254,6 +256,8 @@ CHAT_STORE = SQLiteStore(
         "chat_tabs": {
             "uuid": "TEXT NOT NULL DEFAULT ''",
             "is_active": "INTEGER NOT NULL DEFAULT 0",
+            "setup_enabled": "INTEGER NOT NULL DEFAULT 0",
+            "setup_json": "TEXT NOT NULL DEFAULT '{}'",
             "updated_at": "TEXT NOT NULL DEFAULT ''",
         },
     },
@@ -679,7 +683,7 @@ class ChatRepository:
 
     def tabs(self):
         rows = self.store.fetch(
-            "SELECT tab_id, uuid, name, position, is_active "
+            "SELECT tab_id, uuid, name, position, is_active, setup_enabled, setup_json "
             "FROM chat_tabs ORDER BY position, tab_id"
         )
         return [
@@ -689,9 +693,32 @@ class ChatRepository:
                 "name": row[2],
                 "position": row[3],
                 "is_active": bool(row[4]),
+                "setup_enabled": bool(row[5]),
+                "setup_json": row[6] or "{}",
             }
             for row in rows
         ]
+
+    def get_tab_setup(self, tab_uuid):
+        row = self.store.fetch(
+            "SELECT setup_enabled, setup_json FROM chat_tabs WHERE uuid = ?",
+            (tab_uuid,),
+            one=True,
+        )
+        if not row:
+            return {"enabled": False, "settings": {}, "exists": False}
+        try:
+            settings = json.loads(row[1] or "{}") or {}
+        except json.JSONDecodeError:
+            settings = {}
+        return {"enabled": bool(row[0]), "settings": settings, "exists": True}
+
+    def save_tab_setup(self, tab_uuid, enabled, settings):
+        payload = settings if isinstance(settings, dict) else {}
+        return self.store.execute(
+            "UPDATE chat_tabs SET setup_enabled = ?, setup_json = ?, updated_at = ? WHERE uuid = ?",
+            (1 if enabled else 0, json.dumps(payload, ensure_ascii=False), _sql_timestamp(), tab_uuid),
+        )
 
     def active_tab(self):
         """Return the UUID marked as active, when one exists."""

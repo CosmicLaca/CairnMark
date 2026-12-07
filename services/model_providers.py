@@ -2771,8 +2771,12 @@ class ModelProviderService:
             return {}
         if not self._llama_model_has_runtime_lora(model):
             return {}
-        saved = LORA_SETTINGS.value(str(model))
-        loras = self._normalize_saved_loras(saved)
+        # Per-tab/per-request explicit LoRA selection.
+        if isinstance(use_saved_lora, dict) and isinstance(use_saved_lora.get("loras"), list):
+            loras = self._normalize_saved_loras(use_saved_lora)
+        else:
+            saved = LORA_SETTINGS.value(str(model))
+            loras = self._normalize_saved_loras(saved)
         if not loras:
             return {}
         payload = []
@@ -3032,9 +3036,13 @@ class ModelProviderService:
             dry_multiplier=dry_multiplier,
             seed=seed,
         )
+        tab_lora = None
+        if isinstance(extra_parameters, dict):
+            tab_lora = extra_parameters.pop("_tab_lora_settings", None)
+        effective_use_saved_lora = tab_lora if tab_lora is not None else use_saved_lora
         extra_body = {
             **self.local_extra_parameters(provider, extra_parameters),
-            **self._llama_lora_extra_body(provider, model, use_saved_lora=use_saved_lora),
+            **self._llama_lora_extra_body(provider, model, use_saved_lora=effective_use_saved_lora),
         }
         return self.catalog_client.sdk_client.chat_completion(
             spec,
@@ -3189,9 +3197,13 @@ class ModelProviderService:
     ):
         """Yield chat response chunks as they are produced by the provider."""
         spec, configuration, base_url = self._completion_context(provider)
+        tab_lora = None
+        if isinstance(extra_parameters, dict):
+            tab_lora = extra_parameters.pop("_tab_lora_settings", None)
+        effective_use_saved_lora = tab_lora if tab_lora is not None else use_saved_lora
         extra_body = {
             **self.local_extra_parameters(provider, extra_parameters),
-            **self._llama_lora_extra_body(provider, model, use_saved_lora=use_saved_lora),
+            **self._llama_lora_extra_body(provider, model, use_saved_lora=effective_use_saved_lora),
         }
         parameters = self._sampling_parameters(
             temperature,
