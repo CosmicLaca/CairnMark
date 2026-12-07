@@ -537,11 +537,15 @@ ${items.map((item, index) => {
         const tabMoreParamsLed = settingsModal?.querySelector("[data-tab-more-params-led]");
         let tabMoreParamsAvailable = false;
 
-        const setTabMoreParamsButtonState = (available, label) => {
+        const setTabMoreParamsButtonState = (available, label, tooltip) => {
             if (tabMoreParamsButton) tabMoreParamsButton.disabled = !available;
             if (tabMoreParamsLed) {
                 tabMoreParamsLed.classList.toggle("is-active", !!available);
                 tabMoreParamsLed.classList.toggle("is-inactive", !available);
+                const tip = tooltip || (available ? "Parameters and n_ctx value exist." : "No saved parameter and ctx data.");
+                tabMoreParamsLed.setAttribute("aria-label", tip);
+                const tooltipEl = tabMoreParamsLed.querySelector("[data-tab-more-params-led-tooltip]");
+                if (tooltipEl) tooltipEl.textContent = tip;
             }
             if (tabMoreParamsState) {
                 tabMoreParamsState.hidden = !label;
@@ -553,24 +557,33 @@ ${items.map((item, index) => {
             const modelSpec = settingsModal?.querySelector("[data-tab-chat-model]")?.value || "";
             const provider = modelSpec.includes("::") ? modelSpec.split("::")[0] : "";
             const modelName = modelNameFromSpec(modelSpec);
-            if (!provider || !modelName) return [];
+            if (!provider || !modelName) return { params: [], hasNctx: false };
             try {
                 const url = `/setup_models/model_params?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(modelName)}`;
                 const result = await fetch(url).then(r => r.json());
-                const params = result && result.params && typeof result.params === "object" ? result.params : {};
-                return Object.entries(params).map(([key, value]) => ({ key, value }));
+                const raw = result && result.params && typeof result.params === "object" ? result.params : {};
+                const params = Object.entries(raw).map(([key, value]) => ({ key, value }));
+                const hasNctx = Object.prototype.hasOwnProperty.call(raw, "n_ctx")
+                    || Object.prototype.hasOwnProperty.call(raw, "ctx-size")
+                    || Object.prototype.hasOwnProperty.call(raw, "ctx_size");
+                return { params, hasNctx, raw };
             } catch (_error) {
-                return [];
+                return { params: [], hasNctx: false, raw: {} };
             }
         };
 
         const refreshTabMoreParamsAvailability = async () => {
-            const params = await fetchSystemParams();
-            tabMoreParamsAvailable = params.length > 0;
+            const result = await fetchSystemParams();
+            const params = Array.isArray(result?.params) ? result.params : [];
+            const hasParams = params.length > 0;
+            tabMoreParamsAvailable = hasParams;
             const state = getTabState();
             const hasTabParams = state.moreParams && Object.keys(state.moreParams).length > 0;
-            setTabMoreParamsButtonState(tabMoreParamsAvailable, hasTabParams ? "Set" : (state.moreParamsUnset ? "Unset" : ""));
-            return params;
+            const tooltip = hasParams
+                ? "Parameter and n_ctx value exist."
+                : "No saved parameter and ctx data.";
+            setTabMoreParamsButtonState(tabMoreParamsAvailable, hasTabParams ? "Set" : (state.moreParamsUnset ? "Unset" : ""), tooltip);
+            return result;
         };
 
         const isTabFilteredParam = (key, value) => {
@@ -591,10 +604,15 @@ ${items.map((item, index) => {
             if (tabMoreParamsStatus) tabMoreParamsStatus.textContent = "Loading parameters…";
             if (tabMoreParamsList) tabMoreParamsList.replaceChildren();
             const state = getTabState();
-            const params = await fetchSystemParams();
+            const result = await fetchSystemParams();
+            const params = Array.isArray(result?.params) ? result.params : [];
             if (loading) loading.hidden = true;
-            tabMoreParamsAvailable = params.length > 0;
-            setTabMoreParamsButtonState(tabMoreParamsAvailable, state.moreParams && Object.keys(state.moreParams).length > 0 ? "Set" : (state.moreParamsUnset ? "Unset" : ""));
+            const hasParams = params.length > 0;
+            tabMoreParamsAvailable = hasParams;
+            const tooltip = hasParams
+                ? "Parameter and n_ctx value exist."
+                : "No saved parameter and ctx data.";
+            setTabMoreParamsButtonState(tabMoreParamsAvailable, state.moreParams && Object.keys(state.moreParams).length > 0 ? "Set" : (state.moreParamsUnset ? "Unset" : ""), tooltip);
             const visible = params.filter((param) => !isTabFilteredParam(param.key, param.value));
             if (!visible.length) {
                 const note = document.createElement("div");
