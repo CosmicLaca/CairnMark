@@ -5895,13 +5895,15 @@
 .chat-tag-embedding-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 
 #chat-tab-settings-modal .chat-tag-modal-content {
-  max-height: min(1200px, calc(100vh - 32px));
+  max-height: min(1000px, calc(100vh - 32px));
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 #chat-tab-settings-modal .modal-body.chat-tag-modal-body {
-  overflow-y: auto;
+  flex: 1 1 auto;
   min-height: 0;
+  overflow-y: auto;
 }
 
 .chat-tag-modal button.is-loading {
@@ -6136,7 +6138,6 @@
     border-radius: 10px;
     background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(246,250,248,0.55));
     box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    overflow: hidden;
 }
 .chat-tag-card-header {
     padding: 14px 16px 12px;

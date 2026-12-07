@@ -553,11 +553,12 @@ ${items.map((item, index) => {
             const modelSpec = settingsModal?.querySelector("[data-tab-chat-model]")?.value || "";
             const provider = modelSpec.includes("::") ? modelSpec.split("::")[0] : "";
             const modelName = modelNameFromSpec(modelSpec);
-            if (!modelName) return [];
+            if (!provider || !modelName) return [];
             try {
-                const url = `/chat/parameters?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(modelName)}`;
+                const url = `/setup_models/model_params?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(modelName)}`;
                 const result = await fetch(url).then(r => r.json());
-                return Array.isArray(result?.parameters) ? result.parameters : [];
+                const params = result && result.params && typeof result.params === "object" ? result.params : {};
+                return Object.entries(params).map(([key, value]) => ({ key, value }));
             } catch (_error) {
                 return [];
             }
