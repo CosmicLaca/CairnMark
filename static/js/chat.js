@@ -8746,8 +8746,60 @@
         }
     });
 
+    let globalHistoryLimitValue = historyLimitEl ? historyLimitEl.value : "";
     const syncHistoryInputState = () => {
         if (!historyLimitEl) return;
+        const tabSetup = window.CairnmarkChatTabSetup?.activeEnabledSetup?.();
+        const activeTabEl = document.querySelector(".chat-tab.is-active");
+        const tabEnabled = !!(tabSetup?.enabled) || activeTabEl?.dataset?.tabSetupEnabled === "1";
+        const setup = tabSetup?.setup || {};
+        const tabAll = setup.history_all ?? setup.historyAll ?? tabSetup?.history_all ?? tabSetup?.historyAll ?? (activeTabEl?.dataset?.tabHistoryAll === "1");
+        const tabLimit = setup.history_limit ?? setup.historyLimit ?? tabSetup?.history_limit ?? tabSetup?.historyLimit ?? activeTabEl?.dataset?.tabHistoryLimit;
+        if (tabEnabled) {
+            if (historyLimitEl.dataset.globalHistoryValue === undefined) {
+                historyLimitEl.dataset.globalHistoryValue = historyLimitEl.value;
+            }
+            if (historySwitch?.dataset.globalHistoryChecked === undefined && historySwitch) {
+                historySwitch.dataset.globalHistoryChecked = historySwitch.getAttribute("aria-checked") || "false";
+            }
+            if (tabAll) {
+                historyLimitEl.disabled = true;
+                if (historySwitch) {
+                    historySwitch.setAttribute("aria-checked", "true");
+                    historySwitch.dataset.tabControlled = "true";
+                    historySwitch.setAttribute("aria-disabled", "true");
+                    historySwitch.style.pointerEvents = "none";
+                    historySwitch.style.opacity = "0.55";
+                }
+            } else {
+                if (tabLimit !== undefined && tabLimit !== null && String(tabLimit) !== "") {
+                    historyLimitEl.value = String(tabLimit);
+                }
+                historyLimitEl.disabled = true;
+                if (historySwitch) {
+                    historySwitch.setAttribute("aria-checked", "false");
+                    historySwitch.dataset.tabControlled = "true";
+                    historySwitch.setAttribute("aria-disabled", "true");
+                    historySwitch.style.pointerEvents = "none";
+                    historySwitch.style.opacity = "0.55";
+                }
+            }
+            return;
+        }
+        if (historyLimitEl.dataset.globalHistoryValue !== undefined) {
+            historyLimitEl.value = historyLimitEl.dataset.globalHistoryValue;
+            delete historyLimitEl.dataset.globalHistoryValue;
+        }
+        if (historySwitch) {
+            if (historySwitch.dataset.globalHistoryChecked !== undefined) {
+                historySwitch.setAttribute("aria-checked", historySwitch.dataset.globalHistoryChecked);
+                delete historySwitch.dataset.globalHistoryChecked;
+            }
+            delete historySwitch.dataset.tabControlled;
+            historySwitch.removeAttribute("aria-disabled");
+            historySwitch.style.pointerEvents = "";
+            historySwitch.style.opacity = "";
+        }
         const allPrevious = Boolean(
             historySwitch && historySwitch.getAttribute("aria-checked") === "true"
         );
@@ -8756,9 +8808,18 @@
 
     const contextSelection = () => {
         const tabSetup = window.CairnmarkChatTabSetup?.activeEnabledSetup?.();
-        const tabLimit = tabSetup?.setup?.historyLimit;
-        if (tabSetup && tabLimit !== undefined && tabLimit !== null && tabLimit !== "") {
-            return { allPrevious: false, historyLimit: String(tabLimit) };
+        const activeTabEl = document.querySelector(".chat-tab.is-active");
+        const tabEnabled = !!(tabSetup?.enabled) || activeTabEl?.dataset?.tabSetupEnabled === "1";
+        const setup = tabSetup?.setup || {};
+        const tabAll = setup.history_all ?? setup.historyAll ?? tabSetup?.history_all ?? tabSetup?.historyAll ?? (activeTabEl?.dataset?.tabHistoryAll === "1");
+        const tabLimit = setup.history_limit ?? setup.historyLimit ?? tabSetup?.history_limit ?? tabSetup?.historyLimit ?? activeTabEl?.dataset?.tabHistoryLimit;
+        if (tabEnabled) {
+            if (tabAll) {
+                return { allPrevious: true, historyLimit: String(tabLimit ?? "") };
+            }
+            if (tabLimit !== undefined && tabLimit !== null && String(tabLimit) !== "") {
+                return { allPrevious: false, historyLimit: String(tabLimit) };
+            }
         }
         return {
             allPrevious: Boolean(
@@ -8833,12 +8894,14 @@
     };
 
     window.addEventListener("cairnmark:tab-setup-changed", () => {
+        syncHistoryInputState();
         if (typeof updateTokenUsage === "function") updateTokenUsage();
         updateCompactButtonVisibility();
     });
     document.addEventListener("click", (event) => {
         if (event.target?.closest?.(".chat-tab")) {
             setTimeout(() => {
+                syncHistoryInputState();
                 if (typeof updateTokenUsage === "function") updateTokenUsage();
                 updateCompactButtonVisibility();
             }, 0);

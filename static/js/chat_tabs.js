@@ -71,6 +71,7 @@
             if (typeof window.reapplyChatSearch === "function") {
                 window.reapplyChatSearch();
             }
+            window.dispatchEvent(new CustomEvent("cairnmark:tab-setup-changed", { detail: { tabId: id } }));
         };
 
         window.getActiveTabUuid = () => {
@@ -297,6 +298,26 @@
             if (!gear) return;
             gear.classList.toggle("is-enabled", !!enabled);
             gear.classList.toggle("is-disabled", !enabled);
+            if (tab) tab.dataset.tabSetupEnabled = enabled ? "1" : "0";
+        };
+
+        const syncTabDataset = (tab, state) => {
+            if (!tab) return;
+            tab.dataset.tabSetupEnabled = state?.enabled ? "1" : "0";
+            const setup = state?.setup || {};
+            const limit = setup.history_limit ?? setup.historyLimit ?? state?.history_limit ?? state?.historyLimit;
+            const allPrev = setup.history_all ?? setup.historyAll ?? state?.history_all ?? state?.historyAll;
+            if (state?.enabled) {
+                if (limit !== undefined && limit !== null && String(limit) !== "") {
+                    tab.dataset.tabHistoryLimit = String(limit);
+                } else {
+                    delete tab.dataset.tabHistoryLimit;
+                }
+                tab.dataset.tabHistoryAll = allPrev ? "1" : "0";
+            } else {
+                delete tab.dataset.tabHistoryLimit;
+                delete tab.dataset.tabHistoryAll;
+            }
         };
 
         let openTabSettings = async (tab) => {
@@ -326,6 +347,7 @@
             settingsEnabled?.setAttribute("aria-checked", state.enabled ? "true" : "false");
             applySetupToModal(state.setup || getSystemSetup());
             setGearState(tab, !!state.enabled);
+            syncTabDataset(tab, state);
             settingsModal.hidden = false;
         };
 
@@ -754,6 +776,7 @@ ${items.map((item, index) => {
                         if (!state.setup) state.setup = getSystemSetup();
                         tabSettingsState.set(id, state);
                         setGearState(tab, !!state.enabled);
+                        syncTabDataset(tab, state);
                     }
                 } catch (_error) {
                     // ignore
@@ -795,6 +818,7 @@ ${items.map((item, index) => {
             }
             const tab = tabs().find((item) => item.dataset.chatTabIndex === tabId);
             setGearState(tab, enabled);
+            syncTabDataset(tab, state);
             window.dispatchEvent(new CustomEvent("cairnmark:tab-setup-changed", { detail: { tabId, enabled } }));
             closeTabSettings();
         });

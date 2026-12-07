@@ -575,9 +575,21 @@ class ChatController:
         saved_prompt_name = str(setup.get("savedPromptName") or "")
 
         parameters = dict(chat_request.parameters)
-        for key, src in (("temperature", "temperature"), ("top_p", "topP"), ("top_k", "topK"), ("seed", "seed"), ("history_limit", "historyLimit")):
-            val = setup.get(src)
-            if val in (None, ""):
+        key_map = [
+            ("temperature", ("temperature",)),
+            ("top_p", ("top_p", "topP")),
+            ("top_k", ("top_k", "topK")),
+            ("seed", ("seed",)),
+            ("min_p", ("min_p", "minP")),
+            ("history_limit", ("history_limit", "historyLimit")),
+        ]
+        for key, sources in key_map:
+            val = None
+            for src in sources:
+                if src in setup and setup.get(src) not in (None, ""):
+                    val = setup.get(src)
+                    break
+            if val is None:
                 continue
             try:
                 if key in ("top_k", "seed", "history_limit"):
@@ -586,6 +598,17 @@ class ChatController:
                     parameters[key] = float(val)
             except (TypeError, ValueError):
                 continue
+
+        # Per-tab history mode: if enabled, tab switch decides all-vs-limit.
+        raw = dict(chat_request.raw or {})
+        history_all = setup.get("history_all")
+        if history_all is None:
+            history_all = setup.get("historyAll")
+        if history_all is True:
+            parameters["history_limit"] = None
+            raw["send_all_previous"] = True
+        elif history_all is False:
+            raw["send_all_previous"] = False
 
         extra = dict(chat_request.extra_parameters)
         more_params = settings.get("moreParams")
@@ -601,6 +624,7 @@ class ChatController:
 
         return replace(
             chat_request,
+            raw=raw,
             model_spec=model_spec,
             system_prompt=system_prompt,
             saved_prompt_name=saved_prompt_name,
