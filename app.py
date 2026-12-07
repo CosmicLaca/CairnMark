@@ -6,8 +6,9 @@ import logging
 import os
 import socket
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from flask import Flask
+from flask import Flask, abort, request
 
 from config import CONFIGS
 from models import init_storage
@@ -72,6 +73,40 @@ def create_app(config_name=None, config_overrides=None):
     init_storage(app)
     initialize_application_info(app)
     init_routes(app)
+
+    @app.before_request
+    def validate_local_request_origin():
+        """Reject browser cross-site writes to the localhost application."""
+        if request.method in {"GET", "HEAD", "OPTIONS"}:
+            return None
+        if request.headers.get("Sec-Fetch-Site", "").lower() == "cross-site":
+            abort(403)
+        origin = request.headers.get("Origin")
+        if not origin:
+            return None
+        try:
+            parsed = urlsplit(origin)
+        except ValueError:
+            abort(403)
+        if parsed.scheme not in {"http", "https"}:
+            abort(403)
+        if parsed.netloc.casefold() != request.host.casefold():
+            abort(403)
+        return None
+
+    @app.after_request
+    def apply_security_headers(response):
+        """Apply local-workspace browser protections to dynamic responses."""
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        response.headers.setdefault(
+            "Permissions-Policy",
+            "camera=(), geolocation=(), microphone=()",
+        )
+        if request.endpoint != "static":
+            response.headers.setdefault("Cache-Control", "no-store")
+        return response
 
     return app
 

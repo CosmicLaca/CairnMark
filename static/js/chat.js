@@ -41,6 +41,42 @@
     const seedSwitch = document.querySelector("[data-chat-seed-switch]");
     const historyLimitEl = document.querySelector("[data-chat-history-limit]");
     const historySwitch = document.querySelector("[data-chat-history-switch]");
+    document.querySelectorAll("[data-quality-deg]").forEach((badge) => {
+        const degrees = Number(badge.dataset.qualityDeg);
+        if (Number.isFinite(degrees)) {
+            badge.style.setProperty("--quality-deg", `${degrees}deg`);
+        }
+    });
+    document.addEventListener("error", (event) => {
+        const image = event.target.closest?.("[data-chat-preview-image]");
+        if (!image) return;
+        const frame = image.parentElement;
+        frame?.classList.add("is-broken");
+        const broken = document.createElement("span");
+        broken.className = "chat-user-preview--broken";
+        broken.textContent = "🔗";
+        image.replaceWith(broken);
+    }, true);
+    document.addEventListener("click", (event) => {
+        const button = event.target.closest?.("[data-chat-message-action]");
+        if (!button) return;
+        const action = button.dataset.chatMessageAction;
+        const content = button.closest(".chat-message")?.querySelector(".chat-content");
+        if (action === "copy") {
+            if (content) {
+                navigator.clipboard.writeText(
+                    content.getAttribute("data-raw") || content.textContent
+                ).catch(() => {});
+            }
+            button.classList.add("is-copied");
+            window.setTimeout(() => button.classList.remove("is-copied"), 1500);
+        } else if (action === "reuse" && content && inputEl) {
+            inputEl.value = content.getAttribute("data-raw") || content.textContent;
+            inputEl.focus();
+        } else if (action === "delete-compacted") {
+            window.deleteLastCompacted?.();
+        }
+    });
     const tokenUsageEl = document.querySelector("[data-chat-token-usage]");
     const contextBarFillEl = document.querySelector("[data-chat-context-bar-fill]");
     let sessionCtxMode = null;

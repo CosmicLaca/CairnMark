@@ -91,6 +91,27 @@ class ChatToolService:
         self.previews = preview_store or ChatPreviewStore()
 
     @staticmethod
+    def transcript_metadata(bindings, transcript, request_body=None):
+        """Attach a tool transcript and return unique source-qualified calls."""
+        if request_body is not None:
+            target = request_body.get("video_request", request_body)
+            target["tools"] = [binding.definition for binding in bindings]
+            target["messages"] = transcript
+        by_alias = {binding.alias: binding for binding in bindings}
+        used = []
+        for message in transcript:
+            for call in message.get("tool_calls", []):
+                binding = by_alias.get(
+                    str(call.get("function", {}).get("name") or "")
+                )
+                if binding is None:
+                    continue
+                identity = f"{binding.source}::{binding.tool}"
+                if identity not in used:
+                    used.append(identity)
+        return used
+
+    @staticmethod
     def _alias(source, service, tool):
         raw = f"{source}__{service}__{tool}"
         normalized = re.sub(r"[^A-Za-z0-9_-]", "_", raw).strip("_")

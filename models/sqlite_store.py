@@ -89,6 +89,8 @@ class SQLiteStore:
         connection = sqlite3.connect(path, timeout=5)
         connection.execute("PRAGMA busy_timeout = 5000")
         connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("PRAGMA secure_delete = ON")
+        connection.execute("PRAGMA trusted_schema = OFF")
         if self.row_factory is not None:
             connection.row_factory = self.row_factory
         try:

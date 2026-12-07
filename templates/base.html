@@ -1,3 +1,4 @@
+{% from "_stylesheets.html" import themed_stylesheet with context %}
 <!DOCTYPE html>
 <html
     lang="en"
@@ -9,13 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{{ page.title ~ ' - ' if page is defined else '' }}Cairnmark Benchmark Tool{% endblock %}</title>
     <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
-    <link
-        rel="stylesheet"
-        href="{{ theme_stylesheet('style.css') }}"
-        id="cm-template-css"
-        data-navigation-persist
-        data-theme-stylesheet="style.css"
-    >
+    {{ themed_stylesheet('style.css', persistent=true) }}
     {% block styles %}{% endblock %}
 </head>
 <body>

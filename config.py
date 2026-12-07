@@ -1,6 +1,7 @@
 """Application configuration for Cairnmark."""
 
 import os
+import secrets
 from pathlib import Path
 
 
@@ -10,7 +11,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 class Config:
     """Settings shared by every environment."""
 
-    SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-key")
+    SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+    TRUSTED_HOSTS = ["127.0.0.1", "localhost"]
     DATABASE_PATH = PROJECT_ROOT / "instance" / "cairnmark.db"
     CHAT_DATABASE_PATH = PROJECT_ROOT / "instance" / "chathistory.db"
     MEDIA_DATABASE_PATH = PROJECT_ROOT / "instance" / "media.db"

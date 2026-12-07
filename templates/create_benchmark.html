@@ -55,9 +55,9 @@
 {%- endmacro %}
 
 {% block styles %}
-  <link rel="stylesheet" href="{{ theme_stylesheet('workspace-components.css') }}" data-theme-stylesheet="workspace-components.css">
-  <link rel="stylesheet" href="{{ theme_stylesheet('chat.css') }}" data-theme-stylesheet="chat.css">
-  <link rel="stylesheet" href="{{ theme_stylesheet('create-benchmark.css') }}" data-theme-stylesheet="create-benchmark.css">
+  {{ themed_stylesheet('workspace-components.css') }}
+  {{ themed_stylesheet('chat.css') }}
+  {{ themed_stylesheet('create-benchmark.css') }}
 {% endblock %}
 
 {% block breadcrumb %}
@@ -357,6 +357,8 @@
 {% endblock %}
 
 {% block scripts %}
+  <script type="application/json" data-cairnmark-runtime>{{ {"CairnmarkParameterHelpUrl": url_for('static', filename='parameters.json')}|tojson }}</script>
+  <script src="{{ url_for('static', filename='js/runtime_config.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/api_client.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/model_select_filter.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/category_select.js') }}" defer></script>
@@ -364,7 +366,6 @@
   <script src="{{ url_for('static', filename='js/benchmark_setup.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/create_benchmark_setup.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/create_benchmark.js') }}" defer></script>
-  <script>window.CairnmarkParameterHelpUrl = {{ url_for('static', filename='parameters.json')|tojson }};</script>
   <script id="prompt-templates" type="application/json">
     {{ {"system": system_prompt_template, "user": user_prompt_template}|tojson }}
   </script>

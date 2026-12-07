@@ -1,0 +1,16 @@
+{% macro themed_stylesheet(filename, persistent=false) -%}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/' ~ filename) }}"
+  data-theme-base-stylesheet="{{ filename }}"
+  {% if persistent %}id="cm-template-css" data-theme-stylesheet="{{ filename }}" data-navigation-persist{% endif %}
+>
+{% if active_theme != 'default' %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/' ~ active_theme ~ '/' ~ filename) }}"
+  data-theme-override-stylesheet="{{ filename }}"
+  {% if persistent %}data-navigation-persist{% endif %}
+>
+{% endif %}
+{%- endmacro %}

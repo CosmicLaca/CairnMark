@@ -1,7 +1,21 @@
-"""Parse tolerant Auto review responses into a stable proposal shape."""
+"""Build and parse benchmark Auto review requests."""
 
 import json
 import re
+
+from models.auto_review_settings import AUTO_REVIEW_SETTINGS
+from models.benchmark_metadata import BENCHMARK_METADATA
+from services.benchmark_documents import read_prompt_template
+from services.response_guard import scan_text
+
+
+class BenchmarkReviewError(ValueError):
+    """Describe a review failure with its intended HTTP status and details."""
+
+    def __init__(self, message, status=400, debug=None):
+        super().__init__(message)
+        self.status = status
+        self.debug = debug
 
 
 class BenchmarkReviewParser:
@@ -217,3 +231,212 @@ class BenchmarkReviewParser:
 
 
 BENCHMARK_REVIEW_PARSER = BenchmarkReviewParser()
+
+
+class BenchmarkReviewService:
+    """Prepare, execute, and normalize one benchmark item review."""
+
+    MAIN_PARAMETER_DEFAULTS = {
+        "temperature": 0.2,
+        "top_p": 1.0,
+        "top_k": 40,
+        "min_p": 0.05,
+    }
+    NON_LOCAL_PARAMETERS = frozenset(
+        {"temperature", "top_p", "top_k", "min_p", "max_tokens"}
+    )
+
+    def __init__(
+        self,
+        model_service,
+        *,
+        settings_repository=AUTO_REVIEW_SETTINGS,
+        metadata_repository=BENCHMARK_METADATA,
+        parser=BENCHMARK_REVIEW_PARSER,
+        prompt_reader=read_prompt_template,
+    ):
+        self.model_service = model_service
+        self.settings = settings_repository
+        self.metadata = metadata_repository
+        self.parser = parser
+        self.prompt_reader = prompt_reader
+
+    def settings_payload(self):
+        """Return saved review settings with external prompt fallbacks."""
+        saved = self.settings.get()
+        saved_system_prompt = str(saved.get("system_prompt") or "").strip()
+        return {
+            "model": saved.get("model", ""),
+            "system_prompt": saved_system_prompt
+            or self.prompt_reader("review_system.md"),
+            "system_prompt_is_saved": bool(saved_system_prompt),
+            "user_prompt_template": self.prompt_reader("review_user.md"),
+            "generation_params": saved.get("generation_params", {}) or {},
+            "use_lora": bool(saved.get("use_lora", False)),
+        }
+
+    @staticmethod
+    def _number(parameters, key, default):
+        value = parameters.get(key, default)
+        if value is None or isinstance(value, bool):
+            return default
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return default
+
+    def _request(self, data, item, settings):
+        filename = str(data.get("filename") or "").strip()
+        category = str(data.get("category") or "").strip()
+        difficulty = str(data.get("difficulty") or "").strip()
+        if filename and (not category or not difficulty):
+            metadata = self.metadata.metadata(filename) or {}
+            category = category or str(metadata.get("category") or "").strip()
+            difficulty = difficulty or str(
+                metadata.get("difficulty") or ""
+            ).strip()
+
+        model_value = str(settings.get("model") or "").strip()
+        if not model_value or "::" not in model_value:
+            raise BenchmarkReviewError(
+                "Select a Review model in Auto review settings."
+            )
+        provider, model = model_value.split("::", 1)
+        system_prompt = str(settings.get("system_prompt") or "").strip()
+        system_prompt = system_prompt or self.prompt_reader("review_system.md")
+        original_request = item.get("request", "")
+        review_item = {key: value for key, value in item.items() if key != "request"}
+        user_prompt = (
+            self.prompt_reader("review_user.md")
+            .replace("{{request}}", str(original_request))
+            .replace(
+                "{{benchmark_item}}",
+                json.dumps(review_item, indent=2, ensure_ascii=False),
+            )
+            .replace("{{category}}", category)
+            .replace("{{topic}}", str(data.get("topic") or "").strip())
+            .replace("{{difficulty}}", difficulty)
+        )
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ]
+
+        saved_parameters = settings.get("generation_params") or {}
+        parameters = (
+            dict(saved_parameters) if isinstance(saved_parameters, dict) else {}
+        )
+        if provider != "llama.cpp":
+            parameters = {
+                key: value
+                for key, value in parameters.items()
+                if key in self.NON_LOCAL_PARAMETERS
+            }
+        main = {
+            key: self._number(parameters, key, default)
+            for key, default in self.MAIN_PARAMETER_DEFAULTS.items()
+        }
+        main["top_k"] = int(main["top_k"])
+        raw_max_tokens = parameters.get("max_tokens")
+        try:
+            max_tokens = (
+                int(raw_max_tokens)
+                if raw_max_tokens is not None
+                and not isinstance(raw_max_tokens, bool)
+                else None
+            )
+        except (TypeError, ValueError):
+            max_tokens = None
+        if max_tokens is not None and max_tokens <= 0:
+            max_tokens = None
+
+        extra = {
+            key: value
+            for key, value in parameters.items()
+            if key not in self.NON_LOCAL_PARAMETERS
+        }
+        extra.update(
+            {"enable_thinking": False, "cache_prompt": True, "stream": False}
+        )
+        use_saved_lora = data.get("use_lora")
+        if not isinstance(use_saved_lora, bool):
+            use_saved_lora = None
+        request_body = {
+            "model": model,
+            "messages": messages,
+            **main,
+            **{key: value for key, value in extra.items() if value is not None},
+        }
+        if max_tokens is not None:
+            request_body["max_tokens"] = max_tokens
+        request_body.update(
+            self.model_service._llama_lora_extra_body(
+                provider,
+                model,
+                use_saved_lora=use_saved_lora,
+            )
+        )
+        return {
+            "provider": provider,
+            "model": model,
+            "model_value": model_value,
+            "messages": messages,
+            "main": main,
+            "max_tokens": max_tokens,
+            "extra": extra,
+            "use_saved_lora": use_saved_lora,
+            "request_body": request_body,
+            "original_request": original_request,
+        }
+
+    def run(self, data):
+        """Execute one configured review and return its normalized proposal."""
+        item = data.get("item")
+        if not isinstance(item, dict):
+            raise BenchmarkReviewError("Benchmark item is required.")
+        request_data = self._request(data, item, self.settings.get())
+        main = request_data["main"]
+        raw, usage = self.model_service.chat_completion_with_params(
+            request_data["provider"],
+            request_data["model"],
+            request_data["messages"],
+            main["temperature"],
+            main["top_p"],
+            main["top_k"],
+            max_tokens=request_data["max_tokens"],
+            min_p=main["min_p"],
+            timeout=300,
+            extra_parameters=request_data["extra"],
+            use_saved_lora=request_data["use_saved_lora"],
+        )
+        raw_text = raw if isinstance(raw, str) else str(raw or "")
+        debug = {
+            "provider": request_data["provider"],
+            "model": request_data["model"],
+            "usage": usage,
+            "raw_response": raw_text,
+        }
+        try:
+            payload = self.parser.parse(raw_text)
+        except ValueError as error:
+            raise BenchmarkReviewError(str(error), 502, debug) from error
+
+        proposed_item = payload.get("proposed_item")
+        if isinstance(proposed_item, dict):
+            payload["proposed_item"] = {
+                "request": request_data["original_request"],
+                **{
+                    key: value
+                    for key, value in proposed_item.items()
+                    if key != "request"
+                },
+            }
+        payload.update(
+            {
+                "model": request_data["model_value"],
+                "debug": debug,
+                "request_body": request_data["request_body"],
+                "response_guard": scan_text(raw_text),
+            }
+        )
+        return payload

@@ -31,7 +31,11 @@ from services.benchmark_documents import (
     has_model_answers,
     read_prompt_template,
 )
-from services.benchmark_review import BENCHMARK_REVIEW_PARSER
+from services.benchmark_review import (
+    BENCHMARK_REVIEW_PARSER,
+    BenchmarkReviewError,
+    BenchmarkReviewService,
+)
 from services.chat_requests import ChatRequestWorkflow
 from services.model_providers import (
     ModelProviderService,
@@ -56,12 +60,19 @@ class BenchmarkController:
         metadata_repository=None,
         settings_repository=None,
         review_parser=None,
+        review_service=None,
     ):
         self.service = service or ModelProviderService()
         self.repository = repository or BenchmarkRepository()
         self.metadata = metadata_repository or BENCHMARK_METADATA
         self.settings = settings_repository or RUN_BENCHMARK_SETTINGS
         self.review_parser = review_parser or BENCHMARK_REVIEW_PARSER
+        self.review = review_service or BenchmarkReviewService(
+            self.service,
+            settings_repository=AUTO_REVIEW_SETTINGS,
+            metadata_repository=self.metadata,
+            parser=self.review_parser,
+        )
 
     def list_files(self):
         """Return prompt JSON filenames in stable display order."""
@@ -92,7 +103,7 @@ class BenchmarkController:
             "run_benchmark-SYSTEM.md",
         )
         context["run_benchmark_settings"] = self.settings.get()
-        context["auto_review_settings"] = self._auto_review_payload()
+        context["auto_review_settings"] = self.review.settings_payload()
         return context
 
     @staticmethod
@@ -140,25 +151,9 @@ class BenchmarkController:
             return jsonify({"error": str(error)}), 400
         return jsonify(saved)
 
-    def _auto_review_payload(self):
-        """Return Auto review settings with file defaults for prompts."""
-        saved = AUTO_REVIEW_SETTINGS.get()
-        saved_system_prompt = (saved.get("system_prompt") or "").strip()
-        system_prompt = saved_system_prompt or read_prompt_template(
-            "review_system.md"
-        )
-        return {
-            "model": saved.get("model", ""),
-            "system_prompt": system_prompt,
-            "system_prompt_is_saved": bool(saved_system_prompt),
-            "user_prompt_template": read_prompt_template("review_user.md"),
-            "generation_params": saved.get("generation_params", {}) or {},
-            "use_lora": bool(saved.get("use_lora", False)),
-        }
-
     def auto_review_settings(self):
         """Return saved Auto review settings."""
-        return jsonify(self._auto_review_payload())
+        return jsonify(self.review.settings_payload())
 
     def save_auto_review_settings(self):
         """Persist Auto review settings."""
@@ -167,138 +162,23 @@ class BenchmarkController:
             AUTO_REVIEW_SETTINGS.save(data)
         except ValueError as error:
             return jsonify({"error": str(error)}), 400
-        return jsonify(self._auto_review_payload())
+        return jsonify(self.review.settings_payload())
 
     def reset_auto_review_system_prompt(self):
         """Delete saved system prompt and fall back to the external file."""
         AUTO_REVIEW_SETTINGS.reset_system_prompt()
-        return jsonify(self._auto_review_payload())
+        return jsonify(self.review.settings_payload())
 
-    def _extract_review_payload(self, raw_text):
-        """Extract explanation and proposed JSON item from a review response."""
-        return self.review_parser.parse(raw_text)
     def run_auto_review(self):
         """Run Auto review for one benchmark item and return a proposal."""
         data = request.get_json(silent=True) or {}
-        item = data.get("item")
-        if not isinstance(item, dict):
-            return jsonify({"error": "Benchmark item is required."}), 400
-        filename = str(data.get("filename") or "").strip()
-        topic = str(data.get("topic") or "").strip()
-        category = str(data.get("category") or "").strip()
-        difficulty = str(data.get("difficulty") or "").strip()
-        if filename:
-            metadata = self.metadata.metadata(filename) or {}
-            if not category:
-                category = str(metadata.get("category") or "").strip()
-            if not difficulty:
-                difficulty = str(metadata.get("difficulty") or "").strip()
-
-        settings = AUTO_REVIEW_SETTINGS.get()
-        model_value = (settings.get("model") or "").strip()
-        if not model_value or "::" not in model_value:
-            return jsonify({"error": "Select a Review model in Auto review settings."}), 400
-        provider, model = model_value.split("::", 1)
-        system_prompt = (settings.get("system_prompt") or "").strip() or read_prompt_template(
-            "review_system.md"
-        )
-        user_template = read_prompt_template("review_user.md")
-        original_request = item.get("request", "")
-        review_item = {
-            key: value for key, value in item.items() if key != "request"
-        }
-        user_prompt = (
-            user_template.replace("{{request}}", str(original_request))
-            .replace("{{benchmark_item}}", json.dumps(review_item, indent=2, ensure_ascii=False))
-            .replace("{{category}}", category)
-            .replace("{{topic}}", topic)
-            .replace("{{difficulty}}", difficulty)
-        )
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ]
-
-        saved_params = settings.get("generation_params") or {}
-        if not isinstance(saved_params, dict):
-            saved_params = {}
-        allowed_non_local = {"temperature", "top_p", "top_k", "min_p", "max_tokens"}
-        params = dict(saved_params)
-        if provider != "llama.cpp":
-            params = {k: v for k, v in params.items() if k in allowed_non_local}
-
-        def _pnum(key, default):
-            value = params.get(key, default)
-            try:
-                return default if value is None or isinstance(value, bool) else float(value)
-            except (TypeError, ValueError):
-                return default
-
-        temperature = _pnum("temperature", 0.2)
-        top_p = _pnum("top_p", 1.0)
-        top_k = int(_pnum("top_k", 40))
-        min_p = _pnum("min_p", 0.05)
-        max_tokens_raw = params.get("max_tokens", None)
         try:
-            max_tokens = (
-                int(max_tokens_raw)
-                if max_tokens_raw is not None and not isinstance(max_tokens_raw, bool)
-                else None
-            )
-        except (TypeError, ValueError):
-            max_tokens = None
-
-        if max_tokens is not None and max_tokens <= 0:
-            max_tokens = None
-
-        extra_parameters = dict(params)
-        for key in ("temperature", "top_p", "top_k", "min_p", "max_tokens"):
-            extra_parameters.pop(key, None)
-        extra_parameters["enable_thinking"] = False
-        extra_parameters["cache_prompt"] = True
-        extra_parameters["stream"] = False
-
-        use_lora = data.get("use_lora")
-        use_saved_lora = None
-        if use_lora is True:
-            use_saved_lora = True
-        elif use_lora is False:
-            use_saved_lora = False
-
-        request_body = {
-            "model": model,
-            "messages": messages,
-            "temperature": temperature,
-            "top_p": top_p,
-            "top_k": top_k,
-        }
-        if min_p is not None:
-            request_body["min_p"] = min_p
-        if max_tokens is not None:
-            request_body["max_tokens"] = max_tokens
-        for key, value in extra_parameters.items():
-            if value is not None:
-                request_body[key] = value
-        request_body.update(
-            self.service._llama_lora_extra_body(
-                provider, model, use_saved_lora=use_saved_lora
-            )
-        )
-
-        try:
-            raw, usage = self.service.chat_completion_with_params(
-                provider,
-                model,
-                messages,
-                temperature,
-                top_p,
-                top_k,
-                max_tokens=max_tokens,
-                min_p=min_p,
-                timeout=300,
-                extra_parameters=extra_parameters,
-                use_saved_lora=use_saved_lora,
-            )
+            return jsonify(self.review.run(data))
+        except BenchmarkReviewError as error:
+            payload = {"error": str(error)}
+            if error.debug is not None:
+                payload["debug"] = error.debug
+            return jsonify(payload), error.status
         except ProviderValidationError as error:
             return jsonify({"error": str(error)}), 400
         except (ProviderOfflineError, ProviderCatalogError) as error:
@@ -306,40 +186,6 @@ class BenchmarkController:
         except Exception:
             current_app.logger.exception("Auto review failed")
             return jsonify({"error": "Auto review failed."}), 500
-
-        raw_text = raw if isinstance(raw, str) else str(raw or "")
-        debug_payload = {
-            "provider": provider,
-            "model": model,
-            "usage": usage,
-            "raw_response": raw_text,
-        }
-        try:
-            payload = self._extract_review_payload(raw_text)
-        except ValueError as error:
-            return (
-                jsonify(
-                    {
-                        "error": str(error),
-                        "debug": debug_payload,
-                    }
-                ),
-                502,
-            )
-        proposed_item = payload.get("proposed_item")
-        if isinstance(proposed_item, dict):
-            merged = {"request": original_request}
-            for key, value in proposed_item.items():
-                if key != "request":
-                    merged[key] = value
-            payload["proposed_item"] = merged
-        payload["model"] = model_value
-        payload["debug"] = debug_payload
-        payload["request_body"] = request_body
-        from services.response_guard import scan_text
-
-        payload["response_guard"] = scan_text(raw_text)
-        return jsonify(payload)
 
     def _has_model_answers(self, filename):
         """Return True when a benchmark file contains runnable model answers."""

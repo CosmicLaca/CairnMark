@@ -172,6 +172,41 @@ class ChatMediaService:
         return records
 
     @staticmethod
+    def generated_documents(transcript, *, existing_only=True):
+        """Return safe document-card payloads extracted from MCP results."""
+        directory = Path(
+            current_app.config["GENERATED_DOCUMENT_DIRECTORY"]
+        ).resolve()
+        documents = []
+        for message in transcript or []:
+            if not isinstance(message, dict) or message.get("role") != "tool":
+                continue
+            stable_name = re.sub(
+                r"__[0-9a-f]{8}$",
+                "",
+                str(message.get("name") or "").strip().lower(),
+            )
+            name_parts = stable_name.split("__")
+            if not (
+                len(name_parts) >= 3
+                and "libreoffice" in name_parts[-2]
+                and name_parts[-1] in {"lo_save", "libreoffice_lo_save"}
+            ):
+                continue
+            try:
+                result = json.loads(str(message.get("content") or ""))
+                saved_path = Path(str(result.get("saved") or "")).resolve()
+                relative = saved_path.relative_to(directory)
+            except (AttributeError, json.JSONDecodeError, OSError, ValueError):
+                continue
+            locator = relative.as_posix()
+            if existing_only and not saved_path.is_file():
+                continue
+            if locator not in {item["name"] for item in documents}:
+                documents.append({"name": locator})
+        return documents
+
+    @staticmethod
     def raw_generated_records(content):
         """Recover safe relative output names from legacy raw tool calls."""
         records = []

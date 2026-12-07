@@ -33,13 +33,11 @@ def decrypt_token(ciphertext):
     """Decrypt a stored token. Returns None when missing or invalid."""
     if not ciphertext:
         return None
+    encrypted = str(ciphertext).startswith("gAAAA")
     if not KEY_FILE.exists():
-
-        return ciphertext
+        return None if encrypted else ciphertext
     try:
         key = KEY_FILE.read_bytes().strip()
         return Fernet(key).decrypt(ciphertext.encode("ascii")).decode("utf-8")
     except (InvalidToken, ValueError, OSError):
-
-
-        return ciphertext
+        return None if encrypted else ciphertext

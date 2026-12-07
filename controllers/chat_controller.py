@@ -134,72 +134,6 @@ class ChatController:
             document_processing_service or MINERU_DOCUMENTS
         )
 
-    @staticmethod
-    def _add_tools_to_request_body(request_body, bindings, transcript):
-        """Record the model-visible tools and actual tool-loop messages."""
-        target = request_body.get("video_request", request_body)
-        target["tools"] = [binding.definition for binding in bindings]
-        target["messages"] = transcript
-
-    @staticmethod
-    def _used_tools(bindings, transcript):
-        """Return unique source-qualified tools actually called by the model."""
-        by_alias = {binding.alias: binding for binding in bindings}
-        used = []
-        for message in transcript:
-            for call in message.get("tool_calls", []):
-                function = call.get("function", {})
-                binding = by_alias.get(str(function.get("name") or ""))
-                if binding is None:
-                    continue
-                identity = f"{binding.source}::{binding.tool}"
-                if identity not in used:
-                    used.append(identity)
-        return used
-
-    @staticmethod
-    def _is_libreoffice_save_tool(name):
-        """Recognize managed and Custom LibreOffice save aliases."""
-        stable_name = re.sub(
-            r"__[0-9a-f]{8}$",
-            "",
-            str(name or "").strip().lower(),
-        )
-        parts = stable_name.split("__")
-        return (
-            len(parts) >= 3
-            and "libreoffice" in parts[-2]
-            and parts[-1] in {"lo_save", "libreoffice_lo_save"}
-        )
-
-    @staticmethod
-    def _generated_document_candidates(transcript):
-        """Return safe LibreOffice save targets, including missing files."""
-        output_directory = Path(
-            current_app.config["GENERATED_DOCUMENT_DIRECTORY"]
-        ).resolve()
-        documents = []
-        for message in transcript or []:
-            if message.get("role") != "tool":
-                continue
-            if not ChatController._is_libreoffice_save_tool(
-                message.get("name")
-            ):
-                continue
-            try:
-                result = json.loads(str(message.get("content") or ""))
-                saved_path = Path(str(result.get("saved") or "")).resolve()
-                relative_path = saved_path.relative_to(output_directory)
-            except (AttributeError, json.JSONDecodeError, OSError, ValueError):
-                continue
-            name = relative_path.as_posix()
-            if name not in {item["name"] for item in documents}:
-                documents.append({
-                    "name": name,
-                    "exists": saved_path.is_file(),
-                })
-        return documents
-
     def _record_failed_response(
         self,
         error,
@@ -284,32 +218,99 @@ class ChatController:
                 "attachments": self.media.items_from_messages(messages),
             })
         attachment_settings = CHAT_SETTINGS.group("attachments")
+        seed_settings = {
+            "randomize_seed": CHAT_SETTINGS.switch("randomize_seed")
+        }
+        history_settings = {
+            "send_all_previous": CHAT_SETTINGS.switch("send_all_previous")
+        }
+        compact_settings = CHAT_SETTINGS.group("compact")
+        mineru_settings = CHAT_SETTINGS.group("mineru")
         active_chat_tab = next(
             (tab for tab in chat_tabs if tab["is_active"]),
             chat_tabs[0] if chat_tabs else None,
         )
+        active_messages = active_chat_tab["messages"] if active_chat_tab else []
+        active_attachments = (
+            active_chat_tab["attachments"] if active_chat_tab else []
+        )
+        runtime_config = {
+            "CairnmarkMineruSettings": mineru_settings,
+            "CairnmarkChatCompactSettings": compact_settings,
+            "CairnmarkChatLocalAttachments": active_attachments,
+            "CairnmarkParameterHelpUrl": url_for(
+                "static", filename="parameters.json"
+            ),
+            "CairnmarkMcpToolHelpUrl": url_for(
+                "static", filename="mcp-tools.json"
+            ),
+            "CairnmarkMcpConfigUrl": url_for("chat_mcp_configuration"),
+            "CairnmarkMcpImportUrl": url_for("chat_import_opencode_mcp"),
+            "CairnmarkMcpServerSaveUrl": url_for("chat_save_mcp_server"),
+            "CairnmarkMcpSettingsUrl": url_for("chat_mcp_settings_get"),
+            "CairnmarkMcpSettingsSaveUrl": url_for("chat_mcp_settings_save"),
+            "CairnmarkMcpGlobalStateUrl": url_for("chat_mcp_global_state"),
+            "CairnmarkMcpToolsRefreshUrl": url_for("chat_mcp_tools_refresh"),
+            "CairnmarkMcpEndpointTestUrl": url_for("chat_mcp_endpoint_test"),
+            "CairnmarkLlamaManagedToolsUrl": url_for(
+                "chat_llama_managed_tools"
+            ),
+            "CairnmarkLlamaManagedMcpStatusUrl": url_for(
+                "chat_llama_managed_mcp_status"
+            ),
+            "CairnmarkToolSetupUrlTemplate": url_for(
+                "static", filename="tool-setup-__SERVICE__.json"
+            ),
+            "CairnmarkChatMessageTokens": [
+                {
+                    "input_tokens": message.get("input_tokens") or 0,
+                    "output_tokens": message.get("output_tokens") or 0,
+                    "compacted": bool(message.get("compacted")),
+                }
+                for message in active_messages
+            ],
+            "CairnmarkChatTabTokens": {
+                tab["uuid"]: [
+                    {
+                        "input_tokens": message.get("input_tokens") or 0,
+                        "output_tokens": message.get("output_tokens") or 0,
+                        "compacted": bool(message.get("compacted")),
+                    }
+                    for message in tab["messages"]
+                ]
+                for tab in chat_tabs
+            },
+            "CairnmarkChatTabAttachments": {
+                tab["uuid"]: tab["attachments"] for tab in chat_tabs
+            },
+            "CairnmarkActiveChatTabUuid": (
+                active_chat_tab["uuid"] if active_chat_tab else ""
+            ),
+            "CairnmarkChatAttachmentSettings": {
+                **attachment_settings,
+                **seed_settings,
+                **history_settings,
+            },
+            "CairnmarkSeedSettings": seed_settings,
+            "CairnmarkHistorySettings": history_settings,
+        }
         return {
             "chat_settings": settings,
             "chat_attachment_settings": attachment_settings,
             "chat_video_fps_index": VIDEO_FPS_VALUES.index(
                 attachment_settings["video_fps"]
             ),
-            "chat_seed_settings": {
-                "randomize_seed": CHAT_SETTINGS.switch("randomize_seed")
-            },
-            "chat_history_settings": {
-                "send_all_previous": CHAT_SETTINGS.switch("send_all_previous")
-            },
-            "chat_compact_settings": CHAT_SETTINGS.group("compact"),
-            "mineru_settings": CHAT_SETTINGS.group("mineru"),
+            "chat_seed_settings": seed_settings,
+            "chat_history_settings": history_settings,
+            "chat_compact_settings": compact_settings,
+            "mineru_settings": mineru_settings,
             "chat_tag_search_settings": tag_search_settings,
             "chat_embedding_models": self._embedding_models(),
             "chat_tabs": chat_tabs,
             "chat_active_tab_uuid": active_chat_tab["uuid"] if active_chat_tab else "",
-            "chat_messages": active_chat_tab["messages"] if active_chat_tab else [],
-            "chat_local_attachments": (
-                active_chat_tab["attachments"] if active_chat_tab else []
-            ),
+            "chat_messages": active_messages,
+            "chat_local_attachments": active_attachments,
+            "chat_runtime_config": runtime_config,
             "active_models": self.service.active_models(),
             "saved_chats": self.history.saved("list", "chat"),
             "saved_system_prompts": self.history.saved("list", "system_prompt"),
@@ -763,116 +764,11 @@ class ChatController:
         )
 
 
-        history = self.requests.active_history(self.history.messages())
-
-
-
-
-        defaults = {}
-        for item in history:
-            if item.get("role") == "user":
-                defaults[item.get("id")] = item.get("default_response") or 0
-        siblings_by_parent = {}
-        for item in history:
-            if item.get("role") == "assistant":
-                siblings_by_parent.setdefault(
-                    item.get("parent") or 0, []
-                ).append(item)
-        keep_ids = set()
-        excluded_parent_ids = set()
-        for parent, siblings in siblings_by_parent.items():
-            if not parent:
-                for sibling in siblings:
-                    if sibling.get("feedback", 1) == 0:
-                        continue
-                    keep_ids.add(sibling.get("id"))
-                continue
-            default_id = defaults.get(parent, 0)
-            chosen = None
-            if default_id:
-                chosen = next(
-                    (s for s in siblings if s.get("id") == default_id), None
-                )
-            if chosen is None:
-                chosen = siblings[0]
-            if chosen.get("feedback", 1) == 0:
-                excluded_parent_ids.add(parent)
-                continue
-            keep_ids.add(chosen.get("id"))
-        ordered = []
-        emitted_assistants = set()
-        for item in history:
-            role = item.get("role")
-            if role == "assistant":
-                parent = item.get("parent") or 0
-                if not parent and item.get("id") in keep_ids:
-                    ordered.append(item)
-                    emitted_assistants.add(item.get("id"))
-                continue
-            if role == "user" and item.get("id") in excluded_parent_ids:
-                continue
-            ordered.append(item)
-            if role == "user":
-                uid = item.get("id")
-                for sibling in siblings_by_parent.get(uid, []):
-                    if (
-                        sibling.get("id") in keep_ids
-                        and sibling.get("id") not in emitted_assistants
-                    ):
-                        ordered.append(sibling)
-                        emitted_assistants.add(sibling.get("id"))
-        for item in history:
-            if (
-                item.get("role") == "assistant"
-                and item.get("id") in keep_ids
-                and item.get("id") not in emitted_assistants
-            ):
-                ordered.append(item)
-                emitted_assistants.add(item.get("id"))
-        history = ordered
-
-
-
-
-
-
-        parent_user_id = chat_request.raw.get("parent_user_id")
-        if parent_user_id:
-            try:
-                parent_id = int(parent_user_id)
-            except (TypeError, ValueError):
-                parent_id = None
-            if parent_id is not None:
-
-
-
-
-                history = [
-                    item
-                    for item in history
-                    if (item.get("id") or 0) <= parent_id
-                    or (
-                        item.get("role") == "assistant"
-                        and item.get("id") in keep_ids
-                        and (item.get("parent") or 0) < parent_id
-                    )
-                ]
-
-                history = [
-                    item
-                    for item in history
-                    if not (
-                        item.get("id") == parent_id
-                        or (item.get("parent") or 0) == parent_id
-                    )
-                ]
-            history = history + [
-                {
-                    "role": "user",
-                    "content": chat_request.user_message,
-                    "is_error": False,
-                }
-            ]
+        history = self.history.request_history(
+            self.requests.active_history(self.history.messages()),
+            parent_user_id=chat_request.raw.get("parent_user_id"),
+            repeated_user_message=chat_request.user_message,
+        )
         history_limit = chat_request.parameters.get("history_limit")
         send_all_previous = self.requests.history_switch(chat_request.raw)
         if send_all_previous:
@@ -989,12 +885,11 @@ class ChatController:
                             documents=chat_request.documents,
                         )
                     )
-                    self._add_tools_to_request_body(
-                        request_body,
+                    used_tools = ChatToolService.transcript_metadata(
                         tool_bindings,
                         transcript,
+                        request_body,
                     )
-                    used_tools = self._used_tools(tool_bindings, transcript)
                 else:
                     response_text, usage = self.requests.complete(
                         provider,
@@ -1061,12 +956,7 @@ class ChatController:
                 payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self._public_messages()
                 return jsonify(payload), 422
-            document_candidates = self._generated_document_candidates(transcript)
-            generated_documents = [
-                {"name": document["name"]}
-                for document in document_candidates
-                if document["exists"]
-            ]
+            generated_documents = self.media.generated_documents(transcript)
             tool_preview_records = self.media.local_preview_records(response_text)
             tool_preview_images = [
                 record["locator"] for record in tool_preview_records
@@ -1181,12 +1071,11 @@ class ChatController:
                         response_text = tool_event["response"]
                         usage = tool_event["usage"]
                         transcript = tool_event["transcript"]
-                    self._add_tools_to_request_body(
-                        request_body,
+                    used_tools = ChatToolService.transcript_metadata(
                         tool_bindings,
                         transcript,
+                        request_body,
                     )
-                    used_tools = self._used_tools(tool_bindings, transcript)
                     if response_text:
                         yield f"data: {json.dumps({'type': 'chunk', 'text': response_text})}\n\n"
                     yield f"data: {json.dumps({'type': 'done', 'usage': usage})}\n\n"
@@ -1216,14 +1105,7 @@ class ChatController:
                             usage = event.get("usage", usage) or usage
                             yield f"data: {json.dumps(event)}\n\n"
                 elapsed = round(time.monotonic() - started, 2)
-                document_candidates = self._generated_document_candidates(
-                    transcript
-                )
-                generated_documents = [
-                    {"name": document["name"]}
-                    for document in document_candidates
-                    if document["exists"]
-                ]
+                generated_documents = self.media.generated_documents(transcript)
                 tool_preview_records = self.media.local_preview_records(
                     response_text
                 )

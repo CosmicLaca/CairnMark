@@ -2,8 +2,8 @@
 {% set local_attachments = chat_local_attachments|default([], true) %}
 
 {% block styles %}
-  <link rel="stylesheet" href="{{ theme_stylesheet('workspace-components.css') }}" data-theme-stylesheet="workspace-components.css">
-  <link rel="stylesheet" href="{{ theme_stylesheet('chat.css') }}" data-theme-stylesheet="chat.css">
+  {{ themed_stylesheet('workspace-components.css') }}
+  {{ themed_stylesheet('chat.css') }}
 {% endblock %}
 
 {% macro chat_parameter_label(for_id, label, help, parameter_key=None, end=False) -%}
@@ -44,7 +44,7 @@
   {% if votes >= 3 %}
     {% set normalized = [0, [5, score]|min]|max %}
     {% set tooltip = '%.2f'|format(score) ~ ' weighted quality' ~ (' · ' ~ level if level else '') ~ ' · ' ~ '%.2f'|format(average if average is not none else score) ~ ' avg · ' ~ votes ~ ' ratings' %}
-    <span class="model-quality-badge{% if level %} model-quality-badge--{{ level }}{% endif %}" style="--quality-deg: {{ (normalized / 5 * 360)|round(2) }}deg;" data-tooltip="{{ tooltip }}" aria-label="{{ tooltip }}"><span class="model-quality-badge-value">{{ '%.1f'|format(normalized) }}</span></span>
+    <span class="model-quality-badge{% if level %} model-quality-badge--{{ level }}{% endif %}" data-quality-deg="{{ (normalized / 5 * 360)|round(2) }}" data-tooltip="{{ tooltip }}" aria-label="{{ tooltip }}"><span class="model-quality-badge-value">{{ '%.1f'|format(normalized) }}</span></span>
   {% endif %}
 {%- endmacro %}
 
@@ -297,13 +297,13 @@
             {% if message.role == 'user' %}
             <div class="chat-user-topright">
               <time class="chat-message-timestamp" datetime="{{ message.created_at|replace(' ', 'T') }}Z">{{ message.created_at }}</time>
-              <button type="button" class="chat-user-copy-button" title="Copy" aria-label="Copy message" onclick="const c=this.closest('.chat-message').querySelector('.chat-content'); if(c){navigator.clipboard.writeText(c.getAttribute('data-raw')||c.textContent).catch(()=>{});} this.classList.add('is-copied'); setTimeout(()=>this.classList.remove('is-copied'),1500);">
+              <button type="button" class="chat-user-copy-button" data-chat-message-action="copy" title="Copy" aria-label="Copy message">
                 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
                   <rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
                   <rect x="4" y="4" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
                 </svg>
               </button>
-              <button type="button" class="chat-user-reuse-button" title="Reuse request" aria-label="Reuse request" onclick="const c=this.closest('.chat-message').querySelector('.chat-content'); const input=document.querySelector('[data-chat-input]')||document.getElementById('chat-user-input'); if(c&&input){input.value=c.getAttribute('data-raw')||c.textContent; input.focus();}">
+              <button type="button" class="chat-user-reuse-button" data-chat-message-action="reuse" title="Reuse request" aria-label="Reuse request">
                 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
                   <path d="M17 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                   <path d="M3 11V9a4 4 0 0 1 4-4h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -329,7 +329,7 @@
             {% if message.compacted and message.id == last_compacted_id %}
             <div class="chat-compacted-topright">
               <time class="chat-message-timestamp" datetime="{{ message.created_at|replace(' ', 'T') }}Z">{{ message.created_at }}</time>
-              <button type="button" class="chat-delete-compacted-button" title="Delete compacted summary" aria-label="Delete compacted summary" onclick="window.deleteLastCompacted && window.deleteLastCompacted();">
+              <button type="button" class="chat-delete-compacted-button" data-chat-message-action="delete-compacted" title="Delete compacted summary" aria-label="Delete compacted summary">
                 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
                   <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -389,7 +389,7 @@
             <div class="chat-user-previews">
               {% for preview in message.preview_images %}
               <span class="chat-user-preview-frame">
-                <img class="chat-user-preview" src="{{ url_for('chat_preview', filename=preview) }}" alt="Attached image preview" onerror="this.parentElement.classList.add('is-broken'); this.outerHTML='<span class=\\'chat-user-preview--broken\\'>🔗</span>'">
+                <img class="chat-user-preview" data-chat-preview-image src="{{ url_for('chat_preview', filename=preview) }}" alt="Attached image preview">
                 <button type="button" class="chat-reverse-image-button" data-reverse-image-src="{{ url_for('chat_preview', filename=preview) }}" title="Reverse image search" aria-label="Reverse image search">⌕</button>
               </span>
               {% endfor %}
@@ -1743,60 +1743,8 @@
 {% endblock %}
 
 {% block scripts %}
-  <script>
-    window.CairnmarkMineruSettings = {{ mineru_settings|tojson }};
-    window.CairnmarkChatCompactSettings = {{ chat_compact_settings|tojson }};
-    window.CairnmarkChatLocalAttachments = {{ local_attachments|tojson }};
-    window.CairnmarkParameterHelpUrl = {{ url_for('static', filename='parameters.json')|tojson }};
-    window.CairnmarkMcpToolHelpUrl = {{ url_for('static', filename='mcp-tools.json')|tojson }};
-    window.CairnmarkMcpConfigUrl = {{ url_for('chat_mcp_configuration')|tojson }};
-    window.CairnmarkMcpImportUrl = {{ url_for('chat_import_opencode_mcp')|tojson }};
-    window.CairnmarkMcpServerSaveUrl = {{ url_for('chat_save_mcp_server')|tojson }};
-    window.CairnmarkMcpSettingsUrl = {{ url_for('chat_mcp_settings_get')|tojson }};
-    window.CairnmarkMcpSettingsSaveUrl = {{ url_for('chat_mcp_settings_save')|tojson }};
-    window.CairnmarkMcpGlobalStateUrl = {{ url_for('chat_mcp_global_state')|tojson }};
-    window.CairnmarkMcpToolsRefreshUrl = {{ url_for('chat_mcp_tools_refresh')|tojson }};
-    window.CairnmarkMcpEndpointTestUrl = {{ url_for('chat_mcp_endpoint_test')|tojson }};
-    window.CairnmarkLlamaManagedToolsUrl = {{ url_for('chat_llama_managed_tools')|tojson }};
-    window.CairnmarkLlamaManagedMcpStatusUrl = {{ url_for('chat_llama_managed_mcp_status')|tojson }};
-    window.CairnmarkToolSetupUrlTemplate = {{ url_for('static', filename='tool-setup-__SERVICE__.json')|tojson }};
-  </script>
-  <script>
-    window.CairnmarkChatMessageTokens = [
-      {% for message in chat_messages %}{"input_tokens": {{ message.input_tokens or 0 }}, "output_tokens": {{ message.output_tokens or 0 }}, "compacted": {{ message.compacted|tojson }}}{% if not loop.last %},{% endif %}
-      {% endfor %}
-    ];
-    window.CairnmarkChatTabTokens = {
-      {% for tab in chat_tabs %}
-      {{ tab.uuid|tojson }}: [
-        {% for message in tab.messages %}{"input_tokens": {{ message.input_tokens or 0 }}, "output_tokens": {{ message.output_tokens or 0 }}, "compacted": {{ message.compacted|tojson }}}{% if not loop.last %},{% endif %}{% endfor %}
-      ]{% if not loop.last %},{% endif %}
-      {% endfor %}
-    };
-    window.CairnmarkChatTabAttachments = {
-      {% for tab in chat_tabs %}
-      {{ tab.uuid|tojson }}: {{ tab.attachments|tojson }}{% if not loop.last %},{% endif %}
-      {% endfor %}
-    };
-    window.CairnmarkActiveChatTabUuid = {{ chat_active_tab_uuid|tojson }};
-  </script>
-  <script>
-    window.CairnmarkChatAttachmentSettings = {
-      save_original_media: {{ chat_attachment_settings.save_original_media|tojson }},
-      attach_audio: {{ chat_attachment_settings.attach_audio|tojson }},
-      video_fps: {{ chat_attachment_settings.video_fps|tojson }},
-      randomize_seed: {{ chat_seed_settings.randomize_seed|tojson }},
-      send_all_previous: {{ chat_history_settings.send_all_previous|tojson }},
-      stream_responses: {{ chat_attachment_settings.stream_responses|tojson }},
-      cache_prompt: {{ chat_attachment_settings.cache_prompt|tojson }}
-    };
-    window.CairnmarkSeedSettings = {
-      randomize_seed: {{ chat_seed_settings.randomize_seed|tojson }}
-    };
-    window.CairnmarkHistorySettings = {
-      send_all_previous: {{ chat_history_settings.send_all_previous|tojson }}
-    };
-  </script>
+  <script type="application/json" data-cairnmark-runtime>{{ chat_runtime_config|tojson }}</script>
+  <script src="{{ url_for('static', filename='js/runtime_config.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/api_client.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat_attachment_preferences.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat_markdown.js') }}" defer></script>

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
 {% block styles %}
-  <link rel="stylesheet" href="{{ theme_stylesheet('workspace-components.css') }}" data-theme-stylesheet="workspace-components.css">
-  <link rel="stylesheet" href="{{ theme_stylesheet('benchmark-common.css') }}" data-theme-stylesheet="benchmark-common.css">
-  <link rel="stylesheet" href="{{ theme_stylesheet('benchmark-editor.css') }}" data-theme-stylesheet="benchmark-editor.css">
+  {{ themed_stylesheet('workspace-components.css') }}
+  {{ themed_stylesheet('benchmark-common.css') }}
+  {{ themed_stylesheet('benchmark-editor.css') }}
 {% endblock %}
 
 {% block title %}Organize benchmark - Cairnmark Benchmark Tool{% endblock %}

@@ -14,10 +14,10 @@
 {%- endmacro %}
 
 {% block styles %}
-  <link rel="stylesheet" href="{{ theme_stylesheet('workspace-components.css') }}" data-theme-stylesheet="workspace-components.css">
-  <link rel="stylesheet" href="{{ theme_stylesheet('benchmark-common.css') }}" data-theme-stylesheet="benchmark-common.css">
-  <link rel="stylesheet" href="{{ theme_stylesheet('chat.css') }}" data-theme-stylesheet="chat.css">
-  <link rel="stylesheet" href="{{ theme_stylesheet('benchmark-browser.css') }}" data-theme-stylesheet="benchmark-browser.css">
+  {{ themed_stylesheet('workspace-components.css') }}
+  {{ themed_stylesheet('benchmark-common.css') }}
+  {{ themed_stylesheet('chat.css') }}
+  {{ themed_stylesheet('benchmark-browser.css') }}
 {% endblock %}
 
 {% block breadcrumb %}

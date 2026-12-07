@@ -326,6 +326,107 @@ class ChatRepository:
             messages.append(message)
         return messages
 
+    def request_history(
+        self,
+        messages,
+        *,
+        parent_user_id=None,
+        repeated_user_message="",
+    ):
+        """Select default, included responses and optionally fork one request."""
+        history = list(messages or [])
+        defaults = {
+            item.get("id"): item.get("default_response") or 0
+            for item in history
+            if item.get("role") == "user"
+        }
+        assistants = {}
+        for item in history:
+            if item.get("role") == "assistant":
+                assistants.setdefault(item.get("parent") or 0, []).append(item)
+
+        keep_ids = set()
+        excluded_users = set()
+        for parent, siblings in assistants.items():
+            if not parent:
+                keep_ids.update(
+                    sibling.get("id")
+                    for sibling in siblings
+                    if sibling.get("feedback", 1) != 0
+                )
+                continue
+            default_id = defaults.get(parent, 0)
+            selected = next(
+                (
+                    sibling
+                    for sibling in siblings
+                    if default_id and sibling.get("id") == default_id
+                ),
+                siblings[0],
+            )
+            if selected.get("feedback", 1) == 0:
+                excluded_users.add(parent)
+            else:
+                keep_ids.add(selected.get("id"))
+
+        selected_history = []
+        emitted = set()
+        for item in history:
+            role = item.get("role")
+            item_id = item.get("id")
+            if role == "assistant":
+                if not (item.get("parent") or 0) and item_id in keep_ids:
+                    selected_history.append(item)
+                    emitted.add(item_id)
+                continue
+            if role == "user" and item_id in excluded_users:
+                continue
+            selected_history.append(item)
+            if role == "user":
+                for sibling in assistants.get(item_id, []):
+                    sibling_id = sibling.get("id")
+                    if sibling_id in keep_ids and sibling_id not in emitted:
+                        selected_history.append(sibling)
+                        emitted.add(sibling_id)
+        selected_history.extend(
+            item
+            for item in history
+            if item.get("role") == "assistant"
+            and item.get("id") in keep_ids
+            and item.get("id") not in emitted
+        )
+
+        if parent_user_id in (None, ""):
+            return selected_history
+        try:
+            parent_id = int(parent_user_id)
+        except (TypeError, ValueError):
+            parent_id = None
+        if parent_id is not None:
+            selected_history = [
+                item
+                for item in selected_history
+                if (item.get("id") or 0) <= parent_id
+                or (
+                    item.get("role") == "assistant"
+                    and item.get("id") in keep_ids
+                    and (item.get("parent") or 0) < parent_id
+                )
+            ]
+            selected_history = [
+                item
+                for item in selected_history
+                if item.get("id") != parent_id
+                and (item.get("parent") or 0) != parent_id
+            ]
+        return selected_history + [
+            {
+                "role": "user",
+                "content": repeated_user_message,
+                "is_error": False,
+            }
+        ]
+
     def add(self, role, content, tab_uuid=None, **metadata):
         """Append one message and return its database identifier."""
         effective_tab = tab_uuid if tab_uuid is not None else self.active_tab_uuid

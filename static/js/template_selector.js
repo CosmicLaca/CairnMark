@@ -12,11 +12,10 @@
         [...selector.options].map((option) => option.value)
     );
 
-    const stylesheetUrl = (filename, theme) => {
+    const overrideUrl = (filename, theme) => {
         const rootUrl = root.dataset.themeRoot || "/static/css/";
         const baseUrl = new URL(rootUrl, window.location.href);
-        const prefix = theme === DEFAULT_THEME ? "" : `${theme}/`;
-        return new URL(`${prefix}${filename}`, baseUrl).href;
+        return new URL(`${theme}/${filename}`, baseUrl).href;
     };
 
     const persistTheme = (theme) => {
@@ -28,24 +27,48 @@
         const theme = availableThemes.has(requestedTheme)
             ? requestedTheme
             : DEFAULT_THEME;
-        const links = [...document.querySelectorAll("link[data-theme-stylesheet]")];
-        root.dataset.theme = theme;
+        const baseLinks = [
+            ...document.querySelectorAll("link[data-theme-base-stylesheet]"),
+        ];
         root.dataset.themeLoading = "true";
         selector.value = theme;
-        persistTheme(theme);
 
-        const loads = links.map((link) => new Promise((resolve) => {
-            const nextUrl = stylesheetUrl(link.dataset.themeStylesheet, theme);
-            if (link.href === nextUrl) {
+        const loads = baseLinks.map((baseLink) => new Promise((resolve) => {
+            const filename = baseLink.dataset.themeBaseStylesheet;
+            const existing = [...document.querySelectorAll(
+                "link[data-theme-override-stylesheet]"
+            )].find((link) => link.dataset.themeOverrideStylesheet === filename);
+            if (theme === DEFAULT_THEME) {
+                existing?.remove();
                 resolve();
                 return;
             }
-            link.addEventListener("load", resolve, { once: true });
-            link.addEventListener("error", resolve, { once: true });
-            link.href = nextUrl;
+            const nextUrl = overrideUrl(filename, theme);
+            if (existing?.href === nextUrl) {
+                resolve();
+                return;
+            }
+            const next = document.createElement("link");
+            next.rel = "stylesheet";
+            next.href = nextUrl;
+            next.dataset.themeOverrideStylesheet = filename;
+            if (baseLink.hasAttribute("data-navigation-persist")) {
+                next.setAttribute("data-navigation-persist", "");
+            }
+            next.addEventListener("load", () => {
+                existing?.remove();
+                resolve();
+            }, { once: true });
+            next.addEventListener("error", () => {
+                next.remove();
+                resolve();
+            }, { once: true });
+            baseLink.insertAdjacentElement("afterend", next);
         }));
 
         await Promise.all(loads);
+        root.dataset.theme = theme;
+        persistTheme(theme);
         delete root.dataset.themeLoading;
         document.dispatchEvent(new CustomEvent("cairnmark:theme-change", {
             detail: { theme },
