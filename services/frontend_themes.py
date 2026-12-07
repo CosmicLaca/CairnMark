@@ -4,6 +4,7 @@ DEFAULT_THEME = "default"
 THEMES = (
     {"value": DEFAULT_THEME, "label": "Default"},
     {"value": "minimalist", "label": "Minimalist"},
+    {"value": "modern", "label": "Modern"},
 )
 THEME_VALUES = frozenset(theme["value"] for theme in THEMES)
 
