@@ -8754,12 +8754,19 @@
         historyLimitEl.disabled = allPrevious;
     };
 
-    const contextSelection = () => ({
-        allPrevious: Boolean(
-            historySwitch && historySwitch.getAttribute("aria-checked") === "true"
-        ),
-        historyLimit: historyLimitEl ? historyLimitEl.value : "",
-    });
+    const contextSelection = () => {
+        const tabSetup = window.CairnmarkChatTabSetup?.activeEnabledSetup?.();
+        const tabLimit = tabSetup?.setup?.historyLimit;
+        if (tabSetup && tabLimit !== undefined && tabLimit !== null && tabLimit !== "") {
+            return { allPrevious: false, historyLimit: String(tabLimit) };
+        }
+        return {
+            allPrevious: Boolean(
+                historySwitch && historySwitch.getAttribute("aria-checked") === "true"
+            ),
+            historyLimit: historyLimitEl ? historyLimitEl.value : "",
+        };
+    };
 
     const shouldAutoCompact = () => {
         const enabled = Boolean(
@@ -8824,6 +8831,19 @@
         compactBtn.disabled = compactRequestActive
             || !chatContext.canCompact(contextSelection());
     };
+
+    window.addEventListener("cairnmark:tab-setup-changed", () => {
+        if (typeof updateTokenUsage === "function") updateTokenUsage();
+        updateCompactButtonVisibility();
+    });
+    document.addEventListener("click", (event) => {
+        if (event.target?.closest?.(".chat-tab")) {
+            setTimeout(() => {
+                if (typeof updateTokenUsage === "function") updateTokenUsage();
+                updateCompactButtonVisibility();
+            }, 0);
+        }
+    });
 
     const updateTokenUsage = () => {
         if (!tokenUsageEl) return;

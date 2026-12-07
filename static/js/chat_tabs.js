@@ -21,6 +21,7 @@
         let labelCounter = panels.querySelectorAll("[data-chat-tab-panel]").length || 1;
 
         const tabs = () => Array.from(bar.querySelectorAll("[data-chat-tab]"));
+        const activeTab = () => tabs().find((item) => item.classList.contains("is-active")) || null;
         const tabPanels = () => Array.from(panels.querySelectorAll("[data-chat-tab-panel]"));
 
         const activeHistory = () => {
@@ -759,7 +760,22 @@ ${items.map((item, index) => {
                 }
             }
         };
-        void syncTabSetupStates();
+        void (async () => {
+            await syncTabSetupStates();
+            const activeId = activeTab()?.dataset?.chatTabIndex || "";
+            if (activeId) window.dispatchEvent(new CustomEvent("cairnmark:tab-setup-changed", { detail: { tabId: activeId } }));
+        })();
+
+        window.CairnmarkChatTabSetup = {
+            get(tabId) { return tabSettingsState.get(tabId || activeTab()?.dataset?.chatTabIndex || "") || null; },
+            activeTabId() { return activeTab()?.dataset?.chatTabIndex || ""; },
+            activeEnabledSetup() {
+                const tabId = activeTab()?.dataset?.chatTabIndex || "";
+                const state = tabSettingsState.get(tabId);
+                if (!state || !state.enabled) return null;
+                return state;
+            }
+        };
 
         settingsSave?.addEventListener("click", async () => {
             const tabId = settingsModal?.dataset?.tabId || "";
@@ -779,6 +795,7 @@ ${items.map((item, index) => {
             }
             const tab = tabs().find((item) => item.dataset.chatTabIndex === tabId);
             setGearState(tab, enabled);
+            window.dispatchEvent(new CustomEvent("cairnmark:tab-setup-changed", { detail: { tabId, enabled } }));
             closeTabSettings();
         });
 

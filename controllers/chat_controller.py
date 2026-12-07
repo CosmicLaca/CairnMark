@@ -2237,7 +2237,7 @@ class ChatController:
             return jsonify({"error": "tab_uuid is required."}), 400
         setup = self.history.get_tab_setup(tab_uuid)
         if not setup.get("exists"):
-            return jsonify({"error": "Tab not found."}), 404
+            return jsonify({"tab_uuid": tab_uuid, "enabled": False, "settings": {}})
         return jsonify({"tab_uuid": tab_uuid, "enabled": setup["enabled"], "settings": setup["settings"]})
 
     def save_tab_setup(self):
