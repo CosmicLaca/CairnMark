@@ -5623,6 +5623,22 @@
     border-bottom-color: transparent;
 }
 
+.chat-tab-settings {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0 2px;
+    color: inherit;
+    opacity: 0.8;
+}
+
+.chat-tab-settings:hover,
+.chat-tab-settings:focus-visible {
+    opacity: 1;
+}
+
 .chat-tab-label {
     white-space: nowrap;
 }

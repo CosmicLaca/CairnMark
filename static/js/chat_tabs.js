@@ -175,6 +175,7 @@
             tab.setAttribute("role", "tab");
             tab.tabIndex = 0;
             tab.innerHTML =
+                '<button type="button" class="chat-tab-settings" data-chat-tab-settings aria-label="Tab settings" title="Tab settings">⚙</button>' +
                 '<span class="chat-tab-label"></span>' +
                 '<button type="button" class="chat-tab-close" data-chat-tab-close aria-label="Close tab">×</button>';
             tab.querySelector(".chat-tab-label").textContent = label;
@@ -196,6 +197,12 @@
         };
 
         bar.addEventListener("click", (event) => {
+            const settingsButton = event.target.closest("[data-chat-tab-settings]");
+            if (settingsButton) {
+                event.stopPropagation();
+                // Front-end only placeholder for per-tab settings.
+                return;
+            }
             const closeButton = event.target.closest("[data-chat-tab-close]");
             if (closeButton) {
                 event.stopPropagation();

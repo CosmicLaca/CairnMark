@@ -195,6 +195,7 @@
       <div class="chat-tab-bar" data-chat-tab-bar role="tablist" aria-label="Chat tabs">
         {% for tab in chat_tabs %}
         <div class="chat-tab{% if tab.is_active %} is-active{% endif %}" data-chat-tab data-chat-tab-index="{{ tab.uuid }}" role="tab" aria-selected="{{ 'true' if tab.is_active else 'false' }}" tabindex="0">
+          <button type="button" class="chat-tab-settings" data-chat-tab-settings aria-label="Tab settings" title="Tab settings">⚙</button>
           <span class="chat-tab-label">{{ tab.label }}</span>
           {% if not loop.first %}
           <button type="button" class="chat-tab-close" data-chat-tab-close aria-label="Close tab">×</button>
