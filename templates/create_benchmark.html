@@ -184,14 +184,44 @@
             {% endfor %}
           </select>
         </div>
-        <div class="create-benchmark-lora-control" data-create-lora-control hidden>
-          <label class="chat-lora-scale-field create-benchmark-lora-switch-field">
-            <span class="chat-lora-scale-label">Use LoRA</span>
-            <button type="button" class="chat-save-original-switch chat-search-switch" data-create-use-lora role="switch" aria-checked="{{ 'true' if benchmark_settings and benchmark_settings.use_lora else 'false' }}" aria-label="Use LoRA">
-              <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
+        <div class="create-benchmark-model-extras" data-create-model-extras>
+          <div class="create-benchmark-lora-control" data-create-lora-control hidden>
+            <label class="chat-lora-scale-field create-benchmark-lora-switch-field">
+              <span class="chat-lora-scale-label">Use LoRA</span>
+              <button type="button" class="chat-save-original-switch chat-search-switch" data-create-use-lora role="switch" aria-checked="{{ 'true' if benchmark_settings and benchmark_settings.use_lora else 'false' }}" aria-label="Use LoRA">
+                <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
+              </button>
+            </label>
+            <span class="chat-lora-saved-indicator create-benchmark-lora-indicator" data-create-lora-indicator aria-label="Saved LoRA settings" aria-hidden="true"></span>
+          </div>
+          <span class="create-benchmark-extras-divider" data-create-extras-divider hidden aria-hidden="true"></span>
+          <div class="chat-tool-capability-control create-benchmark-tool-control" data-create-tool-control data-saved-tool-scope='{{ (benchmark_settings.tool_scope if benchmark_settings and benchmark_settings.tool_scope else [])|tojson }}' hidden>
+            <span class="chat-control-label chat-quick-tool-label" aria-hidden="true">Quick tool setting</span>
+            <button type="button" class="chat-tool-capability" data-create-tool-capability title="Automatic tool scope quick setup.">
+              <span aria-hidden="true">🛠</span>
             </button>
-          </label>
-          <span class="chat-lora-saved-indicator create-benchmark-lora-indicator" data-create-lora-indicator aria-label="Saved LoRA settings" aria-hidden="true"></span>
+            <button
+              type="button"
+              class="chat-tool-scope-toggle"
+              data-create-tool-scope-toggle
+              aria-expanded="false"
+              aria-controls="create-tool-scope-accordion"
+              aria-label="Show enabled tools"
+              title="Automatic tool scope quick setup."
+              hidden
+            ><span aria-hidden="true">▶</span></button>
+            <div
+              class="chat-tool-scope-accordion"
+              id="create-tool-scope-accordion"
+              data-create-tool-scope-accordion
+              aria-hidden="true"
+            ></div>
+            <div
+              class="chat-tool-subservice-dropdown"
+              data-create-tool-subservice-dropdown
+              hidden
+            ></div>
+          </div>
         </div>
       {% else %}
         <div class="model-selector-empty">

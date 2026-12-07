@@ -404,3 +404,35 @@
     width: 30px;
     height: 30px;
 }
+
+.create-benchmark-model-extras {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.create-benchmark-model-extras .create-benchmark-lora-control {
+    margin-top: 0;
+}
+
+.create-benchmark-extras-divider {
+    width: 1px;
+    height: 28px;
+    background: #d7ddda;
+    align-self: center;
+    flex: 0 0 1px;
+}
+
+.create-benchmark-extras-divider[hidden] {
+    display: none !important;
+}
+
+.create-benchmark-tool-control {
+    margin-left: 0;
+}
+
+.create-benchmark-tool-control[hidden] {
+    display: none !important;
+}

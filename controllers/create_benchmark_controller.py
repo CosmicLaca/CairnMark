@@ -345,13 +345,18 @@ class CreateBenchmarkController:
             use_saved_lora = True
         elif use_lora is False:
             use_saved_lora = False
-        # Save LoRA on/off setting when the user clicked Create benchmark.
+        tool_scope = data.get("tool_scope", [])
+        if not isinstance(tool_scope, list):
+            tool_scope = []
+        tool_scope = [str(item) for item in tool_scope if str(item).strip()]
+        # Save LoRA/tool settings when the user clicked Create benchmark.
         try:
             current_settings = self.settings.get()
             current_settings["use_lora"] = bool(use_lora)
+            current_settings["tool_scope"] = tool_scope
             self.settings.save(current_settings)
         except Exception:
-            current_app.logger.exception("Could not save create-benchmark LoRA setting")
+            current_app.logger.exception("Could not save create-benchmark settings")
 
         topics = data.get("topics") or []
         filled_topics = [
@@ -412,6 +417,7 @@ class CreateBenchmarkController:
             "extra_parameters": extra_parameters,
             "create_log": create_log,
             "use_saved_lora": use_saved_lora,
+            "tool_scope": tool_scope,
         }
 
         stream_requested = (
@@ -446,6 +452,57 @@ class CreateBenchmarkController:
             mimetype="text/event-stream",
         )
 
+    def _create_benchmark_tool_bindings(self, provider, tool_scope):
+        """Return enabled MCP tool bindings selected for benchmark creation."""
+        selected = {
+            str(item).strip().casefold()
+            for item in (tool_scope or [])
+            if str(item).strip()
+        }
+        if not selected:
+            return []
+        try:
+            from services.chat_tools import ChatToolService
+            service = ChatToolService(self.service)
+            bindings = service.bindings(provider)
+        except Exception:
+            current_app.logger.exception("Could not load tool bindings for benchmark creation")
+            return []
+        filtered = []
+        for binding in bindings:
+            tool_name = str(getattr(binding, "tool", "") or "")
+            service_name = str(getattr(binding, "service", "") or "")
+            source_name = str(getattr(binding, "source", "") or "")
+            display = service_name.split("::")[-1] if service_name else service_name
+            keys = {
+                f"{service_name}::{tool_name}",
+                f"{source_name}::{service_name}::{tool_name}",
+                f"{display}::{tool_name}",
+                f"{display}::{tool_name.split('__')[-1]}",
+            }
+            if {k.casefold() for k in keys} & selected:
+                filtered.append(binding)
+        return filtered
+
+    @staticmethod
+    def _system_prompt_with_tools(system_prompt, bindings):
+        if not bindings:
+            return system_prompt
+        tool_lines = []
+        for binding in bindings:
+            name = getattr(binding, "tool", "") or ""
+            service = getattr(binding, "service", "") or ""
+            if name:
+                tool_lines.append(f"- {service}: {name}" if service else f"- {name}")
+        if not tool_lines:
+            return system_prompt
+        suffix = (
+            "\n\nAvailable MCP tools for this benchmark-creation task:\n"
+            + "\n".join(tool_lines)
+            + "\nUse a tool only when it is necessary to produce a correct benchmark item."
+        )
+        return (system_prompt or "") + suffix
+
     def _generation_events(
         self,
         category,
@@ -461,8 +518,11 @@ class CreateBenchmarkController:
         extra_parameters,
         create_log,
         use_saved_lora=None,
+        tool_scope=None,
     ):
         """Generate individual pairs and assemble the final benchmark JSON."""
+        tool_bindings = self._create_benchmark_tool_bindings(provider, tool_scope)
+        system_prompt = self._system_prompt_with_tools(system_prompt, tool_bindings)
         document = []
         creation_log = {}
         character_count = 0
@@ -489,25 +549,57 @@ class CreateBenchmarkController:
                     round_parameters = dict(parameters)
                     round_parameters["seed"] = secrets.randbelow(4294967296)
                     try:
-                        for event in self.service.benchmark_generation_stream(
-                            provider,
-                            model,
-                            system_prompt,
-                            attempt_prompt,
-                            **round_parameters,
-                            extra_parameters=extra_parameters,
-                            use_saved_lora=use_saved_lora,
-                        ):
-                            if event.get("type") == "chunk":
-                                text = event.get("text") or ""
-                                if not text:
-                                    continue
-                                first_chunk = not content
-                                content += text
-                                activity_characters += len(text)
-                                if first_chunk or activity_characters >= 128:
-                                    activity_characters = 0
-                                    yield {"type": "activity"}
+                        if tool_bindings:
+                            from services.chat_tools import ChatToolService
+                            messages = [
+                                {"role": "system", "content": system_prompt},
+                                {"role": "user", "content": attempt_prompt},
+                            ]
+                            tool_service = ChatToolService(self.service)
+                            response_text, _usage, _transcript = tool_service.complete(
+                                provider,
+                                model,
+                                messages,
+                                tool_bindings,
+                                {
+                                    "temperature": round_parameters.get("temperature"),
+                                    "top_p": round_parameters.get("top_p"),
+                                    "top_k": round_parameters.get("top_k"),
+                                    "min_p": round_parameters.get("min_p"),
+                                    "seed": round_parameters.get("seed"),
+                                },
+                                extra_parameters,
+                            )
+                            content = str(response_text or "")
+                            if content:
+                                yield {"type": "activity"}
+                            event = {"type": "done"}
+                            # Skip the normal stream loop; fall through to parse.
+                            class _Done(Exception):
+                                pass
+                            # handled below by using content
+                            # emit nothing else
+                            pass
+                        else:
+                            for event in self.service.benchmark_generation_stream(
+                                provider,
+                                model,
+                                system_prompt,
+                                attempt_prompt,
+                                **round_parameters,
+                                extra_parameters=extra_parameters,
+                                use_saved_lora=use_saved_lora,
+                            ):
+                                if event.get("type") == "chunk":
+                                    text = event.get("text") or ""
+                                    if not text:
+                                        continue
+                                    first_chunk = not content
+                                    content += text
+                                    activity_characters += len(text)
+                                    if first_chunk or activity_characters >= 128:
+                                        activity_characters = 0
+                                        yield {"type": "activity"}
                     except Exception as error:  # noqa: BLE001 - provider boundary
                         current_app.logger.exception(
                             "Benchmark generation failed for provider=%s model=%s",

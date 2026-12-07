@@ -20,9 +20,26 @@
     const createLoraControl = document.querySelector("[data-create-lora-control]");
     const createUseLora = document.querySelector("[data-create-use-lora]");
     const createLoraIndicator = document.querySelector("[data-create-lora-indicator]");
+    const createToolControl = document.querySelector("[data-create-tool-control]");
+    const createToolCapability = document.querySelector("[data-create-tool-capability]");
+    const createToolScopeToggle = document.querySelector("[data-create-tool-scope-toggle]");
+    const createToolScopeAccordion = document.querySelector("[data-create-tool-scope-accordion]");
+    const createToolSubserviceDropdown = document.querySelector("[data-create-tool-subservice-dropdown]");
+    const createExtrasDivider = document.querySelector("[data-create-extras-divider]");
     let activeGenerationController = null;
     let topicLoadSequence = 0;
     let createLoraSettings = [];
+    let createToolEntries = [];
+    let createSelectedToolKeys = new Set();
+    try {
+        const raw = createToolControl?.dataset?.savedToolScope || "[]";
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+            createSelectedToolKeys = new Set(parsed.map((v) => String(v)));
+        }
+    } catch (_error) {
+        createSelectedToolKeys = new Set();
+    }
 
     const refreshCreateLoraControl = async () => {
         if (!createLoraControl) return;
@@ -65,14 +82,245 @@
             createLoraSettings = [];
             createLoraControl.hidden = true;
         }
+        updateCreateToolDivider();
     };
 
     createUseLora?.addEventListener("click", () => {
         const on = createUseLora.getAttribute("aria-checked") === "true";
         createUseLora.setAttribute("aria-checked", on ? "false" : "true");
     });
+
+    const modelSupportsTools = () => {
+        const opt = modelSelect?.selectedOptions?.[0];
+        return opt?.dataset?.modelFeatureTools === "true";
+    };
+
+    let enabledMcpServiceNames = [];
+    let enabledMcpSubservices = {};
+    let mcpServiceAvailability = new Map();
+    let managedMcpServiceNames = new Set();
+    let toolSubserviceUiStates = new Map();
+
+    const subserviceDisplayName = (serviceName, toolName) => {
+        const name = String(toolName || "").trim();
+        const prefix = `${String(serviceName || "").trim()}__`;
+        return name.startsWith(prefix) ? name.slice(prefix.length) : name;
+    };
+    const subserviceUiStateKey = (serviceName, subserviceName) => (
+        `${serviceName}\u0000${subserviceName}`.toLocaleLowerCase()
+    );
+    const subserviceIsEnabled = (serviceName, subserviceName) => (
+        toolSubserviceUiStates.get(subserviceUiStateKey(serviceName, subserviceName)) !== false
+    );
+    const selectedToolScope = () => (
+        enabledToolDisplayEntries().flatMap((entry) => (
+            entry.subservices
+                .filter((name) => subserviceIsEnabled(entry.displayName, name))
+                .map((name) => ({ service: entry.displayName, tool: name }))
+        ))
+    );
+    const selectedToolScopeKeys = () => selectedToolScope().map((item) => `${item.service}::${item.tool}`);
+
+    const updateCreateToolDivider = () => {
+        if (!createExtrasDivider) return;
+        const loraVisible = !!(createLoraControl && !createLoraControl.hidden);
+        const toolVisible = !!(createToolControl && !createToolControl.hidden);
+        createExtrasDivider.hidden = !(loraVisible && toolVisible);
+    };
+
+    const enabledToolDisplayEntries = () => {
+        const uniqueServices = new Map();
+        enabledMcpServiceNames.forEach((serviceName) => {
+            const parts = String(serviceName).split("::").filter(Boolean);
+            const displayName = (parts.at(-1) || "").trim();
+            const key = displayName.toLocaleLowerCase();
+            if (!displayName) return;
+            if (!uniqueServices.has(key)) {
+                uniqueServices.set(key, { displayName, subservices: new Map(), available: false, managed: false });
+            }
+            const entry = uniqueServices.get(key);
+            const managed = managedMcpServiceNames.has(serviceName);
+            entry.managed = entry.managed || managed;
+            entry.available = entry.available || (managed || mcpServiceAvailability.get(serviceName) !== false);
+            const subservices = Array.isArray(enabledMcpSubservices[serviceName]) ? enabledMcpSubservices[serviceName] : [];
+            subservices.forEach((subserviceName) => {
+                const subservice = subserviceDisplayName(displayName, subserviceName).trim();
+                const subserviceKey = subservice.toLocaleLowerCase();
+                if (subservice && !entry.subservices.has(subserviceKey)) {
+                    entry.subservices.set(subserviceKey, subservice);
+                }
+            });
+        });
+        return [...uniqueServices.values()].map((entry) => ({
+            displayName: entry.displayName,
+            subservices: [...entry.subservices.values()],
+            available: entry.available,
+            managed: entry.managed,
+        }));
+    };
+
+    const closeToolSubserviceDropdown = () => {
+        if (!createToolScopeAccordion || !createToolSubserviceDropdown) return;
+        createToolScopeAccordion.querySelectorAll(".chat-tool-scope-name")
+            .forEach((button) => button.setAttribute("aria-expanded", "false"));
+        createToolSubserviceDropdown.replaceChildren();
+        createToolSubserviceDropdown.hidden = true;
+    };
+
+    const updateMainServiceLed = (button, serviceName, subservices, available = true) => {
+        button.classList.toggle(
+            "has-enabled-subservices",
+            available && subservices.some((name) => subserviceIsEnabled(serviceName, name))
+        );
+    };
+
+    const toggleToolSubservices = (button, serviceName, subservices) => {
+        if (!createToolSubserviceDropdown) return;
+        const opening = button.getAttribute("aria-expanded") !== "true";
+        closeToolSubserviceDropdown();
+        if (!opening || !subservices.length) return;
+        const itemLedUpdates = [];
+        let selectAllControl = null;
+        const updateSelectAllControl = () => {
+            if (!selectAllControl) return;
+            const allEnabled = subservices.every((name) => subserviceIsEnabled(serviceName, name));
+            selectAllControl.setAttribute("aria-checked", allEnabled ? "true" : "false");
+        };
+        subservices.forEach((subserviceName) => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "chat-tool-subservice-item";
+            item.textContent = subserviceName;
+            item.setAttribute("role", "switch");
+            item.setAttribute("aria-checked", subserviceIsEnabled(serviceName, subserviceName) ? "true" : "false");
+            item.addEventListener("click", () => {
+                const key = subserviceUiStateKey(serviceName, subserviceName);
+                const nextEnabled = !subserviceIsEnabled(serviceName, subserviceName);
+                toolSubserviceUiStates.set(key, nextEnabled);
+                item.setAttribute("aria-checked", nextEnabled ? "true" : "false");
+                itemLedUpdates.forEach((update) => update());
+                updateMainServiceLed(button, serviceName, subservices);
+                updateSelectAllControl();
+            });
+            itemLedUpdates.push(() => {
+                item.setAttribute("aria-checked", subserviceIsEnabled(serviceName, subserviceName) ? "true" : "false");
+            });
+            createToolSubserviceDropdown.appendChild(item);
+        });
+        const selectAll = document.createElement("button");
+        selectAll.type = "button";
+        selectAll.className = "chat-tool-subservice-item chat-tool-subservice-select-all";
+        selectAll.textContent = "Select/Unselect all";
+        selectAll.setAttribute("role", "switch");
+        selectAllControl = selectAll;
+        selectAll.addEventListener("click", () => {
+            const allEnabled = subservices.every((name) => subserviceIsEnabled(serviceName, name));
+            subservices.forEach((name) => toolSubserviceUiStates.set(subserviceUiStateKey(serviceName, name), !allEnabled));
+            itemLedUpdates.forEach((update) => update());
+            updateMainServiceLed(button, serviceName, subservices);
+            updateSelectAllControl();
+        });
+        updateSelectAllControl();
+        createToolSubserviceDropdown.appendChild(selectAll);
+        button.setAttribute("aria-expanded", "true");
+        createToolSubserviceDropdown.hidden = false;
+    };
+
+    const renderCreateToolScope = () => {
+        if (!createToolScopeAccordion) return;
+        createToolScopeAccordion.replaceChildren();
+        closeToolSubserviceDropdown();
+        const entries = enabledToolDisplayEntries();
+        if (!entries.length) return;
+        entries.forEach((entry) => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "chat-tool-scope-name";
+            item.textContent = entry.displayName;
+            item.title = entry.displayName;
+            item.setAttribute("aria-expanded", "false");
+            updateMainServiceLed(item, entry.displayName, entry.subservices, entry.available);
+            item.addEventListener("click", () => {
+                toggleToolSubservices(item, entry.displayName, entry.subservices);
+            });
+            createToolScopeAccordion.appendChild(item);
+        });
+    };
+
+    const applyToolGlobalState = (payload) => {
+        enabledMcpServiceNames = Array.isArray(payload?.enabled_services)
+            ? [...new Set(payload.enabled_services.map(String).filter(Boolean))]
+            : [];
+        enabledMcpSubservices = (payload?.enabled_subservices && typeof payload.enabled_subservices === "object" && !Array.isArray(payload.enabled_subservices))
+            ? payload.enabled_subservices : {};
+        mcpServiceAvailability.clear();
+        const availability = (payload?.service_availability && typeof payload.service_availability === "object" && !Array.isArray(payload.service_availability))
+            ? payload.service_availability : {};
+        Object.entries(availability).forEach(([serviceName, online]) => {
+            mcpServiceAvailability.set(serviceName, online === true);
+        });
+        managedMcpServiceNames.clear();
+        (Array.isArray(payload?.managed_services) ? payload.managed_services : []).forEach((serviceName) => {
+            managedMcpServiceNames.add(String(serviceName));
+        });
+        toolSubserviceUiStates.clear();
+        const saved = new Set([...createSelectedToolKeys].map(String));
+        const hasSaved = saved.size > 0;
+        enabledToolDisplayEntries().forEach((entry) => {
+            entry.subservices.forEach((name) => {
+                const key = subserviceUiStateKey(entry.displayName, name);
+                const scopeKey = `${entry.displayName}::${name}`;
+                toolSubserviceUiStates.set(key, hasSaved ? saved.has(scopeKey) : true);
+            });
+        });
+        renderCreateToolScope();
+    };
+
+    const loadCreateToolEntries = async () => {
+        try {
+            const result = await api.json("/chat/mcp_global_state");
+            applyToolGlobalState(result || {});
+        } catch (_error) {
+            enabledMcpServiceNames = [];
+            enabledMcpSubservices = {};
+            renderCreateToolScope();
+        }
+    };
+
+    const refreshCreateToolControl = async () => {
+        if (!createToolControl) return;
+        const supported = modelSupportsTools();
+        createToolControl.hidden = !supported;
+        if (createToolScopeToggle) createToolScopeToggle.hidden = !supported;
+        if (!supported) {
+            if (createToolScopeAccordion) {
+                createToolScopeAccordion.innerHTML = "";
+                createToolScopeAccordion.setAttribute("aria-hidden", "true");
+            }
+            if (createToolScopeToggle) createToolScopeToggle.setAttribute("aria-expanded", "false");
+            createToolControl.classList.remove("is-expanded");
+            closeToolSubserviceDropdown();
+            updateCreateToolDivider();
+            return;
+        }
+        await loadCreateToolEntries();
+        updateCreateToolDivider();
+    };
+
+    createToolCapability?.addEventListener("click", () => {
+        createToolScopeToggle?.click();
+    });
+    createToolScopeToggle?.addEventListener("click", () => {
+        if (!createToolScopeAccordion || !createToolScopeToggle || !createToolControl) return;
+        const expanded = createToolScopeToggle.getAttribute("aria-expanded") === "true";
+        createToolScopeToggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+        createToolScopeAccordion.setAttribute("aria-hidden", expanded ? "true" : "false");
+        createToolControl.classList.toggle("is-expanded", !expanded);
+    });
+
     modelSelect?.addEventListener("change", () => {
         void refreshCreateLoraControl();
+        void refreshCreateToolControl();
     });
 
     const getSelectedDifficulty = () => {
@@ -314,6 +562,7 @@
                     user_prompt_template: templates.user || "",
                     topics: topics,
                     use_lora: createUseLora?.getAttribute("aria-checked") === "true",
+                    tool_scope: (modelSupportsTools() ? selectedToolScopeKeys() : []),
                     ...(window.CairnmarkBenchmarkSetup?.requestValues?.() || {}),
                 }),
             });
@@ -381,4 +630,5 @@
     categorySelect?.addEventListener("change", loadSavedTopics);
     loadSavedTopics();
     void refreshCreateLoraControl();
+    void refreshCreateToolControl();
 })();

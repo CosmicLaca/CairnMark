@@ -13,6 +13,7 @@ CREATE_BENCHMARK_DEFAULTS = {
     "min_p": 0.05,
     "create_log": False,
     "use_lora": False,
+    "tool_scope": [],
 }
 _NUMERIC_FIELDS = {
     "temperature": float,
@@ -30,6 +31,7 @@ CREATE TABLE IF NOT EXISTS create_benchmark_settings (
     min_p REAL,
     create_log INTEGER NOT NULL DEFAULT 0,
     use_lora INTEGER NOT NULL DEFAULT 0,
+    tool_scope TEXT NOT NULL DEFAULT '[]',
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 """
@@ -100,6 +102,10 @@ class CreateBenchmarkSettingsRepository:
             self.store.execute(
                 "ALTER TABLE create_benchmark_settings ADD COLUMN use_lora INTEGER NOT NULL DEFAULT 0"
             )
+        if "tool_scope" not in columns:
+            self.store.execute(
+                "ALTER TABLE create_benchmark_settings ADD COLUMN tool_scope TEXT NOT NULL DEFAULT '[]'"
+            )
 
     def get(self):
         """Return saved creator settings or independent defaults."""
@@ -108,13 +114,20 @@ class CreateBenchmarkSettingsRepository:
         self._ensure_schema()
         row = self.store.fetch(
             """
-            SELECT temperature, top_p, top_k, min_p, create_log, use_lora
+            SELECT temperature, top_p, top_k, min_p, create_log, use_lora, tool_scope
             FROM create_benchmark_settings WHERE id = 1
             """,
             one=True,
         )
         if not row:
             return dict(CREATE_BENCHMARK_DEFAULTS)
+        tool_scope = []
+        try:
+            parsed = json.loads(row[6] or "[]")
+            if isinstance(parsed, list):
+                tool_scope = [str(item) for item in parsed if str(item).strip()]
+        except (TypeError, json.JSONDecodeError):
+            tool_scope = []
         return {
             "temperature": row[0],
             "top_p": row[1],
@@ -122,6 +135,7 @@ class CreateBenchmarkSettingsRepository:
             "min_p": row[3],
             "create_log": bool(row[4]),
             "use_lora": bool(row[5]),
+            "tool_scope": tool_scope,
         }
 
     def save(self, values):
@@ -138,12 +152,16 @@ class CreateBenchmarkSettingsRepository:
                 raise ValueError(f"{label} is invalid.") from error
         saved["create_log"] = bool(values.get("create_log", False))
         saved["use_lora"] = bool(values.get("use_lora", False))
+        tool_scope = values.get("tool_scope", [])
+        if not isinstance(tool_scope, list):
+            tool_scope = []
+        saved["tool_scope"] = [str(item) for item in tool_scope if str(item).strip()]
         self._ensure_schema()
         self.store.execute(
             """
             INSERT INTO create_benchmark_settings (
-                id, temperature, top_p, top_k, min_p, create_log, use_lora
-            ) VALUES (1, ?, ?, ?, ?, ?, ?)
+                id, temperature, top_p, top_k, min_p, create_log, use_lora, tool_scope
+            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 temperature = excluded.temperature,
                 top_p = excluded.top_p,
@@ -151,11 +169,13 @@ class CreateBenchmarkSettingsRepository:
                 min_p = excluded.min_p,
                 create_log = excluded.create_log,
                 use_lora = excluded.use_lora,
+                tool_scope = excluded.tool_scope,
                 updated_at = CURRENT_TIMESTAMP
             """,
             (
                 saved["temperature"], saved["top_p"], saved["top_k"],
                 saved["min_p"], int(saved["create_log"]), int(saved["use_lora"]),
+                json.dumps(saved["tool_scope"]),
             ),
         )
         return saved
