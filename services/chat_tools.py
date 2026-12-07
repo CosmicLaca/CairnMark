@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from models.mcp_settings import DEFAULT_TOOL_GLOBAL_SETTINGS, MCP_SETTINGS
 from services.chat_previews import ChatPreviewStore
 from services.mcp_services import McpServiceRegistry
+from services.response_guard import scan_text
 
 
 LOGGER = logging.getLogger(__name__)
@@ -631,11 +632,24 @@ class ChatToolService:
     ):
         from services.command_policy import is_registered_mcp_tool
 
-        if not is_registered_mcp_tool(binding.source, binding.service, binding.tool):
+        if not is_registered_mcp_tool(
+            binding.source,
+            binding.service,
+            binding.tool,
+        ):
             raise ValueError("The requested tool is not allowed by command policy.")
+        arguments = self._arguments_with_defaults(binding, arguments)
+        guard = scan_text(json.dumps(arguments, ensure_ascii=False))
+        if guard["blocked"]:
+            LOGGER.warning(
+                "Blocked unsafe tool arguments for %s::%s with rules %s",
+                binding.service,
+                binding.tool,
+                [finding["rule"] for finding in guard["findings"]],
+            )
+            raise ValueError("Tool call blocked by the response safety guard.")
         if not dependency_ready:
             self._ensure_dependency(binding)
-        arguments = self._arguments_with_defaults(binding, arguments)
         if binding.source == "llama":
             timeout = binding.settings.get("timeout_ms", 30_000)
             try:

@@ -15,6 +15,7 @@ from services.chat_attachments import (
     resize_image_attachment,
     video_has_audio,
 )
+from services.response_guard import scan_text
 
 
 CHAT_PARAMETER_FIELDS = {
@@ -582,8 +583,6 @@ class ChatRequestWorkflow:
         event_type=None,
     ):
         """Return the shared JSON result for regular and streaming chat."""
-        from services.response_guard import scan_text
-
         payload = {
             "response": response_text,
             "time": elapsed,

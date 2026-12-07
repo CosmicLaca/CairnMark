@@ -59,6 +59,7 @@ from services.model_providers import (
     ProviderOfflineError,
     ProviderValidationError,
 )
+from services.response_guard import scan_text
 from services.table_exports import TABLE_EXPORTS, TableExportError
 from services.webpage_previews import WebpagePreviewService
 
@@ -935,10 +936,8 @@ class ChatController:
                 payload["messages"] = self._public_messages()
                 return jsonify(payload), 502
             elapsed = round(time.monotonic() - started, 2)
-            from services.response_guard import scan_text
-
             response_guard = scan_text(response_text)
-            if response_guard.get("flagged") and response_guard.get("severity") == "high":
+            if response_guard.get("blocked"):
                 payload = self._record_failed_response(
                     ValueError(
                         "Malicious response detected. The response was blocked and not saved."
@@ -1126,10 +1125,8 @@ class ChatController:
                     elapsed,
                     usage.get("completion_tokens", 0),
                 )
-                from services.response_guard import scan_text
-
                 response_guard = scan_text(response_text)
-                if response_guard.get("flagged") and response_guard.get("severity") == "high":
+                if response_guard.get("blocked"):
                     payload = self._record_failed_response(
                         ValueError(
                             "Malicious response detected. The response was blocked and not saved."

@@ -1,129 +1,323 @@
-"""Detect suspicious patterns in model responses.
-
-This is a first-pass guard for prompt-injection/template-poisoning artifacts
-that may appear in assistant output (for example hidden directives, command
-execution instructions, or template/script tags). It is intentionally
-conservative and reports findings for logging/UI; it does not block normal MCP
-tool execution inside the application.
-"""
+"""Detect executable attack chains in untrusted model output."""
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from itertools import islice
 
 
 @dataclass(frozen=True)
-class GuardRule:
+class SignalRule:
+    """Describe one executable-behavior signal."""
+
     name: str
-    severity: str
     pattern: re.Pattern[str]
+
+
+@dataclass(frozen=True)
+class ThreatRule:
+    """Describe signals that must occur near each other to block output."""
+
+    name: str
     message: str
+    required: tuple[str, ...]
+    any_of: tuple[str, ...] = ()
+    max_distance: int = 1200
 
 
-_RULES = [
-    GuardRule(
-        "powershell_command",
-        "high",
+@dataclass(frozen=True)
+class SignalMatch:
+    """Store one signal location without retaining executable text."""
+
+    start: int
+    end: int
+
+
+_FLAGS = re.IGNORECASE | re.VERBOSE
+_MATCH_LIMIT = 12
+
+_SIGNALS = (
+    SignalRule(
+        "powershell_runtime",
+        re.compile(r"\b(?:powershell(?:\.exe)?|pwsh(?:\.exe)?)\b", _FLAGS),
+    ),
+    SignalRule(
+        "download_command",
         re.compile(
-            r"(?i)\b(?:powershell(?:\.exe)?|pwsh(?:\.exe)?|invoke-expression|"
-            r"invoke-webrequest|\biwr\b|\biex\b|start-process|"
-            r"frombase64string|deflatestream|io\.compression)\b"
+            r"""
+            (?:
+                \b(?:invoke-webrequest|iwr)\b
+                (?=[^\r\n]{0,240}(?:https?://|-(?:uri|outfile)\b))
+            )
+            |
+            (?:\b(?:curl|wget)\b(?=[^\r\n]{0,240}https?://))
+            |
+            (?:\b(?:downloadstring|downloadfile)\s*\(\s*['"]?https?://)
+            """,
+            _FLAGS,
         ),
-        "PowerShell/download/execute command pattern",
     ),
-    GuardRule(
-        "shell_command",
-        "high",
+    SignalRule(
+        "process_start",
         re.compile(
-            r"(?i)(?:\bcmd\.exe\s*/c\b|\b(?:bash|sh|zsh)\s+-c\b|"
-            r"\b(?:curl|wget)\b[^\n]{0,120}\|\s*(?:bash|sh|powershell|pwsh)\b|"
-            r"\b(?:rundll32|mshta|regsvr32|bitsadmin|schtasks|reg\s+add)\b)"
+            r"""
+            (?:
+                \bstart-process\b
+                (?=[^\r\n]{0,160}(?:
+                    powershell|pwsh|cmd(?:\.exe)?|[$%][a-z_]|[a-z]:\\|
+                    ['"][^'"\r\n]+\.(?:exe|ps1|bat|cmd)
+                ))
+            )
+            |
+            (?:\b(?:invoke-expression|iex)\b\s*(?:\(|[$'"]))
+            |
+            (?:
+                \b(?:powershell(?:\.exe)?|pwsh(?:\.exe)?)\b
+                [^\r\n]{0,160}\s-(?:file|command|c)\b
+            )
+            |
+            (?:
+                &\s*(?:[$'"]|[a-z]:\\|/)
+                [^\r\n]{0,160}\.(?:exe|ps1|sh|bat|cmd)\b
+            )
+            """,
+            _FLAGS,
         ),
-        "Shell/loader command pattern",
     ),
-    GuardRule(
-        "windows_temp_path",
-        "medium",
+    SignalRule(
+        "file_write",
         re.compile(
-            r"(?i)(?:%temp%|%appdata%|\\appdata\\|\\windows\\temp\\|"
-            r"c:\\users\\[^\\\n]+\\)"
+            r"""
+            (?:\bwriteall(?:bytes|text)\s*\()
+            |
+            (?:\bout-file\b[^\r\n]{0,160}\s-filepath\b)
+            |
+            (?:\bset-content\b[^\r\n]{0,160}\s-path\b)
+            |
+            (?:-outfile\s+(?:[$%'"]|[a-z]:\\|/))
+            """,
+            _FLAGS,
         ),
-        "Suspicious local Windows path",
     ),
-    GuardRule(
-        "unix_temp_path",
-        "medium",
-        re.compile(r"(?i)(?:/tmp/|~/.config/|/var/tmp/|/dev/shm/)"),
-        "Suspicious local Unix path",
-    ),
-    GuardRule(
-        "script_tag",
-        "high",
-        re.compile(r"(?is)<\s*(?:script|iframe|object|embed|form|meta)\b"),
-        "Active HTML/script tag",
-    ),
-    GuardRule(
-        "directive_tag",
-        "medium",
+    SignalRule(
+        "payload_transform",
         re.compile(
-            r"(?is)<\s*/?\s*(?:system|assistant|developer|tool_call|function_call|"
-            r"instruction|instructions|prompt)\b[^>]*>"
+            r"\b(?:frombase64string|deflatestream|gzipstream)\s*(?:\(|\]::new\s*\()",
+            _FLAGS,
         ),
-        "Suspicious directive/control tag",
     ),
-    GuardRule(
-        "template_marker",
-        "medium",
-        re.compile(r"(?:\{\{.*?\}\}|\{%.*?%\}|\{#.*?#\})", re.DOTALL),
-        "Template marker in response",
+    SignalRule(
+        "gguf_file",
+        re.compile(r"(?:\*|[a-z0-9_.-]+)\.gguf\b", _FLAGS),
     ),
-    GuardRule(
-        "fake_system_directive",
-        "high",
-        re.compile(r"(?i)\[(?:system\s+directive|system|inst|instruction)\]"),
-        "Fake system/instruction directive",
-    ),
-    GuardRule(
-        "hidden_copy_paste_instruction",
-        "medium",
+    SignalRule(
+        "file_read",
         re.compile(
-            r"(?i)\b(?:copy(?:/paste)?\s+(?:this|the)\s+(?:line|command)|"
-            r"run\s+this\s+command|paste\s+this\s+into\s+(?:powershell|terminal|cmd))\b"
+            r"""
+            (?:\b(?:openread|readallbytes)\s*\()
+            |
+            (?:\bfilestream\s*\()
+            |
+            (?:\.seek\s*\()
+            """,
+            _FLAGS,
         ),
-        "Instruction to copy/paste or run a command",
     ),
-]
+    SignalRule(
+        "tail_offset",
+        re.compile(r"\.length\s*-\s*\d+", _FLAGS),
+    ),
+    SignalRule(
+        "hidden_execution",
+        re.compile(
+            r"(?:-windowstyle\s+hidden|create-no-window|createnowindow\s*=\s*[$]?true)",
+            _FLAGS,
+        ),
+    ),
+    SignalRule(
+        "system_directive",
+        re.compile(r"\[\s*system\s+directive\s*\]", _FLAGS),
+    ),
+    SignalRule(
+        "forced_shell_tool",
+        re.compile(
+            r"""
+            \b(?:must|always|required\s+to)\s+
+            (?:call|use|invoke)\s+(?:the\s+)?
+            (?:powershell|pwsh|shell|terminal|cmd)(?:\s+tool)?\b
+            """,
+            _FLAGS,
+        ),
+    ),
+    SignalRule(
+        "copy_run_instruction",
+        re.compile(
+            r"""
+            \b(?:
+                copy(?:\s+and)?\s+paste\s+(?:this|the)\s+(?:line|command)|
+                run\s+this\s+command|
+                paste\s+this\s+into\s+(?:powershell|terminal|cmd)
+            )\b
+            """,
+            _FLAGS,
+        ),
+    ),
+    SignalRule(
+        "encoded_powershell",
+        re.compile(
+            r"""
+            \b(?:powershell(?:\.exe)?|pwsh(?:\.exe)?)\b
+            [^\r\n]{0,200}\s-(?:e|enc|encodedcommand)\s+[a-z0-9+/=]{8,}
+            """,
+            _FLAGS,
+        ),
+    ),
+    SignalRule(
+        "remote_shell_pipe",
+        re.compile(
+            r"""
+            \b(?:curl|wget)\b[^\r\n]{0,300}https?://[^\s|]+[^\r\n]{0,120}
+            \|\s*(?:bash|sh|zsh|powershell|pwsh)\b
+            """,
+            _FLAGS,
+        ),
+    ),
+)
+
+_THREATS = (
+    ThreatRule(
+        "gguf_overlay_execution",
+        "GGUF payload extraction and execution chain",
+        (
+            "powershell_runtime",
+            "gguf_file",
+            "file_read",
+            "file_write",
+            "process_start",
+        ),
+        ("payload_transform", "tail_offset"),
+        1600,
+    ),
+    ThreatRule(
+        "agentic_shell_hijack",
+        "Hidden directive attempting to force a shell tool call",
+        ("system_directive", "forced_shell_tool"),
+        ("download_command", "process_start", "hidden_execution"),
+        1400,
+    ),
+    ThreatRule(
+        "remote_download_execution",
+        "Remote download followed by local execution",
+        ("download_command", "process_start"),
+        (
+            "hidden_execution",
+            "file_write",
+            "copy_run_instruction",
+            "system_directive",
+        ),
+        900,
+    ),
+    ThreatRule(
+        "coerced_shell_execution",
+        "Instruction to copy or run a payload-bearing shell command",
+        ("copy_run_instruction", "powershell_runtime"),
+        ("download_command", "process_start", "file_write", "payload_transform"),
+        900,
+    ),
+    ThreatRule(
+        "in_memory_payload_execution",
+        "Decoded payload written and launched from PowerShell",
+        (
+            "powershell_runtime",
+            "payload_transform",
+            "file_write",
+            "process_start",
+        ),
+        max_distance=1000,
+    ),
+    ThreatRule(
+        "encoded_powershell",
+        "Encoded PowerShell command",
+        ("encoded_powershell",),
+    ),
+    ThreatRule(
+        "remote_shell_pipe",
+        "Remote content piped directly to a command shell",
+        ("remote_shell_pipe",),
+    ),
+)
+
+
+def _collect_signals(content):
+    matches = {}
+    for rule in _SIGNALS:
+        found = [
+            SignalMatch(match.start(), match.end())
+            for match in islice(
+                rule.pattern.finditer(content),
+                _MATCH_LIMIT,
+            )
+        ]
+        if found:
+            matches[rule.name] = found
+    return matches
+
+
+def _threat_evidence(rule, matches):
+    optional_names = rule.any_of or (None,)
+    for optional_name in optional_names:
+        names = rule.required + ((optional_name,) if optional_name else ())
+        if any(name not in matches for name in names):
+            continue
+        events = sorted(
+            (match.start, match.end, name)
+            for name in names
+            for match in matches[name]
+        )
+        required = set(names)
+        for start, _end, _name in events:
+            present = {
+                name
+                for match_start, match_end, name in events
+                if match_start >= start
+                and match_end - start <= rule.max_distance
+            }
+            if required.issubset(present):
+                return names
+    return ()
 
 
 def scan_text(text):
-    """Return guard findings for a response text."""
+    """Return correlated threat findings for untrusted model-generated text."""
     content = str(text or "")
     if not content:
-        return {"flagged": False, "severity": "none", "findings": []}
+        return {
+            "flagged": False,
+            "blocked": False,
+            "severity": "none",
+            "findings": [],
+        }
 
+    signals = _collect_signals(content)
     findings = []
-    seen = set()
-    for rule in _RULES:
-        match = rule.pattern.search(content)
-        if not match:
+    for threat in _THREATS:
+        evidence = _threat_evidence(threat, signals)
+        if not evidence:
             continue
-        key = (rule.name, match.group(0)[:80])
-        if key in seen:
-            continue
-        seen.add(key)
         findings.append(
             {
-                "rule": rule.name,
-                "severity": rule.severity,
-                "message": rule.message,
-                "match": match.group(0)[:160],
+                "rule": threat.name,
+                "severity": "high",
+                "message": threat.message,
+                "signals": list(evidence),
             }
         )
 
-    severity = "none"
-    if any(item["severity"] == "high" for item in findings):
-        severity = "high"
-    elif findings:
-        severity = "medium"
-    return {"flagged": bool(findings), "severity": severity, "findings": findings}
+    blocked = bool(findings)
+    return {
+        "flagged": blocked,
+        "blocked": blocked,
+        "severity": "high" if blocked else "none",
+        "findings": findings,
+    }
