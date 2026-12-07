@@ -956,6 +956,27 @@ class ChatController:
                 payload["messages"] = self._public_messages()
                 return jsonify(payload), 502
             elapsed = round(time.monotonic() - started, 2)
+            from services.response_guard import scan_text
+
+            response_guard = scan_text(response_text)
+            if response_guard.get("flagged") and response_guard.get("severity") == "high":
+                payload = self._record_failed_response(
+                    ValueError(
+                        "Malicious response detected. The response was blocked and not saved."
+                    ),
+                    elapsed,
+                    provider,
+                    model,
+                    chat_request,
+                    request_body,
+                    parent=user_message_id,
+                    delete_user_message=created_user_message,
+                )
+                payload["malicious_response"] = True
+                payload["response_guard"] = response_guard
+                payload["local_attachments"] = self._active_attachments()
+                payload["messages"] = self._public_messages()
+                return jsonify(payload), 422
             document_candidates = self._generated_document_candidates(transcript)
             generated_documents = [
                 {"name": document["name"]}
@@ -1139,6 +1160,28 @@ class ChatController:
                     elapsed,
                     usage.get("completion_tokens", 0),
                 )
+                from services.response_guard import scan_text
+
+                response_guard = scan_text(response_text)
+                if response_guard.get("flagged") and response_guard.get("severity") == "high":
+                    payload = self._record_failed_response(
+                        ValueError(
+                            "Malicious response detected. The response was blocked and not saved."
+                        ),
+                        elapsed,
+                        provider,
+                        model,
+                        chat_request,
+                        request_body,
+                        parent=user_message_id,
+                        delete_user_message=created_user_message,
+                    )
+                    payload["malicious_response"] = True
+                    payload["response_guard"] = response_guard
+                    payload["local_attachments"] = self._active_attachments()
+                    payload["messages"] = self._public_messages()
+                    yield f"data: {json.dumps(payload)}\n\n"
+                    return
                 assistant_id = self.history.add(
                     "assistant",
                     response_text,

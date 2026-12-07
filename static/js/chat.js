@@ -4169,8 +4169,13 @@
             chatContext.removeLast();
             if (userMessageEl) userMessageEl.remove();
             syncEmptyState();
-            const errorMessage = error && error.message ? error.message : String(error);
-            window.alert(`Request failed: ${errorMessage}`);
+            const payload = error && error.chatPayload ? error.chatPayload : null;
+            if (payload && payload.malicious_response) {
+                window.alert(payload.error || "Malicious response detected. The response was blocked and not saved.");
+            } else {
+                const errorMessage = error && error.message ? error.message : String(error);
+                window.alert(`Request failed: ${errorMessage}`);
+            }
         } finally {
             updateTokenUsage();
         }
@@ -4403,8 +4408,13 @@
              closeModal();
              window.setActiveChatHistory(prevHistory);
              if (!(error && error.name === "AbortError")) {
-                 const errorMessage = error && error.message ? error.message : String(error);
-                 window.alert(`Request failed: ${errorMessage}`);
+                 const payload = error && error.chatPayload ? error.chatPayload : null;
+                 if (payload && payload.malicious_response) {
+                     window.alert(payload.error || "Malicious response detected. The response was blocked and not saved.");
+                 } else {
+                     const errorMessage = error && error.message ? error.message : String(error);
+                     window.alert(`Request failed: ${errorMessage}`);
+                 }
              }
              return;
          }

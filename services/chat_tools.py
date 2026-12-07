@@ -608,6 +608,10 @@ class ChatToolService:
         max_result_chars=MAX_TOOL_RESULT_CHARS,
         dependency_ready=False,
     ):
+        from services.command_policy import is_registered_mcp_tool
+
+        if not is_registered_mcp_tool(binding.source, binding.service, binding.tool):
+            raise ValueError("The requested tool is not allowed by command policy.")
         if not dependency_ready:
             self._ensure_dependency(binding)
         arguments = self._arguments_with_defaults(binding, arguments)

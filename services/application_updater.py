@@ -43,8 +43,10 @@ def stop_parent(pid):
         return
     except OSError:
         if os.name == "nt":
+            cmd = ["taskkill", "/PID", str(pid), "/F"]
+            _assert_allowed(cmd, project_root=None)
             subprocess.run(
-                ["taskkill", "/PID", str(pid), "/F"],
+                cmd,
                 check=False,
                 capture_output=True,
                 **hidden_process_options(),
@@ -56,8 +58,10 @@ def stop_parent(pid):
             return
         time.sleep(0.1)
     if os.name == "nt":
+        cmd = ["taskkill", "/PID", str(pid), "/F"]
+        _assert_allowed(cmd, project_root=None)
         subprocess.run(
-            ["taskkill", "/PID", str(pid), "/F"],
+            cmd,
             check=False,
             capture_output=True,
             **hidden_process_options(),
@@ -69,17 +73,27 @@ def stop_parent(pid):
             return
 
 
+def _assert_allowed(command, project_root):
+    # Local import keeps detached helper self-contained.
+    from services.command_policy import is_internal_update_command
+
+    if not is_internal_update_command(command, project_root=project_root):
+        raise RuntimeError("Blocked command: not allowed by command policy.")
+
+
 def git_pull(project_root, output):
     """Fast-forward the fixed public repository and return the new commit."""
     run_options = hidden_process_options()
+    pull_command = [
+        "git",
+        "pull",
+        "--ff-only",
+        UPDATE_REPOSITORY,
+        UPDATE_BRANCH,
+    ]
+    _assert_allowed(pull_command, project_root)
     completed = subprocess.run(
-        [
-            "git",
-            "pull",
-            "--ff-only",
-            UPDATE_REPOSITORY,
-            UPDATE_BRANCH,
-        ],
+        pull_command,
         cwd=project_root,
         stdout=output,
         stderr=subprocess.STDOUT,
@@ -89,8 +103,10 @@ def git_pull(project_root, output):
     )
     if completed.returncode != 0:
         raise RuntimeError("Git pull failed. See instance/application-update.log.")
+    commit_command = ["git", "rev-parse", "HEAD"]
+    _assert_allowed(commit_command, project_root)
     commit = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
+        commit_command,
         cwd=project_root,
         capture_output=True,
         text=True,

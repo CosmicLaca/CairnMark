@@ -143,6 +143,10 @@ class ApplicationUpdateService:
             )
         else:
             popen_options["start_new_session"] = True
+        from services.command_policy import is_internal_update_command
+
+        if not is_internal_update_command(command, project_root=self.project_root):
+            raise ApplicationUpdateError("Blocked command: not allowed by command policy.")
         try:
             subprocess.Popen(command, **popen_options)
         except OSError as error:
@@ -156,6 +160,10 @@ class ApplicationUpdateService:
         return self._run("git", *arguments, timeout=timeout)
 
     def _run(self, *command, timeout):
+        from services.command_policy import is_internal_update_command
+
+        if not is_internal_update_command(command, project_root=self.project_root):
+            raise ApplicationUpdateError("Blocked command: not allowed by command policy.")
         options = {
             "cwd": self.project_root,
             "capture_output": True,
