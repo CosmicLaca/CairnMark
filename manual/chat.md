@@ -102,15 +102,25 @@ Each tab is an independent conversation with its own messages, context meter, an
 - Tabs and their conversations are restored after a reload. A tab without messages is not kept, and one empty tab is shown when no tab has messages.
 - The first tab cannot be closed. **×** on other tabs deletes the tab and its messages. **Clear chat** does the same for the active tab.
 
-Search (7), the attachments accordion (5.2), context values, and saved-chat actions (3.5) follow the active tab.
+Search (7), the attachments accordion (5.2), context values, and saved-chat actions (3.6) follow the active tab.
 
-### 3.2 Message actions
+### 3.2 Per-tab setup
+
+Use the gear icon at the left side of a chat tab header to open **[tab name] tab related settings**.
+
+- **Enable tab setup** turns per-tab overrides on or off. When off, the tab uses the global **Chat setup** from the right sidebar.
+- When on, the tab uses its own saved setup: model, LoRA setup (from saved local LoRA settings for the selected model; on/off and scale only), system prompt (select/save/delete for that tab), generation parameters, and additional model parameters.
+- **Prev. messages** / **Send all previous messages** in the per-tab setup override the global history setting for that tab. While a per-tab setup is enabled, the global history controls on the main page are locked and the context/token counter is recalculated using the tab setting.
+- **Set more parameters** loads global saved model parameters as defaults (when available). **Set** saves tab-local values, **Unset** clears them. No global parameter DB changes are made here.
+- **Save setup** stores the tab setup with that tab (in local chat history storage). When the tab is deleted, its saved setup is deleted with it.
+
+### 3.3 Message actions
 
 Each of your messages has three icons:
 
 - **Copy** puts the text on the clipboard.
 - **Re-use** puts the message back in the message box for editing and resending.
-- **Answer again** sends the message again with the current model and settings and adds the answer as a response tab (3.3).
+- **Answer again** sends the message again with the current model and settings and adds the answer as a response tab (3.4).
 
 <img src="chat-icons.jpg" width="90%" alt="User message with Copy, Re-use, and Answer again icons">
 
@@ -120,7 +130,7 @@ Assistant bubbles have **Raw** (unformatted answer) and **Copy**.
 
 Keyboard shortcuts, listed above the message box: `Enter` sends, `Shift+Enter` adds a new line, `↑` edits the last message.
 
-### 3.3 Response tabs
+### 3.4 Response tabs
 
 Each **Answer again** adds a **Response n** tab below the message, up to 10 per request.
 
@@ -131,7 +141,7 @@ Each **Answer again** adds a **Response n** tab below the message, up to 10 per 
 - A later request sends only the default answer (the first one if none was chosen) for each earlier message, plus the pairs allowed by **Prev. messages** (2.3).
 - **Answer again** reuses the original attachments and drops types the selected model cannot handle (image, audio, video).
 
-### 3.4 History feedback
+### 3.5 History feedback
 
 Each assistant reply has two thumbs at the right end of the bottom row, next to the **#** tag icon (7.3):
 
@@ -142,7 +152,7 @@ Each assistant reply has two thumbs at the right end of the bottom row, next to 
 
 Click a thumb to change it at any time. The active thumb is blue, the inactive one grey, and the meters update immediately.
 
-### 3.5 Save, load, import, and export
+### 3.6 Save, load, import, and export
 
 All actions apply to the active tab.
 

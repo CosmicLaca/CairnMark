@@ -44,13 +44,27 @@ saved selection is available.
 to exclude all additional parameters; the main values in the sidebar continue
 to be used.
 
+**Use LoRA** (llama.cpp) appears when the selected model has saved LoRA settings
+in the local database. Turn it on to use those saved LoRA scales for benchmark
+generation; turn it off to send the model's saved LoRA adapters with scale `0`.
+The selected LoRA setting is saved when you click **Create benchmark**.
+
+**Quick tool setting** lets you choose MCP tools for benchmark generation. It
+uses the global MCP setup (enabled tools, policy, automatic-scope/global
+guidance settings). Only system-wide enabled tools/subtools are shown. Select a
+service to choose enabled subtools; the selection is saved as the benchmark
+creation tool scope when you click **Create benchmark**. If no saved tool data
+exists, the quick tool setting starts off.
+
 When **Create log** is enabled, CairnMark records the request bodies and raw
 JSON responses for the complete creation process under
 `Benchmark-prompts/logs/`. Log data is grouped by the benchmark's main topic.
 
 Every generation step is an independent model request. CairnMark sends only the
 special benchmark system prompt and the current user prompt with its
-placeholders filled. It does not send conversation history, and never call tools.
+placeholders filled. It does not send conversation history. MCP tools are used
+only when they are selected in **Quick tool setting** and allowed by the global
+MCP policy.
 
 ## Browse and edit files
 
