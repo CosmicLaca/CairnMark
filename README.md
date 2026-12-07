@@ -29,6 +29,7 @@ CairnMark puts local and hosted model providers in one browser interface. Reques
 - **Attachments:** images, documents, audio, and video with FPS control and separate audio analysis, local or remote MinerU document processing, and a chat attachments accordion.
 - **Search on chat:** Auto or manual reponse #tags, keyword search and optional semantic search using local or remote embedding
 - **LoRA support** Setup LoRA adapters via llama.cpp and use or disable on the application
+- **Interface templates:** switch instantly between the Default, Minimalist, and Modern designs without changing page functionality.
 - **Response safety guard:** detects suspicious command/tag patterns in model responses, blocks flagged replies, and keeps registered in-app MCP tools/update flow allowed.
 
 ---
@@ -50,6 +51,16 @@ Connect llama.cpp, vLLM, major hosted APIs, or a custom OpenAI-compatible endpoi
 Chat with any enabled model using saved system prompts, generation controls, streaming Markdown, attachments, and context metering. Save, import, and export conversations. Failed requests stay visible as diagnostic replies with the full request body.
 
 **[Chat, attachments, context, and saved conversations →](manual/chat.md)**
+
+### Interface templates
+
+Use the **Template** selector near the bottom of the left sidebar to change the interface immediately. The selected template is remembered for later pages and browser sessions.
+
+- **Default** keeps the original CairnMark design.
+- **Minimalist** provides a restrained, high-contrast workspace.
+- **Modern** provides a dark, futuristic workspace with distinct panels and controls.
+
+Templates use the same pages, controls, HTML, and JavaScript. Only the matching CSS files are loaded from the selected template directory, so all application features and element identifiers remain consistent across designs.
 
 ### MCP tools
 
