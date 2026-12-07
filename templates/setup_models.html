@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
 {% block styles %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-components.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/setup-models.css') }}">
+  <link rel="stylesheet" href="{{ theme_stylesheet('workspace-components.css') }}" data-theme-stylesheet="workspace-components.css">
+  <link rel="stylesheet" href="{{ theme_stylesheet('setup-models.css') }}" data-theme-stylesheet="setup-models.css">
 {% endblock %}
 
 {% macro provider_steps(provider) %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block styles %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
+  <link rel="stylesheet" href="{{ theme_stylesheet('about.css') }}" data-theme-stylesheet="about.css">
 {% endblock %}
 
 {% block breadcrumb %}

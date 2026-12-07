@@ -1,11 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html
+    lang="en"
+    data-theme="{{ active_theme }}"
+    data-theme-root="{{ url_for('static', filename='css/') }}"
+>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{{ page.title ~ ' - ' if page is defined else '' }}Cairnmark Benchmark Tool{% endblock %}</title>
     <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" data-navigation-persist>
+    <link
+        rel="stylesheet"
+        href="{{ theme_stylesheet('style.css') }}"
+        id="cm-template-css"
+        data-navigation-persist
+        data-theme-stylesheet="style.css"
+    >
     {% block styles %}{% endblock %}
 </head>
 <body>
@@ -58,6 +68,21 @@
             </a>
             {% endfor %}
         </nav>
+
+        <div class="template-selector-panel">
+            <label for="template-selector">Template</label>
+            <span class="template-selector-control">
+                <select id="template-selector" aria-label="Interface template">
+                    {% for theme in frontend_themes %}
+                    <option
+                        value="{{ theme.value }}"
+                        {% if theme.value == active_theme %}selected{% endif %}
+                    >{{ theme.label }}</option>
+                    {% endfor %}
+                </select>
+                <span aria-hidden="true">⌄</span>
+            </span>
+        </div>
 
         <footer class="sidebar-footer">
             <span class="signal" aria-hidden="true"></span>
@@ -133,6 +158,7 @@
     </main>
 
     <script src="{{ url_for('static', filename='js/sidebar.js') }}" defer data-navigation-persist></script>
+    <script src="{{ url_for('static', filename='js/template_selector.js') }}" defer data-navigation-persist></script>
     <script src="{{ url_for('static', filename='js/application_update.js') }}" defer data-navigation-persist></script>
     <script src="{{ url_for('static', filename='js/workspace_navigation.js') }}" defer data-navigation-persist></script>
     {% block scripts %}{% endblock %}

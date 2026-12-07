@@ -407,6 +407,60 @@ a:focus-visible,
     transform: rotate(0) scale(1);
 }
 
+.template-selector-panel {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 7px;
+    margin: auto 14px 10px;
+    padding: 11px 12px;
+    border: 1px solid rgba(238, 243, 233, 0.1);
+    border-radius: 5px;
+    background: rgba(238, 243, 233, 0.035);
+}
+
+.template-selector-panel label {
+    color: #7f918a;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.template-selector-control {
+    position: relative;
+    display: block;
+}
+
+.template-selector-control select {
+    width: 100%;
+    min-height: 34px;
+    padding: 7px 30px 7px 9px;
+    color: #dce6df;
+    border: 1px solid rgba(111, 214, 195, 0.2);
+    border-radius: 3px;
+    outline: none;
+    background: var(--sidebar-soft);
+    font: inherit;
+    font-size: 0.76rem;
+    appearance: none;
+    cursor: pointer;
+}
+
+.template-selector-control select:focus-visible {
+    border-color: var(--lichen);
+    box-shadow: 0 0 0 2px rgba(201, 243, 106, 0.13);
+}
+
+.template-selector-control > span {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    color: var(--aqua);
+    pointer-events: none;
+    transform: translateY(-55%);
+}
+
 .sidebar-footer {
     position: relative;
     z-index: 1;
@@ -414,7 +468,7 @@ a:focus-visible,
     min-height: 68px;
     align-items: center;
     gap: 12px;
-    margin: auto 14px 15px;
+    margin: 0 14px 15px;
     padding: 12px 13px;
     overflow: hidden;
     border: 1px solid rgba(111, 214, 195, 0.18);
@@ -815,7 +869,9 @@ body.sidebar-collapsed .brand {
 body.sidebar-collapsed .brand-copy,
 body.sidebar-collapsed .menu-label,
 body.sidebar-collapsed .footer-copy,
-body.sidebar-collapsed .nav-caption {
+body.sidebar-collapsed .nav-caption,
+body.sidebar-collapsed .template-selector-panel label,
+body.sidebar-collapsed .template-selector-control > span {
     width: 0;
     opacity: 0;
     pointer-events: none;
@@ -875,6 +931,22 @@ body.sidebar-collapsed .sidebar-footer {
     justify-content: center;
     margin-inline: 12px;
     padding-inline: 0;
+}
+
+body.sidebar-collapsed .template-selector-panel {
+    margin-inline: 12px;
+    padding-inline: 6px;
+}
+
+body.sidebar-collapsed .template-selector-control select {
+    min-height: 42px;
+    padding: 0;
+    color: transparent;
+    background:
+        linear-gradient(var(--aqua), var(--aqua)) center 11px / 22px 2px no-repeat,
+        linear-gradient(var(--lichen), var(--lichen)) center 20px / 16px 2px no-repeat,
+        linear-gradient(var(--ember), var(--ember)) center 29px / 10px 2px no-repeat,
+        var(--sidebar-soft);
 }
 
 body.sidebar-collapsed .sidebar-resizer {

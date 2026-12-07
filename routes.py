@@ -2,7 +2,7 @@
 
 from functools import partial
 
-from flask import current_app, render_template
+from flask import current_app, render_template, request, url_for
 
 from controllers.benchmark_controller import benchmark_controller
 from controllers.chat_controller import chat_controller
@@ -17,6 +17,7 @@ from controllers.provider_controller import provider_controller
 from controllers.update_controller import update_controller
 from services.application_info import APPLICATION_INFO
 from services.application_updates import APPLICATION_UPDATES
+from services.frontend_themes import THEMES, resolve_theme, stylesheet_path
 
 RUN_BENCHMARK_PAGE = next(page for page in PAGES if page["endpoint"] == "run_benchmark")
 CREATE_BENCHMARK_PAGE = next(
@@ -667,10 +668,17 @@ def init_routes(app):
         application_info = APPLICATION_INFO.load(
             app.config["APPLICATION_INFO_PATH"]
         )
+        active_theme = resolve_theme(request.cookies.get("cairnmark_theme"))
         return {
             "navigation": navigation_pages,
             "application_update": update_status,
             "application_info": application_info,
+            "active_theme": active_theme,
+            "frontend_themes": THEMES,
+            "theme_stylesheet": lambda filename: url_for(
+                "static",
+                filename=stylesheet_path(active_theme, filename),
+            ),
         }
 
     @app.errorhandler(404)
