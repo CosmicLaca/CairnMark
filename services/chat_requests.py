@@ -582,6 +582,8 @@ class ChatRequestWorkflow:
         event_type=None,
     ):
         """Return the shared JSON result for regular and streaming chat."""
+        from services.response_guard import scan_text
+
         payload = {
             "response": response_text,
             "time": elapsed,
@@ -595,4 +597,5 @@ class ChatRequestWorkflow:
         }
         if event_type:
             payload["type"] = event_type
+        payload["response_guard"] = scan_text(response_text)
         return payload

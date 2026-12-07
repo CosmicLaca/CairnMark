@@ -450,6 +450,9 @@ class BenchmarkController:
         payload["model"] = model_value
         payload["debug"] = debug_payload
         payload["request_body"] = request_body
+        from services.response_guard import scan_text
+
+        payload["response_guard"] = scan_text(raw_text)
         return jsonify(payload)
 
     def _has_model_answers(self, filename):
