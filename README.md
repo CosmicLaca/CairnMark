@@ -29,6 +29,7 @@ CairnMark puts local and hosted model providers in one browser interface. Reques
 - **Attachments:** images, documents, audio, and video with FPS control and separate audio analysis, local or remote MinerU document processing, and a chat attachments accordion.
 - **Search on chat:** Auto or manual reponse #tags, keyword search and optional semantic search using local or remote embedding
 - **LoRA support** Setup LoRA adapters via llama.cpp and use or disable on the application
+- **Response safety guard:** detects suspicious command/tag patterns in model responses, blocks flagged replies, and keeps registered in-app MCP tools/update flow allowed.
 
 ---
 
