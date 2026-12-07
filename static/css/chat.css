@@ -5131,6 +5131,7 @@
     text-transform: uppercase;
 }
 
+.prompt-modal-text .request-body-json-block,
 .request-body-json-block {
     max-width: 100%;
     margin: 0;

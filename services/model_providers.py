@@ -2901,6 +2901,7 @@ class ModelProviderService:
         seed=None,
         extra_parameters=None,
         timeout=300,
+        use_saved_lora=None,
     ):
         """Stream one stateless, tool-free benchmark creation request."""
         messages = self._stateless_prompt_messages(system_prompt, user_prompt)
@@ -2915,6 +2916,7 @@ class ModelProviderService:
             seed=seed,
             extra_parameters=extra_parameters,
             timeout=timeout,
+            use_saved_lora=use_saved_lora,
         )
 
     def benchmark_run_completion(

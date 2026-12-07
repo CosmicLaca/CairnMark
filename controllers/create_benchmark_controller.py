@@ -339,6 +339,19 @@ class CreateBenchmarkController:
         except ValueError as error:
             return jsonify({"error": str(error)}), 400
         create_log = bool(data.get("create_log", False))
+        use_lora = data.get("use_lora")
+        use_saved_lora = None
+        if use_lora is True:
+            use_saved_lora = True
+        elif use_lora is False:
+            use_saved_lora = False
+        # Save LoRA on/off setting when the user clicked Create benchmark.
+        try:
+            current_settings = self.settings.get()
+            current_settings["use_lora"] = bool(use_lora)
+            self.settings.save(current_settings)
+        except Exception:
+            current_app.logger.exception("Could not save create-benchmark LoRA setting")
 
         topics = data.get("topics") or []
         filled_topics = [
@@ -398,6 +411,7 @@ class CreateBenchmarkController:
             "parameters": parameters,
             "extra_parameters": extra_parameters,
             "create_log": create_log,
+            "use_saved_lora": use_saved_lora,
         }
 
         stream_requested = (
@@ -446,6 +460,7 @@ class CreateBenchmarkController:
         parameters,
         extra_parameters,
         create_log,
+        use_saved_lora=None,
     ):
         """Generate individual pairs and assemble the final benchmark JSON."""
         document = []
@@ -481,6 +496,7 @@ class CreateBenchmarkController:
                             attempt_prompt,
                             **round_parameters,
                             extra_parameters=extra_parameters,
+                            use_saved_lora=use_saved_lora,
                         ):
                             if event.get("type") == "chunk":
                                 text = event.get("text") or ""

@@ -184,6 +184,15 @@
             {% endfor %}
           </select>
         </div>
+        <div class="create-benchmark-lora-control" data-create-lora-control hidden>
+          <label class="chat-lora-scale-field create-benchmark-lora-switch-field">
+            <span class="chat-lora-scale-label">Use LoRA</span>
+            <button type="button" class="chat-save-original-switch chat-search-switch" data-create-use-lora role="switch" aria-checked="{{ 'true' if benchmark_settings and benchmark_settings.use_lora else 'false' }}" aria-label="Use LoRA">
+              <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
+            </button>
+          </label>
+          <span class="chat-lora-saved-indicator create-benchmark-lora-indicator" data-create-lora-indicator aria-label="Saved LoRA settings" aria-hidden="true"></span>
+        </div>
       {% else %}
         <div class="model-selector-empty">
           <span aria-hidden="true">◇</span>

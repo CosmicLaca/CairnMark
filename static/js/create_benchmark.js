@@ -17,8 +17,63 @@
     const systemPromptTextarea = document.querySelector("[data-system-prompt]");
     const userPromptTextarea = document.querySelector("[data-request-response-details]");
     const statusEl = document.getElementById("create-benchmark-status");
+    const createLoraControl = document.querySelector("[data-create-lora-control]");
+    const createUseLora = document.querySelector("[data-create-use-lora]");
+    const createLoraIndicator = document.querySelector("[data-create-lora-indicator]");
     let activeGenerationController = null;
     let topicLoadSequence = 0;
+    let createLoraSettings = [];
+
+    const refreshCreateLoraControl = async () => {
+        if (!createLoraControl) return;
+        const modelSpec = String(modelSelect?.value || "").trim();
+        const modelName = modelSpec.includes("::")
+            ? modelSpec.split("::").slice(1).join("::")
+            : modelSpec;
+        createLoraSettings = [];
+        createLoraControl.hidden = true;
+        if (createLoraIndicator) {
+            createLoraIndicator.replaceChildren();
+            createLoraIndicator.removeAttribute("title");
+            createLoraIndicator.removeAttribute("aria-label");
+        }
+        if (!modelName) return;
+        try {
+            const result = await api.json(`/chat/lora_settings?model=${encodeURIComponent(modelName)}`);
+            const loras = Array.isArray(result?.loras) ? result.loras : [];
+            if (!loras.length) return;
+            createLoraSettings = loras;
+            const items = loras.map((item, index) => {
+                const rawName = String(item?.name || item?.path || "").trim();
+                const name = rawName ? rawName.split(/[\\/]/).pop() : `LoRA ${item?.id ?? index}`;
+                const scale = Number(item?.scale);
+                return { name, scale: Number.isFinite(scale) ? Math.round(scale * 10) / 10 : 0 };
+            });
+            const tooltip = `Saved LoRA settings:\n${items.map((item) => `${item.name}: scale ${item.scale}`).join("\n")}`;
+            if (createLoraIndicator) {
+                createLoraIndicator.title = tooltip;
+                createLoraIndicator.setAttribute("aria-label", tooltip);
+                const img = document.createElement("img");
+                img.src = "/static/icons/lora.svg";
+                img.alt = "";
+                img.setAttribute("aria-hidden", "true");
+                img.draggable = false;
+                createLoraIndicator.replaceChildren(img);
+            }
+            createLoraControl.hidden = false;
+        } catch (_error) {
+            createLoraSettings = [];
+            createLoraControl.hidden = true;
+        }
+    };
+
+    createUseLora?.addEventListener("click", () => {
+        const on = createUseLora.getAttribute("aria-checked") === "true";
+        createUseLora.setAttribute("aria-checked", on ? "false" : "true");
+    });
+    modelSelect?.addEventListener("change", () => {
+        void refreshCreateLoraControl();
+    });
 
     const getSelectedDifficulty = () => {
         const checked = document.querySelector('input[name="difficulty"]:checked');
@@ -258,6 +313,7 @@
                     user_prompt: userPromptTextarea?.value || "",
                     user_prompt_template: templates.user || "",
                     topics: topics,
+                    use_lora: createUseLora?.getAttribute("aria-checked") === "true",
                     ...(window.CairnmarkBenchmarkSetup?.requestValues?.() || {}),
                 }),
             });
@@ -324,4 +380,5 @@
     }
     categorySelect?.addEventListener("change", loadSavedTopics);
     loadSavedTopics();
+    void refreshCreateLoraControl();
 })();

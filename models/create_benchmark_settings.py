@@ -12,6 +12,7 @@ CREATE_BENCHMARK_DEFAULTS = {
     "top_k": 40,
     "min_p": 0.05,
     "create_log": False,
+    "use_lora": False,
 }
 _NUMERIC_FIELDS = {
     "temperature": float,
@@ -28,6 +29,7 @@ CREATE TABLE IF NOT EXISTS create_benchmark_settings (
     top_k INTEGER,
     min_p REAL,
     create_log INTEGER NOT NULL DEFAULT 0,
+    use_lora INTEGER NOT NULL DEFAULT 0,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 """
@@ -56,12 +58,19 @@ def _remove_saved_seed_columns(connection):
         "RENAME TO create_benchmark_settings_legacy"
     )
     connection.executescript(SETTINGS_SCHEMA)
-    connection.execute(
-        """
-        INSERT INTO create_benchmark_settings (
-            id, temperature, top_p, top_k, min_p, create_log, updated_at
+    legacy_columns = {
+        row[1]
+        for row in connection.execute(
+            "PRAGMA table_info(create_benchmark_settings_legacy)"
         )
-        SELECT id, temperature, top_p, top_k, min_p, create_log, updated_at
+    }
+    use_lora = "use_lora" if "use_lora" in legacy_columns else "0"
+    connection.execute(
+        f"""
+        INSERT INTO create_benchmark_settings (
+            id, temperature, top_p, top_k, min_p, create_log, use_lora, updated_at
+        )
+        SELECT id, temperature, top_p, top_k, min_p, create_log, {use_lora}, updated_at
         FROM create_benchmark_settings_legacy
         """
     )
@@ -81,13 +90,25 @@ class CreateBenchmarkSettingsRepository:
     def __init__(self, store=STORE):
         self.store = store
 
+    def _ensure_schema(self):
+        self.store.execute(SETTINGS_SCHEMA)
+        columns = {
+            row[1]
+            for row in self.store.fetch("PRAGMA table_info(create_benchmark_settings)")
+        }
+        if "use_lora" not in columns:
+            self.store.execute(
+                "ALTER TABLE create_benchmark_settings ADD COLUMN use_lora INTEGER NOT NULL DEFAULT 0"
+            )
+
     def get(self):
         """Return saved creator settings or independent defaults."""
         if not self.store.path().exists():
             return dict(CREATE_BENCHMARK_DEFAULTS)
+        self._ensure_schema()
         row = self.store.fetch(
             """
-            SELECT temperature, top_p, top_k, min_p, create_log
+            SELECT temperature, top_p, top_k, min_p, create_log, use_lora
             FROM create_benchmark_settings WHERE id = 1
             """,
             one=True,
@@ -100,6 +121,7 @@ class CreateBenchmarkSettingsRepository:
             "top_k": row[2],
             "min_p": row[3],
             "create_log": bool(row[4]),
+            "use_lora": bool(row[5]),
         }
 
     def save(self, values):
@@ -115,22 +137,25 @@ class CreateBenchmarkSettingsRepository:
                 label = name.replace("_", " ").title()
                 raise ValueError(f"{label} is invalid.") from error
         saved["create_log"] = bool(values.get("create_log", False))
+        saved["use_lora"] = bool(values.get("use_lora", False))
+        self._ensure_schema()
         self.store.execute(
             """
             INSERT INTO create_benchmark_settings (
-                id, temperature, top_p, top_k, min_p, create_log
-            ) VALUES (1, ?, ?, ?, ?, ?)
+                id, temperature, top_p, top_k, min_p, create_log, use_lora
+            ) VALUES (1, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 temperature = excluded.temperature,
                 top_p = excluded.top_p,
                 top_k = excluded.top_k,
                 min_p = excluded.min_p,
                 create_log = excluded.create_log,
+                use_lora = excluded.use_lora,
                 updated_at = CURRENT_TIMESTAMP
             """,
             (
                 saved["temperature"], saved["top_p"], saved["top_k"],
-                saved["min_p"], int(saved["create_log"]),
+                saved["min_p"], int(saved["create_log"]), int(saved["use_lora"]),
             ),
         )
         return saved
