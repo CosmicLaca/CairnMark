@@ -576,33 +576,47 @@ ${items.map((item, index) => {
         const closeTabMoreParams = () => { if (tabMoreParamsModal) tabMoreParamsModal.hidden = true; };
         const openTabMoreParams = async () => {
             if (!tabMoreParamsModal) return;
-            if (tabMoreParamsStatus) tabMoreParamsStatus.textContent = "Loading...";
+            const loading = tabMoreParamsModal.querySelector("[data-tab-more-params-loading]");
+            if (loading) loading.hidden = false;
+            if (tabMoreParamsStatus) tabMoreParamsStatus.textContent = "Loading parameters…";
             if (tabMoreParamsList) tabMoreParamsList.replaceChildren();
             const state = getTabState();
             const params = await fetchSystemParams();
+            if (loading) loading.hidden = true;
             tabMoreParamsAvailable = params.length > 0;
             setTabMoreParamsButtonState(tabMoreParamsAvailable, state.moreParams && Object.keys(state.moreParams).length > 0 ? "Set" : (state.moreParamsUnset ? "Unset" : ""));
-            if (tabMoreParamsStatus) tabMoreParamsStatus.textContent = params.length ? "" : "No parameters available for this model.";
+            if (!params.length) {
+                const note = document.createElement("div");
+                note.className = "more-params-note";
+                note.textContent = "No parameters returned by the provider.";
+                tabMoreParamsList.appendChild(note);
+                tabMoreParamsModal.hidden = false;
+                return;
+            }
+            const grid = document.createElement("div");
+            grid.className = "more-params-grid";
             params.forEach((param) => {
-                const key = String(param?.name || param?.key || "");
+                const key = String(param?.key || param?.name || "");
                 if (!key) return;
-                const row = document.createElement("div");
-                row.className = "more-params-row";
+                const group = document.createElement("div");
+                group.className = "field-group";
                 const label = document.createElement("label");
-                label.className = "more-params-label";
                 label.textContent = key;
+                label.htmlFor = `tab-more-param-${key}`;
                 const input = document.createElement("input");
-                input.className = "more-params-input";
                 input.type = "text";
+                input.id = `tab-more-param-${key}`;
                 input.dataset.tabParamKey = key;
                 const hasTab = state.moreParams && Object.prototype.hasOwnProperty.call(state.moreParams, key);
                 const saved = hasTab ? state.moreParams[key] : param?.value;
                 input.value = saved === undefined || saved === null ? "" : String(saved);
-                row.append(label, input);
-                tabMoreParamsList?.appendChild(row);
+                group.append(label, input);
+                grid.appendChild(group);
             });
+            tabMoreParamsList.appendChild(grid);
             tabMoreParamsModal.hidden = false;
         };
+        tabMoreParamsModal?.querySelectorAll("[data-tab-more-params-close]").forEach((btn) => btn.addEventListener("click", closeTabMoreParams));
         tabMoreParamsModal?.addEventListener("click", (event) => { if (event.target === tabMoreParamsModal) closeTabMoreParams(); });
         settingsModal?.querySelector("[data-tab-more-params]")?.addEventListener("click", () => { void openTabMoreParams(); });
         tabMoreParamsModal?.querySelector("[data-tab-more-params-unset]")?.addEventListener("click", () => {

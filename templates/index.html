@@ -1174,24 +1174,28 @@
   </div>
 </div>
 
-<div class="modal" id="tab-more-params-modal" data-tab-more-params-modal hidden aria-modal="true" role="dialog" aria-labelledby="tab-more-params-title">
-  <div class="modal-content prompt-modal-content more-params-modal-content">
+<div class="modal more-params-modal" id="tab-more-params-modal" data-tab-more-params-modal hidden aria-modal="true" role="dialog" aria-labelledby="tab-more-params-title">
+  <div class="modal-content">
     <header class="modal-header">
-      <div>
-        <span class="modal-eyebrow">Per-tab parameters</span>
-        <h2 id="tab-more-params-title">Set more parameters</h2>
-        <p class="field-hint">Shows system-wide saved parameters as defaults. Changes are used only for this tab.</p>
+      <div class="more-params-title-row">
+        <h2 id="tab-more-params-title" data-tab-more-params-title>Additional model parameters</h2>
       </div>
       <button type="button" class="close-modal-button" data-tab-more-params-close>&times;</button>
     </header>
-    <div class="modal-body more-params-body">
-      <div class="chat-lora-status" data-tab-more-params-status aria-live="polite"></div>
-      <div class="more-params-list" data-tab-more-params-list></div>
+    <div class="modal-body">
+      <div class="more-params-loading" data-tab-more-params-loading hidden>
+        <span class="chat-spinner" aria-hidden="true"></span>
+        <span data-tab-more-params-status>Loading parameters…</span>
+      </div>
+      <div data-tab-more-params-list></div>
     </div>
-    <footer class="modal-footer">
-      <div class="chat-lora-footer-actions">
+    <footer class="modal-footer more-params-footer">
+      <div class="more-params-footer-left"></div>
+      <div class="more-params-footer-actions">
         <button type="button" class="modal-cancel-button" data-tab-more-params-unset>Unset</button>
-        <button type="button" class="modal-save-button" data-tab-more-params-set>Set</button>
+        <button type="button" class="modal-save-button" data-tab-more-params-set>
+          <span aria-hidden="true">✓</span> Set
+        </button>
       </div>
     </footer>
   </div>
