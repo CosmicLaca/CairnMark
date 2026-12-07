@@ -100,6 +100,7 @@
     let mcpServiceAvailability = new Map();
     let managedMcpServiceNames = new Set();
     let toolSubserviceUiStates = new Map();
+    let globalToolsEnabled = null;
 
     const subserviceDisplayName = (serviceName, toolName) => {
         const name = String(toolName || "").trim();
@@ -269,6 +270,7 @@
     };
 
     const applyToolGlobalState = (payload) => {
+        globalToolsEnabled = payload?.enabled === true;
         enabledMcpServiceNames = Array.isArray(payload?.enabled_services)
             ? [...new Set(payload.enabled_services.map(String).filter(Boolean))]
             : [];
@@ -312,9 +314,9 @@
     const refreshCreateToolControl = async () => {
         if (!createToolControl) return;
         const supported = modelSupportsTools();
-        createToolControl.hidden = !supported;
-        if (createToolScopeToggle) createToolScopeToggle.hidden = !supported;
         if (!supported) {
+            createToolControl.hidden = true;
+            if (createToolScopeToggle) createToolScopeToggle.hidden = true;
             if (createToolScopeAccordion) {
                 createToolScopeAccordion.innerHTML = "";
                 createToolScopeAccordion.setAttribute("aria-hidden", "true");
@@ -326,6 +328,13 @@
             return;
         }
         await loadCreateToolEntries();
+        const hasTools = globalToolsEnabled === true && enabledToolDisplayEntries().length > 0;
+        createToolControl.hidden = !hasTools;
+        if (createToolScopeToggle) createToolScopeToggle.hidden = !hasTools;
+        if (!hasTools) {
+            createToolControl.classList.remove("is-expanded");
+            closeToolSubserviceDropdown();
+        }
         updateCreateToolDivider();
     };
 
@@ -338,6 +347,16 @@
         createToolScopeToggle.setAttribute("aria-expanded", expanded ? "false" : "true");
         createToolScopeAccordion.setAttribute("aria-hidden", expanded ? "true" : "false");
         createToolControl.classList.toggle("is-expanded", !expanded);
+        if (expanded) closeToolSubserviceDropdown();
+    });
+    document.addEventListener("click", (event) => {
+        if (!createToolSubserviceDropdown || createToolSubserviceDropdown.hidden) return;
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (createToolSubserviceDropdown.contains(target) || target.closest(".chat-tool-scope-name")) {
+            return;
+        }
+        closeToolSubserviceDropdown();
     });
 
     modelSelect?.addEventListener("change", () => {

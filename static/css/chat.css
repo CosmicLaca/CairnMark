@@ -2450,6 +2450,7 @@
     min-width: 0;
     align-items: center;
     justify-self: center;
+    top: -6px;
 }
 
 .chat-tool-control-label,

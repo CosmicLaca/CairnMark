@@ -454,6 +454,11 @@ class CreateBenchmarkController:
 
     def _create_benchmark_tool_bindings(self, provider, tool_scope):
         """Return enabled MCP tool bindings selected for benchmark creation."""
+        from models.mcp_settings import MCP_SETTINGS
+
+        global_settings = MCP_SETTINGS.global_settings()
+        if global_settings.get("enabled") is not True:
+            return []
         selected = {
             str(item).strip().casefold()
             for item in (tool_scope or [])
@@ -474,34 +479,49 @@ class CreateBenchmarkController:
             service_name = str(getattr(binding, "service", "") or "")
             source_name = str(getattr(binding, "source", "") or "")
             display = service_name.split("::")[-1] if service_name else service_name
+            short_tool = tool_name.split("__")[-1] if tool_name else tool_name
             keys = {
                 f"{service_name}::{tool_name}",
                 f"{source_name}::{service_name}::{tool_name}",
                 f"{display}::{tool_name}",
-                f"{display}::{tool_name.split('__')[-1]}",
+                f"{display}::{short_tool}",
             }
             if {k.casefold() for k in keys} & selected:
                 filtered.append(binding)
         return filtered
 
-    @staticmethod
-    def _system_prompt_with_tools(system_prompt, bindings):
+    def _system_prompt_with_tools(self, system_prompt, bindings):
         if not bindings:
             return system_prompt
-        tool_lines = []
-        for binding in bindings:
-            name = getattr(binding, "tool", "") or ""
-            service = getattr(binding, "service", "") or ""
-            if name:
-                tool_lines.append(f"- {service}: {name}" if service else f"- {name}")
-        if not tool_lines:
+        from models.mcp_settings import MCP_SETTINGS
+
+        settings = MCP_SETTINGS.global_settings()
+        template = str(settings.get("guidance_template") or "").strip()
+        if not template:
             return system_prompt
-        suffix = (
-            "\n\nAvailable MCP tools for this benchmark-creation task:\n"
-            + "\n".join(tool_lines)
-            + "\nUse a tool only when it is necessary to produce a correct benchmark item."
-        )
-        return (system_prompt or "") + suffix
+        if settings.get("automatic_tool_scope", False):
+            names = sorted(
+                {f"{b.service}: {b.tool}" for b in bindings},
+                key=str.casefold,
+            )
+        else:
+            names = sorted(
+                {f"{b.source}::{b.service}::{b.tool}" for b in bindings},
+                key=str.casefold,
+            )
+        if not names:
+            return system_prompt
+        tool_list = "\n".join(f"- {name}" for name in names)
+        guidance = template.replace("{tools}", tool_list)
+        if "{tools}" not in template:
+            guidance = f"{guidance}\n\nAvailable tools:\n{tool_list}".strip()
+        policy = settings.get("tool_policy")
+        if policy == "ask":
+            guidance += "\n\nTool use was approved by the user for this response."
+        elif policy == "manual":
+            guidance += "\n\nThe user explicitly requested tool use for this response."
+        base = str(system_prompt or "").rstrip()
+        return f"{base}\n\n{guidance}".strip()
 
     def _generation_events(
         self,
