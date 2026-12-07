@@ -186,42 +186,63 @@
             const allEnabled = subservices.every((name) => subserviceIsEnabled(serviceName, name));
             selectAllControl.setAttribute("aria-checked", allEnabled ? "true" : "false");
         };
-        subservices.forEach((subserviceName) => {
+        if (subservices.length > 4) {
+            selectAllControl = document.createElement("button");
+            selectAllControl.type = "button";
+            selectAllControl.className = "chat-tool-subservice-select-all";
+            selectAllControl.setAttribute("role", "switch");
+            selectAllControl.setAttribute("aria-label", "Select or deselect all sub-tools");
+            const selectAllLabel = document.createElement("span");
+            selectAllLabel.textContent = "All sub-tools";
+            const selectAllSwitch = document.createElement("span");
+            selectAllSwitch.className = "chat-tool-subservice-select-all-switch";
+            selectAllSwitch.setAttribute("aria-hidden", "true");
+            selectAllControl.append(selectAllLabel, selectAllSwitch);
+            selectAllControl.addEventListener("click", () => {
+                const enableAll = selectAllControl.getAttribute("aria-checked") !== "true";
+                subservices.forEach((name) => {
+                    toolSubserviceUiStates.set(subserviceUiStateKey(serviceName, name), enableAll);
+                });
+                itemLedUpdates.forEach((updateLed) => updateLed());
+                updateSelectAllControl();
+                updateMainServiceLed(button, serviceName, subservices);
+            });
+            updateSelectAllControl();
+            createToolSubserviceDropdown.appendChild(selectAllControl);
+        }
+        subservices.forEach((name) => {
             const item = document.createElement("button");
             item.type = "button";
-            item.className = "chat-tool-subservice-item";
-            item.textContent = subserviceName;
-            item.setAttribute("role", "switch");
-            item.setAttribute("aria-checked", subserviceIsEnabled(serviceName, subserviceName) ? "true" : "false");
+            item.className = "chat-tool-subservice-name";
+            item.textContent = name;
+            const updateLed = () => {
+                const enabled = subserviceIsEnabled(serviceName, name);
+                item.classList.toggle("is-enabled", enabled);
+                item.setAttribute("aria-pressed", enabled ? "true" : "false");
+            };
+            itemLedUpdates.push(updateLed);
+            updateLed();
             item.addEventListener("click", () => {
-                const key = subserviceUiStateKey(serviceName, subserviceName);
-                const nextEnabled = !subserviceIsEnabled(serviceName, subserviceName);
-                toolSubserviceUiStates.set(key, nextEnabled);
-                item.setAttribute("aria-checked", nextEnabled ? "true" : "false");
-                itemLedUpdates.forEach((update) => update());
-                updateMainServiceLed(button, serviceName, subservices);
+                toolSubserviceUiStates.set(
+                    subserviceUiStateKey(serviceName, name),
+                    !subserviceIsEnabled(serviceName, name)
+                );
+                updateLed();
                 updateSelectAllControl();
-            });
-            itemLedUpdates.push(() => {
-                item.setAttribute("aria-checked", subserviceIsEnabled(serviceName, subserviceName) ? "true" : "false");
+                updateMainServiceLed(button, serviceName, subservices);
             });
             createToolSubserviceDropdown.appendChild(item);
         });
-        const selectAll = document.createElement("button");
-        selectAll.type = "button";
-        selectAll.className = "chat-tool-subservice-item chat-tool-subservice-select-all";
-        selectAll.textContent = "Select/Unselect all";
-        selectAll.setAttribute("role", "switch");
-        selectAllControl = selectAll;
-        selectAll.addEventListener("click", () => {
-            const allEnabled = subservices.every((name) => subserviceIsEnabled(serviceName, name));
-            subservices.forEach((name) => toolSubserviceUiStates.set(subserviceUiStateKey(serviceName, name), !allEnabled));
-            itemLedUpdates.forEach((update) => update());
-            updateMainServiceLed(button, serviceName, subservices);
-            updateSelectAllControl();
-        });
-        updateSelectAllControl();
-        createToolSubserviceDropdown.appendChild(selectAll);
+        const controlRect = (createToolControl || button).getBoundingClientRect();
+        const buttonRect = button.getBoundingClientRect();
+        createToolSubserviceDropdown.style.setProperty(
+            "--chat-tool-subservice-left",
+            `${buttonRect.left - controlRect.left}px`
+        );
+        createToolSubserviceDropdown.style.setProperty(
+            "--chat-tool-subservice-top",
+            `${buttonRect.bottom - controlRect.top}px`
+        );
         button.setAttribute("aria-expanded", "true");
         createToolSubserviceDropdown.hidden = false;
     };
@@ -265,12 +286,13 @@
         });
         toolSubserviceUiStates.clear();
         const saved = new Set([...createSelectedToolKeys].map(String));
-        const hasSaved = saved.size > 0;
+        const hasSaved = createToolControl?.dataset?.toolScopeSaved === "true";
         enabledToolDisplayEntries().forEach((entry) => {
             entry.subservices.forEach((name) => {
                 const key = subserviceUiStateKey(entry.displayName, name);
                 const scopeKey = `${entry.displayName}::${name}`;
-                toolSubserviceUiStates.set(key, hasSaved ? saved.has(scopeKey) : true);
+                // Default off when no saved data; otherwise restore saved selection.
+                toolSubserviceUiStates.set(key, hasSaved ? saved.has(scopeKey) : false);
             });
         });
         renderCreateToolScope();

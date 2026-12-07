@@ -195,7 +195,7 @@
             <span class="chat-lora-saved-indicator create-benchmark-lora-indicator" data-create-lora-indicator aria-label="Saved LoRA settings" aria-hidden="true"></span>
           </div>
           <span class="create-benchmark-extras-divider" data-create-extras-divider hidden aria-hidden="true"></span>
-          <div class="chat-tool-capability-control create-benchmark-tool-control" data-create-tool-control data-saved-tool-scope='{{ (benchmark_settings.tool_scope if benchmark_settings and benchmark_settings.tool_scope else [])|tojson }}' hidden>
+          <div class="chat-tool-capability-control create-benchmark-tool-control" data-create-tool-control data-saved-tool-scope='{{ (benchmark_settings.tool_scope if benchmark_settings and benchmark_settings.tool_scope else [])|tojson }}' data-tool-scope-saved="{{ 'true' if benchmark_settings and benchmark_settings.tool_scope_saved else 'false' }}" hidden>
             <span class="chat-control-label chat-quick-tool-label" aria-hidden="true">Quick tool setting</span>
             <button type="button" class="chat-tool-capability" data-create-tool-capability title="Automatic tool scope quick setup.">
               <span aria-hidden="true">🛠</span>

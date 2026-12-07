@@ -120,7 +120,9 @@ class CreateBenchmarkSettingsRepository:
             one=True,
         )
         if not row:
-            return dict(CREATE_BENCHMARK_DEFAULTS)
+            defaults = dict(CREATE_BENCHMARK_DEFAULTS)
+            defaults["tool_scope_saved"] = False
+            return defaults
         tool_scope = []
         try:
             parsed = json.loads(row[6] or "[]")
@@ -136,6 +138,7 @@ class CreateBenchmarkSettingsRepository:
             "create_log": bool(row[4]),
             "use_lora": bool(row[5]),
             "tool_scope": tool_scope,
+            "tool_scope_saved": True,
         }
 
     def save(self, values):
