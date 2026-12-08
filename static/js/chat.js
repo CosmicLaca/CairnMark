@@ -3202,6 +3202,19 @@
                 metaRow.appendChild(bodyIcon);
                 appendLoraUsageIcon(metaRow, meta.request_body, bodyIcon);
             }
+            if (meta.weighted_history_used === true) {
+                const weightsIcon = document.createElement("span");
+                weightsIcon.className = "chat-weighted-history-icon";
+                weightsIcon.title = "Weighted history used";
+                weightsIcon.setAttribute("aria-label", "Weighted history used");
+                const weightsImg = document.createElement("img");
+                weightsImg.src = "/static/icons/bubble-weighted-history.svg";
+                weightsImg.alt = "";
+                weightsImg.draggable = false;
+                weightsImg.setAttribute("aria-hidden", "true");
+                weightsIcon.appendChild(weightsImg);
+                metaRow.appendChild(weightsIcon);
+            }
             const reasoningEffort = requestReasoningEffort(meta.request_body);
             if (reasoningEffort) {
                 const reasoningIcon = document.createElement("span");
@@ -3487,6 +3500,7 @@
         has_audio: Boolean(m.has_audio),
         preview_media: m.preview_media || [],
         request_body: m.request_body,
+        weighted_history_used: Boolean(m.weighted_history_used),
         used_tools: m.used_tools || [],
         generated_documents: m.generated_documents || [],
         message_id: m.id,
@@ -3688,6 +3702,7 @@
             saved_system_prompt_name: payload.saved_system_prompt_name,
             system_prompt: payload.system_prompt,
             request_body: payload.request_body,
+            weighted_history_used: payload.weighted_history_used === true,
             used_tools: payload.used_tools || [],
             generated_documents: generatedDocuments,
             local_attachments: payload.local_attachments || [],
@@ -4460,6 +4475,7 @@
                      saved_system_prompt_name: finalPayload.saved_system_prompt_name,
                      system_prompt: finalPayload.system_prompt,
                      request_body: finalPayload.request_body,
+                     weighted_history_used: finalPayload.weighted_history_used === true,
                      used_tools: finalPayload.used_tools || [],
                      generated_documents: generatedDocuments,
                      local_attachments: finalPayload.local_attachments || [],

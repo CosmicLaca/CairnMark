@@ -370,6 +370,11 @@
                 <img src="{{ url_for('static', filename='icons/bubble-request-body.svg') }}" alt="" aria-hidden="true" draggable="false">
               </span>
               {% endif %}
+              {% if message.weighted_history_used %}
+              <span class="chat-weighted-history-icon" title="Weighted history used" aria-label="Weighted history used">
+                <img src="{{ url_for('static', filename='icons/bubble-weighted-history.svg') }}" alt="" aria-hidden="true" draggable="false">
+              </span>
+              {% endif %}
               {% if message.reasoning_effort_used %}
               <span class="chat-reasoning-used-icon" title="{{ message.reasoning_effort_used }}" aria-label="Reasoning effort: {{ message.reasoning_effort_used }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

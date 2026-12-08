@@ -1146,6 +1146,21 @@
     filter: brightness(1.12);
 }
 
+.chat-weighted-history-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    cursor: help;
+}
+
+.chat-weighted-history-icon img {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
 .chat-lora-used-icon {
     display: inline-flex;
     align-items: center;

@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     system_prompt TEXT NOT NULL DEFAULT '',
     saved_system_prompt_name TEXT NOT NULL DEFAULT '',
     request_body TEXT NOT NULL DEFAULT '',
+    weighted_history_used INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     tab_uuid TEXT NOT NULL DEFAULT '',
     parent INTEGER NOT NULL DEFAULT 0,
@@ -80,6 +81,7 @@ MESSAGE_COLUMNS = (
     "system_prompt",
     "saved_system_prompt_name",
     "request_body",
+    "weighted_history_used",
     "preview_images",
     "has_audio",
     "preview_media",
@@ -113,6 +115,7 @@ MESSAGE_DEFAULTS = {
     "system_prompt": "",
     "saved_system_prompt_name": "",
     "request_body": "",
+    "weighted_history_used": False,
     "preview_images": [],
     "has_audio": False,
     "preview_media": [],
@@ -143,6 +146,7 @@ LATER_MESSAGE_COLUMNS = {
     "system_prompt": "TEXT NOT NULL DEFAULT ''",
     "saved_system_prompt_name": "TEXT NOT NULL DEFAULT ''",
     "request_body": "TEXT NOT NULL DEFAULT ''",
+    "weighted_history_used": "INTEGER NOT NULL DEFAULT 0",
     "preview_images": "TEXT NOT NULL DEFAULT ''",
     "has_audio": "INTEGER NOT NULL DEFAULT 0",
     "preview_media": "TEXT NOT NULL DEFAULT ''",
@@ -313,6 +317,9 @@ class ChatRepository:
                 message["generated_documents"]
             )
             message["has_audio"] = bool(message["has_audio"])
+            message["weighted_history_used"] = bool(
+                message["weighted_history_used"]
+            )
             message["compacted"] = bool(message["compacted"])
             message["is_error"] = bool(message["is_error"])
             message["reply_speed_cold_start"] = bool(
@@ -674,6 +681,9 @@ class ChatRepository:
             values["generated_documents"]
         )
         values["has_audio"] = int(bool(values["has_audio"]))
+        values["weighted_history_used"] = int(
+            bool(values["weighted_history_used"])
+        )
         values["compacted"] = int(bool(values["compacted"]))
         values["is_error"] = int(bool(values["is_error"]))
         values["reply_speed_cold_start"] = int(

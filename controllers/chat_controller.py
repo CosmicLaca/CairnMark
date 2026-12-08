@@ -146,6 +146,7 @@ class ChatController:
         request_body,
         parent=None,
         delete_user_message=False,
+        weighted_history_used=False,
     ):
         """Build a failed-response payload without persisting failed chat rows."""
         error_message = str(error).strip() or "The model request failed."
@@ -173,6 +174,7 @@ class ChatController:
         payload["is_error"] = True
         payload["model_context_window"] = model_context_window
         payload["user_message_id"] = parent
+        payload["weighted_history_used"] = bool(weighted_history_used)
         return payload
 
     def _active_attachments(self):
@@ -866,6 +868,7 @@ class ChatController:
                 request_body,
                 parent=user_message_id,
                 delete_user_message=created_user_message,
+                weighted_history_used=weighted_history,
             )
             payload["local_attachments"] = self._active_attachments()
             payload["messages"] = self._public_messages()
@@ -964,6 +967,7 @@ class ChatController:
                     request_body,
                     parent=user_message_id,
                     delete_user_message=created_user_message,
+                    weighted_history_used=weighted_history,
                 )
                 payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self._public_messages()
@@ -984,6 +988,7 @@ class ChatController:
                     request_body,
                     parent=user_message_id,
                     delete_user_message=created_user_message,
+                    weighted_history_used=weighted_history,
                 )
                 payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self._public_messages()
@@ -1007,6 +1012,7 @@ class ChatController:
                     request_body,
                     parent=user_message_id,
                     delete_user_message=created_user_message,
+                    weighted_history_used=weighted_history,
                 )
                 payload["malicious_response"] = True
                 payload["response_guard"] = response_guard
@@ -1044,6 +1050,7 @@ class ChatController:
                 system_prompt=chat_request.system_prompt,
                 saved_system_prompt_name=chat_request.saved_prompt_name,
                 request_body=json.dumps(request_body),
+                weighted_history_used=weighted_history,
                 parent=user_message_id,
                 used_tools=used_tools,
                 generated_documents=generated_documents,
@@ -1061,6 +1068,7 @@ class ChatController:
                 response_guard=response_guard,
             )
             payload["model_context_window"] = model_context_window
+            payload["weighted_history_used"] = weighted_history
             payload["used_tools"] = used_tools
             payload["generated_documents"] = generated_documents
             payload.update(reply_meter)
@@ -1202,6 +1210,7 @@ class ChatController:
                         request_body,
                         parent=user_message_id,
                         delete_user_message=created_user_message,
+                        weighted_history_used=weighted_history,
                     )
                     payload["malicious_response"] = True
                     payload["response_guard"] = response_guard
@@ -1221,6 +1230,7 @@ class ChatController:
                     system_prompt=chat_request.system_prompt,
                     saved_system_prompt_name=chat_request.saved_prompt_name,
                     request_body=json.dumps(request_body),
+                    weighted_history_used=weighted_history,
                     parent=user_message_id,
                     used_tools=used_tools,
                     generated_documents=generated_documents,
@@ -1239,6 +1249,7 @@ class ChatController:
                     response_guard=response_guard,
                 )
                 payload["model_context_window"] = model_context_window
+                payload["weighted_history_used"] = weighted_history
                 payload["used_tools"] = used_tools
                 payload["generated_documents"] = generated_documents
                 payload.update(reply_meter)
@@ -1271,6 +1282,7 @@ class ChatController:
                     request_body,
                     parent=user_message_id,
                     delete_user_message=created_user_message,
+                    weighted_history_used=weighted_history,
                 )
                 payload["local_attachments"] = self._active_attachments()
                 yield f"data: {json.dumps(payload)}\n\n"
