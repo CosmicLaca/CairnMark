@@ -1,0 +1,861 @@
+[
+  {
+    "Python": {
+      "benchmarks": [
+        {
+          "accepted_answers": [
+            "from functools import wraps_call_count = 0def count_calls(func):    @wraps(func)    def wrapper(*args, **kwargs):        global _call_count        _call_count += 1        return func(*args, **kwargs)    return wrapper",
+            "from functools import wrapsclass CallCounter:    count = 0def count_calls(func):    @wraps(func)    def wrapper(*args, **kwargs):        CallCounter.count += 1        return func(*args, **kwargs)    return wrapper"
+          ],
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "```python\ncall_count = 0\n\ndef count_calls(func):\n    def wrapper(*args, **kwargs):\n        nonlocal call_count\n        call_count += 1\n        return func(*args, **kwargs)\n    return wrapper\n```",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 7
+            },
+            {
+              "model_answer": "Use a module-level variable for the shared counter and increment it inside the wrapper before calling the original function.\n\n```python\ncall_count = 0\n\ndef count_calls(func):\n    def wrapper(*args, **kwargs):\n        global call_count\n        call_count += 1\n        return func(*args, **kwargs)\n    return wrapper\n```",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 30
+            },
+            {
+              "model_answer": "```python\nclass _Counter:\n    count = 0\n\ndef count_calls(func):\n    def wrapper(*args, **kwargs):\n        _Counter.count += 1\n        return func(*args, **kwargs)\n    return wrapper\n```\n\nEach decorated function receives its own `wrapper`, but all wrappers read and increment the same class-level `_Counter.count`, so calls across all decorated functions share a single counter.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 19
+            },
+            {
+              "model_answer": "```python\nfrom functools import wraps\n\n_call_count = [0]\n\ndef count_calls(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        _call_count[0] += 1\n        return func(*args, **kwargs)\n    return wrapper\n```\n\nThe module-level list `_call_count` is the single shared counter, so every call to any `@count_calls`-decorated function increments the same counter.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 26
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "```python\ndef count_calls(func):\n    if not hasattr(count_calls, 'counter'):\n        count_calls.counter = 0\n    def wrapper(*args, **kwargs):\n        count_calls.counter += 1\n        return func(*args, **kwargs)\n    return wrapper\n```",
+              "response_time": 11
+            }
+          ],
+          "key_points": [
+            "Uses a single shared counter (module-level variable or class attribute) across all decorated functions.",
+            "Increments the shared counter on every call to any decorated function.",
+            "Uses functools.wraps to preserve the wrapped function's metadata.",
+            "Returns the wrapped function with the added call-counting behavior."
+          ],
+          "numeric_tolerance": null,
+          "request": "Implement a `@count_calls` decorator in Python that tracks the total number of calls made across all decorated functions using a single shared counter.",
+          "response": "from functools import wraps\n\ndef count_calls(func):\n    counter = 0\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        nonlocal counter\n        counter += 1\n        return func(*args, **kwargs)\n    return wrapper"
+        },
+        {
+          "accepted_answers": [
+            "[2, 2, 2]",
+            "[2,2,2]"
+          ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "[<function <lambda> at 0x...>, <function <lambda> at 0x...>, <function <lambda> at 0x...>]",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 1,
+              "score": 0
+            },
+            {
+              "model_answer": "[2, 2, 2]",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 9,
+              "score": 100
+            },
+            {
+              "model_answer": "NameError",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 26,
+              "score": 0
+            },
+            {
+              "model_answer": "[2, 2, 2]",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 11,
+              "score": 100
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "[2, 2, 2]",
+              "response_time": 1,
+              "score": 100
+            }
+          ],
+          "key_points": [],
+          "numeric_tolerance": null,
+          "request": "What is the output of `[f() for f in [lambda: i for i in range(3)]]`?",
+          "response": "[2, 2, 2]"
+        },
+        {
+          "accepted_answers": [
+            "def add_method(cls):    def decorator(method):        def wrapped(instance, *args, **kwargs):            return method(instance, *args, **kwargs)        setattr(cls, method.__name__, wrapped)        return wrapped    return decorator",
+            "import functoolsdef add_method(cls):    def decorator(method):        @functools.wraps(method)        def wrapped(instance, *args, **kwargs):            return method(instance, *args, **kwargs)        setattr(cls, method.__name__, wrapped)        return wrapped    return decorator",
+            "def add_method(cls):    def decorator(method):        def wrapped(self, *args, **kwargs):            return method(self, *args, **kwargs)        setattr(cls, method.__name__, wrapped)        return wrapped    return decorator"
+          ],
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "```python\ndef add_method(cls):\n    \"\"\"Adds a method to a class at runtime.\"\"\"\n    method_name = \"added_method\"\n\n    def wrapper(self, *args, **kwargs):\n        return cls.__dict__[method_name](self, *args, **kwargs)\n\n    setattr(cls, method_name, wrapper)\n    return cls\n```",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 2
+            },
+            {
+              "model_answer": "def add_method(cls, func):\n    from functools import wraps\n    @wraps(func)\n    def wrapped(self, *args, **kwargs):\n        return func(self, *args, **kwargs)\n    setattr(cls, func.__name__, wrapped)",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 30
+            },
+            {
+              "model_answer": "from functools import wraps\n\ndef add_method(cls):\n    @wraps(func)\n    def wrapper(self, *args, **kwargs):\n        return func(self, *args, **kwargs)\n    cls.added_method = wrapper\n    return cls",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 11
+            },
+            {
+              "model_answer": "```python\nimport functools\n\ndef add_method(cls):\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(self, *args, **kwargs):\n            return func(self, *args, **kwargs)\n        setattr(cls, func.__name__, wrapper)\n        return wrapper\n    return decorator\n```",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 21
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "```python\ndef add_method(cls):\n    def decorator(func):\n        setattr(cls, func.__name__, lambda self, *args, **kwargs: func(self, *args, **kwargs))\n        return func\n    return decorator\n```",
+              "response_time": 2
+            }
+          ],
+          "key_points": [
+            "Decorator factory accepts a class `cls` as its argument",
+            "Returns a decorator function that accepts a method to be added",
+            "Creates a wrapper function whose first parameter is the instance (e.g., `instance` or `self`)",
+            "Wrapper calls the original method with the instance and all other positional and keyword arguments",
+            "Attaches the wrapper to the class using `setattr(cls, method.__name__, wrapped)` or equivalent assignment",
+            "Returns the wrapper function from the inner decorator"
+          ],
+          "numeric_tolerance": null,
+          "request": "Implement a Python decorator `add_method(cls)` that adds a method to a class `cls` at runtime. The decorator should wrap the method so that the first argument is the instance, and the wrapped method should be callable on instances of the class. The original method should be called with the instance and all other arguments.",
+          "response": "def add_method(cls):\n    def decorator(method):\n        def wrapped(instance, *args, **kwargs):\n            return method(instance, *args, **kwargs)\n        setattr(cls, method.__name__, wrapped)\n        return wrapped\n    return decorator"
+        },
+        {
+          "accepted_answers": [],
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "[1, 2, 3]\n",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "[1, 2, 3] and []",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 10
+            },
+            {
+              "model_answer": "Executing `list(g)` the first time consumes the generator and returns [1, 2, 3]; executing it a second time returns an empty list [] because the generator is exhausted.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 3
+            },
+            {
+              "model_answer": "First execution returns [1, 2, 3], and the second execution returns [] because the generator is exhausted after the first iteration.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 5
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "[]",
+              "response_time": 1
+            }
+          ],
+          "key_points": [
+            "The first call to `list(g)` consumes all yielded values.",
+            "Once exhausted, any further consumption of the generator yields nothing.",
+            "The second call to `list(g)` therefore produces an empty list."
+          ],
+          "numeric_tolerance": null,
+          "request": "What is the result of executing `list(g)` twice on a generator `g` that yields 1, 2, 3?",
+          "response": "The first call returns `[1, 2, 3]`, and the second call returns `[]` because the generator is exhausted after the first full consumption."
+        }
+      ]
+    }
+  },
+  {
+    "Java": {
+      "benchmarks": [
+        {
+          "accepted_answers": [],
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "A volatile boolean flag acts as a simple signal to stop the consumer, whereas a volatile shared counter requires more complex synchronization to avoid race conditions during updates.",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": "A volatile boolean is sufficient because shutdown is a single write followed by read-only visibility, which volatile guarantees. A counter update is a non-atomic read-modify-write operation that can lose increments when two threads act simultaneously, as volatile only ensures visibility and not atomicity of composite operations.",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 28
+            },
+            {
+              "model_answer": "A volatile boolean works because shutdown only requires a single visibility-preserving transition (false to true) that never needs to be read-and-modified atomically; volatile's happens-before guarantee ensures every thread sees the updated value. A volatile counter fails because incrementing it is a read-modify-write operation that volatile does not make atomic — visibility is guaranteed, but the concurrent read-modify-write races still cause lost updates, so you need atomicity (synchronized or AtomicInteger), not just volatile.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 8
+            },
+            {
+              "model_answer": "A volatile boolean flag only needs to be read (checked) by consumers, and volatile guarantees that each read observes the latest value written by another thread via a happens-before relationship. A counter, however, requires compound read-modify-write operations (read value, increment, write back), which volatile does not make atomic, so concurrent increments lose updates (lost updates).",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 10
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "A volatile boolean flag ensures atomic read/write operations for single boolean values, making it safe for shutdown signals. A volatile counter is not thread-safe because compound operations like increment/decrement are not atomic, even with volatile keyword, requiring additional synchronization for thread safety.",
+              "response_time": 3
+            }
+          ],
+          "key_points": [
+            "Volatile ensures the shutdown flag is visible across all threads.",
+            "Volatile does not provide atomicity.",
+            "Concurrent updates to a shared counter are not thread-safe with volatile alone."
+          ],
+          "numeric_tolerance": null,
+          "request": "Why is a volatile boolean flag sufficient for a simple producer-consumer shutdown, while a volatile shared counter is not thread-safe?",
+          "response": "Volatile ensures the shutdown flag is visible across all threads, so the consumer sees the stop signal immediately; however, volatile does not provide atomicity, so concurrent updates to a shared counter (like i++) can still lose increments."
+        },
+        {
+          "accepted_answers": [],
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Memory visibility issues.",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "The compiler or CPU may cache the flag in a register or reorder reads, so the loop never sees the update from the other thread.",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 17
+            },
+            {
+              "model_answer": "Without volatile, the compiler (and CPU) may optimize the loop by treating the flag as unchanging and caching it in a register or keeping it in a CPU cache, so the reading thread never re-reads the variable from main memory where the writing thread actually updated it.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 4
+            },
+            {
+              "model_answer": "Without volatile, the compiler or CPU can optimize by caching the variable in a register and reordering the loop's reads, so a thread may keep reading a stale cached value instead of the write made by the other thread.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 4
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "The primary reason is that the thread may be using a cached copy of the flag value from its local memory or register, and due to lack of volatile, it won't see the updates made by other threads to the shared variable.",
+              "response_time": 2
+            }
+          ],
+          "key_points": [
+            "The compiler or JIT may optimize the loop by hoisting the flag read.",
+            "The flag value may be cached in a register instead of being re-read.",
+            "Without volatile, there is no guarantee of memory visibility between threads."
+          ],
+          "numeric_tolerance": null,
+          "request": "What is the primary reason a thread might never see a flag set to true by another thread in a loop, if that flag is not declared volatile?",
+          "response": "The compiler or the JIT may optimize the loop by hoisting the flag read out of the loop, caching its value in a register rather than re-reading from main memory on each iteration."
+        },
+        {
+          "accepted_answers": [
+            "Volatile ensures visibility of the latest write to all threads and prevents instruction reordering of volatile accesses with other memory operations via happens-before semantics.",
+            "A volatile field guarantees that reads see the most recent write and that the compiler/CPU cannot reorder volatile reads/writes with other memory operations, establishing a happens-before edge.",
+            "Volatile provides visibility (latest value on read) and ordering (no reordering of volatile accesses around other memory ops) through a happens-before relationship between write and subsequent read."
+          ],
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "It guarantees that the variable's value is not subject to optimizations that reorder instructions, ensuring visibility across threads.",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": "Volatile guarantees that every thread sees the most recent write by reading directly from main memory and prevents the compiler or CPU from reordering reads and writes to that field across each other.",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 13
+            },
+            {
+              "model_answer": "Declaring a field as volatile guarantees two things:\n\n**Visibility**: A write to a volatile field is not cached in a thread's CPU registers or cores and is immediately visible to all other threads. It establishes a \"happens-before\" relationship (a memory barrier) between volatile operations on the same variable.\n\n**Instruction reordering**: It prevents the compiler and the CPU from reordering reads and writes to that volatile field relative to one another. However, it does not guarantee ordering between volatile and non-volatile variables, and it does not provide atomicity (that is the role of synchronized).",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 14
+            },
+            {
+              "model_answer": "Declaring a field as volatile guarantees two things:\n\n1. **Visibility**: All reads and writes go directly to and from main memory, so a write by one thread is immediately visible to all other threads, preventing the JVM from caching stale values in registers or local caches.\n\n2. **Instruction reordering**: Volatile accesses to that field are not reordered relative to each other, establishing a happens-before relationship (a write happens-before any subsequent read by another thread). However, it does NOT prevent reordering of non-volatile variable accesses around the volatile field.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 14
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "Volatile guarantees visibility of changes across threads and prevents instruction reordering around the volatile field, ensuring that writes to the volatile field are visible to all threads before any subsequent reads, and that all instructions before a volatile write are executed before the write, and all instructions after a volatile read are executed after the read.",
+              "response_time": 3
+            }
+          ],
+          "key_points": [
+            "Guarantees visibility: every read returns the latest written value.",
+            "Prevents reordering of reads/writes to that field across other volatile accesses.",
+            "Establishes a happens-before relationship between writes and subsequent reads."
+          ],
+          "numeric_tolerance": null,
+          "request": "What does declaring a field as volatile in Java guarantee regarding visibility and instruction reordering?",
+          "response": "Declaring a field as volatile guarantees that every read of the field returns the latest written value by any thread, and it prevents the compiler or CPU from reordering reads/writes to that field across other volatile accesses through the happens-before relationship."
+        },
+        {
+          "accepted_answers": [
+            "B's display()"
+          ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "B's display()\n",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "B's display()",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 17
+            },
+            {
+              "model_answer": "B's display()",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 3
+            },
+            {
+              "model_answer": "B's display()",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 4
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "B's display()",
+              "response_time": 1
+            }
+          ],
+          "key_points": [],
+          "numeric_tolerance": null,
+          "request": "What is the output when `new C().display()` is called, where A's `display()` is overridden by B's `final display()` that prints \"B's display()\", and C cannot override it?",
+          "response": "B's display() output"
+        },
+        {
+          "accepted_answers": [
+            "the two objects are considered equal in ordering",
+            "equal in ordering",
+            "equal in order",
+            "considered equal in ordering"
+          ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "a equals b",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "a and b are considered equal for ordering purposes",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 13
+            },
+            {
+              "model_answer": "When compareTo(b) returns 0, the intended meaning is that this object is equal to (equivalent to) b according to the ordering defined by that compareTo method.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 4
+            },
+            {
+              "model_answer": "The two objects are considered equal according to their natural ordering, meaning a.equals(b) should return true.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 4
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "When a.compareTo(b) returns 0, it means that a and b are equal according to the natural ordering defined by the Comparable implementation.",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
+          "numeric_tolerance": null,
+          "request": "In the Java Comparable interface, what is the intended meaning of the contract when a.compareTo(b) returns 0?",
+          "response": "The two objects are considered equal in ordering."
+        },
+        {
+          "accepted_answers": [
+            "InvalidClassException",
+            "java.io.InvalidClassException"
+          ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "NotSerializableException",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "InvalidClassException",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 9
+            },
+            {
+              "model_answer": "InvalidClassException",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 4
+            },
+            {
+              "model_answer": "InvalidClassException",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 4
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "InvalidClassException",
+              "response_time": 1
+            }
+          ],
+          "key_points": [],
+          "numeric_tolerance": null,
+          "request": "What exception is thrown when trying to deserialize a Serializable object where the sender and receiver classes have different declared serialVersionUID fields?",
+          "response": "InvalidClassException"
+        }
+      ]
+    }
+  },
+  {
+    "Rust": {
+      "benchmarks": [
+        {
+          "accepted_answers": [
+            "Send trait"
+          ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "`Send`",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "Send",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 7
+            },
+            {
+              "model_answer": "Send",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "Send",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 4
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "The trait `Send` must be implemented for `T` for `&T` to be automatically considered `Sync`.",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
+          "numeric_tolerance": null,
+          "request": "In Rust, what trait must a reference `&T` implement for the type `T` to be automatically considered `Sync`?",
+          "response": "Send"
+        },
+        {
+          "accepted_answers": [],
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Data races.",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "It is undefined behavior because it violates Rust's aliasing rules by creating a mutable write through a shared reference.",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 23
+            },
+            {
+              "model_answer": "It panics at runtime with the message \"cannot mutate borrowed data\", because a shared reference `&T` carries a runtime guard that prevents mutation through `*ptr`.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 10
+            },
+            {
+              "model_answer": "It is a compile-time error: you cannot mutate through a shared reference `&T`, since `*ptr` is behind an immutable shared reference and the borrow checker forbids assigning to it.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 9
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "Undefined behavior.",
+              "response_time": 1
+            }
+          ],
+          "key_points": [
+            "Raw pointer mutation from a shared reference violates Rust's aliasing rules.",
+            "This can lead to undefined behavior.",
+            "Rust's safety model relies on the guarantee that shared references are not mutated."
+          ],
+          "numeric_tolerance": null,
+          "request": "What happens when you use a shared reference `&T` and try to mutate the value via `*ptr` in an `unsafe` block?",
+          "response": "Mutation through an unsafe raw pointer from a shared reference violates Rust's aliasing rules, potentially causing undefined behavior."
+        },
+        {
+          "accepted_answers": [
+            "'static lifetime",
+            "the static lifetime"
+          ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "'static",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "'static",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 24
+            },
+            {
+              "model_answer": "A 'static lifetime, because a reference to a local String would outlive the function and its allocated data, requiring unsafe code to return as 'static.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 5
+            },
+            {
+              "model_answer": "A 'static lifetime (it cannot outlive the local scope, so it cannot be 'static).",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 5
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "'static",
+              "response_time": 1
+            }
+          ],
+          "key_points": [],
+          "numeric_tolerance": null,
+          "request": "What lifetime can a reference to a locally allocated String in Rust NOT have if returned from a function without using unsafe?",
+          "response": "'static"
+        }
+      ]
+    }
+  },
+  {
+    "C#": {
+      "benchmarks": [
+        {
+          "accepted_answers": [
+            "addition order",
+            "first added first called",
+            "in the order they were added"
+          ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "The order of execution of target methods invoked via a C# multicast delegate is not guaranteed and can vary.",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": "The methods are executed in the order they were added to the delegate.",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 14
+            },
+            {
+              "model_answer": "In the order the target methods were added (registered) to the delegate.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 2
+            },
+            {
+              "model_answer": "In the order they were subscribed (registered) to the delegate, i.e., their addition order.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 3
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "In the order they were added to the delegate's invocation list.",
+              "response_time": 1
+            }
+          ],
+          "key_points": [],
+          "numeric_tolerance": null,
+          "request": "When a C# multicast delegate is invoked via its Invoke() method, in what order are the target methods executed?",
+          "response": "In the order they were added to the multicast delegate."
+        },
+        {
+          "accepted_answers": [],
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "The method's execution state is suspended, and the yielded value is returned to the caller.",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": "The method's execution state is suspended and saved by a compiler-generated state machine. When the next value is requested, execution resumes from the saved location within the iterator block.",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 28
+            },
+            {
+              "model_answer": "Execution resumes from the suspended point right after the previous `yield return`; the compiler continues running the remaining statements up to the next `yield return`, returns that value, and then suspends execution again until the next `MoveNext()` call.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 7
+            },
+            {
+              "model_answer": "The method resumes execution from the point where it last suspended at a `yield return`, preserving its full state (local variable values, execution position, and any state set by try/finally blocks), and continues until it reaches the next `yield return`, where it suspends again and returns the value.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 8
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "The method's execution is suspended and saved, resuming from where it left off when the next value is requested.",
+              "response_time": 1
+            }
+          ],
+          "key_points": [
+            "The compiler generates a state machine to preserve the method's execution state.",
+            "Execution resumes from the point immediately after the `yield return` statement.",
+            "State is maintained between calls to `MoveNext()` or `MoveNext()`/`Current`."
+          ],
+          "numeric_tolerance": null,
+          "request": "In C#, when an iterator block uses `yield return`, what happens to the method's execution state when the enumerator requests the next value?",
+          "response": "The method's execution state is preserved by a compiler-generated state machine, and execution resumes from the point immediately following the `yield return` statement on the next iteration."
+        }
+      ]
+    }
+  },
+  {
+    "HTML, CSS": {
+      "benchmarks": [
+        {
+          "accepted_answers": [
+            "120",
+            "specificity 120"
+          ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "12",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "120",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 14
+            },
+            {
+              "model_answer": "0,1,1,1 (1 ID, 1 class, 1 attribute).",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 7
+            },
+            {
+              "model_answer": "(0, 2, 2)",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 4
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "130",
+              "response_time": 1
+            }
+          ],
+          "key_points": [],
+          "numeric_tolerance": null,
+          "request": "What is the CSS specificity score for the selector `#nav .menu[role='menu']`?",
+          "response": "120"
+        },
+        {
+          "accepted_answers": [],
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "#main",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": "#main wins because ID selectors have the highest specificity value (100) compared to class (10) and element selectors.",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 14
+            },
+            {
+              "model_answer": "#main wins. An ID selector contributes to the first specificity position (1,0,0), which outranks the combined specificity of `div div .content` (0,1,2) and `.content` (0,1,0). Even though `div div .content` uses more selectors, type selectors only add weight in the third position, so no amount of type/class matching beats a single ID.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 19
+            },
+            {
+              "model_answer": "#main wins because ID selectors have the highest specificity (1,0,0), which beats the compound selector div div .content (0,1,2) and the class-only selector .content (0,1,0).",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 13
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "#main wins because it has the highest specificity value (100) compared to .content (10) and div div .content (31).",
+              "response_time": 2
+            }
+          ],
+          "key_points": [
+            "CSS specificity is calculated by counting IDs, classes/attributes, and elements.",
+            "The specificity of #main is 1,0,0.",
+            "The specificity of .content is 0,1,0.",
+            "The specificity of div div .content is 0,1,2.",
+            "The selector with the highest specificity score wins."
+          ],
+          "numeric_tolerance": null,
+          "request": "An element has id=\"main\", class=\"content\", and is a div. Three selectors apply: #main, .content, and div div .content. Which selector wins and why?",
+          "response": "The selector 'div div .content' wins because CSS specificity is calculated by counting IDs, classes/attributes, and elements; its score of 0,1,2 is higher than #main (1,0,0) and .content (0,1,0)."
+        },
+        {
+          "accepted_answers": [
+            "red",
+            "red color",
+            "the color red"
+          ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "red",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "red",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 4
+            },
+            {
+              "model_answer": "red",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 2
+            },
+            {
+              "model_answer": "red",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 3
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "red",
+              "response_time": 1
+            }
+          ],
+          "key_points": [],
+          "numeric_tolerance": null,
+          "request": "In a CSS stylesheet, an element is styled with: #main-content { color: blue; }, .text-style { color: green; }, and an inline style style=\"color: red;\". Which color is rendered by the browser?",
+          "response": "red"
+        },
+        {
+          "accepted_answers": [
+            "grid-template-areas: \"header header\" \"sidebar main\" \"footer footer\";",
+            "grid-template-areas: \"header header\", \"sidebar main\", \"footer footer\";",
+            "grid-template-areas: \"header header\" \"sidebar main\" \"footer footer\";"
+          ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "header header sidebar footer\nmain main sidebar footer",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "\"header sidebar\" \"main footer\"",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 30
+            },
+            {
+              "model_answer": "grid-template-areas:\n\"header header\"\n\"sidebar main\"\n\"footer footer\"",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 13
+            },
+            {
+              "model_answer": "grid-template-areas:\n  \"header    header\"\n  \"sidebar   main\"\n  \"sidebar   footer\";",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 8
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "header header\nsidebar main\nfooter footer",
+              "response_time": 1
+            }
+          ],
+          "key_points": [],
+          "numeric_tolerance": null,
+          "request": "Write the CSS grid-template-areas property for a 2x2 grid divided into four named areas: header, sidebar, main, and footer, with the header on top, sidebar on the left, main in the middle, and footer on the bottom.",
+          "response": "grid-template-areas: \"header header\" \"sidebar main\" \"footer footer\";"
+        },
+        {
+          "accepted_answers": [],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "\"header header header\n nav main footer\n sidebar banner ads help\"",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": "\"header nav sidebar\" \"main footer banner\" \"profile ads help\"",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 10
+            },
+            {
+              "model_answer": "grid-template-areas: \"header nav sidebar\" \"main footer banner\" \"profile ads help\";",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 4
+            },
+            {
+              "model_answer": "grid-template-areas: \"header nav sidebar\" \"main footer banner\" \"profile ads help\";",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 9
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "\"header header header nav nav nav sidebar sidebar sidebar main main main footer footer footer banner banner banner profile profile profile ads ads ads help help help\"",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
+          "numeric_tolerance": null,
+          "request": "Write the CSS `grid-template-areas` value for a 3x3 grid with named areas in this order: header, nav, sidebar, main, footer, banner, profile, ads, help.",
+          "response": "\"header nav sidebar\nmain footer banner\nprofile ads help\""
+        },
+        {
+          "accepted_answers": [
+            "CSS subgrid",
+            "subgrid"
+          ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "grid-row-start/end and grid-column-start/end",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": "subgrid",
+              "model_name": "llama.cpp::gemma4-coding-Q8_0",
+              "response_time": 11
+            },
+            {
+              "model_answer": "subgrid",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 4
+            },
+            {
+              "model_answer": "align-self: stretch",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
+              "response_time": 22
+            },
+            {
+              "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
+              "model_answer": "grid-template-areas",
+              "response_time": 1
+            }
+          ],
+          "key_points": [],
+          "numeric_tolerance": null,
+          "request": "In a CSS Grid container, which property allows a nested grid item to align its children's grid lines with the parent grid's lines while maintaining its own grid layout?",
+          "response": "subgrid"
+        }
+      ]
+    }
+  }
+]

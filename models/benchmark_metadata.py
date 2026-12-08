@@ -1,5 +1,6 @@
 """SQLite persistence for benchmark organization metadata."""
 
+import json
 import sqlite3
 
 from models.sqlite_store import SQLiteStore
@@ -13,6 +14,7 @@ CREATE TABLE IF NOT EXISTS benchmark_metadata (
     notes TEXT NOT NULL DEFAULT '',
     generation_prompt TEXT NOT NULL DEFAULT '',
     model_name TEXT NOT NULL DEFAULT '',
+    evaluation_data TEXT NOT NULL DEFAULT '{}',
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -24,6 +26,7 @@ CREATE TABLE IF NOT EXISTS benchmark_categories (
 LATER_COLUMNS = {
     "generation_prompt": "TEXT NOT NULL DEFAULT ''",
     "model_name": "TEXT NOT NULL DEFAULT ''",
+    "evaluation_data": "TEXT NOT NULL DEFAULT '{}'",
 }
 
 
@@ -101,6 +104,46 @@ class BenchmarkMetadataRepository:
             filenames,
         )
         return {row["filename"]: dict(row) for row in rows}
+
+    def evaluation_data(self, filename, value=_UNSET):
+        """Read or replace structured evaluation data for one benchmark file."""
+        if value is _UNSET:
+            row = self.store.fetch(
+                """
+                SELECT evaluation_data
+                FROM benchmark_metadata
+                WHERE filename = ?
+                """,
+                (filename,),
+                one=True,
+            )
+            if row is None:
+                return None
+            try:
+                parsed = json.loads(row["evaluation_data"])
+            except (TypeError, json.JSONDecodeError):
+                return {}
+            return parsed if isinstance(parsed, dict) else {}
+
+        if not isinstance(value, dict):
+            raise ValueError("evaluation_data must be an object.")
+        serialized = json.dumps(
+            value,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+        rowcount, _lastrowid = self.store.execute(
+            """
+            UPDATE benchmark_metadata
+            SET evaluation_data = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE filename = ?
+            """,
+            (serialized, filename),
+        )
+        if rowcount != 1:
+            raise LookupError(f"No benchmark metadata for {filename}.")
+        return value
 
     def categories(self):
         """Return saved category names in case-insensitive order."""
