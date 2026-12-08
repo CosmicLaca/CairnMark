@@ -671,6 +671,7 @@ def init_routes(app):
         active_theme = resolve_theme(request.cookies.get("cairnmark_theme"))
         return {
             "navigation": navigation_pages,
+            "dev_mode": app.config["DEV_MODE"],
             "application_update": update_status,
             "application_info": application_info,
             "active_theme": active_theme,

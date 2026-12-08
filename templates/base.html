@@ -64,6 +64,7 @@
             {% endfor %}
         </nav>
 
+        {% if dev_mode %}
         <div class="template-selector-panel">
             <label for="template-selector">Template</label>
             <span class="template-selector-control">
@@ -78,6 +79,7 @@
                 <span aria-hidden="true">⌄</span>
             </span>
         </div>
+        {% endif %}
 
         <footer class="sidebar-footer">
             <span class="signal" aria-hidden="true"></span>
@@ -153,7 +155,9 @@
     </main>
 
     <script src="{{ url_for('static', filename='js/sidebar.js') }}" defer data-navigation-persist></script>
+    {% if dev_mode %}
     <script src="{{ url_for('static', filename='js/template_selector.js') }}" defer data-navigation-persist></script>
+    {% endif %}
     <script src="{{ url_for('static', filename='js/application_update.js') }}" defer data-navigation-persist></script>
     <script src="{{ url_for('static', filename='js/workspace_navigation.js') }}" defer data-navigation-persist></script>
     {% block scripts %}{% endblock %}
