@@ -7,13 +7,16 @@ import re
 import unicodedata
 from collections import Counter
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 
 from models.benchmark_metadata import BENCHMARK_METADATA
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY, BenchmarkRepository
 
 
-SCORER_VERSION = "exact-v1.0.0"
+SCORER_VERSION = "deterministic-v1.0.0"
 EXACT_METHOD = "exact.token_match"
+NUMERIC_METHOD = "numeric.tolerance"
+LEXICAL_METHOD = "lexical_fallback"
 NEGATIONS = {
     "not",
     "no",
@@ -54,6 +57,22 @@ OPEN_THINK_PATTERN = re.compile(r"<think>", re.I)
 CLOSING_THINK_PREFIX_PATTERN = re.compile(r"^.*?</think>", re.I | re.S)
 FINAL_ANSWER_PATTERN = re.compile(r"final answer\s*[:：]\s*", re.I)
 ALTERNATIVE_PATTERN = re.compile(r"\s+/\s+|\b(?:or|vagy)\b", re.I)
+NUMERIC_PATTERN = re.compile(
+    r"(?<![A-Za-z_\d.])-?(?:\d{1,3}(?:,\d{3})+|\d+)"
+    r"(?:\.\d+)?(?:e[+-]?\d+)?(?:\s*/\s*-?\d+)?%?",
+    re.I,
+)
+UNIT_GROUPS = {
+    "m/s2": {"m/s2", "m/s^2", "m/s²"},
+    "km/h": {"km/h", "kph"},
+    "celsius": {"°c", "celsius"},
+    "%": {"%"},
+}
+for _si_unit in (
+    "m", "cm", "mm", "km", "g", "kg", "s", "ms", "hz", "khz",
+    "mhz", "ghz", "v", "a", "w", "j", "n", "pa",
+):
+    UNIT_GROUPS[_si_unit] = {_si_unit}
 
 
 def _canonical_json(value):
@@ -197,8 +216,6 @@ def score_exact_answer(reference, answer, accepted_answers=()):
 
     if not isinstance(accepted_answers, (list, tuple)):
         accepted_answers = ()
-    if not isinstance(accepted_answers, (list, tuple)):
-        accepted_answers = ()
     candidates = [reference]
     candidates.extend(
         candidate
@@ -256,6 +273,284 @@ def score_exact_answer(reference, answer, accepted_answers=()):
     return result
 
 
+def _base_result(method, score, status="scored", confidence=1.0, flag=None,
+                 evidence=None):
+    return {
+        "score": score,
+        "status": status,
+        "confidence": confidence,
+        "method": method,
+        "flag": flag,
+        "evidence": evidence or {},
+    }
+
+
+def _clean_model_answer(answer, method):
+    raw_answer = answer if isinstance(answer, str) else ""
+    cleaned, tag_found, flag = _clean_answer(raw_answer)
+    evidence = {"extracted": cleaned, "tag_found": tag_found}
+    if not cleaned:
+        return cleaned, flag, _base_result(
+            method, 0, flag=flag or "empty", evidence=evidence
+        )
+    normalized = _normalize(cleaned)
+    if len(cleaned) <= 200 and any(
+        phrase in normalized[:100] for phrase in REFUSAL_PHRASES
+    ):
+        return cleaned, flag, _base_result(
+            method, 0, flag="refusal", evidence=evidence
+        )
+    return cleaned, flag, None
+
+
+def _parse_decimal(raw_number, locale="en"):
+    value = raw_number.strip().casefold()
+    is_percent = value.endswith("%")
+    if is_percent:
+        value = value[:-1].strip()
+    if "/" in value:
+        numerator, denominator = value.split("/", 1)
+        try:
+            parsed = Decimal(numerator.strip()) / Decimal(denominator.strip())
+        except (InvalidOperation, ZeroDivisionError):
+            return None
+    else:
+        if locale == "hu":
+            value = value.replace(".", "").replace(",", ".")
+        else:
+            value = value.replace(",", "")
+        try:
+            parsed = Decimal(value)
+        except InvalidOperation:
+            return None
+    return parsed / 100 if is_percent else parsed
+
+
+def _numeric_occurrences(text, locale="en"):
+    occurrences = []
+    for match in NUMERIC_PATTERN.finditer(unicodedata.normalize("NFKC", text)):
+        value = _parse_decimal(match.group(), locale)
+        if value is not None:
+            occurrences.append((value, match.group(), match.start(), match.end()))
+    return occurrences
+
+
+def _normalized_unit(value):
+    return (
+        unicodedata.normalize("NFKC", value)
+        .casefold()
+        .replace("²", "2")
+        .replace("^", "")
+        .replace(" ", "")
+    )
+
+
+UNIT_ALIASES = {
+    _normalized_unit(alias): canonical
+    for canonical, aliases in UNIT_GROUPS.items()
+    for alias in aliases
+}
+
+
+def _extract_unit(text, occurrence):
+    normalized_text = unicodedata.normalize("NFKC", text).casefold()
+    for alias, canonical in sorted(
+        UNIT_ALIASES.items(), key=lambda item: len(item[0]), reverse=True
+    ):
+        pattern = re.escape(alias).replace(r"\ ", r"\s*")
+        if re.search(rf"(?<![a-z]){pattern}(?![a-z])", normalized_text):
+            return canonical, alias
+
+    suffix = normalized_text[occurrence[3] :]
+    unknown = re.match(r"\s*([a-z°][a-z0-9°/%^²-]*)", suffix)
+    if unknown:
+        return None, unknown.group(1)
+    return None, None
+
+
+def _numeric_is_negated(answer, occurrence):
+    preceding = _tokens(answer[: occurrence[2]])[-3:]
+    return any(token in NEGATIONS for token in preceding)
+
+
+def score_numeric_answer(reference, answer, tolerance, accepted_answers=(),
+                         locale="en"):
+    """Score one numeric answer with an explicit relative tolerance."""
+    if isinstance(tolerance, bool) or not isinstance(tolerance, (int, float)):
+        return _base_result(
+            NUMERIC_METHOD, None, "error", 0.0, "bad_reference"
+        )
+    if not isinstance(reference, str) or not reference.strip():
+        return _base_result(
+            NUMERIC_METHOD, None, "error", 0.0, "bad_reference"
+        )
+    cleaned, clean_flag, terminal = _clean_model_answer(answer, NUMERIC_METHOD)
+    if terminal:
+        return terminal
+
+    occurrences = _numeric_occurrences(cleaned, locale)
+    distinct_values = {occurrence[0] for occurrence in occurrences}
+    if not occurrences:
+        aliases = [
+            alias for alias in accepted_answers
+            if isinstance(alias, str) and not _numeric_occurrences(alias, locale)
+        ] if isinstance(accepted_answers, (list, tuple)) else []
+        matched = _match_exact_candidate(cleaned, aliases)
+        if matched is not None:
+            return _base_result(
+                NUMERIC_METHOD, 100, flag=clean_flag,
+                evidence={"matched": matched, "match_type": "text_alias"},
+            )
+        return _base_result(
+            NUMERIC_METHOD, None, "needs_review", 0.0, "no_number",
+            {"extracted": cleaned},
+        )
+    if len(distinct_values) != 1:
+        return _base_result(
+            NUMERIC_METHOD, None, "needs_review", 0.0, "ambiguous",
+            {"values": [str(value) for value in sorted(distinct_values)]},
+        )
+    occurrence = occurrences[0]
+    if _numeric_is_negated(cleaned, occurrence):
+        return _base_result(
+            NUMERIC_METHOD, 0, flag=clean_flag,
+            evidence={"value": str(occurrence[0]), "negated": True},
+        )
+
+    candidates = [reference]
+    if isinstance(accepted_answers, (list, tuple)):
+        candidates.extend(
+            alias for alias in accepted_answers if isinstance(alias, str)
+        )
+    answer_unit, raw_answer_unit = _extract_unit(cleaned, occurrence)
+    unresolved_unit = False
+    tolerance_value = Decimal(str(tolerance))
+    for candidate in candidates:
+        reference_values = _numeric_occurrences(candidate, locale)
+        if len({entry[0] for entry in reference_values}) != 1:
+            continue
+        reference_occurrence = reference_values[0]
+        reference_unit, raw_reference_unit = _extract_unit(
+            candidate, reference_occurrence
+        )
+        if raw_answer_unit and not answer_unit:
+            unresolved_unit = True
+            continue
+        if raw_reference_unit and not reference_unit:
+            unresolved_unit = True
+            continue
+        if answer_unit and reference_unit and answer_unit != reference_unit:
+            unresolved_unit = True
+            continue
+        if answer_unit and not reference_unit:
+            unresolved_unit = True
+            continue
+        expected = reference_occurrence[0]
+        difference = abs(occurrence[0] - expected)
+        allowed = tolerance_value if expected == 0 else abs(expected) * tolerance_value
+        if difference <= allowed:
+            return _base_result(
+                NUMERIC_METHOD, 100, flag=clean_flag,
+                evidence={
+                    "value": str(occurrence[0]),
+                    "reference_value": str(expected),
+                    "difference": str(difference),
+                    "allowed_difference": str(allowed),
+                    "unit": answer_unit,
+                },
+            )
+    if unresolved_unit:
+        return _base_result(
+            NUMERIC_METHOD, None, "needs_review", 0.0, "unit_review",
+            {"value": str(occurrence[0]), "unit": raw_answer_unit},
+        )
+    return _base_result(
+        NUMERIC_METHOD, 0, flag=clean_flag,
+        evidence={"value": str(occurrence[0])},
+    )
+
+
+def _critical_tokens(texts):
+    critical = set()
+    for text in texts:
+        if not isinstance(text, str):
+            continue
+        critical.update(re.findall(r"(?<!\w)-?\d+(?:\.\d+)?", text))
+        critical.update(re.findall(r"\b[A-Z]{2,}\b", text))
+        sentences = re.split(r"(?<=[.!?])\s+|\n+", text)
+        for sentence in sentences:
+            words = list(re.finditer(r"\b[A-Z][A-Za-z0-9_]*\b", sentence))
+            critical.update(match.group() for match in words[1:])
+    return sorted(critical)
+
+
+def _negation_parity(text):
+    return sum(token in NEGATIONS for token in _tokens(text)) % 2
+
+
+def score_open_lexical_answer(reference, answer, key_points=(), references=()):
+    """Score an open answer with the documented lexical fallback."""
+    if not isinstance(reference, str) or not reference.strip():
+        return _base_result(
+            LEXICAL_METHOD, None, "error", 0.0, "bad_reference"
+        )
+    cleaned, clean_flag, terminal = _clean_model_answer(answer, LEXICAL_METHOD)
+    if terminal:
+        terminal["confidence"] = 0.5
+        return terminal
+
+    candidates = [reference]
+    if isinstance(references, (list, tuple)):
+        candidates.extend(
+            value for value in references
+            if isinstance(value, str) and value.strip()
+        )
+    candidate_scores = [
+        (_token_f1(candidate, cleaned), candidate) for candidate in candidates
+    ]
+    token_f1, closest_reference = max(candidate_scores, key=lambda pair: pair[0])
+    score = round(100 * token_f1, 2)
+    supporting_texts = candidates + (
+        [value for value in key_points if isinstance(value, str)]
+        if isinstance(key_points, (list, tuple)) else []
+    )
+    critical = _critical_tokens(supporting_texts)
+    answer_tokens = set(_tokens(cleaned))
+    missing_critical = [
+        token for token in critical
+        if not set(_tokens(token)).issubset(answer_tokens)
+    ]
+    if missing_critical:
+        score = min(score, 40.0)
+
+    negation_mismatch = (
+        _negation_parity(closest_reference) != _negation_parity(cleaned)
+    )
+    needs_review = 25 <= score <= 75 or negation_mismatch
+    status = "needs_review" if needs_review else "scored"
+    key_point_coverage = None
+    if isinstance(key_points, (list, tuple)) and key_points:
+        covered = sum(
+            _match_exact_candidate(cleaned, [point]) is not None
+            for point in key_points if isinstance(point, str) and point.strip()
+        )
+        valid_count = sum(
+            isinstance(point, str) and bool(point.strip()) for point in key_points
+        )
+        key_point_coverage = covered / valid_count if valid_count else None
+    return _base_result(
+        LEXICAL_METHOD, score, status, 0.5,
+        clean_flag or ("negation_mismatch" if negation_mismatch else None),
+        {
+            "token_f1": token_f1,
+            "closest_reference": closest_reference,
+            "missing_critical_tokens": missing_critical,
+            "negation_mismatch": negation_mismatch,
+            "literal_key_point_coverage": key_point_coverage,
+        },
+    )
+
+
 class BenchmarkEvaluationService:
     """Evaluate controlled benchmark slices and persist their audit data."""
 
@@ -263,30 +558,34 @@ class BenchmarkEvaluationService:
         self.repository = repository or BenchmarkRepository()
         self.metadata = metadata_repository or BENCHMARK_METADATA
 
-    def evaluate_exact_items(self, filename):
-        """Evaluate every exact/null-tolerance/empty-key-points item."""
+    def evaluate_supported_items(self, filename):
+        """Evaluate every benchmark item supported without model inference."""
         content = self.repository.load(filename)
         original_content = copy.deepcopy(content)
         metadata = self.metadata.metadata(filename)
         if metadata is None:
             raise LookupError(f"No benchmark metadata for {filename}.")
 
-        matches = list(self._exact_matches(content))
+        matches = list(self._supported_matches(content))
         if not matches:
-            raise ValueError("No matching exact benchmark items were found.")
+            raise ValueError("No deterministically scorable benchmark items were found.")
 
         category = metadata["category"]
         config = {
-            "answer_type": "exact",
+            "answer_types": ["exact", "numeric", "open"],
             "locale": "en",
             "negation_locales": ["en", "hu"],
+            "open_method": LEXICAL_METHOD,
+            "open_confidence": 0.5,
+            "open_review_band": [25, 75],
+            "numeric_unit_policy": "review_unresolved",
             "score_scale": [0, 100],
         }
         config_hash = _sha256(config)
         source_file_hash = _sha256(original_content)
         evaluated_items = []
 
-        for topic_name, item_index, item in matches:
+        for topic_name, item_index, item, branch in matches:
             answers = item.get("answers")
             if not isinstance(answers, list):
                 continue
@@ -305,11 +604,27 @@ class BenchmarkEvaluationService:
             for answer_index, answer_data in enumerate(answers):
                 if not isinstance(answer_data, dict):
                     continue
-                result = score_exact_answer(
-                    item.get("response"),
-                    answer_data.get("model_answer"),
-                    item.get("accepted_answers", []),
-                )
+                if branch == "exact":
+                    result = score_exact_answer(
+                        item.get("response"),
+                        answer_data.get("model_answer"),
+                        item.get("accepted_answers", []),
+                    )
+                elif branch == "numeric":
+                    result = score_numeric_answer(
+                        item.get("response"),
+                        answer_data.get("model_answer"),
+                        item.get("numeric_tolerance"),
+                        item.get("accepted_answers", []),
+                        locale=config["locale"],
+                    )
+                else:
+                    result = score_open_lexical_answer(
+                        item.get("response"),
+                        answer_data.get("model_answer"),
+                        item.get("key_points", []),
+                        item.get("references", []),
+                    )
                 answer_data["score"] = result["score"]
                 model_name = answer_data.get("model_name", "")
                 model_answer = answer_data.get("model_answer", "")
@@ -331,7 +646,7 @@ class BenchmarkEvaluationService:
                     "topic": topic_name,
                     "item_index": item_index,
                     "item_hash": _sha256(item_identity),
-                    "answer_type": "exact",
+                    "answer_type": branch,
                     "evaluations": evaluations,
                 }
             )
@@ -358,7 +673,7 @@ class BenchmarkEvaluationService:
         return evaluation_data
 
     @staticmethod
-    def _exact_matches(content):
+    def _supported_matches(content):
         if not isinstance(content, list):
             return
         for section in content:
@@ -373,10 +688,29 @@ class BenchmarkEvaluationService:
                 for item_index, item in enumerate(items):
                     if not isinstance(item, dict):
                         continue
-                    if (
+                    is_exact = (
                         item.get("answer_type") == "exact"
                         and "numeric_tolerance" in item
                         and item["numeric_tolerance"] is None
                         and item.get("key_points") == []
-                    ):
-                        yield topic_name, item_index, item
+                    )
+                    tolerance = item.get("numeric_tolerance")
+                    is_numeric = (
+                        item.get("answer_type") == "numeric"
+                        and isinstance(tolerance, (int, float))
+                        and not isinstance(tolerance, bool)
+                        and item.get("key_points") == []
+                    )
+                    is_open = (
+                        item.get("answer_type") == "open"
+                        and item.get("numeric_tolerance") is None
+                        and item.get("accepted_answers") == []
+                        and isinstance(item.get("key_points"), list)
+                        and bool(item["key_points"])
+                    )
+                    if is_exact:
+                        yield topic_name, item_index, item, "exact"
+                    elif is_numeric:
+                        yield topic_name, item_index, item, "numeric"
+                    elif is_open:
+                        yield topic_name, item_index, item, "open"

@@ -141,27 +141,32 @@
             {
               "model_answer": "[1, 2, 3]\n",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 24.0
             },
             {
               "model_answer": "[1, 2, 3] and []",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 10
+              "response_time": 10,
+              "score": 30.77
             },
             {
               "model_answer": "Executing `list(g)` the first time consumes the generator and returns [1, 2, 3]; executing it a second time returns an empty list [] because the generator is exhausted.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 3
+              "response_time": 3,
+              "score": 60.0
             },
             {
               "model_answer": "First execution returns [1, 2, 3], and the second execution returns [] because the generator is exhausted after the first iteration.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 5
+              "response_time": 5,
+              "score": 80.95
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "[]",
-              "response_time": 1
+              "response_time": 1,
+              "score": 0.0
             }
           ],
           "key_points": [
@@ -186,27 +191,32 @@
             {
               "model_answer": "A volatile boolean flag acts as a simple signal to stop the consumer, whereas a volatile shared counter requires more complex synchronization to avoid race conditions during updates.",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 1
+              "response_time": 1,
+              "score": 36.92
             },
             {
               "model_answer": "A volatile boolean is sufficient because shutdown is a single write followed by read-only visibility, which volatile guarantees. A counter update is a non-atomic read-modify-write operation that can lose increments when two threads act simultaneously, as volatile only ensures visibility and not atomicity of composite operations.",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 28
+              "response_time": 28,
+              "score": 29.89
             },
             {
               "model_answer": "A volatile boolean works because shutdown only requires a single visibility-preserving transition (false to true) that never needs to be read-and-modified atomically; volatile's happens-before guarantee ensures every thread sees the updated value. A volatile counter fails because incrementing it is a read-modify-write operation that volatile does not make atomic — visibility is guaranteed, but the concurrent read-modify-write races still cause lost updates, so you need atomicity (synchronized or AtomicInteger), not just volatile.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 8
+              "response_time": 8,
+              "score": 30.77
             },
             {
               "model_answer": "A volatile boolean flag only needs to be read (checked) by consumers, and volatile guarantees that each read observes the latest value written by another thread via a happens-before relationship. A counter, however, requires compound read-modify-write operations (read value, increment, write back), which volatile does not make atomic, so concurrent increments lose updates (lost updates).",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 10
+              "response_time": 10,
+              "score": 31.58
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "A volatile boolean flag ensures atomic read/write operations for single boolean values, making it safe for shutdown signals. A volatile counter is not thread-safe because compound operations like increment/decrement are not atomic, even with volatile keyword, requiring additional synchronization for thread safety.",
-              "response_time": 3
+              "response_time": 3,
+              "score": 24.39
             }
           ],
           "key_points": [
@@ -225,27 +235,32 @@
             {
               "model_answer": "Memory visibility issues.",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 5.41
             },
             {
               "model_answer": "The compiler or CPU may cache the flag in a register or reorder reads, so the loop never sees the update from the other thread.",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 17
+              "response_time": 17,
+              "score": 40.0
             },
             {
               "model_answer": "Without volatile, the compiler (and CPU) may optimize the loop by treating the flag as unchanging and caching it in a register or keeping it in a CPU cache, so the reading thread never re-reads the variable from main memory where the writing thread actually updated it.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 4
+              "response_time": 4,
+              "score": 40.0
             },
             {
               "model_answer": "Without volatile, the compiler or CPU can optimize by caching the variable in a register and reordering the loop's reads, so a thread may keep reading a stale cached value instead of the write made by the other thread.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 4
+              "response_time": 4,
+              "score": 40.0
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "The primary reason is that the thread may be using a cached copy of the flag value from its local memory or register, and due to lack of volatile, it won't see the updates made by other threads to the shared variable.",
-              "response_time": 2
+              "response_time": 2,
+              "score": 40.0
             }
           ],
           "key_points": [
@@ -485,27 +500,32 @@
             {
               "model_answer": "Data races.",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 0.0
             },
             {
               "model_answer": "It is undefined behavior because it violates Rust's aliasing rules by creating a mutable write through a shared reference.",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 23
+              "response_time": 23,
+              "score": 56.41
             },
             {
               "model_answer": "It panics at runtime with the message \"cannot mutate borrowed data\", because a shared reference `&T` carries a runtime guard that prevents mutation through `*ptr`.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 10
+              "response_time": 10,
+              "score": 22.73
             },
             {
               "model_answer": "It is a compile-time error: you cannot mutate through a shared reference `&T`, since `*ptr` is behind an immutable shared reference and the borrow checker forbids assigning to it.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 9
+              "response_time": 9,
+              "score": 20.41
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "Undefined behavior.",
-              "response_time": 1
+              "response_time": 1,
+              "score": 19.05
             }
           ],
           "key_points": [
@@ -617,27 +637,32 @@
             {
               "model_answer": "The method's execution state is suspended, and the yielded value is returned to the caller.",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 1
+              "response_time": 1,
+              "score": 40.0
             },
             {
               "model_answer": "The method's execution state is suspended and saved by a compiler-generated state machine. When the next value is requested, execution resumes from the saved location within the iterator block.",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 28
+              "response_time": 28,
+              "score": 40.0
             },
             {
               "model_answer": "Execution resumes from the suspended point right after the previous `yield return`; the compiler continues running the remaining statements up to the next `yield return`, returns that value, and then suspends execution again until the next `MoveNext()` call.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 7
+              "response_time": 7,
+              "score": 40.0
             },
             {
               "model_answer": "The method resumes execution from the point where it last suspended at a `yield return`, preserving its full state (local variable values, execution position, and any state set by try/finally blocks), and continues until it reaches the next `yield return`, where it suspends again and returns the value.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 8
+              "response_time": 8,
+              "score": 40.0
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "The method's execution is suspended and saved, resuming from where it left off when the next value is requested.",
-              "response_time": 1
+              "response_time": 1,
+              "score": 36.73
             }
           ],
           "key_points": [
@@ -705,27 +730,32 @@
             {
               "model_answer": "#main",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 1
+              "response_time": 1,
+              "score": 5.41
             },
             {
               "model_answer": "#main wins because ID selectors have the highest specificity value (100) compared to class (10) and element selectors.",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 14
+              "response_time": 14,
+              "score": 22.22
             },
             {
               "model_answer": "#main wins. An ID selector contributes to the first specificity position (1,0,0), which outranks the combined specificity of `div div .content` (0,1,2) and `.content` (0,1,0). Even though `div div .content` uses more selectors, type selectors only add weight in the third position, so no amount of type/class matching beats a single ID.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 19
+              "response_time": 19,
+              "score": 40.0
             },
             {
               "model_answer": "#main wins because ID selectors have the highest specificity (1,0,0), which beats the compound selector div div .content (0,1,2) and the class-only selector .content (0,1,0).",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 13
+              "response_time": 13,
+              "score": 40.0
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "#main wins because it has the highest specificity value (100) compared to .content (10) and div div .content (31).",
-              "response_time": 2
+              "response_time": 2,
+              "score": 36.36
             }
           ],
           "key_points": [
