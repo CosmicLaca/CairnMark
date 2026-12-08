@@ -24,6 +24,7 @@ The Home page combines model selection, system prompt, generation controls, atta
 | Keep a context small | [2.3](#23-context-and-compaction), [3.5](#35-history-feedback) |
 | Use different settings per chat | [3.2](#32-per-tab-setup) |
 | Compare models on one prompt | [3.4](#34-response-tabs), [4.4](#44-speed), [4.5](#45-model-quality) |
+| Turn response threat detection on or off | [2.1](#21-streaming-cache-threat-detection-and-abort) |
 | Find an old message | [7](#7-search-and-tags) |
 | Back up or move a chat | [3.6](#36-save-load-import-and-export) |
 | Limit the tools a model sees | [6](#6-mcp-tools) |
@@ -85,13 +86,18 @@ A reply shows a LoRA icon next to the request-body icon when any used scale is a
 
 <img src="chat-controls.jpg" width="80%" alt="Chat controls: streaming, reasoning, context, and compaction options">
 
-### 2.1 Streaming, cache, and abort
+### 2.1 Streaming, cache, threat detection, and abort
 
 | Control | Effect |
 | --- | --- |
 | **Stream responses** | Renders the answer as Markdown while it is generated. Off: a loading bubble shows character progress. Saved when you send a request. |
 | **Cache** | Prompt caching. On: the server reuses the unchanged start of the conversation, so follow-ups usually start faster. Off: every request is processed from scratch, which gives fair timings. |
+| **Thr. Det.** | Threat and hidden-malware detection for model responses. It is on by default. Turn it off only when you intentionally need an unfiltered response for security research. |
 | **Abort** | Stops the active request and removes your unanswered last message. Completed assistant messages stay. |
+
+The red **Thr. Det.** switch is beside **Cache**, separated from the other controls by a vertical line. Its setting is saved for the selected model only when you select **Send**; changing the switch without sending does not save it. Selecting another model loads that model's saved setting, or uses the default **On** state if it has never been saved.
+
+The saved setting applies to that model across CairnMark, including chat, benchmark creation, benchmark runs, and other model-response workflows. Pages without the switch show a shield badge near their model selector: the checked shield means detection is on, and the crossed shield means it is off. Detection reduces the risk from suspicious response content but is not a guarantee that every malicious response will be identified.
 
 ### 2.2 Reasoning
 

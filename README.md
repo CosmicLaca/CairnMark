@@ -34,7 +34,7 @@ CairnMark puts local and hosted model providers in one browser interface. Reques
 - **Search on chat:** Auto or manual reponse #tags, keyword search and optional semantic search using local or remote embedding
 - **LoRA support** Setup LoRA adapters via llama.cpp and use or disable on the application
 - **Interface templates:** switch instantly between the Default, Minimalist, and Modern designs without changing page functionality.
-- **Response safety guard:** detects suspicious command/tag patterns in model responses, blocks flagged replies, and keeps registered in-app MCP tools/update flow allowed.
+- **Response safety guard:** detects suspicious command/tag patterns in model responses, blocks flagged replies, and keeps registered in-app MCP tools/update flow allowed. The red **Thr. Det.** switch on the Home page is on by default and saved per model when a request is sent. Its state applies globally to every response workflow using that model, including chat, benchmark creation, benchmark runs, and other features; pages without the switch show its state with a shield badge. See the [chat manual](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
 
 ---
 
