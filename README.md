@@ -31,6 +31,7 @@ CairnMark puts local and hosted model providers in one browser interface. Reques
 - **Rich replies:** syntax-highlighted code with save buttons, HTML and SVG preview in the bubble, document download cards, inline image, audio and video previews, and webpage link screenshots.
 - **Model list:** capability flags (media, tools, reasoning) and relative speed ratings, both usable as filters.
 - **Attachments:** images, documents, audio, and video with FPS control and separate audio analysis, local or remote MinerU document processing, and a chat attachments accordion.
+- **Opional weights:** Helps the model prioritize the current request and newer conversation context over older turns.
 - **Search on chat:** Auto or manual reponse #tags, keyword search and optional semantic search using local or remote embedding
 - **LoRA support** Setup LoRA adapters via llama.cpp and use or disable on the application
 - **Interface templates:** switch instantly between the Default, Minimalist, and Modern designs without changing page functionality.

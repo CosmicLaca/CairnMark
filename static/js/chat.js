@@ -343,6 +343,7 @@
     const attachAudioSwitch = document.querySelector("[data-chat-attach-audio]");
     const streamResponsesSwitch = document.querySelector("[data-chat-stream-responses]");
     const promptCachingSwitch = document.querySelector("[data-chat-prompt-caching]");
+    const weightedHistorySwitch = document.querySelector("[data-chat-weighted-history]");
     const threatDetectionSwitch = document.querySelector("[data-chat-threat-detection]");
     const reasoningControl = document.querySelector("[data-chat-reasoning-control]");
     const reasoningSwitch = document.querySelector("[data-chat-reasoning]");
@@ -362,6 +363,12 @@
         promptCachingSwitch.setAttribute(
             "aria-checked",
             attachmentSettings.cache_prompt ? "true" : "false"
+        );
+    }
+    if (weightedHistorySwitch && typeof attachmentSettings.weighted_history === "boolean") {
+        weightedHistorySwitch.setAttribute(
+            "aria-checked",
+            attachmentSettings.weighted_history ? "true" : "false"
         );
     }
     const videoFpsValues = [0.1, 0.25, 0.5, 1, 2, 4, 8, 16];
@@ -3970,6 +3977,10 @@
                 promptCachingSwitch
                 && promptCachingSwitch.getAttribute("aria-checked") === "true"
             ),
+            weighted_history: Boolean(
+                weightedHistorySwitch
+                && weightedHistorySwitch.getAttribute("aria-checked") === "true"
+            ),
             threat_detection: Boolean(
                 threatDetectionSwitch
                 && threatDetectionSwitch.getAttribute("aria-checked") === "true"
@@ -4259,6 +4270,10 @@
              cache_prompt: Boolean(
                  promptCachingSwitch
                  && promptCachingSwitch.getAttribute("aria-checked") === "true"
+             ),
+             weighted_history: Boolean(
+                 weightedHistorySwitch
+                 && weightedHistorySwitch.getAttribute("aria-checked") === "true"
              ),
              threat_detection: Boolean(
                  threatDetectionSwitch
@@ -8771,6 +8786,38 @@
         historyLimitEl.disabled = allPrevious;
     };
 
+    const syncWeightedHistoryState = () => {
+        if (!weightedHistorySwitch) return;
+        const tabSetup = window.CairnmarkChatTabSetup?.activeEnabledSetup?.();
+        const activeTabEl = document.querySelector(".chat-tab.is-active");
+        const tabEnabled = !!(tabSetup?.enabled)
+            || activeTabEl?.dataset?.tabSetupEnabled === "1";
+        const setup = tabSetup?.setup || {};
+        const tabWeighted = setup.weighted_history
+            ?? setup.weightedHistory
+            ?? (activeTabEl?.dataset?.tabWeightedHistory === "1");
+        if (tabEnabled) {
+            if (weightedHistorySwitch.dataset.globalWeightedChecked === undefined) {
+                weightedHistorySwitch.dataset.globalWeightedChecked =
+                    weightedHistorySwitch.getAttribute("aria-checked") || "false";
+            }
+            weightedHistorySwitch.setAttribute(
+                "aria-checked",
+                tabWeighted ? "true" : "false"
+            );
+            weightedHistorySwitch.disabled = true;
+            return;
+        }
+        if (weightedHistorySwitch.dataset.globalWeightedChecked !== undefined) {
+            weightedHistorySwitch.setAttribute(
+                "aria-checked",
+                weightedHistorySwitch.dataset.globalWeightedChecked
+            );
+            delete weightedHistorySwitch.dataset.globalWeightedChecked;
+        }
+        weightedHistorySwitch.disabled = false;
+    };
+
     const contextSelection = () => {
         const tabSetup = window.CairnmarkChatTabSetup?.activeEnabledSetup?.();
         const activeTabEl = document.querySelector(".chat-tab.is-active");
@@ -8860,6 +8907,7 @@
 
     window.addEventListener("cairnmark:tab-setup-changed", () => {
         syncHistoryInputState();
+        syncWeightedHistoryState();
         if (typeof updateTokenUsage === "function") updateTokenUsage();
         updateCompactButtonVisibility();
     });
@@ -8867,6 +8915,7 @@
         if (event.target?.closest?.(".chat-tab")) {
             setTimeout(() => {
                 syncHistoryInputState();
+                syncWeightedHistoryState();
                 if (typeof updateTokenUsage === "function") updateTokenUsage();
                 updateCompactButtonVisibility();
             }, 0);
@@ -9241,6 +9290,10 @@
     promptCachingSwitch?.addEventListener("click", () => {
         const next = promptCachingSwitch.getAttribute("aria-checked") !== "true";
         promptCachingSwitch.setAttribute("aria-checked", next ? "true" : "false");
+    });
+    weightedHistorySwitch?.addEventListener("click", () => {
+        const next = weightedHistorySwitch.getAttribute("aria-checked") !== "true";
+        weightedHistorySwitch.setAttribute("aria-checked", next ? "true" : "false");
     });
     threatDetectionSwitch?.addEventListener("click", () => {
         const next = threatDetectionSwitch.getAttribute("aria-checked") !== "true";

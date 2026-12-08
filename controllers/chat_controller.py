@@ -628,6 +628,13 @@ class ChatController:
         elif history_all is False:
             raw["send_all_previous"] = False
 
+        weighted_history = setup.get("weighted_history")
+        if weighted_history is None:
+            weighted_history = setup.get("weightedHistory")
+        if isinstance(weighted_history, bool):
+            raw["weighted_history"] = weighted_history
+            raw["_tab_weighted_history_override"] = True
+
         extra = dict(chat_request.extra_parameters)
         more_params = settings.get("moreParams")
         if isinstance(more_params, dict):
@@ -704,6 +711,19 @@ class ChatController:
                     {"error": "cache_prompt must be a boolean."}
                 ), 400
             attachment_settings["cache_prompt"] = cache_prompt
+        weighted_history = chat_request.raw.get(
+            "weighted_history",
+            attachment_settings["weighted_history"],
+        )
+        if not isinstance(weighted_history, bool):
+            return jsonify(
+                {"error": "weighted_history must be a boolean."}
+            ), 400
+        if (
+            "weighted_history" in chat_request.raw
+            and not chat_request.raw.get("_tab_weighted_history_override")
+        ):
+            attachment_settings["weighted_history"] = weighted_history
         requested_threat_detection = chat_request.raw.get("threat_detection")
         if (
             "threat_detection" in chat_request.raw
@@ -809,6 +829,7 @@ class ChatController:
             chat_request.system_prompt,
             history,
             history_limit,
+            weighted_history=weighted_history,
         )
 
         request_parameters = {
@@ -878,6 +899,7 @@ class ChatController:
                 effective_system_prompt,
                 history,
                 history_limit,
+                weighted_history=weighted_history,
             )
 
         needs_conversion = any(
@@ -1658,6 +1680,7 @@ class ChatController:
             "attach_audio",
             "stream_responses",
             "cache_prompt",
+            "weighted_history",
         ):
             if key in data:
                 if not isinstance(data[key], bool):

@@ -259,6 +259,7 @@
             history_limit: document.querySelector("[data-chat-history-limit]")?.value || "",
             seed_random: document.querySelector("[data-chat-seed-switch]")?.getAttribute("aria-checked") === "true",
             history_all: document.querySelector("[data-chat-history-switch]")?.getAttribute("aria-checked") === "true",
+            weighted_history: document.querySelector("[data-chat-weighted-history]")?.getAttribute("aria-checked") === "true",
         });
 
         const applySetupToModal = (setup) => {
@@ -273,6 +274,7 @@
             setVal("[data-tab-chat-history-limit]", setup.history_limit);
             settingsModal?.querySelector("[data-tab-chat-seed-switch]")?.setAttribute("aria-checked", setup.seed_random ? "true" : "false");
             settingsModal?.querySelector("[data-tab-chat-history-switch]")?.setAttribute("aria-checked", setup.history_all ? "true" : "false");
+            settingsModal?.querySelector("[data-tab-chat-weighted-history]")?.setAttribute("aria-checked", setup.weighted_history ? "true" : "false");
         };
 
         const readModalSetup = () => ({
@@ -286,6 +288,7 @@
             history_limit: settingsModal?.querySelector("[data-tab-chat-history-limit]")?.value || "",
             seed_random: settingsModal?.querySelector("[data-tab-chat-seed-switch]")?.getAttribute("aria-checked") === "true",
             history_all: settingsModal?.querySelector("[data-tab-chat-history-switch]")?.getAttribute("aria-checked") === "true",
+            weighted_history: settingsModal?.querySelector("[data-tab-chat-weighted-history]")?.getAttribute("aria-checked") === "true",
         });
 
         const setGearState = (tab, enabled) => {
@@ -302,6 +305,7 @@
             const setup = state?.setup || {};
             const limit = setup.history_limit ?? setup.historyLimit ?? state?.history_limit ?? state?.historyLimit;
             const allPrev = setup.history_all ?? setup.historyAll ?? state?.history_all ?? state?.historyAll;
+            const weighted = setup.weighted_history ?? setup.weightedHistory ?? false;
             if (state?.enabled) {
                 if (limit !== undefined && limit !== null && String(limit) !== "") {
                     tab.dataset.tabHistoryLimit = String(limit);
@@ -309,9 +313,11 @@
                     delete tab.dataset.tabHistoryLimit;
                 }
                 tab.dataset.tabHistoryAll = allPrev ? "1" : "0";
+                tab.dataset.tabWeightedHistory = weighted ? "1" : "0";
             } else {
                 delete tab.dataset.tabHistoryLimit;
                 delete tab.dataset.tabHistoryAll;
+                delete tab.dataset.tabWeightedHistory;
             }
         };
 
@@ -365,6 +371,11 @@
             btn.setAttribute("aria-checked", on ? "false" : "true");
         });
         settingsModal?.querySelector("[data-tab-chat-history-switch]")?.addEventListener("click", (event) => {
+            const btn = event.currentTarget;
+            const on = btn.getAttribute("aria-checked") === "true";
+            btn.setAttribute("aria-checked", on ? "false" : "true");
+        });
+        settingsModal?.querySelector("[data-tab-chat-weighted-history]")?.addEventListener("click", (event) => {
             const btn = event.currentTarget;
             const on = btn.getAttribute("aria-checked") === "true";
             btn.setAttribute("aria-checked", on ? "false" : "true");

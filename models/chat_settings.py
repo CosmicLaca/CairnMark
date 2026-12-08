@@ -91,6 +91,7 @@ CREATE TABLE IF NOT EXISTS chat_attachment_settings (
     send_all_previous INTEGER NOT NULL DEFAULT 0,
     stream_responses INTEGER NOT NULL DEFAULT 0,
     cache_prompt INTEGER NOT NULL DEFAULT 1,
+    weighted_history INTEGER NOT NULL DEFAULT 0,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -201,6 +202,7 @@ SETTINGS_STORE = SQLiteStore(
             "send_all_previous": "INTEGER NOT NULL DEFAULT 0",
             "stream_responses": "INTEGER NOT NULL DEFAULT 0",
             "cache_prompt": "INTEGER NOT NULL DEFAULT 1",
+            "weighted_history": "INTEGER NOT NULL DEFAULT 0",
         },
         "chat_compact_settings": {
             "threshold": "INTEGER NOT NULL DEFAULT 75",
@@ -241,6 +243,7 @@ _SETTING_GROUPS = {
             "send_all_previous",
             "stream_responses",
             "cache_prompt",
+            "weighted_history",
         ),
         "defaults": {
             "save_original_media": False,
@@ -249,6 +252,7 @@ _SETTING_GROUPS = {
             "send_all_previous": False,
             "stream_responses": False,
             "cache_prompt": True,
+            "weighted_history": False,
             "randomize_seed": False,
         },
         "booleans": {
@@ -257,6 +261,7 @@ _SETTING_GROUPS = {
             "send_all_previous",
             "stream_responses",
             "cache_prompt",
+            "weighted_history",
             "randomize_seed",
         },
         "choices": {"video_fps": VIDEO_FPS_VALUES},

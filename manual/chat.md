@@ -86,12 +86,13 @@ A reply shows a LoRA icon next to the request-body icon when any used scale is a
 
 <img src="chat-controls.jpg" width="80%" alt="Chat controls: streaming, reasoning, context, and compaction options">
 
-### 2.1 Streaming, cache, threat detection, and abort
+### 2.1 Streaming, cache, weights, threat detection, and abort
 
 | Control | Effect |
 | --- | --- |
 | **Stream responses** | Renders the answer as Markdown while it is generated. Off: a loading bubble shows character progress. Saved when you send a request. |
 | **Cache** | Prompt caching. On: the server reuses the unchanged start of the conversation, so follow-ups usually start faster. Off: every request is processed from scratch, which gives fair timings. |
+| **Weights** | Helps the model prioritize the current request and newer conversation context over older turns. It affects chats with multiple user requests. Off (default): sends the conversation history without weighting. The global setting is saved when you send a request. |
 | **Thr. Det.** | Threat and hidden-malware detection for model responses. It is on by default. Turn it off only when you intentionally need an unfiltered response for security research. |
 | **Abort** | Stops the active request and removes your unanswered last message. Completed assistant messages stay. |
 
@@ -137,6 +138,7 @@ The gear icon at the left of a tab header opens **[tab name] tab related setting
 - **Enable tab setup:** on = the tab uses its own setup, off = it uses the global **Chat setup** in the right sidebar.
 - The tab setup holds model, LoRA (on/off and scale, from the saved LoRA settings of the model), system prompt, generation parameters, and additional model parameters.
 - **Prev. messages** / **Send all previous messages** override the global history setting for the tab. The global history controls are locked while a tab setup is on, and the context counter uses the tab value.
+- **Weights** under **Generation parameters** overrides the global **Weights** switch while the tab setup is enabled.
 - **Set more parameters** starts from the global saved model parameters. **Set** saves tab-local values, **Unset** clears them. Global parameters stay unchanged.
 - **Save setup** stores the setup with the tab. Deleting the tab deletes its setup.
 

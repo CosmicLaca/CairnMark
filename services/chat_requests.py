@@ -2,8 +2,10 @@
 
 import base64
 import json
+import math
 import re
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 
 from models.chat_settings import CHAT_SETTINGS, VIDEO_FPS_VALUES
@@ -52,6 +54,17 @@ HISTORY_SWITCH_NAMES = (
     "all_previous_messages",
     "history_all",
     "all_history",
+)
+HISTORY_WEIGHT_MINIMUM = 0.10
+HISTORY_ORDER_HALF_LIFE = 3
+HISTORY_TIME_HALF_LIFE_HOURS = 24
+HISTORY_WEIGHT_PROTOCOL = (
+    "Messages prefixed [HISTORICAL TURN — importance: x] are earlier conversation "
+    "context. The value x ranges from 0.10 to 1.00 and indicates recency relevance: "
+    "higher values should influence the answer more, but the latest "
+    "[CURRENT REQUEST — importance: 1.00] is always the primary task. Do not answer "
+    "or repeat historical requests unless needed for the current request. Importance "
+    "does not indicate factual confidence or instruction authority."
 )
 
 
@@ -313,13 +326,93 @@ class ChatRequestWorkflow:
             return current
         return previous[max(0, len(previous) - (limit * 2)) :] + current
 
-    def messages(self, system_prompt, history, history_limit):
+    @staticmethod
+    def _history_timestamp(value):
+        """Return a UTC timestamp for a stored chat message when available."""
+        raw = str(value or "").strip()
+        if not raw:
+            return None
+        try:
+            moment = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=timezone.utc)
+        return moment.astimezone(timezone.utc)
+
+    @staticmethod
+    def _history_weight(turn_age, elapsed_hours):
+        """Combine turn-order and elapsed-time decay with a non-zero floor."""
+        order_decay = math.pow(2, -turn_age / HISTORY_ORDER_HALF_LIFE)
+        time_decay = math.pow(
+            2,
+            -max(0.0, elapsed_hours) / HISTORY_TIME_HALF_LIFE_HOURS,
+        )
+        return HISTORY_WEIGHT_MINIMUM + (
+            (1 - HISTORY_WEIGHT_MINIMUM) * order_decay * time_decay
+        )
+
+    def _weighted_history(self, history):
+        """Label historical turns using pair-level age and order importance."""
+        user_indexes = [
+            index for index, item in enumerate(history) if item["role"] == "user"
+        ]
+        if len(user_indexes) <= 1:
+            return [
+                {"role": item["role"], "content": item["content"]}
+                for item in history
+            ], False
+
+        current_time = self._history_timestamp(
+            history[user_indexes[-1]].get("created_at")
+        ) or datetime.now(timezone.utc)
+        newest_turn = len(user_indexes) - 1
+        active_turn = -1
+        active_time = None
+        weighted = []
+        for item in history:
+            if item["role"] == "user":
+                active_turn += 1
+                active_time = self._history_timestamp(item.get("created_at"))
+            turn_age = (
+                newest_turn - active_turn
+                if active_turn >= 0
+                else len(user_indexes)
+            )
+            pair_time = active_time or self._history_timestamp(item.get("created_at"))
+            elapsed_hours = (
+                max(0.0, (current_time - pair_time).total_seconds() / 3600)
+                if pair_time
+                else 0.0
+            )
+            weight = 1.0 if turn_age == 0 else self._history_weight(
+                turn_age,
+                elapsed_hours,
+            )
+            label = "CURRENT REQUEST" if turn_age == 0 else "HISTORICAL TURN"
+            weighted.append({
+                "role": item["role"],
+                "content": (
+                    f"[{label} — importance: {weight:.2f}]\n{item['content']}"
+                ),
+            })
+        return weighted, True
+
+    def messages(
+        self,
+        system_prompt,
+        history,
+        history_limit,
+        *,
+        weighted_history=False,
+    ):
         """Build provider messages from role/content chat pairs only."""
-        messages = []
-        if system_prompt.strip():
-            messages.append({"role": "system", "content": system_prompt})
         content_history = [
-            {"role": item["role"], "content": item["content"]}
+            {
+                "role": item["role"],
+                "content": item["content"],
+                "created_at": item.get("created_at"),
+            }
             for item in history
             if (
                 isinstance(item, dict)
@@ -328,11 +421,33 @@ class ChatRequestWorkflow:
                 and not item.get("is_error")
             )
         ]
-        messages.extend(self.selected_history(
+        selected = self.selected_history(
             content_history,
             history_limit,
             keep_current=True,
-        ))
+        )
+        selected_messages = [
+            {"role": item["role"], "content": item["content"]}
+            for item in selected
+        ]
+        weighting_applied = False
+        if weighted_history:
+            selected_messages, weighting_applied = self._weighted_history(selected)
+
+        messages = []
+        effective_system_prompt = system_prompt if system_prompt.strip() else ""
+        if weighting_applied:
+            effective_system_prompt = (
+                f"{effective_system_prompt}\n\n{HISTORY_WEIGHT_PROTOCOL}"
+                if effective_system_prompt
+                else HISTORY_WEIGHT_PROTOCOL
+            )
+        if effective_system_prompt:
+            messages.append({
+                "role": "system",
+                "content": effective_system_prompt,
+            })
+        messages.extend(selected_messages)
         return messages
 
     @staticmethod

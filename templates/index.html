@@ -617,6 +617,22 @@
                   <span class="chat-save-original-tooltip" role="tooltip">Prompt caching</span>
                 </button>
               </span>
+              <span class="chat-control-stack">
+                <span class="chat-control-label" aria-hidden="true">Weights</span>
+                <button
+                  type="button"
+                  class="chat-save-original-switch chat-weighted-history-switch"
+                  data-chat-weighted-history
+                  role="switch"
+                  aria-checked="{{ 'true' if chat_attachment_settings.weighted_history else 'false' }}"
+                  aria-label="Send weighted history element"
+                >
+                  <span class="chat-save-original-track" aria-hidden="true">
+                    <span class="chat-save-original-knob"></span>
+                  </span>
+                  <span class="chat-save-original-tooltip" role="tooltip">Send weighted history element</span>
+                </button>
+              </span>
               <span class="chat-threat-detection-separator" aria-hidden="true"></span>
               <span class="chat-control-stack chat-threat-detection-control">
                 <span class="chat-control-label" aria-hidden="true">Thr. Det.</span>
@@ -1102,6 +1118,21 @@
                   </button>
                   <input type="number" id="tab-chat-history-limit" step="1" min="0" value="{{ chat_settings.history_limit if chat_settings.history_limit is not none else '' }}" data-tab-chat-history-limit>
                 </div>
+              </div>
+              <div class="field-group">
+                <label for="tab-chat-weighted-history">Weights</label>
+                <button
+                  type="button"
+                  id="tab-chat-weighted-history"
+                  class="chat-save-original-switch chat-weighted-history-switch"
+                  data-tab-chat-weighted-history
+                  role="switch"
+                  aria-checked="{{ 'true' if chat_attachment_settings.weighted_history else 'false' }}"
+                  aria-label="Send weighted history element"
+                >
+                  <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
+                  <span class="chat-save-original-tooltip" role="tooltip">Send weighted history element</span>
+                </button>
               </div>
             </div>
           </fieldset>
