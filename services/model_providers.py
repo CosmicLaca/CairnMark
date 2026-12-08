@@ -1842,6 +1842,8 @@ class ModelProviderService:
             else None
         )
         saved_params = self.parameters.value(parameter_key)
+        if saved_params == {}:
+            saved_params = None
         if saved_params is not None and ctx_mode is not None:
             saved_n_ctx = ModelProviderService._display_n_ctx(saved_params, ctx_mode)
             if saved_n_ctx is not None:
@@ -2084,6 +2086,7 @@ class ModelProviderService:
         return {
             "state": state,
             "params_saved": params_saved,
+            "params": self._display_params(saved),
             "threat_detection": self.model_threat_detection(provider, model),
             "modalities": self._display_field(saved, "modalities"),
             "chat_template_caps": self._display_field(saved, "chat_template_caps"),

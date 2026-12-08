@@ -568,9 +568,11 @@ ${items.map((item, index) => {
         const setTabMoreParamsButtonState = (available, label, tooltip) => {
             if (tabMoreParamsButton) tabMoreParamsButton.disabled = !available;
             if (tabMoreParamsLed) {
-                tabMoreParamsLed.classList.toggle("is-active", !!available);
-                tabMoreParamsLed.classList.toggle("is-inactive", !available);
-                const tip = tooltip || (available ? "Parameters and n_ctx value exist." : "No saved parameter and ctx data.");
+                tabMoreParamsLed.classList.toggle("more-params-cache-state--green", !!available);
+                tabMoreParamsLed.classList.toggle("more-params-cache-state--red", !available);
+                const tip = tooltip || (available
+                    ? "Saved model parameters available."
+                    : "No saved model parameters. Load them from Chat setup first.");
                 tabMoreParamsLed.setAttribute("aria-label", tip);
                 const tooltipEl = tabMoreParamsLed.querySelector("[data-tab-more-params-led-tooltip]");
                 if (tooltipEl) tooltipEl.textContent = tip;
@@ -581,36 +583,37 @@ ${items.map((item, index) => {
             }
         };
 
-        const fetchSystemParams = async () => {
+        const fetchSavedModelParams = async () => {
             const modelSpec = settingsModal?.querySelector("[data-tab-chat-model]")?.value || "";
             const provider = modelSpec.includes("::") ? modelSpec.split("::")[0] : "";
             const modelName = modelNameFromSpec(modelSpec);
-            if (!provider || !modelName) return { params: [], hasNctx: false };
+            if (!provider || !modelName) return { params: [], saved: false };
             try {
-                const url = `/setup_models/model_params?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(modelName)}`;
-                const result = await fetch(url).then(r => r.json());
+                const url = `/setup_models/model_params/status?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(modelName)}`;
+                const response = await fetch(url);
+                if (!response.ok) throw new Error("Could not read saved model parameters.");
+                const result = await response.json();
                 const raw = result && result.params && typeof result.params === "object" ? result.params : {};
                 const params = Object.entries(raw).map(([key, value]) => ({ key, value }));
-                const hasNctx = Object.prototype.hasOwnProperty.call(raw, "n_ctx")
-                    || Object.prototype.hasOwnProperty.call(raw, "ctx-size")
-                    || Object.prototype.hasOwnProperty.call(raw, "ctx_size");
-                return { params, hasNctx, raw };
+                return { params, saved: result?.params_saved === true, raw };
             } catch (_error) {
-                return { params: [], hasNctx: false, raw: {} };
+                return { params: [], saved: false, raw: {} };
             }
         };
 
         const refreshTabMoreParamsAvailability = async () => {
-            const result = await fetchSystemParams();
-            const params = Array.isArray(result?.params) ? result.params : [];
-            const hasParams = params.length > 0;
-            tabMoreParamsAvailable = hasParams;
             const state = getTabState();
             const hasTabParams = state.moreParams && Object.keys(state.moreParams).length > 0;
+            const label = hasTabParams ? "Set" : (state.moreParamsUnset ? "Unset" : "");
+            setTabMoreParamsButtonState(false, label, "Checking saved model parameters…");
+            const result = await fetchSavedModelParams();
+            const params = Array.isArray(result?.params) ? result.params : [];
+            const hasParams = result?.saved === true && params.length > 0;
+            tabMoreParamsAvailable = hasParams;
             const tooltip = hasParams
-                ? "Parameter and n_ctx value exist."
-                : "No saved parameter and ctx data.";
-            setTabMoreParamsButtonState(tabMoreParamsAvailable, hasTabParams ? "Set" : (state.moreParamsUnset ? "Unset" : ""), tooltip);
+                ? "Saved model parameters available."
+                : "No saved model parameters. Load them from Chat setup first.";
+            setTabMoreParamsButtonState(tabMoreParamsAvailable, label, tooltip);
             return result;
         };
 
@@ -626,21 +629,25 @@ ${items.map((item, index) => {
 
         const closeTabMoreParams = () => { if (tabMoreParamsModal) tabMoreParamsModal.hidden = true; };
         const openTabMoreParams = async () => {
-            if (!tabMoreParamsModal) return;
+            if (!tabMoreParamsModal || !tabMoreParamsAvailable) return;
             const loading = tabMoreParamsModal.querySelector("[data-tab-more-params-loading]");
             if (loading) loading.hidden = false;
             if (tabMoreParamsStatus) tabMoreParamsStatus.textContent = "Loading parameters…";
             if (tabMoreParamsList) tabMoreParamsList.replaceChildren();
             const state = getTabState();
-            const result = await fetchSystemParams();
+            const result = await fetchSavedModelParams();
             const params = Array.isArray(result?.params) ? result.params : [];
             if (loading) loading.hidden = true;
-            const hasParams = params.length > 0;
+            const hasParams = result?.saved === true && params.length > 0;
             tabMoreParamsAvailable = hasParams;
             const tooltip = hasParams
-                ? "Parameter and n_ctx value exist."
-                : "No saved parameter and ctx data.";
+                ? "Saved model parameters available."
+                : "No saved model parameters. Load them from Chat setup first.";
             setTabMoreParamsButtonState(tabMoreParamsAvailable, state.moreParams && Object.keys(state.moreParams).length > 0 ? "Set" : (state.moreParamsUnset ? "Unset" : ""), tooltip);
+            if (!hasParams) {
+                closeTabMoreParams();
+                return;
+            }
             const visible = params.filter((param) => !isTabFilteredParam(param.key, param.value));
             if (!visible.length) {
                 const note = document.createElement("div");
