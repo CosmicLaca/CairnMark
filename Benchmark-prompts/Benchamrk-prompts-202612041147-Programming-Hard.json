@@ -309,27 +309,32 @@
             {
               "model_answer": "B's display()\n",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_answer": "B's display()",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 17
+              "response_time": 17,
+              "score": 100
             },
             {
               "model_answer": "B's display()",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 3
+              "response_time": 3,
+              "score": 100
             },
             {
               "model_answer": "B's display()",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 4
+              "response_time": 4,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "B's display()",
-              "response_time": 1
+              "response_time": 1,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -349,27 +354,32 @@
             {
               "model_answer": "a equals b",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 0
             },
             {
               "model_answer": "a and b are considered equal for ordering purposes",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 13
+              "response_time": 13,
+              "score": 0
             },
             {
               "model_answer": "When compareTo(b) returns 0, the intended meaning is that this object is equal to (equivalent to) b according to the ordering defined by that compareTo method.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 4
+              "response_time": 4,
+              "score": 0
             },
             {
               "model_answer": "The two objects are considered equal according to their natural ordering, meaning a.equals(b) should return true.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 4
+              "response_time": 4,
+              "score": null
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "When a.compareTo(b) returns 0, it means that a and b are equal according to the natural ordering defined by the Comparable implementation.",
-              "response_time": 2
+              "response_time": 2,
+              "score": 0
             }
           ],
           "key_points": [],
@@ -387,27 +397,32 @@
             {
               "model_answer": "NotSerializableException",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 0
             },
             {
               "model_answer": "InvalidClassException",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 9
+              "response_time": 9,
+              "score": 100
             },
             {
               "model_answer": "InvalidClassException",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 4
+              "response_time": 4,
+              "score": 100
             },
             {
               "model_answer": "InvalidClassException",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 4
+              "response_time": 4,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "InvalidClassException",
-              "response_time": 1
+              "response_time": 1,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -430,27 +445,32 @@
             {
               "model_answer": "`Send`",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_answer": "Send",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 7
+              "response_time": 7,
+              "score": 100
             },
             {
               "model_answer": "Send",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 1
+              "response_time": 1,
+              "score": 100
             },
             {
               "model_answer": "Send",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 4
+              "response_time": 4,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "The trait `Send` must be implemented for `T` for `&T` to be automatically considered `Sync`.",
-              "response_time": 2
+              "response_time": 2,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -507,27 +527,32 @@
             {
               "model_answer": "'static",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_answer": "'static",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 24
+              "response_time": 24,
+              "score": 100
             },
             {
               "model_answer": "A 'static lifetime, because a reference to a local String would outlive the function and its allocated data, requiring unsafe code to return as 'static.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 5
+              "response_time": 5,
+              "score": 100
             },
             {
               "model_answer": "A 'static lifetime (it cannot outlive the local scope, so it cannot be 'static).",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 5
+              "response_time": 5,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "'static",
-              "response_time": 1
+              "response_time": 1,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -552,27 +577,32 @@
             {
               "model_answer": "The order of execution of target methods invoked via a C# multicast delegate is not guaranteed and can vary.",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 1
+              "response_time": 1,
+              "score": 0
             },
             {
               "model_answer": "The methods are executed in the order they were added to the delegate.",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 14
+              "response_time": 14,
+              "score": 100
             },
             {
               "model_answer": "In the order the target methods were added (registered) to the delegate.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 2
+              "response_time": 2,
+              "score": null
             },
             {
               "model_answer": "In the order they were subscribed (registered) to the delegate, i.e., their addition order.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 3
+              "response_time": 3,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "In the order they were added to the delegate's invocation list.",
-              "response_time": 1
+              "response_time": 1,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -635,27 +665,32 @@
             {
               "model_answer": "12",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 0
             },
             {
               "model_answer": "120",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 14
+              "response_time": 14,
+              "score": 100
             },
             {
               "model_answer": "0,1,1,1 (1 ID, 1 class, 1 attribute).",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 7
+              "response_time": 7,
+              "score": 0
             },
             {
               "model_answer": "(0, 2, 2)",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 4
+              "response_time": 4,
+              "score": 0
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "130",
-              "response_time": 1
+              "response_time": 1,
+              "score": 0
             }
           ],
           "key_points": [],
@@ -715,27 +750,32 @@
             {
               "model_answer": "red",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_answer": "red",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 4
+              "response_time": 4,
+              "score": 100
             },
             {
               "model_answer": "red",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 2
+              "response_time": 2,
+              "score": 100
             },
             {
               "model_answer": "red",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 3
+              "response_time": 3,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "red",
-              "response_time": 1
+              "response_time": 1,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -754,27 +794,32 @@
             {
               "model_answer": "header header sidebar footer\nmain main sidebar footer",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": null
             },
             {
               "model_answer": "\"header sidebar\" \"main footer\"",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 30
+              "response_time": 30,
+              "score": null
             },
             {
               "model_answer": "grid-template-areas:\n\"header header\"\n\"sidebar main\"\n\"footer footer\"",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 13
+              "response_time": 13,
+              "score": 100
             },
             {
               "model_answer": "grid-template-areas:\n  \"header    header\"\n  \"sidebar   main\"\n  \"sidebar   footer\";",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 8
+              "response_time": 8,
+              "score": null
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "header header\nsidebar main\nfooter footer",
-              "response_time": 1
+              "response_time": 1,
+              "score": null
             }
           ],
           "key_points": [],
@@ -789,27 +834,32 @@
             {
               "model_answer": "\"header header header\n nav main footer\n sidebar banner ads help\"",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 1
+              "response_time": 1,
+              "score": null
             },
             {
               "model_answer": "\"header nav sidebar\" \"main footer banner\" \"profile ads help\"",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 10
+              "response_time": 10,
+              "score": 100
             },
             {
               "model_answer": "grid-template-areas: \"header nav sidebar\" \"main footer banner\" \"profile ads help\";",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 4
+              "response_time": 4,
+              "score": 100
             },
             {
               "model_answer": "grid-template-areas: \"header nav sidebar\" \"main footer banner\" \"profile ads help\";",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 9
+              "response_time": 9,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "\"header header header nav nav nav sidebar sidebar sidebar main main main footer footer footer banner banner banner profile profile profile ads ads ads help help help\"",
-              "response_time": 2
+              "response_time": 2,
+              "score": null
             }
           ],
           "key_points": [],
@@ -827,27 +877,32 @@
             {
               "model_answer": "grid-row-start/end and grid-column-start/end",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 1
+              "response_time": 1,
+              "score": 0
             },
             {
               "model_answer": "subgrid",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 11
+              "response_time": 11,
+              "score": 100
             },
             {
               "model_answer": "subgrid",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 4
+              "response_time": 4,
+              "score": 100
             },
             {
               "model_answer": "align-self: stretch",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 22
+              "response_time": 22,
+              "score": 0
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "grid-template-areas",
-              "response_time": 1
+              "response_time": 1,
+              "score": 0
             }
           ],
           "key_points": [],

@@ -263,21 +263,17 @@ class BenchmarkEvaluationService:
         self.repository = repository or BenchmarkRepository()
         self.metadata = metadata_repository or BENCHMARK_METADATA
 
-    def evaluate_first_exact(self, filename, *, topic_name="Python"):
-        """Evaluate the first exact/null-tolerance item in one topic."""
+    def evaluate_exact_items(self, filename):
+        """Evaluate every exact/null-tolerance/empty-key-points item."""
         content = self.repository.load(filename)
         original_content = copy.deepcopy(content)
         metadata = self.metadata.metadata(filename)
         if metadata is None:
             raise LookupError(f"No benchmark metadata for {filename}.")
 
-        match = self._first_exact_match(content, topic_name)
-        if match is None:
-            raise ValueError("No matching exact benchmark item was found.")
-        item_index, item = match
-        answers = item.get("answers")
-        if not isinstance(answers, list):
-            raise ValueError("The matching benchmark item has no answers list.")
+        matches = list(self._exact_matches(content))
+        if not matches:
+            raise ValueError("No matching exact benchmark items were found.")
 
         category = metadata["category"]
         config = {
@@ -287,40 +283,56 @@ class BenchmarkEvaluationService:
             "score_scale": [0, 100],
         }
         config_hash = _sha256(config)
-        item_identity = {
-            "category": category,
-            "topic": topic_name,
-            "request": item.get("request"),
-            "response": item.get("response"),
-            "answer_type": item.get("answer_type"),
-            "accepted_answers": item.get("accepted_answers", []),
-            "numeric_tolerance": item.get("numeric_tolerance"),
-            "key_points": item.get("key_points", []),
-            "references": item.get("references", []),
-        }
-        item_hash = _sha256(item_identity)
         source_file_hash = _sha256(original_content)
-        evaluations = []
+        evaluated_items = []
 
-        for answer_index, answer_data in enumerate(answers):
-            if not isinstance(answer_data, dict):
+        for topic_name, item_index, item in matches:
+            answers = item.get("answers")
+            if not isinstance(answers, list):
                 continue
-            result = score_exact_answer(
-                item.get("response"),
-                answer_data.get("model_answer"),
-                item.get("accepted_answers", []),
-            )
-            answer_data["score"] = result["score"]
-            model_name = answer_data.get("model_name", "")
-            model_answer = answer_data.get("model_answer", "")
-            evaluations.append(
+            item_identity = {
+                "category": category,
+                "topic": topic_name,
+                "request": item.get("request"),
+                "response": item.get("response"),
+                "answer_type": item.get("answer_type"),
+                "accepted_answers": item.get("accepted_answers", []),
+                "numeric_tolerance": item.get("numeric_tolerance"),
+                "key_points": item.get("key_points", []),
+                "references": item.get("references", []),
+            }
+            evaluations = []
+            for answer_index, answer_data in enumerate(answers):
+                if not isinstance(answer_data, dict):
+                    continue
+                result = score_exact_answer(
+                    item.get("response"),
+                    answer_data.get("model_answer"),
+                    item.get("accepted_answers", []),
+                )
+                answer_data["score"] = result["score"]
+                model_name = answer_data.get("model_name", "")
+                model_answer = answer_data.get("model_answer", "")
+                evaluations.append(
+                    {
+                        "answer_index": answer_index,
+                        "answer_hash": _sha256(
+                            {
+                                "model_name": model_name,
+                                "model_answer": model_answer,
+                            }
+                        ),
+                        "model_name": model_name,
+                        **result,
+                    }
+                )
+            evaluated_items.append(
                 {
-                    "answer_index": answer_index,
-                    "answer_hash": _sha256(
-                        {"model_name": model_name, "model_answer": model_answer}
-                    ),
-                    "model_name": model_name,
-                    **result,
+                    "topic": topic_name,
+                    "item_index": item_index,
+                    "item_hash": _sha256(item_identity),
+                    "answer_type": "exact",
+                    "evaluations": evaluations,
                 }
             )
 
@@ -334,15 +346,7 @@ class BenchmarkEvaluationService:
             "evaluated_at": evaluated_at,
             "category": category,
             "difficulty": metadata["difficulty"],
-            "items": [
-                {
-                    "topic": topic_name,
-                    "item_index": item_index,
-                    "item_hash": item_hash,
-                    "answer_type": "exact",
-                    "evaluations": evaluations,
-                }
-            ],
+            "items": evaluated_items,
         }
 
         self.repository.save(filename, content)
@@ -354,25 +358,25 @@ class BenchmarkEvaluationService:
         return evaluation_data
 
     @staticmethod
-    def _first_exact_match(content, topic_name):
+    def _exact_matches(content):
         if not isinstance(content, list):
-            return None
+            return
         for section in content:
-            if not isinstance(section, dict) or topic_name not in section:
+            if not isinstance(section, dict):
                 continue
-            section_content = section[topic_name]
-            if not isinstance(section_content, dict):
-                continue
-            items = section_content.get(BENCHMARK_ITEMS_KEY)
-            if not isinstance(items, list):
-                continue
-            for item_index, item in enumerate(items):
-                if not isinstance(item, dict):
+            for topic_name, section_content in section.items():
+                if not isinstance(section_content, dict):
                     continue
-                if (
-                    item.get("answer_type") == "exact"
-                    and "numeric_tolerance" in item
-                    and item["numeric_tolerance"] is None
-                ):
-                    return item_index, item
-        return None
+                items = section_content.get(BENCHMARK_ITEMS_KEY)
+                if not isinstance(items, list):
+                    continue
+                for item_index, item in enumerate(items):
+                    if not isinstance(item, dict):
+                        continue
+                    if (
+                        item.get("answer_type") == "exact"
+                        and "numeric_tolerance" in item
+                        and item["numeric_tolerance"] is None
+                        and item.get("key_points") == []
+                    ):
+                        yield topic_name, item_index, item
