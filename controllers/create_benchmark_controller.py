@@ -38,6 +38,7 @@ from services.model_providers import (
     ProviderOfflineError,
     ProviderValidationError,
 )
+from services.response_guard import inspect_model_response
 
 
 PAIR_GENERATION_ATTEMPTS = 3
@@ -627,6 +628,17 @@ class CreateBenchmarkController:
                             model,
                         )
                         raise BenchmarkGenerationError(str(error)) from error
+
+                    response_guard = inspect_model_response(
+                        provider,
+                        model,
+                        content,
+                    )
+                    if response_guard and response_guard["blocked"]:
+                        raise BenchmarkGenerationError(
+                            "Malicious response detected. Benchmark generation was blocked.",
+                            422,
+                        )
 
                     character_count += len(content)
                     parsed = self._extract_json(content)

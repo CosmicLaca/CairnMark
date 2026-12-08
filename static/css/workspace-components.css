@@ -733,3 +733,26 @@
     border-color: #398376;
     color: #fff;
 }
+.model-threat-detection-badge {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    margin-left: auto;
+    min-height: 24px;
+}
+
+.model-selector-status-row {
+    display: flex;
+    align-items: center;
+    margin-top: 0.45rem;
+    min-height: 24px;
+}
+
+.model-threat-detection-badge img {
+    display: block;
+    height: 30px;
+    width: 30px;
+    position: relative;
+    top: -6px;
+}

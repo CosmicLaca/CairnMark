@@ -10,6 +10,7 @@ PARAMETER_SCHEMA = """
 CREATE TABLE IF NOT EXISTS model_parameters (
     parameter_key TEXT PRIMARY KEY,
     parameters TEXT NOT NULL,
+    threat_detection INTEGER NOT NULL DEFAULT 1 CHECK (threat_detection IN (0, 1)),
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS lora_settings (
@@ -22,6 +23,14 @@ STORE = SQLiteStore(
     "PARAMETER_DATABASE_PATH",
     default_path=PROJECT_ROOT / "instance" / "parameters.db",
     schema=PARAMETER_SCHEMA,
+    columns={
+        "model_parameters": {
+            "threat_detection": (
+                "INTEGER NOT NULL DEFAULT 1 "
+                "CHECK (threat_detection IN (0, 1))"
+            ),
+        },
+    },
 )
 _UNSET = object()
 
@@ -87,6 +96,49 @@ class ModelParameterRepository(JsonObjectRepository):
             "parameters",
             store,
         )
+
+    def threat_detection(self, key, enabled=_UNSET):
+        """Read or save the response detector state for one model."""
+        if enabled is _UNSET:
+            if not self.store.path().exists():
+                return True
+            row = self.store.fetch(
+                "SELECT threat_detection FROM model_parameters "
+                "WHERE parameter_key = ?",
+                (key,),
+                one=True,
+            )
+            return True if not row else bool(row[0])
+        if not isinstance(enabled, bool):
+            raise ValueError("Threat detection state must be a boolean")
+        self.store.execute(
+            """
+            INSERT INTO model_parameters (
+                parameter_key,
+                parameters,
+                threat_detection
+            ) VALUES (?, '{}', ?)
+            ON CONFLICT(parameter_key) DO UPDATE SET
+                threat_detection = excluded.threat_detection,
+                updated_at = CURRENT_TIMESTAMP
+            """,
+            (key, int(enabled)),
+        )
+        return enabled
+
+    def delete(self, key):
+        """Clear cached parameters while preserving detector state."""
+        if not self.store.path().exists():
+            return False
+        rowcount, _lastrowid = self.store.execute(
+            """
+            UPDATE model_parameters
+            SET parameters = '{}', updated_at = CURRENT_TIMESTAMP
+            WHERE parameter_key = ?
+            """,
+            (key,),
+        )
+        return rowcount > 0
 
 
 class LoraSettingsRepository(JsonObjectRepository):

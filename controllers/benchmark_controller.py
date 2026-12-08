@@ -43,6 +43,7 @@ from services.model_providers import (
     ProviderOfflineError,
     ProviderValidationError,
 )
+from services.response_guard import inspect_model_response
 
 
 MAX_NOTES_LENGTH = 2000
@@ -352,6 +353,18 @@ class BenchmarkController:
                 **parameters,
                 extra_parameters=extra_parameters,
             )
+            response_guard = inspect_model_response(provider, model, content)
+            if response_guard and response_guard["blocked"]:
+                return jsonify(
+                    {
+                        "error": (
+                            "Malicious response detected. The benchmark response "
+                            "was blocked."
+                        ),
+                        "malicious_response": True,
+                        "response_guard": response_guard,
+                    }
+                ), 422
         except Exception as error:
             current_app.logger.exception(
                 "Benchmark request failed for provider=%s model=%s",

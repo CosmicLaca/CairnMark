@@ -15,7 +15,6 @@ from services.chat_attachments import (
     resize_image_attachment,
     video_has_audio,
 )
-from services.response_guard import scan_text
 
 
 CHAT_PARAMETER_FIELDS = {
@@ -581,6 +580,7 @@ class ChatRequestWorkflow:
         chat_request,
         request_body,
         event_type=None,
+        response_guard=None,
     ):
         """Return the shared JSON result for regular and streaming chat."""
         payload = {
@@ -596,5 +596,6 @@ class ChatRequestWorkflow:
         }
         if event_type:
             payload["type"] = event_type
-        payload["response_guard"] = scan_text(response_text)
+        if response_guard is not None:
+            payload["response_guard"] = response_guard
         return payload

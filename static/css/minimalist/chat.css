@@ -145,6 +145,25 @@
     border-color: #173da8;
 }
 
+.chat-threat-detection-separator {
+    background: #adb4be;
+}
+
+.chat-threat-detection-control .chat-control-label {
+    color: #7f1725;
+}
+
+.chat-save-original-switch.chat-threat-detection-switch[aria-checked="true"]
+    .chat-save-original-track {
+    border-color: #7f1725;
+    background: #a72532;
+}
+
+.chat-save-original-switch.chat-threat-detection-switch:hover
+    .chat-save-original-track {
+    border-color: #68101c;
+}
+
 .modal {
     background: rgba(20, 23, 29, 0.5);
 }

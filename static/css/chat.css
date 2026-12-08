@@ -172,6 +172,13 @@
     min-width: 0;
 }
 
+.chat-lora-toolbar-status {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
 .chat-lora-saved-indicator {
     display: inline-flex;
     align-items: center;
@@ -2055,6 +2062,35 @@
     justify-content: flex-end;
     flex-wrap: nowrap;
     gap: 8px;
+}
+
+.chat-threat-detection-separator {
+    align-self: flex-end;
+    width: 1px;
+    height: 34px;
+    margin-bottom: 1px;
+    background: var(--line);
+}
+
+.chat-threat-detection-control .chat-control-label {
+    color: #8f2631;
+}
+
+.chat-save-original-switch.chat-threat-detection-switch[aria-checked="true"]
+    .chat-save-original-track {
+    border-color: #9f2632;
+    background: #d94b57;
+    box-shadow: 0 0 0 1px rgba(159, 38, 50, 0.08);
+}
+
+.chat-save-original-switch.chat-threat-detection-switch:hover
+    .chat-save-original-track {
+    border-color: #8f202c;
+}
+
+.chat-save-original-switch.chat-threat-detection-switch:focus-visible
+    .chat-save-original-track {
+    outline-color: #8f202c;
 }
 
 .chat-reasoning-control {

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_threat_detection_badge.html" as security_badges with context %}
 
 {% macro run_parameter(id, label, help, key, value, step, minimum, maximum) -%}
 <div class="field-group">
@@ -218,6 +219,9 @@
                     {% if model.moe is defined and model.moe %} data-moe="{{ model.moe }}"{% endif %}>{{ model.label }}</option>
                 {% endfor %}
               </select>
+            </div>
+            <div class="model-selector-status-row">
+              {{ security_badges.threat_detection_badge('create-benchmark-model') }}
             </div>
             {% else %}
             <div class="model-selector-empty">
@@ -451,6 +455,7 @@
                 </label>
                 <span class="chat-lora-saved-indicator auto-review-lora-indicator" data-auto-review-lora-indicator aria-label="Saved LoRA settings"></span>
               </div>
+              {{ security_badges.threat_detection_badge('auto-review-model') }}
             </div>
           </div>
 
@@ -535,6 +540,7 @@
 
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/api_client.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/model_threat_detection_badge.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/model_select_filter.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/benchmark_setup.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/run_benchmark_setup.js') }}" defer></script>

@@ -383,6 +383,18 @@
         const embeddedVideos = new Set();
         let htmlBlockIndex = 0;
         let working = stripLeakedThinkTags(String(text));
+        const detectRenderableCodeLang = (lang, raw) => {
+            const normalized = String(lang || "").trim().toLowerCase();
+            if (["svg", "html", "htm"].includes(normalized)) return normalized;
+            if (normalized && !["xml", "markup", "text", "plain", "plaintext"].includes(normalized)) return normalized;
+            const trimmed = String(raw || "").trim();
+            const lower = trimmed.toLowerCase();
+            const svgMatches = trimmed.match(/<svg\b[\s\S]*?<\/svg>/gi) || [];
+            if (svgMatches.length > 0 || (lower.startsWith("<svg") && lower.includes("</svg>"))) return "svg";
+            if (lower.startsWith("<!doctype html") || lower.startsWith("<html") || /<html\b[\s\S]*<\/html>/i.test(trimmed)) return "html";
+            return normalized;
+        };
+
         working = working.replace(/(```(svg|html|htm)\s*\n)\s*```(?:svg|html|htm|xml)?\s*\n/gi, "$1");
         working = working.replace(
             /```(\w*)\n([\s\S]*?)```/g,
@@ -390,7 +402,7 @@
                 const index = codeBlocks.length;
                 const lang = String(language || "").trim();
                 let raw = stripLeakedThinkTags(String(code)).replace(/\n$/, "").trimEnd();
-                const normalizedLangEarly = lang.toLowerCase();
+                const normalizedLangEarly = detectRenderableCodeLang(lang, raw);
                 if (["svg", "html", "htm"].includes(normalizedLangEarly)) {
                     raw = raw.trim();
                     raw = raw.replace(/^```[a-zA-Z0-9_-]*\s*\n?/i, "").replace(/\n?```\s*$/i, "").trim();
@@ -409,8 +421,8 @@
                     }
                 }
                 const highlighted = highlightCode(raw, lang);
-                const isHtml = ["html", "htm"].includes(lang.toLowerCase());
-                const normalizedLang = lang.toLowerCase();
+                const normalizedLang = normalizedLangEarly;
+                const isHtml = ["html", "htm"].includes(normalizedLang);
                 const isSvg = normalizedLang === "svg";
                 const langLabel = lang
                     ? `<span class="chat-code-block-lang">${escapeHtml(lang)}</span>`

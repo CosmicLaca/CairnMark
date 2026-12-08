@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_threat_detection_badge.html" as security_badges with context %}
 
 {% macro topic_row(index) -%}
   <div class="topic-row" data-topic-row>
@@ -222,6 +223,7 @@
               hidden
             ></div>
           </div>
+          {{ security_badges.threat_detection_badge('model') }}
         </div>
       {% else %}
         <div class="model-selector-empty">
@@ -360,6 +362,7 @@
   <script type="application/json" data-cairnmark-runtime>{{ {"CairnmarkParameterHelpUrl": url_for('static', filename='parameters.json')}|tojson }}</script>
   <script src="{{ url_for('static', filename='js/runtime_config.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/api_client.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/model_threat_detection_badge.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/model_select_filter.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/category_select.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/benchmark_topics.js') }}" defer></script>

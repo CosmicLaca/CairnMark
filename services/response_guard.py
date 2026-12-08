@@ -6,6 +6,8 @@ import re
 from dataclasses import dataclass
 from itertools import islice
 
+from models.parameter_storage import MODEL_PARAMETERS
+
 
 @dataclass(frozen=True)
 class SignalRule:
@@ -321,3 +323,13 @@ def scan_text(text):
         "severity": "high" if blocked else "none",
         "findings": findings,
     }
+
+
+def inspect_model_response(provider, model, text, *, enabled=None, repository=None):
+    """Inspect one model response when its saved detector state is enabled."""
+    if enabled is None:
+        parameters = repository or MODEL_PARAMETERS
+        enabled = parameters.threat_detection(f"{provider}::{model}")
+    if not enabled:
+        return None
+    return scan_text(text)

@@ -1,0 +1,21 @@
+{% macro threat_detection_badge(select_id) -%}
+<div
+  class="model-threat-detection-badge"
+  data-threat-detection-badge
+  data-model-select="{{ select_id }}"
+  data-status-url="{{ url_for('get_model_params_status') }}"
+  hidden
+  title="Threat and hidden malware detection on responses"
+  aria-label="Threat and hidden malware detection on responses: on"
+>
+  <img
+    src="{{ url_for('static', filename='icons/threat-detection-on.svg') }}"
+    data-threat-detection-icon
+    data-on-src="{{ url_for('static', filename='icons/threat-detection-on.svg') }}"
+    data-off-src="{{ url_for('static', filename='icons/threat-detection-off.svg') }}"
+    alt=""
+    aria-hidden="true"
+    draggable="false"
+  >
+</div>
+{%- endmacro %}

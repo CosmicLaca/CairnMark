@@ -2084,6 +2084,7 @@ class ModelProviderService:
         return {
             "state": state,
             "params_saved": params_saved,
+            "threat_detection": self.model_threat_detection(provider, model),
             "modalities": self._display_field(saved, "modalities"),
             "chat_template_caps": self._display_field(saved, "chat_template_caps"),
             "moe": self._display_moe(saved),
@@ -2091,6 +2092,21 @@ class ModelProviderService:
             "n_ctx": n_ctx,
             "tier": tier,
         }
+
+    def model_threat_detection(self, provider, model, enabled=None):
+        """Read or save per-model response threat detection."""
+        self.spec(provider)
+        key = f"{provider}::{model}"
+        operation = getattr(self.parameters, "threat_detection", None)
+        if not callable(operation):
+            return True if enabled is None else enabled
+        if enabled is None:
+            return operation(key)
+        if not isinstance(enabled, bool):
+            raise ProviderValidationError(
+                "Threat detection state must be a boolean"
+            )
+        return operation(key, enabled)
 
     @staticmethod
     def _round_model_param_value(value):

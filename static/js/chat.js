@@ -343,6 +343,7 @@
     const attachAudioSwitch = document.querySelector("[data-chat-attach-audio]");
     const streamResponsesSwitch = document.querySelector("[data-chat-stream-responses]");
     const promptCachingSwitch = document.querySelector("[data-chat-prompt-caching]");
+    const threatDetectionSwitch = document.querySelector("[data-chat-threat-detection]");
     const reasoningControl = document.querySelector("[data-chat-reasoning-control]");
     const reasoningSwitch = document.querySelector("[data-chat-reasoning]");
     const reasoningEffort = document.querySelector("[data-chat-reasoning-effort]");
@@ -3969,6 +3970,10 @@
                 promptCachingSwitch
                 && promptCachingSwitch.getAttribute("aria-checked") === "true"
             ),
+            threat_detection: Boolean(
+                threatDetectionSwitch
+                && threatDetectionSwitch.getAttribute("aria-checked") === "true"
+            ),
             auto_compact: Boolean(
                 compactSwitch && compactSwitch.getAttribute("aria-checked") === "true"
             ),
@@ -4254,6 +4259,10 @@
              cache_prompt: Boolean(
                  promptCachingSwitch
                  && promptCachingSwitch.getAttribute("aria-checked") === "true"
+             ),
+             threat_detection: Boolean(
+                 threatDetectionSwitch
+                 && threatDetectionSwitch.getAttribute("aria-checked") === "true"
              ),
              auto_compact: Boolean(
                  compactSwitch && compactSwitch.getAttribute("aria-checked") === "true"
@@ -8000,6 +8009,7 @@
         }
         const isLocal = provider === "llama.cpp" || provider === "vllm";
         if (!model) {
+            threatDetectionSwitch?.setAttribute("aria-checked", "true");
             updateTokenUsage();
             return;
         }
@@ -8013,6 +8023,10 @@
             renderReasoningCapability(
                 payload && payload.chat_template_caps,
                 provider
+            );
+            threatDetectionSwitch?.setAttribute(
+                "aria-checked",
+                payload?.threat_detection === false ? "false" : "true"
             );
             const resolvedMode = (payload && payload.ctx_mode) || null;
             chatContext.setMaxTokens(payload && payload.n_ctx);
@@ -8036,6 +8050,7 @@
             renderMediaUploads(null);
             renderToolCapability(null);
             renderReasoningCapability(null, provider);
+            threatDetectionSwitch?.setAttribute("aria-checked", "true");
             chatContext.setMaxTokens(null);
             contextStatus = "unavailable";
             updateParameterCacheState(provider === "llama.cpp" ? "missing_params" : null);
@@ -9226,6 +9241,10 @@
     promptCachingSwitch?.addEventListener("click", () => {
         const next = promptCachingSwitch.getAttribute("aria-checked") !== "true";
         promptCachingSwitch.setAttribute("aria-checked", next ? "true" : "false");
+    });
+    threatDetectionSwitch?.addEventListener("click", () => {
+        const next = threatDetectionSwitch.getAttribute("aria-checked") !== "true";
+        threatDetectionSwitch.setAttribute("aria-checked", next ? "true" : "false");
     });
     reasoningSwitch?.addEventListener("click", () => {
         const next = reasoningSwitch.getAttribute("aria-checked") !== "true";

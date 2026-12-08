@@ -355,6 +355,31 @@ input:checked + .slider::before {
     background: #08111d;
 }
 
+.chat-threat-detection-separator {
+    background: #304a67;
+}
+
+.chat-threat-detection-control .chat-control-label {
+    color: #f18a98;
+}
+
+.chat-save-original-switch.chat-threat-detection-switch[aria-checked="true"]
+    .chat-save-original-track {
+    border-color: #ef7182;
+    background: #b83248;
+    box-shadow: 0 0 12px rgba(239, 113, 130, 0.2);
+}
+
+.chat-save-original-switch.chat-threat-detection-switch[aria-checked="true"]
+    .chat-save-original-knob {
+    background: #fff1f3;
+}
+
+.chat-save-original-switch.chat-threat-detection-switch:hover
+    .chat-save-original-track {
+    border-color: #f18a98;
+}
+
 .chat-toggle-switch:disabled,
 .chat-toggle-switch.is-disabled,
 .more-params-switch-input:disabled {

@@ -6,7 +6,7 @@ import re
 from models.auto_review_settings import AUTO_REVIEW_SETTINGS
 from models.benchmark_metadata import BENCHMARK_METADATA
 from services.benchmark_documents import read_prompt_template
-from services.response_guard import scan_text
+from services.response_guard import inspect_model_response
 
 
 class BenchmarkReviewError(ValueError):
@@ -254,12 +254,14 @@ class BenchmarkReviewService:
         metadata_repository=BENCHMARK_METADATA,
         parser=BENCHMARK_REVIEW_PARSER,
         prompt_reader=read_prompt_template,
+        response_inspector=inspect_model_response,
     ):
         self.model_service = model_service
         self.settings = settings_repository
         self.metadata = metadata_repository
         self.parser = parser
         self.prompt_reader = prompt_reader
+        self.response_inspector = response_inspector
 
     def settings_payload(self):
         """Return saved review settings with external prompt fallbacks."""
@@ -416,6 +418,18 @@ class BenchmarkReviewService:
             "usage": usage,
             "raw_response": raw_text,
         }
+        response_guard = self.response_inspector(
+            request_data["provider"],
+            request_data["model"],
+            raw_text,
+        )
+        if response_guard and response_guard["blocked"]:
+            debug["response_guard"] = response_guard
+            raise BenchmarkReviewError(
+                "Malicious response detected. The review response was blocked.",
+                422,
+                debug,
+            )
         try:
             payload = self.parser.parse(raw_text)
         except ValueError as error:
@@ -436,7 +450,8 @@ class BenchmarkReviewService:
                 "model": request_data["model_value"],
                 "debug": debug,
                 "request_body": request_data["request_body"],
-                "response_guard": scan_text(raw_text),
             }
         )
+        if response_guard is not None:
+            payload["response_guard"] = response_guard
         return payload

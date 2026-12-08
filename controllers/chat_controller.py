@@ -5,6 +5,7 @@ import io
 import json
 import math
 import re
+import sqlite3
 import threading
 import uuid
 import time
@@ -59,7 +60,7 @@ from services.model_providers import (
     ProviderOfflineError,
     ProviderValidationError,
 )
-from services.response_guard import scan_text
+from services.response_guard import inspect_model_response
 from services.table_exports import TABLE_EXPORTS, TableExportError
 from services.webpage_previews import WebpagePreviewService
 
@@ -181,6 +182,13 @@ class ChatController:
     def _active_tab_uuid(self):
         """Return the tab UUID bound to this request, or None for legacy calls."""
         return self.history.active_tab_uuid
+
+    def _model_threat_detection(self, provider, model, enabled=None):
+        """Read or save response detection through the provider service."""
+        operation = getattr(self.service, "model_threat_detection", None)
+        if callable(operation):
+            return operation(provider, model, enabled)
+        return True if enabled is None else enabled
 
     def context(self):
         settings = CHAT_SETTINGS.form()
@@ -696,6 +704,14 @@ class ChatController:
                     {"error": "cache_prompt must be a boolean."}
                 ), 400
             attachment_settings["cache_prompt"] = cache_prompt
+        requested_threat_detection = chat_request.raw.get("threat_detection")
+        if (
+            "threat_detection" in chat_request.raw
+            and not isinstance(requested_threat_detection, bool)
+        ):
+            return jsonify(
+                {"error": "threat_detection must be a boolean."}
+            ), 400
         attachment_settings["video_fps"] = chat_request.video_fps
         CHAT_SETTINGS.group("attachments", attachment_settings)
         chat_request = replace(
@@ -711,6 +727,21 @@ class ChatController:
             return jsonify({"error": str(error)}), 400
         except ProviderOfflineError as error:
             return jsonify({"error": str(error)}), 503
+        try:
+            threat_detection_enabled = self._model_threat_detection(
+                provider,
+                model,
+                requested_threat_detection,
+            )
+        except sqlite3.Error:
+            current_app.logger.exception(
+                "Could not save threat detection for %s/%s",
+                provider,
+                model,
+            )
+            return jsonify(
+                {"error": "Could not save the threat detection setting."}
+            ), 500
         model_context_window = self._model_context_window(provider, model)
 
         save_original_media = bool(chat_request.raw.get("save_original_media"))
@@ -936,8 +967,13 @@ class ChatController:
                 payload["messages"] = self._public_messages()
                 return jsonify(payload), 502
             elapsed = round(time.monotonic() - started, 2)
-            response_guard = scan_text(response_text)
-            if response_guard.get("blocked"):
+            response_guard = inspect_model_response(
+                provider,
+                model,
+                response_text,
+                enabled=threat_detection_enabled,
+            )
+            if response_guard and response_guard.get("blocked"):
                 payload = self._record_failed_response(
                     ValueError(
                         "Malicious response detected. The response was blocked and not saved."
@@ -1000,6 +1036,7 @@ class ChatController:
                 model,
                 chat_request,
                 request_body,
+                response_guard=response_guard,
             )
             payload["model_context_window"] = model_context_window
             payload["used_tools"] = used_tools
@@ -1125,8 +1162,13 @@ class ChatController:
                     elapsed,
                     usage.get("completion_tokens", 0),
                 )
-                response_guard = scan_text(response_text)
-                if response_guard.get("blocked"):
+                response_guard = inspect_model_response(
+                    provider,
+                    model,
+                    response_text,
+                    enabled=threat_detection_enabled,
+                )
+                if response_guard and response_guard.get("blocked"):
                     payload = self._record_failed_response(
                         ValueError(
                             "Malicious response detected. The response was blocked and not saved."
@@ -1172,6 +1214,7 @@ class ChatController:
                     chat_request,
                     request_body,
                     event_type="result",
+                    response_guard=response_guard,
                 )
                 payload["model_context_window"] = model_context_window
                 payload["used_tools"] = used_tools
@@ -1302,6 +1345,18 @@ class ChatController:
                 return jsonify({"error": str(error)}), 502
             elapsed = round(time.monotonic() - started, 2)
             request_body = json.dumps({"model": model, "messages": messages})
+            response_guard = inspect_model_response(provider, model, response_text)
+            if response_guard and response_guard["blocked"]:
+                return jsonify(
+                    {
+                        "error": (
+                            "Malicious response detected. The compacted response "
+                            "was blocked."
+                        ),
+                        "malicious_response": True,
+                        "response_guard": response_guard,
+                    }
+                ), 422
             assistant_id = self.history.add(
                 "assistant",
                 response_text,
@@ -1350,6 +1405,19 @@ class ChatController:
                         yield f"data: {json.dumps(event)}\n\n"
                 elapsed = round(time.monotonic() - started, 2)
                 request_body = json.dumps({"model": model, "messages": messages})
+                response_guard = inspect_model_response(provider, model, response_text)
+                if response_guard and response_guard["blocked"]:
+                    blocked_payload = {
+                        "type": "error",
+                        "error": (
+                            "Malicious response detected. The compacted response "
+                            "was blocked."
+                        ),
+                        "malicious_response": True,
+                        "response_guard": response_guard,
+                    }
+                    yield f"data: {json.dumps(blocked_payload)}\n\n"
+                    return
                 assistant_id = self.history.add(
                     "assistant",
                     response_text,
@@ -1803,6 +1871,13 @@ class ChatController:
         except Exception as exc:
             current_app.logger.exception("Tag generation failed for message %s", message_id)
             return {"error": str(exc)}, 500
+        response_guard = inspect_model_response(provider, model, raw)
+        if response_guard and response_guard["blocked"]:
+            return {
+                "error": "Malicious response detected. Tag generation was blocked.",
+                "malicious_response": True,
+                "response_guard": response_guard,
+            }, 422
         tags = normalize_tags(raw)
         if not persist:
             return {"tags": tags, "saved": False}, 200
