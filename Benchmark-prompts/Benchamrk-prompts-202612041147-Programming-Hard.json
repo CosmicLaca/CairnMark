@@ -370,31 +370,31 @@
               "model_answer": "a equals b",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
               "response_time": 0,
-              "score": 0
+              "score": 50.0
             },
             {
               "model_answer": "a and b are considered equal for ordering purposes",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
               "response_time": 13,
-              "score": 0
+              "score": 69.39
             },
             {
               "model_answer": "When compareTo(b) returns 0, the intended meaning is that this object is equal to (equivalent to) b according to the ordering defined by that compareTo method.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
               "response_time": 4,
-              "score": 0
+              "score": 31.68
             },
             {
               "model_answer": "The two objects are considered equal according to their natural ordering, meaning a.equals(b) should return true.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
               "response_time": 4,
-              "score": null
+              "score": 60.76
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "When a.compareTo(b) returns 0, it means that a and b are equal according to the natural ordering defined by the Comparable implementation.",
               "response_time": 2,
-              "score": 0
+              "score": 34.97
             }
           ],
           "key_points": [],
@@ -598,7 +598,7 @@
               "model_answer": "The order of execution of target methods invoked via a C# multicast delegate is not guaranteed and can vary.",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
               "response_time": 1,
-              "score": 0
+              "score": 45.0
             },
             {
               "model_answer": "The methods are executed in the order they were added to the delegate.",
@@ -610,7 +610,7 @@
               "model_answer": "In the order the target methods were added (registered) to the delegate.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
               "response_time": 2,
-              "score": null
+              "score": 72.73
             },
             {
               "model_answer": "In the order they were subscribed (registered) to the delegate, i.e., their addition order.",
@@ -825,13 +825,13 @@
               "model_answer": "header header sidebar footer\nmain main sidebar footer",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
               "response_time": 0,
-              "score": null
+              "score": 61.95
             },
             {
               "model_answer": "\"header sidebar\" \"main footer\"",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
               "response_time": 30,
-              "score": null
+              "score": 61.54
             },
             {
               "model_answer": "grid-template-areas:\n\"header header\"\n\"sidebar main\"\n\"footer footer\"",
@@ -843,13 +843,13 @@
               "model_answer": "grid-template-areas:\n  \"header    header\"\n  \"sidebar   main\"\n  \"sidebar   footer\";",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
               "response_time": 8,
-              "score": null
+              "score": 92.56
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "header header\nsidebar main\nfooter footer",
               "response_time": 1,
-              "score": null
+              "score": 80.0
             }
           ],
           "key_points": [],
@@ -865,7 +865,7 @@
               "model_answer": "\"header header header\n nav main footer\n sidebar banner ads help\"",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
               "response_time": 1,
-              "score": null
+              "score": 73.68
             },
             {
               "model_answer": "\"header nav sidebar\" \"main footer banner\" \"profile ads help\"",
@@ -889,7 +889,7 @@
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "\"header header header nav nav nav sidebar sidebar sidebar main main main footer footer footer banner banner banner profile profile profile ads ads ads help help help\"",
               "response_time": 2,
-              "score": null
+              "score": 50.0
             }
           ],
           "key_points": [],

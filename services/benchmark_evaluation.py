@@ -8,13 +8,15 @@ import unicodedata
 from collections import Counter
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
+from difflib import SequenceMatcher
 
 from models.benchmark_metadata import BENCHMARK_METADATA
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY, BenchmarkRepository
 
 
-SCORER_VERSION = "deterministic-v1.0.0"
+SCORER_VERSION = "deterministic-v1.1.0"
 EXACT_METHOD = "exact.token_match"
+EXACT_FUZZY_METHOD = "exact.difflib"
 NUMERIC_METHOD = "numeric.tolerance"
 LEXICAL_METHOD = "lexical_fallback"
 NEGATIONS = {
@@ -67,6 +69,12 @@ UNIT_GROUPS = {
     "km/h": {"km/h", "kph"},
     "celsius": {"°c", "celsius"},
     "%": {"%"},
+}
+EXACT_FUZZY_MINIMUMS = {
+    "single_token": 0.90,
+    "short_text": 0.40,
+    "medium_text": 0.30,
+    "long_text": 0.25,
 }
 for _si_unit in (
     "m", "cm", "mm", "km", "g", "kg", "s", "ms", "hz", "khz",
@@ -174,7 +182,55 @@ def _has_negated_candidate(answer, candidates):
     return False
 
 
-def score_exact_answer(reference, answer, accepted_answers=()):
+def _fuzzy_length_class(candidate):
+    if not re.search(r"\s", _normalize(candidate)):
+        return "single_token"
+    token_count = len(_tokens(candidate))
+    if token_count <= 1:
+        return "single_token"
+    if token_count <= 4:
+        return "short_text"
+    if token_count <= 8:
+        return "medium_text"
+    return "long_text"
+
+
+def _difflib_comparison(answer, candidate):
+    normalized_answer = _normalize(_strip_assignment(answer))
+    normalized_candidate = _normalize(_strip_assignment(candidate))
+    character_ratio = SequenceMatcher(
+        None, normalized_answer, normalized_candidate
+    ).ratio()
+    token_ratio = SequenceMatcher(
+        None, _tokens(answer), _tokens(candidate)
+    ).ratio()
+    length_class = _fuzzy_length_class(candidate)
+    return {
+        "candidate": candidate,
+        "ratio": max(character_ratio, token_ratio),
+        "character_ratio": character_ratio,
+        "token_ratio": token_ratio,
+        "length_class": length_class,
+        "minimum_ratio": EXACT_FUZZY_MINIMUMS[length_class],
+    }
+
+
+def _best_difflib_match(answer, candidates):
+    comparisons = [
+        _difflib_comparison(answer, candidate) for candidate in candidates
+    ]
+    eligible = [
+        comparison for comparison in comparisons
+        if comparison["ratio"] >= comparison["minimum_ratio"]
+    ]
+    return (
+        max(eligible, key=lambda comparison: comparison["ratio"])
+        if eligible else None,
+        max(comparisons, key=lambda comparison: comparison["ratio"]),
+    )
+
+
+def score_exact_answer(reference, answer, accepted_answers=(), key_points=()):
     """Score one exact answer and return its auditable result fields."""
     if not isinstance(reference, str) or not reference.strip():
         return {
@@ -260,16 +316,22 @@ def score_exact_answer(reference, answer, accepted_answers=()):
             "tag_found": tag_found,
         },
     }
-    if score == 0 and not _has_negated_candidate(cleaned, candidates):
-        best_f1 = max(_token_f1(candidate, cleaned) for candidate in candidates)
-        result["evidence"]["token_f1"] = best_f1
-        if best_f1 >= 0.5:
+    if (
+        score == 0
+        and (key_points == () or key_points == [])
+    ) and not _has_negated_candidate(cleaned, candidates):
+        fuzzy_match, closest_match = _best_difflib_match(cleaned, candidates)
+        result["evidence"]["difflib"] = closest_match
+        if fuzzy_match is not None:
+            ratio = fuzzy_match["ratio"]
             result.update(
-                score=None,
+                score=round(ratio * 100, 2),
                 status="needs_review",
-                confidence=best_f1,
+                confidence=ratio,
+                method=EXACT_FUZZY_METHOD,
                 flag=flag or "fuzzy_match",
             )
+            result["evidence"]["matched"] = fuzzy_match["candidate"]
     return result
 
 
@@ -573,6 +635,8 @@ class BenchmarkEvaluationService:
         category = metadata["category"]
         config = {
             "answer_types": ["exact", "numeric", "open"],
+            "exact_fuzzy_method": EXACT_FUZZY_METHOD,
+            "exact_fuzzy_minimums": EXACT_FUZZY_MINIMUMS,
             "locale": "en",
             "negation_locales": ["en", "hu"],
             "open_method": LEXICAL_METHOD,
@@ -609,6 +673,7 @@ class BenchmarkEvaluationService:
                         item.get("response"),
                         answer_data.get("model_answer"),
                         item.get("accepted_answers", []),
+                        item.get("key_points", []),
                     )
                 elif branch == "numeric":
                     result = score_numeric_answer(
