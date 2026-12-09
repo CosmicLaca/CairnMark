@@ -13,6 +13,11 @@ from difflib import SequenceMatcher
 
 from models.benchmark_metadata import BENCHMARK_METADATA
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY, BenchmarkRepository
+from services.benchmark_evaluation_routing import (
+    PYTHON_EXACT,
+    PYTHON_NUMERIC,
+    evaluation_branch,
+)
 
 
 SCORER_VERSION = "deterministic-v1.2.1"
@@ -703,6 +708,7 @@ def score_numeric_answer(reference, answer, tolerance, accepted_answers=(),
         )
     answer_unit, raw_answer_unit = _extract_unit(cleaned, occurrence)
     unresolved_unit = False
+    comparable_candidate = False
     tolerance_value = Decimal(str(tolerance))
     for candidate in candidates:
         reference_values = _numeric_occurrences(candidate, locale)
@@ -724,6 +730,7 @@ def score_numeric_answer(reference, answer, tolerance, accepted_answers=(),
         if answer_unit and not reference_unit:
             unresolved_unit = True
             continue
+        comparable_candidate = True
         expected = reference_occurrence[0]
         difference = abs(occurrence[0] - expected)
         allowed = tolerance_value if expected == 0 else abs(expected) * tolerance_value
@@ -738,6 +745,11 @@ def score_numeric_answer(reference, answer, tolerance, accepted_answers=(),
                     "unit": answer_unit,
                 },
             )
+    if comparable_candidate:
+        return _base_result(
+            NUMERIC_METHOD, 0, flag=clean_flag,
+            evidence={"value": str(occurrence[0]), "unit": answer_unit},
+        )
     if unresolved_unit:
         return _base_result(
             NUMERIC_METHOD, None, "needs_review", 0.0, "unit_review",
@@ -1060,25 +1072,8 @@ class BenchmarkEvaluationService:
                 for item_index, item in enumerate(items):
                     if not isinstance(item, dict):
                         continue
-                    is_exact = (
-                        item.get("answer_type") == "exact"
-                        and "numeric_tolerance" in item
-                        and item["numeric_tolerance"] is None
-                        and item.get("key_points") == []
-                    )
-                    tolerance = item.get("numeric_tolerance")
-                    is_numeric = (
-                        item.get("answer_type") == "numeric"
-                        and (
-                            tolerance is None
-                            or (
-                                isinstance(tolerance, (int, float))
-                                and not isinstance(tolerance, bool)
-                            )
-                        )
-                        and item.get("key_points") == []
-                    )
-                    if is_exact:
+                    branch = evaluation_branch(item)
+                    if branch == PYTHON_EXACT:
                         yield topic_name, item_index, item, "exact"
-                    elif is_numeric:
+                    elif branch == PYTHON_NUMERIC:
                         yield topic_name, item_index, item, "numeric"

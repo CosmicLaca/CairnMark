@@ -1,4 +1,4 @@
-"""LLM-assisted scoring for open benchmark answers with key-point rubrics."""
+"""LLM-assisted scoring for open answers without embedding rubrics."""
 
 import copy
 import hashlib
@@ -10,11 +10,12 @@ from pathlib import Path
 from models.benchmark_metadata import BENCHMARK_METADATA
 from models.evaluate_benchmark_settings import EVALUATE_BENCHMARK_SETTINGS
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY, BenchmarkRepository
+from services.benchmark_evaluation_routing import LLM_OPEN, evaluation_branch
 from services.response_guard import inspect_model_response
 
 
-SCORER_VERSION = "llm-key-points-v1"
-METHOD = "llm.key_points"
+SCORER_VERSION = "llm-reference-v1"
+METHOD = "llm.reference_comparison"
 RESULT_CREDITS = {
     "met": 1.0,
     "partial": 0.5,
@@ -164,11 +165,19 @@ class LlmEvaluationResponseParser:
         reported_score = payload.get("score")
         if reported_score is not None:
             reported_score = self._number(reported_score, "score", 0, 100)
-        calculated_score = round(
-            100 * sum(row["credit"] for row in normalized_rows) / len(key_points),
-            2,
-        )
-        score = 0.0 if fatal_error else calculated_score
+        if key_points:
+            calculated_score = round(
+                100 * sum(row["credit"] for row in normalized_rows)
+                / len(key_points),
+                2,
+            )
+            score = 0.0 if fatal_error else calculated_score
+        else:
+            if reported_score is None and status != "needs_review":
+                raise ValueError(
+                    "Evaluation score may be null only when review is required."
+                )
+            score = 0.0 if fatal_error else reported_score
         if confidence < 0.5:
             status = "needs_review"
         reason = payload.get("reason")
@@ -224,18 +233,7 @@ class BenchmarkLlmEvaluationService:
                 if not isinstance(items, list):
                     continue
                 for item_index, item in enumerate(items):
-                    key_points = (
-                        item.get("key_points")
-                        if isinstance(item, dict)
-                        else None
-                    )
-                    if (
-                        isinstance(item, dict)
-                        and item.get("answer_type") == "open"
-                        and item.get("numeric_tolerance") is None
-                        and isinstance(key_points, list)
-                        and bool(key_points)
-                    ):
+                    if evaluation_branch(item) == LLM_OPEN:
                         yield topic, item_index, item
 
     @staticmethod

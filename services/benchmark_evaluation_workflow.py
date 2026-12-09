@@ -3,6 +3,11 @@
 from collections import Counter
 
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY
+from services.benchmark_evaluation_routing import (
+    DEFERRED_EMBEDDING,
+    UNSUPPORTED,
+    evaluation_branch,
+)
 from services.benchmark_llm_evaluation import BenchmarkLlmEvaluationError
 
 
@@ -74,13 +79,13 @@ class BenchmarkEvaluationWorkflowService:
         )
 
     @staticmethod
-    def _unscored_count(content):
+    def _branch_count(content, branch):
         return sum(
             1
             for section in content if isinstance(section, dict)
             for node in section.values() if isinstance(node, dict)
             for item in node.get(BENCHMARK_ITEMS_KEY, [])
-            if isinstance(item, dict)
+            if isinstance(item, dict) and evaluation_branch(item) == branch
             for answer in item.get("answers", []) if isinstance(answer, dict)
             if "score" not in answer
         )
@@ -89,6 +94,11 @@ class BenchmarkEvaluationWorkflowService:
         """Evaluate deterministic answers first, then LLM-only answers."""
         original_content = self.repository.load(filename)
         skipped_count = self._score_key_count(original_content)
+        deferred_count = self._branch_count(
+            original_content,
+            DEFERRED_EMBEDDING,
+        )
+        unsupported_count = self._branch_count(original_content, UNSUPPORTED)
         deterministic_result = None
         if self.deterministic.pending_answer_count(filename):
             deterministic_result = self.deterministic.evaluate_supported_items(
@@ -104,14 +114,27 @@ class BenchmarkEvaluationWorkflowService:
             )
 
         if deterministic_result is None and llm_result is None:
-            if self._unscored_count(original_content):
+            if unsupported_count:
                 raise BenchmarkLlmEvaluationError(
                     "The remaining unscored answers require an evaluation method "
                     "that is not available for their benchmark type."
                 )
-            raise BenchmarkLlmEvaluationError(
-                "No unscored benchmark answers were found."
-            )
+            if not deferred_count:
+                raise BenchmarkLlmEvaluationError(
+                    "No unscored benchmark answers were found."
+                )
+            return {
+                "filename": filename,
+                "scored_count": 0,
+                "deterministic_count": 0,
+                "llm_count": 0,
+                "deferred_count": deferred_count,
+                "error_count": 0,
+                "skipped_count": skipped_count,
+                "log_filename": None,
+                "score_counts": {},
+                "method_counts": {},
+            }
 
         deterministic_scored = 0
         deterministic_errors = 0
@@ -127,6 +150,7 @@ class BenchmarkEvaluationWorkflowService:
             "scored_count": deterministic_scored + llm_scored,
             "deterministic_count": deterministic_scored,
             "llm_count": llm_scored,
+            "deferred_count": deferred_count,
             "error_count": deterministic_errors + llm_errors,
             "skipped_count": skipped_count,
             "log_filename": llm_result.get("log_filename") if llm_result else None,

@@ -16,18 +16,14 @@ writing style, verbosity, or politeness as evidence of correctness.
   reference unless `answer_type` is `exact`.
 - `response` is the primary reference answer. `accepted_answers` contains
   additional valid answers.
-- For an `open` item with non-empty `key_points`, use the key points as the
-  scoring rubric. Use `response` and `accepted_answers` as supporting context.
-- Evaluate each key point as `met`, `partial`, `not_met`, or `contradicted`.
-  Assign credit of 1, 0.5, 0, or 0 respectively. Key points have equal weight.
-- For key-point scoring, calculate `score` as
-  `100 * sum(key-point credit) / number of key points`, rounded to two decimal
-  places.
-- A concise answer can receive full credit if it satisfies every required key
-  point. Extra correct information must not reduce the score.
-- A material contradiction cannot receive credit for the affected key point.
-  If it invalidates the answer's central result, set `fatal_error` to true and
-  the score to 0.
+- This LLM scorer receives only `open` items whose `key_points` list is empty.
+  Open items with key-point rubrics are reserved for embedding evaluation and
+  must not be scored by this process.
+- Compare the meaning of the model answer with `response` and any
+  `accepted_answers`. A concise answer can receive full credit when it is fully
+  correct. Extra correct information must not reduce the score.
+- A material contradiction that invalidates the central answer is a fatal
+  error and must score 0.
 - For requested code, judge whether the submitted code satisfies the requested
   behavior. A syntax or scope error that prevents the code from working is a
   fatal error. Do not execute the code.
@@ -52,14 +48,7 @@ this structure:
   "status": "scored",
   "confidence": 0.0,
   "fatal_error": false,
-  "key_point_results": [
-    {
-      "index": 1,
-      "result": "met",
-      "credit": 1,
-      "evidence": "Brief evidence from the model answer."
-    }
-  ],
+  "key_point_results": [],
   "reason": "Brief explanation of the score."
 }
 
@@ -70,10 +59,5 @@ this structure:
 - `status` must be `scored` or `needs_review`.
 - `confidence` must be a number from 0 through 1.
 - `fatal_error` must be a boolean.
-- `key_point_results` must contain one entry per supplied key point, in the
-  original order. Use an empty list when key-point scoring does not apply.
-- `index` is one-based.
-- `result` must be `met`, `partial`, `not_met`, or `contradicted`.
-- `credit` must be 1, 0.5, or 0 and must agree with `result`.
-- `evidence` and `reason` must be concise and must not contain a proposed
-  replacement answer.
+- `key_point_results` must be an empty list.
+- `reason` must be concise and must not contain a proposed replacement answer.

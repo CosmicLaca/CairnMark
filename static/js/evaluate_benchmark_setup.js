@@ -135,15 +135,22 @@
                 const errors = result.error_count
                     ? ` ${result.error_count} answer(s) could not be scored.`
                     : "";
+                const deferred = result.deferred_count
+                    ? ` ${result.deferred_count} answer(s) deferred for embedding evaluation.`
+                    : "";
                 message.textContent =
                     `Evaluation complete: ${result.scored_count} answer(s) scored.`
+                    + deferred
                     + errors;
             }
             const log = result.log_filename
                 ? `; log: ${result.log_filename}`
                 : "";
+            const deferred = result.deferred_count
+                ? ` ${result.deferred_count} answer(s) deferred for embedding evaluation.`
+                : "";
             setStatus(
-                `Evaluation complete: ${result.scored_count} answer(s) evaluated${log}.`,
+                `Evaluation complete: ${result.scored_count} answer(s) evaluated.${deferred}${log}`,
                 false,
                 false
             );
