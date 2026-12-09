@@ -183,11 +183,17 @@ class BenchmarkRepository:
     def _atomic_write(target, content):
         """Write UTF-8 text beside *target*, then replace it in one operation."""
         target.parent.mkdir(parents=True, exist_ok=True)
+        newline = "\n"
+        if target.exists():
+            with target.open("rb") as existing:
+                if b"\r\n" in existing.read(8192):
+                    newline = "\r\n"
         temporary_name = None
         try:
             with tempfile.NamedTemporaryFile(
                 mode="w",
                 encoding="utf-8",
+                newline=newline,
                 dir=target.parent,
                 prefix=f".{target.name}.",
                 suffix=".tmp",

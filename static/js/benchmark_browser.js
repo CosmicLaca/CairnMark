@@ -856,6 +856,7 @@
         activeEvaluateButton = button;
         if (evaluateSetup) {
             evaluateSetup.hidden = false;
+            evaluateSetup.dataset.filename = button.dataset.filename || "";
         }
         if (evaluateSetupFilename) {
             evaluateSetupFilename.textContent = button.dataset.filename || "Benchmark setup";

@@ -3,14 +3,18 @@
 import json
 import time
 from pathlib import Path
+from queue import Queue
+from threading import Thread
 
 from flask import (
+    Response,
     abort,
     current_app,
     jsonify,
     redirect,
     render_template,
     request,
+    stream_with_context,
     url_for,
 )
 
@@ -36,6 +40,10 @@ from services.benchmark_review import (
     BENCHMARK_REVIEW_PARSER,
     BenchmarkReviewError,
     BenchmarkReviewService,
+)
+from services.benchmark_llm_evaluation import (
+    BenchmarkLlmEvaluationError,
+    BenchmarkLlmEvaluationService,
 )
 from services.chat_requests import ChatRequestWorkflow
 from services.model_providers import (
@@ -63,6 +71,7 @@ class BenchmarkController:
         settings_repository=None,
         review_parser=None,
         review_service=None,
+        evaluation_service=None,
     ):
         self.service = service or ModelProviderService()
         self.repository = repository or BenchmarkRepository()
@@ -74,6 +83,12 @@ class BenchmarkController:
             settings_repository=AUTO_REVIEW_SETTINGS,
             metadata_repository=self.metadata,
             parser=self.review_parser,
+        )
+        self.evaluation = evaluation_service or BenchmarkLlmEvaluationService(
+            self.service,
+            repository=self.repository,
+            metadata_repository=self.metadata,
+            settings_repository=EVALUATE_BENCHMARK_SETTINGS,
         )
 
     def list_files(self):
@@ -240,6 +255,103 @@ class BenchmarkController:
         except ValueError as error:
             return jsonify({"error": str(error)}), 400
         return jsonify(saved)
+
+    def run_llm_evaluation(self, filename):
+        """Evaluate eligible unscored answers with the saved evaluator model."""
+        if not self.repository.contains(filename):
+            abort(404)
+        stream_requested = (
+            request.args.get("stream") == "1"
+            or "text/event-stream" in (request.accept_mimetypes or "")
+        )
+        if stream_requested:
+            return self._stream_llm_evaluation(filename)
+        try:
+            result = self.evaluation.evaluate(filename)
+        except BenchmarkLlmEvaluationError as error:
+            return jsonify({"error": str(error)}), error.status
+        except ProviderValidationError as error:
+            return jsonify({"error": str(error)}), 400
+        except (ProviderOfflineError, ProviderCatalogError) as error:
+            return jsonify({"error": str(error)}), 502
+        except (OSError, json.JSONDecodeError):
+            current_app.logger.exception(
+                "Could not persist LLM evaluation for %s", filename
+            )
+            return jsonify({"error": "Could not save evaluation results."}), 500
+        except Exception:
+            current_app.logger.exception("LLM evaluation failed for %s", filename)
+            return jsonify({"error": "Benchmark evaluation failed."}), 500
+        status = 502 if result["scored_count"] == 0 and result["error_count"] else 200
+        if status != 200:
+            return jsonify(
+                {
+                    "error": "The evaluator did not return any usable scores.",
+                    **result,
+                }
+            ), status
+        return jsonify(result)
+
+    def _stream_llm_evaluation(self, filename):
+        """Stream per-answer evaluation progress and the final summary."""
+        application = current_app._get_current_object()
+        events = Queue()
+        finished = object()
+
+        def worker():
+            with application.app_context():
+                try:
+                    result = self.evaluation.evaluate(
+                        filename,
+                        progress_callback=events.put,
+                    )
+                except BenchmarkLlmEvaluationError as error:
+                    events.put({"type": "error", "error": str(error)})
+                except ProviderValidationError as error:
+                    events.put({"type": "error", "error": str(error)})
+                except (ProviderOfflineError, ProviderCatalogError) as error:
+                    events.put({"type": "error", "error": str(error)})
+                except (OSError, json.JSONDecodeError):
+                    application.logger.exception(
+                        "Could not persist LLM evaluation for %s", filename
+                    )
+                    events.put(
+                        {"type": "error", "error": "Could not save evaluation results."}
+                    )
+                except Exception:
+                    application.logger.exception(
+                        "LLM evaluation failed for %s", filename
+                    )
+                    events.put(
+                        {"type": "error", "error": "Benchmark evaluation failed."}
+                    )
+                else:
+                    events.put(
+                        {
+                            "type": "result",
+                            **{
+                                key: value
+                                for key, value in result.items()
+                                if key != "run"
+                            },
+                        }
+                    )
+                finally:
+                    events.put(finished)
+
+        def generate_stream():
+            thread = Thread(target=worker, daemon=True)
+            thread.start()
+            while True:
+                event = events.get()
+                if event is finished:
+                    break
+                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+        return Response(
+            stream_with_context(generate_stream()),
+            mimetype="text/event-stream",
+        )
 
     def load_content(self, filename):
         """Load one validated JSON document from the prompt directory."""

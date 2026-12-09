@@ -12,27 +12,32 @@
             {
               "model_answer": "```python\ncall_count = 0\n\ndef count_calls(func):\n    def wrapper(*args, **kwargs):\n        nonlocal call_count\n        call_count += 1\n        return func(*args, **kwargs)\n    return wrapper\n```",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 7
+              "response_time": 7,
+              "score": 100.0
             },
             {
               "model_answer": "Use a module-level variable for the shared counter and increment it inside the wrapper before calling the original function.\n\n```python\ncall_count = 0\n\ndef count_calls(func):\n    def wrapper(*args, **kwargs):\n        global call_count\n        call_count += 1\n        return func(*args, **kwargs)\n    return wrapper\n```",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 30
+              "response_time": 30,
+              "score": 75.0
             },
             {
               "model_answer": "```python\nclass _Counter:\n    count = 0\n\ndef count_calls(func):\n    def wrapper(*args, **kwargs):\n        _Counter.count += 1\n        return func(*args, **kwargs)\n    return wrapper\n```\n\nEach decorated function receives its own `wrapper`, but all wrappers read and increment the same class-level `_Counter.count`, so calls across all decorated functions share a single counter.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 19
+              "response_time": 19,
+              "score": 75.0
             },
             {
               "model_answer": "```python\nfrom functools import wraps\n\n_call_count = [0]\n\ndef count_calls(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        _call_count[0] += 1\n        return func(*args, **kwargs)\n    return wrapper\n```\n\nThe module-level list `_call_count` is the single shared counter, so every call to any `@count_calls`-decorated function increments the same counter.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 26
+              "response_time": 26,
+              "score": 100.0
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "```python\ndef count_calls(func):\n    if not hasattr(count_calls, 'counter'):\n        count_calls.counter = 0\n    def wrapper(*args, **kwargs):\n        count_calls.counter += 1\n        return func(*args, **kwargs)\n    return wrapper\n```",
-              "response_time": 11
+              "response_time": 11,
+              "score": 75.0
             }
           ],
           "key_points": [
@@ -99,27 +104,32 @@
             {
               "model_answer": "```python\ndef add_method(cls):\n    \"\"\"Adds a method to a class at runtime.\"\"\"\n    method_name = \"added_method\"\n\n    def wrapper(self, *args, **kwargs):\n        return cls.__dict__[method_name](self, *args, **kwargs)\n\n    setattr(cls, method_name, wrapper)\n    return cls\n```",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 2
+              "response_time": 2,
+              "score": 0.0
             },
             {
               "model_answer": "def add_method(cls, func):\n    from functools import wraps\n    @wraps(func)\n    def wrapped(self, *args, **kwargs):\n        return func(self, *args, **kwargs)\n    setattr(cls, func.__name__, wrapped)",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 30
+              "response_time": 30,
+              "score": 66.67
             },
             {
               "model_answer": "from functools import wraps\n\ndef add_method(cls):\n    @wraps(func)\n    def wrapper(self, *args, **kwargs):\n        return func(self, *args, **kwargs)\n    cls.added_method = wrapper\n    return cls",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 11
+              "response_time": 11,
+              "score": 0.0
             },
             {
               "model_answer": "```python\nimport functools\n\ndef add_method(cls):\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(self, *args, **kwargs):\n            return func(self, *args, **kwargs)\n        setattr(cls, func.__name__, wrapper)\n        return wrapper\n    return decorator\n```",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 21
+              "response_time": 21,
+              "score": 100.0
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "```python\ndef add_method(cls):\n    def decorator(func):\n        setattr(cls, func.__name__, lambda self, *args, **kwargs: func(self, *args, **kwargs))\n        return func\n    return decorator\n```",
-              "response_time": 2
+              "response_time": 2,
+              "score": 83.33
             }
           ],
           "key_points": [
@@ -283,27 +293,32 @@
             {
               "model_answer": "It guarantees that the variable's value is not subject to optimizations that reorder instructions, ensuring visibility across threads.",
               "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
-              "response_time": 1
+              "response_time": 1,
+              "score": 33.33
             },
             {
               "model_answer": "Volatile guarantees that every thread sees the most recent write by reading directly from main memory and prevents the compiler or CPU from reordering reads and writes to that field across each other.",
               "model_name": "llama.cpp::gemma4-coding-Q8_0",
-              "response_time": 13
+              "response_time": 13,
+              "score": 50.0
             },
             {
               "model_answer": "Declaring a field as volatile guarantees two things:\n\n**Visibility**: A write to a volatile field is not cached in a thread's CPU registers or cores and is immediately visible to all other threads. It establishes a \"happens-before\" relationship (a memory barrier) between volatile operations on the same variable.\n\n**Instruction reordering**: It prevents the compiler and the CPU from reordering reads and writes to that volatile field relative to one another. However, it does not guarantee ordering between volatile and non-volatile variables, and it does not provide atomicity (that is the role of synchronized).",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
-              "response_time": 14
+              "response_time": 14,
+              "score": 100.0
             },
             {
               "model_answer": "Declaring a field as volatile guarantees two things:\n\n1. **Visibility**: All reads and writes go directly to and from main memory, so a write by one thread is immediately visible to all other threads, preventing the JVM from caching stale values in registers or local caches.\n\n2. **Instruction reordering**: Volatile accesses to that field are not reordered relative to each other, establishing a happens-before relationship (a write happens-before any subsequent read by another thread). However, it does NOT prevent reordering of non-volatile variable accesses around the volatile field.",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
-              "response_time": 14
+              "response_time": 14,
+              "score": 100.0
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "Volatile guarantees visibility of changes across threads and prevents instruction reordering around the volatile field, ensuring that writes to the volatile field are visible to all threads before any subsequent reads, and that all instructions before a volatile write are executed before the write, and all instructions after a volatile read are executed after the read.",
-              "response_time": 3
+              "response_time": 3,
+              "score": 100.0
             }
           ],
           "key_points": [

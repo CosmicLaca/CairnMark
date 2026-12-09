@@ -428,6 +428,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/evaluate_benchmark/<path:filename>/run",
+        "evaluate_benchmark_run",
+        benchmark_controller.run_llm_evaluation,
+        ("POST",),
+    ),
+    (
         "/run_benchmark/auto_review/settings",
         "run_benchmark_auto_review_settings",
         benchmark_controller.auto_review_settings,
