@@ -1,6 +1,6 @@
 # Benchmark workflow
 
-CairnMark stores benchmark prompt sets as user-owned JSON files. The workflow has four steps: create a file, browse and edit it, run it against a model, and optionally review items with a model.
+CairnMark stores benchmark prompt sets as user-owned JSON files. The workflow covers creating a file, browsing and editing it, running it against one or more models, optionally reviewing reference answers, and evaluating recorded model answers.
 
 ## Contents
 
@@ -9,9 +9,10 @@ CairnMark stores benchmark prompt sets as user-owned JSON files. The workflow ha
 3. [Browse and edit files](#3-browse-and-edit-files)
 4. [Run a benchmark](#4-run-a-benchmark)
 5. [Auto review](#5-auto-review)
-6. [File expectations](#6-file-expectations)
-7. [Current limits](#7-current-limits)
-8. [Troubleshooting](#8-troubleshooting)
+6. [Evaluate a benchmark](#6-evaluate-a-benchmark)
+7. [File expectations](#7-file-expectations)
+8. [Current limits](#8-current-limits)
+9. [Troubleshooting](#9-troubleshooting)
 
 **Quick find**
 
@@ -23,7 +24,8 @@ CairnMark stores benchmark prompt sets as user-owned JSON files. The workflow ha
 | Run a file against a model | [4.1](#41-steps) |
 | See what a model receives and what is stored | [4.3](#43-what-is-sent-and-stored) |
 | Let a model check an item | [5](#5-auto-review) |
-| Fix a missing file | [8](#8-troubleshooting) |
+| Score recorded model answers | [6](#6-evaluate-a-benchmark) |
+| Fix a missing file | [9](#9-troubleshooting) |
 
 ---
 
@@ -35,6 +37,7 @@ CairnMark stores benchmark prompt sets as user-owned JSON files. The workflow ha
 | Browse and edit | **Run benchmark** | Preview, metadata, and item field edits |
 | Run | **Run benchmark** | Model answers and response times stored in the file |
 | Review | **Run benchmark** (item header) | Proposed fixes for one item |
+| Evaluate | **Evaluate benchmark** | Scores added to supported recorded answers |
 
 Benchmark files live directly in `Benchmark-prompts/`. Prompt templates are in `System-prompts/`. Optional logs go to `Benchmark-prompts/logs/`.
 
@@ -49,12 +52,13 @@ Benchmark files live directly in `Benchmark-prompts/`. Prompt templates are in `
 1. Choose an existing category or create a new one.
 2. Select Easy, Normal, or Hard.
 3. Choose an enabled model.
-4. Add one or more topics and the number of request-response pairs for each.
-5. Review the system and user prompt templates. The defaults are `System-prompts/create_benchmark-SYSTEM.md` and `create_benchmark-USER.md`.
-6. Adjust the **Benchmark setup** sidebar if needed (2.2).
-7. Generate the file.
+4. Select the allowed answer types and whether detailed open answers may use `key_points`.
+5. Add one or more topics and the number of request-response pairs for each.
+6. Review the system and user prompt templates. The defaults are `System-prompts/create_benchmark-SYSTEM.md` and `create_benchmark-USER.md`.
+7. Adjust the **Benchmark setup** sidebar if needed (2.2).
+8. Generate the file.
 
-Progress follows the topics while the model streams JSON. CairnMark extracts the first valid JSON value and writes it atomically to `Benchmark-prompts/`. Category, difficulty, generation prompt, and model are saved with the file as metadata.
+Progress follows the topics while the model streams JSON. **Abort** in the progress notice stops the active creation process. CairnMark extracts the first valid JSON value and writes it atomically to `Benchmark-prompts/`. Category, difficulty, generation prompt, and model are saved with the file as metadata.
 
 ### 2.2 Creation settings
 
@@ -62,6 +66,8 @@ The right-hand **Benchmark setup** sidebar controls only benchmark creation. It 
 
 | Setting | Effect |
 | --- | --- |
+| **Desired answer type** | Selects any combination of `open`, `exact`, and `numeric`. At least one must remain selected. The generator is instructed to create only the selected types. All three are selected by default and this temporary choice is not saved. |
+| **Allow detailed, long answers** | Available only when `open` is selected. On permits, but does not require, open items with a populated `key_points` list. Off requires open items to keep `key_points` empty. It starts on and is not saved. |
 | Generation parameters | Temperature, Top P, Top K, Seed, and Min P. The randomize switch beside Seed decides whether the entered seed is used or CairnMark generates one for the request. |
 | **Save setup** | Stores the generation parameters and the **Create log** choice. They are restored on the next visit. |
 | **Set more parameters** | Opens the Additional model parameters dialog. **Set** adds its parameters to creation requests. **Unset** removes all additional parameters, and the main sidebar values stay in use. |
@@ -74,7 +80,7 @@ The selected model is remembered when you create the benchmark and restored when
 ### 2.3 How generation works
 
 - Every generation step is an independent model request.
-- A request contains only the benchmark system prompt and the current user prompt with its placeholders filled. No conversation history is sent.
+- A request contains only the benchmark system prompt and the current user prompt with its placeholders filled. The answer-type and long-answer choices are included in these placeholders. No conversation history is sent.
 - MCP tools are used only when they are selected in **Quick tool setting** and allowed by the global MCP policy.
 
 ---
@@ -85,7 +91,7 @@ The selected model is remembered when you create the benchmark and restored when
 
 ### 3.1 Browse and preview
 
-The Run benchmark page lists `.json` files directly inside `Benchmark-prompts/`. Category and difficulty filters come from the saved metadata. A preview shows topics, requests, expected responses, and recorded answers without running a model.
+The Run benchmark page lists `.json` files directly inside `Benchmark-prompts/`. Category and difficulty filters come from the saved metadata. Each file card identifies the provider and model that created it as `provider::model`. Its hover tooltip shows category, difficulty, notes when available, every main topic with its item count, and the total item count. A preview shows topics, requests, expected responses, and recorded answers without running a model.
 
 ### 3.2 Edit file metadata
 
@@ -97,7 +103,7 @@ In the **View benchmark** preview each item shows editable metadata fields below
 
 | Field | Editor |
 | --- | --- |
-| `answer_type` | Selection from allowed values. [List the allowed values.] |
+| `answer_type` | Selection from `open`, `exact`, and `numeric` |
 | `numeric_tolerance` | A number, or empty |
 | `accepted_answers` | Row-by-row list (add and remove rows) |
 | `key_points` | Row-by-row list (add and remove rows) |
@@ -122,6 +128,8 @@ In the **View benchmark** preview each item shows editable metadata fields below
 5. Optionally enable logging.
 6. Click **Run benchmark**.
 
+The progress notice appears directly above **Create benchmark setup** and identifies the item currently being processed. Use its **Abort** action to stop the active run.
+
 The page has two separate setup areas:
 
 - **Create benchmark setup** (left): the selected file's model and prompt controls.
@@ -139,14 +147,14 @@ The right-hand sidebar has Temperature, Top P, Top K, Seed, and Min P, including
 
 - Each request sends only the item's `request` value to the model.
 - The expected `response`, evaluation fields, and every other JSON key stay local.
-- The model answer and response time are recorded in the item's `answers` array. [State whether a second run appends or overwrites, and which fields (for example the model name) each entry records.]
+- The model answer, selected `model_name`, and `response_time` are appended to the item's `answers` array. A later run adds another occurrence rather than overwriting earlier answers.
 - The file is replaced atomically in its original directory. Unknown keys such as `answer_type` are preserved.
 
 ---
 
 ## 5. Auto review
 
-The **Auto review** control in an item's header opens a review flow for that item.
+The visually joined **Auto review** action and settings control in an item's header opens a review flow for that item. Auto review is available only before that item has evaluation scores. Once an answer in the item contains a `score` key, the action is disabled so an evaluated reference answer cannot be changed afterward. This check is performed separately for every item.
 
 ### 5.1 Review settings
 
@@ -179,22 +187,92 @@ If the review fails, the error is shown and **Apply** is disabled. The debug (ey
 
 ---
 
-## 6. File expectations
+## 6. Evaluate a benchmark
+
+The **Evaluate benchmark** page is available in both development and normal user mode. It adds scores to recorded model answers by assigning each benchmark item to one mutually exclusive scoring branch.
+
+### 6.1 Setup and start
+
+1. Select a benchmark file. The file tooltip lists its category, difficulty, notes, topic-by-topic item counts, and total item count.
+2. Click **Evaluate benchmark** to open the setup below the selection frame.
+3. Choose the language model used for LLM-assisted comparisons.
+4. Optionally choose an embedding model and whether vectors should be normalized. These settings are saved for the future embedding branch; that scorer is not active yet.
+5. Review the system and user prompts under **Prompt customization**. Defaults load from `System-prompts/evaluate_benchmark-SYSTEM.md` and `evaluate_benchmark-USER.md`, and edited text is used for evaluation requests.
+6. Adjust the right-hand **Evaluation setup**, including evaluation generation parameters and **Create log**, then save the setup if required.
+7. Start the evaluation.
+
+Saved evaluation settings are separate from Chat, benchmark creation, and benchmark-run settings. The progress notice appears immediately above **Evaluate benchmark setup**, shows the current topic, item, and model answer, and provides **Abort** while work is active.
+
+### 6.2 Scorer selection
+
+The values of `answer_type`, `key_points`, and `numeric_tolerance` select exactly one branch. An item is never scored by multiple branches in one evaluation.
+
+| Item shape | Scorer |
+| --- | --- |
+| `exact`, empty `key_points`, and `numeric_tolerance: null` | Python exact matching, structured-value handling, then length-aware difflib when an exact match is unavailable |
+| `exact` with a numeric tolerance and empty `key_points` | Python numeric and unit-aware tolerance scoring |
+| `numeric` with empty `key_points` | Python numeric and unit-aware tolerance scoring; a missing tolerance is treated as zero |
+| `open` with empty `key_points` | Selected language model compares the model answer with the reference and accepted answers |
+| `open` with one or more `key_points` | Deferred unchanged for the future embedding scorer |
+| Invalid or unsupported combinations | Left unchanged |
+
+Formula division is kept inside the formula rather than being mistaken for competing answers. Difflib is suitable for textual or formula variants but is not used to judge numeric correctness, because a numerically wrong answer can still be textually very similar.
+
+### 6.3 Requests, scores, and repeat protection
+
+- Scores use the documented `0`–`100` scale. Exact matches normally produce `100`, definite mismatches produce `0`, and difflib may produce an intermediate score.
+- An LLM request contains only one benchmark item and one model answer. Items are not batched together.
+- Reference data may include `response`, `accepted_answers`, `answer_type`, `numeric_tolerance`, and the surrounding category and topic context. It is used for comparison and is never sent to the model being benchmarked during the earlier Run benchmark step.
+- Only the resulting `score` is added to the related entry in `answers`. Other evaluation details are saved as evaluation metadata in the local database, including the scoring method/version and relevant model identity when applicable.
+- If an answer already contains a `score` key, it is skipped even when its value is `null`. This prevents accidental double scoring. Recomputing such an answer requires an explicit development or manual correction workflow.
+- LLM-assisted scoring uses the prompt currently shown in the setup. Existing saved prompt edits are therefore reproducible configuration, not display-only text.
+- Completion reports the operational result without presenting the detailed score report; result analysis belongs to a separate future page.
+
+---
+
+## 7. File expectations
 
 - The extension is `.json`.
 - The file is directly inside `Benchmark-prompts/`. CairnMark does not scan other directories.
-- The JSON uses the supported nested topic and request structure. [Add a minimal example file.]
+- The JSON uses the supported nested topic and request structure shown below.
 - File content and model output are treated as untrusted text in the browser.
 
+```json
+[
+  {
+    "Topic name": {
+      "benchmarks": [
+        {
+          "request": "Question shown to the benchmarked model",
+          "response": "Validated reference answer",
+          "accepted_answers": ["Equivalent answer"],
+          "answer_type": "exact",
+          "numeric_tolerance": null,
+          "key_points": [],
+          "answers": [
+            {
+              "model_name": "provider::model",
+              "model_answer": "Recorded answer",
+              "response_time": 1.25,
+              "score": 100
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
+```
+
 ---
 
-## 7. Current limits
+## 8. Current limits
 
-Automated evaluation, benchmark result history, result export, and accounts are not available in the preview. The evaluation page is for development only and is not a finished workflow.
+Embedding-based evaluation for detailed `open` answers with populated `key_points` is not implemented. Those answers are deliberately left without a score. A dedicated result-analysis page, manual review resolution, benchmark result history, exports, and accounts are also not available yet.
 
 ---
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 | Problem | Cause and fix |
 | --- | --- |
@@ -202,4 +280,8 @@ Automated evaluation, benchmark result history, result export, and accounts are 
 | Review changes are gone after reopening the file | **Apply** does not write the file. Use the item's **Save** (5.2). |
 | Edited item fields are gone | Unsaved edits are discarded when the preview closes or reloads. Use **Save** first (3.3). |
 | **Apply** is disabled | The review failed. Use the debug (eye) button to read the raw response. |
+| **Auto review** is disabled for one item | That item already contains an evaluation `score`. Evaluated references are locked against later automatic changes. |
+| Evaluation skips an answer | Any existing `score` key is treated as already processed, including `"score": null`. |
+| Detailed open answers remain unscored | `open` items with populated `key_points` are reserved for the future embedding scorer (6.2). |
+| Evaluation stops after **Abort** | This is expected. Scores already written before the abort remain in the file, and a later run skips them. |
 | **Use LoRA** is missing | The selected model has no saved LoRA settings. Set them up in the chat (chat.md, section 1.4). |
