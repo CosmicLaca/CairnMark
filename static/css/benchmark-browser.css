@@ -507,6 +507,27 @@
     max-width: 100%;
 }
 
+.benchmark-evaluation-main .benchmark-setup-fields {
+    display: grid;
+    gap: 18px;
+}
+
+.benchmark-evaluation-main .evaluation-section + .evaluation-section,
+.benchmark-evaluation-main .evaluation-prompt-section,
+.benchmark-evaluation-setup .evaluation-sidebar-section + .evaluation-sidebar-section {
+    padding-top: 18px;
+    border-top: 1px solid rgba(91, 111, 104, 0.2);
+}
+
+.benchmark-evaluation-main .prompt-field {
+    display: grid;
+    gap: 18px;
+}
+
+.benchmark-evaluation-setup .evaluation-sidebar-section {
+    min-width: 0;
+}
+
 #evaluate-benchmark-status {
     display: flex;
     align-items: center;
@@ -607,6 +628,10 @@
     border: 1px solid var(--line);
     background: rgba(255, 255, 255, 0.35);
     cursor: pointer;
+}
+
+.benchmark-evaluation-log-toggle {
+    width: 100%;
 }
 
 .benchmark-run-log-toggle input,

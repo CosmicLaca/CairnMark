@@ -181,6 +181,12 @@
     color: #b7c7d8;
 }
 
+.benchmark-evaluation-main .evaluation-section + .evaluation-section,
+.benchmark-evaluation-main .evaluation-prompt-section,
+.benchmark-evaluation-setup .evaluation-sidebar-section + .evaluation-sidebar-section {
+    border-top-color: #263b50;
+}
+
 .accordion-toggle {
     color: #061018;
     border-color: #91f0ff;

@@ -183,7 +183,7 @@
   </header>
   <div class="benchmark-preview-body" data-evaluate-benchmark-body>
     <div class="benchmark-setup-fields">
-      <div class="field-group">
+      <div class="field-group evaluation-section">
         <label for="evaluate-benchmark-model">Model</label>
         <span class="field-hint">Selected model will evaluate all requests.</span>
         {% if active_models %}
@@ -220,7 +220,7 @@
         {% endif %}
       </div>
 
-      <div class="field-group">
+      <div class="field-group evaluation-section">
         <label for="evaluate-benchmark-embedding-model">Embedding model</label>
         <span class="field-hint">Optional local model used when an evaluation category requires semantic comparison.</span>
         <div class="select-shell">
@@ -233,8 +233,7 @@
         </div>
       </div>
 
-      <hr class="create-benchmark-separator">
-
+      <div class="evaluation-section">
       <fieldset class="field-group prompt-field" data-prompts>
         <legend>Prompt customization</legend>
         <span class="field-hint">These prompts are loaded from the evaluation defaults and can be customized before evaluation.</span>
@@ -252,7 +251,7 @@
           >{{ evaluate_system_prompt }}</textarea>
         </div>
 
-        <div class="field-group">
+        <div class="field-group evaluation-prompt-section">
           <label for="evaluate-benchmark-user-prompt">User prompt</label>
           <span class="field-hint">Request template populated with benchmark context, reference data, and each model answer.</span>
           <textarea
@@ -265,6 +264,7 @@
           >{{ evaluate_user_prompt }}</textarea>
         </div>
       </fieldset>
+      </div>
     </div>
   </div>
   <footer class="benchmark-preview-footer">
@@ -284,7 +284,7 @@
   </header>
   <p class="chat-setup-lede">Used only while evaluating benchmark answers. Empty fields are omitted.</p>
 
-  <fieldset class="field-group chat-parameters-field">
+  <fieldset class="field-group chat-parameters-field evaluation-sidebar-section">
     <legend>Generation parameters</legend>
     <span class="field-hint">Use stable, low-randomness settings for repeatable evaluation.</span>
     <div class="chat-parameter-grid">
@@ -305,12 +305,12 @@
     </div>
   </fieldset>
 
-  <label class="benchmark-evaluation-log-toggle">
+  <label class="benchmark-evaluation-log-toggle evaluation-sidebar-section">
     <input type="checkbox" data-evaluate-benchmark-create-log{% if evaluate_benchmark_settings.create_log %} checked{% endif %}>
     <span><strong>Create log</strong><small>Save evaluation request bodies and JSON responses under Benchmark-prompts/logs.</small></span>
   </label>
 
-  <div class="chat-setup-bottom-actions">
+  <div class="chat-setup-bottom-actions evaluation-sidebar-section">
     <div class="chat-more-params-row">
       <button class="save-metadata-button chat-more-params-button" type="button" data-evaluate-benchmark-more-params disabled>
         <span aria-hidden="true"></span>Set more parameters
