@@ -1,9 +1,23 @@
 {% extends "base.html" %}
 {% import "_threat_detection_badge.html" as security_badges with context %}
 
+{% macro evaluation_parameter(id, label, help, key, value, step, minimum, maximum) -%}
+<div class="field-group">
+  <div class="chat-parameter-label">
+    <label for="{{ id }}">{{ label }}</label>
+    <button type="button" class="chat-info" data-parameter-help-key="{{ key }}">
+      <span aria-hidden="true">i</span>
+      <span class="chat-info-tooltip" role="tooltip">{{ help }}</span>
+    </button>
+  </div>
+  <input id="{{ id }}" type="number" step="{{ step }}" min="{{ minimum }}" max="{{ maximum }}" value="{{ value if value is not none else '' }}" data-evaluate-benchmark-{{ key|replace('_', '-') }}>
+</div>
+{%- endmacro %}
+
 {% block styles %}
   {{ themed_stylesheet('workspace-components.css') }}
   {{ themed_stylesheet('benchmark-common.css') }}
+  {{ themed_stylesheet('chat.css') }}
   {{ themed_stylesheet('benchmark-browser.css') }}
 {% endblock %}
 
@@ -155,7 +169,8 @@
   <div class="benchmark-preview-body" data-preview-body></div>
 </section>
 
-<section class="benchmark-preview" id="evaluate-benchmark-setup" data-evaluate-benchmark-setup hidden aria-live="polite">
+<div class="chat-layout benchmark-evaluation-layout" id="evaluate-benchmark-setup" data-evaluate-benchmark-setup hidden aria-live="polite">
+<section class="benchmark-preview chat-main content benchmark-evaluation-main" aria-label="Evaluate benchmark setup">
   <header class="benchmark-preview-header">
     <div>
       <span class="panel-kicker">Evaluate benchmark setup</span>
@@ -172,10 +187,24 @@
         <label for="evaluate-benchmark-model">Model</label>
         <span class="field-hint">Selected model will evaluate all requests.</span>
         {% if active_models %}
+          <div class="model-provider-filter" data-model-provider-filter>
+            <button type="button" class="model-provider-filter-button is-active" data-provider-filter="all">All</button>
+            {% for provider in active_models|map(attribute='provider')|unique %}
+              {% set provider_model = active_models|selectattr('provider', 'equalto', provider)|first %}
+              <button type="button" class="model-provider-filter-button" data-provider-filter="{{ provider }}">{{ provider_model.provider_label }}</button>
+            {% endfor %}
+          </div>
           <div class="select-shell">
             <select id="evaluate-benchmark-model" name="model" data-model-filter>
               {% for model in active_models %}
-                <option value="{{ model.provider }}::{{ model.model }}"{% if model.speed_tier %} data-speed-tier="{{ model.speed_tier }}" data-average-tokens-per-second="{{ model.average_tokens_per_second }}" data-median-ratio="{{ model.median_ratio }}" data-speed-responses="{{ model.responses }}"{% endif %}{% if model.quality_votes is defined and model.quality_votes >= 3 %} data-quality-score="{{ model.quality_score }}" data-quality-votes="{{ model.quality_votes }}" data-quality-level="{{ model.quality_level }}" data-quality-average="{{ model.quality_average }}" data-quality-tier="{{ 'high' if model.quality_score > 4 else ('mid' if model.quality_score >= 3 else 'low') }}"{% endif %}>{{ model.label }}{% if model.modalities and model.modalities.vision %} 📷{% endif %}{% if model.modalities and model.modalities.video %} 🎥{% endif %}{% if model.modalities and model.modalities.audio %} 🎤{% endif %}{% if model.chat_template_caps and model.chat_template_caps.supports_tool_calls %} 🔧{% endif %}{% if model.chat_template_caps and model.chat_template_caps.supports_reasoning_effort %} 🧠︎{% endif %}</option>
+                {% set model_value = model.provider ~ '::' ~ model.model %}
+                <option value="{{ model_value }}"{% if evaluate_benchmark_settings.model == model_value %} selected{% endif %}{% if model.speed_tier %} data-speed-tier="{{ model.speed_tier }}" data-average-tokens-per-second="{{ model.average_tokens_per_second }}" data-median-ratio="{{ model.median_ratio }}" data-speed-responses="{{ model.responses }}"{% endif %}{% if model.quality_votes is defined and model.quality_votes >= 3 %} data-quality-score="{{ model.quality_score }}" data-quality-votes="{{ model.quality_votes }}" data-quality-level="{{ model.quality_level }}" data-quality-average="{{ model.quality_average }}" data-quality-tier="{{ 'high' if model.quality_score > 4 else ('mid' if model.quality_score >= 3 else 'low') }}"{% endif %}
+                  data-model-feature-vision="{{ 'true' if model.modalities and model.modalities.vision else 'false' }}"
+                  data-model-feature-video="{{ 'true' if model.modalities and model.modalities.video else 'false' }}"
+                  data-model-feature-audio="{{ 'true' if model.modalities and model.modalities.audio else 'false' }}"
+                  data-model-feature-tools="{{ 'true' if model.chat_template_caps and model.chat_template_caps.supports_tool_calls else 'false' }}"
+                  data-model-feature-reasoning="{{ 'true' if model.chat_template_caps and model.chat_template_caps.supports_reasoning_effort else 'false' }}"
+                  {% if model.moe is defined and model.moe %} data-moe="{{ model.moe }}"{% endif %}>{{ model.label }}{% if model.modalities and model.modalities.vision %} 📷{% endif %}{% if model.modalities and model.modalities.video %} 🎥{% endif %}{% if model.modalities and model.modalities.audio %} 🎤{% endif %}{% if model.chat_template_caps and model.chat_template_caps.supports_tool_calls %} 🔧{% endif %}{% if model.chat_template_caps and model.chat_template_caps.supports_reasoning_effort %} 🧠︎{% endif %}</option>
               {% endfor %}
             </select>
           </div>
@@ -194,8 +223,8 @@
       <hr class="create-benchmark-separator">
 
       <fieldset class="field-group prompt-field" data-prompts>
-        <legend>Optional customization</legend>
-        <span class="field-hint">Optional. Leave empty to use the built-in default prompts.</span>
+        <legend>Prompt customization</legend>
+        <span class="field-hint">These prompts are loaded from the evaluation defaults and can be customized before evaluation.</span>
 
         <div class="field-group">
           <label for="evaluate-benchmark-system-prompt">System prompt</label>
@@ -203,31 +232,107 @@
           <textarea
             id="evaluate-benchmark-system-prompt"
             name="system_prompt"
-            maxlength="4000"
+            maxlength="12000"
             autocomplete="off"
             placeholder="e.g. You are a careful evaluator. Score each response."
             data-system-prompt
-          >{{ run_system_prompt }}</textarea>
+          >{{ evaluate_system_prompt }}</textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="evaluate-benchmark-user-prompt">User prompt</label>
+          <span class="field-hint">Request template populated with benchmark context, reference data, and each model answer.</span>
+          <textarea
+            id="evaluate-benchmark-user-prompt"
+            name="user_prompt"
+            maxlength="12000"
+            autocomplete="off"
+            placeholder="Evaluation request sent for each model answer."
+            data-user-prompt
+          >{{ evaluate_user_prompt }}</textarea>
         </div>
       </fieldset>
     </div>
   </div>
   <footer class="benchmark-preview-footer">
-    <label class="create-log-toggle">
-      <input type="checkbox" data-create-log>
-      <span>Create log</span>
-    </label>
     <button class="save-metadata-button" type="button" data-evaluate-benchmark-run>
       <span aria-hidden="true">◎</span>
       Evaluate benchmark
     </button>
   </footer>
 </section>
+
+<aside class="chat-setup content benchmark-evaluation-setup" aria-labelledby="evaluation-setup-title">
+  <header class="chat-setup-header">
+    <div class="field-group">
+      <span class="panel-kicker">Evaluation setup</span>
+      <h2 id="evaluation-setup-title">Evaluation setup</h2>
+    </div>
+  </header>
+  <p class="chat-setup-lede">Used only while evaluating benchmark answers. Empty fields are omitted.</p>
+
+  <fieldset class="field-group chat-parameters-field">
+    <legend>Generation parameters</legend>
+    <span class="field-hint">Use stable, low-randomness settings for repeatable evaluation.</span>
+    <div class="chat-parameter-grid">
+      {{ evaluation_parameter("evaluate-benchmark-temperature", "Temperature", "Controls randomness. Lower values make evaluation more repeatable.", "temperature", evaluate_benchmark_settings.temperature, "0.1", "0", "2") }}
+      {{ evaluation_parameter("evaluate-benchmark-top-p", "Top P", "Nucleus sampling threshold. 1.0 considers all tokens.", "top_p", evaluate_benchmark_settings.top_p, "0.05", "0", "1") }}
+      {{ evaluation_parameter("evaluate-benchmark-top-k", "Top K", "Limits sampling to the K most likely tokens. 0 disables the limit.", "top_k", evaluate_benchmark_settings.top_k, "1", "0", "200") }}
+      <div class="field-group">
+        <div class="chat-parameter-label"><label for="evaluate-benchmark-seed">Seed</label></div>
+        <div class="chat-seed-control">
+          <button type="button" class="chat-toggle-switch" data-evaluate-benchmark-seed-switch role="switch" aria-checked="{{ 'true' if evaluate_benchmark_settings.randomize_seed else 'false' }}" title="Randomize seed">
+            <span class="chat-toggle-switch-track" aria-hidden="true"><span class="chat-toggle-switch-knob"></span></span>
+            <span class="chat-toggle-switch-tooltip" role="tooltip">Randomize seed</span>
+          </button>
+          <input id="evaluate-benchmark-seed" type="number" step="1" min="-1" max="4294967295" value="{{ evaluate_benchmark_settings.seed if evaluate_benchmark_settings.seed is not none else '' }}" data-evaluate-benchmark-seed>
+        </div>
+      </div>
+      {{ evaluation_parameter("evaluate-benchmark-min-p", "Min P", "Minimum relative probability threshold; a common range is 0.0–0.1.", "min_p", evaluate_benchmark_settings.min_p, "0.01", "0", "1") }}
+    </div>
+  </fieldset>
+
+  <label class="benchmark-evaluation-log-toggle">
+    <input type="checkbox" data-evaluate-benchmark-create-log{% if evaluate_benchmark_settings.create_log %} checked{% endif %}>
+    <span><strong>Create log</strong><small>Save evaluation request bodies and JSON responses under Benchmark-prompts/logs.</small></span>
+  </label>
+
+  <div class="chat-setup-bottom-actions">
+    <div class="chat-more-params-row">
+      <button class="save-metadata-button chat-more-params-button" type="button" data-evaluate-benchmark-more-params disabled>
+        <span aria-hidden="true"></span>Set more parameters
+        <span class="more-params-state-sign" data-evaluate-benchmark-more-state hidden>UNSET</span>
+      </button>
+    </div>
+    <div class="chat-setup-actions">
+      <button class="save-metadata-button" type="button" data-evaluate-benchmark-save-settings>
+        <span aria-hidden="true">◆</span> Save setup
+      </button>
+    </div>
+  </div>
+  <p class="field-hint benchmark-evaluation-setup-message" data-evaluate-benchmark-setup-message role="status"></p>
+</aside>
+</div>
+
+<div class="modal more-params-modal" data-evaluate-benchmark-more-modal hidden role="dialog" aria-modal="true" aria-labelledby="evaluate-benchmark-more-title">
+  <div class="modal-content">
+    <header class="modal-header"><h2 id="evaluate-benchmark-more-title">Additional model parameters</h2><button type="button" class="close-modal-button" data-evaluate-benchmark-more-unset aria-label="Close">&times;</button></header>
+    <div class="modal-body"><div data-more-params-content data-evaluate-benchmark-more-content></div></div>
+    <footer class="modal-footer more-params-footer">
+      <button type="button" class="modal-cancel-button" data-evaluate-benchmark-more-unset>Unset</button>
+      <button type="button" class="modal-save-button" data-evaluate-benchmark-more-set><span aria-hidden="true">✓</span> Set</button>
+    </footer>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
+  <script type="application/json" data-cairnmark-runtime>{{ {"CairnmarkParameterHelpUrl": url_for('static', filename='parameters.json')}|tojson }}</script>
+  <script src="{{ url_for('static', filename='js/runtime_config.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/api_client.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/model_threat_detection_badge.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/model_select_filter.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/benchmark_setup.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/evaluate_benchmark_setup.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/benchmark_browser.js') }}" defer></script>
 {% endblock %}

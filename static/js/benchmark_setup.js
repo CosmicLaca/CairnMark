@@ -66,6 +66,12 @@
                 document.querySelector(selector),
             ])
         );
+        const textFields = Object.fromEntries(
+            Object.entries(options.textFields || {}).map(([name, selector]) => [
+                name,
+                document.querySelector(selector),
+            ])
+        );
         const seedSwitch = options.seedSwitch
             ? document.querySelector(options.seedSwitch)
             : null;
@@ -97,6 +103,10 @@
                 }
             }
             result.create_log = Boolean(createLog?.checked);
+            Object.entries(textFields).forEach(([name, input]) => {
+                result[name] = input?.value || "";
+            });
+            if (options.includeModel) result.model = model?.value || "";
             return result;
         };
 
@@ -201,19 +211,24 @@
             const enabled = seedSwitch.getAttribute("aria-checked") !== "true";
             seedSwitch.setAttribute("aria-checked", String(enabled));
         });
-        saveButton?.addEventListener("click", async () => {
-            saveButton.disabled = true;
+        const saveSettings = async () => {
+            if (saveButton) saveButton.disabled = true;
             try {
-                await api.json(options.saveUrl, {
+                const saved = await api.json(options.saveUrl, {
                     method: "POST",
                     body: values(),
                 });
                 if (message) message.textContent = options.savedMessage;
+                return saved;
             } catch (error) {
                 if (message) message.textContent = `Save failed: ${error}`;
+                throw error;
             } finally {
-                saveButton.disabled = false;
+                if (saveButton) saveButton.disabled = false;
             }
+        };
+        saveButton?.addEventListener("click", () => {
+            void saveSettings().catch(() => {});
         });
         moreButton?.addEventListener("click", openMore);
         setButton?.addEventListener("click", () => {
@@ -232,6 +247,7 @@
         model?.addEventListener("change", updateMoreButton);
         updateMoreButton();
         return {
+            save: saveSettings,
             requestValues: () => ({
                 ...values(Boolean(options.randomizeForRequest)),
                 model_params: extraParameters,

@@ -483,32 +483,40 @@
 }
 
 .benchmark-create-main,
-.benchmark-run-setup {
+.benchmark-run-setup,
+.benchmark-evaluation-main,
+.benchmark-evaluation-setup {
     min-width: 0;
 }
 
-.benchmark-run-create-layout {
+.benchmark-run-create-layout,
+.benchmark-evaluation-layout {
     margin-top: 24px;
 }
 
-.benchmark-run-create-layout[hidden] {
+.benchmark-run-create-layout[hidden],
+.benchmark-evaluation-layout[hidden] {
     display: none;
 }
 
-.benchmark-run-create-layout .benchmark-preview {
+.benchmark-run-create-layout .benchmark-preview,
+.benchmark-evaluation-layout .benchmark-preview {
     width: auto;
     margin-top: 0;
 }
 
-.benchmark-create-main .benchmark-preview-footer {
+.benchmark-create-main .benchmark-preview-footer,
+.benchmark-evaluation-main .benchmark-preview-footer {
     justify-content: flex-end;
 }
 
-.benchmark-run-setup {
+.benchmark-run-setup,
+.benchmark-evaluation-setup {
     width: auto;
 }
 
-.benchmark-run-log-toggle {
+.benchmark-run-log-toggle,
+.benchmark-evaluation-log-toggle {
     display: flex;
     gap: 10px;
     padding: 12px;
@@ -517,30 +525,37 @@
     cursor: pointer;
 }
 
-.benchmark-run-log-toggle input {
+.benchmark-run-log-toggle input,
+.benchmark-evaluation-log-toggle input {
     margin-top: 3px;
 }
 
-.benchmark-run-log-toggle span {
+.benchmark-run-log-toggle span,
+.benchmark-evaluation-log-toggle span {
     display: grid;
     gap: 3px;
 }
 
-.benchmark-run-log-toggle small {
+.benchmark-run-log-toggle small,
+.benchmark-evaluation-log-toggle small {
     color: #6f7c77;
     line-height: 1.4;
 }
 
 .benchmark-run-setup .chat-setup-actions,
-.benchmark-run-setup .chat-setup-actions .save-metadata-button {
+.benchmark-run-setup .chat-setup-actions .save-metadata-button,
+.benchmark-evaluation-setup .chat-setup-actions,
+.benchmark-evaluation-setup .chat-setup-actions .save-metadata-button {
     width: 100%;
 }
 
-.benchmark-run-setup .chat-setup-actions .save-metadata-button {
+.benchmark-run-setup .chat-setup-actions .save-metadata-button,
+.benchmark-evaluation-setup .chat-setup-actions .save-metadata-button {
     justify-content: center;
 }
 
-.benchmark-run-setup-message {
+.benchmark-run-setup-message,
+.benchmark-evaluation-setup-message {
     min-height: 1.2em;
     margin: 0;
 }

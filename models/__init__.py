@@ -10,6 +10,7 @@ def init_storage(app):
     from models.chat_settings import SETTINGS_STORE
     from models.chat_storage import CHAT_STORE
     from models.create_benchmark_settings import STORE as creator_settings_store
+    from models.evaluate_benchmark_settings import STORE as evaluator_settings_store
     from models.mcp_settings import STORE as mcp_settings_store
     from models.media_storage import MEDIA_STORE
     from models.model_quality import STORE as model_quality_store
@@ -27,6 +28,7 @@ def init_storage(app):
     SETTINGS_STORE.configure(app)
     CHAT_STORE.configure(app)
     creator_settings_store.configure(app)
+    evaluator_settings_store.configure(app)
     MEDIA_STORE.configure(app)
     mcp_settings_store.configure(app)
     parameter_store.configure(app, create=False)

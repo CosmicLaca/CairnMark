@@ -16,6 +16,7 @@ from flask import (
 
 from models.benchmark_metadata import BENCHMARK_METADATA
 from models.auto_review_settings import AUTO_REVIEW_SETTINGS
+from models.evaluate_benchmark_settings import EVALUATE_BENCHMARK_SETTINGS
 from models.run_benchmark_settings import RUN_BENCHMARK_SETTINGS
 from services.benchmark_categories import (
     UNCATEGORIZED,
@@ -207,10 +208,38 @@ class BenchmarkController:
             for filename in self.list_files()
             if self._has_model_answers(filename)
         ]
-        return self._catalog_context(
+        context = self._catalog_context(
             benchmark_files,
             "evaluate_benchmark-SYSTEM.md",
         )
+        settings = EVALUATE_BENCHMARK_SETTINGS.get()
+        context["evaluate_benchmark_settings"] = settings
+        context["evaluate_system_prompt"] = (
+            settings["system_prompt"]
+            or read_prompt_template("evaluate_benchmark-SYSTEM.md")
+        )
+        context["evaluate_user_prompt"] = (
+            settings["user_prompt"]
+            or read_prompt_template("evaluate_benchmark-USER.md")
+        )
+        return context
+
+    def save_evaluation_settings(self):
+        """Persist settings used only by benchmark evaluation."""
+        data = request.get_json(silent=True) or {}
+        try:
+            saved = {
+                **self._validate_generation_parameters(data),
+                "model": data.get("model", ""),
+                "system_prompt": data.get("system_prompt", ""),
+                "user_prompt": data.get("user_prompt", ""),
+                "randomize_seed": bool(data.get("randomize_seed", False)),
+                "create_log": bool(data.get("create_log", False)),
+            }
+            saved = EVALUATE_BENCHMARK_SETTINGS.save(saved)
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+        return jsonify(saved)
 
     def load_content(self, filename):
         """Load one validated JSON document from the prompt directory."""
