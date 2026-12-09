@@ -187,22 +187,26 @@
     background: var(--lichen);
 }
 
-.benchmark-meta-auto-review-group {
-    color: #d9e6f3;
-    border-color: #4d405f;
-    background: #1b1728;
+.benchmark-meta-review-label {
+    color: #8296aa;
 }
 
 .benchmark-meta-button.benchmark-meta-setup-wheel {
-    color: #ffd1a1;
-    border-color: #765533;
-    background: #2a1d12;
+    color: #9deeff;
+    border-color: #315b72;
+    background: #102536;
 }
 
 .benchmark-meta-button.benchmark-meta-auto-review {
-    color: #ffb4ad;
+    color: #fff4f1;
     border-color: #74444b;
-    background: #2a181f;
+    background: #7a3641;
+}
+
+.benchmark-meta-button.benchmark-meta-auto-review:disabled {
+    color: #7f8c99;
+    border-color: #2d4052;
+    background: #172330;
 }
 
 .benchmark-meta-key {

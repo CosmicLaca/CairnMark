@@ -982,48 +982,77 @@
 }
 
 .benchmark-meta-review {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
+    display: grid;
+    justify-items: center;
+    gap: 5px;
 }
 
-.benchmark-meta-auto-review-group {
-    display: inline-flex;
-    align-items: stretch;
-    overflow: hidden;
-    border: 1px solid rgba(176, 74, 57, 0.35);
-    border-radius: 2px 9px 2px 2px;
-    background: #f6ddda;
+.benchmark-meta-review-label {
+    color: #87928e;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.benchmark-meta-review-tools {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-wrap: wrap;
 }
 
 .benchmark-meta-setup-wheel {
-    min-width: 34px;
-    padding: 4px 8px;
-    color: #7a4a1e;
-    border: 0;
-    border-right: 1px solid rgba(176, 74, 57, 0.25);
-    border-radius: 0;
-    background: #f7e3c8;
-    font-size: 0.85rem;
+    color: #315d54;
+    border-color: rgba(37, 107, 96, 0.3);
+    background: rgba(111, 214, 195, 0.08);
 }
 
 .benchmark-meta-setup-wheel:hover,
 .benchmark-meta-setup-wheel:focus-visible {
-    color: #663c15;
-    background: #f2d8b4;
+    color: #194f46;
+    border-color: rgba(37, 107, 96, 0.55);
+    background: rgba(111, 214, 195, 0.16);
+    transform: translateY(-1px);
 }
 
 .benchmark-meta-auto-review {
-    color: #8f2f24;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
+    color: #fff8f5;
+    border-color: #9b3c30;
+    background: #a84437;
+    box-shadow: 3px 4px 0 rgba(176, 74, 57, 0.14);
 }
 
 .benchmark-meta-auto-review:hover,
 .benchmark-meta-auto-review:focus-visible {
-    color: #7a241b;
-    background: #f2cfca;
+    color: #ffffff;
+    border-color: #7f2e25;
+    background: #91372c;
+    transform: translateY(-1px);
+}
+
+.benchmark-meta-button.benchmark-meta-auto-review:disabled {
+    color: #8b817f;
+    border-color: var(--line);
+    background: #e7e3df;
+    box-shadow: none;
+    opacity: 0.72;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.benchmark-meta-review-tools .benchmark-meta-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color var(--motion), border-color var(--motion), background var(--motion), box-shadow var(--motion), transform var(--motion);
+}
+
+.benchmark-meta-button-icon {
+    font-size: 0.78rem;
+    line-height: 1;
 }
 
 .auto-review-run-status {

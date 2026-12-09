@@ -76,6 +76,15 @@
             ? value.map((item) => (typeof item === "string" ? item : String(item)))
             : [];
 
+    const hasEvaluationScore = (entry) =>
+        Array.isArray(entry?.answers) &&
+        entry.answers.some(
+            (answer) =>
+                answer &&
+                typeof answer === "object" &&
+                Object.prototype.hasOwnProperty.call(answer, "score")
+        );
+
     const updateBenchmarkItem = async (filename, topicIndex, requestIndex, updates) => {
         return api.json(
             `/run_benchmark/${encodeURIComponent(filename)}/update_item`,
@@ -399,11 +408,17 @@
             )
         );
         const reviewAction = createElement("div", "benchmark-meta-review");
-        const reviewGroup = createElement("div", "benchmark-meta-auto-review-group");
+        reviewAction.append(
+            createElement("span", "benchmark-meta-review-label", "Review tools")
+        );
+        const reviewTools = createElement("div", "benchmark-meta-review-tools");
         const setupWheelButton = createElement(
             "button",
-            "benchmark-meta-button benchmark-meta-setup-wheel",
-            "⚙"
+            "benchmark-meta-button benchmark-meta-setup-wheel"
+        );
+        setupWheelButton.append(
+            createElement("span", "benchmark-meta-button-icon", "⚙"),
+            createElement("span", "benchmark-meta-button-label", "Review setup")
         );
         setupWheelButton.type = "button";
         setupWheelButton.dataset.autoReviewSetup = "true";
@@ -413,13 +428,27 @@
         setupWheelButton._reviewContext = { topic: topicName || "" };
         const autoReviewButton = createElement(
             "button",
-            "benchmark-meta-button benchmark-meta-auto-review",
-            "Auto review"
+            "benchmark-meta-button benchmark-meta-auto-review"
+        );
+        autoReviewButton.append(
+            createElement("span", "benchmark-meta-button-icon", "◆"),
+            createElement("span", "benchmark-meta-button-label", "Auto review")
         );
         autoReviewButton.type = "button";
         autoReviewButton.dataset.autoReview = "true";
-        reviewGroup.append(setupWheelButton, autoReviewButton);
-        reviewAction.append(reviewGroup);
+        const isEvaluated = hasEvaluationScore(entry);
+        autoReviewButton.disabled = isEvaluated;
+        autoReviewButton.dataset.evaluationState = isEvaluated ? "scored" : "unscored";
+        if (isEvaluated) {
+            autoReviewButton.title =
+                "Auto review is unavailable because this benchmark item has already been evaluated.";
+            autoReviewButton.setAttribute(
+                "aria-label",
+                "Auto review unavailable: benchmark item already evaluated"
+            );
+        }
+        reviewTools.append(setupWheelButton, autoReviewButton);
+        reviewAction.append(reviewTools);
 
         const actions = createElement("div", "benchmark-meta-actions");
         const resetButton = createElement("button", "benchmark-meta-button is-secondary", "Reset");
@@ -1627,6 +1656,7 @@
         if (autoReviewButton) {
             event.preventDefault();
             event.stopPropagation();
+            if (autoReviewButton.disabled) return;
             const meta = autoReviewButton._benchmarkMeta;
             void runAutoReview(meta);
             return;
