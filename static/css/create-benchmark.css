@@ -219,7 +219,11 @@
 
 .desired-answer-type-options input:disabled + span {
     opacity: 0.62;
-    cursor: wait;
+    cursor: not-allowed;
+}
+
+.desired-answer-type-options input:checked:disabled + span {
+    opacity: 1;
 }
 
 .desired-key-points-control {

@@ -339,6 +339,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    margin-top: 24px;
     margin-bottom: 16px;
 }
 
@@ -532,6 +533,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    margin-top: 24px;
     margin-bottom: 16px;
 }
 
@@ -597,6 +599,11 @@
 .benchmark-run-create-layout,
 .benchmark-evaluation-layout {
     margin-top: 24px;
+}
+
+#run-benchmark-status:not([hidden]) + .benchmark-run-create-layout,
+#evaluate-benchmark-status:not([hidden]) + .benchmark-evaluation-layout {
+    margin-top: 0;
 }
 
 .benchmark-run-create-layout[hidden],

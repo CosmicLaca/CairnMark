@@ -32,8 +32,6 @@
 
 {% block content %}
 
-<div id="run-benchmark-status" class="save-confirmation" role="status" hidden></div>
-
 {% if benchmark_groups %}
   <nav class="category-browser" aria-label="Benchmark categories">
     <span class="category-browser-label">Collections</span>
@@ -185,6 +183,8 @@
   </header>
   <div class="benchmark-preview-body" data-preview-body></div>
 </section>
+
+<div id="run-benchmark-status" class="save-confirmation" role="status" hidden></div>
 
 <div class="chat-layout benchmark-run-create-layout" id="create-benchmark-setup" data-create-benchmark-setup hidden aria-live="polite">
 <section class="benchmark-preview chat-main content benchmark-create-main" aria-label="Create benchmark setup">

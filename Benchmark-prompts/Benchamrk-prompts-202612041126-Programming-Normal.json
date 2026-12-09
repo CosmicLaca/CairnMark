@@ -3,44 +3,152 @@
     "Python": {
       "benchmarks": [
         {
-          "request": "What is the output of the following Python expression: 5 * 2 + 3?",
-          "response": "13",
-          "answer_type": "numeric",
           "accepted_answers": [
             "13"
           ],
+          "answer_type": "numeric",
+          "answers": [
+            {
+              "model_answer": "13",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 5
+            },
+            {
+              "model_answer": "13",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 12
+            },
+            {
+              "model_answer": "13",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 6
+            },
+            {
+              "model_answer": "13",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 8
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "13",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": 0,
-          "key_points": []
+          "request": "What is the output of the following Python expression: 5 * 2 + 3?",
+          "response": "13"
         },
         {
-          "request": "What is the value of len('hello') in Python?",
-          "response": "5",
-          "answer_type": "numeric",
           "accepted_answers": [
             "5"
           ],
+          "answer_type": "numeric",
+          "answers": [
+            {
+              "model_answer": "5",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "5",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 5
+            },
+            {
+              "model_answer": "5",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 0
+            },
+            {
+              "model_answer": "5",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 2
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "5",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is the value of len('hello') in Python?",
+          "response": "5"
         },
         {
-          "request": "What is the return value of len([1, 2, 3]) in Python?",
-          "response": "3",
-          "answer_type": "exact",
           "accepted_answers": [
             "three"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "3",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "3",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 6
+            },
+            {
+              "model_answer": "3",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "3",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 3
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "3",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is the return value of len([1, 2, 3]) in Python?",
+          "response": "3"
         },
         {
-          "request": "What does the following Python code print? x = [1, 2, 3]; print(x[1])",
-          "response": "2",
-          "answer_type": "exact",
           "accepted_answers": [
             "2"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "2",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "2",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 5
+            },
+            {
+              "model_answer": "2",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "2",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 3
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "2",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What does the following Python code print? x = [1, 2, 3]; print(x[1])",
+          "response": "2"
         }
       ]
     }
@@ -49,69 +157,231 @@
     "Java": {
       "benchmarks": [
         {
-          "request": "What is the output of the following Java program: public class Main { public static void main(String[] args) { System.out.println(1 + 2 * 3); } }",
-          "response": "7",
-          "answer_type": "exact",
           "accepted_answers": [
             "7",
             "The output is 7"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "7",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "7",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 6
+            },
+            {
+              "model_answer": "7",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 2
+            },
+            {
+              "model_answer": "7",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 4
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "7",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is the output of the following Java program: public class Main { public static void main(String[] args) { System.out.println(1 + 2 * 3); } }",
+          "response": "7"
         },
         {
-          "request": "What is the name of the Java class used to represent a string literal?",
-          "response": "String",
-          "answer_type": "exact",
           "accepted_answers": [
             "java.lang.String"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "String\n",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "String",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 6
+            },
+            {
+              "model_answer": "String",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "String",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 2
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "String",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is the name of the Java class used to represent a string literal?",
+          "response": "String"
         },
         {
-          "request": "What is printed when the following Java code is executed? public static void main(String[] args) { System.out.println(5 + 2 * 3); }",
-          "response": "11",
-          "answer_type": "numeric",
           "accepted_answers": [
             "11"
           ],
+          "answer_type": "numeric",
+          "answers": [
+            {
+              "model_answer": "11",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "11",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 6
+            },
+            {
+              "model_answer": "11",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "11",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 4
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "11",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is printed when the following Java code is executed? public static void main(String[] args) { System.out.println(5 + 2 * 3); }",
+          "response": "11"
         },
         {
-          "request": "In Java, what is the result of the expression 7 % 3?",
-          "response": "1",
-          "answer_type": "numeric",
           "accepted_answers": [
             "1"
           ],
+          "answer_type": "numeric",
+          "answers": [
+            {
+              "model_answer": "1",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "1",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 5
+            },
+            {
+              "model_answer": "1",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "1",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 2
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "1",
+              "response_time": 1
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "In Java, what is the result of the expression 7 % 3?",
+          "response": "1"
         },
         {
-          "request": "In Java, what is the default access modifier for a class member if no access modifier is specified?",
-          "response": "package-private",
-          "answer_type": "exact",
           "accepted_answers": [
             "package",
             "package-private",
             "default",
             "default access"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "private",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "package-private",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 39
+            },
+            {
+              "model_answer": "Package-private (also called default access).",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 2
+            },
+            {
+              "model_answer": "default",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 3
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "package-private",
+              "response_time": 6
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "In Java, what is the default access modifier for a class member if no access modifier is specified?",
+          "response": "package-private"
         },
         {
-          "request": "In Java, what is the output of the statement `System.out.println(2 + 3 * 4);`?",
-          "response": "14",
-          "answer_type": "exact",
           "accepted_answers": [
             "14",
             "The output is 14"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "14",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "14",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 7
+            },
+            {
+              "model_answer": "14",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "14",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 3
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "14",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "In Java, what is the output of the statement `System.out.println(2 + 3 * 4);`?",
+          "response": "14"
         }
       ]
     }
@@ -120,35 +390,116 @@
     "Rust": {
       "benchmarks": [
         {
-          "request": "In Rust, what keyword is used to define a function?",
-          "response": "fn",
-          "answer_type": "exact",
           "accepted_answers": [
             "fn keyword",
             "the fn keyword"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "fn\n",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "fn",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 3
+            },
+            {
+              "model_answer": "fn",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "fn",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 4
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "fn",
+              "response_time": 1
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "In Rust, what keyword is used to define a function?",
+          "response": "fn"
         },
         {
-          "request": "In Rust, what keyword is used to define a constant?",
-          "response": "const",
-          "answer_type": "exact",
           "accepted_answers": [
             "const keyword"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "const\n",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "const",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 4
+            },
+            {
+              "model_answer": "const",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "const",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 1
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "const",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "In Rust, what keyword is used to define a constant?",
+          "response": "const"
         },
         {
-          "request": "What keyword is used to declare a function in Rust?",
-          "response": "fn",
-          "answer_type": "exact",
           "accepted_answers": [
             "fn keyword"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "fn\n",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "fn",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 5
+            },
+            {
+              "model_answer": "fn",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "fn",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 1
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "fn",
+              "response_time": 3
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What keyword is used to declare a function in Rust?",
+          "response": "fn"
         }
       ]
     }
@@ -157,24 +508,78 @@
     "C#": {
       "benchmarks": [
         {
-          "request": "In C#, what keyword is used to declare a class?",
-          "response": "class",
-          "answer_type": "exact",
           "accepted_answers": [
             "class"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "class\n",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "class",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 4
+            },
+            {
+              "model_answer": "class",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "class",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 2
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "class",
+              "response_time": 3
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "In C#, what keyword is used to declare a class?",
+          "response": "class"
         },
         {
-          "request": "What is the output of the following C# code? Console.WriteLine(1 + 2 * 3);",
-          "response": "7",
-          "answer_type": "exact",
           "accepted_answers": [
             "7"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "7",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "7",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 7
+            },
+            {
+              "model_answer": "7",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "7",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 3
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "7",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is the output of the following C# code? Console.WriteLine(1 + 2 * 3);",
+          "response": "7"
         }
       ]
     }
@@ -183,74 +588,236 @@
     "HTML, CSS": {
       "benchmarks": [
         {
-          "request": "Which CSS property is used to specify the color of text?",
-          "response": "color",
-          "answer_type": "exact",
           "accepted_answers": [
             "color property",
             "the color property",
             "CSS color property"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "color",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "color",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 4
+            },
+            {
+              "model_answer": "color",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "color",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 2
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "color",
+              "response_time": 3
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "Which CSS property is used to specify the color of text?",
+          "response": "color"
         },
         {
-          "request": "Which CSS property is used to set the text color of an HTML element?",
-          "response": "color",
-          "answer_type": "exact",
           "accepted_answers": [
             "the color property",
             "color property"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "color",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "color",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 4
+            },
+            {
+              "model_answer": "color",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "color",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 2
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "color",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "Which CSS property is used to set the text color of an HTML element?",
+          "response": "color"
         },
         {
-          "request": "In CSS, which property is used to set the color of text?",
-          "response": "color",
-          "answer_type": "exact",
           "accepted_answers": [
             "the color property",
             "CSS color property",
             "color property"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "color",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "color",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 5
+            },
+            {
+              "model_answer": "color",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "color",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 6
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "color",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "In CSS, which property is used to set the color of text?",
+          "response": "color"
         },
         {
-          "request": "Which CSS property is used to set the background color of an HTML element?",
-          "response": "background-color",
-          "answer_type": "exact",
           "accepted_answers": [
             "background-color",
             "background color",
             "background"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "background-color",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "background-color",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 5
+            },
+            {
+              "model_answer": "background-color",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "background-color",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 2
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "background-color",
+              "response_time": 1
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "Which CSS property is used to set the background color of an HTML element?",
+          "response": "background-color"
         },
         {
-          "request": "In HTML, which element is used to create a hyperlink?",
-          "response": "a",
-          "answer_type": "exact",
           "accepted_answers": [
             "<a>",
             "anchor",
             "anchor element",
             "a tag"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "a link",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "a",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 309
+            },
+            {
+              "model_answer": "The anchor element, <a>.",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "a",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 2
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "<a>",
+              "response_time": 2
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "In HTML, which element is used to create a hyperlink?",
+          "response": "a"
         },
         {
-          "request": "In CSS, which property sets the background color of an HTML element?",
-          "response": "background-color",
-          "answer_type": "exact",
           "accepted_answers": [
             "background-color property"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "background-color",
+              "model_name": "llama.cpp::gemma-3n-E4B-it-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": "background-color",
+              "model_name": "llama.cpp::gemma-4-12b-IT-UC-Q4",
+              "response_time": 5
+            },
+            {
+              "model_answer": "background-color",
+              "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
+              "response_time": 1
+            },
+            {
+              "model_answer": "background-color",
+              "model_name": "llama.cpp::Qwythos-9B-v2-MTP-Q6_K",
+              "response_time": 2
+            },
+            {
+              "model_name": "openrouter::openrouter/free",
+              "model_answer": "background-color",
+              "response_time": 1
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "In CSS, which property sets the background color of an HTML element?",
+          "response": "background-color"
         }
       ]
     }

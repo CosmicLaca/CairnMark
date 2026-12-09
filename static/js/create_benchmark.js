@@ -395,15 +395,24 @@
         desiredKeyPointsControl?.classList.toggle("is-unavailable", !openSelected);
     };
 
+    const syncDesiredAnswerTypes = () => {
+        const selectedInputs = desiredAnswerTypeInputs.filter((input) => input.checked);
+        const lastSelectionMustRemain = selectedInputs.length === 1;
+        desiredAnswerTypeInputs.forEach((input) => {
+            input.disabled = lastSelectionMustRemain && input.checked;
+        });
+        syncDesiredKeyPoints();
+    };
+
     desiredAnswerTypeInputs.forEach((input) => {
-        input.addEventListener("change", syncDesiredKeyPoints);
+        input.addEventListener("change", syncDesiredAnswerTypes);
     });
     desiredKeyPointsSwitch?.addEventListener("click", () => {
         if (desiredKeyPointsSwitch.disabled) return;
         const enabled = desiredKeyPointsSwitch.getAttribute("aria-checked") === "true";
         desiredKeyPointsSwitch.setAttribute("aria-checked", String(!enabled));
     });
-    syncDesiredKeyPoints();
+    syncDesiredAnswerTypes();
 
     const getFilledTopics = () => {
         const rows = document.querySelectorAll("[data-topic-row]");
