@@ -114,7 +114,7 @@
                     <span class="benchmark-file-icon" aria-hidden="true">{ }</span>
                     <span class="benchmark-file-copy">
                       <strong>{{ file.name }}</strong>
-                      <small>{{ "Metadata saved" if file.metadata else "Local benchmark prompt set" }}</small>
+                      <small>{{ file.metadata.model_name if file.metadata and file.metadata.model_name else "Creator model not recorded" }}</small>
                     </span>
                     <span class="benchmark-file-type">JSON</span>
                     <span class="benchmark-file-arrow" aria-hidden="true">↗</span>

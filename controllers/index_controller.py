@@ -71,7 +71,6 @@ PAGES = (
         "icon": "◎",
         "template": "evaluate_benchmark.html",
         "context_provider": benchmark_controller.evaluate_context,
-        "dev_only": True,
     },
     {
         "endpoint": "previous_benchmarks",

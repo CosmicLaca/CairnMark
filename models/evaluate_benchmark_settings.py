@@ -6,6 +6,7 @@ from models.sqlite_store import SQLiteStore
 
 EVALUATE_BENCHMARK_DEFAULTS = {
     "model": "",
+    "embedding_model": "",
     "system_prompt": "",
     "user_prompt": "",
     "temperature": 0.0,
@@ -28,6 +29,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS evaluate_benchmark_settings (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     model TEXT NOT NULL DEFAULT '',
+    embedding_model TEXT NOT NULL DEFAULT '',
     system_prompt TEXT NOT NULL DEFAULT '',
     user_prompt TEXT NOT NULL DEFAULT '',
     temperature REAL,
@@ -45,6 +47,11 @@ STORE = SQLiteStore(
     "DATABASE_PATH",
     default_path=PROJECT_ROOT / "instance" / "cairnmark.db",
     schema=SCHEMA,
+    columns={
+        "evaluate_benchmark_settings": {
+            "embedding_model": "TEXT NOT NULL DEFAULT ''",
+        },
+    },
 )
 
 
@@ -60,8 +67,9 @@ class EvaluateBenchmarkSettingsRepository:
             return dict(EVALUATE_BENCHMARK_DEFAULTS)
         row = self.store.fetch(
             """
-            SELECT model, system_prompt, user_prompt, temperature, top_p,
-                   top_k, seed, min_p, randomize_seed, create_log
+            SELECT model, embedding_model, system_prompt, user_prompt,
+                   temperature, top_p, top_k, seed, min_p,
+                   randomize_seed, create_log
             FROM evaluate_benchmark_settings WHERE id = 1
             """,
             one=True,
@@ -70,15 +78,16 @@ class EvaluateBenchmarkSettingsRepository:
             return dict(EVALUATE_BENCHMARK_DEFAULTS)
         return {
             "model": row[0] or "",
-            "system_prompt": row[1] or "",
-            "user_prompt": row[2] or "",
-            "temperature": row[3],
-            "top_p": row[4],
-            "top_k": row[5],
-            "seed": row[6],
-            "min_p": row[7],
-            "randomize_seed": bool(row[8]),
-            "create_log": bool(row[9]),
+            "embedding_model": row[1] or "",
+            "system_prompt": row[2] or "",
+            "user_prompt": row[3] or "",
+            "temperature": row[4],
+            "top_p": row[5],
+            "top_k": row[6],
+            "seed": row[7],
+            "min_p": row[8],
+            "randomize_seed": bool(row[9]),
+            "create_log": bool(row[10]),
         }
 
     def save(self, values):
@@ -94,22 +103,33 @@ class EvaluateBenchmarkSettingsRepository:
                 label = name.replace("_", " ").title()
                 raise ValueError(f"{label} is invalid.") from error
 
-        for name in ("model", "system_prompt", "user_prompt"):
+        for name in (
+            "model",
+            "embedding_model",
+            "system_prompt",
+            "user_prompt",
+        ):
             value = values.get(name, "")
             if not isinstance(value, str):
                 raise ValueError(f"{name.replace('_', ' ').title()} is invalid.")
-            saved[name] = value.strip() if name == "model" else value
+            saved[name] = (
+                value.strip()
+                if name in {"model", "embedding_model"}
+                else value
+            )
 
         saved["randomize_seed"] = bool(values.get("randomize_seed", False))
         saved["create_log"] = bool(values.get("create_log", False))
         self.store.execute(
             """
             INSERT INTO evaluate_benchmark_settings (
-                id, model, system_prompt, user_prompt, temperature, top_p,
-                top_k, seed, min_p, randomize_seed, create_log
-            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                id, model, embedding_model, system_prompt, user_prompt,
+                temperature, top_p, top_k, seed, min_p, randomize_seed,
+                create_log
+            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 model = excluded.model,
+                embedding_model = excluded.embedding_model,
                 system_prompt = excluded.system_prompt,
                 user_prompt = excluded.user_prompt,
                 temperature = excluded.temperature,
@@ -123,6 +143,7 @@ class EvaluateBenchmarkSettingsRepository:
             """,
             (
                 saved["model"],
+                saved["embedding_model"],
                 saved["system_prompt"],
                 saved["user_prompt"],
                 saved["temperature"],

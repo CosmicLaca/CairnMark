@@ -12,6 +12,7 @@
             min_p: "[data-evaluate-benchmark-min-p]",
         },
         textFields: {
+            embedding_model: "#evaluate-benchmark-embedding-model",
             system_prompt: "#evaluate-benchmark-system-prompt",
             user_prompt: "#evaluate-benchmark-user-prompt",
         },

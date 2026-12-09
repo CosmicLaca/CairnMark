@@ -489,6 +489,14 @@
     min-width: 0;
 }
 
+.benchmark-evaluation-main .benchmark-setup-fields,
+.benchmark-evaluation-main .field-group,
+.benchmark-evaluation-main .select-shell,
+.benchmark-evaluation-main .select-shell select {
+    min-width: 0;
+    max-width: 100%;
+}
+
 #evaluate-benchmark-status {
     display: flex;
     align-items: center;

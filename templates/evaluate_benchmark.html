@@ -220,6 +220,19 @@
         {% endif %}
       </div>
 
+      <div class="field-group">
+        <label for="evaluate-benchmark-embedding-model">Embedding model</label>
+        <span class="field-hint">Optional local model used when an evaluation category requires semantic comparison.</span>
+        <div class="select-shell">
+          <select id="evaluate-benchmark-embedding-model" name="embedding_model">
+            <option value="">No embedding model selected</option>
+            {% for embedding_model in embedding_models %}
+              <option value="{{ embedding_model.path }}"{% if evaluate_benchmark_settings.embedding_model == embedding_model.path %} selected{% endif %}>{{ embedding_model.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
       <hr class="create-benchmark-separator">
 
       <fieldset class="field-group prompt-field" data-prompts>

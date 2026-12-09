@@ -46,6 +46,7 @@ from services.benchmark_llm_evaluation import (
     BenchmarkLlmEvaluationService,
 )
 from services.chat_requests import ChatRequestWorkflow
+from services.chat_tags import discover_embedding_models
 from services.model_providers import (
     ModelProviderService,
     ProviderCatalogError,
@@ -229,6 +230,13 @@ class BenchmarkController:
         )
         settings = EVALUATE_BENCHMARK_SETTINGS.get()
         context["evaluate_benchmark_settings"] = settings
+        try:
+            context["embedding_models"] = discover_embedding_models(current_app)
+        except OSError:
+            current_app.logger.exception(
+                "Could not discover evaluation embedding models"
+            )
+            context["embedding_models"] = []
         context["evaluate_system_prompt"] = (
             settings["system_prompt"]
             or read_prompt_template("evaluate_benchmark-SYSTEM.md")
@@ -246,6 +254,7 @@ class BenchmarkController:
             saved = {
                 **self._validate_generation_parameters(data),
                 "model": data.get("model", ""),
+                "embedding_model": data.get("embedding_model", ""),
                 "system_prompt": data.get("system_prompt", ""),
                 "user_prompt": data.get("user_prompt", ""),
                 "randomize_seed": bool(data.get("randomize_seed", False)),
