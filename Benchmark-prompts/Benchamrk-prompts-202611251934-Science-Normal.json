@@ -3,24 +3,58 @@
     "Math": {
       "benchmarks": [
         {
-          "request": "A rectangle has a length of 12 cm and a width of 5 cm. What is the perimeter of the rectangle?",
-          "response": "34 cm",
-          "answer_type": "exact",
           "accepted_answers": [
             "34"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "34 cm",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 6
+            },
+            {
+              "model_answer": " 34 cm",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 5
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "34 cm",
+              "response_time": 18
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "A rectangle has a length of 12 cm and a width of 5 cm. What is the perimeter of the rectangle?",
+          "response": "34 cm"
         },
         {
-          "request": "Solve the equation for x: 3x + 5 = 14.",
-          "response": "3",
-          "answer_type": "exact",
           "accepted_answers": [
             "3"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "x = 2",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " 3",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "3",
+              "response_time": 16
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "Solve the equation for x: 3x + 5 = 14.",
+          "response": "3"
         }
       ]
     }
@@ -29,33 +63,64 @@
     "Math formulas": {
       "benchmarks": [
         {
-          "request": "What is the formula for the Pythagorean theorem, relating the sides of a right-angled triangle?",
-          "response": "a^2 + b^2 = c^2",
-          "answer_type": "exact",
           "accepted_answers": [
             "b^2 + a^2 = c^2",
             "c^2 = a^2 + b^2"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "a² + b² = c²",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " a^2 + b^2 = c^2",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "a^2 + b^2 = c^2",
+              "response_time": 13
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is the formula for the Pythagorean theorem, relating the sides of a right-angled triangle?",
+          "response": "a^2 + b^2 = c^2"
         },
         {
-          "request": "What is the quadratic formula used to solve for x in a quadratic equation of the form ax^2 + bx + c = 0?",
-          "response": "x = (-b \\pm \\sqrt{b^2 - 4ac}) / (2a)",
-          "answer_type": "exact",
           "accepted_answers": [
             "x = (-b \\pm \\sqrt{b^2 - 4ac}) / (2a)",
             "x = [-b \\pm \\sqrt{b^2 - 4ac}] / (2a)",
             "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
             "x = (-b ± sqrt(b^2 - 4ac)) / (2a)"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "x = (-b ± √(b^2 - 4ac)) / 2a",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": " x = (-b ± √(b^2 - 4ac)) / (2a)",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 1
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "x = (-b ± sqrt(b^2 - 4ac)) / 2a",
+              "response_time": 11
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is the quadratic formula used to solve for x in a quadratic equation of the form ax^2 + bx + c = 0?",
+          "response": "x = (-b \\pm \\sqrt{b^2 - 4ac}) / (2a)"
         },
         {
-          "request": "What is the formula used to calculate the area of a circle?",
-          "response": "A = πr^2",
-          "answer_type": "exact",
           "accepted_answers": [
             "A = πr^2",
             "πr^2",
@@ -64,13 +129,30 @@
             "A = pi r^2",
             "pi r^2"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "A = πr²",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " A = πr²",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "A = pi r^2",
+              "response_time": 55
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is the formula used to calculate the area of a circle?",
+          "response": "A = πr^2"
         },
         {
-          "request": "What is the quadratic formula used to solve for the roots of a quadratic equation in the form ax^2 + bx + c = 0?",
-          "response": "x = (-b \\pm \\sqrt{b^2 - 4ac}) / 2a",
-          "answer_type": "exact",
           "accepted_answers": [
             "x = (-b \\pm \\sqrt{b^2 - 4ac}) / 2a",
             "x = [-b \\pm \\sqrt{b^2 - 4ac}] / 2a",
@@ -78,13 +160,30 @@
             "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
             "x = (-b ± sqrt(b^2 - 4ac)) / 2a"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "x = (-b ± √(b² - 4ac)) / 2a",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": " x = (-b ± √(b^2 - 4ac)) / (2a)",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 1
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "x = (-b ± sqrt(b^2 - 4ac)) / 2a",
+              "response_time": 24
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is the quadratic formula used to solve for the roots of a quadratic equation in the form ax^2 + bx + c = 0?",
+          "response": "x = (-b \\pm \\sqrt{b^2 - 4ac}) / 2a"
         },
         {
-          "request": "What is the formula used to calculate the area (A) of a circle with radius (r)?",
-          "response": "A = \\pi r^2",
-          "answer_type": "exact",
           "accepted_answers": [
             "A = \\pi r^2",
             "Area = \\pi r^2",
@@ -94,21 +193,58 @@
             "\\pi r^2",
             "π r^2"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "A = πr²",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " A = πr²",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "A = π r^2",
+              "response_time": 39
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is the formula used to calculate the area (A) of a circle with radius (r)?",
+          "response": "A = \\pi r^2"
         },
         {
-          "request": "What is the formula for the area (A) of a circle given its radius (r)?",
-          "response": "A = \\pi r^2",
-          "answer_type": "exact",
           "accepted_answers": [
             "A = pi r^2",
             "A = \\pi r^2",
             "A = π r^2",
             "A = πr^2"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "A = πr^2",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": " A = πr²",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "A = pi r^2",
+              "response_time": 12
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is the formula for the area (A) of a circle given its radius (r)?",
+          "response": "A = \\pi r^2"
         }
       ]
     }
@@ -117,53 +253,121 @@
     "Physics": {
       "benchmarks": [
         {
-          "request": "A box with a mass of 5 kg accelerates at 4 m/s². What is the net force applied to the box?",
-          "response": "20 N",
-          "answer_type": "exact",
           "accepted_answers": [
             "20",
             "20 N",
             "20 Newtons"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "20 N",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " 20 N",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "20 N",
+              "response_time": 15
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": 0.01,
-          "key_points": []
+          "request": "A box with a mass of 5 kg accelerates at 4 m/s². What is the net force applied to the box?",
+          "response": "20 N"
         },
         {
-          "request": "A net force of 50 Newtons is applied to an object with a mass of 10 kilograms. What is the resulting acceleration?",
-          "response": "5 m/s^2",
-          "answer_type": "exact",
           "accepted_answers": [
             "5 m/s^2",
             "5.0 m/s^2",
             "5",
             "5 meters per second squared"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "2.5 meters per second squared",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " 5 m/s^2",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "5 m/s^2",
+              "response_time": 25
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": 0.01,
-          "key_points": []
+          "request": "A net force of 50 Newtons is applied to an object with a mass of 10 kilograms. What is the resulting acceleration?",
+          "response": "5 m/s^2"
         },
         {
-          "request": "In the context of free fall (ignoring air resistance), describe how gravitational potential energy and kinetic energy change as an object falls, and what happens to the total mechanical energy.",
-          "response": "As an object falls, its gravitational potential energy decreases because its height is decreasing. Simultaneously, its kinetic energy increases because its speed is increasing. This conversion means the total mechanical energy remains constant throughout the fall.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "As an object falls, its gravitational potential energy decreases while its kinetic energy increases. The total mechanical energy remains constant.",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": " As an object falls in free fall, gravitational potential energy decreases while kinetic energy increases, and total mechanical energy remains constant.",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 1
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "As the object falls, gravitational potential energy decreases and kinetic energy increases, while the total mechanical energy remains constant.",
+              "response_time": 23
+            }
+          ],
           "key_points": [
             "Gravitational potential energy decreases as the object falls.",
             "Kinetic energy increases as the object falls.",
             "The total mechanical energy remains constant (in the absence of non-conservative forces)."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "In the context of free fall (ignoring air resistance), describe how gravitational potential energy and kinetic energy change as an object falls, and what happens to the total mechanical energy.",
+          "response": "As an object falls, its gravitational potential energy decreases because its height is decreasing. Simultaneously, its kinetic energy increases because its speed is increasing. This conversion means the total mechanical energy remains constant throughout the fall."
         },
         {
-          "request": "State Newton's First Law of Motion and explain the concept of inertia in this context.",
-          "response": "Newton's First Law states that an object at rest stays at rest, and an object in motion stays in motion with the same speed and in the same direction unless acted upon by an unbalanced external force. Inertia is the property of an object to resist changes in its state of motion.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Newton's First Law: An object at rest stays at rest and an object in motion stays in motion with the same speed and in the same direction unless acted upon by an unbalanced force.\n\nInertia: Inertia is the resistance of any physical object to a change in its velocity, including changes to the object's speed or direction. It is the tendency of an object to maintain its current state of motion.",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 3
+            },
+            {
+              "model_answer": " An object at rest stays at rest, and an object in motion stays in motion with the same speed and direction unless acted upon by an unbalanced force.",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 1
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "Newton's First Law of Motion states that an object remains at rest or in uniform motion in a straight line unless acted upon by an external force. Inertia is the inherent property of an object that resists any change in its state of motion or rest.",
+              "response_time": 25
+            }
+          ],
           "key_points": [
             "An object maintains its state of motion (rest or constant velocity) unless acted upon by an external force.",
             "Inertia is the property that causes an object to resist changes in its state of motion.",
             "An unbalanced external force is required to change the object's motion."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "State Newton's First Law of Motion and explain the concept of inertia in this context.",
+          "response": "Newton's First Law states that an object at rest stays at rest, and an object in motion stays in motion with the same speed and in the same direction unless acted upon by an unbalanced external force. Inertia is the property of an object to resist changes in its state of motion."
         }
       ]
     }
@@ -172,99 +376,235 @@
     "Biology": {
       "benchmarks": [
         {
-          "request": "What are the primary inputs and outputs of photosynthesis, and what is the main purpose of this process for plants?",
-          "response": "Photosynthesis uses carbon dioxide and water as inputs, producing glucose (a sugar) and oxygen as outputs. Its main purpose is to convert light energy into chemical energy stored in glucose.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Primary inputs: Carbon dioxide (CO2), water (H2O). Primary outputs: Glucose (C6H12O6), oxygen (O2). Main purpose: Energy production and growth for plants.",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 2
+            },
+            {
+              "model_answer": " Carbon dioxide, water; glucose, oxygen\n\n(photosynthesis converts CO2 and H2O into glucose and oxygen, primarily for energy storage)",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 1
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "The primary inputs are carbon dioxide, water, and light energy, resulting in glucose and oxygen. This process provides plants with chemical energy for growth and releases oxygen.",
+              "response_time": 68
+            }
+          ],
           "key_points": [
             "Photosynthesis uses carbon dioxide and water as inputs.",
             "The main outputs are glucose and oxygen.",
             "The process converts light energy into chemical energy."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "What are the primary inputs and outputs of photosynthesis, and what is the main purpose of this process for plants?",
+          "response": "Photosynthesis uses carbon dioxide and water as inputs, producing glucose (a sugar) and oxygen as outputs. Its main purpose is to convert light energy into chemical energy stored in glucose."
         },
         {
-          "request": "What are the primary reactants (inputs) and products (outputs) of photosynthesis?",
-          "response": "The primary reactants are carbon dioxide and water, and the primary products are glucose and oxygen.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Primary reactants (inputs): Carbon dioxide (CO₂), water (H₂O)\n\nPrimary products (outputs): Glucose (C₆H₁₂O₆), oxygen (O₂)",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 2
+            },
+            {
+              "model_answer": " Carbon dioxide, water; glucose, oxygen",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "Reactants: carbon dioxide and water; Products: glucose and oxygen",
+              "response_time": 83
+            }
+          ],
           "key_points": [
             "Carbon dioxide and water are the primary reactants.",
             "Glucose (or sugar) is a primary product.",
             "Oxygen is a primary product."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "What are the primary reactants (inputs) and products (outputs) of photosynthesis?",
+          "response": "The primary reactants are carbon dioxide and water, and the primary products are glucose and oxygen."
         },
         {
-          "request": "What are the primary reactants (inputs) and products (outputs) of photosynthesis?",
-          "response": "Photosynthesis uses carbon dioxide and water as reactants, and it produces glucose (sugar) and oxygen as products.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Primary reactants (inputs): Carbon dioxide (CO₂), water (H₂O)\n\nProducts (outputs): Glucose (C₆H₁₂O₆), oxygen (O₂)",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": " CO2, H2O, C6H12O6, O2",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "Reactants are carbon dioxide and water; products are glucose and oxygen.",
+              "response_time": 86
+            }
+          ],
           "key_points": [
             "The reactants include carbon dioxide and water.",
             "The process converts these reactants using light energy.",
             "The primary products are glucose (a sugar) and oxygen."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "What are the primary reactants (inputs) and products (outputs) of photosynthesis?",
+          "response": "Photosynthesis uses carbon dioxide and water as reactants, and it produces glucose (sugar) and oxygen as products."
         },
         {
-          "request": "What is the primary function of mitochondria in a eukaryotic cell?",
-          "response": "Mitochondria are often called the powerhouses of the cell because they are the site of cellular respiration, which generates the majority of the cell's energy in the form of ATP.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Energy production",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " ATP production",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "ATP production",
+              "response_time": 93
+            }
+          ],
           "key_points": [
             "Mitochondria are known as the powerhouses of the cell.",
             "They are the primary site of cellular respiration.",
             "Their main function is to produce ATP (adenosine triphosphate) for cellular energy."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "What is the primary function of mitochondria in a eukaryotic cell?",
+          "response": "Mitochondria are often called the powerhouses of the cell because they are the site of cellular respiration, which generates the majority of the cell's energy in the form of ATP."
         },
         {
-          "request": "What is the primary function of photosynthesis in plants, and what are the main inputs and outputs?",
-          "response": "Photosynthesis converts light energy into chemical energy (glucose). The main inputs are carbon dioxide and water, and the main outputs are glucose and oxygen.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Primary function: Produce glucose and oxygen.\n\nMain inputs: Carbon dioxide, water.\n\nMain outputs: Glucose, oxygen.",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": " Energy production, carbon dioxide, water, oxygen",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "The primary function is to convert light energy into chemical energy (glucose). Inputs are carbon dioxide, water, and sunlight. Outputs are glucose and oxygen.",
+              "response_time": 25
+            }
+          ],
           "key_points": [
             "Photosynthesis converts light energy into chemical energy (glucose).",
             "Carbon dioxide and water are the main inputs.",
             "Glucose and oxygen are the main outputs."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "What is the primary function of photosynthesis in plants, and what are the main inputs and outputs?",
+          "response": "Photosynthesis converts light energy into chemical energy (glucose). The main inputs are carbon dioxide and water, and the main outputs are glucose and oxygen."
         },
         {
-          "request": "What is the primary function of the mitochondria in a eukaryotic cell?",
-          "response": "The mitochondria is responsible for cellular respiration, which generates the majority of the cell's energy in the form of ATP.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Energy production",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " ATP production",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 1
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "ATP production",
+              "response_time": 29
+            }
+          ],
           "key_points": [
             "It performs cellular respiration.",
             "It generates adenosine triphosphate (ATP)."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "What is the primary function of the mitochondria in a eukaryotic cell?",
+          "response": "The mitochondria is responsible for cellular respiration, which generates the majority of the cell's energy in the form of ATP."
         },
         {
-          "request": "What is the primary function of mitochondria in a eukaryotic cell, and what process is involved?",
-          "response": "Mitochondria are often called the powerhouse of the cell because their primary function is to generate most of the cell's supply of adenosine triphosphate (ATP). This energy is produced through cellular respiration.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Primary function: Produce energy (ATP) via cellular respiration.",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": " ATP production through cellular respiration.",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "To produce ATP through cellular respiration.",
+              "response_time": 56
+            }
+          ],
           "key_points": [
             "Mitochondria are the powerhouse of the cell.",
             "Their primary function is to generate ATP.",
             "This energy production occurs via cellular respiration."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "What is the primary function of mitochondria in a eukaryotic cell, and what process is involved?",
+          "response": "Mitochondria are often called the powerhouse of the cell because their primary function is to generate most of the cell's supply of adenosine triphosphate (ATP). This energy is produced through cellular respiration."
         },
         {
-          "request": "How do plants use sunlight to produce food?",
-          "response": "Plants absorb carbon dioxide and water, and using energy from sunlight captured by chlorophyll, they convert these into glucose (sugar) and release oxygen.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Plants convert sunlight into chemical energy via photosynthesis, using carbon dioxide and water to produce glucose and oxygen.",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": " Photosynthesis",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "Plants use photosynthesis to convert sunlight, water, and carbon dioxide into glucose.",
+              "response_time": 37
+            }
+          ],
           "key_points": [
             "Plants absorb carbon dioxide and water.",
             "Sunlight energy captured by chlorophyll drives the process.",
             "The products of photosynthesis are glucose (food) and oxygen."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "How do plants use sunlight to produce food?",
+          "response": "Plants absorb carbon dioxide and water, and using energy from sunlight captured by chlorophyll, they convert these into glucose (sugar) and release oxygen."
         }
       ]
     }
@@ -273,55 +613,120 @@
     "Genetics": {
       "benchmarks": [
         {
-          "request": "Explain the difference between an organism's genotype and its phenotype.",
-          "response": "Genotype is the specific genetic makeup, or the set of alleles, an organism possesses. Phenotype is the observable physical trait that results from that genetic makeup.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Genotype refers to an organism's complete set of genes, while phenotype encompasses the observable traits and characteristics of an organism resulting from the interaction of its genotype with the environment.",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": " Genotype: genetic makeup, Phenotype: expressed traits",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 1
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "Genotype is the genetic makeup of an organism, whereas phenotype is the observable physical characteristics resulting from the interaction between the genotype and the environment.",
+              "response_time": 44
+            }
+          ],
           "key_points": [
             "Genotype refers to the organism's specific genetic makeup or alleles.",
             "Phenotype refers to the observable physical trait.",
             "The phenotype is determined by the genotype."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "Explain the difference between an organism's genotype and its phenotype.",
+          "response": "Genotype is the specific genetic makeup, or the set of alleles, an organism possesses. Phenotype is the observable physical trait that results from that genetic makeup."
         },
         {
-          "request": "In pea plants, T represents the allele for tallness (dominant) and t represents the allele for shortness (recessive). If a heterozygous tall plant (Tt) is crossed with a short plant (tt), what is the expected genotypic ratio of the offspring?",
-          "response": "1:1",
-          "answer_type": "exact",
           "accepted_answers": [
             "1 Tt : 1 tt",
             "1:1"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "1:2",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " 1:1",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "1 Tt : 1 tt",
+              "response_time": 327
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "In pea plants, T represents the allele for tallness (dominant) and t represents the allele for shortness (recessive). If a heterozygous tall plant (Tt) is crossed with a short plant (tt), what is the expected genotypic ratio of the offspring?",
+          "response": "1:1"
         },
         {
-          "request": "Explain the difference between a homozygous individual and a heterozygous individual in genetics.",
-          "response": "A homozygous individual has two identical alleles for a specific gene, while a heterozygous individual has two different alleles for that same gene.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "A homozygous individual has identical alleles for a particular gene, while a heterozygous individual has two different alleles for that gene.",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": " Dominant allele pairs, recessive allele pairs.",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "A homozygous individual has two identical alleles for a gene, while a heterozygous individual has two different alleles.",
+              "response_time": 66
+            }
+          ],
           "key_points": [
             "Homozygous individuals possess two identical alleles for a trait.",
             "Heterozygous individuals possess two different alleles for a trait."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "Explain the difference between a homozygous individual and a heterozygous individual in genetics.",
+          "response": "A homozygous individual has two identical alleles for a specific gene, while a heterozygous individual has two different alleles for that same gene."
         },
         {
-          "request": "Define the terms 'allele' and 'dominant allele' in the context of Mendelian genetics.",
-          "response": "An allele is one of two or more alternative forms of a gene. A dominant allele is one that expresses its trait even when only one copy is present.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "Allele: A variant form of a gene that determines a specific trait.\n\nDominant allele: An allele that masks the expression of a recessive allele when paired with it, resulting in the dominant trait being expressed.",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 2
+            },
+            {
+              "model_answer": " An allele is a variant form of a gene, while a dominant allele is an allele that expresses its phenotype even when paired with a different allele.",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 1
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "An allele is a variant form of a gene. A dominant allele is a variant that masks the expression of a recessive allele when only one copy is present.",
+              "response_time": 49
+            }
+          ],
           "key_points": [
             "An allele is an alternative form of a gene.",
             "A dominant allele expresses its trait.",
             "It expresses the trait even if only one copy is present."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "Define the terms 'allele' and 'dominant allele' in the context of Mendelian genetics.",
+          "response": "An allele is one of two or more alternative forms of a gene. A dominant allele is one that expresses its trait even when only one copy is present."
         },
         {
-          "request": "In Mendelian genetics, if an individual is heterozygous (Aa) for a dominant trait and is crossed with an individual that is homozygous recessive (aa), what is the expected phenotypic ratio of the offspring?",
-          "response": "1:1",
-          "answer_type": "exact",
           "accepted_answers": [
             "1/2 dominant, 1/2 recessive",
             "1:1 dominant to recessive",
@@ -329,19 +734,56 @@
             "50% dominant, 50% recessive",
             "1:1 (dominant:recessive)"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "3:1",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " 1:1",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "1:1",
+              "response_time": 61
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "In Mendelian genetics, if an individual is heterozygous (Aa) for a dominant trait and is crossed with an individual that is homozygous recessive (aa), what is the expected phenotypic ratio of the offspring?",
+          "response": "1:1"
         },
         {
-          "request": "In Mendelian genetics, what term describes an allele that is always expressed when present, even if only one copy is carried?",
-          "response": "Dominant",
-          "answer_type": "exact",
           "accepted_answers": [
             "Dominant",
             "Dominant allele"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "Dominant",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " dominant",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "dominant",
+              "response_time": 9
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "In Mendelian genetics, what term describes an allele that is always expressed when present, even if only one copy is carried?",
+          "response": "Dominant"
         }
       ]
     }
@@ -350,54 +792,122 @@
     "Chemistry": {
       "benchmarks": [
         {
-          "request": "What is the molecular geometry of methane (CH4)?",
-          "response": "Tetrahedral",
-          "answer_type": "exact",
           "accepted_answers": [
             "Tetrahedral",
             "tetrahedral",
             "Tetrahedral geometry",
             "tetrahedral geometry"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "Tetrahedral",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " Tetrahedral.",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "tetrahedral",
+              "response_time": 7
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What is the molecular geometry of methane (CH4)?",
+          "response": "Tetrahedral"
         },
         {
-          "request": "What type of chemical bond is typically formed when a metal reacts with a nonmetal?",
-          "response": "Ionic bond",
-          "answer_type": "exact",
           "accepted_answers": [
             "ionic bond",
             "ionic"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "Ionic bond",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " Ionic bond.",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "Ionic bond",
+              "response_time": 9
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What type of chemical bond is typically formed when a metal reacts with a nonmetal?",
+          "response": "Ionic bond"
         },
         {
-          "request": "How does the difference in electronegativity determine whether a chemical bond is ionic or covalent?",
-          "response": "When the electronegativity difference between two atoms is large, the bond is ionic because one atom pulls electrons away from the other. If the difference is small, the atoms share electrons, forming a covalent bond.",
-          "answer_type": "open",
           "accepted_answers": [],
-          "numeric_tolerance": null,
+          "answer_type": "open",
+          "answers": [
+            {
+              "model_answer": "A large difference in electronegativity (greater than 1.7) leads to ionic bonding, while a small difference (less than 1.7) results in covalent bonding.",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 1
+            },
+            {
+              "model_answer": " Greater electronegativity difference leads to ionic bonding; smaller difference leads to covalent bonding.",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 1
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "A large electronegativity difference indicates an ionic bond due to electron transfer, while a small difference indicates a covalent bond due to electron sharing.",
+              "response_time": 78
+            }
+          ],
           "key_points": [
             "A large electronegativity difference results in an ionic bond.",
             "Ionic bonds involve the transfer of electrons from one atom to another.",
             "A small electronegativity difference results in a covalent bond.",
             "Covalent bonds are formed when atoms share electrons."
-          ]
+          ],
+          "numeric_tolerance": null,
+          "request": "How does the difference in electronegativity determine whether a chemical bond is ionic or covalent?",
+          "response": "When the electronegativity difference between two atoms is large, the bond is ionic because one atom pulls electrons away from the other. If the difference is small, the atoms share electrons, forming a covalent bond."
         },
         {
-          "request": "What type of chemical bond is primarily found between hydrogen and oxygen atoms in a water molecule (H₂O)?",
-          "response": "Covalent",
-          "answer_type": "exact",
           "accepted_answers": [
             "Polar covalent",
             "Covalent",
             "Polar covalent bond",
             "Covalent bond"
           ],
+          "answer_type": "exact",
+          "answers": [
+            {
+              "model_answer": "Covalent bond",
+              "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
+              "response_time": 0
+            },
+            {
+              "model_answer": " Covalent bond",
+              "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
+              "response_time": 0
+            },
+            {
+              "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
+              "model_answer": "polar covalent bond",
+              "response_time": 103
+            }
+          ],
+          "key_points": [],
           "numeric_tolerance": null,
-          "key_points": []
+          "request": "What type of chemical bond is primarily found between hydrogen and oxygen atoms in a water molecule (H₂O)?",
+          "response": "Covalent"
         }
       ]
     }
