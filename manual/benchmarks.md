@@ -231,6 +231,24 @@ Formula division is kept inside the formula rather than being mistaken for compe
 - Embedding scores in the uncertainty band, low-confidence results, and negation mismatches are provisional `needs_review` results. Their score remains visible in the JSON, but they must be excluded from aggregates until manually resolved.
 - Completion reports the operational result without presenting the detailed score report; result analysis belongs to a separate future page.
 
+### 6.4 Embedding-assisted key-point evaluation
+
+This branch is used only when `answer_type` is `open` and `key_points` contains one or more values. The initial tested configuration uses the local `Qwen3-Embedding-0.6B` model through Sentence Transformers on CPU with `float32` values. Model files are loaded locally without downloading or executing remote model code, and vectors are always L2-normalized before cosine comparison.
+
+For each key point, the evaluator compares the key point with the answer's sentences. Both sides use the same contextual input:
+
+```text
+Category: {category}
+Q: {request}
+A: {key point or answer sentence}
+```
+
+The highest sentence similarity supplies soft coverage for that key point. The primary score is the mean key-point coverage and is combined with lexical token F1 according to the evaluation methodology. Missing critical numbers, acronyms, or named tokens can cap the score. Without an NLI model, a negation mismatch forces manual review rather than being treated as a confident semantic match.
+
+The local model is loaded once and benchmark objects are embedded in separate batches. This keeps memory bounded and lets the progress notice report genuinely completed answer and object counts while the embedding work runs. The tested Science benchmark processed 42 embedding-dependent answers across 14 objects with no backend errors.
+
+Only `score` is written into each JSON answer. The automatic state (`scored` or `needs_review`), confidence, key-point similarities, lexical score, critical-token findings, scorer version, calibration, and embedding model identity/hash are stored in `benchmark_metadata.evaluation_data`. Consequently, `needs_review` is not visible in the benchmark JSON. The future result view must read this database audit state, label provisional rows, and exclude them from aggregates until a manual decision exists.
+
 ---
 
 ## 7. File expectations
@@ -286,5 +304,6 @@ The embedding branch currently requires a calibrated local model and does not us
 | **Auto review** is disabled for one item | That item already contains an evaluation `score`. Evaluated references are locked against later automatic changes. |
 | Evaluation skips an answer | Any existing `score` key is treated as already processed, including `"score": null`. |
 | Detailed open evaluation reports an uncalibrated model | Select `Qwen3-Embedding-0.6B`. Thresholds cannot safely be shared between embedding models. |
+| A scored JSON answer does not show `needs_review` | This state is stored in database evaluation metadata, not in the benchmark JSON. It will be displayed by the planned result view. |
 | Evaluation stops after **Abort** | This is expected. Scores already written before the abort remain in the file, and a later run skips them. |
 | **Use LoRA** is missing | The selected model has no saved LoRA settings. Set them up in the chat (chat.md, section 1.4). |
