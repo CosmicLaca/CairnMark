@@ -332,11 +332,7 @@ class BenchmarkEmbeddingEvaluationService:
 
         texts = []
         layouts = []
-        prepared_count = 0
-        for item_position, (topic, item_index, item, answers) in enumerate(
-            matches,
-            1,
-        ):
+        for topic, item_index, item, answers in matches:
             request = str(item.get("request") or "")
             key_points = [
                 point.strip()
@@ -348,7 +344,7 @@ class BenchmarkEmbeddingEvaluationService:
                 _context_text(category, request, point) for point in key_points
             )
             answer_layouts = []
-            for answer_position, (answer_index, answer) in enumerate(answers, 1):
+            for answer_index, answer in answers:
                 clean_answer, _tag_found, clean_flag = _clean_answer(
                     str(answer.get("model_answer") or "")
                 )
@@ -369,33 +365,63 @@ class BenchmarkEmbeddingEvaluationService:
                         len(segments),
                     )
                 )
-                prepared_count += 1
-                progress(
-                    {
-                        "stage": "preparing",
-                        "current": prepared_count,
-                        "total": total_count,
-                        "item_position": item_position,
-                        "item_count": len(matches),
-                        "processed_item_count": (
-                            item_position
-                            if answer_position == len(answers)
-                            else item_position - 1
-                        ),
-                        "topic": topic,
-                        "item_index": item_index,
-                        "answer_index": answer_index,
-                        "model_name": str(answer.get("model_name") or ""),
-                    }
-                )
             layouts.append(
                 (topic, item_index, item, key_start, len(key_points), answer_layouts)
             )
 
         backend_error = None
         try:
-            vectors = self.embeddings.embed(texts, model_name)
             evaluator = self.embeddings.metadata(model_name)
+            vector_batches = []
+            prepared_count = 0
+            for item_position, layout in enumerate(layouts, 1):
+                (
+                    topic,
+                    item_index,
+                    _item,
+                    key_start,
+                    key_count,
+                    answer_layouts,
+                ) = layout
+                item_end = max(
+                    [key_start + key_count]
+                    + [
+                        segment_start + segment_count
+                        for (
+                            _answer_index,
+                            _answer,
+                            _clean_answer,
+                            _clean_flag,
+                            segment_start,
+                            segment_count,
+                        ) in answer_layouts
+                    ]
+                )
+                vector_batches.append(
+                    self.embeddings.embed(texts[key_start:item_end], model_name)
+                )
+                for answer_position, answer_layout in enumerate(answer_layouts, 1):
+                    answer_index, answer = answer_layout[:2]
+                    prepared_count += 1
+                    progress(
+                        {
+                            "stage": "preparing",
+                            "current": prepared_count,
+                            "total": total_count,
+                            "item_position": item_position,
+                            "item_count": len(layouts),
+                            "processed_item_count": (
+                                item_position
+                                if answer_position == len(answer_layouts)
+                                else item_position - 1
+                            ),
+                            "topic": topic,
+                            "item_index": item_index,
+                            "answer_index": answer_index,
+                            "model_name": str(answer.get("model_name") or ""),
+                        }
+                    )
+            vectors = np.concatenate(vector_batches, axis=0)
         except LocalEmbeddingError as error:
             vectors = None
             backend_error = str(error)
