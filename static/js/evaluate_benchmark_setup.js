@@ -80,8 +80,10 @@
             : "benchmark object";
         const answer = `${event.current || 0} / ${event.total || 0}`;
         const model = event.model_name ? ` — ${event.model_name}` : "";
-        if (event.stage === "prepared") {
-            return `Preparing ${event.total} answers in ${event.item_count} benchmark objects…`;
+        if (event.stage === "prepared" || event.stage === "preparing") {
+            const processedAnswers = event.current || 0;
+            const processedObjects = event.processed_item_count || 0;
+            return `Preparing ${event.total} / ${processedAnswers} answers in ${event.item_count} / ${processedObjects} benchmark objects…`;
         }
         if (event.stage === "scored") {
             return `Scored ${answer}, ${event.topic} ${object}${model}: ${event.score}`;
