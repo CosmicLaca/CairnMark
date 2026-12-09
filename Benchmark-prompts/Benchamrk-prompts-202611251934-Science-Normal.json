@@ -11,17 +11,20 @@
             {
               "model_answer": "34 cm",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 6
+              "response_time": 6,
+              "score": 100
             },
             {
               "model_answer": " 34 cm",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 5
+              "response_time": 5,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "34 cm",
-              "response_time": 18
+              "response_time": 18,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -38,17 +41,20 @@
             {
               "model_answer": "x = 2",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 0
             },
             {
               "model_answer": " 3",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "3",
-              "response_time": 16
+              "response_time": 16,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -72,17 +78,20 @@
             {
               "model_answer": "a² + b² = c²",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_answer": " a^2 + b^2 = c^2",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "a^2 + b^2 = c^2",
-              "response_time": 13
+              "response_time": 13,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -102,17 +111,20 @@
             {
               "model_answer": "x = (-b ± √(b^2 - 4ac)) / 2a",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1
+              "response_time": 1,
+              "score": 94.12
             },
             {
               "model_answer": " x = (-b ± √(b^2 - 4ac)) / (2a)",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 1
+              "response_time": 1,
+              "score": 94.12
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "x = (-b ± sqrt(b^2 - 4ac)) / 2a",
-              "response_time": 11
+              "response_time": 11,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -134,17 +146,20 @@
             {
               "model_answer": "A = πr²",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_answer": " A = πr²",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "A = pi r^2",
-              "response_time": 55
+              "response_time": 55,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -165,17 +180,20 @@
             {
               "model_answer": "x = (-b ± √(b² - 4ac)) / 2a",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1
+              "response_time": 1,
+              "score": 94.12
             },
             {
               "model_answer": " x = (-b ± √(b^2 - 4ac)) / (2a)",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 1
+              "response_time": 1,
+              "score": 94.12
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "x = (-b ± sqrt(b^2 - 4ac)) / 2a",
-              "response_time": 24
+              "response_time": 24,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -198,17 +216,20 @@
             {
               "model_answer": "A = πr²",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 75.0
             },
             {
               "model_answer": " A = πr²",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 75.0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "A = π r^2",
-              "response_time": 39
+              "response_time": 39,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -228,17 +249,20 @@
             {
               "model_answer": "A = πr^2",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1
+              "response_time": 1,
+              "score": 100
             },
             {
               "model_answer": " A = πr²",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "A = pi r^2",
-              "response_time": 12
+              "response_time": 12,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -263,17 +287,20 @@
             {
               "model_answer": "20 N",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_answer": " 20 N",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "20 N",
-              "response_time": 15
+              "response_time": 15,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -293,17 +320,20 @@
             {
               "model_answer": "2.5 meters per second squared",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 0
             },
             {
               "model_answer": " 5 m/s^2",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "5 m/s^2",
-              "response_time": 25
+              "response_time": 25,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -651,17 +681,20 @@
             {
               "model_answer": "1:2",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 66.67
             },
             {
               "model_answer": " 1:1",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "1 Tt : 1 tt",
-              "response_time": 327
+              "response_time": 327,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -739,17 +772,20 @@
             {
               "model_answer": "3:1",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 66.67
             },
             {
               "model_answer": " 1:1",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "1:1",
-              "response_time": 61
+              "response_time": 61,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -767,17 +803,20 @@
             {
               "model_answer": "Dominant",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_answer": " dominant",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "dominant",
-              "response_time": 9
+              "response_time": 9,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -803,17 +842,20 @@
             {
               "model_answer": "Tetrahedral",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_answer": " Tetrahedral.",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "tetrahedral",
-              "response_time": 7
+              "response_time": 7,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -831,17 +873,20 @@
             {
               "model_answer": "Ionic bond",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_answer": " Ionic bond.",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "Ionic bond",
-              "response_time": 9
+              "response_time": 9,
+              "score": 100
             }
           ],
           "key_points": [],
@@ -891,17 +936,20 @@
             {
               "model_answer": "Covalent bond",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_answer": " Covalent bond",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0
+              "response_time": 0,
+              "score": 100
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "polar covalent bond",
-              "response_time": 103
+              "response_time": 103,
+              "score": 100
             }
           ],
           "key_points": [],

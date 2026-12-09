@@ -20,7 +20,7 @@ from services.benchmark_evaluation_routing import (
 )
 
 
-SCORER_VERSION = "deterministic-v1.2.1"
+SCORER_VERSION = "deterministic-v1.2.2"
 EXACT_METHOD = "exact.token_match"
 EXACT_FUZZY_METHOD = "exact.difflib"
 EXACT_LITERAL_METHOD = "exact.structured_literal"
@@ -58,14 +58,23 @@ COMPLETE_THINK_PATTERN = re.compile(r"<think>.*?</think>", re.I | re.S)
 OPEN_THINK_PATTERN = re.compile(r"<think>", re.I)
 CLOSING_THINK_PREFIX_PATTERN = re.compile(r"^.*?</think>", re.I | re.S)
 FINAL_ANSWER_PATTERN = re.compile(r"final answer\s*[:：]\s*", re.I)
-ALTERNATIVE_PATTERN = re.compile(r"\s+/\s+|\bor\b", re.I)
+WORD_ALTERNATIVE_PATTERN = re.compile(r"\bor\b", re.I)
+SLASH_ALTERNATIVE_PATTERN = re.compile(r"\s+/\s+")
 NUMERIC_PATTERN = re.compile(
-    r"(?<![A-Za-z_\d.])-?(?:\d{1,3}(?:,\d{3})+|\d+)"
+    r"(?<![A-Za-z_\d.^])-?(?:\d{1,3}(?:,\d{3})+|\d+)"
     r"(?:\.\d+)?(?:e[+-]?\d+)?(?:\s*/\s*-?\d+)?%?",
     re.I,
 )
 UNIT_GROUPS = {
-    "m/s2": {"m/s2", "m/s^2", "m/s²"},
+    "m/s2": {
+        "m/s2",
+        "m/s^2",
+        "m/s²",
+        "meter per second squared",
+        "meters per second squared",
+        "metre per second squared",
+        "metres per second squared",
+    },
     "km/h": {"km/h", "kph"},
     "celsius": {"°c", "celsius"},
     "%": {"%"},
@@ -132,6 +141,26 @@ def _tokens(text):
 
 def _strip_assignment(text):
     return re.sub(r"^\s*[A-Za-z]\w*\s*=\s*", "", text)
+
+
+def _looks_like_formula(text):
+    if re.search(r"[=^√±]|\\(?:frac|sqrt|pm)\b", text, re.I):
+        return True
+    if not re.fullmatch(r"[\s\dA-Za-z_().+\-*/%^]+", text):
+        return False
+    return len(re.findall(r"[A-Za-z]{2,}", text)) <= 1
+
+
+def _split_competing_answers(text):
+    alternatives = []
+    for word_part in WORD_ALTERNATIVE_PATTERN.split(text):
+        slash_parts = (
+            [word_part]
+            if _looks_like_formula(word_part)
+            else SLASH_ALTERNATIVE_PATTERN.split(word_part)
+        )
+        alternatives.extend(part.strip() for part in slash_parts if part.strip())
+    return alternatives
 
 
 def _token_f1(reference, answer):
@@ -371,7 +400,7 @@ def _score_exact_numeric(answer, reference):
     expected = _standalone_numeric_value(reference)
     if expected is None:
         return None
-    if ALTERNATIVE_PATTERN.search(answer):
+    if len(_split_competing_answers(answer)) > 1:
         return None
     occurrences = _numeric_occurrences(answer, "en")
     distinct = {occurrence[0] for occurrence in occurrences}
@@ -477,11 +506,7 @@ def score_exact_answer(reference, answer, accepted_answers=(), key_points=()):
         if score is None or score == 100:
             return evaluation
         special_evaluations.append(evaluation)
-    alternatives = [
-        part.strip()
-        for part in ALTERNATIVE_PATTERN.split(cleaned)
-        if part.strip()
-    ]
+    alternatives = _split_competing_answers(cleaned)
     if len(alternatives) > 1:
         matches = [
             _match_exact_candidate(alternative, candidates)
@@ -619,28 +644,25 @@ def _numeric_occurrences(text, locale="en"):
     return occurrences
 
 
-def _normalized_unit(value):
-    return (
-        unicodedata.normalize("NFKC", value)
-        .casefold()
-        .replace("²", "2")
-        .replace("^", "")
-        .replace(" ", "")
+UNIT_ALIASES = tuple(
+    sorted(
+        (
+            (
+                unicodedata.normalize("NFKC", alias).casefold(),
+                canonical,
+            )
+            for canonical, aliases in UNIT_GROUPS.items()
+            for alias in aliases
+        ),
+        key=lambda item: len(item[0]),
+        reverse=True,
     )
-
-
-UNIT_ALIASES = {
-    _normalized_unit(alias): canonical
-    for canonical, aliases in UNIT_GROUPS.items()
-    for alias in aliases
-}
+)
 
 
 def _extract_unit(text, occurrence):
     normalized_text = unicodedata.normalize("NFKC", text).casefold()
-    for alias, canonical in sorted(
-        UNIT_ALIASES.items(), key=lambda item: len(item[0]), reverse=True
-    ):
+    for alias, canonical in UNIT_ALIASES:
         pattern = re.escape(alias).replace(r"\ ", r"\s*")
         if re.search(rf"(?<![a-z]){pattern}(?![a-z])", normalized_text):
             return canonical, alias
