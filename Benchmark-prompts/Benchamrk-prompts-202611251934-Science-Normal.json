@@ -353,7 +353,12 @@
           "request": "What is the molecular geometry of methane (CH4)?",
           "response": "Tetrahedral",
           "answer_type": "exact",
-          "accepted_answers": [],
+          "accepted_answers": [
+            "Tetrahedral",
+            "tetrahedral",
+            "Tetrahedral geometry",
+            "tetrahedral geometry"
+          ],
           "numeric_tolerance": null,
           "key_points": []
         },
@@ -386,7 +391,10 @@
           "response": "Covalent",
           "answer_type": "exact",
           "accepted_answers": [
-            "Polar covalent"
+            "Polar covalent",
+            "Covalent",
+            "Polar covalent bond",
+            "Covalent bond"
           ],
           "numeric_tolerance": null,
           "key_points": []

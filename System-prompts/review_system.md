@@ -15,6 +15,7 @@ Return your result in exactly this format:
 - The actual value of `response` key not required to `accepted_answers`. `accepted_answers` is the list of acceptable alternatives.
 - If `answer_type`: `exact` this type indicates a match for both numbers and strings. it is also acceptable to write the numerical result as a letter.
 - If `answer_type`: `numeric` for numbers only, no string or any different non-numeric type.
+- The reference answer on `response` and `accepted_answers` will be parsed together. No need to insert `response` value to the `accepted_answers` list.
 
 **Value types**:
 - `response`: string - the reference answer to review.
