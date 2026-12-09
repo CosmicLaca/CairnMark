@@ -10,6 +10,7 @@ from pathlib import Path
 from models.benchmark_metadata import BENCHMARK_METADATA
 from models.evaluate_benchmark_settings import EVALUATE_BENCHMARK_SETTINGS
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY, BenchmarkRepository
+from services.benchmark_evaluation import score_open_lexical_answer
 from services.benchmark_evaluation_routing import (
     LLM_EXACT_TEXT,
     LLM_OPEN,
@@ -18,8 +19,40 @@ from services.benchmark_evaluation_routing import (
 from services.response_guard import inspect_model_response
 
 
-SCORER_VERSION = "llm-reference-v1.1"
+SCORER_VERSION = "llm-reference-v1.3"
 METHOD = "llm.reference_comparison"
+SEMANTIC_EXACT_POLICY = """
+This item was classified as a sentence-length exact answer and therefore must
+be evaluated by semantic proposition equivalence. Do not require literal text
+matching. A faithful paraphrase can score 100. Use 0 only for an incorrect or
+materially contradictory proposition, not merely for different wording.
+""".strip()
+ALL_ZERO_FALLBACK_POLICY = """
+This is an all-zero consistency retry. Reassess the answer by meaning because
+every answer for the item received zero in the first pass. Do not preserve a
+zero merely because answer_type is exact. Distinguish faithful paraphrases,
+partial answers, and contradictions on the 0-100 scale.
+""".strip()
+UNIVERSAL_ALL_ZERO_SYSTEM_PROMPT = """
+You are performing a consistency reassessment because every model answer for
+one benchmark item received zero from a non-LLM scorer. Evaluate one answer by
+meaning against the reference response, accepted answers, and key points.
+
+Use a 0-100 scale. Do not award points merely because an all-zero result looks
+unlikely: preserve 0 for an incorrect or contradictory answer. A concise answer
+can receive credit when it directly answers the question even if it omits
+supporting context from the reference.
+
+For every supplied key point, return one row in order with this structure:
+{"index": 1, "result": "met", "credit": 1.0, "evidence": "brief evidence"}
+Allowed result/credit pairs are met/1.0, partial/0.5, not_met/0.0, and
+contradicted/0.0. If there are no key points, return an empty list. Set
+fatal_error true only for a material contradiction or invalid answer.
+
+Return exactly one JSON object with score, status, confidence, fatal_error,
+key_point_results, and reason. Status must be scored or needs_review. Return no
+Markdown or text outside the JSON object.
+""".strip()
 RESULT_CREDITS = {
     "met": 1.0,
     "partial": 0.5,
@@ -300,6 +333,13 @@ class BenchmarkLlmEvaluationService:
             "model_hash": None,
             "system_prompt_hash": _sha256(system_prompt),
             "user_prompt_hash": _sha256(user_prompt),
+            "semantic_exact_policy_hash": _sha256(SEMANTIC_EXACT_POLICY),
+            "all_zero_fallback_policy_hash": _sha256(
+                ALL_ZERO_FALLBACK_POLICY
+            ),
+            "universal_all_zero_policy_hash": _sha256(
+                UNIVERSAL_ALL_ZERO_SYSTEM_PROMPT
+            ),
             "parameters": parameters,
         }
         return settings, provider, model, system_prompt, user_prompt, parameters, config
@@ -326,6 +366,8 @@ class BenchmarkLlmEvaluationService:
         item,
         answer,
         retry_callback=None,
+        all_zero_fallback=False,
+        universal_all_zero_fallback=False,
     ):
         benchmark_item = {
             key: copy.deepcopy(value)
@@ -347,8 +389,16 @@ class BenchmarkLlmEvaluationService:
                 "model_answer": answer.get("model_answer", ""),
             },
         )
+        if universal_all_zero_fallback:
+            effective_system_prompt = UNIVERSAL_ALL_ZERO_SYSTEM_PROMPT
+        else:
+            effective_system_prompt = system_prompt
+            if evaluation_branch(item) == LLM_EXACT_TEXT:
+                effective_system_prompt += "\n\n" + SEMANTIC_EXACT_POLICY
+            if all_zero_fallback:
+                effective_system_prompt += "\n\n" + ALL_ZERO_FALLBACK_POLICY
         messages = [
-            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": effective_system_prompt},
             {"role": "user", "content": user_prompt},
         ]
         attempts = []
@@ -420,6 +470,291 @@ class BenchmarkLlmEvaluationService:
         raise BenchmarkLlmResponseError(
             "The evaluation model did not return a usable response.", attempts
         )
+
+    @staticmethod
+    def _needs_all_zero_fallback(item, answers, evaluations):
+        """Return whether a semantic-exact item needs a consistency retry."""
+        if evaluation_branch(item) != LLM_EXACT_TEXT:
+            return False
+        if not answers or len(answers) != len(evaluations):
+            return False
+        return all(
+            evaluation.get("status") != "error"
+            and evaluation.get("score") == 0
+            for evaluation in evaluations
+        )
+
+    @staticmethod
+    def _lexical_all_zero_result(item, answer):
+        result = score_open_lexical_answer(
+            item.get("response"),
+            answer.get("model_answer"),
+            [],
+            item.get("accepted_answers", []),
+        )
+        if result.get("flag") == "negation_mismatch":
+            result["score"] = 0.0
+            result["status"] = "scored"
+        result["method"] = "llm.all_zero_lexical_fallback"
+        return result
+
+    def evaluate_all_zero_items(
+        self,
+        filename,
+        item_keys,
+        progress_callback=None,
+    ):
+        """Reassess explicit all-zero non-LLM items with the selected LLM."""
+        targets = set(item_keys)
+        if not targets:
+            return None
+        content = self.repository.load(filename)
+        original_content = copy.deepcopy(content)
+        metadata = self.metadata.metadata(filename)
+        if metadata is None:
+            raise BenchmarkLlmEvaluationError(
+                f"No benchmark metadata for {filename}."
+            )
+        matches = []
+        for section in content:
+            if not isinstance(section, dict):
+                continue
+            for topic, node in section.items():
+                if not isinstance(node, dict):
+                    continue
+                for item_index, item in enumerate(
+                    node.get(BENCHMARK_ITEMS_KEY, [])
+                ):
+                    if (topic, item_index) not in targets:
+                        continue
+                    answers = item.get("answers")
+                    if not isinstance(answers, list):
+                        continue
+                    answer_rows = [
+                        (answer_index, answer)
+                        for answer_index, answer in enumerate(answers)
+                        if isinstance(answer, dict)
+                    ]
+                    if answer_rows and all(
+                        answer.get("score") == 0
+                        for _answer_index, answer in answer_rows
+                    ):
+                        matches.append(
+                            (topic, item_index, item, answer_rows)
+                        )
+        if not matches:
+            return None
+
+        (
+            settings,
+            provider,
+            model,
+            system_prompt,
+            user_template,
+            parameters,
+            config,
+        ) = self._configuration()
+        total_count = sum(len(match[3]) for match in matches)
+        processed_count = 0
+        replaced_count = 0
+        error_count = 0
+        item_results = []
+        log_entries = []
+
+        def progress(event):
+            if progress_callback is not None:
+                progress_callback(
+                    {
+                        "type": "progress",
+                        "method": "llm_all_zero_reassessment",
+                        **event,
+                    }
+                )
+
+        for item_position, (topic, item_index, item, answers) in enumerate(
+            matches, 1
+        ):
+            evaluations = []
+            for answer_index, answer in answers:
+                context = {
+                    "current": processed_count + 1,
+                    "total": total_count,
+                    "topic": topic,
+                    "item_index": item_index,
+                    "item_position": item_position,
+                    "item_count": len(matches),
+                    "answer_index": answer_index,
+                    "model_name": str(answer.get("model_name") or ""),
+                }
+                progress({"stage": "all_zero_reassessment", **context})
+
+                def retry_progress(attempt, error, retry_context=context):
+                    progress(
+                        {
+                            "stage": "all_zero_retry",
+                            **retry_context,
+                            "attempt": attempt,
+                            "max_attempts": self.MAX_ATTEMPTS,
+                            "error": error,
+                        }
+                    )
+
+                evaluation = {
+                    "answer_index": answer_index,
+                    "answer_hash": _sha256(
+                        {
+                            "model_name": answer.get("model_name", ""),
+                            "model_answer": answer.get("model_answer", ""),
+                        }
+                    ),
+                    "model_name": str(answer.get("model_name") or ""),
+                    "original_score": 0,
+                }
+                try:
+                    result, debug = self._evaluate_answer(
+                        provider=provider,
+                        model=model,
+                        system_prompt=system_prompt,
+                        user_template=user_template,
+                        parameters=parameters,
+                        metadata=metadata,
+                        topic=topic,
+                        item=item,
+                        answer=answer,
+                        retry_callback=retry_progress,
+                        universal_all_zero_fallback=True,
+                    )
+                except InterruptedError:
+                    raise
+                except Exception as error:
+                    error_count += 1
+                    evaluation.update(
+                        {
+                            "method": "llm.all_zero_reassessment",
+                            "score": 0,
+                            "status": "error",
+                            "error": str(error),
+                            "replaced": False,
+                        }
+                    )
+                    progress(
+                        {
+                            "stage": "all_zero_failed",
+                            **context,
+                            "error": str(error),
+                        }
+                    )
+                else:
+                    replacement = (
+                        result.get("score") is not None
+                        and result["score"] > 0
+                    )
+                    if replacement:
+                        answer["score"] = result["score"]
+                        replaced_count += 1
+                    evaluation.update(
+                        {
+                            **result,
+                            "method": "llm.all_zero_reassessment",
+                            "replaced": replacement,
+                            "raw_response_hash": debug[
+                                "raw_response_hash"
+                            ],
+                            "usage": _json_safe(debug["usage"]),
+                        }
+                    )
+                    log_entries.append(
+                        {
+                            "topic": topic,
+                            "item_index": item_index,
+                            "answer_index": answer_index,
+                            **debug,
+                            "parsed_result": result,
+                            "replaced": replacement,
+                        }
+                    )
+                    progress(
+                        {
+                            "stage": "all_zero_scored",
+                            **context,
+                            "score": answer.get("score"),
+                            "status": result["status"],
+                        }
+                    )
+                evaluations.append(evaluation)
+                processed_count += 1
+            item_results.append(
+                {
+                    "topic": topic,
+                    "item_index": item_index,
+                    "item_hash": _sha256(
+                        self._item_identity(metadata["category"], topic, item)
+                    ),
+                    "source_branch": evaluation_branch(item),
+                    "evaluations": evaluations,
+                }
+            )
+
+        evaluated_at = datetime.now(timezone.utc).isoformat()
+        run = {
+            "scorer_version": SCORER_VERSION,
+            "method": "llm.all_zero_reassessment",
+            "config_hash": _sha256(config),
+            "source_file_hash": _sha256(original_content),
+            "result_file_hash": _sha256(content),
+            "evaluated_at": evaluated_at,
+            "evaluator": {
+                "provider": provider,
+                "model": model,
+                "model_hash": None,
+            },
+            "universal_policy_hash": config[
+                "universal_all_zero_policy_hash"
+            ],
+            "items": item_results,
+            "evaluated_count": processed_count,
+            "replaced_count": replaced_count,
+            "error_count": error_count,
+        }
+        existing_data = self.metadata.evaluation_data(filename) or {}
+        fallback_data = existing_data.get("all_zero_reassessment")
+        if not isinstance(fallback_data, dict):
+            fallback_data = {"schema_version": 1, "runs": []}
+        runs = fallback_data.get("runs")
+        if not isinstance(runs, list):
+            runs = []
+        fallback_data["runs"] = [*runs, run]
+        existing_data["all_zero_reassessment"] = fallback_data
+
+        self.repository.save(filename, content)
+        try:
+            self.metadata.evaluation_data(filename, existing_data)
+        except Exception:
+            self.repository.save(filename, original_content)
+            raise
+
+        log_filename = None
+        if settings.get("create_log"):
+            timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            log_filename = (
+                f"{Path(filename).stem}-all-zero-{timestamp}.json"
+            )
+            self.repository.save_json_log(
+                log_filename,
+                {
+                    "filename": filename,
+                    "run": run,
+                    "entries": log_entries,
+                },
+            )
+        return {
+            "filename": filename,
+            "evaluated_count": processed_count,
+            "replaced_count": replaced_count,
+            "error_count": error_count,
+            "log_filename": log_filename,
+            "run": run,
+        }
 
     def evaluate(self, filename, progress_callback=None):
         """Evaluate eligible unscored answers and atomically persist results."""
@@ -597,6 +932,140 @@ class BenchmarkLlmEvaluationService:
                     )
                 evaluations.append(evaluation)
                 processed_count += 1
+
+            if self._needs_all_zero_fallback(item, answers, evaluations):
+                for (answer_index, answer), evaluation in zip(
+                    answers, evaluations
+                ):
+                    fallback_context = {
+                        "current": processed_count,
+                        "total": total_count,
+                        "topic": topic,
+                        "item_index": item_index,
+                        "item_position": item_position,
+                        "item_count": len(matches),
+                        "answer_index": answer_index,
+                        "model_name": str(answer.get("model_name") or ""),
+                    }
+                    progress(
+                        {"stage": "fallback_scoring", **fallback_context}
+                    )
+
+                    def fallback_retry_progress(
+                        attempt, error, context=fallback_context
+                    ):
+                        progress(
+                            {
+                                "stage": "fallback_retry",
+                                **context,
+                                "attempt": attempt,
+                                "max_attempts": self.MAX_ATTEMPTS,
+                                "error": error,
+                            }
+                        )
+
+                    try:
+                        fallback_result, fallback_debug = self._evaluate_answer(
+                            provider=provider,
+                            model=model,
+                            system_prompt=system_prompt,
+                            user_template=user_template,
+                            parameters=parameters,
+                            metadata=metadata,
+                            topic=topic,
+                            item=item,
+                            answer=answer,
+                            retry_callback=fallback_retry_progress,
+                            all_zero_fallback=True,
+                        )
+                    except InterruptedError:
+                        raise
+                    except InterruptedError:
+                        raise
+                    except Exception as error:
+                        evaluation["all_zero_fallback"] = {
+                            "triggered": True,
+                            "error": str(error),
+                        }
+                        progress(
+                            {
+                                "stage": "fallback_failed",
+                                **fallback_context,
+                                "error": str(error),
+                            }
+                        )
+                        continue
+
+                    initial_result = {
+                        key: copy.deepcopy(evaluation.get(key))
+                        for key in (
+                            "method",
+                            "score",
+                            "status",
+                            "confidence",
+                            "fatal_error",
+                            "reason",
+                        )
+                    }
+                    evaluation["all_zero_fallback"] = {
+                        "triggered": True,
+                        "initial_result": initial_result,
+                        "llm_retry_result": copy.deepcopy(fallback_result),
+                    }
+                    if (
+                        fallback_result.get("score") is not None
+                        and fallback_result["score"] > evaluation["score"]
+                    ):
+                        answer["score"] = fallback_result["score"]
+                        evaluation.update(
+                            {
+                                **fallback_result,
+                                "raw_response_hash": fallback_debug[
+                                    "raw_response_hash"
+                                ],
+                                "usage": _json_safe(
+                                    fallback_debug["usage"]
+                                ),
+                            }
+                        )
+                    log_entries.append(
+                        {
+                            "topic": topic,
+                            "item_index": item_index,
+                            "answer_index": answer_index,
+                            "all_zero_fallback": True,
+                            **fallback_debug,
+                            "parsed_result": fallback_result,
+                        }
+                    )
+                    progress(
+                        {
+                            "stage": "fallback_scored",
+                            **fallback_context,
+                            "score": evaluation["score"],
+                            "status": evaluation["status"],
+                        }
+                    )
+
+                if all(
+                    evaluation.get("score") == 0
+                    for evaluation in evaluations
+                ):
+                    for (_answer_index, answer), evaluation in zip(
+                        answers, evaluations
+                    ):
+                        lexical_result = self._lexical_all_zero_result(
+                            item, answer
+                        )
+                        fallback_audit = evaluation.setdefault(
+                            "all_zero_fallback", {"triggered": True}
+                        )
+                        fallback_audit["lexical_result"] = copy.deepcopy(
+                            lexical_result
+                        )
+                        if lexical_result.get("score", 0) > 0:
+                            answer["score"] = lexical_result["score"]
+                            evaluation.update(lexical_result)
             item_results.append(
                 {
                     "topic": topic,

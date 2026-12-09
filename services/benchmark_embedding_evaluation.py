@@ -25,7 +25,7 @@ from services.benchmark_evaluation_routing import EMBEDDING_OPEN, evaluation_bra
 from services.local_embeddings import LocalEmbeddingError, LocalEmbeddingService
 
 
-SCORER_VERSION = "embedding-key-points-v1.1"
+SCORER_VERSION = "embedding-key-points-v1.2"
 METHOD = "embedding.key_point_soft_coverage"
 LEXICAL_FALLBACK_METHOD = "lexical_fallback"
 NEGATIONS = {
@@ -44,17 +44,28 @@ NEGATIONS = {
     "nor",
 }
 SENTENCE_SPLIT_PATTERN = re.compile(r"(?<=[.!?])\s+|[\r\n]+")
+CONCEPT_STOPWORDS = frozenset(
+    "a an and are as at be because been by can do does for from had has have "
+    "how if in into is it its main of on or that the their them these they this "
+    "those to was were what when where which while who will with without"
+    .split()
+)
 
 # Calibrations are deliberately model-specific. Unknown models must be calibrated
 # before they can create durable benchmark scores.
 MODEL_CALIBRATIONS = {
     "Qwen3-Embedding-0.6B": {
-        "floor": 0.735,
-        "ceil": 0.995,
+        "floor": 0.70,
+        "ceil": 0.94,
         "gamma": 1.5,
-        "t_low": 0.80,
-        "t_high": 0.93,
-        "source": "science-development-v1",
+        "t_low": 0.74,
+        "t_high": 0.86,
+        "coverage_semantic_low": 0.62,
+        "coverage_semantic_high": 0.78,
+        "coverage_concept_recall": 0.30,
+        "code_t_low": 0.80,
+        "code_t_high": 0.93,
+        "source": "science-review-v2",
     },
 }
 
@@ -93,6 +104,61 @@ def _answer_sentences(text):
 
 def _normalized_terms(text):
     return set(_tokens(text))
+
+
+def _term_variants(token):
+    variants = {token}
+    if len(token) > 4 and token.endswith("ies"):
+        variants.add(token[:-3] + "y")
+    elif (
+        len(token) > 4
+        and token.endswith("s")
+        and not token.endswith(("is", "ss", "us"))
+    ):
+        variants.add(token[:-1])
+    if len(token) > 5 and token.endswith("ing"):
+        root = token[:-3]
+        variants.update({root, root + "e"})
+    if len(token) > 4 and token.endswith("ed"):
+        root = token[:-2]
+        variants.update({root, root + "e"})
+    return variants
+
+
+def _concept_recall(key_point, answer):
+    concepts = [
+        token
+        for token in _tokens(key_point)
+        if len(token) >= 3 and token not in CONCEPT_STOPWORDS
+    ]
+    if not concepts:
+        return 1.0
+    answer_variants = set().union(*(
+        _term_variants(token) for token in _tokens(answer)
+    ))
+    matched = sum(
+        bool(_term_variants(concept) & answer_variants)
+        for concept in concepts
+    )
+    return matched / len(concepts)
+
+
+def _uses_code_profile(item):
+    texts = [item.get("request", ""), item.get("response", "")]
+    texts.extend(item.get("key_points", []))
+    combined = "\n".join(text for text in texts if isinstance(text, str))
+    lowered = combined.casefold()
+    if "`" in combined or re.search(r"#[A-Za-z_]\w*", combined):
+        return True
+    code_terms = (
+        "implement ",
+        "decorator",
+        "iterator block",
+        "yield return",
+        "css specificity",
+        "selector wins",
+    )
+    return any(term in lowered for term in code_terms)
 
 
 def _negation_parity_differs(reference_texts, answer):
@@ -195,22 +261,56 @@ class BenchmarkEmbeddingEvaluationService:
         }
 
     @staticmethod
-    def _score_answer(item, answer_text, similarities, calibration):
+    def _score_answer(
+        item,
+        answer_text,
+        similarities,
+        calibration,
+        coverage_similarities=None,
+    ):
         key_points = [
             point.strip()
             for point in item.get("key_points", [])
             if isinstance(point, str) and point.strip()
         ]
         key_point_results = []
-        for key_point, row in zip(key_points, similarities):
+        coverage_rows = (
+            coverage_similarities
+            if coverage_similarities is not None
+            else similarities
+        )
+        code_profile = _uses_code_profile(item)
+        score_calibration = dict(calibration)
+        if code_profile:
+            score_calibration["t_low"] = calibration["code_t_low"]
+            score_calibration["t_high"] = calibration["code_t_high"]
+        for key_point, row, coverage_row in zip(
+            key_points, similarities, coverage_rows
+        ):
             best_index = int(np.argmax(row))
             best_similarity = float(row[best_index])
+            coverage_index = int(np.argmax(coverage_row))
+            coverage_similarity = float(coverage_row[coverage_index])
+            concept_recall = _concept_recall(key_point, answer_text)
+            coverage_matched = code_profile or (
+                coverage_similarity >= calibration["coverage_semantic_high"]
+                or (
+                    coverage_similarity >= calibration["coverage_semantic_low"]
+                    and concept_recall >= calibration["coverage_concept_recall"]
+                )
+            )
             key_point_results.append(
                 {
                     "key_point": key_point,
                     "similarity": round(best_similarity, 6),
-                    "credit": round(_soft_credit(best_similarity, calibration), 6),
+                    "credit": round(
+                        _soft_credit(best_similarity, score_calibration), 6
+                    ),
                     "answer_segment_index": best_index,
+                    "coverage_similarity": round(coverage_similarity, 6),
+                    "coverage_segment_index": coverage_index,
+                    "concept_recall": round(concept_recall, 6),
+                    "coverage_matched": coverage_matched,
                 }
             )
         primary = (
@@ -218,6 +318,15 @@ class BenchmarkEmbeddingEvaluationService:
             if key_point_results
             else 0.0
         )
+        matched_key_points = sum(
+            row["coverage_matched"] for row in key_point_results
+        )
+        if not key_point_results:
+            coverage_ceiling = 0.0
+        elif code_profile:
+            coverage_ceiling = 1.0
+        else:
+            coverage_ceiling = matched_key_points / len(key_point_results)
         references = [item.get("response", "")]
         references.extend(item.get("accepted_answers", []))
         references.extend(item.get("references", []))
@@ -228,6 +337,7 @@ class BenchmarkEmbeddingEvaluationService:
             (_token_f1(reference, answer_text) for reference in references), default=0.0
         )
         base = max(primary, 0.6 * token_f1)
+        base = min(base, coverage_ceiling)
 
         critical = _critical_tokens([*references, *key_points])
         answer_terms = _normalized_terms(answer_text)
@@ -244,7 +354,14 @@ class BenchmarkEmbeddingEvaluationService:
             [*references, *key_points], answer_text
         )
         score = round(100 * base, 2)
-        confidence = max(0.0, min(1.0, 1 - abs(primary - token_f1)))
+        confidence = max(
+            0.0,
+            min(
+                1.0,
+                1 - abs(primary - token_f1),
+                1 - abs(primary - coverage_ceiling),
+            ),
+        )
         status = "scored"
         if 35 <= score <= 65 or confidence < 0.5 or negation_mismatch:
             status = "needs_review"
@@ -256,6 +373,9 @@ class BenchmarkEmbeddingEvaluationService:
             "flag": "negation_mismatch" if negation_mismatch else None,
             "primary": round(primary, 6),
             "token_f1": round(token_f1, 6),
+            "matched_key_point_count": matched_key_points,
+            "coverage_ceiling": round(coverage_ceiling, 6),
+            "coverage_profile": "code" if code_profile else "prose",
             "missing_critical_tokens": missing_critical,
             "key_point_results": key_point_results,
         }
@@ -331,6 +451,10 @@ class BenchmarkEmbeddingEvaluationService:
             texts.extend(
                 _context_text(category, request, point) for point in key_points
             )
+            coverage_enabled = not _uses_code_profile(item)
+            coverage_key_start = len(texts) if coverage_enabled else key_start
+            if coverage_enabled:
+                texts.extend(key_points)
             answer_layouts = []
             for answer_index, answer in answers:
                 clean_answer, _tag_found, clean_flag = _clean_answer(
@@ -343,6 +467,11 @@ class BenchmarkEmbeddingEvaluationService:
                 texts.extend(
                     _context_text(category, request, segment) for segment in segments
                 )
+                coverage_segment_start = (
+                    len(texts) if coverage_enabled else segment_start
+                )
+                if coverage_enabled:
+                    texts.extend(segments)
                 answer_layouts.append(
                     (
                         answer_index,
@@ -350,11 +479,20 @@ class BenchmarkEmbeddingEvaluationService:
                         clean_answer,
                         clean_flag,
                         segment_start,
+                        coverage_segment_start,
                         len(segments),
                     )
                 )
             layouts.append(
-                (topic, item_index, item, key_start, len(key_points), answer_layouts)
+                (
+                    topic,
+                    item_index,
+                    item,
+                    key_start,
+                    coverage_key_start,
+                    len(key_points),
+                    answer_layouts,
+                )
             )
 
         backend_error = None
@@ -368,19 +506,24 @@ class BenchmarkEmbeddingEvaluationService:
                     item_index,
                     _item,
                     key_start,
+                    coverage_key_start,
                     key_count,
                     answer_layouts,
                 ) = layout
                 item_end = max(
-                    [key_start + key_count]
+                    [
+                        key_start + key_count,
+                        coverage_key_start + key_count,
+                    ]
                     + [
-                        segment_start + segment_count
+                        max(segment_start, coverage_segment_start) + segment_count
                         for (
                             _answer_index,
                             _answer,
                             _clean_answer,
                             _clean_flag,
                             segment_start,
+                            coverage_segment_start,
                             segment_count,
                         ) in answer_layouts
                     ]
@@ -427,6 +570,7 @@ class BenchmarkEmbeddingEvaluationService:
             "embedding_model": evaluator,
             "calibration": calibration,
             "context_template": "Category: {category}\\nQ: {request}\\nA: {text}",
+            "coverage_embedding": "key point and answer segment without shared context",
             "sentence_matching": True,
             "negation_language": "en",
             "nli": False,
@@ -436,9 +580,22 @@ class BenchmarkEmbeddingEvaluationService:
         error_count = 0
         processed_count = 0
         for item_position, layout in enumerate(layouts, 1):
-            topic, item_index, item, key_start, key_count, answer_layouts = layout
+            (
+                topic,
+                item_index,
+                item,
+                key_start,
+                coverage_key_start,
+                key_count,
+                answer_layouts,
+            ) = layout
             key_vectors = (
                 vectors[key_start : key_start + key_count]
+                if vectors is not None
+                else None
+            )
+            coverage_key_vectors = (
+                vectors[coverage_key_start : coverage_key_start + key_count]
                 if vectors is not None
                 else None
             )
@@ -449,6 +606,7 @@ class BenchmarkEmbeddingEvaluationService:
                 clean_answer,
                 clean_flag,
                 segment_start,
+                coverage_segment_start,
                 segment_count,
             ) in answer_layouts:
                 progress_context = {
@@ -473,8 +631,19 @@ class BenchmarkEmbeddingEvaluationService:
                         segment_start : segment_start + segment_count
                     ]
                     similarities = key_vectors @ answer_vectors.T
+                    coverage_answer_vectors = vectors[
+                        coverage_segment_start :
+                        coverage_segment_start + segment_count
+                    ]
+                    coverage_similarities = (
+                        coverage_key_vectors @ coverage_answer_vectors.T
+                    )
                     result = self._score_answer(
-                        item, clean_answer, similarities, calibration
+                        item,
+                        clean_answer,
+                        similarities,
+                        calibration,
+                        coverage_similarities,
                     )
                     if clean_flag:
                         result["flag"] = clean_flag
@@ -487,6 +656,8 @@ class BenchmarkEmbeddingEvaluationService:
                         "flag": clean_flag or "empty",
                         "primary": 0.0,
                         "token_f1": 0.0,
+                        "matched_key_point_count": 0,
+                        "coverage_ceiling": 0.0,
                         "missing_critical_tokens": [],
                         "key_point_results": [],
                     }

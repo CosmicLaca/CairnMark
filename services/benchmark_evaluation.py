@@ -20,12 +20,14 @@ from services.benchmark_evaluation_routing import (
 )
 
 
-SCORER_VERSION = "deterministic-v1.3.0"
+SCORER_VERSION = "deterministic-v1.4.0"
 EXACT_METHOD = "exact.token_match"
 EXACT_FUZZY_METHOD = "exact.difflib"
 EXACT_LITERAL_METHOD = "exact.structured_literal"
 EXACT_NUMERIC_METHOD = "exact.numeric_value"
 EXACT_CSS_GRID_METHOD = "exact.css_grid_areas"
+EXACT_RATIO_METHOD = "exact.numeric_ratio"
+EXACT_FORMULA_METHOD = "exact.math_formula"
 NUMERIC_METHOD = "numeric.tolerance"
 LEXICAL_METHOD = "lexical_fallback"
 NEGATIONS = {
@@ -348,6 +350,130 @@ def _score_structured_literal(answer, candidates):
     }
 
 
+RATIO_PATTERN = re.compile(
+    r"(?<![\d.])(-?\d+(?:\.\d+)?)\s*:\s*(-?\d+(?:\.\d+)?)(?![\d.])"
+)
+FORMULA_MARKER_PATTERN = re.compile(
+    r"(?:=|\^|√|±|\\(?:pi|sqrt|pm|frac)\b|π|[+*/])",
+    re.I,
+)
+
+
+def _numeric_ratios(text):
+    ratios = []
+    for match in RATIO_PATTERN.finditer(unicodedata.normalize("NFKC", text)):
+        left = _parse_decimal(match.group(1), "en")
+        right = _parse_decimal(match.group(2), "en")
+        if left is not None and right is not None:
+            ratios.append((left, right))
+    return ratios
+
+
+def _score_numeric_ratio(answer, candidates):
+    expected = {
+        ratio
+        for candidate in candidates
+        for ratio in _numeric_ratios(candidate)
+    }
+    if not expected:
+        return None
+    observed = set(_numeric_ratios(answer))
+    if not observed:
+        return None
+    matching = observed & expected
+    if len(observed) > 1 and matching:
+        return {
+            "score": None,
+            "status": "needs_review",
+            "confidence": 0.0,
+            "method": EXACT_RATIO_METHOD,
+            "flag": "ambiguous",
+            "ratios": [list(map(str, ratio)) for ratio in sorted(observed)],
+        }
+    return {
+        "score": 100 if len(observed) == 1 and matching else 0,
+        "status": "scored",
+        "confidence": 1.0,
+        "method": EXACT_RATIO_METHOD,
+        "flag": None,
+        "ratios": [list(map(str, ratio)) for ratio in sorted(observed)],
+        "reference_ratios": [
+            list(map(str, ratio)) for ratio in sorted(expected)
+        ],
+    }
+
+
+def _canonical_math_formula(text):
+    raw_value = _strip_assignment(text).replace("²", "^2").replace("³", "^3")
+    value = unicodedata.normalize("NFKC", raw_value).strip()
+    if not FORMULA_MARKER_PATTERN.search(value):
+        return None
+    value = value.casefold().replace("−", "-")
+    value = re.sub(r"\\(?:left|right)\b", "", value)
+    value = re.sub(r"(?:\\pm|±)", "+/-", value)
+    value = re.sub(r"(?:\\pi|π)\s*(?=[a-z])", "pi*", value)
+    value = re.sub(r"(?:\\pi|π)", "pi", value)
+    value = re.sub(r"\bpi\s+(?=[a-z])", "pi*", value)
+    previous = None
+    while value != previous:
+        previous = value
+        value = re.sub(r"\\sqrt\s*\{([^{}]*)\}", r"sqrt(\1)", value)
+    value = re.sub(r"(?:\\sqrt|√)\s*", "sqrt", value)
+    value = value.replace("{", "(").replace("}", ")")
+    value = re.sub(r"\s+", "", value)
+
+    def split_variables(match):
+        word = match.group()
+        if word in {"pi", "sqrt"}:
+            return word
+        return "*".join(word)
+
+    value = re.sub(r"[a-z]+", split_variables, value)
+    value = re.sub(r"(?<=\d)(?=[a-z(])", "*", value)
+    value = re.sub(r"(?<=\))(?=[a-z\d(])", "*", value)
+    value = re.sub(r"(?<=[a-z])(?=\()", "*", value)
+    value = value.replace("sqrt*(", "sqrt(")
+    denominator = re.search(r"/\(([^()]+)\)$", value)
+    if denominator:
+        value = value[: denominator.start()] + "/" + denominator.group(1)
+    return value
+
+
+def _score_math_formula(answer, candidates):
+    canonical_candidates = [
+        (candidate, _canonical_math_formula(candidate))
+        for candidate in candidates
+    ]
+    canonical_candidates = [
+        pair for pair in canonical_candidates if pair[1] is not None
+    ]
+    if not canonical_candidates:
+        return None
+    canonical_answer = _canonical_math_formula(answer)
+    if canonical_answer is None:
+        return None
+    matched = next(
+        (
+            candidate
+            for candidate, canonical in canonical_candidates
+            if canonical == canonical_answer
+        ),
+        None,
+    )
+    return {
+        "score": 100 if matched is not None else 0,
+        "status": "scored",
+        "confidence": 1.0,
+        "method": EXACT_FORMULA_METHOD,
+        "flag": None,
+        "matched": matched,
+        "canonical_answer": canonical_answer,
+        "canonical_references": [
+            canonical for _candidate, canonical in canonical_candidates
+        ],
+    }
+
+
 def _parse_css_grid_rows(text):
     value = unicodedata.normalize("NFKC", text).strip()
     declaration = re.search(r"\bgrid-template-areas\s*:\s*", value, re.I)
@@ -545,6 +671,8 @@ def score_exact_answer(reference, answer, accepted_answers=(), key_points=()):
     for raw_special_result in (
         _score_structured_literal(cleaned, candidates),
         _score_css_grid(cleaned, candidates),
+        _score_numeric_ratio(cleaned, candidates),
+        _score_math_formula(cleaned, candidates),
         _score_exact_numeric(cleaned, candidates),
     ):
         if raw_special_result is None:
@@ -838,8 +966,8 @@ def _critical_tokens(texts):
             match.group()
             for match in re.finditer(
                 r"\b[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+\b"
-                r"|\b[A-Za-z_]\w*\s*(?=\()"
-                r"|\b(?:[a-z]+[A-Z]\w*|[A-Za-z]\w*_[A-Za-z0-9_]*)\b",
+                r"|\b(?:[a-z]+[A-Z]\w*|[A-Z][a-z]+[A-Z]\w*"
+                r"|[A-Za-z]\w*_[A-Za-z0-9_]*)\b",
                 text,
             )
         )
@@ -973,6 +1101,8 @@ class BenchmarkEvaluationService:
                 EXACT_LITERAL_METHOD,
                 EXACT_NUMERIC_METHOD,
                 EXACT_CSS_GRID_METHOD,
+                EXACT_RATIO_METHOD,
+                EXACT_FORMULA_METHOD,
             ],
             "exact_method_combination": "structured_methods_take_precedence",
             "exact_fuzzy_method": EXACT_FUZZY_METHOD,

@@ -5,6 +5,8 @@ from collections import Counter
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY
 from services.benchmark_evaluation_routing import (
     EMBEDDING_OPEN,
+    LLM_EXACT_TEXT,
+    LLM_OPEN,
     UNSUPPORTED,
     evaluation_branch,
 )
@@ -48,6 +50,61 @@ class BenchmarkEvaluationWorkflowService:
         return [
             evaluation for item in items for evaluation in item.get("evaluations", [])
         ]
+
+    @staticmethod
+    def _items(result):
+        if not result:
+            return []
+        items = result.get("items")
+        return items if items is not None else result.get("run", {}).get(
+            "items", []
+        )
+
+    @classmethod
+    def _all_zero_item_keys(cls, result):
+        keys = set()
+        for item in cls._items(result):
+            evaluations = item.get("evaluations", [])
+            if evaluations and all(
+                row.get("status") != "error" and row.get("score") == 0
+                for row in evaluations
+            ):
+                keys.add((item.get("topic"), item.get("item_index")))
+        return keys
+
+    @classmethod
+    def _merge_all_zero_reassessment(cls, results, fallback_result):
+        if not fallback_result:
+            return
+        indexed = {
+            (item.get("topic"), item.get("item_index")): item
+            for result in results
+            for item in cls._items(result)
+        }
+        for fallback_item in fallback_result.get("run", {}).get("items", []):
+            key = (
+                fallback_item.get("topic"),
+                fallback_item.get("item_index"),
+            )
+            source_item = indexed.get(key)
+            if source_item is None:
+                continue
+            source_rows = {
+                row.get("answer_index"): row
+                for row in source_item.get("evaluations", [])
+            }
+            for fallback_row in fallback_item.get("evaluations", []):
+                if not fallback_row.get("replaced"):
+                    continue
+                source_row = source_rows.get(fallback_row.get("answer_index"))
+                if source_row is None:
+                    continue
+                original = dict(source_row)
+                source_row.update(fallback_row)
+                source_row["all_zero_reassessment"] = {
+                    "original": original,
+                    "replaced": True,
+                }
 
     @classmethod
     def _result_summary(cls, *results):
@@ -99,10 +156,57 @@ class BenchmarkEvaluationWorkflowService:
             if "score" not in answer
         )
 
+    @staticmethod
+    def _saved_non_llm_all_zero_keys(content):
+        keys = set()
+        for section in content:
+            if not isinstance(section, dict):
+                continue
+            for topic, node in section.items():
+                if not isinstance(node, dict):
+                    continue
+                for item_index, item in enumerate(
+                    node.get(BENCHMARK_ITEMS_KEY, [])
+                ):
+                    if not isinstance(item, dict):
+                        continue
+                    if evaluation_branch(item) in {
+                        LLM_OPEN,
+                        LLM_EXACT_TEXT,
+                        UNSUPPORTED,
+                    }:
+                        continue
+                    answers = item.get("answers")
+                    valid_answers = (
+                        [answer for answer in answers if isinstance(answer, dict)]
+                        if isinstance(answers, list)
+                        else []
+                    )
+                    if valid_answers and all(
+                        answer.get("score") == 0
+                        for answer in valid_answers
+                    ):
+                        keys.add((topic, item_index))
+        return keys
+
+    @classmethod
+    def _result_for_item_keys(cls, result, item_keys):
+        if not result or not item_keys:
+            return None
+        items = [
+            item
+            for item in cls._items(result)
+            if (item.get("topic"), item.get("item_index")) in item_keys
+        ]
+        return {"run": {"items": items}} if items else None
+
     def evaluate(self, filename, progress_callback=None):
         """Evaluate deterministic answers first, then LLM-only answers."""
         original_content = self.repository.load(filename)
         skipped_count = self._score_key_count(original_content)
+        saved_all_zero_keys = self._saved_non_llm_all_zero_keys(
+            original_content
+        )
         embedding_pending = self._branch_count(original_content, EMBEDDING_OPEN)
         deferred_count = embedding_pending if self.embedding is None else 0
         unsupported_count = self._branch_count(original_content, UNSUPPORTED)
@@ -127,10 +231,26 @@ class BenchmarkEvaluationWorkflowService:
                 progress_callback=progress_callback,
             )
 
+        new_all_zero_keys = self._all_zero_item_keys(deterministic_result)
+        new_all_zero_keys.update(self._all_zero_item_keys(embedding_result))
+        all_zero_keys = saved_all_zero_keys | new_all_zero_keys
+        fallback_result = None
+        if all_zero_keys:
+            fallback_result = self.llm.evaluate_all_zero_items(
+                filename,
+                all_zero_keys,
+                progress_callback=progress_callback,
+            )
+            self._merge_all_zero_reassessment(
+                (deterministic_result, embedding_result),
+                fallback_result,
+            )
+
         if (
             deterministic_result is None
             and llm_result is None
             and embedding_result is None
+            and fallback_result is None
         ):
             if unsupported_count:
                 raise BenchmarkLlmEvaluationError(
@@ -169,23 +289,54 @@ class BenchmarkEvaluationWorkflowService:
         embedding_errors = (
             embedding_result.get("error_count", 0) if embedding_result else 0
         )
+        fallback_replaced = (
+            fallback_result.get("replaced_count", 0)
+            if fallback_result
+            else 0
+        )
+        fallback_errors = (
+            fallback_result.get("error_count", 0)
+            if fallback_result
+            else 0
+        )
+        saved_fallback_result = self._result_for_item_keys(
+            fallback_result,
+            saved_all_zero_keys - new_all_zero_keys,
+        )
+        fallback_only_evaluated = len(
+            self._evaluations(saved_fallback_result)
+        )
         summary = self._result_summary(
             deterministic_result,
             llm_result,
             embedding_result,
+            saved_fallback_result,
         )
         return {
             "filename": filename,
-            "scored_count": deterministic_scored + llm_scored + embedding_scored,
+            "scored_count": (
+                deterministic_scored
+                + llm_scored
+                + embedding_scored
+                + fallback_only_evaluated
+            ),
             "deterministic_count": deterministic_scored,
             "llm_count": llm_scored,
             "embedding_count": embedding_scored,
+            "all_zero_reassessment_count": fallback_replaced,
             "deferred_count": deferred_count,
-            "error_count": deterministic_errors + llm_errors + embedding_errors,
+            "error_count": (
+                deterministic_errors
+                + llm_errors
+                + embedding_errors
+                + fallback_errors
+            ),
             "skipped_count": skipped_count,
             "log_filename": (
-                llm_result.get("log_filename")
-                if llm_result
+                fallback_result.get("log_filename")
+                if fallback_result and fallback_result.get("log_filename")
+                else llm_result.get("log_filename")
+                if llm_result and llm_result.get("log_filename")
                 else embedding_result.get("log_filename")
                 if embedding_result
                 else None
