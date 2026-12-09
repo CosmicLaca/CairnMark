@@ -14,12 +14,18 @@ import numpy as np
 from models.benchmark_metadata import BENCHMARK_METADATA
 from models.evaluate_benchmark_settings import EVALUATE_BENCHMARK_SETTINGS
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY, BenchmarkRepository
-from services.benchmark_evaluation import _clean_answer, _token_f1, _tokens
+from services.benchmark_evaluation import (
+    _clean_answer,
+    _critical_token_cap,
+    _critical_tokens,
+    _token_f1,
+    _tokens,
+)
 from services.benchmark_evaluation_routing import EMBEDDING_OPEN, evaluation_branch
 from services.local_embeddings import LocalEmbeddingError, LocalEmbeddingService
 
 
-SCORER_VERSION = "embedding-key-points-v1"
+SCORER_VERSION = "embedding-key-points-v1.1"
 METHOD = "embedding.key_point_soft_coverage"
 LEXICAL_FALLBACK_METHOD = "lexical_fallback"
 NEGATIONS = {
@@ -38,9 +44,6 @@ NEGATIONS = {
     "nor",
 }
 SENTENCE_SPLIT_PATTERN = re.compile(r"(?<=[.!?])\s+|[\r\n]+")
-NUMBER_PATTERN = re.compile(r"(?<![\w.])[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?![\w.])")
-ACRONYM_PATTERN = re.compile(r"\b[A-Z]{2,}\b")
-CAPITALIZED_PATTERN = re.compile(r"\b[A-Z][a-z]+\b")
 
 # Calibrations are deliberately model-specific. Unknown models must be calibrated
 # before they can create durable benchmark scores.
@@ -90,24 +93,6 @@ def _answer_sentences(text):
 
 def _normalized_terms(text):
     return set(_tokens(text))
-
-
-def _critical_tokens(texts):
-    critical = set()
-    for text in texts:
-        if not isinstance(text, str):
-            continue
-        critical.update(
-            match.group(0).casefold() for match in NUMBER_PATTERN.finditer(text)
-        )
-        critical.update(
-            match.group(0).casefold() for match in ACRONYM_PATTERN.finditer(text)
-        )
-        for match in CAPITALIZED_PATTERN.finditer(text):
-            prefix = text[: match.start()].rstrip()
-            if prefix and prefix[-1] not in ".!?":
-                critical.add(match.group(0).casefold())
-    return critical
 
 
 def _negation_parity_differs(reference_texts, answer):
@@ -250,7 +235,10 @@ class BenchmarkEmbeddingEvaluationService:
             token for token in critical if token not in answer_terms
         )
         if missing_critical:
-            base = min(base, 0.4)
+            base = min(
+                base,
+                _critical_token_cap(critical, missing_critical),
+            )
 
         negation_mismatch = _negation_parity_differs(
             [*references, *key_points], answer_text

@@ -20,7 +20,7 @@ from services.benchmark_evaluation_routing import (
 )
 
 
-SCORER_VERSION = "deterministic-v1.2.2"
+SCORER_VERSION = "deterministic-v1.3.0"
 EXACT_METHOD = "exact.token_match"
 EXACT_FUZZY_METHOD = "exact.difflib"
 EXACT_LITERAL_METHOD = "exact.structured_literal"
@@ -81,9 +81,9 @@ UNIT_GROUPS = {
 }
 EXACT_FUZZY_MINIMUMS = {
     "single_token": 0.90,
-    "short_text": 0.40,
-    "medium_text": 0.30,
-    "long_text": 0.25,
+    "short_text": 0.90,
+    "medium_text": 0.90,
+    "long_text": 0.90,
 }
 for _si_unit in (
     "m", "cm", "mm", "km", "g", "kg", "s", "ms", "hz", "khz",
@@ -209,6 +209,22 @@ def _has_negated_candidate(answer, candidates):
             if any(token in NEGATIONS for token in preceding):
                 return True
     return False
+
+
+def _has_conflicting_qualifier(answer, candidates):
+    answer_tokens = set(_tokens(answer))
+    candidate_tokens = set().union(*(
+        set(_tokens(candidate)) for candidate in candidates
+    ))
+    if bool(answer_tokens & NEGATIONS) != bool(candidate_tokens & NEGATIONS):
+        return True
+    normalized_answer = _normalize(answer)
+    normalized_candidates = " ".join(_normalize(value) for value in candidates)
+    qualifiers = ("not guaranteed", "can vary", "may vary", "depends on")
+    return any(
+        phrase in normalized_answer and phrase not in normalized_candidates
+        for phrase in qualifiers
+    )
 
 
 def _fuzzy_length_class(candidate):
@@ -358,7 +374,11 @@ def _parse_css_grid_rows(text):
             rows.append(tuple(tokens))
     if len(rows) < 2 or any(len(row) < 2 for row in rows):
         return None
-    return tuple(rows)
+    return {
+        "rows": tuple(rows),
+        "has_declaration": has_declaration,
+        "has_quotes": bool(quoted),
+    }
 
 
 def _score_css_grid(answer, candidates):
@@ -371,20 +391,52 @@ def _score_css_grid(answer, candidates):
     if not parsed_candidates:
         return None
     parsed_answer = _parse_css_grid_rows(answer)
-    matched = next(
-        (
-            candidate for candidate, parsed in parsed_candidates
-            if parsed_answer == parsed
-        ),
-        None,
-    )
+    if parsed_answer is None:
+        score = 0
+        matched = None
+        matching_rows = 0
+        row_count = 0
+    else:
+        comparisons = []
+        answer_rows = parsed_answer["rows"]
+        for candidate, parsed in parsed_candidates:
+            candidate_rows = parsed["rows"]
+            same_dimensions = (
+                len(answer_rows) == len(candidate_rows)
+                and all(
+                    len(answer_row) == len(candidate_row)
+                    for answer_row, candidate_row in zip(
+                        answer_rows, candidate_rows
+                    )
+                )
+            )
+            matching = (
+                sum(a == b for a, b in zip(answer_rows, candidate_rows))
+                if same_dimensions else 0
+            )
+            comparisons.append(
+                (matching / len(candidate_rows), matching, candidate)
+            )
+        ratio, matching_rows, matched_candidate = max(comparisons)
+        score = round(100 * ratio, 2)
+        matched = matched_candidate if ratio == 1 else None
+        row_count = len(answer_rows)
+    format_issues = []
+    if parsed_answer is not None and not parsed_answer["has_declaration"]:
+        format_issues.append("missing_declaration")
+    if parsed_answer is not None and not parsed_answer["has_quotes"]:
+        format_issues.append("missing_quotes")
     return {
-        "score": 100 if matched is not None else 0,
+        "score": score,
         "status": "scored",
         "confidence": 1.0,
         "method": EXACT_CSS_GRID_METHOD,
+        "flag": "css_grid_format" if format_issues else None,
         "matched": matched,
-        "rows": parsed_answer,
+        "rows": parsed_answer["rows"] if parsed_answer else None,
+        "matching_rows": matching_rows,
+        "row_count": row_count,
+        "format_issues": format_issues,
     }
 
 
@@ -396,17 +448,20 @@ def _standalone_numeric_value(text):
     return _parse_decimal(match.group(), "en")
 
 
-def _score_exact_numeric(answer, reference):
-    expected = _standalone_numeric_value(reference)
-    if expected is None:
-        return None
-    if len(_split_competing_answers(answer)) > 1:
+def _score_exact_numeric(answer, candidates):
+    expected_values = {
+        value
+        for candidate in candidates
+        if (value := _standalone_numeric_value(candidate)) is not None
+    }
+    if not expected_values:
         return None
     occurrences = _numeric_occurrences(answer, "en")
     distinct = {occurrence[0] for occurrence in occurrences}
     if not occurrences:
         return None
-    if len(distinct) != 1:
+    matching_values = distinct & expected_values
+    if len(distinct) != 1 and matching_values:
         return {
             "score": None,
             "status": "needs_review",
@@ -415,16 +470,26 @@ def _score_exact_numeric(answer, reference):
             "flag": "ambiguous",
             "values": sorted(str(value) for value in distinct),
         }
+    if len(distinct) != 1:
+        return {
+            "score": 0,
+            "status": "scored",
+            "confidence": 1.0,
+            "method": EXACT_NUMERIC_METHOD,
+            "flag": None,
+            "values": sorted(str(value) for value in distinct),
+            "reference_values": sorted(str(value) for value in expected_values),
+        }
     occurrence = occurrences[0]
     negated = _numeric_is_negated(answer, occurrence)
     return {
-        "score": 100 if occurrence[0] == expected and not negated else 0,
+        "score": 100 if occurrence[0] in expected_values and not negated else 0,
         "status": "scored",
         "confidence": 1.0,
         "method": EXACT_NUMERIC_METHOD,
         "flag": None,
         "value": str(occurrence[0]),
-        "reference_value": str(expected),
+        "reference_values": sorted(str(value) for value in expected_values),
         "negated": negated,
     }
 
@@ -477,11 +542,10 @@ def score_exact_answer(reference, answer, accepted_answers=(), key_points=()):
         for candidate in accepted_answers
         if isinstance(candidate, str) and candidate.strip()
     )
-    special_evaluations = []
     for raw_special_result in (
         _score_structured_literal(cleaned, candidates),
         _score_css_grid(cleaned, candidates),
-        _score_exact_numeric(cleaned, reference),
+        _score_exact_numeric(cleaned, candidates),
     ):
         if raw_special_result is None:
             continue
@@ -503,9 +567,7 @@ def score_exact_answer(reference, answer, accepted_answers=(), key_points=()):
                 **special_result,
             },
         }
-        if score is None or score == 100:
-            return evaluation
-        special_evaluations.append(evaluation)
+        return evaluation
     alternatives = _split_competing_answers(cleaned)
     if len(alternatives) > 1:
         matches = [
@@ -543,42 +605,21 @@ def score_exact_answer(reference, answer, accepted_answers=(), key_points=()):
     if (
         score == 0
         and (key_points == () or key_points == [])
-    ) and not _has_negated_candidate(cleaned, candidates):
+        and not _has_negated_candidate(cleaned, candidates)
+        and not _has_conflicting_qualifier(cleaned, candidates)
+    ):
         fuzzy_match, closest_match = _best_difflib_match(cleaned, candidates)
         result["evidence"]["difflib"] = closest_match
         if fuzzy_match is not None:
             ratio = fuzzy_match["ratio"]
             result.update(
-                score=round(ratio * 100, 2),
+                score=100,
                 status="needs_review",
                 confidence=ratio,
                 method=EXACT_FUZZY_METHOD,
                 flag=flag or "fuzzy_match",
             )
             result["evidence"]["matched"] = fuzzy_match["candidate"]
-    if special_evaluations:
-        best_special = max(
-            special_evaluations,
-            key=lambda evaluation: evaluation["score"],
-        )
-        result_score = result.get("score")
-        if result_score is None or best_special["score"] >= result_score:
-            best_special["evidence"]["alternate_evaluations"] = [
-                {
-                    "method": result["method"],
-                    "score": result_score,
-                    "status": result["status"],
-                }
-            ]
-            return best_special
-        result["evidence"]["alternate_evaluations"] = [
-            {
-                "method": evaluation["method"],
-                "score": evaluation["score"],
-                "status": evaluation["status"],
-            }
-            for evaluation in special_evaluations
-        ]
     return result
 
 
@@ -788,13 +829,33 @@ def _critical_tokens(texts):
     for text in texts:
         if not isinstance(text, str):
             continue
-        critical.update(re.findall(r"(?<!\w)-?\d+(?:\.\d+)?", text))
-        critical.update(re.findall(r"\b[A-Z]{2,}\b", text))
-        sentences = re.split(r"(?<=[.!?])\s+|\n+", text)
-        for sentence in sentences:
-            words = list(re.finditer(r"\b[A-Z][A-Za-z0-9_]*\b", sentence))
-            critical.update(match.group() for match in words[1:])
+        critical.update(
+            match.group().casefold()
+            for match in re.finditer(r"(?<![\w.])-?\d+(?:\.\d+)?", text)
+        )
+        code_regions = re.findall(r"`([^`]+)`", text, re.S)
+        code_regions.extend(
+            match.group()
+            for match in re.finditer(
+                r"\b[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+\b"
+                r"|\b[A-Za-z_]\w*\s*(?=\()"
+                r"|\b(?:[a-z]+[A-Z]\w*|[A-Za-z]\w*_[A-Za-z0-9_]*)\b",
+                text,
+            )
+        )
+        for region in code_regions:
+            critical.update(
+                token.casefold()
+                for token in re.findall(r"\b[A-Za-z_]\w*\b", region)
+            )
     return sorted(critical)
+
+
+def _critical_token_cap(critical, missing):
+    if not critical or not missing:
+        return 1.0
+    covered_share = (len(critical) - len(missing)) / len(critical)
+    return 0.4 + 0.6 * covered_share
 
 
 def _negation_parity(text):
@@ -834,7 +895,10 @@ def score_open_lexical_answer(reference, answer, key_points=(), references=()):
         if not set(_tokens(token)).issubset(answer_tokens)
     ]
     if missing_critical:
-        score = min(score, 40.0)
+        score = min(
+            score,
+            round(100 * _critical_token_cap(critical, missing_critical), 2),
+        )
 
     negation_mismatch = (
         _negation_parity(closest_reference) != _negation_parity(cleaned)
@@ -910,7 +974,7 @@ class BenchmarkEvaluationService:
                 EXACT_NUMERIC_METHOD,
                 EXACT_CSS_GRID_METHOD,
             ],
-            "exact_method_combination": "highest_numeric_score",
+            "exact_method_combination": "structured_methods_take_precedence",
             "exact_fuzzy_method": EXACT_FUZZY_METHOD,
             "exact_fuzzy_minimums": EXACT_FUZZY_MINIMUMS,
             "locale": "en",
@@ -998,7 +1062,8 @@ class BenchmarkEvaluationService:
                         item.get("accepted_answers", []),
                         locale=config["locale"],
                     )
-                answer_data["score"] = result["score"]
+                if result["score"] is not None:
+                    answer_data["score"] = result["score"]
                 model_name = answer_data.get("model_name", "")
                 model_answer = answer_data.get("model_answer", "")
                 evaluations.append(

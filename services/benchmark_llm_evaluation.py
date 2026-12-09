@@ -10,11 +10,15 @@ from pathlib import Path
 from models.benchmark_metadata import BENCHMARK_METADATA
 from models.evaluate_benchmark_settings import EVALUATE_BENCHMARK_SETTINGS
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY, BenchmarkRepository
-from services.benchmark_evaluation_routing import LLM_OPEN, evaluation_branch
+from services.benchmark_evaluation_routing import (
+    LLM_EXACT_TEXT,
+    LLM_OPEN,
+    evaluation_branch,
+)
 from services.response_guard import inspect_model_response
 
 
-SCORER_VERSION = "llm-reference-v1"
+SCORER_VERSION = "llm-reference-v1.1"
 METHOD = "llm.reference_comparison"
 RESULT_CREDITS = {
     "met": 1.0,
@@ -233,7 +237,7 @@ class BenchmarkLlmEvaluationService:
                 if not isinstance(items, list):
                     continue
                 for item_index, item in enumerate(items):
-                    if evaluation_branch(item) == LLM_OPEN:
+                    if evaluation_branch(item) in {LLM_OPEN, LLM_EXACT_TEXT}:
                         yield topic, item_index, item
 
     @staticmethod
@@ -564,7 +568,8 @@ class BenchmarkLlmEvaluationService:
                         }
                     )
                 else:
-                    answer["score"] = result["score"]
+                    if result["score"] is not None:
+                        answer["score"] = result["score"]
                     evaluation.update(
                         {
                             **result,
@@ -597,7 +602,7 @@ class BenchmarkLlmEvaluationService:
                     "topic": topic,
                     "item_index": item_index,
                     "item_hash": _sha256(item_identity),
-                    "answer_type": "open",
+                    "answer_type": item.get("answer_type"),
                     "evaluations": evaluations,
                 }
             )
