@@ -1,6 +1,6 @@
 # Benchmark workflow
 
-CairnMark stores benchmark prompt sets as user-owned JSON files. The workflow covers creating a file, browsing and editing it, running it against one or more models, optionally reviewing reference answers, and evaluating recorded model answers.
+CairnMark stores benchmark prompt sets as user-owned JSON files. This manual covers the whole process: creating a file, browsing and editing it, running it against models, optionally reviewing reference answers, and scoring the recorded answers.
 
 ## Contents
 
@@ -18,6 +18,7 @@ CairnMark stores benchmark prompt sets as user-owned JSON files. The workflow co
 
 | I want to | Go to |
 | --- | --- |
+| Understand the answer types and key terms | [1.3](#13-key-terms) |
 | Generate a prompt set | [2.1](#21-steps) |
 | Use tools or a LoRA while generating | [2.2](#22-creation-settings) |
 | Change an expected answer or an item field | [3.3](#33-edit-item-fields) |
@@ -25,21 +26,59 @@ CairnMark stores benchmark prompt sets as user-owned JSON files. The workflow co
 | See what a model receives and what is stored | [4.3](#43-what-is-sent-and-stored) |
 | Let a model check an item | [5](#5-auto-review) |
 | Score recorded model answers | [6](#6-evaluate-a-benchmark) |
+| Know how each item is scored | [6.2](#62-scorer-selection) |
+| Know what happens on a rerun | [1.5](#15-reruns-and-locks) |
 | Fix a missing file | [9](#9-troubleshooting) |
 
 ---
 
 ## 1. Overview
 
+### 1.1 The workflow at a glance
+
 | Step | Page | Result |
 | --- | --- | --- |
 | Create | **Create benchmark JSON** | A new `.json` file in `Benchmark-prompts/` |
-| Browse and edit | **Run benchmark** | Preview, metadata, and item field edits |
+| Browse and edit | **Run benchmark** | Preview, file details, and item field edits |
 | Run | **Run benchmark** | Model answers and response times stored in the file |
-| Review | **Run benchmark** (item header) | Proposed fixes for one item |
-| Evaluate | **Evaluate benchmark** | Scores added to supported recorded answers |
+| Review (optional) | **Run benchmark** (item header) | Proposed fixes for one item |
+| Evaluate | **Evaluate benchmark** | Scores added to the recorded answers |
 
-Benchmark files live directly in `Benchmark-prompts/`. Prompt templates are in `System-prompts/`. Optional logs go to `Benchmark-prompts/logs/`.
+### 1.2 Before you start
+
+- Set up at least one provider and enable a model on **Setup models**. You need one for creating, running, reviewing, and language-model evaluation.
+- For key-point evaluation of detailed open answers, the local embedding model `Qwen3-Embedding-0.6B` must be available (see [6.4](#64-embedding-assisted-key-point-evaluation)).
+
+### 1.3 Key terms
+
+| Term | Meaning |
+| --- | --- |
+| **Item** | One question with its reference answer and settings, inside a topic. |
+| **Reference answer** | The validated correct answer (the `response` field). It is never sent to the model being benchmarked. |
+| **Accepted answers** | Other correct ways to write the same answer, such as `x = 10` for `10`. |
+| **Answer type** | `exact`: one correct value or name. `numeric`: a number that may be rounded within a tolerance. `open`: an explanation or description with many valid wordings. |
+| **Numeric tolerance** | The allowed deviation for a numeric answer, as a fraction (for example `0.01` means 1%). Empty means no tolerance. |
+| **Key points** | Short statements that a good `open` answer should contain. They let the evaluator measure how much of the expected content an answer covers. |
+| **Score** | A value from `0` to `100` added to a model answer by evaluation. |
+| **Needs review** | An automatic score that is uncertain. It is provisional and left out of totals until it is resolved manually (see [6.3](#63-requests-scores-and-repeat-protection)). |
+
+### 1.4 Where files live
+
+| Folder | Content |
+| --- | --- |
+| `Benchmark-prompts/` | Benchmark `.json` files. CairnMark does not scan other directories. |
+| `Benchmark-prompts/logs/` | Optional logs of creation, run, and evaluation. |
+| `System-prompts/` | Prompt templates that you can review and customize in each step. |
+
+### 1.5 Reruns and locks
+
+| Action | What happens |
+| --- | --- |
+| Run a file again | New answers are added. Earlier answers stay. |
+| Evaluate again | Only answers without a `score` are scored. Existing scores are kept, even an empty one. |
+| Abort an evaluation | Scores already written stay. A later evaluation continues with the remaining answers. |
+| Auto review an item | Disabled once any answer in that item has a score. |
+| Apply a review | Changes the view only. Use the item's **Save** to write the file. |
 
 ---
 
@@ -55,10 +94,10 @@ Benchmark files live directly in `Benchmark-prompts/`. Prompt templates are in `
 4. Select the allowed answer types and whether detailed open answers may use `key_points`.
 5. Add one or more topics and the number of request-response pairs for each.
 6. Review the system and user prompt templates. The defaults are `System-prompts/create_benchmark-SYSTEM.md` and `create_benchmark-USER.md`.
-7. Adjust the **Benchmark setup** sidebar if needed (2.2).
+7. Adjust the **Benchmark setup** sidebar if needed ([2.2](#22-creation-settings)).
 8. Generate the file.
 
-Progress follows the topics while the model streams JSON. **Abort** in the progress notice stops the active creation process. CairnMark extracts the first valid JSON value and writes it atomically to `Benchmark-prompts/`. Category, difficulty, generation prompt, and model are saved with the file as metadata.
+Progress follows the topics while the model streams its output. **Abort** in the progress notice stops the creation. CairnMark takes the first valid JSON from the output and saves it in `Benchmark-prompts/`. Category, difficulty, generation prompt, and model are saved with the file.
 
 ### 2.2 Creation settings
 
@@ -66,22 +105,22 @@ The right-hand **Benchmark setup** sidebar controls only benchmark creation. It 
 
 | Setting | Effect |
 | --- | --- |
-| **Desired answer type** | Selects any combination of `open`, `exact`, and `numeric`. At least one must remain selected. The generator is instructed to create only the selected types. All three are selected by default and this temporary choice is not saved. |
-| **Allow detailed, long answers** | Available only when `open` is selected. On permits, but does not require, open items with a populated `key_points` list. Off requires open items to keep `key_points` empty. It starts on and is not saved. |
-| Generation parameters | Temperature, Top P, Top K, Seed, and Min P. The randomize switch beside Seed decides whether the entered seed is used or CairnMark generates one for the request. |
-| **Save setup** | Stores the generation parameters and the **Create log** choice. They are restored on the next visit. |
-| **Set more parameters** | Opens the Additional model parameters dialog. **Set** adds its parameters to creation requests. **Unset** removes all additional parameters, and the main sidebar values stay in use. |
+| **Desired answer type** | Selects any combination of `open`, `exact`, and `numeric`. At least one must stay selected. The generator creates only the selected types. All three are selected by default, and this temporary choice is not saved. |
+| **Allow detailed, long answers** | Available only when `open` is selected. On permits, but does not require, open items with `key_points`. Off requires open items to keep `key_points` empty. It starts on and is not saved. |
+| Generation parameters | Temperature, Top P, Top K, Seed, and Min P. The randomize switch beside Seed decides whether your seed is used or CairnMark generates one for each request. |
+| **Save setup** | Stores the generation parameters and the **Create log** choice and restores them on the next visit. |
+| **Set more parameters** | Opens the Additional model parameters dialog. **Set** adds its parameters to creation requests. **Unset** removes them and keeps only the main sidebar values. |
 | **Use LoRA** (llama.cpp) | Appears when the selected model has saved LoRA settings. On: uses the saved scales. Off: sends the saved adapters with scale `0`. Saved when you create the benchmark. |
-| **Quick tool setting** | Chooses MCP tools for generation from the global MCP setup (enabled tools, policy, automatic-scope and guidance settings). Only tools enabled system-wide are listed. Select a service to choose its subtools. Saved as the creation tool scope when you create the benchmark. Starts off when no saved tool data exists. |
-| **Create log** | Records request bodies and raw JSON responses of the whole creation under `Benchmark-prompts/logs/`, grouped by the benchmark's main topic. |
+| **Quick tool setting** | Chooses the tools the model may use during generation. Only tools enabled system-wide in the tool setup are listed. Select a service to choose its individual tools. Saved when you create the benchmark. Starts off when nothing is saved. |
+| **Create log** | Records the requests and raw responses of the whole creation in `Benchmark-prompts/logs/`, grouped by the benchmark's main topic. |
 
-The selected model is remembered when you create the benchmark and restored when a saved selection is available.
+The selected model is remembered when you create the benchmark and restored on the next visit when it is available.
 
 ### 2.3 How generation works
 
 - Every generation step is an independent model request.
-- A request contains only the benchmark system prompt and the current user prompt with its placeholders filled. The answer-type and long-answer choices are included in these placeholders. No conversation history is sent.
-- MCP tools are used only when they are selected in **Quick tool setting** and allowed by the global MCP policy.
+- A request contains only the benchmark system prompt and the current user prompt with its placeholders filled in. The answer-type and long-answer choices are part of those placeholders. No conversation history is sent.
+- Tools are used only when they are selected in **Quick tool setting** and allowed by the global tool policy.
 
 ---
 
@@ -91,15 +130,19 @@ The selected model is remembered when you create the benchmark and restored when
 
 ### 3.1 Browse and preview
 
-The Run benchmark page lists `.json` files directly inside `Benchmark-prompts/`. Category and difficulty filters come from the saved metadata. Each file card identifies the provider and model that created it as `provider::model`. Its hover tooltip shows category, difficulty, notes when available, every main topic with its item count, and the total item count. A preview shows topics, requests, expected responses, and recorded answers without running a model.
+The **Run benchmark** page lists the `.json` files directly inside `Benchmark-prompts/`. Category and difficulty filters come from each file's saved details.
 
-### 3.2 Edit file metadata
+- Each file card shows which provider and model created it, as `provider::model`.
+- The hover tooltip shows category, difficulty, notes (when available), every main topic with its item count, and the total item count.
+- **View benchmark** opens a preview of the topics, requests, expected responses, and recorded answers. It does not run a model.
 
-Select a file to edit its category, difficulty, notes, generation prompt, and model name. Category names are matched case-insensitively. A category you create before any benchmark uses it is stored under that name.
+### 3.2 Edit file details
+
+Select a file to edit its category, difficulty, notes, generation prompt, and model name. Category names are matched case-insensitively. A category you create before any benchmark uses it is kept under that name.
 
 ### 3.3 Edit item fields
 
-In the **View benchmark** preview each item shows editable metadata fields below the request and response. Only values are editable. Keys and the original `request` stay unchanged.
+In the **View benchmark** preview, each item shows editable fields below the request and response. Only values are editable. The field names and the original `request` stay unchanged.
 
 | Field | Editor |
 | --- | --- |
@@ -121,14 +164,14 @@ In the **View benchmark** preview each item shows editable metadata fields below
 
 ### 4.1 Steps
 
-1. Select a benchmark file and click **Create benchmark** to open its setup.
+1. Select a benchmark file and click **Create benchmark** to open its setup. Despite its label, this button opens the run setup for the file, not the creation page.
 2. Choose an enabled model in the left **Create benchmark setup** panel.
 3. Review the system prompt.
 4. Adjust the right-hand **Benchmark setup** sidebar.
 5. Optionally enable logging.
 6. Click **Run benchmark**.
 
-The progress notice appears directly above **Create benchmark setup** and identifies the item currently being processed. Use its **Abort** action to stop the active run.
+The progress notice appears directly above **Create benchmark setup** and shows the item being processed. Use its **Abort** action to stop the run.
 
 The page has two separate setup areas:
 
@@ -146,15 +189,17 @@ The right-hand sidebar has Temperature, Top P, Top K, Seed, and Min P, including
 ### 4.3 What is sent and stored
 
 - Each request sends only the item's `request` value to the model.
-- The expected `response`, evaluation fields, and every other JSON key stay local.
-- The model answer, selected `model_name`, and `response_time` are appended to the item's `answers` array. A later run adds another occurrence rather than overwriting earlier answers.
-- The file is replaced atomically in its original directory. Unknown keys such as `answer_type` are preserved.
+- The expected `response`, the evaluation fields, and every other field stay local.
+- The model answer, the selected `model_name`, and the `response_time` are added to the item's `answers` list. A later run adds another answer and does not overwrite earlier ones.
+- All other fields of the file are preserved.
 
 ---
 
 ## 5. Auto review
 
-The visually joined **Auto review** action and settings control in an item's header opens a review flow for that item. Auto review is available only before that item has evaluation scores. Once an answer in the item contains a `score` key, the action is disabled so an evaluated reference answer cannot be changed afterward. This check is performed separately for every item.
+Auto review lets a model check one item and propose fixes. It is the joined **Auto review** and settings control in an item's header.
+
+It is available only before the item has any score. Once an answer in the item has a `score`, the action is disabled so that an already evaluated reference answer cannot be changed afterward. The check is made separately for every item.
 
 ### 5.1 Review settings
 
@@ -163,133 +208,121 @@ The wheel button opens **Auto review settings**.
 | Setting | Effect |
 | --- | --- |
 | **Review model** | The model that performs the review. |
-| **Auto review system prompt** | Editable. The default comes from `System-prompts/review_system.md`, and a saved custom prompt overrides it. **Reset to default** removes the saved prompt and reloads the file. |
-| **Auto review user prompt** | A preview that is editable before a run but not saved. The template comes from `System-prompts/review_user.md` and is filled with the item context: `request`, the review JSON without `request`, category, topic, and difficulty. |
-| **Set review generation parameters** | Parameters for reviews only, saved separately from the tag-generation settings. |
-| **Use LoRA** | Appears only when the review model has saved LoRA settings (the same saved setup as in the chat, see [chat.md, section 1.4](chat.md#14-lora-adapters-llamacpp)). The icon tooltip lists the saved names and scales. Default: off. On: sends the saved scales. Off: sends scale `0`. LoRA is included only when the running llama.cpp model reports a `--lora` runtime argument. |
+| **Auto review system prompt** | Editable. The default comes from `System-prompts/review_system.md`, and a saved custom prompt overrides it. **Reset to default** removes the saved prompt and reloads the default. |
+| **Auto review user prompt** | A preview that you can edit before a run, but it is not saved. The template comes from `System-prompts/review_user.md` and is filled with the item context: the `request`, the rest of the item, and its category, topic, and difficulty. |
+| **Set review generation parameters** | Parameters used for reviews only, saved separately from the other generation settings. |
+| **Use LoRA** | Appears only when the review model has saved LoRA settings (the same setup as in the chat, see [chat.md, section 1.4](chat.md#14-lora-adapters-llamacpp)). The icon tooltip lists the saved names and scales. Default: off. On: sends the saved scales. Off: sends scale `0`. LoRA is included only when the running llama.cpp model supports it. |
 
-**Save settings** stores the review model, system prompt, review generation parameters, and the **Use LoRA** state. They load when the modal opens.
+**Save settings** stores the review model, the system prompt, the review generation parameters, and the **Use LoRA** state, and loads them when the dialog opens.
 
 ### 5.2 Review result
 
 Running Auto review opens **Check the review**.
 
-- While the model responds, **Abort** stops the review.
-- A result shows a short explanation and a proposed JSON diff. The diff uses git-style changes with line numbers and highlights the `request` line. `\n` is soft-wrapped for display only.
-- The ready status shows a request-body icon. Click it to inspect the temporary API request body of this review. It is not saved.
-- **Edit**, **Save**, and **Cancel** change the proposed JSON inside the modal. This edit is not written anywhere.
-- **Apply** updates the current item in the view, including the response value. It does not write the file.
-- **Cancel** closes the modal without changing the view.
+1. While the model responds, **Abort** stops the review.
+2. A finished review shows a short explanation and a proposed change as a diff with line numbers. The `request` line is highlighted, and line breaks are wrapped for display only.
+3. The ready status shows a request icon. Click it to inspect the request that was sent. It is not saved.
+4. **Edit**, **Save**, and **Cancel** change the proposal inside the dialog only. This edit is not written anywhere.
+5. **Apply** updates the current item in the view, including the response value. It does not write the file.
+6. **Cancel** closes the dialog without changing the view.
 
-**Saving takes two steps.** After **Apply**, use the item's **Save** button to write the changes to the benchmark file (3.3).
+**Saving takes two steps.** After **Apply**, use the item's **Save** button to write the changes to the benchmark file ([3.3](#33-edit-item-fields)).
 
-If the review fails, the error is shown and **Apply** is disabled. The debug (eye) button shows the raw response payload.
+If the review fails, the error is shown and **Apply** is disabled. The debug (eye) button shows the raw response.
 
 ---
 
 ## 6. Evaluate a benchmark
 
-The **Evaluate benchmark** page is available in both development and normal user mode. It adds scores to recorded model answers by assigning each benchmark item to one mutually exclusive scoring branch.
+The **Evaluate benchmark** page adds scores to the recorded model answers. Each item is scored by exactly one scoring branch, chosen from the item's settings.
 
 ### 6.1 Setup and start
 
 1. Select a benchmark file. The file tooltip lists its category, difficulty, notes, topic-by-topic item counts, and total item count.
 2. Click **Evaluate benchmark** to open the setup below the selection frame.
-3. Choose the language model used for LLM-assisted comparisons.
-4. Choose a local embedding model when the file contains detailed `open` items with populated `key_points`. Evaluation always normalizes vectors before cosine comparison. The selected model must have a model-specific calibration; the initial calibrated evaluator is `Qwen3-Embedding-0.6B`.
-5. Review the system and user prompts under **Prompt customization**. Defaults load from `System-prompts/evaluate_benchmark-SYSTEM.md` and `evaluate_benchmark-USER.md`, and edited text is used for evaluation requests.
-6. Adjust the right-hand **Evaluation setup**, including evaluation generation parameters and **Create log**, then save the setup if required.
+3. Choose the language model used for language-model comparisons.
+4. Choose a local embedding model when the file contains detailed `open` items with `key_points`. The selected model must have a built-in calibration. The initial calibrated model is `Qwen3-Embedding-0.6B`.
+5. Review the system and user prompts under **Prompt customization**. The defaults come from `System-prompts/evaluate_benchmark-SYSTEM.md` and `evaluate_benchmark-USER.md`, and your edited text is used for the evaluation requests.
+6. Adjust the right-hand **Evaluation setup**, including the evaluation generation parameters and **Create log**, then save the setup if you want to keep it.
 7. Start the evaluation.
 
-Saved evaluation settings are separate from Chat, benchmark creation, and benchmark-run settings. The progress notice appears immediately above **Evaluate benchmark setup**, shows the current topic, item, and model answer, and provides **Abort** while work is active.
+Saved evaluation settings are separate from the Chat, benchmark creation, and benchmark run settings. The progress notice appears directly above **Evaluate benchmark setup**, shows the current topic, item, and model answer, and offers **Abort** while work is active.
 
 ### 6.2 Scorer selection
 
-The values of `answer_type`, `key_points`, and `numeric_tolerance` select exactly one branch. An item is never scored by multiple branches in one evaluation.
+The item's `answer_type`, `key_points`, and `numeric_tolerance` select exactly one branch. An item is never scored by more than one branch in an evaluation.
 
-| Item shape | Scorer |
-| --- | --- |
-| `exact`, empty `key_points`, and `numeric_tolerance: null` | Python exact matching, structured-value handling, then length-aware difflib when an exact match is unavailable |
-| `exact` with a numeric tolerance and empty `key_points` | Python numeric and unit-aware tolerance scoring |
-| `numeric` with empty `key_points` | Python numeric and unit-aware tolerance scoring; a missing tolerance is treated as zero |
-| `open` with empty `key_points` | Selected language model compares the model answer with the reference and accepted answers |
-| `open` with one or more `key_points` | The selected calibrated local embedding model measures soft key-point coverage |
-| Invalid or unsupported combinations | Left unchanged |
+| Answer type | Key points | Tolerance | Scoring branch |
+| --- | --- | --- | --- |
+| `exact` | none | empty | **Text matching:** exact comparison, structured values (such as formulas), then a close-match text similarity when no exact match exists |
+| `exact` | none | set | **Numeric scoring** with units and tolerance |
+| `numeric` | none | set or empty (empty counts as zero) | **Numeric scoring** with units and tolerance |
+| `open` | none | any | **Language-model comparison:** the selected language model compares the answer with the reference and the accepted answers |
+| `open` | one or more | any | **Key-point coverage:** the local embedding model measures how well the key points are covered |
+| any other combination | | | Left unscored |
 
-Formula division is kept inside the formula rather than being mistaken for competing answers. Difflib is suitable for textual or formula variants but is not used to judge numeric correctness, because a numerically wrong answer can still be textually very similar.
+A division sign inside a formula stays part of the formula and is not mistaken for competing answers. Text similarity suits textual or formula variants, but it never judges numeric correctness: a numerically wrong answer can look very similar as text.
 
 ### 6.3 Requests, scores, and repeat protection
 
-- Scores use the documented `0`–`100` scale. Exact matches normally produce `100`, definite mismatches produce `0`, and difflib may produce an intermediate score.
-- An LLM request contains only one benchmark item and one model answer. Items are not batched together.
-- Reference data may include `response`, `accepted_answers`, `answer_type`, `numeric_tolerance`, and the surrounding category and topic context. It is used for comparison and is never sent to the model being benchmarked during the earlier Run benchmark step.
-- Only the resulting `score` is added to the related entry in `answers`. Other evaluation details are saved as evaluation metadata in the local database, including the scoring method/version and relevant model identity when applicable.
-- If an answer already contains a `score` key, it is skipped even when its value is `null`. This prevents accidental double scoring. Recomputing such an answer requires an explicit development or manual correction workflow.
-- LLM-assisted scoring uses the prompt currently shown in the setup. Existing saved prompt edits are therefore reproducible configuration, not display-only text.
-- Embedding-assisted scoring compares each key point with answer sentences using the benchmark category and question as shared context. It combines soft semantic coverage with lexical token F1, applies the documented critical-token cap, and marks uncertain scores for review. The audit data records the embedding model name, content hash, backend and library versions, device, numeric precision, forced normalization, and calibration values.
-- If the selected calibrated embedding backend cannot load or execute, the branch records the backend failure and falls back to lexical token F1 with confidence fixed at `0.5`; scores from `25` through `75` require review.
-- Embedding scores in the uncertainty band, low-confidence results, and negation mismatches are provisional `needs_review` results. Their score remains visible in the JSON, but they must be excluded from aggregates until manually resolved.
-- Completion reports the operational result without presenting the detailed score report; result analysis belongs to a separate future page.
+**Scores**
+- Scores use a `0`–`100` scale. An exact match normally gives `100`, a definite mismatch gives `0`, and text similarity can give an intermediate score.
+- Embedding-based scores in the uncertain range, low-confidence results, and negation mismatches are marked **needs review**. Their score stays visible in the file, but they must be left out of totals until a person resolves them. The needs-review mark itself is kept by CairnMark outside the file, so it is not visible in the JSON.
+
+**What is sent**
+- A language-model request contains one benchmark item and one model answer. Items are not combined into one request.
+- The comparison uses the reference answer, the accepted answers, the answer type, the numeric tolerance, and the category and topic as context. This data is used only for comparison and is never sent to the model being benchmarked during the Run benchmark step. If you choose a remote language model, this data is sent to that service.
+- The language-model prompt shown in the setup is the one used, so your saved edits are part of the evaluation configuration, not just display text.
+
+**What is written**
+- Only the `score` is added to the matching entry in `answers`. Other evaluation details (method, version, model identity, confidence) are kept separately by CairnMark.
+
+**Repeat protection**
+- An answer that already has a `score` key is skipped, even when its value is `null`. This prevents accidental double scoring. Rescoring such an answer needs a manual correction or a development workflow.
+
+**Finish**
+- When the evaluation completes, CairnMark reports what was done, not a detailed score report. Result analysis belongs to a separate, future page.
 
 ### 6.4 Embedding-assisted key-point evaluation
 
-This branch is used only when `answer_type` is `open` and `key_points` contains one or more values. The initial tested configuration uses the local `Qwen3-Embedding-0.6B` model through Sentence Transformers on CPU with `float32` values. Model files are loaded locally without downloading or executing remote model code, and vectors are always L2-normalized before cosine comparison.
+This branch is used only for `open` items with one or more `key_points`.
 
-For each key point, the evaluator compares the key point with the answer's sentences. Both sides use the same contextual input:
-
-```text
-Category: {category}
-Q: {request}
-A: {key point or answer sentence}
-```
-
-The highest sentence similarity supplies soft coverage for that key point. The primary score is the mean key-point coverage and is combined with lexical token F1 according to the evaluation methodology. Missing critical numbers, acronyms, or named tokens can cap the score. Without an NLI model, a negation mismatch forces manual review rather than being treated as a confident semantic match.
-
-The local model is loaded once and benchmark objects are embedded in separate batches. This keeps memory bounded and lets the progress notice report genuinely completed answer and object counts while the embedding work runs. The tested Science benchmark processed 42 embedding-dependent answers across 14 objects with no backend errors.
-
-Only `score` is written into each JSON answer. The automatic state (`scored` or `needs_review`), confidence, key-point similarities, lexical score, critical-token findings, scorer version, calibration, and embedding model identity/hash are stored in `benchmark_metadata.evaluation_data`. Consequently, `needs_review` is not visible in the benchmark JSON. The future result view must read this database audit state, label provisional rows, and exclude them from aggregates until a manual decision exists.
+- **Model:** the local `Qwen3-Embedding-0.6B` model runs on your computer. Nothing is downloaded or run from remote sources during evaluation.
+- **Comparison:** each key point is compared with the sentences of the answer. The best-matching sentence gives that key point's coverage. The category and the question are used as shared context on both sides.
+- **Score:** the mean coverage of all key points is combined with a word-overlap score. If numbers, acronyms, or names from the key points are missing in the answer, the score is capped.
+- **Negation:** without a contradiction model, an answer whose negation differs from the key point (for example one says "not" and the other does not) is marked for review and is not treated as a confident match.
+- **Calibration:** each supported embedding model has its own built-in calibration. Unknown models are rejected rather than scored with another model's thresholds.
+- **Progress:** answers are processed in batches, so the progress notice shows the real numbers of completed answers and items.
+- **If the embedding model fails to load or run:** CairnMark records the failure and falls back to the word-overlap score only. The confidence is fixed at `0.5`, and scores from `25` through `75` need review.
 
 ---
 
 ## 7. File expectations
 
 - The extension is `.json`.
-- The file is directly inside `Benchmark-prompts/`. CairnMark does not scan other directories.
-- The JSON uses the supported nested topic and request structure shown below.
-- File content and model output are treated as untrusted text in the browser.
+- The file is directly inside `Benchmark-prompts/`.
+- The file lists topics. Each topic holds its items, and each item uses the fields below.
+- File content and model output are shown as plain text, so they cannot run anything in the browser.
 
-```json
-[
-  {
-    "Topic name": {
-      "benchmarks": [
-        {
-          "request": "Question shown to the benchmarked model",
-          "response": "Validated reference answer",
-          "accepted_answers": ["Equivalent answer"],
-          "answer_type": "exact",
-          "numeric_tolerance": null,
-          "key_points": [],
-          "answers": [
-            {
-              "model_name": "provider::model",
-              "model_answer": "Recorded answer",
-              "response_time": 1.25,
-              "score": 100
-            }
-          ]
-        }
-      ]
-    }
-  }
-]
-```
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `request` | yes | The question shown to the benchmarked model |
+| `response` | yes | The validated reference answer |
+| `accepted_answers` | no | Equivalent correct answers |
+| `answer_type` | recommended | `open`, `exact`, or `numeric` |
+| `numeric_tolerance` | for numeric items | Allowed deviation, or empty |
+| `key_points` | for detailed `open` items | Statements the answer should cover, or empty |
+| `answers` | added by Run | The recorded answers. Each has `model_name`, `model_answer`, `response_time`, and, after evaluation, `score` |
+
+Fields that do not apply to an item are kept empty, not removed.
 
 ---
 
 ## 8. Current limits
 
-The embedding branch currently requires a calibrated local model and does not use an NLI contradiction model. Unknown embedding models are rejected instead of silently applying another model's thresholds. A dedicated result-analysis page, manual review resolution, benchmark result history, exports, and accounts are also not available yet.
+- Key-point evaluation needs a calibrated local embedding model and does not use a contradiction model.
+- Unknown embedding models are rejected.
+- Not available yet: a result-analysis page, manual resolution of needs-review scores, benchmark result history, exports, and accounts.
 
 ---
 
@@ -298,12 +331,12 @@ The embedding branch currently requires a calibrated local model and does not us
 | Problem | Cause and fix |
 | --- | --- |
 | A file is missing from the list | Check the `.json` extension, the location directly in `Benchmark-prompts/`, and the JSON syntax. Then reload the page. |
-| Review changes are gone after reopening the file | **Apply** does not write the file. Use the item's **Save** (5.2). |
-| Edited item fields are gone | Unsaved edits are discarded when the preview closes or reloads. Use **Save** first (3.3). |
+| Review changes are gone after reopening the file | **Apply** does not write the file. Use the item's **Save** ([5.2](#52-review-result)). |
+| Edited item fields are gone | Unsaved edits are discarded when the preview closes or reloads. Use **Save** first ([3.3](#33-edit-item-fields)). |
 | **Apply** is disabled | The review failed. Use the debug (eye) button to read the raw response. |
-| **Auto review** is disabled for one item | That item already contains an evaluation `score`. Evaluated references are locked against later automatic changes. |
-| Evaluation skips an answer | Any existing `score` key is treated as already processed, including `"score": null`. |
-| Detailed open evaluation reports an uncalibrated model | Select `Qwen3-Embedding-0.6B`. Thresholds cannot safely be shared between embedding models. |
-| A scored JSON answer does not show `needs_review` | This state is stored in database evaluation metadata, not in the benchmark JSON. It will be displayed by the planned result view. |
-| Evaluation stops after **Abort** | This is expected. Scores already written before the abort remain in the file, and a later run skips them. |
-| **Use LoRA** is missing | The selected model has no saved LoRA settings. Set them up in the chat (chat.md, section 1.4). |
+| **Auto review** is disabled for one item | That item already contains a score. Evaluated reference answers are locked against later automatic changes. |
+| Evaluation skips an answer | Any existing `score` key counts as already processed, including `"score": null`. |
+| Key-point evaluation reports an uncalibrated model | Select `Qwen3-Embedding-0.6B`. Thresholds cannot safely be shared between embedding models. |
+| A scored answer does not show **needs review** | This mark is kept by CairnMark outside the file. The planned result view will show it. |
+| Evaluation stops after **Abort** | This is expected. Scores already written stay in the file, and a later run skips them. |
+| **Use LoRA** is missing | The selected model has no saved LoRA settings. Set them up in the chat (see chat.md, section 1.4). |
