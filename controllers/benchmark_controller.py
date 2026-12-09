@@ -4,7 +4,7 @@ import json
 import time
 from pathlib import Path
 from queue import Queue
-from threading import Thread
+from threading import Event, Thread
 
 from flask import (
     Response,
@@ -333,14 +333,22 @@ class BenchmarkController:
         application = current_app._get_current_object()
         events = Queue()
         finished = object()
+        cancelled = Event()
+
+        def publish(event):
+            if cancelled.is_set():
+                raise InterruptedError("Benchmark evaluation cancelled.")
+            events.put(event)
 
         def worker():
             with application.app_context():
                 try:
                     result = self.evaluation.evaluate(
                         filename,
-                        progress_callback=events.put,
+                        progress_callback=publish,
                     )
+                except InterruptedError:
+                    return
                 except BenchmarkLlmEvaluationError as error:
                     events.put({"type": "error", "error": str(error)})
                 except ProviderValidationError as error:
@@ -378,11 +386,14 @@ class BenchmarkController:
         def generate_stream():
             thread = Thread(target=worker, daemon=True)
             thread.start()
-            while True:
-                event = events.get()
-                if event is finished:
-                    break
-                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+            try:
+                while True:
+                    event = events.get()
+                    if event is finished:
+                        break
+                    yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+            finally:
+                cancelled.set()
 
         return Response(
             stream_with_context(generate_stream()),

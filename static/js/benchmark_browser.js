@@ -36,6 +36,7 @@
     let activeCreateButton = null;
     let activeEvaluateButton = null;
     let activeRequest = null;
+    let activeRunController = null;
     let currentPreviewFilename = null;
 
     const createElement = (tagName, className, text) => {
@@ -935,6 +936,18 @@
         text.className = "status-text";
         text.textContent = message;
         runStatus.appendChild(text);
+        if (isRunning && activeRunController) {
+            const abortButton = document.createElement("button");
+            abortButton.className = "status-abort-button";
+            abortButton.type = "button";
+            abortButton.textContent = "Abort";
+            abortButton.addEventListener("click", () => {
+                abortButton.disabled = true;
+                abortButton.textContent = "Aborting...";
+                activeRunController?.abort();
+            }, { once: true });
+            runStatus.appendChild(abortButton);
+        }
     };
 
     const runBenchmark = async () => {
@@ -952,6 +965,8 @@
         const systemPrompt = systemPromptTextarea?.value || "";
         const generationSettings =
             window.CairnmarkRunBenchmarkSetup?.requestValues?.() || {};
+        const runController = new AbortController();
+        activeRunController = runController;
 
         if (runButton) runButton.disabled = true;
         setRunStatus("Loading benchmark JSON…", false, true);
@@ -960,10 +975,19 @@
         try {
             payload = await api.request(
                 `/run_benchmark/${encodeURIComponent(filename)}/content`,
-                { headers: { Accept: "application/json" } }
+                {
+                    headers: { Accept: "application/json" },
+                    signal: runController.signal,
+                }
             );
         } catch (error) {
-            setRunStatus(`Failed to load benchmark: ${error}`, true, false);
+            const aborted = runController.signal.aborted || error?.name === "AbortError";
+            setRunStatus(
+                aborted ? "Benchmark run aborted." : `Failed to load benchmark: ${error}`,
+                true,
+                false
+            );
+            if (activeRunController === runController) activeRunController = null;
             if (runButton) runButton.disabled = false;
             return;
         }
@@ -971,6 +995,7 @@
         const content = payload.content;
         if (!Array.isArray(content)) {
             setRunStatus("Unsupported benchmark JSON structure.", true, false);
+            if (activeRunController === runController) activeRunController = null;
             if (runButton) runButton.disabled = false;
             return;
         }
@@ -1004,6 +1029,7 @@
                             `/run_benchmark/${encodeURIComponent(filename)}/process_one`,
                             {
                                 method: "POST",
+                                signal: runController.signal,
                                 body: {
                                     model,
                                     system_prompt: systemPrompt,
@@ -1025,7 +1051,13 @@
                 }
             }
         } catch (error) {
-            setRunStatus(`Run failed: ${error}`, true, false);
+            const aborted = runController.signal.aborted || error?.name === "AbortError";
+            setRunStatus(
+                aborted ? "Benchmark run aborted." : `Run failed: ${error}`,
+                true,
+                false
+            );
+            if (activeRunController === runController) activeRunController = null;
             if (runButton) runButton.disabled = false;
             return;
         }
@@ -1036,6 +1068,7 @@
                 `/run_benchmark/${encodeURIComponent(filename)}/save_result`,
                 {
                     method: "POST",
+                    signal: runController.signal,
                     body: {
                         content,
                         category: activeCreateButton?.dataset?.category || "Uncategorized",
@@ -1054,8 +1087,14 @@
                 false
             );
         } catch (error) {
-            setRunStatus(`Save failed: ${error}`, true, false);
+            const aborted = runController.signal.aborted || error?.name === "AbortError";
+            setRunStatus(
+                aborted ? "Benchmark run aborted." : `Save failed: ${error}`,
+                true,
+                false
+            );
         } finally {
+            if (activeRunController === runController) activeRunController = null;
             if (runButton) runButton.disabled = false;
         }
     };

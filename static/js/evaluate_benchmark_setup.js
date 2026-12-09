@@ -38,6 +38,7 @@
     const evaluationPanel = document.querySelector("[data-evaluate-benchmark-setup]");
     const message = document.querySelector("[data-evaluate-benchmark-setup-message]");
     const statusEl = document.getElementById("evaluate-benchmark-status");
+    let activeEvaluationController = null;
 
     const setStatus = (text, isError = false, isRunning = false) => {
         if (!statusEl) return;
@@ -59,6 +60,18 @@
         label.className = "status-text";
         label.textContent = text;
         statusEl.append(indicator, label);
+        if (isRunning && activeEvaluationController) {
+            const abortButton = document.createElement("button");
+            abortButton.className = "status-abort-button";
+            abortButton.type = "button";
+            abortButton.textContent = "Abort";
+            abortButton.addEventListener("click", () => {
+                abortButton.disabled = true;
+                abortButton.textContent = "Aborting...";
+                activeEvaluationController?.abort();
+            }, { once: true });
+            statusEl.appendChild(abortButton);
+        }
     };
 
     const progressLabel = (event) => {
@@ -82,13 +95,10 @@
         return `Evaluating ${answer}, ${event.topic} ${object}${model}…`;
     };
 
-    const scoreSummary = (counts) => Object.entries(counts || {})
-        .sort(([left], [right]) => Number(right) - Number(left))
-        .map(([score, count]) => `${count} × ${score}`)
-        .join(", ");
-
     evaluateButton?.addEventListener("click", async () => {
         evaluateButton.disabled = true;
+        const evaluationController = new AbortController();
+        activeEvaluationController = evaluationController;
         try {
             await setup.save();
             const filename = evaluationPanel?.dataset.filename || "";
@@ -97,7 +107,7 @@
             setStatus("Preparing benchmark evaluation…", false, true);
             const events = api.eventStream(
                 `/evaluate_benchmark/${encodeURIComponent(filename)}/run?stream=1`,
-                { method: "POST" }
+                { method: "POST", signal: evaluationController.signal }
             );
             let result = null;
             let failure = "";
@@ -132,17 +142,27 @@
             const log = result.log_filename
                 ? `; log: ${result.log_filename}`
                 : "";
-            const scores = scoreSummary(result.score_counts);
-            const branches = `${result.deterministic_count || 0} Python, ${result.llm_count || 0} LLM`;
             setStatus(
-                `Evaluation complete: ${result.scored_count} evaluated (${branches}); ${scores || "no scores"}; ${result.skipped_count} already scored, ${result.error_count} errors${log}.`,
+                `Evaluation complete: ${result.scored_count} answer(s) evaluated${log}.`,
                 false,
                 false
             );
         } catch (error) {
-            if (message) message.textContent = `Evaluation failed: ${error}`;
-            setStatus(error?.message || String(error), true, false);
+            const aborted = evaluationController.signal.aborted
+                || error?.name === "AbortError";
+            const detail = aborted
+                ? "Benchmark evaluation aborted."
+                : (error?.message || String(error));
+            if (message) {
+                message.textContent = aborted
+                    ? detail
+                    : `Evaluation failed: ${detail}`;
+            }
+            setStatus(detail, true, false);
         } finally {
+            if (activeEvaluationController === evaluationController) {
+                activeEvaluationController = null;
+            }
             evaluateButton.disabled = false;
         }
     });
