@@ -11,20 +11,17 @@
             {
               "model_answer": "34 cm",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 6,
-              "score": 100
+              "response_time": 6
             },
             {
               "model_answer": " 34 cm",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 5,
-              "score": 100
+              "response_time": 5
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "34 cm",
-              "response_time": 18,
-              "score": 100
+              "response_time": 18
             }
           ],
           "key_points": [],
@@ -41,20 +38,17 @@
             {
               "model_answer": "x = 2",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 0
+              "response_time": 0
             },
             {
               "model_answer": " 3",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "3",
-              "response_time": 16,
-              "score": 100
+              "response_time": 16
             }
           ],
           "key_points": [],
@@ -78,20 +72,17 @@
             {
               "model_answer": "a² + b² = c²",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_answer": " a^2 + b^2 = c^2",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "a^2 + b^2 = c^2",
-              "response_time": 13,
-              "score": 100
+              "response_time": 13
             }
           ],
           "key_points": [],
@@ -111,20 +102,17 @@
             {
               "model_answer": "x = (-b ± √(b^2 - 4ac)) / 2a",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1,
-              "score": 94.12
+              "response_time": 1
             },
             {
               "model_answer": " x = (-b ± √(b^2 - 4ac)) / (2a)",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 1,
-              "score": 94.12
+              "response_time": 1
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "x = (-b ± sqrt(b^2 - 4ac)) / 2a",
-              "response_time": 11,
-              "score": 100
+              "response_time": 11
             }
           ],
           "key_points": [],
@@ -146,20 +134,17 @@
             {
               "model_answer": "A = πr²",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_answer": " A = πr²",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "A = pi r^2",
-              "response_time": 55,
-              "score": 100
+              "response_time": 55
             }
           ],
           "key_points": [],
@@ -180,20 +165,17 @@
             {
               "model_answer": "x = (-b ± √(b² - 4ac)) / 2a",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1,
-              "score": 94.12
+              "response_time": 1
             },
             {
               "model_answer": " x = (-b ± √(b^2 - 4ac)) / (2a)",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 1,
-              "score": 94.12
+              "response_time": 1
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "x = (-b ± sqrt(b^2 - 4ac)) / 2a",
-              "response_time": 24,
-              "score": 100
+              "response_time": 24
             }
           ],
           "key_points": [],
@@ -216,20 +198,17 @@
             {
               "model_answer": "A = πr²",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 75.0
+              "response_time": 0
             },
             {
               "model_answer": " A = πr²",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 75.0
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "A = π r^2",
-              "response_time": 39,
-              "score": 100
+              "response_time": 39
             }
           ],
           "key_points": [],
@@ -249,20 +228,17 @@
             {
               "model_answer": "A = πr^2",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1,
-              "score": 100
+              "response_time": 1
             },
             {
               "model_answer": " A = πr²",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "A = pi r^2",
-              "response_time": 12,
-              "score": 100
+              "response_time": 12
             }
           ],
           "key_points": [],
@@ -287,20 +263,17 @@
             {
               "model_answer": "20 N",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_answer": " 20 N",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "20 N",
-              "response_time": 15,
-              "score": 100
+              "response_time": 15
             }
           ],
           "key_points": [],
@@ -320,20 +293,17 @@
             {
               "model_answer": "2.5 meters per second squared",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 0
+              "response_time": 0
             },
             {
               "model_answer": " 5 m/s^2",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "5 m/s^2",
-              "response_time": 25,
-              "score": 100
+              "response_time": 25
             }
           ],
           "key_points": [],
@@ -348,20 +318,17 @@
             {
               "model_answer": "As an object falls, its gravitational potential energy decreases while its kinetic energy increases. The total mechanical energy remains constant.",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1,
-              "score": 100.0
+              "response_time": 1
             },
             {
               "model_answer": " As an object falls in free fall, gravitational potential energy decreases while kinetic energy increases, and total mechanical energy remains constant.",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 1,
-              "score": 100.0
+              "response_time": 1
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "As the object falls, gravitational potential energy decreases and kinetic energy increases, while the total mechanical energy remains constant.",
-              "response_time": 23,
-              "score": 100.0
+              "response_time": 23
             }
           ],
           "key_points": [
@@ -380,20 +347,17 @@
             {
               "model_answer": "Newton's First Law: An object at rest stays at rest and an object in motion stays in motion with the same speed and in the same direction unless acted upon by an unbalanced force.\n\nInertia: Inertia is the resistance of any physical object to a change in its velocity, including changes to the object's speed or direction. It is the tendency of an object to maintain its current state of motion.",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 3,
-              "score": 74.41
+              "response_time": 3
             },
             {
               "model_answer": " An object at rest stays at rest, and an object in motion stays in motion with the same speed and direction unless acted upon by an unbalanced force.",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 1,
-              "score": 40.0
+              "response_time": 1
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "Newton's First Law of Motion states that an object remains at rest or in uniform motion in a straight line unless acted upon by an external force. Inertia is the inherent property of an object that resists any change in its state of motion or rest.",
-              "response_time": 25,
-              "score": 74.63
+              "response_time": 25
             }
           ],
           "key_points": [
@@ -418,20 +382,17 @@
             {
               "model_answer": "Primary inputs: Carbon dioxide (CO2), water (H2O). Primary outputs: Glucose (C6H12O6), oxygen (O2). Main purpose: Energy production and growth for plants.",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 2,
-              "score": 90.33
+              "response_time": 2
             },
             {
               "model_answer": " Carbon dioxide, water; glucose, oxygen\n\n(photosynthesis converts CO2 and H2O into glucose and oxygen, primarily for energy storage)",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 1,
-              "score": 89.78
+              "response_time": 1
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "The primary inputs are carbon dioxide, water, and light energy, resulting in glucose and oxygen. This process provides plants with chemical energy for growth and releases oxygen.",
-              "response_time": 68,
-              "score": 94.39
+              "response_time": 68
             }
           ],
           "key_points": [
@@ -450,20 +411,17 @@
             {
               "model_answer": "Primary reactants (inputs): Carbon dioxide (CO₂), water (H₂O)\n\nPrimary products (outputs): Glucose (C₆H₁₂O₆), oxygen (O₂)",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 2,
-              "score": 100.0
+              "response_time": 2
             },
             {
               "model_answer": " Carbon dioxide, water; glucose, oxygen",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 94.06
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "Reactants: carbon dioxide and water; Products: glucose and oxygen",
-              "response_time": 83,
-              "score": 91.78
+              "response_time": 83
             }
           ],
           "key_points": [
@@ -482,20 +440,17 @@
             {
               "model_answer": "Primary reactants (inputs): Carbon dioxide (CO₂), water (H₂O)\n\nProducts (outputs): Glucose (C₆H₁₂O₆), oxygen (O₂)",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1,
-              "score": 82.98
+              "response_time": 1
             },
             {
               "model_answer": " CO2, H2O, C6H12O6, O2",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 78.01
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "Reactants are carbon dioxide and water; products are glucose and oxygen.",
-              "response_time": 86,
-              "score": 83.71
+              "response_time": 86
             }
           ],
           "key_points": [
@@ -514,20 +469,17 @@
             {
               "model_answer": "Energy production",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 40.0
+              "response_time": 0
             },
             {
               "model_answer": " ATP production",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 66.17
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "ATP production",
-              "response_time": 93,
-              "score": 66.17
+              "response_time": 93
             }
           ],
           "key_points": [
@@ -546,20 +498,17 @@
             {
               "model_answer": "Primary function: Produce glucose and oxygen.\n\nMain inputs: Carbon dioxide, water.\n\nMain outputs: Glucose, oxygen.",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1,
-              "score": 97.17
+              "response_time": 1
             },
             {
               "model_answer": " Energy production, carbon dioxide, water, oxygen",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 78.76
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "The primary function is to convert light energy into chemical energy (glucose). Inputs are carbon dioxide, water, and sunlight. Outputs are glucose and oxygen.",
-              "response_time": 25,
-              "score": 100.0
+              "response_time": 25
             }
           ],
           "key_points": [
@@ -578,20 +527,17 @@
             {
               "model_answer": "Energy production",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 40.0
+              "response_time": 0
             },
             {
               "model_answer": " ATP production",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 1,
-              "score": 78.21
+              "response_time": 1
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "ATP production",
-              "response_time": 29,
-              "score": 78.21
+              "response_time": 29
             }
           ],
           "key_points": [
@@ -609,20 +555,17 @@
             {
               "model_answer": "Primary function: Produce energy (ATP) via cellular respiration.",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1,
-              "score": 93.75
+              "response_time": 1
             },
             {
               "model_answer": " ATP production through cellular respiration.",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 96.79
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "To produce ATP through cellular respiration.",
-              "response_time": 56,
-              "score": 98.37
+              "response_time": 56
             }
           ],
           "key_points": [
@@ -641,20 +584,17 @@
             {
               "model_answer": "Plants convert sunlight into chemical energy via photosynthesis, using carbon dioxide and water to produce glucose and oxygen.",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1,
-              "score": 44.47
+              "response_time": 1
             },
             {
               "model_answer": " Photosynthesis",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 41.02
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "Plants use photosynthesis to convert sunlight, water, and carbon dioxide into glucose.",
-              "response_time": 37,
-              "score": 47.68
+              "response_time": 37
             }
           ],
           "key_points": [
@@ -679,20 +619,17 @@
             {
               "model_answer": "Genotype refers to an organism's complete set of genes, while phenotype encompasses the observable traits and characteristics of an organism resulting from the interaction of its genotype with the environment.",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1,
-              "score": 41.2
+              "response_time": 1
             },
             {
               "model_answer": " Genotype: genetic makeup, Phenotype: expressed traits",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 1,
-              "score": 39.89
+              "response_time": 1
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "Genotype is the genetic makeup of an organism, whereas phenotype is the observable physical characteristics resulting from the interaction between the genotype and the environment.",
-              "response_time": 44,
-              "score": 38.82
+              "response_time": 44
             }
           ],
           "key_points": [
@@ -714,20 +651,17 @@
             {
               "model_answer": "1:2",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 66.67
+              "response_time": 0
             },
             {
               "model_answer": " 1:1",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "1 Tt : 1 tt",
-              "response_time": 327,
-              "score": 100
+              "response_time": 327
             }
           ],
           "key_points": [],
@@ -742,20 +676,17 @@
             {
               "model_answer": "A homozygous individual has identical alleles for a particular gene, while a heterozygous individual has two different alleles for that gene.",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1,
-              "score": 100.0
+              "response_time": 1
             },
             {
               "model_answer": " Dominant allele pairs, recessive allele pairs.",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 14.72
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "A homozygous individual has two identical alleles for a gene, while a heterozygous individual has two different alleles.",
-              "response_time": 66,
-              "score": 100.0
+              "response_time": 66
             }
           ],
           "key_points": [
@@ -773,20 +704,17 @@
             {
               "model_answer": "Allele: A variant form of a gene that determines a specific trait.\n\nDominant allele: An allele that masks the expression of a recessive allele when paired with it, resulting in the dominant trait being expressed.",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 2,
-              "score": 82.17
+              "response_time": 2
             },
             {
               "model_answer": " An allele is a variant form of a gene, while a dominant allele is an allele that expresses its phenotype even when paired with a different allele.",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 1,
-              "score": 75.35
+              "response_time": 1
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "An allele is a variant form of a gene. A dominant allele is a variant that masks the expression of a recessive allele when only one copy is present.",
-              "response_time": 49,
-              "score": 79.34
+              "response_time": 49
             }
           ],
           "key_points": [
@@ -811,20 +739,17 @@
             {
               "model_answer": "3:1",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 66.67
+              "response_time": 0
             },
             {
               "model_answer": " 1:1",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "1:1",
-              "response_time": 61,
-              "score": 100
+              "response_time": 61
             }
           ],
           "key_points": [],
@@ -842,20 +767,17 @@
             {
               "model_answer": "Dominant",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_answer": " dominant",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "dominant",
-              "response_time": 9,
-              "score": 100
+              "response_time": 9
             }
           ],
           "key_points": [],
@@ -881,20 +803,17 @@
             {
               "model_answer": "Tetrahedral",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_answer": " Tetrahedral.",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "tetrahedral",
-              "response_time": 7,
-              "score": 100
+              "response_time": 7
             }
           ],
           "key_points": [],
@@ -912,20 +831,17 @@
             {
               "model_answer": "Ionic bond",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_answer": " Ionic bond.",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "Ionic bond",
-              "response_time": 9,
-              "score": 100
+              "response_time": 9
             }
           ],
           "key_points": [],
@@ -940,20 +856,17 @@
             {
               "model_answer": "A large difference in electronegativity (greater than 1.7) leads to ionic bonding, while a small difference (less than 1.7) results in covalent bonding.",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 1,
-              "score": 62.16
+              "response_time": 1
             },
             {
               "model_answer": " Greater electronegativity difference leads to ionic bonding; smaller difference leads to covalent bonding.",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 1,
-              "score": 71.32
+              "response_time": 1
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "A large electronegativity difference indicates an ionic bond due to electron transfer, while a small difference indicates a covalent bond due to electron sharing.",
-              "response_time": 78,
-              "score": 84.61
+              "response_time": 78
             }
           ],
           "key_points": [
@@ -978,20 +891,17 @@
             {
               "model_answer": "Covalent bond",
               "model_name": "llama.cpp::granite-3.2-8b-instruct-Q8_0",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_answer": " Covalent bond",
               "model_name": "llama.cpp::Phi-3-mini-4k-instruct-fp16",
-              "response_time": 0,
-              "score": 100
+              "response_time": 0
             },
             {
               "model_name": "llama.cpp::togethercomputer_Tev1-4B-experimental-bf16",
               "model_answer": "polar covalent bond",
-              "response_time": 103,
-              "score": 100
+              "response_time": 103
             }
           ],
           "key_points": [],
