@@ -50,6 +50,7 @@ BENCHMARK_PAIR_FIELDS = (
     "numeric_tolerance",
     "key_points",
 )
+ANSWER_TYPES = ("open", "exact", "numeric")
 
 
 class BenchmarkGenerationError(Exception):
@@ -259,13 +260,53 @@ class CreateBenchmarkController:
         category,
         difficulty,
         topic,
+        desired_answer_types=None,
+        allow_key_points=False,
     ):
         """Render the user prompt for one model-generated benchmark pair."""
+        desired_answer_types = desired_answer_types or list(ANSWER_TYPES)
+        key_points_instruction = (
+            "For an open answer, detailed long-form content may use and "
+            "populate the `key_points` list when useful, but it is optional."
+            if allow_key_points
+            else "Do not create detailed long-form responses. For every "
+            "answer, including open answers, set `key_points` to an empty list."
+        )
         return (
             template.replace("{{category}}", category)
             .replace("{{difficulty_level}}", difficulty)
             .replace("{{user_topics}}", topic)
+            .replace(
+                "{{desired_answer_types}}",
+                " and ".join(desired_answer_types),
+            )
+            .replace("{{desired_key_points}}", key_points_instruction)
         )
+
+    @staticmethod
+    def _validate_desired_answers(data):
+        """Validate answer-type and long-form restrictions from the creator."""
+        raw_types = data.get("desired_answer_types", list(ANSWER_TYPES))
+        if not isinstance(raw_types, list):
+            raise ValueError("Desired answer types must be a list.")
+        answer_types = []
+        for value in raw_types:
+            answer_type = str(value).strip().casefold()
+            if answer_type not in ANSWER_TYPES:
+                raise ValueError("Desired answer type is invalid.")
+            if answer_type not in answer_types:
+                answer_types.append(answer_type)
+        if not answer_types:
+            raise ValueError("Select at least one desired answer type.")
+
+        allow_key_points = data.get("allow_key_points", False)
+        if not isinstance(allow_key_points, bool):
+            raise ValueError("Long-form answer setting is invalid.")
+        if allow_key_points and "open" not in answer_types:
+            raise ValueError(
+                "Detailed long-form answers require the open answer type."
+            )
+        return answer_types, allow_key_points
 
     @staticmethod
     def _pair_target(topic):
@@ -302,6 +343,32 @@ class CreateBenchmarkController:
             details.append(f"extra keys: {', '.join(extra)}")
         return "The JSON object had " + "; ".join(details) + "."
 
+    @classmethod
+    def _pair_validation_error(
+        cls,
+        value,
+        desired_answer_types,
+        allow_key_points,
+    ):
+        """Return a retry reason when output violates the selected restrictions."""
+        if not cls._is_benchmark_pair(value):
+            return cls._pair_shape_error(value)
+
+        answer_type = value.get("answer_type")
+        if answer_type not in desired_answer_types:
+            allowed = ", ".join(desired_answer_types)
+            return f"The answer_type must be one of: {allowed}."
+
+        key_points = value.get("key_points")
+        if answer_type != "open" and key_points != []:
+            return "key_points must be an empty list unless answer_type is open."
+        if answer_type == "open" and not allow_key_points and key_points != []:
+            return (
+                "key_points must be an empty list because long-form answers "
+                "are disabled."
+            )
+        return None
+
     @staticmethod
     def _repair_pair_prompt(base_prompt, attempt, failure):
         """Add a compact structural correction after an invalid response."""
@@ -334,6 +401,9 @@ class CreateBenchmarkController:
 
         try:
             parameters = self._validate_parameters(data)
+            desired_answer_types, allow_key_points = (
+                self._validate_desired_answers(data)
+            )
             extra_parameters = ChatRequestWorkflow.model_parameters(
                 data.get("model_params")
             )
@@ -414,6 +484,8 @@ class CreateBenchmarkController:
             "user_prompt": user_prompt,
             "user_prompt_template": user_prompt_template,
             "topics": filled_topics,
+            "desired_answer_types": desired_answer_types,
+            "allow_key_points": allow_key_points,
             "parameters": parameters,
             "extra_parameters": extra_parameters,
             "create_log": create_log,
@@ -535,6 +607,8 @@ class CreateBenchmarkController:
         user_prompt,
         user_prompt_template,
         topics,
+        desired_answer_types,
+        allow_key_points,
         parameters,
         extra_parameters,
         create_log,
@@ -561,6 +635,8 @@ class CreateBenchmarkController:
                     category,
                     difficulty,
                     topic_name,
+                    desired_answer_types,
+                    allow_key_points,
                 )
                 parsed = None
                 attempt_prompt = pair_prompt
@@ -642,10 +718,14 @@ class CreateBenchmarkController:
 
                     character_count += len(content)
                     parsed = self._extract_json(content)
-                    if self._is_benchmark_pair(parsed):
+                    failure = self._pair_validation_error(
+                        parsed,
+                        desired_answer_types,
+                        allow_key_points,
+                    )
+                    if failure is None:
                         break
 
-                    failure = self._pair_shape_error(parsed)
                     yield {
                         "type": "retry",
                         "topic": topic_name,

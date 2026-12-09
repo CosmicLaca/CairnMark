@@ -63,6 +63,34 @@
     color: #d9f6ff;
 }
 
+.desired-answer-type-options label > span {
+    color: #9eafc2;
+    border-color: #304963;
+    background: #111d2d;
+}
+
+.desired-answer-type-options strong {
+    color: #eef8ff;
+}
+
+.desired-answer-type-options small,
+.desired-key-points-control small {
+    color: #9eafc2;
+}
+
+.desired-answer-type-options input:checked + span {
+    color: #b8f5ff;
+    border-color: #3a7187;
+    background: #102435;
+    box-shadow: inset 4px 0 0 #76e9ff;
+}
+
+.desired-key-points-control {
+    color: #d7e4f2;
+    border-left-color: #3a7187;
+    background: #111d2d;
+}
+
 .model-selector-empty a {
     color: #76e9ff;
 }

@@ -16,6 +16,11 @@
     const newCategoryInput = document.querySelector("#new-category");
     const systemPromptTextarea = document.querySelector("[data-system-prompt]");
     const userPromptTextarea = document.querySelector("[data-request-response-details]");
+    const desiredAnswerTypeInputs = [
+        ...document.querySelectorAll("[data-desired-answer-type]"),
+    ];
+    const desiredKeyPointsControl = document.querySelector("[data-desired-key-points-control]");
+    const desiredKeyPointsSwitch = document.querySelector("[data-desired-key-points]");
     const statusEl = document.getElementById("create-benchmark-status");
     const createLoraControl = document.querySelector("[data-create-lora-control]");
     const createUseLora = document.querySelector("[data-create-use-lora]");
@@ -368,6 +373,38 @@
         return checked ? checked.value : "Normal";
     };
 
+    const selectedAnswerTypes = () => desiredAnswerTypeInputs
+        .filter((input) => input.checked)
+        .map((input) => input.value);
+
+    const keyPointsAllowed = () => (
+        selectedAnswerTypes().includes("open")
+        && desiredKeyPointsSwitch?.getAttribute("aria-checked") === "true"
+    );
+
+    const keyPointsInstruction = (allowed) => allowed
+        ? "For an open answer, detailed long-form content may use and populate the `key_points` list when useful, but it is optional."
+        : "Do not create detailed long-form responses. For every answer, including open answers, set `key_points` to an empty list.";
+
+    const syncDesiredKeyPoints = () => {
+        const openSelected = selectedAnswerTypes().includes("open");
+        if (desiredKeyPointsSwitch) {
+            desiredKeyPointsSwitch.disabled = !openSelected;
+            if (!openSelected) desiredKeyPointsSwitch.setAttribute("aria-checked", "false");
+        }
+        desiredKeyPointsControl?.classList.toggle("is-unavailable", !openSelected);
+    };
+
+    desiredAnswerTypeInputs.forEach((input) => {
+        input.addEventListener("change", syncDesiredKeyPoints);
+    });
+    desiredKeyPointsSwitch?.addEventListener("click", () => {
+        if (desiredKeyPointsSwitch.disabled) return;
+        const enabled = desiredKeyPointsSwitch.getAttribute("aria-checked") === "true";
+        desiredKeyPointsSwitch.setAttribute("aria-checked", String(!enabled));
+    });
+    syncDesiredKeyPoints();
+
     const getFilledTopics = () => {
         const rows = document.querySelectorAll("[data-topic-row]");
         const topics = [];
@@ -397,6 +434,10 @@
 
         if (!modelSelect || !modelSelect.value) {
             errors.push("Model is required.");
+        }
+
+        if (selectedAnswerTypes().length === 0) {
+            errors.push("Select at least one desired answer type.");
         }
 
         const topics = getFilledTopics();
@@ -543,6 +584,8 @@
         const categoryName = resolveCategoryName();
         const difficulty = getSelectedDifficulty();
         const firstTopic = topics[0].name;
+        const desiredAnswerTypes = selectedAnswerTypes();
+        const allowKeyPoints = keyPointsAllowed();
 
         if (systemPromptTextarea) {
             systemPromptTextarea.value = templates.system || "";
@@ -552,6 +595,14 @@
             userPrompt = userPrompt.replace(/\{\{category\}\}/g, categoryName);
             userPrompt = userPrompt.replace(/\{\{difficulty_level\}\}/g, difficulty);
             userPrompt = userPrompt.replace(/\{\{user_topics\}\}/g, firstTopic);
+            userPrompt = userPrompt.replace(
+                /\{\{desired_answer_types\}\}/g,
+                desiredAnswerTypes.join(" and ")
+            );
+            userPrompt = userPrompt.replace(
+                /\{\{desired_key_points\}\}/g,
+                keyPointsInstruction(allowKeyPoints)
+            );
             userPromptTextarea.value = userPrompt;
         }
         disablePromptInputs(true);
@@ -593,6 +644,8 @@
                     user_prompt: userPromptTextarea?.value || "",
                     user_prompt_template: templates.user || "",
                     topics: topics,
+                    desired_answer_types: desiredAnswerTypes,
+                    allow_key_points: allowKeyPoints,
                     use_lora: createUseLora?.getAttribute("aria-checked") === "true",
                     tool_scope: (modelSupportsTools() ? selectedToolScopeKeys() : []),
                     ...(window.CairnmarkBenchmarkSetup?.requestValues?.() || {}),

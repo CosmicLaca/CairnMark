@@ -134,6 +134,111 @@
     gap: 18px;
 }
 
+.desired-answer-type-field > legend {
+    padding: 0;
+    margin-bottom: 5px;
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.035em;
+}
+
+.desired-answer-type-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 10px;
+}
+
+.desired-answer-type-options label {
+    position: relative;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.desired-answer-type-options input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.desired-answer-type-options label > span {
+    display: grid;
+    gap: 4px;
+    min-height: 68px;
+    padding: 11px 12px;
+    color: #52615c;
+    border: 1px solid var(--line);
+    border-radius: 2px 10px 2px 2px;
+    background: rgba(255, 255, 255, 0.28);
+    transition: color var(--motion), border-color var(--motion), background var(--motion), box-shadow var(--motion);
+}
+
+.desired-answer-type-options strong {
+    color: var(--ink);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+}
+
+.desired-answer-type-options small,
+.desired-key-points-control small {
+    color: #6f7c77;
+    line-height: 1.35;
+}
+
+.desired-answer-type-options input:checked + span {
+    color: #194f46;
+    border-color: rgba(37, 107, 96, 0.58);
+    background: rgba(111, 214, 195, 0.14);
+    box-shadow: inset 4px 0 0 #4c8d81;
+}
+
+.desired-answer-type-options input:focus-visible + span {
+    outline: 2px solid #4c8d81;
+    outline-offset: 2px;
+}
+
+.desired-answer-type-options input:disabled + span {
+    opacity: 0.62;
+    cursor: wait;
+}
+
+.desired-key-points-control {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 12px 13px;
+    margin-top: 10px;
+    border-left: 3px solid rgba(37, 107, 96, 0.35);
+    background: rgba(111, 214, 195, 0.07);
+}
+
+.desired-key-points-control > span {
+    display: grid;
+    gap: 3px;
+}
+
+.desired-key-points-control code {
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.desired-key-points-control.is-unavailable {
+    opacity: 0.55;
+}
+
+.desired-key-points-control .chat-save-original-switch:disabled {
+    cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+    .desired-answer-type-options {
+        grid-template-columns: 1fr;
+    }
+}
+
 .new-category-field .save-metadata-button {
     margin-top: 14px;
 }

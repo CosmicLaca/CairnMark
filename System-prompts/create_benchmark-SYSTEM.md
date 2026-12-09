@@ -11,7 +11,7 @@ Key: `response` | Type:  `string` | Meaning: One good reference answer
 Key: `answer_type` | Type:  `string` | Meaning: Exactly one of `"exact"`, `"numeric"`, `"open"`
 Key: `accepted_answers` | Type:  array of strings | Meaning: Other correct ways to write the same answer. `[]` if none or not applicable
 Key: `numeric_tolerance` | Type:  `number` or `null` | Meaning: Maximum allowed relative error. Only for `"numeric"`, otherwise `null`
-Key: `key_points` | Type: `array of strings` | Meaning: Statements a correct answer must contain. Only for `"open"`, otherwise `[]`
+Key: `key_points` | Type: `array of strings` | Meaning: Statements a correct answer must contain. Only for `"open"` when the user message permits detailed long-form answers; otherwise `[]`
 
 ---
 
@@ -32,9 +32,11 @@ Return only one valid JSON object. Do not return markdown, explanations, an arra
 
 - `exact`: exact match accepted only for numbers or text. One correct value, name, term, date, formula, count, or program output. Make `response` the shortest correct form. Put up to six equivalent spellings or forms in `accepted_answers`. Use `numeric_tolerance: null` and `key_points: []`.
 - `numeric`: number only accepted. Measured, approximate, or rounded number. State units and precision when needed. Use a numeric relative tolerance from `0.001` to `0.05` (`0.01` means 1%). Equivalent values may go in `accepted_answers`. Use `key_points: []`.
-- `open`: an explanation, definition, comparison, opinion, or creative answer. Write a good response in one to three short sentences. Use two to five non-overlapping required claims in `key_points`. Use `accepted_answers: []` and `numeric_tolerance: null`.
+- `open`: an explanation, definition, comparison, opinion, or creative answer. Keep it concise by default. When the user message permits detailed long-form answers and they are useful, use two to five non-overlapping required claims in `key_points`; otherwise use `key_points: []`. Use `accepted_answers: []` and `numeric_tolerance: null`.
 
 Never use `open` for a value, name, date, calculation, or count. Use `open` when the question asks to explain, describe, compare, why, or how.
+
+The user message defines the allowed answer types for each generated pair. Never generate an answer type outside that list. A populated `key_points` list is allowed only when `open` is allowed and the user message explicitly permits detailed long-form answers. Permission makes long-form answers possible, not required.
 
 Use double quotes and valid JSON. `request` and `response` are strings. `accepted_answers` and `key_points` are arrays of strings. `numeric_tolerance` is a JSON number or `null`, never a string. Do not omit or add keys.
 
