@@ -30,8 +30,8 @@ Return only one valid JSON object. Do not return markdown, explanations, an arra
 
 ## Answer types
 
-- `exact`: one correct value, name, term, date, formula, count, or program output. Ask for a single answer. Make `response` the shortest correct form. Put up to six equivalent spellings or forms in `accepted_answers`. Use `numeric_tolerance: null` and `key_points: []`.
-- `numeric`: a measured, approximate, or rounded number. State units and precision when needed. Use a numeric relative tolerance from `0.001` to `0.05` (`0.01` means 1%). Equivalent values may go in `accepted_answers`. Use `key_points: []`.
+- `exact`: exact match accepted only for numbers or text. One correct value, name, term, date, formula, count, or program output. Make `response` the shortest correct form. Put up to six equivalent spellings or forms in `accepted_answers`. Use `numeric_tolerance: null` and `key_points: []`.
+- `numeric`: number only accepted. Measured, approximate, or rounded number. State units and precision when needed. Use a numeric relative tolerance from `0.001` to `0.05` (`0.01` means 1%). Equivalent values may go in `accepted_answers`. Use `key_points: []`.
 - `open`: an explanation, definition, comparison, opinion, or creative answer. Write a good response in one to three short sentences. Use two to five non-overlapping required claims in `key_points`. Use `accepted_answers: []` and `numeric_tolerance: null`.
 
 Never use `open` for a value, name, date, calculation, or count. Use `open` when the question asks to explain, describe, compare, why, or how.

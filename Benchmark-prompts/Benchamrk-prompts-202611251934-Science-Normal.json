@@ -1,0 +1,397 @@
+[
+  {
+    "Math": {
+      "benchmarks": [
+        {
+          "request": "A rectangle has a length of 12 cm and a width of 5 cm. What is the perimeter of the rectangle?",
+          "response": "34 cm",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "34"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "Solve the equation for x: 3x + 5 = 14.",
+          "response": "3",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "3"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        }
+      ]
+    }
+  },
+  {
+    "Math formulas": {
+      "benchmarks": [
+        {
+          "request": "What is the formula for the Pythagorean theorem, relating the sides of a right-angled triangle?",
+          "response": "a^2 + b^2 = c^2",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "b^2 + a^2 = c^2",
+            "c^2 = a^2 + b^2"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "What is the quadratic formula used to solve for x in a quadratic equation of the form ax^2 + bx + c = 0?",
+          "response": "x = (-b \\pm \\sqrt{b^2 - 4ac}) / (2a)",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "x = (-b \\pm \\sqrt{b^2 - 4ac}) / (2a)",
+            "x = [-b \\pm \\sqrt{b^2 - 4ac}] / (2a)",
+            "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
+            "x = (-b ± sqrt(b^2 - 4ac)) / (2a)"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "What is the formula used to calculate the area of a circle?",
+          "response": "A = πr^2",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "A = πr^2",
+            "πr^2",
+            "A = πr²",
+            "πr²",
+            "A = pi r^2",
+            "pi r^2"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "What is the quadratic formula used to solve for the roots of a quadratic equation in the form ax^2 + bx + c = 0?",
+          "response": "x = (-b \\pm \\sqrt{b^2 - 4ac}) / 2a",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "x = (-b \\pm \\sqrt{b^2 - 4ac}) / 2a",
+            "x = [-b \\pm \\sqrt{b^2 - 4ac}] / 2a",
+            "x = (-b \\pm \\sqrt{b^2 - 4ac}) / (2a)",
+            "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
+            "x = (-b ± sqrt(b^2 - 4ac)) / 2a"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "What is the formula used to calculate the area (A) of a circle with radius (r)?",
+          "response": "A = \\pi r^2",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "A = \\pi r^2",
+            "Area = \\pi r^2",
+            "A = π r^2",
+            "Area = π r^2",
+            "A = pi r^2",
+            "\\pi r^2",
+            "π r^2"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "What is the formula for the area (A) of a circle given its radius (r)?",
+          "response": "A = \\pi r^2",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "A = pi r^2",
+            "A = \\pi r^2",
+            "A = π r^2",
+            "A = πr^2"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        }
+      ]
+    }
+  },
+  {
+    "Physics": {
+      "benchmarks": [
+        {
+          "request": "A box with a mass of 5 kg accelerates at 4 m/s². What is the net force applied to the box?",
+          "response": "20 N",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "20",
+            "20 N",
+            "20 Newtons"
+          ],
+          "numeric_tolerance": 0.01,
+          "key_points": []
+        },
+        {
+          "request": "A net force of 50 Newtons is applied to an object with a mass of 10 kilograms. What is the resulting acceleration?",
+          "response": "5 m/s^2",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "5 m/s^2",
+            "5.0 m/s^2",
+            "5",
+            "5 meters per second squared"
+          ],
+          "numeric_tolerance": 0.01,
+          "key_points": []
+        },
+        {
+          "request": "In the context of free fall (ignoring air resistance), describe how gravitational potential energy and kinetic energy change as an object falls, and what happens to the total mechanical energy.",
+          "response": "As an object falls, its gravitational potential energy decreases because its height is decreasing. Simultaneously, its kinetic energy increases because its speed is increasing. This conversion means the total mechanical energy remains constant throughout the fall.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "Gravitational potential energy decreases as the object falls.",
+            "Kinetic energy increases as the object falls.",
+            "The total mechanical energy remains constant (in the absence of non-conservative forces)."
+          ]
+        },
+        {
+          "request": "State Newton's First Law of Motion and explain the concept of inertia in this context.",
+          "response": "Newton's First Law states that an object at rest stays at rest, and an object in motion stays in motion with the same speed and in the same direction unless acted upon by an unbalanced external force. Inertia is the property of an object to resist changes in its state of motion.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "An object maintains its state of motion (rest or constant velocity) unless acted upon by an external force.",
+            "Inertia is the property that causes an object to resist changes in its state of motion.",
+            "An unbalanced external force is required to change the object's motion."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "Biology": {
+      "benchmarks": [
+        {
+          "request": "What are the primary inputs and outputs of photosynthesis, and what is the main purpose of this process for plants?",
+          "response": "Photosynthesis uses carbon dioxide and water as inputs, producing glucose (a sugar) and oxygen as outputs. Its main purpose is to convert light energy into chemical energy stored in glucose.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "Photosynthesis uses carbon dioxide and water as inputs.",
+            "The main outputs are glucose and oxygen.",
+            "The process converts light energy into chemical energy."
+          ]
+        },
+        {
+          "request": "What are the primary reactants (inputs) and products (outputs) of photosynthesis?",
+          "response": "The primary reactants are carbon dioxide and water, and the primary products are glucose and oxygen.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "Carbon dioxide and water are the primary reactants.",
+            "Glucose (or sugar) is a primary product.",
+            "Oxygen is a primary product."
+          ]
+        },
+        {
+          "request": "What are the primary reactants (inputs) and products (outputs) of photosynthesis?",
+          "response": "Photosynthesis uses carbon dioxide and water as reactants, and it produces glucose (sugar) and oxygen as products.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "The reactants include carbon dioxide and water.",
+            "The process converts these reactants using light energy.",
+            "The primary products are glucose (a sugar) and oxygen."
+          ]
+        },
+        {
+          "request": "What is the primary function of mitochondria in a eukaryotic cell?",
+          "response": "Mitochondria are often called the powerhouses of the cell because they are the site of cellular respiration, which generates the majority of the cell's energy in the form of ATP.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "Mitochondria are known as the powerhouses of the cell.",
+            "They are the primary site of cellular respiration.",
+            "Their main function is to produce ATP (adenosine triphosphate) for cellular energy."
+          ]
+        },
+        {
+          "request": "What is the primary function of photosynthesis in plants, and what are the main inputs and outputs?",
+          "response": "Photosynthesis converts light energy into chemical energy (glucose). The main inputs are carbon dioxide and water, and the main outputs are glucose and oxygen.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "Photosynthesis converts light energy into chemical energy (glucose).",
+            "Carbon dioxide and water are the main inputs.",
+            "Glucose and oxygen are the main outputs."
+          ]
+        },
+        {
+          "request": "What is the primary function of the mitochondria in a eukaryotic cell?",
+          "response": "The mitochondria is responsible for cellular respiration, which generates the majority of the cell's energy in the form of ATP.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "It performs cellular respiration.",
+            "It generates adenosine triphosphate (ATP)."
+          ]
+        },
+        {
+          "request": "What is the primary function of mitochondria in a eukaryotic cell, and what process is involved?",
+          "response": "Mitochondria are often called the powerhouse of the cell because their primary function is to generate most of the cell's supply of adenosine triphosphate (ATP). This energy is produced through cellular respiration.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "Mitochondria are the powerhouse of the cell.",
+            "Their primary function is to generate ATP.",
+            "This energy production occurs via cellular respiration."
+          ]
+        },
+        {
+          "request": "How do plants use sunlight to produce food?",
+          "response": "Plants absorb carbon dioxide and water, and using energy from sunlight captured by chlorophyll, they convert these into glucose (sugar) and release oxygen.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "Plants absorb carbon dioxide and water.",
+            "Sunlight energy captured by chlorophyll drives the process.",
+            "The products of photosynthesis are glucose (food) and oxygen."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "Genetics": {
+      "benchmarks": [
+        {
+          "request": "Explain the difference between an organism's genotype and its phenotype.",
+          "response": "Genotype is the specific genetic makeup, or the set of alleles, an organism possesses. Phenotype is the observable physical trait that results from that genetic makeup.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "Genotype refers to the organism's specific genetic makeup or alleles.",
+            "Phenotype refers to the observable physical trait.",
+            "The phenotype is determined by the genotype."
+          ]
+        },
+        {
+          "request": "In pea plants, T represents the allele for tallness (dominant) and t represents the allele for shortness (recessive). If a heterozygous tall plant (Tt) is crossed with a short plant (tt), what is the expected genotypic ratio of the offspring?",
+          "response": "1:1",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "1 Tt : 1 tt",
+            "1:1"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "Explain the difference between a homozygous individual and a heterozygous individual in genetics.",
+          "response": "A homozygous individual has two identical alleles for a specific gene, while a heterozygous individual has two different alleles for that same gene.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "Homozygous individuals possess two identical alleles for a trait.",
+            "Heterozygous individuals possess two different alleles for a trait."
+          ]
+        },
+        {
+          "request": "Define the terms 'allele' and 'dominant allele' in the context of Mendelian genetics.",
+          "response": "An allele is one of two or more alternative forms of a gene. A dominant allele is one that expresses its trait even when only one copy is present.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "An allele is an alternative form of a gene.",
+            "A dominant allele expresses its trait.",
+            "It expresses the trait even if only one copy is present."
+          ]
+        },
+        {
+          "request": "In Mendelian genetics, if an individual is heterozygous (Aa) for a dominant trait and is crossed with an individual that is homozygous recessive (aa), what is the expected phenotypic ratio of the offspring?",
+          "response": "1:1",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "1/2 dominant, 1/2 recessive",
+            "1:1 dominant to recessive",
+            "1 dominant : 1 recessive",
+            "50% dominant, 50% recessive",
+            "1:1 (dominant:recessive)"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "In Mendelian genetics, what term describes an allele that is always expressed when present, even if only one copy is carried?",
+          "response": "Dominant",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "Dominant",
+            "Dominant allele"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        }
+      ]
+    }
+  },
+  {
+    "Chemistry": {
+      "benchmarks": [
+        {
+          "request": "What is the molecular geometry of methane (CH4)?",
+          "response": "Tetrahedral",
+          "answer_type": "exact",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "What type of chemical bond is typically formed when a metal reacts with a nonmetal?",
+          "response": "Ionic bond",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "ionic bond",
+            "ionic"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "How does the difference in electronegativity determine whether a chemical bond is ionic or covalent?",
+          "response": "When the electronegativity difference between two atoms is large, the bond is ionic because one atom pulls electrons away from the other. If the difference is small, the atoms share electrons, forming a covalent bond.",
+          "answer_type": "open",
+          "accepted_answers": [],
+          "numeric_tolerance": null,
+          "key_points": [
+            "A large electronegativity difference results in an ionic bond.",
+            "Ionic bonds involve the transfer of electrons from one atom to another.",
+            "A small electronegativity difference results in a covalent bond.",
+            "Covalent bonds are formed when atoms share electrons."
+          ]
+        },
+        {
+          "request": "What type of chemical bond is primarily found between hydrogen and oxygen atoms in a water molecule (H₂O)?",
+          "response": "Covalent",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "Polar covalent"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,258 @@
+[
+  {
+    "Python": {
+      "benchmarks": [
+        {
+          "request": "What is the output of the following Python expression: 5 * 2 + 3?",
+          "response": "13",
+          "answer_type": "numeric",
+          "accepted_answers": [
+            "13"
+          ],
+          "numeric_tolerance": 0,
+          "key_points": []
+        },
+        {
+          "request": "What is the value of len('hello') in Python?",
+          "response": "5",
+          "answer_type": "numeric",
+          "accepted_answers": [
+            "5"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "What is the return value of len([1, 2, 3]) in Python?",
+          "response": "3",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "three"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "What does the following Python code print? x = [1, 2, 3]; print(x[1])",
+          "response": "2",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "2"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        }
+      ]
+    }
+  },
+  {
+    "Java": {
+      "benchmarks": [
+        {
+          "request": "What is the output of the following Java program: public class Main { public static void main(String[] args) { System.out.println(1 + 2 * 3); } }",
+          "response": "7",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "7",
+            "The output is 7"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "What is the name of the Java class used to represent a string literal?",
+          "response": "String",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "java.lang.String"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "What is printed when the following Java code is executed? public static void main(String[] args) { System.out.println(5 + 2 * 3); }",
+          "response": "11",
+          "answer_type": "numeric",
+          "accepted_answers": [
+            "11"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "In Java, what is the result of the expression 7 % 3?",
+          "response": "1",
+          "answer_type": "numeric",
+          "accepted_answers": [
+            "1"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "In Java, what is the default access modifier for a class member if no access modifier is specified?",
+          "response": "package-private",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "package",
+            "package-private",
+            "default",
+            "default access"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "In Java, what is the output of the statement `System.out.println(2 + 3 * 4);`?",
+          "response": "14",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "14",
+            "The output is 14"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        }
+      ]
+    }
+  },
+  {
+    "Rust": {
+      "benchmarks": [
+        {
+          "request": "In Rust, what keyword is used to define a function?",
+          "response": "fn",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "fn keyword",
+            "the fn keyword"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "In Rust, what keyword is used to define a constant?",
+          "response": "const",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "const keyword"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "What keyword is used to declare a function in Rust?",
+          "response": "fn",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "fn keyword"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        }
+      ]
+    }
+  },
+  {
+    "C#": {
+      "benchmarks": [
+        {
+          "request": "In C#, what keyword is used to declare a class?",
+          "response": "class",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "class"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "What is the output of the following C# code? Console.WriteLine(1 + 2 * 3);",
+          "response": "7",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "7"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        }
+      ]
+    }
+  },
+  {
+    "HTML, CSS": {
+      "benchmarks": [
+        {
+          "request": "Which CSS property is used to specify the color of text?",
+          "response": "color",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "color property",
+            "the color property",
+            "CSS color property"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "Which CSS property is used to set the text color of an HTML element?",
+          "response": "color",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "the color property",
+            "color property"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "In CSS, which property is used to set the color of text?",
+          "response": "color",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "the color property",
+            "CSS color property",
+            "color property"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "Which CSS property is used to set the background color of an HTML element?",
+          "response": "background-color",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "background-color",
+            "background color",
+            "background"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "In HTML, which element is used to create a hyperlink?",
+          "response": "a",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "<a>",
+            "anchor",
+            "anchor element",
+            "a tag"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        },
+        {
+          "request": "In CSS, which property sets the background color of an HTML element?",
+          "response": "background-color",
+          "answer_type": "exact",
+          "accepted_answers": [
+            "background-color property"
+          ],
+          "numeric_tolerance": null,
+          "key_points": []
+        }
+      ]
+    }
+  }
+]

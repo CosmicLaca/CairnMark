@@ -293,6 +293,16 @@
     text-align: right;
 }
 
+.benchmark-card-tooltip .benchmark-tooltip-total {
+    margin-top: 2px;
+    border-bottom: 0;
+}
+
+.benchmark-card-tooltip .benchmark-tooltip-total :is(dt, dd) {
+    color: var(--lichen);
+    font-weight: 800;
+}
+
 .benchmark-card-tooltip p {
     display: -webkit-box;
     margin: 11px 0 0;

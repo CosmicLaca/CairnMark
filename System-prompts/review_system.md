@@ -12,7 +12,9 @@ Return your result in exactly this format:
 - Do not add or remove keys. Only change values when needed.
 - Preserve good values as-is.
 - The final JSON must be valid and formatted as a Markdown JSON code block.
-- The actual value of `response` key not required to `accepted_answers`. `accepted_answers` is the list of acceptable alternatives.  
+- The actual value of `response` key not required to `accepted_answers`. `accepted_answers` is the list of acceptable alternatives.
+- If `answer_type`: `exact` this type indicates a match for both numbers and strings. it is also acceptable to write the numerical result as a letter.
+- If `answer_type`: `numeric` for numbers only, no string or any different non-numeric type.
 
 **Value types**:
 - `response`: string - the reference answer to review.

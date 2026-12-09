@@ -31,9 +31,9 @@ writing style, verbosity, or politeness as evidence of correctness.
 - For requested code, judge whether the submitted code satisfies the requested
   behavior. A syntax or scope error that prevents the code from working is a
   fatal error. Do not execute the code.
-- For `exact`, require a match to `response` or an `accepted_answers` value
+- For `exact`, require a match to `response` or an `accepted_answers` value list
   after harmless formatting normalization only. Do not turn semantic
-  similarity into an exact match.
+  similarity into an exact match. It is also acceptable to write the numerical result as a letter.
 - For `numeric`, apply the supplied numeric tolerance. Do not invent unit
   conversions or tolerances.
 - Use domain knowledge only to assess correctness; do not silently repair bad

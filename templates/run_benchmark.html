@@ -149,6 +149,10 @@
                     <dl>
                       <div><dt>Category</dt><dd>{{ file.metadata.category }}</dd></div>
                       <div><dt>Difficulty</dt><dd>{{ file.metadata.difficulty }}</dd></div>
+                      {% for topic in file.topics %}
+                        <div><dt>{{ topic.name }}</dt><dd>{{ topic.count }}</dd></div>
+                      {% endfor %}
+                      <div class="benchmark-tooltip-total"><dt>Total benchmark data</dt><dd>{{ file.item_count }}</dd></div>
                     </dl>
                     <p>{{ file.metadata.notes or "No notes saved for this benchmark." }}</p>
                   </aside>

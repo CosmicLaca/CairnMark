@@ -230,6 +230,32 @@ def iter_benchmark_items(content):
                     yield topic, item
 
 
+def summarize_benchmark_topics(content):
+    """Return ordered main-topic counts and the total benchmark item count."""
+    counts = {}
+    if isinstance(content, list):
+        for section in content:
+            if not isinstance(section, dict):
+                continue
+            for topic, section_content in section.items():
+                topic_name = str(topic)
+                counts.setdefault(topic_name, 0)
+                items = (
+                    section_content.get(BENCHMARK_ITEMS_KEY, [])
+                    if isinstance(section_content, dict)
+                    else []
+                )
+                if isinstance(items, list):
+                    counts[topic_name] += sum(
+                        isinstance(item, dict) for item in items
+                    )
+    topics = [
+        {"name": topic, "count": count}
+        for topic, count in counts.items()
+    ]
+    return {"topics": topics, "total": sum(counts.values())}
+
+
 def read_prompt_template(filename):
     """Read one configured prompt template, returning empty text on failure."""
     path = Path(current_app.config["SYSTEM_PROMPT_DIRECTORY"]) / filename
@@ -312,11 +338,13 @@ def has_model_answers(content):
     return False
 
 
-def group_benchmarks(filenames, metadata):
+def group_benchmarks(filenames, metadata, topic_summaries=None):
     """Build the category and difficulty groups consumed by page templates."""
+    topic_summaries = topic_summaries or {}
     grouped = {}
     for filename in filenames:
         file_metadata = metadata.get(filename)
+        topic_summary = topic_summaries.get(filename, {})
         category = (
             file_metadata.get("category", UNCATEGORIZED)
             if file_metadata
@@ -331,6 +359,8 @@ def group_benchmarks(filenames, metadata):
                     if file_metadata
                     else "Normal"
                 ),
+                "topics": topic_summary.get("topics", []),
+                "item_count": topic_summary.get("total", 0),
             }
         )
 

@@ -35,6 +35,7 @@ from services.benchmark_documents import (
     group_benchmarks,
     has_model_answers,
     read_prompt_template,
+    summarize_benchmark_topics,
 )
 from services.benchmark_review import (
     BENCHMARK_REVIEW_PARSER,
@@ -106,9 +107,23 @@ class BenchmarkController:
     def _catalog_context(self, filenames, prompt_filename):
         """Build the shared selector context for run and evaluation pages."""
         metadata = self.metadata.for_files(filenames)
+        topic_summaries = {}
+        for filename in filenames:
+            try:
+                topic_summaries[filename] = summarize_benchmark_topics(
+                    self.repository.load(filename)
+                )
+            except (OSError, ValueError):
+                current_app.logger.warning(
+                    "Could not summarize benchmark prompt file %s", filename
+                )
         return {
             "benchmark_files": filenames,
-            "benchmark_groups": group_benchmarks(filenames, metadata),
+            "benchmark_groups": group_benchmarks(
+                filenames,
+                metadata,
+                topic_summaries,
+            ),
             "active_models": self.service.active_models(),
             "run_system_prompt": read_prompt_template(prompt_filename),
         }
