@@ -703,13 +703,13 @@
               "model_answer": "0,1,1,1 (1 ID, 1 class, 1 attribute).",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q4_K_S",
               "response_time": 7,
-              "score": 0
+              "score": null
             },
             {
               "model_answer": "(0, 2, 2)",
               "model_name": "llama.cpp::Ornith-1.5-9B-uncensored.Q8_0",
               "response_time": 4,
-              "score": 0
+              "score": null
             },
             {
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
@@ -849,7 +849,7 @@
               "model_name": "llama.cpp::Qwen3-Coder-REAP-25B-A3B-i1-codemedium-exp-MXFP4_MOE",
               "model_answer": "header header\nsidebar main\nfooter footer",
               "response_time": 1,
-              "score": 80.0
+              "score": 100
             }
           ],
           "key_points": [],

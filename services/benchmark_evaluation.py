@@ -1,5 +1,6 @@
 """Deterministic benchmark-answer evaluation workflows."""
 
+import ast
 import copy
 import hashlib
 import json
@@ -14,9 +15,12 @@ from models.benchmark_metadata import BENCHMARK_METADATA
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY, BenchmarkRepository
 
 
-SCORER_VERSION = "deterministic-v1.1.0"
+SCORER_VERSION = "deterministic-v1.2.1"
 EXACT_METHOD = "exact.token_match"
 EXACT_FUZZY_METHOD = "exact.difflib"
+EXACT_LITERAL_METHOD = "exact.structured_literal"
+EXACT_NUMERIC_METHOD = "exact.numeric_value"
+EXACT_CSS_GRID_METHOD = "exact.css_grid_areas"
 NUMERIC_METHOD = "numeric.tolerance"
 LEXICAL_METHOD = "lexical_fallback"
 NEGATIONS = {
@@ -33,12 +37,6 @@ NEGATIONS = {
     "cannot",
     "neither",
     "nor",
-    "nem",
-    "nincs",
-    "nincsen",
-    "sem",
-    "soha",
-    "ne",
 }
 REFUSAL_PHRASES = {
     "i cannot",
@@ -49,16 +47,13 @@ REFUSAL_PHRASES = {
     "i do not know",
     "as an ai",
     "cannot answer",
-    "nem tudok",
-    "nem tudom",
-    "sajnálom",
 }
 NUMBER_PATTERN = r"(?<![A-Za-z_\d.])-?\d+(?:\.\d+)?(?:e[+-]?\d+)?"
 COMPLETE_THINK_PATTERN = re.compile(r"<think>.*?</think>", re.I | re.S)
 OPEN_THINK_PATTERN = re.compile(r"<think>", re.I)
 CLOSING_THINK_PREFIX_PATTERN = re.compile(r"^.*?</think>", re.I | re.S)
 FINAL_ANSWER_PATTERN = re.compile(r"final answer\s*[:：]\s*", re.I)
-ALTERNATIVE_PATTERN = re.compile(r"\s+/\s+|\b(?:or|vagy)\b", re.I)
+ALTERNATIVE_PATTERN = re.compile(r"\s+/\s+|\bor\b", re.I)
 NUMERIC_PATTERN = re.compile(
     r"(?<![A-Za-z_\d.])-?(?:\d{1,3}(?:,\d{3})+|\d+)"
     r"(?:\.\d+)?(?:e[+-]?\d+)?(?:\s*/\s*-?\d+)?%?",
@@ -230,6 +225,176 @@ def _best_difflib_match(answer, candidates):
     )
 
 
+def _parse_structured_literal(text):
+    candidate = _strip_assignment(text).strip()
+    bracketed = (
+        len(candidate) >= 2
+        and (candidate[0], candidate[-1]) in {
+            ("[", "]"), ("(", ")"), ("{", "}"),
+        }
+    ) or candidate == "set()"
+    if not bracketed:
+        return None
+    try:
+        value = ast.literal_eval(candidate)
+    except (SyntaxError, ValueError):
+        return None
+    if not isinstance(value, (list, tuple, dict, set, frozenset)):
+        return None
+    return value
+
+
+def _same_structured_literal(left, right):
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        if left.keys() != right.keys():
+            return False
+        return all(
+            _same_structured_literal(left[key], right[key])
+            if isinstance(left[key], (list, tuple, dict, set, frozenset))
+            else type(left[key]) is type(right[key]) and left[key] == right[key]
+            for key in left
+        )
+    if isinstance(left, (list, tuple)):
+        if len(left) != len(right):
+            return False
+        return all(
+            _same_structured_literal(a, b)
+            if isinstance(a, (list, tuple, dict, set, frozenset))
+            else type(a) is type(b) and a == b
+            for a, b in zip(left, right)
+        )
+    return left == right
+
+
+def _score_structured_literal(answer, candidates):
+    parsed_candidates = [
+        (candidate, _parse_structured_literal(candidate))
+        for candidate in candidates
+    ]
+    parsed_candidates = [
+        pair for pair in parsed_candidates if pair[1] is not None
+    ]
+    if not parsed_candidates:
+        return None
+    parsed_answer = _parse_structured_literal(answer)
+    if parsed_answer is None:
+        return None
+    matched = next(
+        (
+            candidate for candidate, parsed in parsed_candidates
+            if _same_structured_literal(parsed_answer, parsed)
+        ),
+        None,
+    )
+    return {
+        "score": 100 if matched is not None else 0,
+        "status": "scored",
+        "confidence": 1.0,
+        "method": EXACT_LITERAL_METHOD,
+        "matched": matched,
+        "parsed_type": type(parsed_answer).__name__,
+    }
+
+
+def _parse_css_grid_rows(text):
+    value = unicodedata.normalize("NFKC", text).strip()
+    declaration = re.search(r"\bgrid-template-areas\s*:\s*", value, re.I)
+    has_declaration = declaration is not None
+    if declaration:
+        value = value[declaration.end() :]
+    quoted = [
+        match.group(2)
+        for match in re.finditer(r"([\"'])(.*?)\1", value, re.S)
+    ]
+    if quoted:
+        parts = []
+        for quoted_part in quoted:
+            parts.extend(quoted_part.splitlines())
+    elif has_declaration or "\n" in value or "\r" in value:
+        parts = value.splitlines()
+    else:
+        return None
+
+    rows = []
+    for part in parts:
+        tokens = re.findall(r"[A-Za-z_][\w-]*|\.+", part.casefold())
+        if tokens:
+            rows.append(tuple(tokens))
+    if len(rows) < 2 or any(len(row) < 2 for row in rows):
+        return None
+    return tuple(rows)
+
+
+def _score_css_grid(answer, candidates):
+    parsed_candidates = [
+        (candidate, _parse_css_grid_rows(candidate)) for candidate in candidates
+    ]
+    parsed_candidates = [
+        pair for pair in parsed_candidates if pair[1] is not None
+    ]
+    if not parsed_candidates:
+        return None
+    parsed_answer = _parse_css_grid_rows(answer)
+    matched = next(
+        (
+            candidate for candidate, parsed in parsed_candidates
+            if parsed_answer == parsed
+        ),
+        None,
+    )
+    return {
+        "score": 100 if matched is not None else 0,
+        "status": "scored",
+        "confidence": 1.0,
+        "method": EXACT_CSS_GRID_METHOD,
+        "matched": matched,
+        "rows": parsed_answer,
+    }
+
+
+def _standalone_numeric_value(text):
+    value = unicodedata.normalize("NFKC", _strip_assignment(text)).strip()
+    match = NUMERIC_PATTERN.fullmatch(value)
+    if match is None:
+        return None
+    return _parse_decimal(match.group(), "en")
+
+
+def _score_exact_numeric(answer, reference):
+    expected = _standalone_numeric_value(reference)
+    if expected is None:
+        return None
+    if ALTERNATIVE_PATTERN.search(answer):
+        return None
+    occurrences = _numeric_occurrences(answer, "en")
+    distinct = {occurrence[0] for occurrence in occurrences}
+    if not occurrences:
+        return None
+    if len(distinct) != 1:
+        return {
+            "score": None,
+            "status": "needs_review",
+            "confidence": 0.0,
+            "method": EXACT_NUMERIC_METHOD,
+            "flag": "ambiguous",
+            "values": sorted(str(value) for value in distinct),
+        }
+    occurrence = occurrences[0]
+    negated = _numeric_is_negated(answer, occurrence)
+    return {
+        "score": 100 if occurrence[0] == expected and not negated else 0,
+        "status": "scored",
+        "confidence": 1.0,
+        "method": EXACT_NUMERIC_METHOD,
+        "flag": None,
+        "value": str(occurrence[0]),
+        "reference_value": str(expected),
+        "negated": negated,
+    }
+
+
 def score_exact_answer(reference, answer, accepted_answers=(), key_points=()):
     """Score one exact answer and return its auditable result fields."""
     if not isinstance(reference, str) or not reference.strip():
@@ -278,6 +443,35 @@ def score_exact_answer(reference, answer, accepted_answers=(), key_points=()):
         for candidate in accepted_answers
         if isinstance(candidate, str) and candidate.strip()
     )
+    special_evaluations = []
+    for raw_special_result in (
+        _score_structured_literal(cleaned, candidates),
+        _score_css_grid(cleaned, candidates),
+        _score_exact_numeric(cleaned, reference),
+    ):
+        if raw_special_result is None:
+            continue
+        special_result = dict(raw_special_result)
+        special_flag = special_result.pop("flag", None) or flag
+        method = special_result.pop("method")
+        score = special_result.pop("score")
+        status = special_result.pop("status")
+        confidence = special_result.pop("confidence")
+        evaluation = {
+            "score": score,
+            "status": status,
+            "confidence": confidence,
+            "method": method,
+            "flag": special_flag,
+            "evidence": {
+                "extracted": cleaned,
+                "tag_found": tag_found,
+                **special_result,
+            },
+        }
+        if score is None or score == 100:
+            return evaluation
+        special_evaluations.append(evaluation)
     alternatives = [
         part.strip()
         for part in ALTERNATIVE_PATTERN.split(cleaned)
@@ -332,6 +526,29 @@ def score_exact_answer(reference, answer, accepted_answers=(), key_points=()):
                 flag=flag or "fuzzy_match",
             )
             result["evidence"]["matched"] = fuzzy_match["candidate"]
+    if special_evaluations:
+        best_special = max(
+            special_evaluations,
+            key=lambda evaluation: evaluation["score"],
+        )
+        result_score = result.get("score")
+        if result_score is None or best_special["score"] >= result_score:
+            best_special["evidence"]["alternate_evaluations"] = [
+                {
+                    "method": result["method"],
+                    "score": result_score,
+                    "status": result["status"],
+                }
+            ]
+            return best_special
+        result["evidence"]["alternate_evaluations"] = [
+            {
+                "method": evaluation["method"],
+                "score": evaluation["score"],
+                "status": evaluation["status"],
+            }
+            for evaluation in special_evaluations
+        ]
     return result
 
 
@@ -635,10 +852,18 @@ class BenchmarkEvaluationService:
         category = metadata["category"]
         config = {
             "answer_types": ["exact", "numeric", "open"],
+            "exact_deterministic_methods": [
+                EXACT_METHOD,
+                EXACT_LITERAL_METHOD,
+                EXACT_NUMERIC_METHOD,
+                EXACT_CSS_GRID_METHOD,
+            ],
+            "exact_method_combination": "highest_numeric_score",
             "exact_fuzzy_method": EXACT_FUZZY_METHOD,
             "exact_fuzzy_minimums": EXACT_FUZZY_MINIMUMS,
             "locale": "en",
-            "negation_locales": ["en", "hu"],
+            "language": "en",
+            "negation_language": "en",
             "open_method": LEXICAL_METHOD,
             "open_confidence": 0.5,
             "open_review_band": [25, 75],
