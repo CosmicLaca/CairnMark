@@ -845,9 +845,15 @@ class BenchmarkEvaluationService:
         if metadata is None:
             raise LookupError(f"No benchmark metadata for {filename}.")
 
-        matches = list(self._supported_matches(content))
+        matches = [
+            match
+            for match in self._supported_matches(content)
+            if self._has_unscored_answer(match[2])
+        ]
         if not matches:
-            raise ValueError("No deterministically scorable benchmark items were found.")
+            raise ValueError(
+                "No deterministically scorable benchmark items were found."
+            )
 
         category = metadata["category"]
         config = {
@@ -892,6 +898,8 @@ class BenchmarkEvaluationService:
             evaluations = []
             for answer_index, answer_data in enumerate(answers):
                 if not isinstance(answer_data, dict):
+                    continue
+                if "score" in answer_data:
                     continue
                 if branch == "exact":
                     result = score_exact_answer(
@@ -961,6 +969,14 @@ class BenchmarkEvaluationService:
             self.repository.save(filename, original_content)
             raise
         return evaluation_data
+
+    @staticmethod
+    def _has_unscored_answer(item):
+        answers = item.get("answers")
+        return isinstance(answers, list) and any(
+            isinstance(answer, dict) and "score" not in answer
+            for answer in answers
+        )
 
     @staticmethod
     def _supported_matches(content):
