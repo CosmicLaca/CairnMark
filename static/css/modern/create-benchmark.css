@@ -91,6 +91,14 @@
     background: #111d2d;
 }
 
+.benchmark-setup-fields > * + * {
+    border-top-color: #263b50;
+}
+
+.prompt-customization-panel::before {
+    background: #263b50;
+}
+
 .model-selector-empty a {
     color: #76e9ff;
 }

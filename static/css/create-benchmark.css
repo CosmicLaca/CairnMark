@@ -134,6 +134,23 @@
     gap: 18px;
 }
 
+.benchmark-setup-fields > * + * {
+    padding-top: 18px;
+    border-top: 1px solid rgba(91, 111, 104, 0.2);
+}
+
+.benchmark-setup-section > .field-group {
+    width: 100%;
+}
+
+.prompt-customization-panel::before {
+    display: block;
+    height: 1px;
+    margin-bottom: 18px;
+    background: rgba(91, 111, 104, 0.2);
+    content: "";
+}
+
 .desired-answer-type-field > legend {
     padding: 0;
     margin-bottom: 5px;

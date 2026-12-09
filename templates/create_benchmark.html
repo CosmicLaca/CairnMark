@@ -234,6 +234,7 @@
       {% endif %}
     </div>
 
+    <div class="benchmark-setup-section">
     <fieldset class="field-group desired-answer-type-field" data-desired-answer-types>
       <legend>Desired answer type</legend>
       <span class="field-hint" id="desired-answer-type-hint">Select one or more answer types the model may create. At least one type is required.</span>
@@ -257,12 +258,14 @@
           <strong>Allow detailed, long answers</strong>
           <small>When enabled, open answers may use a populated <code>key_points</code> list.</small>
         </span>
-        <button type="button" class="chat-save-original-switch chat-search-switch" data-desired-key-points role="switch" aria-checked="false" aria-label="Allow detailed open answers">
+        <button type="button" class="chat-save-original-switch chat-search-switch" data-desired-key-points role="switch" aria-checked="true" aria-label="Allow detailed open answers">
           <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
         </button>
       </div>
     </fieldset>
+    </div>
 
+    <div class="benchmark-setup-section">
     <fieldset class="field-group topic-field" data-topics>
       <legend>Main topics</legend>
       <span class="field-hint" id="topic-hint">Each topic becomes a first-level section. Set how many request-response pairs to create for it (1–100).</span>
@@ -292,10 +295,11 @@
         {{ topic_row(2) }}
       </template>
     </fieldset>
+    </div>
   </div>
 </section>
 
-<section class="model-selector-panel" aria-labelledby="prompt-customization-title">
+<section class="model-selector-panel prompt-customization-panel" aria-labelledby="prompt-customization-title">
   <span class="panel-kicker">Optional customization</span>
   <div class="benchmark-heading model-selector-heading">
     <div>
