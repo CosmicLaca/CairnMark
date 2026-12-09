@@ -196,7 +196,7 @@ The **Evaluate benchmark** page is available in both development and normal user
 1. Select a benchmark file. The file tooltip lists its category, difficulty, notes, topic-by-topic item counts, and total item count.
 2. Click **Evaluate benchmark** to open the setup below the selection frame.
 3. Choose the language model used for LLM-assisted comparisons.
-4. Optionally choose an embedding model and whether vectors should be normalized. These settings are saved for the future embedding branch; that scorer is not active yet.
+4. Choose a local embedding model when the file contains detailed `open` items with populated `key_points`. Evaluation always normalizes vectors before cosine comparison. The selected model must have a model-specific calibration; the initial calibrated evaluator is `Qwen3-Embedding-0.6B`.
 5. Review the system and user prompts under **Prompt customization**. Defaults load from `System-prompts/evaluate_benchmark-SYSTEM.md` and `evaluate_benchmark-USER.md`, and edited text is used for evaluation requests.
 6. Adjust the right-hand **Evaluation setup**, including evaluation generation parameters and **Create log**, then save the setup if required.
 7. Start the evaluation.
@@ -213,7 +213,7 @@ The values of `answer_type`, `key_points`, and `numeric_tolerance` select exactl
 | `exact` with a numeric tolerance and empty `key_points` | Python numeric and unit-aware tolerance scoring |
 | `numeric` with empty `key_points` | Python numeric and unit-aware tolerance scoring; a missing tolerance is treated as zero |
 | `open` with empty `key_points` | Selected language model compares the model answer with the reference and accepted answers |
-| `open` with one or more `key_points` | Deferred unchanged for the future embedding scorer |
+| `open` with one or more `key_points` | The selected calibrated local embedding model measures soft key-point coverage |
 | Invalid or unsupported combinations | Left unchanged |
 
 Formula division is kept inside the formula rather than being mistaken for competing answers. Difflib is suitable for textual or formula variants but is not used to judge numeric correctness, because a numerically wrong answer can still be textually very similar.
@@ -226,6 +226,9 @@ Formula division is kept inside the formula rather than being mistaken for compe
 - Only the resulting `score` is added to the related entry in `answers`. Other evaluation details are saved as evaluation metadata in the local database, including the scoring method/version and relevant model identity when applicable.
 - If an answer already contains a `score` key, it is skipped even when its value is `null`. This prevents accidental double scoring. Recomputing such an answer requires an explicit development or manual correction workflow.
 - LLM-assisted scoring uses the prompt currently shown in the setup. Existing saved prompt edits are therefore reproducible configuration, not display-only text.
+- Embedding-assisted scoring compares each key point with answer sentences using the benchmark category and question as shared context. It combines soft semantic coverage with lexical token F1, applies the documented critical-token cap, and marks uncertain scores for review. The audit data records the embedding model name, content hash, backend and library versions, device, numeric precision, forced normalization, and calibration values.
+- If the selected calibrated embedding backend cannot load or execute, the branch records the backend failure and falls back to lexical token F1 with confidence fixed at `0.5`; scores from `25` through `75` require review.
+- Embedding scores in the uncertainty band, low-confidence results, and negation mismatches are provisional `needs_review` results. Their score remains visible in the JSON, but they must be excluded from aggregates until manually resolved.
 - Completion reports the operational result without presenting the detailed score report; result analysis belongs to a separate future page.
 
 ---
@@ -268,7 +271,7 @@ Formula division is kept inside the formula rather than being mistaken for compe
 
 ## 8. Current limits
 
-Embedding-based evaluation for detailed `open` answers with populated `key_points` is not implemented. Those answers are deliberately left without a score. A dedicated result-analysis page, manual review resolution, benchmark result history, exports, and accounts are also not available yet.
+The embedding branch currently requires a calibrated local model and does not use an NLI contradiction model. Unknown embedding models are rejected instead of silently applying another model's thresholds. A dedicated result-analysis page, manual review resolution, benchmark result history, exports, and accounts are also not available yet.
 
 ---
 
@@ -282,6 +285,6 @@ Embedding-based evaluation for detailed `open` answers with populated `key_point
 | **Apply** is disabled | The review failed. Use the debug (eye) button to read the raw response. |
 | **Auto review** is disabled for one item | That item already contains an evaluation `score`. Evaluated references are locked against later automatic changes. |
 | Evaluation skips an answer | Any existing `score` key is treated as already processed, including `"score": null`. |
-| Detailed open answers remain unscored | `open` items with populated `key_points` are reserved for the future embedding scorer (6.2). |
+| Detailed open evaluation reports an uncalibrated model | Select `Qwen3-Embedding-0.6B`. Thresholds cannot safely be shared between embedding models. |
 | Evaluation stops after **Abort** | This is expected. Scores already written before the abort remain in the file, and a later run skips them. |
 | **Use LoRA** is missing | The selected model has no saved LoRA settings. Set them up in the chat (chat.md, section 1.4). |

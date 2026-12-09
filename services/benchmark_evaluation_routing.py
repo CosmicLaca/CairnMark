@@ -3,7 +3,8 @@
 PYTHON_EXACT = "python_exact"
 PYTHON_NUMERIC = "python_numeric"
 LLM_OPEN = "llm_open"
-DEFERRED_EMBEDDING = "deferred_embedding"
+EMBEDDING_OPEN = "embedding_open"
+DEFERRED_EMBEDDING = EMBEDDING_OPEN
 UNSUPPORTED = "unsupported"
 
 
@@ -17,17 +18,13 @@ def evaluation_branch(item):
 
     answer_type = item.get("answer_type")
     tolerance = item.get("numeric_tolerance")
-    valid_tolerance = (
-        tolerance is None
-        or (
-            isinstance(tolerance, (int, float))
-            and not isinstance(tolerance, bool)
-        )
+    valid_tolerance = tolerance is None or (
+        isinstance(tolerance, (int, float)) and not isinstance(tolerance, bool)
     )
 
     if answer_type == "open":
         if key_points:
-            return DEFERRED_EMBEDDING
+            return EMBEDDING_OPEN
         if tolerance is None:
             return LLM_OPEN
         return UNSUPPORTED

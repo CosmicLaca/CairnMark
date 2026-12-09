@@ -46,12 +46,17 @@ from services.benchmark_llm_evaluation import (
     BenchmarkLlmEvaluationError,
     BenchmarkLlmEvaluationService,
 )
+from services.benchmark_embedding_evaluation import (
+    BenchmarkEmbeddingEvaluationError,
+    BenchmarkEmbeddingEvaluationService,
+)
 from services.benchmark_evaluation import BenchmarkEvaluationService
 from services.benchmark_evaluation_workflow import (
     BenchmarkEvaluationWorkflowService,
 )
 from services.chat_requests import ChatRequestWorkflow
 from services.chat_tags import discover_embedding_models
+from services.local_embeddings import LocalEmbeddingService
 from services.model_providers import (
     ModelProviderService,
     ProviderCatalogError,
@@ -96,6 +101,12 @@ class BenchmarkController:
             metadata_repository=self.metadata,
             settings_repository=EVALUATE_BENCHMARK_SETTINGS,
         )
+        embedding_evaluation = BenchmarkEmbeddingEvaluationService(
+            repository=self.repository,
+            metadata_repository=self.metadata,
+            settings_repository=EVALUATE_BENCHMARK_SETTINGS,
+            embedding_service=LocalEmbeddingService(),
+        )
         self.evaluation = evaluation_service or BenchmarkEvaluationWorkflowService(
             BenchmarkEvaluationService(
                 repository=self.repository,
@@ -103,6 +114,7 @@ class BenchmarkController:
             ),
             llm_evaluation,
             self.repository,
+            embedding_evaluation,
         )
 
     def list_files(self):
@@ -304,7 +316,10 @@ class BenchmarkController:
             return self._stream_llm_evaluation(filename)
         try:
             result = self.evaluation.evaluate(filename)
-        except BenchmarkLlmEvaluationError as error:
+        except (
+            BenchmarkLlmEvaluationError,
+            BenchmarkEmbeddingEvaluationError,
+        ) as error:
             return jsonify({"error": str(error)}), error.status
         except ProviderValidationError as error:
             return jsonify({"error": str(error)}), 400
@@ -349,7 +364,10 @@ class BenchmarkController:
                     )
                 except InterruptedError:
                     return
-                except BenchmarkLlmEvaluationError as error:
+                except (
+                    BenchmarkLlmEvaluationError,
+                    BenchmarkEmbeddingEvaluationError,
+                ) as error:
                     events.put({"type": "error", "error": str(error)})
                 except ProviderValidationError as error:
                     events.put({"type": "error", "error": str(error)})
