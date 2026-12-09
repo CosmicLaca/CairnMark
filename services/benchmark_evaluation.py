@@ -837,7 +837,19 @@ class BenchmarkEvaluationService:
         self.repository = repository or BenchmarkRepository()
         self.metadata = metadata_repository or BENCHMARK_METADATA
 
-    def evaluate_supported_items(self, filename):
+    def pending_answer_count(self, filename):
+        """Return unscored answers assigned to deterministic evaluation."""
+        content = self.repository.load(filename)
+        return sum(
+            1
+            for _topic, _item_index, item, _branch in self._supported_matches(
+                content
+            )
+            for answer in item.get("answers", [])
+            if isinstance(answer, dict) and "score" not in answer
+        )
+
+    def evaluate_supported_items(self, filename, progress_callback=None):
         """Evaluate every benchmark item supported without model inference."""
         content = self.repository.load(filename)
         original_content = copy.deepcopy(content)
@@ -857,7 +869,7 @@ class BenchmarkEvaluationService:
 
         category = metadata["category"]
         config = {
-            "answer_types": ["exact", "numeric", "open"],
+            "answer_types": ["exact", "numeric"],
             "exact_deterministic_methods": [
                 EXACT_METHOD,
                 EXACT_LITERAL_METHOD,
@@ -870,17 +882,40 @@ class BenchmarkEvaluationService:
             "locale": "en",
             "language": "en",
             "negation_language": "en",
-            "open_method": LEXICAL_METHOD,
-            "open_confidence": 0.5,
-            "open_review_band": [25, 75],
+            "numeric_null_tolerance": 0,
             "numeric_unit_policy": "review_unresolved",
             "score_scale": [0, 100],
         }
         config_hash = _sha256(config)
         source_file_hash = _sha256(original_content)
         evaluated_items = []
+        total_count = sum(
+            1
+            for _topic, _item_index, item, _branch in matches
+            for answer in item.get("answers", [])
+            if isinstance(answer, dict) and "score" not in answer
+        )
+        processed_count = 0
+        scored_count = 0
+        error_count = 0
 
-        for topic_name, item_index, item, branch in matches:
+        def progress(event):
+            if progress_callback is not None:
+                progress_callback(
+                    {"type": "progress", "method": "deterministic", **event}
+                )
+
+        progress(
+            {
+                "stage": "prepared",
+                "total": total_count,
+                "item_count": len(matches),
+            }
+        )
+
+        for item_position, (topic_name, item_index, item, branch) in enumerate(
+            matches, 1
+        ):
             answers = item.get("answers")
             if not isinstance(answers, list):
                 continue
@@ -901,6 +936,18 @@ class BenchmarkEvaluationService:
                     continue
                 if "score" in answer_data:
                     continue
+                current_count = processed_count + 1
+                progress_context = {
+                    "current": current_count,
+                    "total": total_count,
+                    "topic": topic_name,
+                    "item_index": item_index,
+                    "item_position": item_position,
+                    "item_count": len(matches),
+                    "answer_index": answer_index,
+                    "model_name": str(answer_data.get("model_name") or ""),
+                }
+                progress({"stage": "scoring", **progress_context})
                 if branch == "exact":
                     result = score_exact_answer(
                         item.get("response"),
@@ -909,19 +956,13 @@ class BenchmarkEvaluationService:
                         item.get("key_points", []),
                     )
                 elif branch == "numeric":
+                    tolerance = item.get("numeric_tolerance")
                     result = score_numeric_answer(
                         item.get("response"),
                         answer_data.get("model_answer"),
-                        item.get("numeric_tolerance"),
+                        0 if tolerance is None else tolerance,
                         item.get("accepted_answers", []),
                         locale=config["locale"],
-                    )
-                else:
-                    result = score_open_lexical_answer(
-                        item.get("response"),
-                        answer_data.get("model_answer"),
-                        item.get("key_points", []),
-                        item.get("references", []),
                     )
                 answer_data["score"] = result["score"]
                 model_name = answer_data.get("model_name", "")
@@ -939,6 +980,20 @@ class BenchmarkEvaluationService:
                         **result,
                     }
                 )
+                processed_count += 1
+                if result["status"] == "error":
+                    error_count += 1
+                    progress({"stage": "failed", **progress_context})
+                else:
+                    scored_count += 1
+                    progress(
+                        {
+                            "stage": "scored",
+                            **progress_context,
+                            "score": result["score"],
+                            "status": result["status"],
+                        }
+                    )
             evaluated_items.append(
                 {
                     "topic": topic_name,
@@ -950,7 +1005,9 @@ class BenchmarkEvaluationService:
             )
 
         evaluated_at = datetime.now(timezone.utc).isoformat()
+        existing_data = self.metadata.evaluation_data(filename) or {}
         evaluation_data = {
+            **existing_data,
             "schema_version": 1,
             "scorer_version": SCORER_VERSION,
             "config_hash": config_hash,
@@ -960,8 +1017,17 @@ class BenchmarkEvaluationService:
             "category": category,
             "difficulty": metadata["difficulty"],
             "items": evaluated_items,
+            "scored_count": scored_count,
+            "error_count": error_count,
         }
 
+        progress(
+            {
+                "stage": "saving",
+                "current": processed_count,
+                "total": total_count,
+            }
+        )
         self.repository.save(filename, content)
         try:
             self.metadata.evaluation_data(filename, evaluation_data)
@@ -1003,20 +1069,16 @@ class BenchmarkEvaluationService:
                     tolerance = item.get("numeric_tolerance")
                     is_numeric = (
                         item.get("answer_type") == "numeric"
-                        and isinstance(tolerance, (int, float))
-                        and not isinstance(tolerance, bool)
+                        and (
+                            tolerance is None
+                            or (
+                                isinstance(tolerance, (int, float))
+                                and not isinstance(tolerance, bool)
+                            )
+                        )
                         and item.get("key_points") == []
-                    )
-                    is_open = (
-                        item.get("answer_type") == "open"
-                        and item.get("numeric_tolerance") is None
-                        and item.get("accepted_answers") == []
-                        and isinstance(item.get("key_points"), list)
-                        and bool(item["key_points"])
                     )
                     if is_exact:
                         yield topic_name, item_index, item, "exact"
                     elif is_numeric:
                         yield topic_name, item_index, item, "numeric"
-                    elif is_open:
-                        yield topic_name, item_index, item, "open"

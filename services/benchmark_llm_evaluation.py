@@ -302,6 +302,15 @@ class BenchmarkLlmEvaluationService:
         }
         return settings, provider, model, system_prompt, user_prompt, parameters, config
 
+    def pending_answer_count(self, filename):
+        """Return the number of unscored answers assigned to LLM evaluation."""
+        content = self.repository.load(filename)
+        return sum(
+            1
+            for _topic, _item_index, item in self._eligible_items(content)
+            for _answer_index, _answer in self._unscored_answers(item)
+        )
+
     def _evaluate_answer(
         self,
         *,

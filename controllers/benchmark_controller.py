@@ -46,6 +46,10 @@ from services.benchmark_llm_evaluation import (
     BenchmarkLlmEvaluationError,
     BenchmarkLlmEvaluationService,
 )
+from services.benchmark_evaluation import BenchmarkEvaluationService
+from services.benchmark_evaluation_workflow import (
+    BenchmarkEvaluationWorkflowService,
+)
 from services.chat_requests import ChatRequestWorkflow
 from services.chat_tags import discover_embedding_models
 from services.model_providers import (
@@ -86,11 +90,19 @@ class BenchmarkController:
             metadata_repository=self.metadata,
             parser=self.review_parser,
         )
-        self.evaluation = evaluation_service or BenchmarkLlmEvaluationService(
+        llm_evaluation = BenchmarkLlmEvaluationService(
             self.service,
             repository=self.repository,
             metadata_repository=self.metadata,
             settings_repository=EVALUATE_BENCHMARK_SETTINGS,
+        )
+        self.evaluation = evaluation_service or BenchmarkEvaluationWorkflowService(
+            BenchmarkEvaluationService(
+                repository=self.repository,
+                metadata_repository=self.metadata,
+            ),
+            llm_evaluation,
+            self.repository,
         )
 
     def list_files(self):

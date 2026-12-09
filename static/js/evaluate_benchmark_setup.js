@@ -82,6 +82,11 @@
         return `Evaluating ${answer}, ${event.topic} ${object}${model}…`;
     };
 
+    const scoreSummary = (counts) => Object.entries(counts || {})
+        .sort(([left], [right]) => Number(right) - Number(left))
+        .map(([score, count]) => `${count} × ${score}`)
+        .join(", ");
+
     evaluateButton?.addEventListener("click", async () => {
         evaluateButton.disabled = true;
         try {
@@ -127,8 +132,10 @@
             const log = result.log_filename
                 ? `; log: ${result.log_filename}`
                 : "";
+            const scores = scoreSummary(result.score_counts);
+            const branches = `${result.deterministic_count || 0} Python, ${result.llm_count || 0} LLM`;
             setStatus(
-                `Evaluation complete: ${result.scored_count} scored, ${result.skipped_count} already scored, ${result.error_count} errors${log}.`,
+                `Evaluation complete: ${result.scored_count} evaluated (${branches}); ${scores || "no scores"}; ${result.skipped_count} already scored, ${result.error_count} errors${log}.`,
                 false,
                 false
             );
