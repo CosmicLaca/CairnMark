@@ -656,6 +656,40 @@ class ChatRepository:
         except (ValueError, TypeError):
             return None
 
+    def saved_chat_summaries(self):
+        """Return saved chat names and compact conversation counts."""
+        if not self.store.path().exists():
+            return []
+        rows = self.store.fetch(
+            """
+            SELECT name, messages, updated_at
+            FROM saved_chats
+            ORDER BY updated_at DESC, name COLLATE NOCASE
+            """
+        )
+        summaries = []
+        for row in rows:
+            try:
+                messages = json.loads(row[1])
+            except (TypeError, ValueError):
+                messages = []
+            messages = messages if isinstance(messages, list) else []
+            summaries.append(
+                {
+                    "name": row[0],
+                    "message_count": sum(
+                        isinstance(message, dict) for message in messages
+                    ),
+                    "exchange_count": sum(
+                        isinstance(message, dict)
+                        and message.get("role") == "assistant"
+                        for message in messages
+                    ),
+                    "updated_at": row[2] or "",
+                }
+            )
+        return summaries
+
     def load(self, name):
         """Load a saved chat and upgrade any missing message timestamps."""
         messages = self.saved("get", "chat", name)

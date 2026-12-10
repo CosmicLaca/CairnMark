@@ -10,6 +10,7 @@ from controllers.benchmark_controller import benchmark_controller
 from controllers.chat_controller import chat_controller
 from controllers.create_benchmark_controller import create_benchmark_controller
 from controllers.provider_controller import provider_controller
+from services.home_dashboard import HOME_DASHBOARD
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 README_PATH = PROJECT_ROOT / "README.md"
@@ -46,6 +47,7 @@ PAGES = (
         "title": "Home",
         "icon": "⌂",
         "template": "index.html",
+        "context_provider": HOME_DASHBOARD.context,
     },
     {
         "endpoint": "chat",

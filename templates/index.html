@@ -1,6 +1,243 @@
 {% extends "base.html" %}
 
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+
 {% block breadcrumb %}Home{% endblock %}
-{% block section_index %}Local workspace{% endblock %}
-{% block page_title %}{{ page.title }}{% endblock %}
-{% block content %}{% endblock %}
+{% block section_index %}Workspace overview{% endblock %}
+{% block page_title %}Welcome to {{ application_info.name }}{% endblock %}
+{% block page_lede %}
+  <p class="section-lede">Your local model and benchmark workspace at a glance.</p>
+{% endblock %}
+
+{% block content %}
+<main class="home-dashboard">
+  <section class="home-hero" aria-labelledby="home-status-title">
+    <div class="home-hero-copy">
+      <span class="home-eyebrow">Workspace status</span>
+      <h2 id="home-status-title">Ready for your next comparison</h2>
+      <p>Configure models, continue conversations, and follow benchmark progress from one concise overview.</p>
+    </div>
+    {% if application_update is defined and application_update.update_available %}
+      <a class="home-update-status is-outdated" href="{{ application_info.repository }}" target="_blank" rel="noopener noreferrer">
+        <span>Update available</span>
+        <strong>v{{ application_info.version }}</strong>
+      </a>
+    {% else %}
+      <div class="home-update-status is-current">
+        <span>Up to date</span>
+        <strong>v{{ application_info.version }}</strong>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="home-stat-grid" aria-label="Workspace totals">
+    <div class="home-stat">
+      <span>Active models</span>
+      <strong>{{ home_models.active_models }}</strong>
+      <small>{{ home_models.total_models }} discovered</small>
+    </div>
+    <div class="home-stat">
+      <span>Saved chats</span>
+      <strong>{{ home_chats.count }}</strong>
+      <small>{{ home_chats.total_exchanges }} exchanges</small>
+    </div>
+    <div class="home-stat">
+      <span>Benchmark files</span>
+      <strong>{{ home_benchmarks.file_count }}</strong>
+      <small>{{ home_benchmarks.questions }} questions</small>
+    </div>
+    <div class="home-stat{% if home_benchmarks.pending_measurement or home_benchmarks.pending_evaluation %} needs-attention{% endif %}">
+      <span>Pending work</span>
+      <strong>{{ home_benchmarks.pending_measurement + home_benchmarks.pending_evaluation }}</strong>
+      <small>{{ home_benchmarks.pending_measurement }} runs · {{ home_benchmarks.pending_evaluation }} evaluations</small>
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="home-models-title">
+    <header class="home-section-heading">
+      <div>
+        <span class="home-eyebrow">Models</span>
+        <h2 id="home-models-title">Provider availability</h2>
+      </div>
+      <a class="home-text-link" href="{{ url_for('setup_models') }}">Setup models <span aria-hidden="true">→</span></a>
+    </header>
+
+    {% if not home_models.total_models %}
+      <a class="home-warning" href="{{ url_for('setup_models') }}">
+        <strong>No models are configured.</strong>
+        <span>Start model setup before using chat or benchmarks.</span>
+      </a>
+    {% else %}
+      <div class="home-model-layout">
+        <div class="home-provider-list" aria-label="Configured model providers">
+          {% for provider in home_models.providers %}
+            <div class="home-provider-row">
+              <span class="home-provider-mark" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+              <div>
+                <strong>{{ provider.label }}</strong>
+                <small>{{ provider.kind|replace('_', ' ')|title }}</small>
+              </div>
+              <span>{{ provider.total }} models</span>
+              <small>{{ provider.active }} active</small>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="home-model-highlights">
+          <article>
+            <span>Fastest measured</span>
+            {% if home_models.fastest %}
+              <strong>{{ home_models.fastest.label }}</strong>
+              <small>{{ home_models.fastest.value }} tok/s · {{ home_models.fastest.samples }} samples</small>
+            {% else %}
+              <strong>Waiting for usage data</strong>
+              <small>Speed appears after measured responses.</small>
+            {% endif %}
+          </article>
+          <article>
+            <span>Highest quality</span>
+            {% if home_models.highest_quality %}
+              <strong>{{ home_models.highest_quality.label }}</strong>
+              <small>{{ home_models.highest_quality.value }}% · {{ home_models.highest_quality.samples }} ratings</small>
+            {% else %}
+              <strong>Waiting for ratings</strong>
+              <small>Quality appears after model feedback.</small>
+            {% endif %}
+          </article>
+        </div>
+      </div>
+    {% endif %}
+
+    <p class="home-note">
+      {% if home_models.cli_available %}
+        Local CLI access is ready for {{ home_models.cli_available|join(', ') }}.
+      {% else %}
+        Supported local CLIs are detected automatically when available.
+      {% endif %}
+      You can also use your own API key, fetch each provider catalog, and enable only the models you want—model IDs never need manual entry.
+    </p>
+  </section>
+
+  <section class="home-section" aria-labelledby="home-chats-title">
+    <header class="home-section-heading">
+      <div>
+        <span class="home-eyebrow">Conversations</span>
+        <h2 id="home-chats-title">Saved chats</h2>
+      </div>
+      <a class="home-text-link" href="{{ url_for('chat') }}">Open chat <span aria-hidden="true">→</span></a>
+    </header>
+    {% if home_chats["items"] %}
+      <div class="home-chat-list">
+        {% for chat in home_chats["items"] %}
+          <div class="home-chat-row">
+            <span aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+            <strong>{{ chat.name }}</strong>
+            <small>{{ chat.exchange_count }} exchanges · {{ chat.message_count }} messages</small>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="home-empty-state">No saved chats yet. Start a conversation whenever you need a model-assisted workspace.</p>
+    {% endif %}
+  </section>
+
+  <section class="home-section" aria-labelledby="home-benchmarks-title">
+    <header class="home-section-heading">
+      <div>
+        <span class="home-eyebrow">Benchmarks</span>
+        <h2 id="home-benchmarks-title">Recent activity</h2>
+      </div>
+      {% if home_benchmarks.file_count %}
+        <a class="home-text-link" href="{{ url_for('show_benchmarks') }}">Show results <span aria-hidden="true">→</span></a>
+      {% endif %}
+    </header>
+
+    {% if home_benchmarks.file_count %}
+      <div class="home-benchmark-summary">
+        <div><strong>{{ home_benchmarks.questions }}</strong><span>questions</span></div>
+        <div><strong>{{ home_benchmarks.answers }}</strong><span>model answers</span></div>
+        <div><strong>{{ home_benchmarks.categories|length }}</strong><span>categories</span></div>
+        <div><strong>{{ home_benchmarks.topics|length }}</strong><span>topics</span></div>
+      </div>
+
+      <div class="home-taxonomy" aria-label="Benchmark coverage">
+        <div>
+          <span>Categories</span>
+          {% for category in home_benchmarks.categories %}<small>{{ category.name }} · {{ category.count }}</small>{% endfor %}
+        </div>
+        <div>
+          <span>Topics</span>
+          {% for topic in home_benchmarks.topics[:8] %}<small>{{ topic.name }} · {{ topic.count }}</small>{% endfor %}
+          {% if home_benchmarks.topics|length > 8 %}<small>+{{ home_benchmarks.topics|length - 8 }} more</small>{% endif %}
+        </div>
+      </div>
+
+      <div class="home-recent-list" aria-label="Most recent benchmarks">
+        {% for benchmark in home_benchmarks.recent %}
+          <a href="{{ url_for('run_benchmark_select', filename=benchmark.filename) }}">
+            <span>{{ benchmark.modified_label }}</span>
+            <strong>{{ benchmark.category }} · {{ benchmark.difficulty }}</strong>
+            <small>{{ benchmark.questions }} questions · {{ benchmark.answers }} answers · {{ benchmark.topics|join(', ') }}</small>
+            {% if benchmark.pending_measurement or benchmark.pending_evaluation %}
+              <em>{{ benchmark.pending_measurement }} runs / {{ benchmark.pending_evaluation }} evaluations pending</em>
+            {% else %}
+              <em class="is-complete">Complete</em>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="home-onboarding">
+        <p>No benchmark files yet. The workflow is short and each step keeps the JSON under your control.</p>
+        <ol>
+          <li><a href="{{ url_for('create_benchmark') }}"><span>01</span><strong>Create questions</strong></a></li>
+          <li><a href="{{ url_for('run_benchmark') }}"><span>02</span><strong>Run models</strong></a></li>
+          <li><a href="{{ url_for('evaluate_benchmark') }}"><span>03</span><strong>Evaluate answers</strong></a></li>
+        </ol>
+      </div>
+    {% endif %}
+  </section>
+
+  {% if home_benchmarks.charts %}
+    <section class="home-section" aria-labelledby="home-charts-title">
+      <header class="home-section-heading">
+        <div>
+          <span class="home-eyebrow">Latest results</span>
+          <h2 id="home-charts-title">Quality and speed snapshots</h2>
+        </div>
+        <a class="home-text-link" href="{{ url_for('show_benchmarks') }}">Explore charts <span aria-hidden="true">→</span></a>
+      </header>
+      <div class="home-chart-grid">
+        {% for benchmark in home_benchmarks.charts %}
+          <article class="home-chart-card">
+            <header>
+              <div>
+                <strong>{{ benchmark.category }} · {{ benchmark.difficulty }}</strong>
+                <small>{{ benchmark.modified_label }} · {{ benchmark.questions }} questions</small>
+              </div>
+              <span>{{ "%02d"|format(loop.index) }}</span>
+            </header>
+            <div class="home-chart-wrap">
+              <canvas data-home-benchmark-chart="{{ loop.index0 }}" aria-label="{{ benchmark.category }} benchmark quality and speed chart"></canvas>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      <p class="home-note">Quality is the average saved score. Speed is relative within each benchmark: the fastest measured model is 100%.</p>
+    </section>
+  {% endif %}
+
+  <footer class="home-footer-links">
+    <a href="{{ url_for('about') }}"><span>Guide</span><strong>Read the CairnMark manual</strong></a>
+    <a href="{{ application_info.repository }}" target="_blank" rel="noopener noreferrer"><span>Source</span><strong>Open the Git repository</strong></a>
+  </footer>
+</main>
+
+<script type="application/json" data-cairnmark-runtime data-home-dashboard-config>{{ home_benchmarks.charts|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/vendor/chartjs/chart.umd.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
+{% endblock %}

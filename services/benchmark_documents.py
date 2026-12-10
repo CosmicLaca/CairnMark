@@ -68,6 +68,12 @@ class BenchmarkRepository:
         with (self.directory / filename).open(encoding="utf-8") as document:
             return json.load(document)
 
+    def modified_at(self, filename):
+        """Return the modification timestamp of a listed benchmark file."""
+        if not self.contains(filename):
+            raise FileNotFoundError(filename)
+        return (self.directory / filename).stat().st_mtime
+
     def save(self, filename, content):
         """Atomically replace one existing benchmark JSON document."""
         if not self.contains(filename):
