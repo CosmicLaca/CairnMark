@@ -355,6 +355,58 @@
     max-width: 100%;
 }
 
+.benchmark-table-view .chat-content.markdown-content th {
+    background: #dcefe9;
+}
+
+.benchmark-table-view .chat-table-export-footer {
+    background: rgba(37, 107, 96, 0.08);
+    color: #477c72;
+}
+
+.benchmark-table-view .chat-table-export-label {
+    color: #537e76;
+}
+
+.benchmark-table-view .chat-table-export-btn {
+    color: #438f81;
+}
+
+.benchmark-table-view .chat-table-export-btn:hover {
+    color: #256b60;
+    background: rgba(37, 107, 96, 0.12);
+}
+
+.benchmark-table-view .chat-table-export-btn:focus-visible {
+    outline-color: rgba(37, 107, 96, 0.45);
+}
+
+.benchmark-table-view .benchmark-table-quality-winner,
+.benchmark-table-view .benchmark-table-best-quality {
+    color: #8b1e1e;
+    font-weight: 700;
+}
+
+.benchmark-table-view .benchmark-table-speed-winner,
+.benchmark-table-view .benchmark-table-best-speed {
+    color: #1e4f8b;
+    font-weight: 700;
+}
+
+.benchmark-table-view
+    .benchmark-table-quality-winner.benchmark-table-speed-winner {
+    color: transparent;
+    background: linear-gradient(90deg, #8b1e1e 0 50%, #1e4f8b 50%);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.benchmark-table-view .benchmark-table-best-summary {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.14em;
+}
+
 @media (max-width: 720px) {
     .benchmark-result-toolbar {
         align-items: stretch;

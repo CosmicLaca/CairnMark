@@ -541,16 +541,22 @@
                 series.scope,
                 new Map(series.entries.map((entry) => [entry.model, entry]))
             );
+            const scopeLabel = series.scope === summaryScope
+                ? "Summary"
+                : series.label;
+            const tableAggregation = aggregationLabel === "Average"
+                ? "AVG"
+                : aggregationLabel;
             if (qualitySelected) {
                 columns.push({
-                    label: `${series.label} · ${aggregationLabel} quality (%)`,
+                    label: `${scopeLabel} · ${tableAggregation} Q (%)`,
                     scope: series.scope,
                     metric: "quality",
                 });
             }
             if (speedSelected) {
                 columns.push({
-                    label: `${series.label} · ${aggregationLabel} speed (%)`,
+                    label: `${scopeLabel} · ${tableAggregation} speed (%)`,
                     scope: series.scope,
                     metric: "speed",
                 });
@@ -561,22 +567,96 @@
             `| ${headers.map(escapeMarkdownCell).join(" | ")} |`,
             `| --- | ${columns.map(() => "---:").join(" | ")} |`,
         ];
-        modelNames.forEach((model) => {
+        const tableRows = modelNames.map((model) => {
             const values = columns.map((column) => {
                 const entry = entriesByScope.get(column.scope)?.get(model);
-                if (!entry) return "—";
+                if (!entry) return null;
                 if (column.metric === "quality") {
-                    return formatTableNumber(entry.quality);
+                    const quality = Number(entry.quality);
+                    return Number.isFinite(quality) ? quality : null;
                 }
                 return entry.responseTime === null || entry.responseTime === undefined
-                    ? "—"
-                    : formatTableNumber(speedPercent(entry.responseTime));
+                    ? null
+                    : speedPercent(entry.responseTime);
             });
+            return { model, values };
+        });
+        tableRows.forEach(({ model, values }) => {
             lines.push(
-                `| ${[model, ...values].map(escapeMarkdownCell).join(" | ")} |`
+                `| ${[model, ...values.map((value) => (
+                    value === null ? "—" : formatTableNumber(value)
+                ))].map(escapeMarkdownCell).join(" | ")} |`
             );
         });
         tableContent.innerHTML = window.CairnmarkMarkdown.render(lines.join("\n"));
+        const averagesForMetric = (metric) => tableRows.map(({ values }) => {
+            const available = values.filter((value, columnIndex) => (
+                columns[columnIndex].metric === metric && Number.isFinite(value)
+            ));
+            return available.length
+                ? available.reduce((total, value) => total + value, 0) / available.length
+                : null;
+        });
+        const qualityAverages = averagesForMetric("quality");
+        const speedAverages = averagesForMetric("speed");
+        const highestAverage = (averages) => {
+            const available = averages.filter(Number.isFinite);
+            return available.length ? Math.max(...available) : null;
+        };
+        const winningQualityAverage = highestAverage(qualityAverages);
+        const winningSpeedAverage = highestAverage(speedAverages);
+        const summaryColumnMaximums = new Map();
+        columns.forEach((column, columnIndex) => {
+            if (column.scope !== summaryScope) return;
+            const values = tableRows
+                .map((row) => row.values[columnIndex])
+                .filter(Number.isFinite);
+            if (values.length) {
+                summaryColumnMaximums.set(columnIndex, Math.max(...values));
+            }
+        });
+        tableContent.querySelectorAll("tbody tr").forEach((row, rowIndex) => {
+            const cells = Array.from(row.cells);
+            if (
+                qualityAverages[rowIndex] === winningQualityAverage
+                && winningQualityAverage !== null
+            ) {
+                cells[0]?.classList.add("benchmark-table-quality-winner");
+            }
+            if (
+                speedAverages[rowIndex] === winningSpeedAverage
+                && winningSpeedAverage !== null
+            ) {
+                cells[0]?.classList.add("benchmark-table-speed-winner");
+            }
+            const rowMetricMaximums = new Map();
+            ["quality", "speed"].forEach((metric) => {
+                const available = tableRows[rowIndex].values.filter(
+                    (value, columnIndex) => (
+                        columns[columnIndex].metric === metric
+                        && Number.isFinite(value)
+                    )
+                );
+                if (available.length) {
+                    rowMetricMaximums.set(metric, Math.max(...available));
+                }
+            });
+            tableRows[rowIndex].values.forEach((value, columnIndex) => {
+                const metric = columns[columnIndex].metric;
+                if (value === rowMetricMaximums.get(metric)) {
+                    cells[columnIndex + 1]?.classList.add(
+                        metric === "quality"
+                            ? "benchmark-table-best-quality"
+                            : "benchmark-table-best-speed"
+                    );
+                }
+                if (value === summaryColumnMaximums.get(columnIndex)) {
+                    cells[columnIndex + 1]?.classList.add(
+                        "benchmark-table-best-summary"
+                    );
+                }
+            });
+        });
         tableContainer.hidden = false;
         window.requestAnimationFrame(() => {
             window.CairnmarkTableTools?.balance(tableContent);
