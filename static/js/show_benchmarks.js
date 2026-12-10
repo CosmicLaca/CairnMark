@@ -371,6 +371,11 @@
             if (chart.config.type !== "bar") return;
             const context = chart.ctx;
             const horizontal = chart.options.indexAxis === "y";
+            const nonSummaryScopeCount = new Set(
+                chart.data.datasets
+                    .filter((dataset) => !dataset.cairnmarkSummaryScope)
+                    .map((dataset) => dataset.cairnmarkScope)
+            ).size;
             chart.data.datasets.forEach((dataset, datasetIndex) => {
                 if (dataset.type === "line" || dataset.cairnmarkSkipMarker) return;
                 const metadata = chart.getDatasetMeta(datasetIndex);
@@ -406,6 +411,21 @@
                         : value.toFixed(1).replace(/\.0$/, "");
                     const scopeDetail = `::${dataset.scopeLabel}::`;
                     const valueDetail = `${formattedValue}%`;
+                    const comparableValues = chart.data.datasets
+                        .filter((candidate) => (
+                            !candidate.cairnmarkSummaryScope
+                            && candidate.metric === dataset.metric
+                        ))
+                        .map((candidate) => Number(candidate.data[dataIndex]))
+                        .filter(Number.isFinite);
+                    const isBestNonSummary = (
+                        nonSummaryScopeCount > 1
+                        && !dataset.cairnmarkSummaryScope
+                        && value === Math.max(...comparableValues)
+                    );
+                    const labelColor = dataset.cairnmarkSummaryScope
+                        ? "#2f6696"
+                        : (isBestNonSummary ? "#8b1e1e" : "#24313d");
                     const { base } = element.getProps(["base"], true);
                     const inside = value >= 20;
                     const padding = 8;
@@ -435,7 +455,7 @@
                     );
                     context.translate(labelX, y);
                     context.scale(labelScale, 1);
-                    context.fillStyle = "#24313d";
+                    context.fillStyle = labelColor;
                     context.font = '700 14px "Segoe UI", Arial, sans-serif';
                     context.fillText(metricName, 0, 0);
                     context.font = '400 14px "Segoe UI", Arial, sans-serif';
@@ -502,6 +522,7 @@
         const scatter = selectedChartType === "scatter";
         const bubble = selectedChartType === "bubble";
         const pointChart = scatter || bubble;
+        const columnChart = selectedChartType === "bar" || horizontal || stacked || mixed;
         const chartJsType = horizontal || stacked || mixed ? "bar" : selectedChartType;
         const scopeSeries = collectScopeSeries();
         const entriesByModel = new Map();
@@ -627,6 +648,8 @@
                     pointRadius: scatter ? 6 : undefined,
                     pointHoverRadius: scatter ? 8 : undefined,
                     cairnmarkEntries: pointEntries,
+                    cairnmarkScope: series.scope,
+                    cairnmarkSummaryScope: series.scope === summaryScope,
                     scopeLabel: series.label,
                     metric: "quality-speed",
                 });
@@ -641,6 +664,8 @@
                     label: scopeSeries.length > 1 ? `${series.label} — ${label}` : label,
                     data: values,
                     cairnmarkEntries: modelNames.map((model) => entries.get(model) || null),
+                    cairnmarkScope: series.scope,
+                    cairnmarkSummaryScope: series.scope === summaryScope,
                     scopeLabel: series.label,
                     type: mixed ? (metric === "speed" ? "line" : "bar") : undefined,
                 });
@@ -664,6 +689,40 @@
                 );
             }
         });
+        const columnDatasets = columnChart
+            ? datasets.filter((dataset) => dataset.type !== "line")
+            : [];
+        const columnAverages = modelNames.map((_model, modelIndex) => {
+            const values = columnDatasets
+                .map((dataset) => dataset.data[modelIndex])
+                .filter((value) => value !== null && Number.isFinite(Number(value)))
+                .map(Number);
+            return values.length
+                ? values.reduce((total, value) => total + value, 0) / values.length
+                : null;
+        });
+        const availableColumnAverages = columnAverages.filter(Number.isFinite);
+        const highestColumnAverage = availableColumnAverages.length
+            ? Math.max(...availableColumnAverages)
+            : null;
+        const winningModelIndexes = new Set(
+            columnAverages
+                .map((average, index) => average === highestColumnAverage ? index : null)
+                .filter((index) => index !== null)
+        );
+        const isWinningModelTick = (context) => (
+            winningModelIndexes.has(Number(context.tick?.value))
+        );
+        const modelTickOptions = {
+            color(context) {
+                return isWinningModelTick(context)
+                    ? "#8b1e1e"
+                    : window.Chart.defaults.color;
+            },
+            font(context) {
+                return { weight: isWinningModelTick(context) ? "700" : "400" };
+            },
+        };
         if (chartContainer && horizontal) {
             const horizontalBarCount = datasets.reduce((count, dataset) => (
                 count + dataset.data.filter((value) => value !== null).length
@@ -693,6 +752,7 @@
         const options = {
             responsive: true,
             maintainAspectRatio: false,
+            layout: { padding: 20 },
             animation: { duration: 350 },
             plugins: {
                 legend: {
@@ -727,7 +787,6 @@
             },
         };
         if (pointChart) {
-            options.layout = { padding: 20 };
             options.scales = {
                 x: {
                     beginAtZero: true,
@@ -758,6 +817,7 @@
                 },
                 y: {
                     ticks: {
+                        ...modelTickOptions,
                         autoSkip: false,
                         callback(value) {
                             return wrapHorizontalModelLabel(this.getLabelForValue(value));
@@ -769,7 +829,11 @@
             options.scales = {
                 x: {
                     stacked,
-                    ticks: { maxRotation: 28, minRotation: 0 },
+                    ticks: {
+                        ...(columnChart ? modelTickOptions : {}),
+                        maxRotation: 28,
+                        minRotation: 0,
+                    },
                 },
                 y: {
                     beginAtZero: true,
