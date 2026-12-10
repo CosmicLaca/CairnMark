@@ -8,9 +8,15 @@
     const showButtons = [...document.querySelectorAll("[data-show-benchmark]")];
     const results = document.querySelector("[data-show-benchmark-results]");
     const resultsFilename = results?.querySelector("[data-show-benchmark-filename]");
+    const resultCategory = results?.querySelector("[data-result-category]");
+    const resultDifficulty = results?.querySelector("[data-result-difficulty]");
+    const resultCount = results?.querySelector("[data-result-count]");
+    const resultModel = results?.querySelector("[data-result-model]");
+    const resultNotes = results?.querySelector("[data-result-notes]");
     const closeButton = results?.querySelector("[data-close-show-benchmark-results]");
     const chartTypeButtons = [...document.querySelectorAll("[data-chart-type]")];
     const chartMetricButtons = [...document.querySelectorAll("[data-chart-metric]")];
+    const chartAggregationButtons = [...document.querySelectorAll("[data-chart-aggregation]")];
     const chartStatus = document.querySelector("[data-chart-status]");
     const chartContainer = document.querySelector("[data-chart-canvas-container]");
     const chartCanvas = document.querySelector("[data-benchmark-chart]");
@@ -29,6 +35,7 @@
     let scopeToneAssignments = new Map();
     let scopeToneCount = 1;
     let selectedChartType = "bar";
+    let selectedAggregation = "average";
     const selectedMetrics = new Set(["quality"]);
     const selectedScopes = new Set([summaryScope]);
 
@@ -37,6 +44,18 @@
     const destroyChart = () => {
         activeChart?.destroy();
         activeChart = null;
+    };
+
+    const updateResultContext = (button) => {
+        if (resultCategory) resultCategory.textContent = button.dataset.category || "Uncategorized";
+        if (resultDifficulty) resultDifficulty.textContent = button.dataset.difficulty || "Unknown";
+        if (resultCount) resultCount.textContent = button.dataset.itemCount || "0";
+        if (resultModel) resultModel.textContent = button.dataset.modelName || "Unknown model";
+        if (resultNotes) {
+            const notes = (button.dataset.notes || "").trim();
+            resultNotes.textContent = notes ? `Notes: ${notes}` : "";
+            resultNotes.hidden = !notes;
+        }
     };
 
     const showChartStatus = (message, isError = false) => {
@@ -87,35 +106,42 @@
                             ? answer.model_name.trim()
                             : "Unknown model";
                         const aggregate = models.get(model) || {
-                            scoreSum: 0,
-                            scoreCount: 0,
-                            timeSum: 0,
-                            timeCount: 0,
+                            scores: [],
+                            responseTimes: [],
                         };
                         if (hasScore) {
-                            aggregate.scoreSum += Math.max(0, Math.min(100, answer.score));
-                            aggregate.scoreCount += 1;
+                            aggregate.scores.push(Math.max(0, Math.min(100, answer.score)));
                         }
                         if (hasResponseTime) {
-                            aggregate.timeSum += answer.response_time;
-                            aggregate.timeCount += 1;
+                            aggregate.responseTimes.push(answer.response_time);
                         }
                         models.set(model, aggregate);
                     });
                 });
             });
         });
+        const summarize = (values) => {
+            if (!values.length) return null;
+            if (selectedAggregation === "median") {
+                const ordered = [...values].sort((left, right) => left - right);
+                const middle = Math.floor(ordered.length / 2);
+                return ordered.length % 2
+                    ? ordered[middle]
+                    : (ordered[middle - 1] + ordered[middle]) / 2;
+            }
+            return values.reduce((total, value) => total + value, 0) / values.length;
+        };
         return [...models.entries()]
             .map(([model, aggregate]) => ({
                 model,
-                quality: aggregate.scoreCount
-                    ? Math.round((aggregate.scoreSum / aggregate.scoreCount) * 100) / 100
+                quality: aggregate.scores.length
+                    ? Math.round(summarize(aggregate.scores) * 100) / 100
                     : null,
-                qualityCount: aggregate.scoreCount,
-                responseTime: aggregate.timeCount
-                    ? Math.round((aggregate.timeSum / aggregate.timeCount) * 1000) / 1000
+                qualityCount: aggregate.scores.length,
+                responseTime: aggregate.responseTimes.length
+                    ? Math.round(summarize(aggregate.responseTimes) * 1000) / 1000
                     : null,
-                timeCount: aggregate.timeCount,
+                timeCount: aggregate.responseTimes.length,
             }))
             .sort((left, right) => left.model.localeCompare(right.model));
     };
@@ -330,29 +356,41 @@
                         || (speedSelected && entry.responseTime !== null))
             )))
             .sort((left, right) => {
-                const field = qualitySelected ? "quality" : "responseTime";
-                return metricAverage(entriesByModel.get(right), field)
-                    - metricAverage(entriesByModel.get(left), field)
+                if (qualitySelected) {
+                    return metricAverage(entriesByModel.get(right), "quality")
+                        - metricAverage(entriesByModel.get(left), "quality")
+                        || left.localeCompare(right);
+                }
+                return metricAverage(entriesByModel.get(left), "responseTime")
+                    - metricAverage(entriesByModel.get(right), "responseTime")
                     || left.localeCompare(right);
             });
         if (!chartCanvas || !window.Chart || !modelNames.length) {
             showChartStatus("No data is available for the selected metric and scope.");
             return;
         }
-        const maximumTime = Math.max(
-            0,
-            ...scopeSeries
-                .flatMap((series) => series.entries)
-                .map((entry) => entry.responseTime)
-                .filter((value) => value !== null)
+        const responseTimes = scopeSeries
+            .flatMap((series) => series.entries)
+            .map((entry) => entry.responseTime)
+            .filter((value) => value !== null);
+        const positiveTimes = responseTimes.filter((value) => value > 0);
+        const minimumPositiveTime = positiveTimes.length ? Math.min(...positiveTimes) : 1;
+        const zeroTimeFloor = Math.min(1, minimumPositiveTime);
+        const effectiveTime = (value) => value > 0 ? value : zeroTimeFloor;
+        const fastestTime = responseTimes.length
+            ? Math.min(...responseTimes.map((value) => effectiveTime(value)))
+            : 1;
+        const speedPercent = (value) => (
+            Math.round((fastestTime / effectiveTime(value)) * 10000) / 100
         );
         const scopeLabel = scopeSeries.map((series) => series.label).join(", ");
         const metricLabel = qualitySelected && speedSelected
-            ? "quality and relative response time"
-            : (qualitySelected ? "quality" : "relative response time");
+            ? "quality and relative speed"
+            : (qualitySelected ? "quality" : "relative speed");
+        const aggregationLabel = selectedAggregation === "median" ? "Median" : "Average";
         chartCanvas.setAttribute(
             "aria-label",
-            `Average benchmark ${metricLabel} by model for ${scopeLabel}`
+            `${aggregationLabel} benchmark ${metricLabel} by model for ${scopeLabel}`
         );
         const datasetStyle = (metric, modelColors, emphasizeSummary) => {
             const representativeColor = modelColors.find(Boolean) || "#64748b";
@@ -401,9 +439,7 @@
                     if (!entry || entry.quality === null || entry.responseTime === null) return;
                     const answerCount = Math.max(entry.qualityCount, entry.timeCount);
                     points.push({
-                        x: maximumTime === 0
-                            ? 0
-                            : Math.round((entry.responseTime / maximumTime) * 10000) / 100,
+                        x: speedPercent(entry.responseTime),
                         y: entry.quality,
                         r: bubble ? Math.max(5, Math.min(18, 4 + (Math.sqrt(answerCount) * 2))) : undefined,
                         model,
@@ -448,13 +484,11 @@
             if (speedSelected) {
                 addDataset(
                     "speed",
-                    "Response time",
+                    "Speed",
                     modelNames.map((model) => {
                         const responseTime = entries.get(model)?.responseTime;
                         if (responseTime === null || responseTime === undefined) return null;
-                        return maximumTime === 0
-                            ? 0
-                            : Math.round((responseTime / maximumTime) * 10000) / 100;
+                        return speedPercent(responseTime);
                     })
                 );
             }
@@ -475,7 +509,7 @@
                                 const point = context.raw;
                                 const count = Math.max(entry?.qualityCount || 0, entry?.timeCount || 0);
                                 const size = bubble ? `, ${count} ${count === 1 ? "answer" : "answers"}` : "";
-                                return `${context.dataset.scopeLabel} — ${point.model}: ${point.y}% quality, ${point.x}% of maximum time (${entry?.responseTime ?? 0}s${size})`;
+                                return `${context.dataset.scopeLabel} — ${point.model}: ${point.y}% quality, ${point.x}% speed (${entry?.responseTime ?? 0}s ${selectedAggregation}${size})`;
                             }
                             const value = circular
                                 ? context.parsed
@@ -486,7 +520,7 @@
                             if (context.dataset.metric === "speed") {
                                 const count = entry?.timeCount || 0;
                                 const seconds = entry?.responseTime ?? 0;
-                                return `${prefix}: ${value}% of maximum (${seconds}s average, ${count} ${count === 1 ? "answer" : "answers"})`;
+                                return `${prefix}: ${value}% speed (${seconds}s ${selectedAggregation}, ${count} ${count === 1 ? "answer" : "answers"})`;
                             }
                             const count = entry?.qualityCount || 0;
                             return `${prefix}: ${value}% quality (${count} scored ${count === 1 ? "answer" : "answers"})`;
@@ -501,7 +535,7 @@
                     beginAtZero: true,
                     max: 100,
                     ticks: { stepSize: 20 },
-                    title: { display: true, text: "Response time (% of maximum)" },
+                    title: { display: true, text: "Speed index (%)" },
                 },
                 y: {
                     beginAtZero: true,
@@ -521,7 +555,7 @@
                         display: true,
                         text: qualitySelected && speedSelected
                             ? "Percent"
-                            : (qualitySelected ? "Quality score (%)" : "Response time (% of maximum)"),
+                            : (qualitySelected ? "Quality score (%)" : "Speed index (%)"),
                     },
                 },
                 y: { ticks: { autoSkip: false } },
@@ -544,7 +578,7 @@
                             ? "Cumulative percent"
                             : (qualitySelected && speedSelected
                             ? "Percent"
-                            : (qualitySelected ? "Quality score (%)" : "Response time (% of maximum)")),
+                            : (qualitySelected ? "Quality score (%)" : "Speed index (%)")),
                     },
                 },
             };
@@ -708,11 +742,20 @@
             activeButton = button;
             if (results) results.hidden = false;
             if (resultsFilename) resultsFilename.textContent = button.dataset.filename;
+            updateResultContext(button);
             results?.scrollIntoView({ behavior: "smooth", block: "start" });
             void loadBenchmarkResults(button);
         });
     });
     const requiresBothMetrics = () => ["mixed", "scatter", "bubble"].includes(selectedChartType);
+    const syncAggregationButtons = () => {
+        chartAggregationButtons.forEach((button) => {
+            const active = button.dataset.chartAggregation === selectedAggregation;
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", String(active));
+            button.disabled = active;
+        });
+    };
     const syncMetricButtons = () => {
         chartMetricButtons.forEach((button) => {
             const metric = button.dataset.chartMetric;
@@ -733,6 +776,15 @@
                 selectedMetrics.add(metric);
             }
             syncMetricButtons();
+            renderChart();
+        });
+    });
+    chartAggregationButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const aggregation = button.dataset.chartAggregation;
+            if (!aggregation || aggregation === selectedAggregation) return;
+            selectedAggregation = aggregation;
+            syncAggregationButtons();
             renderChart();
         });
     });
@@ -757,6 +809,7 @@
         activeRequest?.abort();
         destroyChart();
     }, { once: true });
+    syncAggregationButtons();
     syncMetricButtons();
     activateTab(tabs[0]);
 })();

@@ -1,3 +1,34 @@
+.benchmark-result-context {
+    padding: 9px 22px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper-raised) 95%, var(--aqua) 5%);
+    font-size: 0.78rem;
+}
+
+.benchmark-result-context-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin: 0;
+    gap: 4px 7px;
+    color: var(--ink-soft);
+}
+
+.benchmark-result-context-line strong {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.benchmark-result-note {
+    margin: 5px 0 0;
+    color: var(--ink-soft);
+    line-height: 1.35;
+}
+
+.benchmark-result-note[hidden] {
+    display: none !important;
+}
+
 .benchmark-result-toolbar {
     display: flex;
     flex-direction: column;
@@ -33,7 +64,8 @@
     gap: 8px;
 }
 
-.benchmark-metric-types {
+.benchmark-metric-types,
+.benchmark-aggregation-types {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -43,11 +75,13 @@
     border-left: 1px solid var(--line);
 }
 
-.benchmark-metric-type img {
+.benchmark-metric-type img,
+.benchmark-aggregation-type img {
     width: 38px;
 }
 
-.benchmark-metric-type:disabled {
+.benchmark-metric-type:disabled,
+.benchmark-aggregation-type:disabled {
     opacity: 1;
     cursor: default;
     transform: none;
@@ -294,7 +328,8 @@
         justify-content: flex-start;
     }
 
-    .benchmark-metric-types {
+    .benchmark-metric-types,
+    .benchmark-aggregation-types {
         justify-content: flex-start;
         margin-inline: 0;
         padding: 10px 0;
@@ -302,6 +337,10 @@
         border-left: 0;
         border-top: 1px solid var(--line);
         border-bottom: 1px solid var(--line);
+    }
+
+    .benchmark-aggregation-types {
+        border-top: 0;
     }
 
     .benchmark-model-legend {
