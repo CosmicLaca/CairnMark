@@ -1,4 +1,4 @@
-"""Controller for the prototype's informational pages."""
+"""Controller for the application's declarative page catalog."""
 
 from pathlib import Path
 
@@ -46,6 +46,13 @@ PAGES = (
         "title": "Home",
         "icon": "⌂",
         "template": "index.html",
+    },
+    {
+        "endpoint": "chat",
+        "path": "/chat",
+        "title": "Chat",
+        "icon": "▱",
+        "template": "chat.html",
         "context_provider": chat_controller.context,
     },
     {
@@ -79,7 +86,6 @@ PAGES = (
         "icon": "▥",
         "template": "show_benchmarks.html",
         "context_provider": benchmark_controller.show_results_context,
-        "dev_only": True,
     },
     {
         "endpoint": "setup_models",
@@ -100,15 +106,9 @@ PAGES = (
 )
 
 
-def available_pages(dev_mode):
-    """Return the page catalog entries enabled for the current launch mode.
-
-    Unfinished pages carry ``dev_only`` and stay hidden unless the server was
-    started with ``--dev``.
-    """
-    if dev_mode:
-        return PAGES
-    return tuple(page for page in PAGES if not page.get("dev_only"))
+def available_pages(_dev_mode):
+    """Return the page catalog available in either launch mode."""
+    return PAGES
 
 
 class IndexController:
