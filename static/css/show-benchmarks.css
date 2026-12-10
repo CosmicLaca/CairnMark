@@ -296,6 +296,11 @@
     min-height: 820px;
 }
 
+.benchmark-results-body.is-horizontal-chart-layout {
+    min-height: 0;
+    align-content: start;
+}
+
 .benchmark-chart-status {
     display: grid;
     min-height: 320px;
@@ -316,43 +321,13 @@
 }
 
 .benchmark-chart-canvas.is-horizontal-chart {
-    height: 520px;
+    height: auto;
 }
 
-.benchmark-chart-canvas.is-horizontal-chart-paired {
-    height: 650px;
-}
-
-.benchmark-chart-canvas.is-horizontal-chart-standard {
-    height: 1180px;
-}
-
-.benchmark-chart-canvas.is-horizontal-chart-tall {
-    height: 1800px;
-}
-
-.benchmark-chart-canvas.is-horizontal-chart-taller {
-    height: 2700px;
-}
-
-.benchmark-chart-canvas.is-horizontal-chart-tallest {
-    height: 3600px;
-}
-
-.benchmark-chart-canvas.is-horizontal-chart-huge {
-    height: 4800px;
-}
-
-.benchmark-chart-canvas.is-horizontal-chart-huger {
-    height: 6000px;
-}
-
-.benchmark-chart-canvas.is-horizontal-chart-largest {
-    height: 8000px;
-}
-
-.benchmark-chart-canvas.is-horizontal-chart-maximum {
-    height: 10000px;
+.benchmark-chart-canvas.is-horizontal-chart canvas {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 .benchmark-chart-export-footer {
@@ -526,42 +501,6 @@
     }
 
     .benchmark-chart-canvas.is-horizontal-chart {
-        height: 520px;
-    }
-
-    .benchmark-chart-canvas.is-horizontal-chart-paired {
-        height: 650px;
-    }
-
-    .benchmark-chart-canvas.is-horizontal-chart-standard {
-        height: 1180px;
-    }
-
-    .benchmark-chart-canvas.is-horizontal-chart-tall {
-        height: 1800px;
-    }
-
-    .benchmark-chart-canvas.is-horizontal-chart-taller {
-        height: 2700px;
-    }
-
-    .benchmark-chart-canvas.is-horizontal-chart-tallest {
-        height: 3600px;
-    }
-
-    .benchmark-chart-canvas.is-horizontal-chart-huge {
-        height: 4800px;
-    }
-
-    .benchmark-chart-canvas.is-horizontal-chart-huger {
-        height: 6000px;
-    }
-
-    .benchmark-chart-canvas.is-horizontal-chart-largest {
-        height: 8000px;
-    }
-
-    .benchmark-chart-canvas.is-horizontal-chart-maximum {
-        height: 10000px;
+        height: auto;
     }
 }

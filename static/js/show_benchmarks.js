@@ -18,6 +18,7 @@
     const chartMetricButtons = [...document.querySelectorAll("[data-chart-metric]")];
     const chartAggregationButtons = [...document.querySelectorAll("[data-chart-aggregation]")];
     const chartStatus = document.querySelector("[data-chart-status]");
+    const resultsBody = document.querySelector("[data-show-benchmark-body]");
     const chartContainer = document.querySelector("[data-chart-canvas-container]");
     const chartCanvas = document.querySelector("[data-benchmark-chart]");
     const chartExportFooter = document.querySelector("[data-chart-export-footer]");
@@ -28,17 +29,6 @@
     const modelLegend = document.querySelector("[data-model-legend]");
     const modelLegendItems = document.querySelector("[data-model-legend-items]");
     const summaryScope = "__summary__";
-    const horizontalChartHeightClasses = [
-        { className: "is-horizontal-chart-paired", height: 650 },
-        { className: "is-horizontal-chart-standard", height: 1180 },
-        { className: "is-horizontal-chart-tall", height: 1800 },
-        { className: "is-horizontal-chart-taller", height: 2700 },
-        { className: "is-horizontal-chart-tallest", height: 3600 },
-        { className: "is-horizontal-chart-huge", height: 4800 },
-        { className: "is-horizontal-chart-huger", height: 6000 },
-        { className: "is-horizontal-chart-largest", height: 8000 },
-        { className: "is-horizontal-chart-maximum", height: 10000 },
-    ];
     let activeButton = null;
     let activeRequest = null;
     let activeChart = null;
@@ -105,10 +95,10 @@
         activeChart = null;
         activeChartConfig = null;
         if (chartExportFooter) chartExportFooter.hidden = true;
-        chartContainer?.classList.remove(
-            "is-horizontal-chart",
-            ...horizontalChartHeightClasses.map(({ className }) => className)
-        );
+        resultsBody?.classList.remove("is-horizontal-chart-layout");
+        chartContainer?.classList.remove("is-horizontal-chart");
+        chartCanvas?.removeAttribute("width");
+        chartCanvas?.removeAttribute("height");
     };
 
     const updateResultContext = (button) => {
@@ -1111,22 +1101,28 @@
                 (dataset) => dataset.type !== "line"
             );
             const horizontalBarThickness = scopeSeries.length > 1 ? 58 : 50;
-            const minimumModelGroupHeight = (
-                horizontalBarDatasets.length * horizontalBarThickness
-            ) + 30;
-            const minimumChartHeight = (
-                modelNames.length * minimumModelGroupHeight
+            const horizontalBarHeight = Math.max(
+                1,
+                horizontalBarThickness - (horizontalBarDatasets.length > 1 ? 8 : 0)
+            );
+            const modelGroupHeight = (
+                ((horizontalBarDatasets.length - 1) * horizontalBarThickness)
+                + horizontalBarHeight
+            );
+            const horizontalCanvasHeight = (
+                modelNames.length * (modelGroupHeight + 30)
             ) + 120;
-            const heightClass = horizontalChartHeightClasses.find(
-                ({ height }) => height >= minimumChartHeight
-            ) || horizontalChartHeightClasses.at(-1);
+            const horizontalCanvasWidth = Math.max(
+                320,
+                Math.floor(chartContainer.parentElement?.clientWidth || 1200)
+            );
+            resultsBody?.classList.add("is-horizontal-chart-layout");
             chartContainer.classList.add("is-horizontal-chart");
-            if (minimumChartHeight > 520) {
-                chartContainer.classList.add(heightClass.className);
-            }
+            chartCanvas.width = horizontalCanvasWidth;
+            chartCanvas.height = horizontalCanvasHeight;
         }
         const options = {
-            responsive: true,
+            responsive: !horizontal,
             maintainAspectRatio: false,
             layout: { padding: 20 },
             animation: { duration: 350 },
@@ -1192,6 +1188,7 @@
                     },
                 },
                 y: {
+                    offset: true,
                     ticks: {
                         ...modelTickOptions,
                         autoSkip: false,

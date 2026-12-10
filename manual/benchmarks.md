@@ -309,8 +309,15 @@ This branch is used only for `open` items with one or more `key_points`.
 - **Quality** uses evaluation scores. **Speed** converts response time to a relative speed percentage, where the fastest displayed result is `100%`. Either metric or both may be shown.
 - Switch between average and median aggregation. The table uses the same selected scopes, metrics, and aggregation as the charts.
 - In the table, quality winners are bold dark red and speed winners are bold dark blue. Summary-column best values are underlined.
-- Charts can be saved as true-vector **SVG** with editable text or as 80%-quality **JPG** at 2048 pixels wide while preserving the chart's aspect ratio.
-- The selected chart data is prepared as a table in the background and can be saved directly from the chart as **PDF**, **DOC**, **XLS**, or **MD**. Table view provides the same formats.
+
+### 7.1 Exporting results
+
+The export controls below the result view use the currently selected topics, category summary, quality or speed metrics, and average or median aggregation.
+
+- **SVG** saves the chart as true vector graphics with editable text and preserves the displayed chart dimensions and layout.
+- **JPG** saves a raster image at 2048 pixels wide, 80% image quality, and the chart's original aspect ratio.
+- **PDF**, **DOC**, **XLS**, and **MD** export the chart's selected data as a structured table generated in the background; switching to the table view is not required. The DOC export uses the broadly compatible RTF document format.
+- Chart exports use the selected benchmark filename as their filename base. Exports started from the visible table retain the table-specific filename.
 
 ---
 
