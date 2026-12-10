@@ -668,9 +668,10 @@
         });
     };
 
-    const exportDimensions = () => {
+    const exportDimensions = (format) => {
         const sourceWidth = Math.max(1, activeChart?.width || chartCanvas?.width || 1);
         const sourceHeight = Math.max(1, activeChart?.height || chartCanvas?.height || 1);
+        if (format === "svg") return { width: sourceWidth, height: sourceHeight };
         const width = 1200;
         return {
             width,
@@ -785,7 +786,7 @@
         const previousTitle = button.title;
         button.disabled = true;
         try {
-            const dimensions = exportDimensions();
+            const dimensions = exportDimensions(format);
             const blob = format === "svg"
                 ? chartSvgBlob(dimensions)
                 : await chartJpegBlob(dimensions);
