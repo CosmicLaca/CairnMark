@@ -73,16 +73,40 @@ class BenchmarkEvaluationWorkflowService:
         return keys
 
     @classmethod
-    def _embedding_adjudication_keys(cls, result, excluded_item_keys=()):
+    def _embedding_adjudication_plan(cls, result, excluded_item_keys=()):
         excluded = set(excluded_item_keys)
         keys = set()
+        reasons = {}
         for item in cls._items(result):
             item_key = (item.get("topic"), item.get("item_index"))
             if item_key in excluded:
                 continue
-            for row in item.get("evaluations", []):
-                if row.get("requires_llm_adjudication"):
-                    keys.add((*item_key, row.get("answer_index")))
+            rows = item.get("evaluations", [])
+            triggered_rows = [
+                row for row in rows if row.get("requires_llm_adjudication")
+            ]
+            if not triggered_rows:
+                continue
+            keys.update(
+                (*item_key, row.get("answer_index"))
+                for row in rows
+                if row.get("answer_index") is not None
+            )
+            reasons[item_key] = sorted(
+                {
+                    reason
+                    for row in triggered_rows
+                    for reason in row.get("llm_adjudication_reasons", [])
+                }
+            )
+        return keys, reasons
+
+    @classmethod
+    def _embedding_adjudication_keys(cls, result, excluded_item_keys=()):
+        """Return every answer in an item requiring LLM adjudication."""
+        keys, _reasons = cls._embedding_adjudication_plan(
+            result, excluded_item_keys
+        )
         return keys
 
     @classmethod
@@ -265,9 +289,11 @@ class BenchmarkEvaluationWorkflowService:
                 "all_zero_reassessment",
             )
 
-        adjudication_keys = self._embedding_adjudication_keys(
-            embedding_result,
-            all_zero_keys,
+        adjudication_keys, adjudication_reasons = (
+            self._embedding_adjudication_plan(
+                embedding_result,
+                all_zero_keys,
+            )
         )
         adjudication_result = None
         if adjudication_keys:
@@ -275,6 +301,7 @@ class BenchmarkEvaluationWorkflowService:
                 filename,
                 adjudication_keys,
                 progress_callback=progress_callback,
+                item_reasons=adjudication_reasons,
             )
             self._merge_reassessment(
                 (embedding_result,),

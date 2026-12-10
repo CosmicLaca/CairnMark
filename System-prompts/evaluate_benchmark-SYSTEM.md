@@ -62,5 +62,8 @@ Constraints:
 - `key_point_results`: one row per supplied key point, in order, or an empty
   list when none exist. Each row uses `index`, `result`, `credit`, and
   `evidence`. Allowed result/credit pairs are `met`/1.0, `partial`/0.5,
-  `not_met`/0.0, and `contradicted`/0.0;
+  `not_met`/0.0, and `contradicted`/0.0. For `met`, `partial`, or
+  `contradicted`, `evidence` must be a short exact verbatim excerpt from the
+  candidate answer. For `not_met`, use an empty evidence string. Never
+  paraphrase or invent evidence;
 - `reason`: one concise explanation, without a replacement answer.

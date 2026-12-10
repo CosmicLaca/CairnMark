@@ -6,6 +6,7 @@ import copy
 import hashlib
 import json
 import re
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,7 +30,7 @@ from services.benchmark_evaluation_routing import (
 from services.local_embeddings import LocalEmbeddingError, LocalEmbeddingService
 
 
-SCORER_VERSION = "embedding-key-points-v1.4"
+SCORER_VERSION = "embedding-key-points-v1.5"
 METHOD = "embedding.key_point_soft_coverage"
 LEXICAL_FALLBACK_METHOD = "lexical_fallback"
 NEGATIONS = {
@@ -656,6 +657,7 @@ class BenchmarkEmbeddingEvaluationService:
                 else None
             )
             evaluations = []
+            result_cache = {}
             for (
                 answer_index,
                 answer,
@@ -676,7 +678,18 @@ class BenchmarkEmbeddingEvaluationService:
                     "model_name": str(answer.get("model_name") or ""),
                 }
                 progress({"stage": "scoring", **progress_context})
-                if clean_answer and vectors is None:
+                normalized_answer = re.sub(
+                    r"\s+",
+                    " ",
+                    unicodedata.normalize("NFKC", clean_answer),
+                ).strip().casefold()
+                cached = result_cache.get(normalized_answer)
+                cache_hit = cached is not None
+                cached_from_answer_index = None
+                if cached is not None:
+                    result = copy.deepcopy(cached["result"])
+                    cached_from_answer_index = cached["answer_index"]
+                elif clean_answer and vectors is None:
                     result = self._lexical_fallback(
                         item,
                         clean_answer,
@@ -717,6 +730,11 @@ class BenchmarkEmbeddingEvaluationService:
                         "missing_critical_tokens": [],
                         "key_point_results": [],
                     }
+                if cached is None:
+                    result_cache[normalized_answer] = {
+                        "result": copy.deepcopy(result),
+                        "answer_index": answer_index,
+                    }
                 answer["score"] = result["score"]
                 answer["scoring_method"] = (
                     "raw_python"
@@ -733,6 +751,8 @@ class BenchmarkEmbeddingEvaluationService:
                             }
                         ),
                         "model_name": str(answer.get("model_name") or ""),
+                        "cache_hit": cache_hit,
+                        "cached_from_answer_index": cached_from_answer_index,
                         **result,
                     }
                 )

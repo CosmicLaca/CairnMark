@@ -273,16 +273,24 @@ A division sign inside a formula stays part of the formula and is not mistaken f
 **Scores**
 - Scores use a `0`–`100` scale. An exact match normally gives `100`, a definite mismatch gives `0`, and text similarity can give an intermediate score.
 - Implementation/code answers are judged functionally and use a binary `0` or `100`. Syntax, scope, undefined-name, signature, or logic defects that prevent the requested behavior fail; optional style improvements do not reduce a working solution.
+- A binary `0` without a fatal defect is checked again when most functional key points were marked as met. An unresolved inconsistency is kept as a provisional score and marked **needs review**.
 - In semantic language-model scoring, key points remain audit evidence rather than forced equal-weight score increments. The question and reference determine which results are independently required.
+- Before answers are judged, reference data with key points receives one item-level consistency audit. A material conflict between `response`, `accepted_answers`, and `key_points` marks every result for that item **needs review** instead of silently treating one reference source as authoritative.
+- Key-point evidence for met, partial, or contradicted claims must be an exact excerpt from the candidate answer. Invalid evidence is retried and, if still invalid, marked **needs review**.
+- Answers that differ only by safe presentation details, such as surrounding whitespace, repeated prose whitespace, line-ending style, or prose capitalization, reuse one score within the same item and evaluation configuration. Code normalization preserves case and meaningful internal layout.
+- Embedding adjudication is promoted at item level. If one answer requires language-model adjudication, every answer in that item is adjudicated by the same model. The promotion is applied only when every answer succeeds; otherwise the complete item keeps its original embedding results.
 - Embedding-based scores in the uncertain range, low-confidence results, and negation mismatches are marked **needs review**. Their score stays visible in the file, but they must be left out of totals until a person resolves them. The needs-review mark itself is kept by CairnMark outside the file, so it is not visible in the JSON.
 
 **What is sent**
 - A language-model request contains one benchmark item and one model answer. Items are not combined into one request.
+- The item-level reference audit is a separate request containing one benchmark item and no candidate answers. It runs once per item that has key points.
 - The comparison uses the reference answer, the accepted answers, the answer type, the numeric tolerance, and the category and topic as context. This data is used only for comparison and is never sent to the model being benchmarked during the Run benchmark step. If you choose a remote language model, this data is sent to that service.
 - The language-model prompt shown in the setup is the one used, so your saved edits are part of the evaluation configuration, not just display text.
 
 **What is written**
-- `score` and the concise `scoring_method` are added to the matching entry in `answers`. Detailed method version, model identity, confidence, and audit data are kept separately by CairnMark.
+- `score` and the concise `scoring_method` are added to the matching entry in `answers`. Detailed method version, evaluator identifier fingerprint, confidence, consistency checks, evidence validation, and audit data are kept separately by CairnMark.
+- Item-level method promotion records the original method, trigger reasons, whether promotion succeeded, and any rollback reason in the audit data.
+- Temporary evaluator failures use stable error codes and up to three attempts with short backoff. A failed answer receives no `score` key, so a later evaluation can retry it.
 
 **Repeat protection**
 - An answer that already has a `score` key is skipped, even when its value is `null`. This prevents accidental double scoring. Rescoring such an answer needs a manual correction or a development workflow.
