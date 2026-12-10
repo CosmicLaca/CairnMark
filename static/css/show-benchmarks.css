@@ -213,7 +213,11 @@
 }
 
 .benchmark-model-legend-swatch.is-speed {
-    background: var(--model-speed);
+    background: repeating-linear-gradient(
+        135deg,
+        var(--model-speed) 0 3px,
+        color-mix(in srgb, var(--model-speed) 62%, white) 3px 5px
+    );
 }
 
 .benchmark-topic-legend-swatch {

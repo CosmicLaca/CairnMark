@@ -222,6 +222,58 @@
         return `#${mixed.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
     };
 
+    const createSpeedPattern = (color) => {
+        const tile = document.createElement("canvas");
+        tile.width = 8;
+        tile.height = 8;
+        const context = tile.getContext("2d");
+        context.fillStyle = color;
+        context.fillRect(0, 0, tile.width, tile.height);
+        context.strokeStyle = "rgba(255, 255, 255, 0.48)";
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(-2, 8);
+        context.lineTo(8, -2);
+        context.moveTo(3, 10);
+        context.lineTo(10, 3);
+        context.stroke();
+        return context.createPattern(tile, "repeat");
+    };
+
+    const metricMarkerPlugin = {
+        id: "cairnmarkMetricMarkers",
+        afterDatasetsDraw(chart) {
+            if (chart.config.type !== "bar") return;
+            const context = chart.ctx;
+            chart.data.datasets.forEach((dataset, datasetIndex) => {
+                const metadata = chart.getDatasetMeta(datasetIndex);
+                if (metadata.hidden) return;
+                metadata.data.forEach((element, dataIndex) => {
+                    if (dataset.data[dataIndex] === null) return;
+                    const { x, y } = element.getProps(["x", "y"], true);
+                    const color = dataset.cairnmarkMarkerColors?.[dataIndex] || "#64748b";
+                    context.save();
+                    context.fillStyle = "rgba(255, 255, 255, 0.88)";
+                    context.strokeStyle = color;
+                    context.lineWidth = 1.5;
+                    context.beginPath();
+                    if (dataset.metric === "speed") {
+                        context.moveTo(x, y - 4);
+                        context.lineTo(x + 4, y);
+                        context.lineTo(x, y + 4);
+                        context.lineTo(x - 4, y);
+                        context.closePath();
+                    } else {
+                        context.arc(x, y, 3.5, 0, Math.PI * 2);
+                    }
+                    context.fill();
+                    context.stroke();
+                    context.restore();
+                });
+            });
+        },
+    };
+
     const collectScopeSeries = () => [...selectedScopes].map((scope) => ({
         scope,
         label: scope === summaryScope ? `${currentCategory || "Benchmark"} summary` : scope,
@@ -300,6 +352,9 @@
         );
         const datasetStyle = (metric, modelColors) => {
             const representativeColor = modelColors.find(Boolean) || "#64748b";
+            const speedPatterns = metric === "speed"
+                ? modelColors.map((color) => createSpeedPattern(color))
+                : modelColors;
             return {
                 metric,
                 borderWidth: line || radar ? 2 : 1,
@@ -307,12 +362,17 @@
                     ? "#f8f5ed"
                     : (selectedChartType === "bar" ? modelColors : representativeColor),
                 backgroundColor: circular || selectedChartType === "bar"
-                    ? modelColors
-                    : `${representativeColor}38`,
+                    ? speedPatterns
+                    : (metric === "speed" && radar
+                        ? createSpeedPattern(`${representativeColor}38`)
+                        : `${representativeColor}38`),
                 pointBackgroundColor: line || radar ? modelColors : undefined,
-                pointRadius: line ? 4 : undefined,
+                pointStyle: line || radar ? (metric === "speed" ? "rectRot" : "circle") : undefined,
+                pointRadius: line || radar ? 4 : undefined,
+                borderDash: metric === "speed" && (line || radar) ? [5, 4] : undefined,
                 borderRadius: selectedChartType === "bar" ? 5 : undefined,
                 tension: line ? 0.25 : undefined,
+                cairnmarkMarkerColors: modelColors,
             };
         };
         const datasets = [];
@@ -412,6 +472,7 @@
             type: selectedChartType,
             data: { labels: modelNames, datasets },
             options,
+            plugins: [metricMarkerPlugin],
         });
         renderModelLegend(modelNames.map((model) => ({ model })));
         renderTopicLegend(scopeSeries);
