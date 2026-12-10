@@ -277,11 +277,17 @@
         },
     };
 
-    const collectScopeSeries = () => [...selectedScopes].map((scope) => ({
-        scope,
-        label: scope === summaryScope ? `${currentCategory || "Benchmark"} summary` : scope,
-        entries: collectModelMetrics(currentContent, scope === summaryScope ? null : scope),
-    })).filter((series) => series.entries.length);
+    const collectScopeSeries = () => [...selectedScopes]
+        .sort((left, right) => (
+            (scopeToneAssignments.get(left) ?? Number.MAX_SAFE_INTEGER)
+            - (scopeToneAssignments.get(right) ?? Number.MAX_SAFE_INTEGER)
+        ))
+        .map((scope) => ({
+            scope,
+            label: scope === summaryScope ? `${currentCategory || "Benchmark"} summary` : scope,
+            entries: collectModelMetrics(currentContent, scope === summaryScope ? null : scope),
+        }))
+        .filter((series) => series.entries.length);
 
     const scopeShadeAmount = (scope) => {
         if (scopeToneCount < 2) return 0;
