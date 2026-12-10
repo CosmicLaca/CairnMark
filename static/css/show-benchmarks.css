@@ -231,7 +231,7 @@
 
 .benchmark-model-legend-item {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     min-width: 0;
     gap: 6px;
     color: var(--ink-soft);
@@ -239,14 +239,36 @@
     line-height: 1.25;
 }
 
-.benchmark-model-legend-item > span:last-child {
+.benchmark-model-legend-copy {
+    display: inline-flex;
+    min-width: 0;
+    max-width: min(360px, 100%);
+    flex-direction: column;
+    gap: 1px;
+}
+
+.benchmark-model-legend-name {
     max-width: min(360px, 100%);
     overflow-wrap: anywhere;
+}
+
+.benchmark-model-legend-average {
+    color: var(--ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.benchmark-model-legend-item.is-winner .benchmark-model-legend-name,
+.benchmark-model-legend-item.is-winner .benchmark-model-legend-average {
+    color: #8b1e1e;
+    font-weight: 700;
 }
 
 .benchmark-model-legend-swatches {
     display: inline-flex;
     flex: 0 0 auto;
+    margin-top: 2px;
     overflow: hidden;
     width: 18px;
     height: 9px;

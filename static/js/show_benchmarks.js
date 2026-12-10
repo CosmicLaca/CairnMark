@@ -282,6 +282,7 @@
             const item = document.createElement("span");
             item.className = "benchmark-model-legend-item";
             item.classList.add(`benchmark-model-color-${modelColorIndex(entry.model)}`);
+            item.classList.toggle("is-winner", entry.winner === true);
             const swatches = document.createElement("span");
             swatches.className = "benchmark-model-legend-swatches";
             if (selectedMetrics.has("quality")) {
@@ -294,9 +295,16 @@
                 swatch.className = "benchmark-model-legend-swatch is-speed";
                 swatches.append(swatch);
             }
+            const copy = document.createElement("span");
+            copy.className = "benchmark-model-legend-copy";
             const label = document.createElement("span");
+            label.className = "benchmark-model-legend-name";
             label.textContent = entry.model;
-            item.append(swatches, label);
+            const average = document.createElement("strong");
+            average.className = "benchmark-model-legend-average";
+            average.textContent = `AVG ${formatTableNumber(entry.average)}%`;
+            copy.append(label, average);
+            item.append(swatches, copy);
             modelLegendItems.append(item);
         });
         modelLegend.hidden = false;
@@ -928,6 +936,24 @@
         const speedPercent = (value) => (
             Math.round((fastestTime / effectiveTime(value)) * 10000) / 100
         );
+        const displayedModelAverages = modelNames.map((model) => {
+            const values = [];
+            scopeSeries.forEach((series) => {
+                const entry = series.entries.find((candidate) => candidate.model === model);
+                if (!entry) return;
+                if (qualitySelected && entry.quality !== null) values.push(entry.quality);
+                if (speedSelected && entry.responseTime !== null) {
+                    values.push(speedPercent(entry.responseTime));
+                }
+            });
+            return values.length
+                ? values.reduce((total, value) => total + value, 0) / values.length
+                : null;
+        });
+        const availableModelAverages = displayedModelAverages.filter(Number.isFinite);
+        const highestModelAverage = availableModelAverages.length
+            ? Math.max(...availableModelAverages)
+            : null;
         const scopeLabel = scopeSeries.map((series) => series.label).join(", ");
         const metricLabel = qualitySelected && speedSelected
             ? "quality and relative speed"
@@ -1242,7 +1268,11 @@
             plugins: [cartesianZebraPlugin, horizontalBarGapPlugin, metricMarkerPlugin],
         };
         activeChart = new window.Chart(chartCanvas, activeChartConfig);
-        renderModelLegend(modelNames.map((model) => ({ model })));
+        renderModelLegend(modelNames.map((model, index) => ({
+            model,
+            average: displayedModelAverages[index],
+            winner: displayedModelAverages[index] === highestModelAverage,
+        })));
         if (chartStatus) chartStatus.hidden = true;
         if (chartContainer) chartContainer.hidden = false;
         if (chartExportFooter) chartExportFooter.hidden = false;
