@@ -156,7 +156,7 @@
         return "saved";
     };
 
-    const exportFromButton = async (button) => {
+    const exportFromButton = async (button, suggestedName = null) => {
         const table = button.closest(".markdown-table-wrap")?.querySelector("table");
         if (!table) return;
         const format = (button.dataset.tableExport || "").toLowerCase();
@@ -187,7 +187,7 @@
                 }
                 blob = await response.blob();
             }
-            await saveBlob(blob, `table.${extension}`, [{
+            await saveBlob(blob, suggestedName || `table.${extension}`, [{
                 description: format.toUpperCase(),
                 accept: { [mimeType]: [`.${extension}`] },
             }]);

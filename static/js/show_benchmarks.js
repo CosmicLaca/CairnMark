@@ -28,6 +28,17 @@
     const modelLegend = document.querySelector("[data-model-legend]");
     const modelLegendItems = document.querySelector("[data-model-legend-items]");
     const summaryScope = "__summary__";
+    const horizontalChartHeightClasses = [
+        { className: "is-horizontal-chart-paired", height: 650 },
+        { className: "is-horizontal-chart-standard", height: 1180 },
+        { className: "is-horizontal-chart-tall", height: 1800 },
+        { className: "is-horizontal-chart-taller", height: 2700 },
+        { className: "is-horizontal-chart-tallest", height: 3600 },
+        { className: "is-horizontal-chart-huge", height: 4800 },
+        { className: "is-horizontal-chart-huger", height: 6000 },
+        { className: "is-horizontal-chart-largest", height: 8000 },
+        { className: "is-horizontal-chart-maximum", height: 10000 },
+    ];
     let activeButton = null;
     let activeRequest = null;
     let activeChart = null;
@@ -96,11 +107,7 @@
         if (chartExportFooter) chartExportFooter.hidden = true;
         chartContainer?.classList.remove(
             "is-horizontal-chart",
-            "is-horizontal-chart-paired",
-            "is-horizontal-chart-standard",
-            "is-horizontal-chart-tall",
-            "is-horizontal-chart-taller",
-            "is-horizontal-chart-tallest"
+            ...horizontalChartHeightClasses.map(({ className }) => className)
         );
     };
 
@@ -329,6 +336,40 @@
         return context.createPattern(tile, "repeat");
     };
 
+    const horizontalGroupLayout = (chart) => {
+        if (chart.config.type !== "bar" || chart.options.indexAxis !== "y") return null;
+        const datasets = chart.data.datasets
+            .map((dataset, datasetIndex) => ({ dataset, datasetIndex }))
+            .filter(({ dataset, datasetIndex }) => (
+                dataset.type !== "line" && !chart.getDatasetMeta(datasetIndex).hidden
+            ));
+        const modelCount = chart.data.labels.length;
+        if (!datasets.length || !modelCount || !chart.chartArea) return null;
+        const barThickness = Math.max(
+            ...datasets.map(({ dataset }) => Number(dataset.barThickness) || 50)
+        );
+        const barHeight = Math.max(1, barThickness - (datasets.length > 1 ? 8 : 0));
+        const groupHeight = ((datasets.length - 1) * barThickness) + barHeight;
+        const groupGap = 30;
+        const categoryHeight = groupHeight + groupGap;
+        const contentHeight = modelCount * categoryHeight;
+        const top = chart.chartArea.top + Math.max(
+            0,
+            (chart.chartArea.height - contentHeight) / 2
+        );
+        return {
+            barHeight,
+            barThickness,
+            categoryHeight,
+            contentHeight,
+            datasets,
+            groupGap,
+            groupHeight,
+            modelCount,
+            top,
+        };
+    };
+
     const cartesianZebraPlugin = {
         id: "cairnmarkCartesianZebra",
         beforeDraw(chart) {
@@ -348,10 +389,10 @@
                 positions.forEach((position, index) => {
                     if (index % 2 !== 0) return;
                     const start = index === 0
-                        ? (horizontal ? area.top : area.left)
+                        ? (horizontal ? categoryScale.top : area.left)
                         : (positions[index - 1] + position) / 2;
                     const end = index === positions.length - 1
-                        ? (horizontal ? area.bottom : area.right)
+                        ? (horizontal ? categoryScale.bottom : area.right)
                         : (position + positions[index + 1]) / 2;
                     if (horizontal) {
                         context.fillRect(area.left, start, area.right - area.left, end - start);
@@ -390,7 +431,9 @@
                 if (metadata.hidden) return;
                 metadata.data.forEach((element, dataIndex) => {
                     if (dataset.data[dataIndex] === null) return;
-                    const { x, y } = element.getProps(["x", "y"], true);
+                    const finalPosition = element.getProps(["x", "y"], true);
+                    const x = finalPosition.x;
+                    const y = horizontal ? element.y : finalPosition.y;
                     const color = dataset.cairnmarkMarkerColors?.[dataIndex] || "#64748b";
                     context.save();
                     context.fillStyle = "rgba(255, 255, 255, 0.88)";
@@ -478,25 +521,25 @@
 
     const horizontalBarGapPlugin = {
         id: "cairnmarkHorizontalBarGap",
+        afterLayout(chart) {
+            const layout = horizontalGroupLayout(chart);
+            const categoryScale = chart.scales.y;
+            if (!layout || !categoryScale) return;
+            categoryScale.top = layout.top;
+            categoryScale.bottom = layout.top + layout.contentHeight;
+            categoryScale.height = layout.contentHeight;
+            categoryScale._startPixel = categoryScale.top;
+            categoryScale._endPixel = categoryScale.bottom;
+            categoryScale._length = layout.contentHeight;
+        },
         beforeDatasetsDraw(chart) {
-            if (chart.config.type !== "bar"
-                || chart.options.indexAxis !== "y"
-                || selectedScopes.size <= 1) return;
-            chart.$cairnmarkHorizontalBarHeights = [];
-            chart.data.datasets.forEach((dataset, datasetIndex) => {
-                if (dataset.type === "line") return;
+            const layout = horizontalGroupLayout(chart);
+            if (!layout) return;
+            layout.datasets.forEach(({ datasetIndex }) => {
                 chart.getDatasetMeta(datasetIndex).data.forEach((element) => {
-                    if (!Number.isFinite(element.height)) return;
-                    chart.$cairnmarkHorizontalBarHeights.push([element, element.height]);
-                    element.height = Math.max(1, element.height - 8);
+                    element.height = layout.barHeight;
                 });
             });
-        },
-        afterDatasetsDraw(chart) {
-            (chart.$cairnmarkHorizontalBarHeights || []).forEach(([element, height]) => {
-                element.height = height;
-            });
-            chart.$cairnmarkHorizontalBarHeights = [];
         },
     };
 
@@ -537,6 +580,7 @@
         speedSelected,
         speedPercent,
         aggregationLabel,
+        visible = true,
     }) => {
         if (!tableContainer || !tableContent || !window.CairnmarkMarkdown) return;
         const columns = [];
@@ -662,17 +706,19 @@
                 }
             });
         });
-        tableContainer.hidden = false;
-        window.requestAnimationFrame(() => {
-            window.CairnmarkTableTools?.balance(tableContent);
-        });
+        tableContainer.hidden = !visible;
+        if (visible) {
+            window.requestAnimationFrame(() => {
+                window.CairnmarkTableTools?.balance(tableContent);
+            });
+        }
     };
 
     const exportDimensions = (format) => {
         const sourceWidth = Math.max(1, activeChart?.width || chartCanvas?.width || 1);
         const sourceHeight = Math.max(1, activeChart?.height || chartCanvas?.height || 1);
         if (format === "svg") return { width: sourceWidth, height: sourceHeight };
-        const width = 1200;
+        const width = 2048;
         return {
             width,
             height: Math.max(1, Math.round(width * sourceHeight / sourceWidth)),
@@ -802,6 +848,25 @@
         } catch (error) {
             button.title = error?.message || "Chart export failed.";
             window.setTimeout(() => { button.title = previousTitle; }, 2500);
+        } finally {
+            button.disabled = false;
+        }
+    };
+
+    const exportChartTable = async (button) => {
+        const format = button.dataset.chartTableExport;
+        if (!new Set(["pdf", "docx", "xls", "md"]).has(format)) return;
+        const extension = { pdf: "pdf", docx: "rtf", xls: "xls", md: "md" }[format];
+        const tableExportButton = tableContent?.querySelector(
+            `.chat-table-export-btn[data-table-export="${format}"]`
+        );
+        if (!tableExportButton || !window.CairnmarkTableTools?.exportFromButton) return;
+        button.disabled = true;
+        try {
+            await window.CairnmarkTableTools.exportFromButton(
+                tableExportButton,
+                exportFilename(extension)
+            );
         } finally {
             button.disabled = false;
         }
@@ -991,15 +1056,16 @@
                 );
             }
         });
+        renderBenchmarkTable({
+            scopeSeries,
+            modelNames,
+            qualitySelected,
+            speedSelected,
+            speedPercent,
+            aggregationLabel,
+            visible: table,
+        });
         if (table) {
-            renderBenchmarkTable({
-                scopeSeries,
-                modelNames,
-                qualitySelected,
-                speedSelected,
-                speedPercent,
-                aggregationLabel,
-            });
             if (chartStatus) chartStatus.hidden = true;
             if (chartContainer) chartContainer.hidden = true;
             if (modelLegend) modelLegend.hidden = true;
@@ -1041,30 +1107,23 @@
             },
         };
         if (chartContainer && horizontal) {
-            const horizontalBarCount = datasets.reduce((count, dataset) => (
-                count + dataset.data.filter((value) => value !== null).length
-            ), 0);
+            const horizontalBarDatasets = datasets.filter(
+                (dataset) => dataset.type !== "line"
+            );
+            const horizontalBarThickness = scopeSeries.length > 1 ? 58 : 50;
+            const minimumModelGroupHeight = (
+                horizontalBarDatasets.length * horizontalBarThickness
+            ) + 30;
+            const minimumChartHeight = (
+                modelNames.length * minimumModelGroupHeight
+            ) + 120;
+            const heightClass = horizontalChartHeightClasses.find(
+                ({ height }) => height >= minimumChartHeight
+            ) || horizontalChartHeightClasses.at(-1);
             chartContainer.classList.add("is-horizontal-chart");
-            chartContainer.classList.toggle(
-                "is-horizontal-chart-paired",
-                horizontalBarCount > 5 && horizontalBarCount <= 10
-            );
-            chartContainer.classList.toggle(
-                "is-horizontal-chart-standard",
-                horizontalBarCount > 10 && horizontalBarCount <= 20
-            );
-            chartContainer.classList.toggle(
-                "is-horizontal-chart-tall",
-                horizontalBarCount > 20 && horizontalBarCount <= 32
-            );
-            chartContainer.classList.toggle(
-                "is-horizontal-chart-taller",
-                horizontalBarCount > 32 && horizontalBarCount <= 48
-            );
-            chartContainer.classList.toggle(
-                "is-horizontal-chart-tallest",
-                horizontalBarCount > 48
-            );
+            if (minimumChartHeight > 520) {
+                chartContainer.classList.add(heightClass.className);
+            }
         }
         const options = {
             responsive: true,
@@ -1398,6 +1457,8 @@
         if (exportButton) void window.CairnmarkTableTools?.exportFromButton(exportButton);
         const chartExportButton = event.target.closest("[data-chart-export]");
         if (chartExportButton) void exportChart(chartExportButton);
+        const chartTableExportButton = event.target.closest("[data-chart-table-export]");
+        if (chartTableExportButton) void exportChartTable(chartTableExportButton);
     });
     document.addEventListener("cairnmark:navigation-before", () => {
         activeRequest?.abort();

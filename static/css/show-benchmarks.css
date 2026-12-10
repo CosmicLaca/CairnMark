@@ -339,6 +339,22 @@
     height: 3600px;
 }
 
+.benchmark-chart-canvas.is-horizontal-chart-huge {
+    height: 4800px;
+}
+
+.benchmark-chart-canvas.is-horizontal-chart-huger {
+    height: 6000px;
+}
+
+.benchmark-chart-canvas.is-horizontal-chart-largest {
+    height: 8000px;
+}
+
+.benchmark-chart-canvas.is-horizontal-chart-maximum {
+    height: 10000px;
+}
+
 .benchmark-chart-export-footer {
     display: flex;
     align-items: center;
@@ -510,26 +526,42 @@
     }
 
     .benchmark-chart-canvas.is-horizontal-chart {
-        height: 480px;
+        height: 520px;
     }
 
     .benchmark-chart-canvas.is-horizontal-chart-paired {
-        height: 620px;
+        height: 650px;
     }
 
     .benchmark-chart-canvas.is-horizontal-chart-standard {
-        height: 1080px;
+        height: 1180px;
     }
 
     .benchmark-chart-canvas.is-horizontal-chart-tall {
-        height: 1700px;
+        height: 1800px;
     }
 
     .benchmark-chart-canvas.is-horizontal-chart-taller {
-        height: 2500px;
+        height: 2700px;
     }
 
     .benchmark-chart-canvas.is-horizontal-chart-tallest {
-        height: 3400px;
+        height: 3600px;
+    }
+
+    .benchmark-chart-canvas.is-horizontal-chart-huge {
+        height: 4800px;
+    }
+
+    .benchmark-chart-canvas.is-horizontal-chart-huger {
+        height: 6000px;
+    }
+
+    .benchmark-chart-canvas.is-horizontal-chart-largest {
+        height: 8000px;
+    }
+
+    .benchmark-chart-canvas.is-horizontal-chart-maximum {
+        height: 10000px;
     }
 }
