@@ -41,6 +41,50 @@
 
     if (!tabs.length || !panels.length || !fileCount) return;
 
+    const wrapHorizontalModelLabel = (label) => {
+        const text = String(label ?? "");
+        const maximumLineLength = 30;
+        const minimumFragmentLength = 4;
+        if (text.length <= maximumLineLength) return text;
+
+        const separators = new Set(["-", "_", "."]);
+        const lines = [];
+        let remaining = text;
+        while (remaining.length > maximumLineLength) {
+            let breakIndex = -1;
+            const lastPreferredSeparator = Math.min(
+                maximumLineLength - 1,
+                remaining.length - minimumFragmentLength - 1
+            );
+            for (let index = lastPreferredSeparator; index >= minimumFragmentLength - 1; index -= 1) {
+                if (separators.has(remaining[index])) {
+                    breakIndex = index + 1;
+                    break;
+                }
+            }
+            if (breakIndex === -1) {
+                for (let index = maximumLineLength; index < remaining.length; index += 1) {
+                    const trailingLength = remaining.length - index - 1;
+                    if (separators.has(remaining[index]) && trailingLength >= minimumFragmentLength) {
+                        breakIndex = index + 1;
+                        break;
+                    }
+                }
+            }
+            if (
+                breakIndex < minimumFragmentLength
+                || remaining.length - breakIndex < minimumFragmentLength
+            ) {
+                break;
+            }
+            lines.push(remaining.slice(0, breakIndex));
+            remaining = remaining.slice(breakIndex);
+        }
+        if (!lines.length) return text;
+        lines.push(remaining);
+        return lines;
+    };
+
     const destroyChart = () => {
         activeChart?.destroy();
         activeChart = null;
@@ -360,7 +404,8 @@
                     const formattedValue = Number.isInteger(value)
                         ? String(value)
                         : value.toFixed(1).replace(/\.0$/, "");
-                    const labelDetail = `::${dataset.scopeLabel}::${formattedValue}%`;
+                    const scopeDetail = `::${dataset.scopeLabel}::`;
+                    const valueDetail = `${formattedValue}%`;
                     const { base } = element.getProps(["base"], true);
                     const inside = value >= 20;
                     const padding = 8;
@@ -375,8 +420,10 @@
                     context.font = '700 14px "Segoe UI", Arial, sans-serif';
                     const metricWidth = context.measureText(metricName).width;
                     context.font = '400 14px "Segoe UI", Arial, sans-serif';
-                    const detailWidth = context.measureText(labelDetail).width;
-                    const naturalWidth = metricWidth + detailWidth;
+                    const scopeWidth = context.measureText(scopeDetail).width;
+                    context.font = '700 14px "Segoe UI", Arial, sans-serif';
+                    const valueWidth = context.measureText(valueDetail).width;
+                    const naturalWidth = metricWidth + scopeWidth + valueWidth;
                     const labelScale = Math.min(1, availableWidth / naturalWidth);
                     const renderedWidth = naturalWidth * labelScale;
                     context.fillStyle = "rgba(255, 255, 255, 0.6)";
@@ -392,7 +439,9 @@
                     context.font = '700 14px "Segoe UI", Arial, sans-serif';
                     context.fillText(metricName, 0, 0);
                     context.font = '400 14px "Segoe UI", Arial, sans-serif';
-                    context.fillText(labelDetail, metricWidth, 0);
+                    context.fillText(scopeDetail, metricWidth, 0);
+                    context.font = '700 14px "Segoe UI", Arial, sans-serif';
+                    context.fillText(valueDetail, metricWidth + scopeWidth, 0);
                     context.restore();
                 });
             });
@@ -571,6 +620,7 @@
                 datasets.push({
                     label: series.label,
                     data: points,
+                    clip: 20,
                     backgroundColor: pointColors,
                     borderColor: emphasizeSummary ? "#384553" : pointColors,
                     borderWidth: emphasizeSummary ? 2.5 : 1.5,
@@ -677,6 +727,7 @@
             },
         };
         if (pointChart) {
+            options.layout = { padding: 20 };
             options.scales = {
                 x: {
                     beginAtZero: true,
@@ -705,7 +756,14 @@
                             : (qualitySelected ? "Quality score (%)" : "Speed index (%)"),
                     },
                 },
-                y: { ticks: { autoSkip: false } },
+                y: {
+                    ticks: {
+                        autoSkip: false,
+                        callback(value) {
+                            return wrapHorizontalModelLabel(this.getLabelForValue(value));
+                        },
+                    },
+                },
             };
         } else if (selectedChartType === "bar" || stacked || line || mixed) {
             options.scales = {
