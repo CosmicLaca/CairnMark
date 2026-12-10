@@ -73,17 +73,12 @@ PAGES = (
         "context_provider": benchmark_controller.evaluate_context,
     },
     {
-        "endpoint": "previous_benchmarks",
-        "path": "/previous_benchmarks",
-        "title": "Previous benchmarks",
-        "icon": "◷",
-        "dev_only": True,
-    },
-    {
-        "endpoint": "export_results",
-        "path": "/export_results",
-        "title": "Export benchmark results",
-        "icon": "⇩",
+        "endpoint": "show_benchmarks",
+        "path": "/show_benchmarks",
+        "title": "Show benchmarks",
+        "icon": "▥",
+        "template": "show_benchmarks.html",
+        "context_provider": benchmark_controller.show_results_context,
         "dev_only": True,
     },
     {

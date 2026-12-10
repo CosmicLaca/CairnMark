@@ -33,6 +33,7 @@ from services.benchmark_documents import (
     BenchmarkRepository,
     build_benchmark_log,
     group_benchmarks,
+    has_evaluation_scores,
     has_model_answers,
     read_prompt_template,
     summarize_benchmark_topics,
@@ -128,8 +129,8 @@ class BenchmarkController:
             )
             return []
 
-    def _catalog_context(self, filenames, prompt_filename):
-        """Build the shared selector context for run and evaluation pages."""
+    def _selection_groups_context(self, filenames):
+        """Build categorized file data shared by benchmark selectors."""
         metadata = self.metadata.for_files(filenames)
         topic_summaries = {}
         for filename in filenames:
@@ -148,6 +149,12 @@ class BenchmarkController:
                 metadata,
                 topic_summaries,
             ),
+        }
+
+    def _catalog_context(self, filenames, prompt_filename):
+        """Build the shared selector context for run and evaluation pages."""
+        return {
+            **self._selection_groups_context(filenames),
             "active_models": self.service.active_models(),
             "run_system_prompt": read_prompt_template(prompt_filename),
         }
@@ -285,6 +292,22 @@ class BenchmarkController:
             or read_prompt_template("evaluate_benchmark-USER.md")
         )
         return context
+
+    def show_results_context(self):
+        """Build selection data only for benchmark files with saved scores."""
+        benchmark_files = []
+        for filename in self.list_files():
+            try:
+                content = self.repository.load(filename)
+            except (OSError, json.JSONDecodeError):
+                current_app.logger.warning(
+                    "Skipping unreadable benchmark %s during result scan",
+                    filename,
+                )
+                continue
+            if has_evaluation_scores(content):
+                benchmark_files.append(filename)
+        return self._selection_groups_context(benchmark_files)
 
     def save_evaluation_settings(self):
         """Persist settings used only by benchmark evaluation."""

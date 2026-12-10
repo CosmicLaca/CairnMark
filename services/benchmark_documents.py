@@ -338,6 +338,20 @@ def has_model_answers(content):
     return False
 
 
+def has_evaluation_scores(content):
+    """Return whether any model answer contains an evaluation score key."""
+    for _topic, item in iter_benchmark_items(content):
+        answers = item.get("answers")
+        if not isinstance(answers, list):
+            continue
+        if any(
+            isinstance(answer, dict) and "score" in answer
+            for answer in answers
+        ):
+            return True
+    return False
+
+
 def group_benchmarks(filenames, metadata, topic_summaries=None):
     """Build the category and difficulty groups consumed by page templates."""
     topic_summaries = topic_summaries or {}
