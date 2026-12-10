@@ -249,6 +249,7 @@
             if (chart.config.type !== "bar") return;
             const context = chart.ctx;
             chart.data.datasets.forEach((dataset, datasetIndex) => {
+                if (dataset.type === "line" || dataset.cairnmarkSkipMarker) return;
                 const metadata = chart.getDatasetMeta(datasetIndex);
                 if (metadata.hidden) return;
                 metadata.data.forEach((element, dataIndex) => {
@@ -298,6 +299,16 @@
         destroyChart();
         const qualitySelected = selectedMetrics.has("quality");
         const speedSelected = selectedMetrics.has("speed");
+        const circular = selectedChartType === "doughnut";
+        const radar = selectedChartType === "radar";
+        const line = selectedChartType === "line";
+        const horizontal = selectedChartType === "horizontal";
+        const stacked = selectedChartType === "stacked";
+        const mixed = selectedChartType === "mixed";
+        const scatter = selectedChartType === "scatter";
+        const bubble = selectedChartType === "bubble";
+        const pointChart = scatter || bubble;
+        const chartJsType = horizontal || stacked || mixed ? "bar" : selectedChartType;
         const scopeSeries = collectScopeSeries();
         const entriesByModel = new Map();
         scopeSeries.forEach((series) => {
@@ -313,8 +324,10 @@
         };
         const modelNames = [...entriesByModel.keys()]
             .filter((model) => entriesByModel.get(model).some((entry) => (
-                (qualitySelected && entry.quality !== null)
-                || (speedSelected && entry.responseTime !== null)
+                pointChart
+                    ? entry.quality !== null && entry.responseTime !== null
+                    : ((qualitySelected && entry.quality !== null)
+                        || (speedSelected && entry.responseTime !== null))
             )))
             .sort((left, right) => {
                 const field = qualitySelected ? "quality" : "responseTime";
@@ -326,9 +339,6 @@
             showChartStatus("No data is available for the selected metric and scope.");
             return;
         }
-        const circular = selectedChartType === "doughnut";
-        const radar = selectedChartType === "radar";
-        const line = selectedChartType === "line";
         const maximumTime = Math.max(
             0,
             ...scopeSeries
@@ -346,29 +356,35 @@
         );
         const datasetStyle = (metric, modelColors, emphasizeSummary) => {
             const representativeColor = modelColors.find(Boolean) || "#64748b";
+            const lineLike = line || (mixed && metric === "speed");
+            const barLike = selectedChartType === "bar" || horizontal || stacked
+                || (mixed && metric === "quality");
             const speedPatterns = metric === "speed"
                 ? modelColors.map((color) => createSpeedPattern(color))
                 : modelColors;
             return {
                 metric,
-                borderWidth: emphasizeSummary ? (line || radar ? 3 : 2) : (line || radar ? 2 : 1),
+                borderWidth: emphasizeSummary
+                    ? (lineLike || radar ? 3 : 2)
+                    : (lineLike || radar ? 2 : 1),
                 borderColor: emphasizeSummary
                     ? "#384553"
                     : (circular
                         ? "#f8f5ed"
-                        : (selectedChartType === "bar" ? modelColors : representativeColor)),
-                backgroundColor: circular || selectedChartType === "bar"
+                        : (barLike ? modelColors : representativeColor)),
+                backgroundColor: circular || barLike
                     ? speedPatterns
                     : (metric === "speed" && radar
                         ? createSpeedPattern(`${representativeColor}38`)
                         : `${representativeColor}38`),
-                pointBackgroundColor: line || radar ? modelColors : undefined,
-                pointStyle: line || radar ? (metric === "speed" ? "rectRot" : "circle") : undefined,
-                pointRadius: line || radar ? 4 : undefined,
-                borderDash: metric === "speed" && (line || radar) ? [5, 4] : undefined,
-                borderRadius: selectedChartType === "bar" ? 5 : undefined,
-                tension: line ? 0.25 : undefined,
+                pointBackgroundColor: lineLike || radar ? modelColors : undefined,
+                pointStyle: lineLike || radar ? (metric === "speed" ? "rectRot" : "circle") : undefined,
+                pointRadius: lineLike || radar ? 4 : undefined,
+                borderDash: metric === "speed" && (lineLike || radar) ? [5, 4] : undefined,
+                borderRadius: barLike ? 5 : undefined,
+                tension: lineLike ? 0.25 : undefined,
                 cairnmarkMarkerColors: modelColors,
+                cairnmarkSkipMarker: stacked,
             };
         };
         const datasets = [];
@@ -376,6 +392,39 @@
             const entries = new Map(series.entries.map((entry) => [entry.model, entry]));
             const shadeAmount = scopeShadeAmount(series.scope);
             const emphasizeSummary = series.scope === summaryScope && scopeSeries.length > 1;
+            if (pointChart) {
+                const points = [];
+                const pointEntries = [];
+                const pointColors = [];
+                modelNames.forEach((model) => {
+                    const entry = entries.get(model);
+                    if (!entry || entry.quality === null || entry.responseTime === null) return;
+                    const answerCount = Math.max(entry.qualityCount, entry.timeCount);
+                    points.push({
+                        x: maximumTime === 0
+                            ? 0
+                            : Math.round((entry.responseTime / maximumTime) * 10000) / 100,
+                        y: entry.quality,
+                        r: bubble ? Math.max(5, Math.min(18, 4 + (Math.sqrt(answerCount) * 2))) : undefined,
+                        model,
+                    });
+                    pointEntries.push(entry);
+                    pointColors.push(mixWithWhite(modelColor(model, "quality"), shadeAmount));
+                });
+                datasets.push({
+                    label: series.label,
+                    data: points,
+                    backgroundColor: pointColors,
+                    borderColor: emphasizeSummary ? "#384553" : pointColors,
+                    borderWidth: emphasizeSummary ? 2.5 : 1.5,
+                    pointRadius: scatter ? 6 : undefined,
+                    pointHoverRadius: scatter ? 8 : undefined,
+                    cairnmarkEntries: pointEntries,
+                    scopeLabel: series.label,
+                    metric: "quality-speed",
+                });
+                return;
+            }
             const addDataset = (metric, label, values) => {
                 const modelColors = modelNames.map((model) => (
                     mixWithWhite(modelColor(model, metric), shadeAmount)
@@ -386,6 +435,7 @@
                     data: values,
                     cairnmarkEntries: modelNames.map((model) => entries.get(model) || null),
                     scopeLabel: series.label,
+                    type: mixed ? (metric === "speed" ? "line" : "bar") : undefined,
                 });
             };
             if (qualitySelected) {
@@ -420,8 +470,16 @@
                 tooltip: {
                     callbacks: {
                         label(context) {
-                            const value = circular ? context.parsed : context.parsed.y ?? context.parsed.r;
                             const entry = context.dataset.cairnmarkEntries?.[context.dataIndex];
+                            if (pointChart) {
+                                const point = context.raw;
+                                const count = Math.max(entry?.qualityCount || 0, entry?.timeCount || 0);
+                                const size = bubble ? `, ${count} ${count === 1 ? "answer" : "answers"}` : "";
+                                return `${context.dataset.scopeLabel} — ${point.model}: ${point.y}% quality, ${point.x}% of maximum time (${entry?.responseTime ?? 0}s${size})`;
+                            }
+                            const value = circular
+                                ? context.parsed
+                                : (horizontal ? context.parsed.x : context.parsed.y ?? context.parsed.r);
                             const prefix = scopeSeries.length > 1
                                 ? `${context.dataset.scopeLabel} — ${context.label}`
                                 : context.label;
@@ -437,10 +495,25 @@
                 },
             },
         };
-        if (selectedChartType === "bar" || selectedChartType === "line") {
+        if (pointChart) {
             options.scales = {
-                x: { ticks: { maxRotation: 28, minRotation: 0 } },
+                x: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: { stepSize: 20 },
+                    title: { display: true, text: "Response time (% of maximum)" },
+                },
                 y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: { stepSize: 20 },
+                    title: { display: true, text: "Quality score (%)" },
+                },
+            };
+        } else if (horizontal) {
+            options.indexAxis = "y";
+            options.scales = {
+                x: {
                     beginAtZero: true,
                     max: 100,
                     ticks: { stepSize: 20 },
@@ -449,6 +522,29 @@
                         text: qualitySelected && speedSelected
                             ? "Percent"
                             : (qualitySelected ? "Quality score (%)" : "Response time (% of maximum)"),
+                    },
+                },
+                y: { ticks: { autoSkip: false } },
+            };
+        } else if (selectedChartType === "bar" || stacked || line || mixed) {
+            options.scales = {
+                x: {
+                    stacked,
+                    ticks: { maxRotation: 28, minRotation: 0 },
+                },
+                y: {
+                    beginAtZero: true,
+                    max: stacked ? undefined : 100,
+                    suggestedMax: 100,
+                    stacked,
+                    ticks: { stepSize: 20 },
+                    title: {
+                        display: true,
+                        text: stacked
+                            ? "Cumulative percent"
+                            : (qualitySelected && speedSelected
+                            ? "Percent"
+                            : (qualitySelected ? "Quality score (%)" : "Response time (% of maximum)")),
                     },
                 },
             };
@@ -464,7 +560,7 @@
             options.cutout = "62%";
         }
         activeChart = new window.Chart(chartCanvas, {
-            type: selectedChartType,
+            type: chartJsType,
             data: { labels: modelNames, datasets },
             options,
             plugins: [metricMarkerPlugin],
@@ -616,13 +712,14 @@
             void loadBenchmarkResults(button);
         });
     });
+    const requiresBothMetrics = () => ["mixed", "scatter", "bubble"].includes(selectedChartType);
     const syncMetricButtons = () => {
         chartMetricButtons.forEach((button) => {
             const metric = button.dataset.chartMetric;
             const active = selectedMetrics.has(metric);
             button.classList.toggle("is-active", active);
             button.setAttribute("aria-pressed", String(active));
-            button.disabled = active && selectedMetrics.size === 1;
+            button.disabled = requiresBothMetrics() || (active && selectedMetrics.size === 1);
         });
     };
     chartMetricButtons.forEach((button) => {
@@ -642,6 +739,11 @@
     chartTypeButtons.forEach((button) => {
         button.addEventListener("click", () => {
             selectedChartType = button.dataset.chartType || "bar";
+            if (requiresBothMetrics()) {
+                selectedMetrics.add("quality");
+                selectedMetrics.add("speed");
+            }
+            syncMetricButtons();
             chartTypeButtons.forEach((item) => {
                 const active = item === button;
                 item.classList.toggle("is-active", active);

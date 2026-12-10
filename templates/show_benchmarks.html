@@ -151,7 +151,7 @@
         </button>
       </div>
       <div class="benchmark-chart-types" role="group" aria-label="Choose chart type">
-        {% for chart_type, label in [('bar', 'Column'), ('line', 'Line'), ('doughnut', 'Doughnut'), ('radar', 'Radar')] %}
+        {% for chart_type, label in [('bar', 'Column'), ('horizontal', 'Horizontal'), ('stacked', 'Stacked'), ('line', 'Line'), ('mixed', 'Mixed'), ('scatter', 'Scatter'), ('bubble', 'Bubble'), ('doughnut', 'Doughnut'), ('radar', 'Radar')] %}
           <button class="benchmark-chart-type{% if loop.first %} is-active{% endif %}" type="button" data-chart-type="{{ chart_type }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
             <img src="{{ url_for('static', filename='icons/chart-' ~ chart_type ~ '.svg') }}" alt="" aria-hidden="true">
             <span>{{ label }}</span>
