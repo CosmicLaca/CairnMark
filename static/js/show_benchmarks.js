@@ -360,23 +360,39 @@
                     const formattedValue = Number.isInteger(value)
                         ? String(value)
                         : value.toFixed(1).replace(/\.0$/, "");
-                    const label = `${metricName}::${dataset.scopeLabel}::${formattedValue}%`;
+                    const labelDetail = `::${dataset.scopeLabel}::${formattedValue}%`;
                     const { base } = element.getProps(["base"], true);
                     const inside = value >= 20;
                     const padding = 8;
                     const availableWidth = inside
                         ? Math.max(20, Math.abs(x - base) - (padding * 2))
                         : Math.max(20, chart.chartArea.right - x - (padding * 2));
+                    const labelX = inside ? Math.min(base, x) + padding : x + padding;
+                    const internalPadding = 4;
                     context.save();
-                    context.font = '400 14px "Segoe UI", Arial, sans-serif';
                     context.textAlign = "left";
                     context.textBaseline = "middle";
+                    context.font = '700 14px "Segoe UI", Arial, sans-serif';
+                    const metricWidth = context.measureText(metricName).width;
+                    context.font = '400 14px "Segoe UI", Arial, sans-serif';
+                    const detailWidth = context.measureText(labelDetail).width;
+                    const naturalWidth = metricWidth + detailWidth;
+                    const labelScale = Math.min(1, availableWidth / naturalWidth);
+                    const renderedWidth = naturalWidth * labelScale;
+                    context.fillStyle = "rgba(255, 255, 255, 0.6)";
+                    context.fillRect(
+                        labelX - internalPadding,
+                        y - 11,
+                        renderedWidth + (internalPadding * 2),
+                        22
+                    );
+                    context.translate(labelX, y);
+                    context.scale(labelScale, 1);
                     context.fillStyle = "#24313d";
-                    if (inside) {
-                        context.fillText(label, Math.min(base, x) + padding, y, availableWidth);
-                    } else {
-                        context.fillText(label, x + padding, y, availableWidth);
-                    }
+                    context.font = '700 14px "Segoe UI", Arial, sans-serif';
+                    context.fillText(metricName, 0, 0);
+                    context.font = '400 14px "Segoe UI", Arial, sans-serif';
+                    context.fillText(labelDetail, metricWidth, 0);
                     context.restore();
                 });
             });
