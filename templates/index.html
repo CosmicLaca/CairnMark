@@ -22,6 +22,26 @@
   </span>
 {%- endmacro %}
 
+{% macro benchmark_action(action) -%}
+  {% if action == "create" %}
+    <a class="home-workflow-action home-workflow-action--create" href="{{ url_for('create_benchmark') }}">
+      <span>Create</span><strong>Build a benchmark</strong><small>Add question and reference-answer pairs.</small><b aria-hidden="true">→</b>
+    </a>
+  {% elif action == "run" %}
+    <a class="home-workflow-action home-workflow-action--run" href="{{ url_for('run_benchmark') }}">
+      <span>Run</span><strong>Collect model answers</strong><small>Send unmeasured questions to selected models.</small><b aria-hidden="true">→</b>
+    </a>
+  {% elif action == "evaluate" %}
+    <a class="home-workflow-action home-workflow-action--evaluate" href="{{ url_for('evaluate_benchmark') }}">
+      <span>Evaluate</span><strong>Score pending answers</strong><small>Turn completed model runs into comparable results.</small><b aria-hidden="true">→</b>
+    </a>
+  {% elif action == "results" %}
+    <a class="home-workflow-action home-workflow-action--results" href="{{ url_for('show_benchmarks') }}">
+      <span>Results</span><strong>Explore benchmark charts</strong><small>Compare evaluated quality and speed.</small><b aria-hidden="true">→</b>
+    </a>
+  {% endif %}
+{%- endmacro %}
+
 {% block styles %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
 {% endblock %}
@@ -202,17 +222,28 @@
         <span class="home-eyebrow">Benchmarks</span>
         <h2 id="home-benchmarks-title">Recent activity</h2>
       </div>
-      {% if home_benchmarks.file_count %}
+      {% if home_benchmarks.primary_action == "evaluate" %}
+        <a class="home-text-link" href="{{ url_for('evaluate_benchmark') }}">Evaluate answers <span aria-hidden="true">→</span></a>
+      {% elif home_benchmarks.primary_action == "run" %}
+        <a class="home-text-link" href="{{ url_for('run_benchmark') }}">Run benchmarks <span aria-hidden="true">→</span></a>
+      {% elif home_benchmarks.primary_action == "results" %}
         <a class="home-text-link" href="{{ url_for('show_benchmarks') }}">Show results <span aria-hidden="true">→</span></a>
+      {% else %}
+        <a class="home-text-link" href="{{ url_for('create_benchmark') }}">Create benchmark <span aria-hidden="true">→</span></a>
       {% endif %}
     </header>
 
     {% if home_benchmarks.file_count %}
-      <div class="home-benchmark-summary">
-        <div><strong>{{ home_benchmarks.questions }}</strong><span>questions</span></div>
-        <div><strong>{{ home_benchmarks.answers }}</strong><span>model answers</span></div>
-        <div><strong>{{ home_benchmarks.categories|length }}</strong><span>categories</span></div>
-        <div><strong>{{ home_benchmarks.topics|length }}</strong><span>topics</span></div>
+      <div class="home-benchmark-overview">
+        <div class="home-benchmark-summary">
+          <div><strong>{{ home_benchmarks.questions }}</strong><span>questions</span></div>
+          <div><strong>{{ home_benchmarks.answers }}</strong><span>model answers</span></div>
+          <div><strong>{{ home_benchmarks.categories|length }}</strong><span>categories</span></div>
+          <div><strong>{{ home_benchmarks.topics|length }}</strong><span>topics</span></div>
+        </div>
+        <div class="home-workflow-actions" aria-label="Benchmark next steps">
+          {% for action in home_benchmarks.workflow_actions %}{{ benchmark_action(action) }}{% endfor %}
+        </div>
       </div>
 
       <div class="home-taxonomy" aria-label="Benchmark coverage">
@@ -242,26 +273,34 @@
         {% endfor %}
       </div>
     {% else %}
-      <div class="home-onboarding">
-        <p>No benchmark files yet. The workflow is short and each step keeps the JSON under your control.</p>
-        <ol>
-          <li><a href="{{ url_for('create_benchmark') }}"><span>01</span><strong>Create questions</strong></a></li>
-          <li><a href="{{ url_for('run_benchmark') }}"><span>02</span><strong>Run models</strong></a></li>
-          <li><a href="{{ url_for('evaluate_benchmark') }}"><span>03</span><strong>Evaluate answers</strong></a></li>
-        </ol>
+      <div class="home-workflow-empty">
+        <div><strong>No benchmark files yet</strong><p>Start with question and reference-answer pairs. CairnMark will guide the resulting JSON through model runs and evaluation.</p></div>
+        <div class="home-workflow-actions">{{ benchmark_action("create") }}</div>
       </div>
     {% endif %}
   </section>
 
-  {% if home_benchmarks.charts %}
-    <section class="home-section home-section-charts" aria-labelledby="home-charts-title">
-      <header class="home-section-heading">
-        <div>
-          <span class="home-eyebrow">Latest results</span>
+  <section class="home-section home-section-charts" aria-labelledby="home-charts-title">
+    <header class="home-section-heading">
+      <div>
+        <span class="home-eyebrow">Latest results</span>
+        {% if home_benchmarks.charts %}
           <h2 id="home-charts-title">Quality and speed snapshots</h2>
-        </div>
+        {% else %}
+          <h2 id="home-charts-title">Results will appear after evaluation</h2>
+        {% endif %}
+      </div>
+      {% if home_benchmarks.charts %}
         <a class="home-text-link" href="{{ url_for('show_benchmarks') }}">Explore charts <span aria-hidden="true">→</span></a>
-      </header>
+      {% elif home_benchmarks.primary_action == "create" %}
+        <a class="home-text-link" href="{{ url_for('create_benchmark') }}">Create benchmark <span aria-hidden="true">→</span></a>
+      {% elif home_benchmarks.primary_action == "run" %}
+        <a class="home-text-link" href="{{ url_for('run_benchmark') }}">Run benchmarks <span aria-hidden="true">→</span></a>
+      {% else %}
+        <a class="home-text-link" href="{{ url_for('evaluate_benchmark') }}">Evaluate benchmarks <span aria-hidden="true">→</span></a>
+      {% endif %}
+    </header>
+    {% if home_benchmarks.charts %}
       <div class="home-chart-grid">
         {% for benchmark in home_benchmarks.charts %}
           <article class="home-chart-card">
@@ -279,8 +318,21 @@
         {% endfor %}
       </div>
       <p class="home-note">Quality is the average saved score. Speed is relative within each benchmark: the fastest measured model is 100%.</p>
-    </section>
-  {% endif %}
+    {% else %}
+      <div class="home-results-empty">
+        {% if home_benchmarks.primary_action == "create" %}
+          <p>Create a benchmark first. Result snapshots become available after models answer its questions and those answers are evaluated.</p>
+          {{ benchmark_action("create") }}
+        {% elif home_benchmarks.primary_action == "run" %}
+          <p>Your benchmark questions are ready, but no model answers are available yet. Run a benchmark before evaluation.</p>
+          {{ benchmark_action("run") }}
+        {% else %}
+          <p>Model answers are available, but no saved scores exist yet. Evaluate the benchmark files to create quality and speed snapshots.</p>
+          {{ benchmark_action("evaluate") }}
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
 
   <footer class="home-footer-links">
     <a href="{{ url_for('about') }}"><span>Guide</span><strong>Read the CairnMark manual</strong></a>

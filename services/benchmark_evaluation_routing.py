@@ -11,6 +11,66 @@ DEFERRED_EMBEDDING = EMBEDDING_OPEN
 UNSUPPORTED = "unsupported"
 
 
+def _looks_like_code(value):
+    if not isinstance(value, str):
+        return False
+    return bool(
+        re.search(
+            r"(^|\n)\s*(?:def|class|function|import|from|public|private|"
+            r"protected|static|fn|let|const|var|select)\b",
+            value,
+            re.IGNORECASE,
+        )
+        or "=>" in value
+        or ("return " in value and any(mark in value for mark in "{}();"))
+    )
+
+
+def is_implementation_item(item):
+    """Return whether an item requests executable code as its answer."""
+    if not isinstance(item, dict):
+        return False
+    request = str(item.get("request") or "")
+    asks_for_implementation = bool(
+        re.search(
+            r"\b(?:implement|write|create|define|provide|construct)\b",
+            request,
+            re.IGNORECASE,
+        )
+    )
+    names_code_artifact = bool(
+        re.search(
+            r"\b(?:code|function|method|class|decorator|query|regex|program|"
+            r"algorithm|component|script)\b",
+            request,
+            re.IGNORECASE,
+        )
+    )
+    return asks_for_implementation and (
+        names_code_artifact or _looks_like_code(item.get("response"))
+    )
+
+
+def is_ordered_structured_result_item(item):
+    """Return whether correctness depends on multiple ordered result values."""
+    if not isinstance(item, dict):
+        return False
+    request = str(item.get("request") or "")
+    response = str(item.get("response") or "")
+    order_language = bool(
+        re.search(r"\b(?:first|second|twice|two times|in order)\b", request, re.I)
+        or (
+            re.search(r"\bfirst\b", response, re.I)
+            and re.search(r"\bsecond\b", response, re.I)
+        )
+    )
+    structured_values = re.findall(
+        r"`\s*(?:\[[^`\r\n]*\]|\([^`\r\n]*\)|\{[^`\r\n]*\})\s*`",
+        response,
+    )
+    return order_language and len(structured_values) >= 2
+
+
 def _is_long_prose_exact(item):
     """Return whether an exact item is really a prose-equivalence problem."""
     response = item.get("response")
@@ -44,6 +104,11 @@ def evaluation_branch(item):
 
     if answer_type == "open":
         if key_points:
+            if (
+                is_implementation_item(item)
+                or is_ordered_structured_result_item(item)
+            ):
+                return LLM_OPEN
             return EMBEDDING_OPEN
         if tolerance is None:
             return LLM_OPEN

@@ -21,11 +21,15 @@ from services.benchmark_evaluation import (
     _token_f1,
     _tokens,
 )
-from services.benchmark_evaluation_routing import EMBEDDING_OPEN, evaluation_branch
+from services.benchmark_evaluation_routing import (
+    EMBEDDING_OPEN,
+    evaluation_branch,
+    is_implementation_item,
+)
 from services.local_embeddings import LocalEmbeddingError, LocalEmbeddingService
 
 
-SCORER_VERSION = "embedding-key-points-v1.3"
+SCORER_VERSION = "embedding-key-points-v1.4"
 METHOD = "embedding.key_point_soft_coverage"
 LEXICAL_FALLBACK_METHOD = "lexical_fallback"
 NEGATIONS = {
@@ -148,11 +152,13 @@ def _concept_recall(key_point, answer):
 
 
 def _uses_code_profile(item):
+    if is_implementation_item(item):
+        return True
     texts = [item.get("request", ""), item.get("response", "")]
     texts.extend(item.get("key_points", []))
     combined = "\n".join(text for text in texts if isinstance(text, str))
     lowered = combined.casefold()
-    if "`" in combined or re.search(r"#[A-Za-z_]\w*", combined):
+    if re.search(r"#[A-Za-z_]\w*", combined):
         return True
     code_terms = (
         "implement ",
@@ -404,6 +410,8 @@ class BenchmarkEmbeddingEvaluationService:
         adjudication_reasons = []
         if status == "needs_review":
             adjudication_reasons.append("needs_review")
+        if key_point_results and coverage_ceiling <= 0:
+            adjudication_reasons.append("unmatched_key_point_coverage")
         if score >= 60 and any(
             row["credit"] >= 0.5 and row["concept_recall"] < 0.2
             for row in key_point_results

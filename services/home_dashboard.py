@@ -147,6 +147,7 @@ class HomeDashboardService:
         totals = {
             "questions": 0,
             "answers": 0,
+            "evaluated_answers": 0,
             "pending_measurement": 0,
             "pending_evaluation": 0,
         }
@@ -181,6 +182,7 @@ class HomeDashboardService:
                     "topics": list(item_summary["topic_counts"]),
                     "questions": item_summary["questions"],
                     "answers": item_summary["answers"],
+                    "evaluated_answers": item_summary["evaluated_answers"],
                     "pending_measurement": item_summary["pending_measurement"],
                     "pending_evaluation": item_summary["pending_evaluation"],
                     "chart": self._chart_summary(content),
@@ -189,6 +191,9 @@ class HomeDashboardService:
 
         entries.sort(key=lambda entry: entry["modified_at"], reverse=True)
         charts = [entry for entry in entries if entry["chart"]][:2]
+        primary_action, workflow_actions = self._workflow_state(
+            len(entries), totals
+        )
         return {
             "file_count": len(entries),
             **totals,
@@ -196,7 +201,29 @@ class HomeDashboardService:
             "topics": self._rank_counts(topic_counts),
             "recent": entries[:5],
             "charts": charts,
+            "primary_action": primary_action,
+            "workflow_actions": workflow_actions,
         }
+
+    @staticmethod
+    def _workflow_state(file_count, totals):
+        """Return the primary and available benchmark workflow actions."""
+        if not file_count or not totals["questions"]:
+            return "create", ["create"]
+        actions = []
+        if totals["pending_measurement"]:
+            actions.append("run")
+        if totals["pending_evaluation"]:
+            actions.append("evaluate")
+        if totals["evaluated_answers"]:
+            actions.append("results")
+        if totals["pending_evaluation"]:
+            return "evaluate", actions
+        if totals["pending_measurement"]:
+            return "run", actions
+        if totals["evaluated_answers"]:
+            return "results", actions
+        return "create", ["create"]
 
     @staticmethod
     def _rank_counts(counts):
@@ -213,6 +240,7 @@ class HomeDashboardService:
         topic_counts = defaultdict(int)
         questions = 0
         answers = 0
+        evaluated_answers = 0
         pending_measurement = 0
         pending_evaluation = 0
         for topic, item in iter_benchmark_items(content):
@@ -224,12 +252,14 @@ class HomeDashboardService:
                 if isinstance(answer, dict) and answer.get("model_answer")
             ]
             answers += len(item_answers)
+            evaluated_answers += sum("score" in answer for answer in item_answers)
             if not item_answers:
                 pending_measurement += 1
             pending_evaluation += sum("score" not in answer for answer in item_answers)
         return {
             "questions": questions,
             "answers": answers,
+            "evaluated_answers": evaluated_answers,
             "pending_measurement": pending_measurement,
             "pending_evaluation": pending_evaluation,
             "topic_counts": dict(topic_counts),
@@ -264,7 +294,9 @@ class HomeDashboardService:
                 ):
                     model_values[model]["times"].append(float(response_time))
 
-        if not model_values:
+        if not model_values or not any(
+            values["scores"] for values in model_values.values()
+        ):
             return None
         average_times = {
             model: mean(values["times"])

@@ -15,12 +15,39 @@ from services.benchmark_evaluation_routing import (
     LLM_EXACT_TEXT,
     LLM_OPEN,
     evaluation_branch,
+    is_implementation_item,
 )
 from services.response_guard import inspect_model_response
 
 
-SCORER_VERSION = "llm-reference-v1.4"
+SCORER_VERSION = "llm-reference-v1.6"
 METHOD = "llm.reference_comparison"
+SEMANTIC_GRADED = "semantic_graded"
+CODE_BINARY = "code_binary"
+SEMANTIC_MODE_POLICY = """
+Evaluation mode: semantic_graded. Judge the answer's meaning. Use the full
+0-100 scale for complete, partial, incorrect, and contradictory answers. Do
+not collapse uncertain or incomplete answers to only 0 or 100: use an
+intermediate score when a meaningful part of the required claim is correct.
+Reserve 100 for the complete required meaning and 0 for no useful correct
+content or a central contradiction. Identify independently required results
+from the question and reference, award proportional credit when only some are
+present, and preserve required order. Key points are audit evidence, not
+automatically equal-weight requirements; several can explain the same result.
+Do not require an explanation unless the question asks for one.
+""".strip()
+CODE_BINARY_POLICY = """
+Evaluation mode: code_binary. Judge whether the submitted code plausibly runs
+and satisfies the behavior requested by the question. Return 100 only when it
+does; otherwise return 0. A syntax, scope, undefined-name, signature, or logic
+defect that prevents the requested behavior is a failure. Do not deduct for
+style, formatting, or optional conveniences that the question did not request.
+Intermediate scores are invalid in this mode.
+Return one `key_point_results` row for every supplied key point, in order, for
+audit evidence. Each row must contain `index`, `result`, `credit`, and
+`evidence`; allowed pairs are met/1.0, partial/0.5, not_met/0.0, and
+contradicted/0.0. These rows do not set the binary score.
+""".strip()
 SEMANTIC_EXACT_POLICY = """
 This item was classified as a sentence-length exact answer and therefore must
 be evaluated by semantic proposition equivalence. Do not require literal text
@@ -176,7 +203,7 @@ class LlmEvaluationResponseParser:
             )
         return value
 
-    def parse(self, raw_text, key_points):
+    def parse(self, raw_text, key_points, evaluation_mode=SEMANTIC_GRADED):
         """Return a normalized result for the supplied key-point rubric."""
         payload = self._object(raw_text)
         status = payload.get("status")
@@ -220,13 +247,16 @@ class LlmEvaluationResponseParser:
         reported_score = payload.get("score")
         if reported_score is not None:
             reported_score = self._number(reported_score, "score", 0, 100)
-        if key_points:
-            calculated_score = round(
-                100 * sum(row["credit"] for row in normalized_rows)
-                / len(key_points),
-                2,
-            )
-            score = 0.0 if fatal_error else calculated_score
+        if evaluation_mode == CODE_BINARY:
+            if reported_score is None and status != "needs_review":
+                raise ValueError(
+                    "Code evaluation may omit its score only for review."
+                )
+            if reported_score not in {None, 0.0, 100.0}:
+                raise ValueError(
+                    "Code evaluation score must be exactly 0 or 100."
+                )
+            score = 0.0 if fatal_error else reported_score
         else:
             if reported_score is None and status != "needs_review":
                 raise ValueError(
@@ -240,6 +270,7 @@ class LlmEvaluationResponseParser:
             raise ValueError("Evaluation reason must be text.")
         return {
             "method": METHOD,
+            "evaluation_mode": evaluation_mode,
             "score": score,
             "status": status,
             "confidence": confidence,
@@ -325,6 +356,13 @@ class BenchmarkLlmEvaluationService:
             "references": item.get("references", []),
         }
 
+    @staticmethod
+    def _evaluation_mode(item):
+        """Choose binary functional scoring only for implementation tasks."""
+        if is_implementation_item(item):
+            return CODE_BINARY
+        return SEMANTIC_GRADED
+
     def _configuration(self):
         settings = self.settings.get()
         model_value = str(settings.get("model") or "").strip()
@@ -365,6 +403,8 @@ class BenchmarkLlmEvaluationService:
             "embedding_adjudication_policy_hash": _sha256(
                 EMBEDDING_ADJUDICATION_SYSTEM_PROMPT
             ),
+            "semantic_mode_policy_hash": _sha256(SEMANTIC_MODE_POLICY),
+            "code_binary_policy_hash": _sha256(CODE_BINARY_POLICY),
             "parameters": parameters,
         }
         return settings, provider, model, system_prompt, user_prompt, parameters, config
@@ -400,6 +440,7 @@ class BenchmarkLlmEvaluationService:
             for key, value in item.items()
             if key != "answers"
         }
+        evaluation_mode = self._evaluation_mode(item)
         user_prompt = self._render_user_prompt(
             user_template,
             {
@@ -413,6 +454,7 @@ class BenchmarkLlmEvaluationService:
                     ensure_ascii=False,
                 ),
                 "model_answer": answer.get("model_answer", ""),
+                "evaluation_mode": evaluation_mode,
             },
         )
         if embedding_adjudication:
@@ -425,6 +467,11 @@ class BenchmarkLlmEvaluationService:
                 effective_system_prompt += "\n\n" + SEMANTIC_EXACT_POLICY
             if all_zero_fallback:
                 effective_system_prompt += "\n\n" + ALL_ZERO_FALLBACK_POLICY
+        effective_system_prompt += "\n\n" + (
+            CODE_BINARY_POLICY
+            if evaluation_mode == CODE_BINARY
+            else SEMANTIC_MODE_POLICY
+        )
         messages = [
             {"role": "system", "content": effective_system_prompt},
             {"role": "user", "content": user_prompt},
@@ -475,7 +522,11 @@ class BenchmarkLlmEvaluationService:
                     attempts,
                 )
             try:
-                result = self.parser.parse(raw_text, item["key_points"])
+                result = self.parser.parse(
+                    raw_text,
+                    item["key_points"],
+                    evaluation_mode=evaluation_mode,
+                )
             except ValueError as error:
                 debug["error"] = str(error)
                 if attempt_number == self.MAX_ATTEMPTS:

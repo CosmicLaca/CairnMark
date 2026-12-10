@@ -244,7 +244,7 @@ The **Evaluate benchmark** page adds scores to the recorded model answers. Each 
 1. Select a benchmark file. The file tooltip lists its category, difficulty, notes, topic-by-topic item counts, and total item count.
 2. Click **Evaluate benchmark** to open the setup below the selection frame.
 3. Choose the language model used for language-model comparisons.
-4. Choose a local embedding model when the file contains detailed `open` items with `key_points`. The selected model must have a built-in calibration. The initial calibrated model is `Qwen3-Embedding-0.6B`.
+4. Choose a local embedding model when the file contains detailed prose `open` items with `key_points`. Implementation/code tasks use the selected language model instead. The embedding model must have a built-in calibration; the initial calibrated model is `Qwen3-Embedding-0.6B`.
 5. Review the system and user prompts under **Prompt customization**. The defaults come from `System-prompts/evaluate_benchmark-SYSTEM.md` and `evaluate_benchmark-USER.md`, and your edited text is used for the evaluation requests.
 6. Adjust the right-hand **Evaluation setup**, including the evaluation generation parameters and **Create log**, then save the setup if you want to keep it.
 7. Start the evaluation.
@@ -257,11 +257,13 @@ The item's `answer_type`, `key_points`, and `numeric_tolerance` select exactly o
 
 | Answer type | Key points | Tolerance | Scoring branch |
 | --- | --- | --- | --- |
-| `exact` | none | empty | **Text matching:** exact comparison, structured values (such as formulas), then a close-match text similarity when no exact match exists |
+| `exact` | none | empty | **Text matching**, or **language-model semantic comparison** for sentence-length propositions |
 | `exact` | none | set | **Numeric scoring** with units and tolerance |
 | `numeric` | none | set or empty (empty counts as zero) | **Numeric scoring** with units and tolerance |
 | `open` | none | any | **Language-model comparison:** the selected language model compares the answer with the reference and the accepted answers |
-| `open` | one or more | any | **Key-point coverage:** the local embedding model measures how well the key points are covered |
+| `open` implementation/code task | one or more | any | **Binary language-model code evaluation:** `100` when the code satisfies the requested behavior, otherwise `0` |
+| `open` ordered structured results | one or more | any | **Language-model semantic comparison:** independently required results receive proportional credit and order matters |
+| `open` prose | one or more | any | **Key-point coverage:** the local embedding model measures how well the key points are covered |
 | any other combination | | | Left unscored |
 
 A division sign inside a formula stays part of the formula and is not mistaken for competing answers. Text similarity suits textual or formula variants, but it never judges numeric correctness: a numerically wrong answer can look very similar as text.
@@ -270,6 +272,8 @@ A division sign inside a formula stays part of the formula and is not mistaken f
 
 **Scores**
 - Scores use a `0`–`100` scale. An exact match normally gives `100`, a definite mismatch gives `0`, and text similarity can give an intermediate score.
+- Implementation/code answers are judged functionally and use a binary `0` or `100`. Syntax, scope, undefined-name, signature, or logic defects that prevent the requested behavior fail; optional style improvements do not reduce a working solution.
+- In semantic language-model scoring, key points remain audit evidence rather than forced equal-weight score increments. The question and reference determine which results are independently required.
 - Embedding-based scores in the uncertain range, low-confidence results, and negation mismatches are marked **needs review**. Their score stays visible in the file, but they must be left out of totals until a person resolves them. The needs-review mark itself is kept by CairnMark outside the file, so it is not visible in the JSON.
 
 **What is sent**
@@ -278,7 +282,7 @@ A division sign inside a formula stays part of the formula and is not mistaken f
 - The language-model prompt shown in the setup is the one used, so your saved edits are part of the evaluation configuration, not just display text.
 
 **What is written**
-- Only the `score` is added to the matching entry in `answers`. Other evaluation details (method, version, model identity, confidence) are kept separately by CairnMark.
+- `score` and the concise `scoring_method` are added to the matching entry in `answers`. Detailed method version, model identity, confidence, and audit data are kept separately by CairnMark.
 
 **Repeat protection**
 - An answer that already has a `score` key is skipped, even when its value is `null`. This prevents accidental double scoring. Rescoring such an answer needs a manual correction or a development workflow.
@@ -288,12 +292,13 @@ A division sign inside a formula stays part of the formula and is not mistaken f
 
 ### 6.4 Embedding-assisted key-point evaluation
 
-This branch is used only for `open` items with one or more `key_points`.
+This branch is used for non-code `open` items with one or more `key_points`. Implementation tasks and order-sensitive structured results are routed directly to language-model evaluation.
 
 - **Model:** the local `Qwen3-Embedding-0.6B` model runs on your computer. Nothing is downloaded or run from remote sources during evaluation.
 - **Comparison:** each key point is compared with the sentences of the answer. The best-matching sentence gives that key point's coverage. The category and the question are used as shared context on both sides.
 - **Score:** the mean coverage of all key points is combined with a word-overlap score. If numbers, acronyms, or names from the key points are missing in the answer, the score is capped.
 - **Negation:** without a contradiction model, an answer whose negation differs from the key point (for example one says "not" and the other does not) is marked for review and is not treated as a confident match.
+- **Adjudication:** when no key point has independently verified coverage, the provisional embedding result is sent to the selected language model instead of preserving the unmatched-coverage cap as the final score.
 - **Calibration:** each supported embedding model has its own built-in calibration. Unknown models are rejected rather than scored with another model's thresholds.
 - **Progress:** answers are processed in batches, so the progress notice shows the real numbers of completed answers and items.
 - **If the embedding model fails to load or run:** CairnMark records the failure and falls back to the word-overlap score only. The confidence is fixed at `0.5`, and scores from `25` through `75` need review.
