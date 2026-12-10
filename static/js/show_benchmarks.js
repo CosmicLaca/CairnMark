@@ -18,8 +18,6 @@
     const chartScopeOptions = document.querySelector("[data-chart-scope-options]");
     const modelLegend = document.querySelector("[data-model-legend]");
     const modelLegendItems = document.querySelector("[data-model-legend-items]");
-    const topicLegend = document.querySelector("[data-topic-legend]");
-    const topicLegendItems = document.querySelector("[data-topic-legend-items]");
     const summaryScope = "__summary__";
     let activeButton = null;
     let activeRequest = null;
@@ -28,6 +26,8 @@
     let currentCategory = "";
     let currentModelMetrics = [];
     let modelColorAssignments = new Map();
+    let scopeToneAssignments = new Map();
+    let scopeToneCount = 1;
     let selectedChartType = "bar";
     const selectedMetrics = new Set(["quality"]);
     const selectedScopes = new Set([summaryScope]);
@@ -48,8 +48,6 @@
         if (chartContainer) chartContainer.hidden = true;
         if (modelLegend) modelLegend.hidden = true;
         modelLegendItems?.replaceChildren();
-        if (topicLegend) topicLegend.hidden = true;
-        topicLegendItems?.replaceChildren();
     };
 
     const collectTopics = (content) => {
@@ -132,14 +130,10 @@
     };
 
     const selectScope = (scope) => {
-        if (scope === summaryScope) {
-            selectedScopes.clear();
-            selectedScopes.add(summaryScope);
-        } else if (selectedScopes.has(scope)) {
+        if (selectedScopes.has(scope)) {
             if (selectedScopes.size === 1) return;
             selectedScopes.delete(scope);
         } else {
-            selectedScopes.delete(summaryScope);
             selectedScopes.add(scope);
         }
         syncScopeButtons();
@@ -149,13 +143,22 @@
     const renderScopeOptions = (category, topics) => {
         if (!chartScope || !chartScopeOptions) return;
         chartScopeOptions.replaceChildren();
+        const scopes = [summaryScope, ...topics];
+        scopeToneCount = scopes.length;
+        scopeToneAssignments = new Map(scopes.map((scope, index) => [scope, index]));
         const addButton = (label, scope, summary = false) => {
             const button = document.createElement("button");
             button.type = "button";
             button.className = "benchmark-chart-scope-button";
             if (summary) button.classList.add("is-summary");
+            button.classList.add(`benchmark-topic-tone-${Math.min(scopeToneAssignments.get(scope) || 0, 7)}`);
             button.dataset.topicScope = scope;
-            button.textContent = label;
+            const led = document.createElement("span");
+            led.className = "benchmark-scope-led";
+            led.setAttribute("aria-hidden", "true");
+            const text = document.createElement("span");
+            text.textContent = label;
+            button.append(led, text);
             button.addEventListener("click", () => selectScope(scope));
             chartScopeOptions.append(button);
         };
@@ -280,24 +283,9 @@
         entries: collectModelMetrics(currentContent, scope === summaryScope ? null : scope),
     })).filter((series) => series.entries.length);
 
-    const renderTopicLegend = (series) => {
-        if (!topicLegend || !topicLegendItems) return;
-        topicLegendItems.replaceChildren();
-        if (series.length < 2) {
-            topicLegend.hidden = true;
-            return;
-        }
-        series.forEach((item, index) => {
-            const legendItem = document.createElement("span");
-            legendItem.className = "benchmark-model-legend-item";
-            const swatch = document.createElement("span");
-            swatch.className = `benchmark-topic-legend-swatch benchmark-topic-tone-${index % 8}`;
-            const label = document.createElement("span");
-            label.textContent = item.label;
-            legendItem.append(swatch, label);
-            topicLegendItems.append(legendItem);
-        });
-        topicLegend.hidden = false;
+    const scopeShadeAmount = (scope) => {
+        if (scopeToneCount < 2) return 0;
+        return Math.min(0.63, (scopeToneAssignments.get(scope) || 0) * 0.09);
     };
 
     const renderChart = () => {
@@ -350,17 +338,19 @@
             "aria-label",
             `Average benchmark ${metricLabel} by model for ${scopeLabel}`
         );
-        const datasetStyle = (metric, modelColors) => {
+        const datasetStyle = (metric, modelColors, emphasizeSummary) => {
             const representativeColor = modelColors.find(Boolean) || "#64748b";
             const speedPatterns = metric === "speed"
                 ? modelColors.map((color) => createSpeedPattern(color))
                 : modelColors;
             return {
                 metric,
-                borderWidth: line || radar ? 2 : 1,
-                borderColor: circular
-                    ? "#f8f5ed"
-                    : (selectedChartType === "bar" ? modelColors : representativeColor),
+                borderWidth: emphasizeSummary ? (line || radar ? 3 : 2) : (line || radar ? 2 : 1),
+                borderColor: emphasizeSummary
+                    ? "#384553"
+                    : (circular
+                        ? "#f8f5ed"
+                        : (selectedChartType === "bar" ? modelColors : representativeColor)),
                 backgroundColor: circular || selectedChartType === "bar"
                     ? speedPatterns
                     : (metric === "speed" && radar
@@ -376,17 +366,16 @@
             };
         };
         const datasets = [];
-        scopeSeries.forEach((series, seriesIndex) => {
+        scopeSeries.forEach((series) => {
             const entries = new Map(series.entries.map((entry) => [entry.model, entry]));
-            const shadeAmount = scopeSeries.length < 2
-                ? 0
-                : Math.min(0.58, seriesIndex * (0.58 / (scopeSeries.length - 1)));
+            const shadeAmount = scopeShadeAmount(series.scope);
+            const emphasizeSummary = series.scope === summaryScope && scopeSeries.length > 1;
             const addDataset = (metric, label, values) => {
                 const modelColors = modelNames.map((model) => (
                     mixWithWhite(modelColor(model, metric), shadeAmount)
                 ));
                 datasets.push({
-                    ...datasetStyle(metric, modelColors),
+                    ...datasetStyle(metric, modelColors, emphasizeSummary),
                     label: scopeSeries.length > 1 ? `${series.label} — ${label}` : label,
                     data: values,
                     cairnmarkEntries: modelNames.map((model) => entries.get(model) || null),
@@ -475,7 +464,6 @@
             plugins: [metricMarkerPlugin],
         });
         renderModelLegend(modelNames.map((model) => ({ model })));
-        renderTopicLegend(scopeSeries);
         if (chartStatus) chartStatus.hidden = true;
         if (chartContainer) chartContainer.hidden = false;
     };
@@ -493,8 +481,6 @@
         chartScopeOptions?.replaceChildren();
         if (modelLegend) modelLegend.hidden = true;
         modelLegendItems?.replaceChildren();
-        if (topicLegend) topicLegend.hidden = true;
-        topicLegendItems?.replaceChildren();
         destroyChart();
         showChartStatus("Reading scored benchmark data…");
         try {
@@ -526,12 +512,12 @@
         currentCategory = "";
         currentModelMetrics = [];
         modelColorAssignments = new Map();
+        scopeToneAssignments = new Map();
+        scopeToneCount = 1;
         selectedScopes.clear();
         selectedScopes.add(summaryScope);
         if (chartScope) chartScope.hidden = true;
         chartScopeOptions?.replaceChildren();
-        if (topicLegend) topicLegend.hidden = true;
-        topicLegendItems?.replaceChildren();
         destroyChart();
         if (activeButton) {
             activeButton.classList.remove("is-active");

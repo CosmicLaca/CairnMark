@@ -118,8 +118,11 @@
 }
 
 .benchmark-chart-scope-button {
+    display: inline-flex;
+    align-items: center;
     min-height: 27px;
     padding: 4px 11px;
+    gap: 7px;
     border: 1px solid var(--line);
     border-radius: 999px;
     color: var(--ink-soft);
@@ -129,6 +132,16 @@
     line-height: 1.15;
     cursor: pointer;
     transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.benchmark-scope-led {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 auto;
+    border: 1px solid color-mix(in srgb, var(--topic-tone) 72%, var(--ink));
+    border-radius: 2px;
+    background: var(--topic-tone);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--topic-tone) 20%, transparent);
 }
 
 .benchmark-chart-scope-button:hover,
@@ -152,10 +165,6 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
-}
-
-.benchmark-topic-legend[hidden] {
-    display: none !important;
 }
 
 .benchmark-model-legend[hidden] {
@@ -220,22 +229,14 @@
     );
 }
 
-.benchmark-topic-legend-swatch {
-    flex: 0 0 auto;
-    width: 18px;
-    height: 9px;
-    border: 1px solid color-mix(in srgb, var(--ink-soft) 24%, transparent);
-    border-radius: 3px;
-}
-
-.benchmark-topic-tone-0 { background: #527de5; }
-.benchmark-topic-tone-1 { background: #7193e9; }
-.benchmark-topic-tone-2 { background: #8fa9ee; }
-.benchmark-topic-tone-3 { background: #a9bcf1; }
-.benchmark-topic-tone-4 { background: #bdcaf3; }
-.benchmark-topic-tone-5 { background: #ccd6f6; }
-.benchmark-topic-tone-6 { background: #d9e0f8; }
-.benchmark-topic-tone-7 { background: #e5eafa; }
+.benchmark-topic-tone-0 { --topic-tone: #527de5; }
+.benchmark-topic-tone-1 { --topic-tone: color-mix(in srgb, #527de5 91%, white); }
+.benchmark-topic-tone-2 { --topic-tone: color-mix(in srgb, #527de5 82%, white); }
+.benchmark-topic-tone-3 { --topic-tone: color-mix(in srgb, #527de5 73%, white); }
+.benchmark-topic-tone-4 { --topic-tone: color-mix(in srgb, #527de5 64%, white); }
+.benchmark-topic-tone-5 { --topic-tone: color-mix(in srgb, #527de5 55%, white); }
+.benchmark-topic-tone-6 { --topic-tone: color-mix(in srgb, #527de5 46%, white); }
+.benchmark-topic-tone-7 { --topic-tone: color-mix(in srgb, #527de5 37%, white); }
 
 .benchmark-model-color-0 { --model-quality: #3da995; --model-speed: #83d2c3; }
 .benchmark-model-color-1 { --model-quality: #527de5; --model-speed: #8fa9ee; }
