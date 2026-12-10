@@ -141,11 +141,21 @@
 
 .benchmark-model-legend {
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
+    flex-direction: column;
+    gap: 7px;
     padding: 9px 22px;
     border-bottom: 1px solid var(--line);
     background: color-mix(in srgb, var(--paper-raised) 94%, var(--aqua) 6%);
+}
+
+.benchmark-legend-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.benchmark-topic-legend[hidden] {
+    display: none !important;
 }
 
 .benchmark-model-legend[hidden] {
@@ -206,6 +216,23 @@
     background: var(--model-speed);
 }
 
+.benchmark-topic-legend-swatch {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 9px;
+    border: 1px solid color-mix(in srgb, var(--ink-soft) 24%, transparent);
+    border-radius: 3px;
+}
+
+.benchmark-topic-tone-0 { background: #527de5; }
+.benchmark-topic-tone-1 { background: #7193e9; }
+.benchmark-topic-tone-2 { background: #8fa9ee; }
+.benchmark-topic-tone-3 { background: #a9bcf1; }
+.benchmark-topic-tone-4 { background: #bdcaf3; }
+.benchmark-topic-tone-5 { background: #ccd6f6; }
+.benchmark-topic-tone-6 { background: #d9e0f8; }
+.benchmark-topic-tone-7 { background: #e5eafa; }
+
 .benchmark-model-color-0 { --model-quality: #3da995; --model-speed: #83d2c3; }
 .benchmark-model-color-1 { --model-quality: #527de5; --model-speed: #8fa9ee; }
 .benchmark-model-color-2 { --model-quality: #e39a43; --model-speed: #efc27e; }
@@ -220,7 +247,7 @@
 .benchmark-model-color-11 { --model-quality: #8f7a39; --model-speed: #b9a76f; }
 
 .benchmark-results-body {
-    min-height: 430px;
+    min-height: 820px;
 }
 
 .benchmark-chart-status {
@@ -239,7 +266,7 @@
 .benchmark-chart-canvas {
     position: relative;
     width: 100%;
-    height: 390px;
+    height: 780px;
 }
 
 .benchmark-chart-status[hidden],
@@ -273,6 +300,10 @@
     }
 
     .benchmark-model-legend {
+        gap: 6px;
+    }
+
+    .benchmark-legend-group {
         flex-direction: column;
         gap: 6px;
     }
@@ -283,10 +314,10 @@
     }
 
     .benchmark-results-body {
-        min-height: 360px;
+        min-height: 680px;
     }
 
     .benchmark-chart-canvas {
-        height: 320px;
+        height: 640px;
     }
 }

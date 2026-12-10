@@ -161,12 +161,18 @@
     </div>
     <div class="benchmark-chart-scope" data-chart-scope hidden>
       <span class="benchmark-chart-scope-label">Results scope</span>
-      <div class="benchmark-chart-scope-options" data-chart-scope-options role="group" aria-label="Choose benchmark category summary or one topic"></div>
+      <div class="benchmark-chart-scope-options" data-chart-scope-options role="group" aria-label="Choose benchmark category summary or one or more topics"></div>
     </div>
   </div>
   <div class="benchmark-model-legend" data-model-legend hidden>
-    <span class="benchmark-model-legend-label">Models</span>
-    <div class="benchmark-model-legend-items" data-model-legend-items></div>
+    <div class="benchmark-legend-group">
+      <span class="benchmark-model-legend-label">Models</span>
+      <div class="benchmark-model-legend-items" data-model-legend-items></div>
+    </div>
+    <div class="benchmark-legend-group benchmark-topic-legend" data-topic-legend hidden>
+      <span class="benchmark-model-legend-label">Topics</span>
+      <div class="benchmark-model-legend-items" data-topic-legend-items></div>
+    </div>
   </div>
   <div class="benchmark-preview-body benchmark-results-body" data-show-benchmark-body>
     <p class="benchmark-chart-status" data-chart-status>Select a scored benchmark to display its results.</p>
