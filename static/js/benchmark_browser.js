@@ -37,6 +37,7 @@
     let activeEvaluateButton = null;
     let activeRequest = null;
     let activeRunController = null;
+    let runStatusDismissed = false;
     let currentPreviewFilename = null;
 
     const createElement = (tagName, className, text) => {
@@ -909,7 +910,7 @@
     };
 
     const setRunStatus = (message, isError, isRunning) => {
-        if (!runStatus) return;
+        if (!runStatus || runStatusDismissed) return;
         runStatus.hidden = false;
         runStatus.classList.toggle("is-running", !!isRunning);
         if (isError) {
@@ -950,6 +951,29 @@
         }
     };
 
+    const hideRunStatus = () => {
+        if (!runStatus) return;
+        runStatusDismissed = true;
+        runStatus.hidden = true;
+        runStatus.replaceChildren();
+    };
+
+    const navigationListeners = new AbortController();
+    document.addEventListener("cairnmark:navigation-before", () => {
+        navigationListeners.abort();
+    }, { once: true });
+    document.addEventListener("click", (event) => {
+        if (
+            !runStatus
+            || runStatus.hidden
+            || activeRunController
+            || runStatus.contains(event.target)
+        ) {
+            return;
+        }
+        hideRunStatus();
+    }, { capture: true, signal: navigationListeners.signal });
+
     const runBenchmark = async () => {
         const filename = activeCreateButton?.dataset?.filename;
         if (!filename) {
@@ -967,6 +991,7 @@
             window.CairnmarkRunBenchmarkSetup?.requestValues?.() || {};
         const runController = new AbortController();
         activeRunController = runController;
+        runStatusDismissed = false;
 
         if (runButton) runButton.disabled = true;
         setRunStatus("Loading benchmark JSON…", false, true);

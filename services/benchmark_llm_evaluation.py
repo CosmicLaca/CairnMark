@@ -648,6 +648,11 @@ class BenchmarkLlmEvaluationService:
         error_count = 0
         item_results = []
         log_entries = []
+        evaluator_scoring_method = self._model_scoring_method(
+            "zero recovery" if is_recovery else "llm",
+            provider,
+            model,
+        )
 
         def progress(event):
             if progress_callback is not None:
@@ -655,6 +660,7 @@ class BenchmarkLlmEvaluationService:
                     {
                         "type": "progress",
                         "method": progress_method,
+                        "scoring_method": evaluator_scoring_method,
                         **event,
                     }
                 )
@@ -870,10 +876,14 @@ class BenchmarkLlmEvaluationService:
                 "No unscored LLM evaluation answers were found."
             )
         total_count = sum(len(match[3]) for match in matches)
+        evaluator_scoring_method = None
 
         def progress(event):
             if progress_callback is not None:
-                progress_callback({"type": "progress", **event})
+                payload = {"type": "progress"}
+                if evaluator_scoring_method:
+                    payload["scoring_method"] = evaluator_scoring_method
+                progress_callback({**payload, **event})
 
         progress(
             {
@@ -892,6 +902,12 @@ class BenchmarkLlmEvaluationService:
             parameters,
             config,
         ) = self._configuration()
+        evaluator_scoring_method = self._model_scoring_method(
+            "llm", provider, model
+        )
+        recovery_scoring_method = self._model_scoring_method(
+            "zero recovery", provider, model
+        )
         config_hash = _sha256(config)
         source_file_hash = _sha256(original_content)
         item_results = []
@@ -930,6 +946,7 @@ class BenchmarkLlmEvaluationService:
                                 "attempt": attempt,
                                 "max_attempts": self.MAX_ATTEMPTS,
                                 "error": error,
+                                "scoring_method": evaluator_scoring_method,
                             }
                         )
 
@@ -1026,6 +1043,9 @@ class BenchmarkLlmEvaluationService:
                             **progress_context,
                             "score": result["score"],
                             "status": result["status"],
+                            "scoring_method": answer.get(
+                                "scoring_method", evaluator_scoring_method
+                            ),
                         }
                     )
                 evaluations.append(evaluation)
@@ -1046,7 +1066,11 @@ class BenchmarkLlmEvaluationService:
                         "model_name": str(answer.get("model_name") or ""),
                     }
                     progress(
-                        {"stage": "fallback_scoring", **fallback_context}
+                        {
+                            "stage": "fallback_scoring",
+                            "scoring_method": recovery_scoring_method,
+                            **fallback_context,
+                        }
                     )
 
                     def fallback_retry_progress(
@@ -1059,6 +1083,7 @@ class BenchmarkLlmEvaluationService:
                                 "attempt": attempt,
                                 "max_attempts": self.MAX_ATTEMPTS,
                                 "error": error,
+                                "scoring_method": recovery_scoring_method,
                             }
                         )
 
@@ -1088,6 +1113,7 @@ class BenchmarkLlmEvaluationService:
                                 "stage": "fallback_failed",
                                 **fallback_context,
                                 "error": str(error),
+                                "scoring_method": recovery_scoring_method,
                             }
                         )
                         continue
@@ -1143,6 +1169,9 @@ class BenchmarkLlmEvaluationService:
                             **fallback_context,
                             "score": evaluation["score"],
                             "status": evaluation["status"],
+                            "scoring_method": answer.get(
+                                "scoring_method", recovery_scoring_method
+                            ),
                         }
                     )
 

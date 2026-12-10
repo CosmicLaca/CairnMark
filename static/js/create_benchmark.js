@@ -32,6 +32,7 @@
     const createToolSubserviceDropdown = document.querySelector("[data-create-tool-subservice-dropdown]");
     const createExtrasDivider = document.querySelector("[data-create-extras-divider]");
     let activeGenerationController = null;
+    let statusDismissed = false;
     let topicLoadSequence = 0;
     let createLoraSettings = [];
     let createToolEntries = [];
@@ -508,7 +509,7 @@
     };
 
     const setStatus = (message, isError, isRunning) => {
-        if (!statusEl) return;
+        if (!statusEl || statusDismissed) return;
         statusEl.hidden = false;
         statusEl.classList.toggle("is-running", !!isRunning);
         statusEl.classList.toggle("is-error", !!isError);
@@ -557,9 +558,26 @@
 
     const hideStatus = () => {
         if (!statusEl) return;
+        statusDismissed = true;
         statusEl.hidden = true;
         statusEl.textContent = "";
     };
+
+    const navigationListeners = new AbortController();
+    document.addEventListener("cairnmark:navigation-before", () => {
+        navigationListeners.abort();
+    }, { once: true });
+    document.addEventListener("click", (event) => {
+        if (
+            !statusEl
+            || statusEl.hidden
+            || activeGenerationController
+            || statusEl.contains(event.target)
+        ) {
+            return;
+        }
+        hideStatus();
+    }, { capture: true, signal: navigationListeners.signal });
 
     const disablePromptInputs = (disabled) => {
         if (systemPromptTextarea) systemPromptTextarea.disabled = disabled;
@@ -618,6 +636,7 @@
         if (createButton) createButton.disabled = true;
         const generationController = new AbortController();
         activeGenerationController = generationController;
+        statusDismissed = false;
         const progressMessage = (state) => {
             const pairs = Number.isFinite(state.pairs) ? state.pairs : 0;
             const expected = Number.isFinite(state.expected) ? state.expected : null;

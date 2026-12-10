@@ -1130,7 +1130,12 @@ class BenchmarkEvaluationService:
         def progress(event):
             if progress_callback is not None:
                 progress_callback(
-                    {"type": "progress", "method": "deterministic", **event}
+                    {
+                        "type": "progress",
+                        "method": "deterministic",
+                        "scoring_method": "raw_python",
+                        **event,
+                    }
                 )
 
         progress(
@@ -1224,6 +1229,9 @@ class BenchmarkEvaluationService:
                             **progress_context,
                             "score": result["score"],
                             "status": result["status"],
+                            "scoring_method": answer_data.get(
+                                "scoring_method", "raw_python"
+                            ),
                         }
                     )
             evaluated_items.append(

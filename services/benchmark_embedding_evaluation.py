@@ -478,7 +478,14 @@ class BenchmarkEmbeddingEvaluationService:
 
         def progress(event):
             if progress_callback is not None:
-                progress_callback({"type": "progress", "method": "embedding", **event})
+                progress_callback(
+                    {
+                        "type": "progress",
+                        "method": "embedding",
+                        "scoring_method": f"embedding {model_name}",
+                        **event,
+                    }
+                )
 
         progress(
             {"stage": "prepared", "total": total_count, "item_count": len(matches)}
@@ -729,6 +736,7 @@ class BenchmarkEmbeddingEvaluationService:
                         **progress_context,
                         "score": result["score"],
                         "status": result["status"],
+                        "scoring_method": answer["scoring_method"],
                     }
                 )
             item_results.append(

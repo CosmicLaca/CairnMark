@@ -133,6 +133,7 @@ def provider_setup_cards(service):
                     8001 if provider == "vllm" else 8080
                 ),
                 "catalog_route": CATALOG_ROUTES.get(provider, "GET /v1/models"),
+                "cli_runtime": spec.cli_runtime,
             }
         )
     return providers
@@ -158,4 +159,5 @@ def custom_provider_modal():
         "endpoint": "",
         "default_port": 1234,
         "catalog_route": "GET /v1/models",
+        "cli_runtime": False,
     }

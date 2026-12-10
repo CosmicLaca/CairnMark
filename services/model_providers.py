@@ -33,7 +33,12 @@ from models.average_speed import AVERAGE_SPEEDS
 from models.model_quality import MODEL_QUALITY
 from models.model_storage import MODEL_CONFIGURATIONS
 from models.parameter_storage import LORA_SETTINGS, MODEL_PARAMETERS
-from services.opencode_runtime import OpenCodeRuntimeClient, OpenCodeRuntimeError
+from services.cli_runtime import (
+    CLI_DEFAULT_MODEL,
+    CliRuntimeError,
+    ProviderCliRuntime,
+)
+from services.opencode_runtime import OpenCodeRuntimeClient
 
 
 logger = logging.getLogger(__name__)
@@ -120,6 +125,7 @@ class ProviderSpec:
     rejected_api_key_prefixes: tuple[str, ...] = ()
     rejected_api_key_message: str | None = None
     extra_body_parameters: tuple[tuple[str, str], ...] = ()
+    cli_runtime: bool = False
 
 
 PROVIDER_SPECS = {
@@ -165,6 +171,7 @@ PROVIDER_SPECS = {
             fixed_port=443,
             requires_api_key=True,
             sdk_client="openai",
+            cli_runtime=True,
         ),
         ProviderSpec(
             "google",
@@ -175,6 +182,7 @@ PROVIDER_SPECS = {
             api_key_header="x-goog-api-key",
             api_key_prefix="",
             sdk_client="google",
+            cli_runtime=True,
         ),
         ProviderSpec(
             "anthropic",
@@ -186,6 +194,7 @@ PROVIDER_SPECS = {
             api_key_prefix="",
             catalog_headers=(("anthropic-version", "2023-06-01"),),
             sdk_client="anthropic",
+            cli_runtime=True,
         ),
         ProviderSpec(
             "mistral",
@@ -213,6 +222,7 @@ PROVIDER_SPECS = {
             catalog_headers=(("User-Agent", "Cairnmark/1.0"),),
             sdk_client="openai",
             extra_body_parameters=(("top_k", "top_k"),),
+            cli_runtime=True,
         ),
         ProviderSpec(
             "opencode-zen",
@@ -244,6 +254,7 @@ PROVIDER_SPECS = {
                 "Grok requires an xAI API key. Keys starting with gsk_ belong "
                 "to Groq, which is a different provider."
             ),
+            cli_runtime=True,
         ),
     )
 }
@@ -1166,6 +1177,7 @@ class ModelProviderService:
         average_speed_repository=None,
         model_quality_repository=None,
         opencode_runtime_client=None,
+        cli_runtime_client=None,
     ):
         self.catalog_client = catalog_client or ProviderCatalogClient()
         self.models = model_repository or MODEL_CONFIGURATIONS
@@ -1173,32 +1185,39 @@ class ModelProviderService:
         self.average_speeds = average_speed_repository or AVERAGE_SPEEDS
         self.model_quality = model_quality_repository or MODEL_QUALITY
         self.opencode_runtime = opencode_runtime_client or OpenCodeRuntimeClient()
+        self.cli_runtime = cli_runtime_client or ProviderCliRuntime(
+            opencode_client=self.opencode_runtime
+        )
 
-    @staticmethod
-    def _uses_opencode_runtime(provider, configuration):
-        """Return whether this request uses the saved OpenCode CLI transport."""
-        return provider == "opencode" and bool(configuration.get("via_cli"))
+    def _uses_cli_runtime(self, provider, configuration):
+        """Return whether this request uses a supported local CLI transport."""
+        return bool(
+            configuration.get("via_cli")
+            and self.cli_runtime.supports(provider)
+        )
 
-    def _opencode_runtime_completion(
+    def _cli_runtime_completion(
         self,
+        provider,
         model,
         messages,
         timeout,
         attachments=None,
         documents=None,
     ):
-        """Run an OpenCode-only model through the constrained local runtime."""
+        """Run a model through its constrained local command-line client."""
         if attachments or documents:
             raise ProviderValidationError(
-                "OpenCode CLI mode does not support Cairnmark attachments"
+                "CLI mode does not support Cairnmark attachments"
             )
         try:
-            return self.opencode_runtime.complete(
+            return self.cli_runtime.complete(
+                provider,
                 model,
                 messages,
                 timeout=timeout,
             )
-        except OpenCodeRuntimeError as error:
+        except CliRuntimeError as error:
             raise ProviderValidationError(str(error)) from error
 
     def record_response_speed(
@@ -1401,22 +1420,18 @@ class ModelProviderService:
             raise ProviderValidationError("Model is required.")
         self.spec(provider)
         configuration = self.models.provider(provider)
-        if (
-            provider == "opencode"
-            and configuration
-            and configuration.get("via_cli")
-        ):
+        if configuration and self._uses_cli_runtime(provider, configuration):
             active_models = {
                 entry["model"]
                 for entry in self.active_models()
-                if entry["provider"] == "opencode"
+                if entry["provider"] == provider
             }
             if model not in active_models:
                 raise ProviderValidationError(
-                    "Select an enabled OpenCode CLI model."
+                    "Select an enabled CLI model."
                 )
-            if not self.opencode_runtime.is_available():
-                raise ProviderOfflineError("OpenCode CLI is unavailable.")
+            if not self.cli_runtime.is_available(provider):
+                raise ProviderOfflineError("Provider CLI is unavailable.")
             return provider, model
         if not self.is_online(provider):
             raise ProviderOfflineError("The selected model server is offline.")
@@ -1433,13 +1448,14 @@ class ModelProviderService:
             model_display_name(spec, model_name) if spec else model_name
         )
         configuration = self.models.provider(provider)
-        cli_mode = (
-            provider == "opencode"
-            and configuration
-            and configuration.get("via_cli")
+        cli_mode = bool(
+            configuration
+            and self._uses_cli_runtime(provider, configuration)
         )
         if cli_mode:
-            display_name = "OpenCode.CLI"
+            display_name = self.cli_runtime.label(provider)
+            if model_name == CLI_DEFAULT_MODEL:
+                displayed_model = "Client-configured default"
         label = f"{display_name}::{displayed_model}"
         if not cli_mode and spec is not None and not spec.local:
             label = f"{label} (API)"
@@ -1606,13 +1622,10 @@ class ModelProviderService:
 
     def fetch_models(self, provider, data):
         """Read a live model catalog without changing saved data."""
-        if provider == "opencode" and data.get("via_cli") is True:
+        if data.get("via_cli") is True and self.cli_runtime.supports(provider):
             try:
-                return [
-                    {"id": name, "name": name}
-                    for name in self.opencode_runtime.list_models()
-                ]
-            except OpenCodeRuntimeError as error:
+                return self.cli_runtime.list_models(provider)
+            except CliRuntimeError as error:
                 raise ProviderCatalogError(str(error)) from error
         spec = None
         if provider == CUSTOM_PROVIDER_SENTINEL:
@@ -1706,15 +1719,19 @@ class ModelProviderService:
             raise ProviderValidationError("Models must be a list")
         if any(not isinstance(model, dict) for model in models):
             raise ProviderValidationError("Every model must be an object")
-        cli_mode = provider == "opencode" and data.get("via_cli") is True
+        cli_mode = bool(
+            data.get("via_cli") is True
+            and self.cli_runtime.supports(provider)
+        )
         if cli_mode:
-            if not self.opencode_runtime.is_available():
-                raise ProviderValidationError("OpenCode CLI is unavailable")
+            if not self.cli_runtime.is_available(provider):
+                raise ProviderValidationError("Provider CLI is unavailable")
             try:
-                available_cli_models = set(
-                    self.opencode_runtime.list_models()
-                )
-            except OpenCodeRuntimeError as error:
+                available_cli_models = {
+                    str(entry["id"])
+                    for entry in self.cli_runtime.list_models(provider)
+                }
+            except CliRuntimeError as error:
                 raise ProviderCatalogError(str(error)) from error
             submitted_cli_models = {
                 str(model.get("id") or model.get("name") or "")
@@ -1722,7 +1739,7 @@ class ModelProviderService:
             }
             if not submitted_cli_models.issubset(available_cli_models):
                 raise ProviderValidationError(
-                    "Read the OpenCode CLI model catalog again"
+                    "Read the CLI model catalog again"
                 )
             saved = self.models.provider(provider)
             connection = {
@@ -1771,7 +1788,7 @@ class ModelProviderService:
                 "custom": custom_display_name is not None,
             },
         )
-        if provider == "opencode":
+        if self.cli_runtime.supports(provider):
             self.models.set_via_cli(provider, cli_mode)
         configuration = self.saved_connection(provider)
         return {
@@ -1824,11 +1841,23 @@ class ModelProviderService:
             ]
         else:
             models = self._attach_saved_capabilities(provider, models)
-        summary = self.models.summary(provider)
-        cli_available = (
-            self.opencode_runtime.is_available() if provider == "opencode" else False
-        )
         via_cli = bool(configuration and configuration.get("via_cli"))
+        if via_cli:
+            models = [
+                {
+                    **model,
+                    "id": CLI_DEFAULT_MODEL,
+                    "name": "Client-configured default",
+                }
+                if model.get("name") == CLI_DEFAULT_MODEL
+                else model
+                for model in models
+            ]
+        summary = self.models.summary(provider)
+        cli_available = bool(
+            self.cli_runtime.supports(provider)
+            and self.cli_runtime.is_available(provider)
+        )
         return {
             "models": models,
             "models_count": summary["total"],
@@ -2485,17 +2514,19 @@ class ModelProviderService:
                 "model_name": None,
                 "size_gb": None,
                 "via_cli": False,
-                "cli_available": self.opencode_runtime.is_available()
-                if provider == "opencode"
-                else False,
+                "cli_available": bool(
+                    self.cli_runtime.supports(provider)
+                    and self.cli_runtime.is_available(provider)
+                ),
             }
 
-        cli_available = (
-            self.opencode_runtime.is_available() if provider == "opencode" else False
+        cli_available = bool(
+            self.cli_runtime.supports(provider)
+            and self.cli_runtime.is_available(provider)
         )
         model_name = None
         size_gb = None
-        cli_mode = provider == "opencode" and configuration.get("via_cli")
+        cli_mode = self._uses_cli_runtime(provider, configuration)
         if cli_mode:
             online = cli_available
             can_enable = online and summary["total"] > 0
@@ -2553,8 +2584,8 @@ class ModelProviderService:
         configuration = self.saved_connection(provider)
         if not configuration:
             return False
-        if provider == "opencode" and configuration.get("via_cli"):
-            return self.opencode_runtime.is_available()
+        if self._uses_cli_runtime(provider, configuration):
+            return self.cli_runtime.is_available(provider)
         try:
             self._fetch_catalog(provider, configuration, timeout=2)
             return True
@@ -3002,8 +3033,9 @@ class ModelProviderService:
         """Send a chat completion request and return the assistant text."""
         spec, configuration, base_url = self._completion_context(provider)
         messages = self._stateless_prompt_messages(system_prompt, user_prompt)
-        if self._uses_opencode_runtime(provider, configuration):
-            content, _usage = self._opencode_runtime_completion(
+        if self._uses_cli_runtime(provider, configuration):
+            content, _usage = self._cli_runtime_completion(
+                provider,
                 model,
                 messages,
                 timeout,
@@ -3168,8 +3200,9 @@ class ModelProviderService:
     ):
         """Send a chat history with provider-specific parameter handling."""
         spec, configuration, base_url = self._completion_context(provider)
-        if self._uses_opencode_runtime(provider, configuration):
-            return self._opencode_runtime_completion(
+        if self._uses_cli_runtime(provider, configuration):
+            return self._cli_runtime_completion(
+                provider,
                 model,
                 messages,
                 timeout,
@@ -3231,9 +3264,9 @@ class ModelProviderService:
     ):
         """Return one OpenAI-compatible completion with structured tool calls."""
         spec, configuration, base_url = self._completion_context(provider)
-        if self._uses_opencode_runtime(provider, configuration):
+        if self._uses_cli_runtime(provider, configuration):
             raise ProviderValidationError(
-                "OpenCode CLI mode does not support Cairnmark MCP tool calls"
+                "CLI mode does not support Cairnmark MCP tool calls"
             )
         if spec.sdk_client != "openai":
             raise ProviderValidationError(
@@ -3352,8 +3385,9 @@ class ModelProviderService:
     ):
         """Yield chat response chunks as they are produced by the provider."""
         spec, configuration, base_url = self._completion_context(provider)
-        if self._uses_opencode_runtime(provider, configuration):
-            content, usage = self._opencode_runtime_completion(
+        if self._uses_cli_runtime(provider, configuration):
+            content, usage = self._cli_runtime_completion(
+                provider,
                 model,
                 messages,
                 timeout,
@@ -3790,10 +3824,10 @@ class ModelProviderService:
             raise ProviderConflictError("Set up and save this provider first")
 
         if enabled:
-            if provider == "opencode" and configuration.get("via_cli"):
-                if not self.opencode_runtime.is_available():
+            if self._uses_cli_runtime(provider, configuration):
+                if not self.cli_runtime.is_available(provider):
                     self.models.set_enabled(provider, False)
-                    raise ProviderConflictError("OpenCode CLI is unavailable")
+                    raise ProviderConflictError("Provider CLI is unavailable")
                 self.models.set_enabled(provider, True)
                 return {"provider": provider, "enabled": True}
             try:

@@ -39,9 +39,15 @@
     const message = document.querySelector("[data-evaluate-benchmark-setup-message]");
     const statusEl = document.getElementById("evaluate-benchmark-status");
     let activeEvaluationController = null;
+    let statusDismissed = false;
+
+    const navigationListeners = new AbortController();
+    document.addEventListener("cairnmark:navigation-before", () => {
+        navigationListeners.abort();
+    }, { once: true });
 
     const setStatus = (text, isError = false, isRunning = false) => {
-        if (!statusEl) return;
+        if (!statusEl || statusDismissed) return;
         statusEl.hidden = false;
         statusEl.classList.toggle("is-error", isError);
         statusEl.classList.toggle("is-running", isRunning);
@@ -74,30 +80,53 @@
         }
     };
 
+    const hideStatus = () => {
+        if (!statusEl) return;
+        statusDismissed = true;
+        statusEl.hidden = true;
+        statusEl.replaceChildren();
+    };
+
+    document.addEventListener("click", (event) => {
+        if (
+            !statusEl
+            || statusEl.hidden
+            || activeEvaluationController
+            || statusEl.contains(event.target)
+        ) {
+            return;
+        }
+        hideStatus();
+    }, { capture: true, signal: navigationListeners.signal });
+
     const progressLabel = (event) => {
         const object = event.item_position && event.item_count
             ? `object ${event.item_position} / ${event.item_count}`
             : "benchmark object";
         const answer = `${event.current || 0} / ${event.total || 0}`;
         const model = event.model_name ? ` — ${event.model_name}` : "";
+        const method = event.scoring_method
+            ? ` — method: ${event.scoring_method}`
+            : "";
         if (event.stage === "prepared" || event.stage === "preparing") {
             const processedAnswers = event.current || 0;
             const processedObjects = event.processed_item_count || 0;
-            return `Preparing ${event.total} / ${processedAnswers} answers in ${event.item_count} / ${processedObjects} benchmark objects…`;
+            return `Preparing ${event.total} / ${processedAnswers} answers in ${event.item_count} / ${processedObjects} benchmark objects${method}…`;
         }
         if (event.stage === "scored") {
-            return `Scored ${answer}, ${event.topic} ${object}${model}: ${event.score}`;
+            return `Scored ${answer}, ${event.topic} ${object}${model}: ${event.score}${method}`;
         }
         if (event.stage === "failed") {
-            return `Could not score ${answer}, ${event.topic} ${object}${model}; continuing…`;
+            return `Could not score ${answer}, ${event.topic} ${object}${model}${method}; continuing…`;
         }
         if (event.stage === "saving") {
             return `Saving ${event.total} processed answers and evaluation audit data…`;
         }
-        return `Evaluating ${answer}, ${event.topic} ${object}${model}…`;
+        return `Evaluating ${answer}, ${event.topic} ${object}${model}${method}…`;
     };
 
     evaluateButton?.addEventListener("click", async () => {
+        statusDismissed = false;
         evaluateButton.disabled = true;
         const evaluationController = new AbortController();
         activeEvaluationController = evaluationController;
@@ -120,8 +149,11 @@
                     const position = `${event.current} / ${event.total}`;
                     const object = `${event.item_position} / ${event.item_count}`;
                     const attempt = `${event.attempt} / ${event.max_attempts}`;
+                    const method = event.scoring_method
+                        ? ` — method: ${event.scoring_method}`
+                        : "";
                     setStatus(
-                        `Retrying ${position}, ${event.topic} object ${object} — ${event.model_name}; failed attempt ${attempt}: ${event.error}`,
+                        `Retrying ${position}, ${event.topic} object ${object} — ${event.model_name}${method}; failed attempt ${attempt}: ${event.error}`,
                         true,
                         true
                     );

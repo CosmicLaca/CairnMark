@@ -153,12 +153,12 @@
               </div>
             {% endif %}
           {% endif %}
-          <div class="read-models-area{% if provider.name == 'opencode' %} read-models-area--with-cli{% endif %}">
-            {% if provider.name == "opencode" %}
+          <div class="read-models-area{% if provider.cli_runtime %} read-models-area--with-cli{% endif %}">
+            {% if provider.cli_runtime %}
             <label class="read-models-cli-control">
-              <span><small data-opencode-cli-availability>Checking CLI…</small><strong>Via CLI</strong></span>
+              <span><small data-provider-cli-availability>Checking CLI…</small><strong>Via CLI</strong></span>
               <span class="provider-switch">
-                <input type="checkbox" data-opencode-cli-toggle disabled aria-label="Read and run OpenCode models via the installed CLI">
+                <input type="checkbox" data-provider-cli-toggle disabled aria-label="Read and run models via the installed provider CLI">
                 <span></span>
               </span>
             </label>
