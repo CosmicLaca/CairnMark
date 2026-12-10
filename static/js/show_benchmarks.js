@@ -1,6 +1,7 @@
 (() => {
     "use strict";
 
+    const api = window.CairnmarkApi;
     const tabs = [...document.querySelectorAll("[data-category-trigger]")];
     const panels = [...document.querySelectorAll("[data-category-panel]")];
     const fileCount = document.querySelector("[data-visible-file-count]");
@@ -8,11 +9,178 @@
     const results = document.querySelector("[data-show-benchmark-results]");
     const resultsFilename = results?.querySelector("[data-show-benchmark-filename]");
     const closeButton = results?.querySelector("[data-close-show-benchmark-results]");
+    const chartTypeButtons = [...document.querySelectorAll("[data-chart-type]")];
+    const chartStatus = document.querySelector("[data-chart-status]");
+    const chartContainer = document.querySelector("[data-chart-canvas-container]");
+    const chartCanvas = document.querySelector("[data-benchmark-chart]");
     let activeButton = null;
+    let activeRequest = null;
+    let activeChart = null;
+    let currentModelScores = [];
+    let selectedChartType = "bar";
 
     if (!tabs.length || !panels.length || !fileCount) return;
 
+    const destroyChart = () => {
+        activeChart?.destroy();
+        activeChart = null;
+    };
+
+    const showChartStatus = (message, isError = false) => {
+        if (chartStatus) {
+            chartStatus.textContent = message;
+            chartStatus.classList.toggle("is-error", isError);
+            chartStatus.hidden = false;
+        }
+        if (chartContainer) chartContainer.hidden = true;
+    };
+
+    const collectModelScores = (content) => {
+        const models = new Map();
+        if (!Array.isArray(content)) return [];
+        content.forEach((section) => {
+            if (!section || typeof section !== "object") return;
+            Object.values(section).forEach((topic) => {
+                const items = Array.isArray(topic?.benchmarks) ? topic.benchmarks : [];
+                items.forEach((item) => {
+                    const answers = Array.isArray(item?.answers) ? item.answers : [];
+                    answers.forEach((answer) => {
+                        if (!answer || typeof answer !== "object") return;
+                        if (!Object.prototype.hasOwnProperty.call(answer, "score")) return;
+                        if (typeof answer.score !== "number" || !Number.isFinite(answer.score)) return;
+                        const model = typeof answer.model_name === "string" && answer.model_name.trim()
+                            ? answer.model_name.trim()
+                            : "Unknown model";
+                        const score = Math.max(0, Math.min(100, answer.score));
+                        const aggregate = models.get(model) || { sum: 0, count: 0 };
+                        aggregate.sum += score;
+                        aggregate.count += 1;
+                        models.set(model, aggregate);
+                    });
+                });
+            });
+        });
+        return [...models.entries()]
+            .map(([model, aggregate]) => ({
+                model,
+                score: Math.round((aggregate.sum / aggregate.count) * 100) / 100,
+                count: aggregate.count,
+            }))
+            .sort((left, right) => right.score - left.score || left.model.localeCompare(right.model));
+    };
+
+    const chartColors = (count) => {
+        const palette = [
+            "#3da995", "#527de5", "#e39a43", "#8d68cf", "#d65f72", "#4b9fc6",
+            "#78a942", "#c46b3b", "#64748b", "#b45da7", "#2f8d77", "#8f7a39",
+        ];
+        return Array.from({ length: count }, (_unused, index) => palette[index % palette.length]);
+    };
+
+    const renderChart = () => {
+        destroyChart();
+        if (!chartCanvas || !window.Chart || !currentModelScores.length) return;
+        const labels = currentModelScores.map((entry) => entry.model);
+        const values = currentModelScores.map((entry) => entry.score);
+        const colors = chartColors(labels.length);
+        const circular = selectedChartType === "doughnut";
+        const radar = selectedChartType === "radar";
+        const line = selectedChartType === "line";
+        const dataset = {
+            label: "Average score",
+            data: values,
+            borderWidth: selectedChartType === "line" || radar ? 2 : 1,
+            borderColor: circular ? "#f8f5ed" : (radar || line ? "#3da995" : colors),
+            backgroundColor: circular
+                ? colors
+                : (radar || line ? "rgba(61, 169, 149, 0.22)" : colors),
+            pointBackgroundColor: line || radar ? "#3da995" : undefined,
+            pointRadius: line ? 4 : undefined,
+            borderRadius: selectedChartType === "bar" ? 5 : undefined,
+            tension: line ? 0.25 : undefined,
+        };
+        const options = {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 350 },
+            plugins: {
+                legend: {
+                    display: circular,
+                    position: "bottom",
+                    labels: { usePointStyle: true, boxWidth: 10, padding: 16 },
+                },
+                tooltip: {
+                    callbacks: {
+                        label(context) {
+                            const value = circular ? context.parsed : context.parsed.y ?? context.parsed.r;
+                            const count = currentModelScores[context.dataIndex]?.count || 0;
+                            return `${context.label}: ${value}% (${count} scored ${count === 1 ? "answer" : "answers"})`;
+                        },
+                    },
+                },
+            },
+        };
+        if (selectedChartType === "bar" || selectedChartType === "line") {
+            options.scales = {
+                x: { ticks: { maxRotation: 28, minRotation: 0 } },
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: { stepSize: 20 },
+                    title: { display: true, text: "Average score" },
+                },
+            };
+        } else if (radar) {
+            options.scales = {
+                r: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: { stepSize: 20, backdropColor: "transparent" },
+                },
+            };
+        } else {
+            options.cutout = "62%";
+        }
+        activeChart = new window.Chart(chartCanvas, {
+            type: selectedChartType,
+            data: { labels, datasets: [dataset] },
+            options,
+        });
+        if (chartStatus) chartStatus.hidden = true;
+        if (chartContainer) chartContainer.hidden = false;
+    };
+
+    const loadBenchmarkResults = async (button) => {
+        activeRequest?.abort();
+        const requestController = new AbortController();
+        activeRequest = requestController;
+        currentModelScores = [];
+        destroyChart();
+        showChartStatus("Reading scored benchmark data…");
+        try {
+            const payload = await api.request(button.dataset.contentUrl, {
+                headers: { Accept: "application/json" },
+                signal: requestController.signal,
+            });
+            currentModelScores = collectModelScores(payload.content);
+            if (!currentModelScores.length) {
+                showChartStatus("This benchmark has no numeric scores available for charting.");
+                return;
+            }
+            renderChart();
+        } catch (error) {
+            if (error?.name === "AbortError") return;
+            showChartStatus("The scored benchmark data could not be displayed.", true);
+        } finally {
+            if (activeRequest === requestController) activeRequest = null;
+        }
+    };
+
     const closeResults = (restoreFocus = false) => {
+        activeRequest?.abort();
+        activeRequest = null;
+        currentModelScores = [];
+        destroyChart();
         if (activeButton) {
             activeButton.classList.remove("is-active");
             activeButton.setAttribute("aria-expanded", "false");
@@ -101,8 +269,24 @@
             if (results) results.hidden = false;
             if (resultsFilename) resultsFilename.textContent = button.dataset.filename;
             results?.scrollIntoView({ behavior: "smooth", block: "start" });
+            void loadBenchmarkResults(button);
+        });
+    });
+    chartTypeButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            selectedChartType = button.dataset.chartType || "bar";
+            chartTypeButtons.forEach((item) => {
+                const active = item === button;
+                item.classList.toggle("is-active", active);
+                item.setAttribute("aria-pressed", String(active));
+            });
+            renderChart();
         });
     });
     closeButton?.addEventListener("click", () => closeResults(true));
+    document.addEventListener("cairnmark:navigation-before", () => {
+        activeRequest?.abort();
+        destroyChart();
+    }, { once: true });
     activateTab(tabs[0]);
 })();

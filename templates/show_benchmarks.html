@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block styles %}
+  {{ themed_stylesheet('workspace-components.css') }}
+  {{ themed_stylesheet('benchmark-common.css') }}
+  {{ themed_stylesheet('benchmark-browser.css') }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/show-benchmarks.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}
+  <a href="{{ url_for('index') }}">Home</a> &gt;
+  <a href="{{ url_for('index') }}">Benchmark</a> &gt;
+  {{ page.title }}
+{% endblock %}
+{% block section_index %}Benchmark results{% endblock %}
+{% block page_title %}{{ page.title }}{% endblock %}
+{% block page_lede %}<p class="section-lede">Select an evaluated benchmark to inspect its results.</p>{% endblock %}
+
+{% block content %}
+{% if benchmark_groups %}
+  <nav class="category-browser" aria-label="Benchmark categories">
+    <span class="category-browser-label">Collections</span>
+    <div class="category-tabs" role="tablist" aria-label="Choose a benchmark category">
+      {% for group in benchmark_groups %}
+        <button
+          id="category-tab-{{ loop.index }}"
+          class="category-tab{% if loop.first %} is-active{% endif %}"
+          type="button"
+          role="tab"
+          aria-selected="{{ 'true' if loop.first else 'false' }}"
+          aria-controls="category-panel-{{ loop.index }}"
+          tabindex="{{ '0' if loop.first else '-1' }}"
+          data-category-trigger="category-panel-{{ loop.index }}"
+          data-file-count="{{ group.files|length }}"
+        >
+          <span aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+          <strong>{{ group.name }}</strong>
+          <small>{{ group.files|length }}</small>
+        </button>
+      {% endfor %}
+    </div>
+  </nav>
+{% endif %}
+
+<div class="content">
+  <span class="panel-kicker">Benchmark Selection</span>
+  <div class="benchmark-heading">
+    <div>
+      <h2>Select a scored prompt set</h2>
+      <p>Choose a benchmark containing saved evaluation scores.</p>
+    </div>
+    <span class="benchmark-count" data-visible-file-count>{{ benchmark_groups[0].files|length if benchmark_groups else 0 }} files ready</span>
+  </div>
+
+  <div class="benchmark-selection">
+    {% if benchmark_groups %}
+      {% for group in benchmark_groups %}
+        {% set category_index = loop.index %}
+        <section
+          id="category-panel-{{ loop.index }}"
+          class="benchmark-category"
+          role="tabpanel"
+          aria-labelledby="category-tab-{{ loop.index }}"
+          data-category-panel
+          {% if not loop.first %}hidden{% endif %}
+        >
+          <header class="benchmark-category-header">
+            <div>
+              <span class="category-marker" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+              <h3>{{ group.name }}</h3>
+            </div>
+            <span data-category-file-summary>{{ group.files|length }} {{ "file" if group.files|length == 1 else "files" }}</span>
+          </header>
+
+          <div class="benchmark-difficulty-filter" role="group" aria-label="Filter {{ group.name }} by difficulty">
+            <span class="difficulty-filter-label">Difficulty</span>
+            <button class="difficulty-filter-button is-active" type="button" data-difficulty-filter="All" aria-pressed="true"><span aria-hidden="true">◎</span> All</button>
+            {% for difficulty in group.difficulties %}
+              <button class="difficulty-filter-button" type="button" data-difficulty-filter="{{ difficulty }}" aria-pressed="false"><span aria-hidden="true">{{ loop.index }}</span> {{ difficulty }}</button>
+            {% endfor %}
+          </div>
+
+          <ol class="benchmark-file-list" aria-label="{{ group.name }} scored benchmark files">
+            {% for file in group.files %}
+              <li data-benchmark-file data-difficulty="{{ file.difficulty }}">
+                <div class="benchmark-file-shell">
+                  <span class="benchmark-file-link{% if file.metadata %} has-metadata{% endif %}"{% if file.metadata %} aria-describedby="file-details-{{ category_index }}-{{ loop.index }}"{% endif %}>
+                    <span class="benchmark-file-index" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+                    <span class="benchmark-file-icon" aria-hidden="true">{ }</span>
+                    <span class="benchmark-file-copy"><strong>{{ file.name }}</strong><small>{{ "Metadata saved" if file.metadata else "Local benchmark prompt set" }}</small></span>
+                    <span class="benchmark-file-type">JSON</span>
+                    <span class="benchmark-file-arrow" aria-hidden="true">↗</span>
+                  </span>
+                  <button class="evaluate-benchmark-button" type="button" data-show-benchmark data-filename="{{ file.name }}" data-content-url="{{ url_for('benchmark_content', filename=file.name) }}">
+                    <span aria-hidden="true">▥</span>
+                    Show benchmark
+                  </button>
+                </div>
+                {% if file.metadata %}
+                  <aside class="benchmark-card-tooltip" id="file-details-{{ category_index }}-{{ loop.index }}" role="tooltip">
+                    <span class="tooltip-kicker">Saved field notes</span>
+                    <dl>
+                      <div><dt>Category</dt><dd>{{ file.metadata.category }}</dd></div>
+                      <div><dt>Difficulty</dt><dd>{{ file.metadata.difficulty }}</dd></div>
+                      {% for topic in file.topics %}<div><dt>{{ topic.name }}</dt><dd>{{ topic.count }}</dd></div>{% endfor %}
+                      <div class="benchmark-tooltip-total"><dt>Total benchmark data</dt><dd>{{ file.item_count }}</dd></div>
+                    </dl>
+                    <p>{{ file.metadata.notes or "No notes saved for this benchmark." }}</p>
+                  </aside>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ol>
+        </section>
+      {% endfor %}
+    {% else %}
+      <div class="benchmark-empty">
+        <span aria-hidden="true">◇</span>
+        <strong>No scored benchmark JSON files found</strong>
+        <small>Evaluate a benchmark before opening its results.</small>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<section class="benchmark-preview content" data-show-benchmark-results hidden aria-live="polite">
+  <header class="benchmark-preview-header">
+    <div>
+      <span class="panel-kicker">Show benchmark results</span>
+      <h2 data-show-benchmark-filename>Benchmark results</h2>
+    </div>
+    <button class="close-preview-button" type="button" data-close-show-benchmark-results>
+      <span aria-hidden="true">×</span>
+      Close results
+    </button>
+  </header>
+  <div class="benchmark-result-toolbar">
+    <div>
+      <span class="benchmark-result-toolbar-label">Chart type</span>
+      <span class="field-hint">Compare average scored answers by model.</span>
+    </div>
+    <div class="benchmark-chart-types" role="group" aria-label="Choose chart type">
+      {% for chart_type, label in [('bar', 'Column'), ('line', 'Line'), ('doughnut', 'Doughnut'), ('radar', 'Radar')] %}
+        <button class="benchmark-chart-type{% if loop.first %} is-active{% endif %}" type="button" data-chart-type="{{ chart_type }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+          <img src="{{ url_for('static', filename='icons/chart-' ~ chart_type ~ '.svg') }}" alt="" aria-hidden="true">
+          <span>{{ label }}</span>
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="benchmark-preview-body benchmark-results-body" data-show-benchmark-body>
+    <p class="benchmark-chart-status" data-chart-status>Select a scored benchmark to display its results.</p>
+    <div class="benchmark-chart-canvas" data-chart-canvas-container hidden>
+      <canvas data-benchmark-chart aria-label="Average benchmark score by model" role="img"></canvas>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/api_client.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/vendor/chartjs/chart.umd.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/show_benchmarks.js') }}" defer></script>
+{% endblock %}
