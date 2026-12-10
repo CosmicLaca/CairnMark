@@ -10,6 +10,7 @@
     const resultsFilename = results?.querySelector("[data-show-benchmark-filename]");
     const closeButton = results?.querySelector("[data-close-show-benchmark-results]");
     const chartTypeButtons = [...document.querySelectorAll("[data-chart-type]")];
+    const chartMetricButtons = [...document.querySelectorAll("[data-chart-metric]")];
     const chartStatus = document.querySelector("[data-chart-status]");
     const chartContainer = document.querySelector("[data-chart-canvas-container]");
     const chartCanvas = document.querySelector("[data-benchmark-chart]");
@@ -20,8 +21,9 @@
     let activeChart = null;
     let currentContent = null;
     let currentCategory = "";
-    let currentModelScores = [];
+    let currentModelMetrics = [];
     let selectedChartType = "bar";
+    const selectedMetrics = new Set(["quality"]);
     let selectedTopic = null;
 
     if (!tabs.length || !panels.length || !fileCount) return;
@@ -55,7 +57,7 @@
         return topics;
     };
 
-    const collectModelScores = (content, topicFilter = null) => {
+    const collectModelMetrics = (content, topicFilter = null) => {
         const models = new Map();
         if (!Array.isArray(content)) return [];
         content.forEach((section) => {
@@ -67,15 +69,29 @@
                     const answers = Array.isArray(item?.answers) ? item.answers : [];
                     answers.forEach((answer) => {
                         if (!answer || typeof answer !== "object") return;
-                        if (!Object.prototype.hasOwnProperty.call(answer, "score")) return;
-                        if (typeof answer.score !== "number" || !Number.isFinite(answer.score)) return;
+                        const hasScore = typeof answer.score === "number"
+                            && Number.isFinite(answer.score);
+                        const hasResponseTime = typeof answer.response_time === "number"
+                            && Number.isFinite(answer.response_time)
+                            && answer.response_time >= 0;
+                        if (!hasScore && !hasResponseTime) return;
                         const model = typeof answer.model_name === "string" && answer.model_name.trim()
                             ? answer.model_name.trim()
                             : "Unknown model";
-                        const score = Math.max(0, Math.min(100, answer.score));
-                        const aggregate = models.get(model) || { sum: 0, count: 0 };
-                        aggregate.sum += score;
-                        aggregate.count += 1;
+                        const aggregate = models.get(model) || {
+                            scoreSum: 0,
+                            scoreCount: 0,
+                            timeSum: 0,
+                            timeCount: 0,
+                        };
+                        if (hasScore) {
+                            aggregate.scoreSum += Math.max(0, Math.min(100, answer.score));
+                            aggregate.scoreCount += 1;
+                        }
+                        if (hasResponseTime) {
+                            aggregate.timeSum += answer.response_time;
+                            aggregate.timeCount += 1;
+                        }
                         models.set(model, aggregate);
                     });
                 });
@@ -84,10 +100,16 @@
         return [...models.entries()]
             .map(([model, aggregate]) => ({
                 model,
-                score: Math.round((aggregate.sum / aggregate.count) * 100) / 100,
-                count: aggregate.count,
+                quality: aggregate.scoreCount
+                    ? Math.round((aggregate.scoreSum / aggregate.scoreCount) * 100) / 100
+                    : null,
+                qualityCount: aggregate.scoreCount,
+                responseTime: aggregate.timeCount
+                    ? Math.round((aggregate.timeSum / aggregate.timeCount) * 1000) / 1000
+                    : null,
+                timeCount: aggregate.timeCount,
             }))
-            .sort((left, right) => right.score - left.score || left.model.localeCompare(right.model));
+            .sort((left, right) => left.model.localeCompare(right.model));
     };
 
     const selectScope = (topic) => {
@@ -98,8 +120,8 @@
             button.classList.toggle("is-active", active);
             button.setAttribute("aria-pressed", String(active));
         });
-        currentModelScores = collectModelScores(currentContent, selectedTopic);
-        if (!currentModelScores.length) {
+        currentModelMetrics = collectModelMetrics(currentContent, selectedTopic);
+        if (!currentModelMetrics.length) {
             const scopeName = selectedTopic || currentCategory || "selected scope";
             showChartStatus(`No numeric scores are available for ${scopeName}.`);
             destroyChart();
@@ -138,38 +160,84 @@
 
     const renderChart = () => {
         destroyChart();
-        if (!chartCanvas || !window.Chart || !currentModelScores.length) return;
-        const labels = currentModelScores.map((entry) => entry.model);
-        const values = currentModelScores.map((entry) => entry.score);
+        const qualitySelected = selectedMetrics.has("quality");
+        const speedSelected = selectedMetrics.has("speed");
+        const plottedMetrics = currentModelMetrics
+            .filter((entry) => (
+                (qualitySelected && entry.quality !== null)
+                || (speedSelected && entry.responseTime !== null)
+            ))
+            .sort((left, right) => {
+                if (qualitySelected) {
+                    return (right.quality ?? -1) - (left.quality ?? -1)
+                        || left.model.localeCompare(right.model);
+                }
+                return (right.responseTime ?? -1) - (left.responseTime ?? -1)
+                    || left.model.localeCompare(right.model);
+            });
+        if (!chartCanvas || !window.Chart || !plottedMetrics.length) {
+            showChartStatus("No data is available for the selected metric and scope.");
+            return;
+        }
+        const labels = plottedMetrics.map((entry) => entry.model);
         const colors = chartColors(labels.length);
         const circular = selectedChartType === "doughnut";
         const radar = selectedChartType === "radar";
         const line = selectedChartType === "line";
+        const maximumTime = Math.max(
+            0,
+            ...plottedMetrics
+                .map((entry) => entry.responseTime)
+                .filter((value) => value !== null)
+        );
         const scopeLabel = selectedTopic || `${currentCategory || "Benchmark"} summary`;
+        const metricLabel = qualitySelected && speedSelected
+            ? "quality and relative response time"
+            : (qualitySelected ? "quality" : "relative response time");
         chartCanvas.setAttribute(
             "aria-label",
-            `Average benchmark score by model for ${scopeLabel}`
+            `Average benchmark ${metricLabel} by model for ${scopeLabel}`
         );
-        const dataset = {
-            label: "Average score",
-            data: values,
-            borderWidth: selectedChartType === "line" || radar ? 2 : 1,
-            borderColor: circular ? "#f8f5ed" : (radar || line ? "#3da995" : colors),
+        const datasetStyle = (metric, color, translucentColor) => ({
+            metric,
+            borderWidth: line || radar ? 2 : 1,
+            borderColor: circular ? "#f8f5ed" : color,
             backgroundColor: circular
-                ? colors
-                : (radar || line ? "rgba(61, 169, 149, 0.22)" : colors),
-            pointBackgroundColor: line || radar ? "#3da995" : undefined,
+                ? (metric === "quality" ? colors : colors.map((value) => `${value}99`))
+                : (line || radar ? translucentColor : color),
+            pointBackgroundColor: line || radar ? color : undefined,
             pointRadius: line ? 4 : undefined,
             borderRadius: selectedChartType === "bar" ? 5 : undefined,
             tension: line ? 0.25 : undefined,
-        };
+        });
+        const datasets = [];
+        if (qualitySelected) {
+            datasets.push({
+                ...datasetStyle("quality", "#3da995", "rgba(61, 169, 149, 0.22)"),
+                label: "Quality",
+                data: plottedMetrics.map((entry) => entry.quality),
+            });
+        }
+        if (speedSelected) {
+            datasets.push({
+                ...datasetStyle("speed", "#527de5", "rgba(82, 125, 229, 0.20)"),
+                label: "Response time",
+                data: plottedMetrics.map((entry) => (
+                    entry.responseTime === null
+                        ? null
+                        : (maximumTime === 0
+                            ? 0
+                            : Math.round((entry.responseTime / maximumTime) * 10000) / 100)
+                )),
+            });
+        }
         const options = {
             responsive: true,
             maintainAspectRatio: false,
             animation: { duration: 350 },
             plugins: {
                 legend: {
-                    display: circular,
+                    display: circular || datasets.length > 1,
                     position: "bottom",
                     labels: { usePointStyle: true, boxWidth: 10, padding: 16 },
                 },
@@ -177,8 +245,14 @@
                     callbacks: {
                         label(context) {
                             const value = circular ? context.parsed : context.parsed.y ?? context.parsed.r;
-                            const count = currentModelScores[context.dataIndex]?.count || 0;
-                            return `${context.label}: ${value}% (${count} scored ${count === 1 ? "answer" : "answers"})`;
+                            const entry = plottedMetrics[context.dataIndex];
+                            if (context.dataset.metric === "speed") {
+                                const count = entry?.timeCount || 0;
+                                const seconds = entry?.responseTime ?? 0;
+                                return `${context.label}: ${value}% of maximum (${seconds}s average, ${count} ${count === 1 ? "answer" : "answers"})`;
+                            }
+                            const count = entry?.qualityCount || 0;
+                            return `${context.label}: ${value}% quality (${count} scored ${count === 1 ? "answer" : "answers"})`;
                         },
                     },
                 },
@@ -191,7 +265,12 @@
                     beginAtZero: true,
                     max: 100,
                     ticks: { stepSize: 20 },
-                    title: { display: true, text: "Average score" },
+                    title: {
+                        display: true,
+                        text: qualitySelected && speedSelected
+                            ? "Percent"
+                            : (qualitySelected ? "Quality score (%)" : "Response time (% of maximum)"),
+                    },
                 },
             };
         } else if (radar) {
@@ -207,7 +286,7 @@
         }
         activeChart = new window.Chart(chartCanvas, {
             type: selectedChartType,
-            data: { labels, datasets: [dataset] },
+            data: { labels, datasets },
             options,
         });
         if (chartStatus) chartStatus.hidden = true;
@@ -220,7 +299,7 @@
         activeRequest = requestController;
         currentContent = null;
         currentCategory = button.dataset.category || "Benchmark";
-        currentModelScores = [];
+        currentModelMetrics = [];
         selectedTopic = null;
         if (chartScope) chartScope.hidden = true;
         chartScopeOptions?.replaceChildren();
@@ -233,9 +312,9 @@
             });
             currentContent = payload.content;
             renderScopeOptions(currentCategory, collectTopics(currentContent));
-            currentModelScores = collectModelScores(currentContent);
-            if (!currentModelScores.length) {
-                showChartStatus("This benchmark has no numeric scores available for charting.");
+            currentModelMetrics = collectModelMetrics(currentContent);
+            if (!currentModelMetrics.length) {
+                showChartStatus("This benchmark has no score or response-time data available for charting.");
                 return;
             }
             renderChart();
@@ -252,7 +331,7 @@
         activeRequest = null;
         currentContent = null;
         currentCategory = "";
-        currentModelScores = [];
+        currentModelMetrics = [];
         selectedTopic = null;
         if (chartScope) chartScope.hidden = true;
         chartScopeOptions?.replaceChildren();
@@ -348,6 +427,29 @@
             void loadBenchmarkResults(button);
         });
     });
+    const syncMetricButtons = () => {
+        chartMetricButtons.forEach((button) => {
+            const metric = button.dataset.chartMetric;
+            const active = selectedMetrics.has(metric);
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", String(active));
+            button.disabled = active && selectedMetrics.size === 1;
+        });
+    };
+    chartMetricButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const metric = button.dataset.chartMetric;
+            if (!metric) return;
+            if (selectedMetrics.has(metric)) {
+                if (selectedMetrics.size === 1) return;
+                selectedMetrics.delete(metric);
+            } else {
+                selectedMetrics.add(metric);
+            }
+            syncMetricButtons();
+            renderChart();
+        });
+    });
     chartTypeButtons.forEach((button) => {
         button.addEventListener("click", () => {
             selectedChartType = button.dataset.chartType || "bar";
@@ -364,5 +466,6 @@
         activeRequest?.abort();
         destroyChart();
     }, { once: true });
+    syncMetricButtons();
     activateTab(tabs[0]);
 })();

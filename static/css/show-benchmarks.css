@@ -28,6 +28,27 @@
     gap: 8px;
 }
 
+.benchmark-metric-types {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-inline: auto;
+    padding-inline: 18px;
+    border-right: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+}
+
+.benchmark-metric-type img {
+    width: 38px;
+}
+
+.benchmark-metric-type:disabled {
+    opacity: 1;
+    cursor: default;
+    transform: none;
+}
+
 .benchmark-chart-type {
     display: grid;
     min-width: 72px;
@@ -155,6 +176,16 @@
 
     .benchmark-chart-types {
         justify-content: flex-start;
+    }
+
+    .benchmark-metric-types {
+        justify-content: flex-start;
+        margin-inline: 0;
+        padding: 10px 0;
+        border-right: 0;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
     }
 
     .benchmark-chart-type {

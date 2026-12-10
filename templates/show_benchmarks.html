@@ -138,7 +138,17 @@
     <div class="benchmark-result-toolbar-main">
       <div>
         <span class="benchmark-result-toolbar-label">Chart type</span>
-        <span class="field-hint">Compare average scored answers by model.</span>
+        <span class="field-hint">Compare model quality, response time, or both.</span>
+      </div>
+      <div class="benchmark-metric-types" role="group" aria-label="Choose quality, speed, or both metrics">
+        <button class="benchmark-chart-type benchmark-metric-type is-active" type="button" data-chart-metric="quality" aria-pressed="true" disabled>
+          <img src="{{ url_for('static', filename='icons/metric-quality.svg') }}" alt="" aria-hidden="true">
+          <span>Quality</span>
+        </button>
+        <button class="benchmark-chart-type benchmark-metric-type" type="button" data-chart-metric="speed" aria-pressed="false">
+          <img src="{{ url_for('static', filename='icons/metric-speed.svg') }}" alt="" aria-hidden="true">
+          <span>Speed</span>
+        </button>
       </div>
       <div class="benchmark-chart-types" role="group" aria-label="Choose chart type">
         {% for chart_type, label in [('bar', 'Column'), ('line', 'Line'), ('doughnut', 'Doughnut'), ('radar', 'Radar')] %}
