@@ -13,11 +13,16 @@
     const chartStatus = document.querySelector("[data-chart-status]");
     const chartContainer = document.querySelector("[data-chart-canvas-container]");
     const chartCanvas = document.querySelector("[data-benchmark-chart]");
+    const chartScope = document.querySelector("[data-chart-scope]");
+    const chartScopeOptions = document.querySelector("[data-chart-scope-options]");
     let activeButton = null;
     let activeRequest = null;
     let activeChart = null;
+    let currentContent = null;
+    let currentCategory = "";
     let currentModelScores = [];
     let selectedChartType = "bar";
+    let selectedTopic = null;
 
     if (!tabs.length || !panels.length || !fileCount) return;
 
@@ -35,12 +40,28 @@
         if (chartContainer) chartContainer.hidden = true;
     };
 
-    const collectModelScores = (content) => {
+    const collectTopics = (content) => {
+        const topics = [];
+        const seen = new Set();
+        if (!Array.isArray(content)) return topics;
+        content.forEach((section) => {
+            if (!section || typeof section !== "object") return;
+            Object.keys(section).forEach((topic) => {
+                if (seen.has(topic)) return;
+                seen.add(topic);
+                topics.push(topic);
+            });
+        });
+        return topics;
+    };
+
+    const collectModelScores = (content, topicFilter = null) => {
         const models = new Map();
         if (!Array.isArray(content)) return [];
         content.forEach((section) => {
             if (!section || typeof section !== "object") return;
-            Object.values(section).forEach((topic) => {
+            Object.entries(section).forEach(([topicName, topic]) => {
+                if (topicFilter !== null && topicName !== topicFilter) return;
                 const items = Array.isArray(topic?.benchmarks) ? topic.benchmarks : [];
                 items.forEach((item) => {
                     const answers = Array.isArray(item?.answers) ? item.answers : [];
@@ -69,6 +90,44 @@
             .sort((left, right) => right.score - left.score || left.model.localeCompare(right.model));
     };
 
+    const selectScope = (topic) => {
+        selectedTopic = topic;
+        chartScopeOptions?.querySelectorAll("[data-topic-scope]").forEach((button) => {
+            const buttonTopic = button.dataset.topicScope || null;
+            const active = buttonTopic === selectedTopic;
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", String(active));
+        });
+        currentModelScores = collectModelScores(currentContent, selectedTopic);
+        if (!currentModelScores.length) {
+            const scopeName = selectedTopic || currentCategory || "selected scope";
+            showChartStatus(`No numeric scores are available for ${scopeName}.`);
+            destroyChart();
+            return;
+        }
+        renderChart();
+    };
+
+    const renderScopeOptions = (category, topics) => {
+        if (!chartScope || !chartScopeOptions) return;
+        chartScopeOptions.replaceChildren();
+        const addButton = (label, topic, summary = false) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "benchmark-chart-scope-button";
+            if (summary) button.classList.add("is-summary");
+            button.dataset.topicScope = topic || "";
+            button.textContent = label;
+            button.setAttribute("aria-pressed", String(topic === selectedTopic));
+            button.classList.toggle("is-active", topic === selectedTopic);
+            button.addEventListener("click", () => selectScope(topic));
+            chartScopeOptions.append(button);
+        };
+        addButton(`${category || "Benchmark"} summary`, null, true);
+        topics.forEach((topic) => addButton(topic, topic));
+        chartScope.hidden = false;
+    };
+
     const chartColors = (count) => {
         const palette = [
             "#3da995", "#527de5", "#e39a43", "#8d68cf", "#d65f72", "#4b9fc6",
@@ -86,6 +145,11 @@
         const circular = selectedChartType === "doughnut";
         const radar = selectedChartType === "radar";
         const line = selectedChartType === "line";
+        const scopeLabel = selectedTopic || `${currentCategory || "Benchmark"} summary`;
+        chartCanvas.setAttribute(
+            "aria-label",
+            `Average benchmark score by model for ${scopeLabel}`
+        );
         const dataset = {
             label: "Average score",
             data: values,
@@ -154,7 +218,12 @@
         activeRequest?.abort();
         const requestController = new AbortController();
         activeRequest = requestController;
+        currentContent = null;
+        currentCategory = button.dataset.category || "Benchmark";
         currentModelScores = [];
+        selectedTopic = null;
+        if (chartScope) chartScope.hidden = true;
+        chartScopeOptions?.replaceChildren();
         destroyChart();
         showChartStatus("Reading scored benchmark data…");
         try {
@@ -162,7 +231,9 @@
                 headers: { Accept: "application/json" },
                 signal: requestController.signal,
             });
-            currentModelScores = collectModelScores(payload.content);
+            currentContent = payload.content;
+            renderScopeOptions(currentCategory, collectTopics(currentContent));
+            currentModelScores = collectModelScores(currentContent);
             if (!currentModelScores.length) {
                 showChartStatus("This benchmark has no numeric scores available for charting.");
                 return;
@@ -179,7 +250,12 @@
     const closeResults = (restoreFocus = false) => {
         activeRequest?.abort();
         activeRequest = null;
+        currentContent = null;
+        currentCategory = "";
         currentModelScores = [];
+        selectedTopic = null;
+        if (chartScope) chartScope.hidden = true;
+        chartScopeOptions?.replaceChildren();
         destroyChart();
         if (activeButton) {
             activeButton.classList.remove("is-active");

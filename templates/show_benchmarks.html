@@ -91,7 +91,7 @@
                     <span class="benchmark-file-type">JSON</span>
                     <span class="benchmark-file-arrow" aria-hidden="true">↗</span>
                   </span>
-                  <button class="evaluate-benchmark-button" type="button" data-show-benchmark data-filename="{{ file.name }}" data-content-url="{{ url_for('benchmark_content', filename=file.name) }}">
+                  <button class="evaluate-benchmark-button" type="button" data-show-benchmark data-filename="{{ file.name }}" data-category="{{ group.name }}" data-content-url="{{ url_for('benchmark_content', filename=file.name) }}">
                     <span aria-hidden="true">▥</span>
                     Show benchmark
                   </button>
@@ -135,17 +135,23 @@
     </button>
   </header>
   <div class="benchmark-result-toolbar">
-    <div>
-      <span class="benchmark-result-toolbar-label">Chart type</span>
-      <span class="field-hint">Compare average scored answers by model.</span>
+    <div class="benchmark-result-toolbar-main">
+      <div>
+        <span class="benchmark-result-toolbar-label">Chart type</span>
+        <span class="field-hint">Compare average scored answers by model.</span>
+      </div>
+      <div class="benchmark-chart-types" role="group" aria-label="Choose chart type">
+        {% for chart_type, label in [('bar', 'Column'), ('line', 'Line'), ('doughnut', 'Doughnut'), ('radar', 'Radar')] %}
+          <button class="benchmark-chart-type{% if loop.first %} is-active{% endif %}" type="button" data-chart-type="{{ chart_type }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+            <img src="{{ url_for('static', filename='icons/chart-' ~ chart_type ~ '.svg') }}" alt="" aria-hidden="true">
+            <span>{{ label }}</span>
+          </button>
+        {% endfor %}
+      </div>
     </div>
-    <div class="benchmark-chart-types" role="group" aria-label="Choose chart type">
-      {% for chart_type, label in [('bar', 'Column'), ('line', 'Line'), ('doughnut', 'Doughnut'), ('radar', 'Radar')] %}
-        <button class="benchmark-chart-type{% if loop.first %} is-active{% endif %}" type="button" data-chart-type="{{ chart_type }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
-          <img src="{{ url_for('static', filename='icons/chart-' ~ chart_type ~ '.svg') }}" alt="" aria-hidden="true">
-          <span>{{ label }}</span>
-        </button>
-      {% endfor %}
+    <div class="benchmark-chart-scope" data-chart-scope hidden>
+      <span class="benchmark-chart-scope-label">Results scope</span>
+      <div class="benchmark-chart-scope-options" data-chart-scope-options role="group" aria-label="Choose benchmark category summary or one topic"></div>
     </div>
   </div>
   <div class="benchmark-preview-body benchmark-results-body" data-show-benchmark-body>
