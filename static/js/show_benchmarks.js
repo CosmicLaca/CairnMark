@@ -20,6 +20,7 @@
     const chartStatus = document.querySelector("[data-chart-status]");
     const chartContainer = document.querySelector("[data-chart-canvas-container]");
     const chartCanvas = document.querySelector("[data-benchmark-chart]");
+    const chartExportFooter = document.querySelector("[data-chart-export-footer]");
     const tableContainer = document.querySelector("[data-benchmark-table-container]");
     const tableContent = document.querySelector("[data-benchmark-table]");
     const chartScope = document.querySelector("[data-chart-scope]");
@@ -30,6 +31,7 @@
     let activeButton = null;
     let activeRequest = null;
     let activeChart = null;
+    let activeChartConfig = null;
     let currentContent = null;
     let currentCategory = "";
     let currentModelMetrics = [];
@@ -90,6 +92,8 @@
     const destroyChart = () => {
         activeChart?.destroy();
         activeChart = null;
+        activeChartConfig = null;
+        if (chartExportFooter) chartExportFooter.hidden = true;
         chartContainer?.classList.remove(
             "is-horizontal-chart",
             "is-horizontal-chart-paired",
@@ -119,6 +123,7 @@
             chartStatus.hidden = false;
         }
         if (chartContainer) chartContainer.hidden = true;
+        if (chartExportFooter) chartExportFooter.hidden = true;
         if (tableContainer) tableContainer.hidden = true;
         if (modelLegend) modelLegend.hidden = true;
         modelLegendItems?.replaceChildren();
@@ -663,6 +668,144 @@
         });
     };
 
+    const exportDimensions = () => {
+        const sourceWidth = Math.max(1, activeChart?.width || chartCanvas?.width || 1);
+        const sourceHeight = Math.max(1, activeChart?.height || chartCanvas?.height || 1);
+        const width = 1200;
+        return {
+            width,
+            height: Math.max(1, Math.round(width * sourceHeight / sourceWidth)),
+        };
+    };
+
+    const exportFilename = (extension) => {
+        const source = (resultsFilename?.textContent || "benchmark-results")
+            .replace(/\.json$/i, "")
+            .replace(/[^a-z0-9._-]+/gi, "-")
+            .replace(/^-+|-+$/g, "");
+        return `${source || "benchmark-results"}.${extension}`;
+    };
+
+    const cloneChartData = (data) => ({
+        labels: Array.isArray(data.labels) ? [...data.labels] : data.labels,
+        datasets: data.datasets.map((dataset) => {
+            const copy = {
+                ...dataset,
+                data: Array.isArray(dataset.data)
+                    ? dataset.data.map((value) => (
+                        value && typeof value === "object" ? { ...value } : value
+                    ))
+                    : dataset.data,
+            };
+            if (Array.isArray(dataset.cairnmarkVectorBackground)) {
+                copy.backgroundColor = [...dataset.cairnmarkVectorBackground];
+            }
+            return copy;
+        }),
+    });
+
+    const chartJpegBlob = ({ width, height }) => new Promise((resolve, reject) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, width, height);
+        context.drawImage(chartCanvas, 0, 0, width, height);
+        canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error("JPG export failed."));
+        }, "image/jpeg", 0.8);
+    });
+
+    const chartSvgBlob = ({ width, height }) => {
+        if (!window.C2S || !activeChartConfig) {
+            throw new Error("The SVG renderer is unavailable.");
+        }
+        const context = new window.C2S(width, height);
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext = () => context;
+        context.canvas = canvas;
+        context.resetTransform = () => context.setTransform(1, 0, 0, 1, 0, 0);
+        context.setLineDash = () => {};
+        context.getLineDash = () => [];
+        context.roundRect = function roundRect(x, y, boxWidth, boxHeight) {
+            this.rect(x, y, boxWidth, boxHeight);
+            return this;
+        };
+        const vectorStroke = context.stroke.bind(context);
+        const vectorFill = context.fill.bind(context);
+        context.stroke = function stroke() {
+            if (this.__currentElement?.nodeName !== "path") return;
+            vectorStroke();
+        };
+        context.fill = function fill() {
+            if (this.__currentElement?.nodeName !== "path") return;
+            vectorFill();
+        };
+        const options = {
+            ...activeChartConfig.options,
+            responsive: false,
+            maintainAspectRatio: false,
+            animation: false,
+            devicePixelRatio: 1,
+        };
+        const previousFontFamily = window.Chart.defaults.font.family;
+        let vectorChart = null;
+        try {
+            window.Chart.defaults.font.family = "Arial, sans-serif";
+            vectorChart = new window.Chart(canvas, {
+                type: activeChartConfig.type,
+                data: cloneChartData(activeChartConfig.data),
+                options,
+                plugins: activeChartConfig.plugins,
+            });
+            vectorChart.resize(width, height);
+            vectorChart.update("none");
+            const source = context.getSerializedSvg(true);
+            if (!source.includes("<text") || source.includes("<image")) {
+                throw new Error("The chart could not be preserved as true vector SVG.");
+            }
+            return new Blob([
+                '<?xml version="1.0" encoding="UTF-8"?>\n',
+                source,
+            ], { type: "image/svg+xml" });
+        } finally {
+            vectorChart?.destroy();
+            window.Chart.defaults.font.family = previousFontFamily;
+        }
+    };
+
+    const exportChart = async (button) => {
+        if (!activeChart || !window.CairnmarkTableTools?.saveBlob) return;
+        const format = button.dataset.chartExport;
+        if (!new Set(["svg", "jpg"]).has(format)) return;
+        const previousTitle = button.title;
+        button.disabled = true;
+        try {
+            const dimensions = exportDimensions();
+            const blob = format === "svg"
+                ? chartSvgBlob(dimensions)
+                : await chartJpegBlob(dimensions);
+            const mimeType = format === "svg" ? "image/svg+xml" : "image/jpeg";
+            await window.CairnmarkTableTools.saveBlob(
+                blob,
+                exportFilename(format),
+                [{
+                    description: format.toUpperCase(),
+                    accept: { [mimeType]: [`.${format}`] },
+                }]
+            );
+        } catch (error) {
+            button.title = error?.message || "Chart export failed.";
+            window.setTimeout(() => { button.title = previousTitle; }, 2500);
+        } finally {
+            button.disabled = false;
+        }
+    };
+
     const renderChart = () => {
         destroyChart();
         if (tableContainer) tableContainer.hidden = true;
@@ -771,6 +914,7 @@
                 cairnmarkSkipMarker: stacked,
                 barThickness: horizontal ? (scopeSeries.length > 1 ? 58 : 50) : undefined,
                 maxBarThickness: horizontal ? (scopeSeries.length > 1 ? 58 : 50) : undefined,
+                cairnmarkVectorBackground: modelColors,
             };
         };
         const datasets = [];
@@ -1034,15 +1178,17 @@
         } else {
             options.cutout = "62%";
         }
-        activeChart = new window.Chart(chartCanvas, {
+        activeChartConfig = {
             type: chartJsType,
             data: { labels: modelNames, datasets },
             options,
             plugins: [cartesianZebraPlugin, horizontalBarGapPlugin, metricMarkerPlugin],
-        });
+        };
+        activeChart = new window.Chart(chartCanvas, activeChartConfig);
         renderModelLegend(modelNames.map((model) => ({ model })));
         if (chartStatus) chartStatus.hidden = true;
         if (chartContainer) chartContainer.hidden = false;
+        if (chartExportFooter) chartExportFooter.hidden = false;
     };
 
     const loadBenchmarkResults = async (button) => {
@@ -1249,6 +1395,8 @@
     results?.addEventListener("click", (event) => {
         const exportButton = event.target.closest(".chat-table-export-btn");
         if (exportButton) void window.CairnmarkTableTools?.exportFromButton(exportButton);
+        const chartExportButton = event.target.closest("[data-chart-export]");
+        if (chartExportButton) void exportChart(chartExportButton);
     });
     document.addEventListener("cairnmark:navigation-before", () => {
         activeRequest?.abort();

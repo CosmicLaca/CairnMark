@@ -201,5 +201,9 @@
         }
     };
 
-    window.CairnmarkTableTools = Object.freeze({ balance, exportFromButton });
+    window.CairnmarkTableTools = Object.freeze({
+        balance,
+        exportFromButton,
+        saveBlob,
+    });
 })();

@@ -204,6 +204,11 @@
     <div class="benchmark-chart-canvas" data-chart-canvas-container hidden>
       <canvas data-benchmark-chart aria-label="Average benchmark score by model" role="img"></canvas>
     </div>
+    <div class="benchmark-chart-export-footer" data-chart-export-footer hidden>
+      <span>Save chart</span>
+      <button type="button" data-chart-export="svg">SVG</button>
+      <button type="button" data-chart-export="jpg">JPG</button>
+    </div>
     <div class="benchmark-table-view chat-message--assistant" data-benchmark-table-container hidden>
       <div class="chat-content markdown-content" data-benchmark-table></div>
     </div>
@@ -214,6 +219,7 @@
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/api_client.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/vendor/chartjs/chart.umd.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/vendor/canvas2svg/canvas2svg.min.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat_markdown.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/table_tools.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/show_benchmarks.js') }}" defer></script>

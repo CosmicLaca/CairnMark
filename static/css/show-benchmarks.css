@@ -339,6 +339,49 @@
     height: 3600px;
 }
 
+.benchmark-chart-export-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    padding: 0.35rem 0.45rem;
+    border-top: 1px solid var(--line);
+    color: #537e76;
+    font-size: 0.72rem;
+}
+
+.benchmark-chart-export-footer[hidden] {
+    display: none !important;
+}
+
+.benchmark-chart-export-footer span {
+    margin-right: auto;
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+}
+
+.benchmark-chart-export-footer button {
+    padding: 0.18rem 0.38rem;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: #438f81;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.benchmark-chart-export-footer button:hover,
+.benchmark-chart-export-footer button:focus-visible {
+    color: #256b60;
+    background: rgba(37, 107, 96, 0.12);
+}
+
+.benchmark-chart-export-footer button:focus-visible {
+    outline: 2px solid rgba(37, 107, 96, 0.45);
+    outline-offset: 1px;
+}
+
 .benchmark-chart-status[hidden],
 .benchmark-chart-canvas[hidden],
 .benchmark-table-view[hidden] {

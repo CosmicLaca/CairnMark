@@ -309,6 +309,7 @@ This branch is used only for `open` items with one or more `key_points`.
 - **Quality** uses evaluation scores. **Speed** converts response time to a relative speed percentage, where the fastest displayed result is `100%`. Either metric or both may be shown.
 - Switch between average and median aggregation. The table uses the same selected scopes, metrics, and aggregation as the charts.
 - In the table, quality winners are bold dark red and speed winners are bold dark blue. Summary-column best values are underlined.
+- Charts can be saved as true-vector **SVG** with editable text or as 80%-quality **JPG** at 1200 pixels wide while preserving the chart's aspect ratio.
 - Table results can be saved as **PDF**, **DOC**, **XLS**, or **MD**.
 
 ---
