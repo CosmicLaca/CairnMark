@@ -70,11 +70,11 @@ class HomeDashboardService:
                     }
                 )
 
-        fastest = self._best_model(
+        fastest = self._rank_models(
             active_models,
             "average_tokens_per_second",
         )
-        highest_quality = self._best_model(active_models, "quality_score")
+        highest_quality = self._rank_models(active_models, "quality_score")
         return {
             "supported_provider_count": len(cards),
             "configured_provider_count": len(rows),
@@ -87,24 +87,48 @@ class HomeDashboardService:
         }
 
     @staticmethod
-    def _best_model(models, metric):
+    def _rank_models(models, metric, limit=3):
+        """Return the strongest models for one measured metric."""
         candidates = []
         for model in models:
             value = model.get(metric)
             if isinstance(value, (int, float)) and math.isfinite(value) and value > 0:
                 candidates.append((float(value), model))
-        if not candidates:
-            return None
-        value, model = max(candidates, key=lambda item: item[0])
-        return {
-            "label": model["label"],
-            "value": round(value, 2),
-            "samples": int(
-                model.get("responses")
-                if metric == "average_tokens_per_second"
-                else model.get("quality_votes", 0)
-            ),
-        }
+        candidates.sort(key=lambda item: (-item[0], item[1]["label"].casefold()))
+        ranked = []
+        for value, model in candidates[:limit]:
+            entry = {
+                "label": model["label"],
+                "value": round(value, 2),
+                "samples": int(
+                    model.get("responses", 0) or 0
+                    if metric == "average_tokens_per_second"
+                    else model.get("quality_votes", 0) or 0
+                ),
+            }
+            if metric == "average_tokens_per_second":
+                entry["speed_tier"] = model.get("speed_tier", "")
+                entry["median_ratio"] = round(
+                    float(model.get("median_ratio", 0) or 0),
+                    2,
+                )
+            else:
+                star_value = min(
+                    5.0,
+                    max(0.0, math.floor(value * 2 + 0.5) / 2),
+                )
+                entry["star_value"] = star_value
+                half_steps = int(star_value * 2)
+                entry["star_states"] = [
+                    "full"
+                    if index * 2 + 2 <= half_steps
+                    else "half"
+                    if index * 2 + 1 <= half_steps
+                    else "empty"
+                    for index in range(5)
+                ]
+            ranked.append(entry)
+        return ranked
 
     def _chat_summary(self):
         summaries = self.chats.saved_chat_summaries()

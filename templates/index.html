@@ -1,5 +1,27 @@
 {% extends "base.html" %}
 
+{% macro home_speedometer(model) -%}
+  {% if model.speed_tier %}
+    {% set tooltip = '%.2f'|format(model.value) ~ ' tokens/s · ' ~ '%.2f'|format(model.median_ratio) ~ '× median · ' ~ model.samples ~ ' replies' %}
+    <span class="home-speedometer" title="{{ tooltip }}" aria-label="{{ tooltip }}">
+      <img src="{{ url_for('static', filename='icons/speed-' ~ model.speed_tier ~ '.svg') }}" alt="" aria-hidden="true" draggable="false">
+    </span>
+  {% else %}
+    <span class="home-speedometer is-unavailable" aria-hidden="true"></span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro home_quality_stars(model) -%}
+  <span class="home-stars" aria-label="{{ model.star_value }} out of 5 stars">
+    {% for state in model.star_states %}
+      <span class="home-star{{ ' is-' ~ state if state != 'empty' else '' }}" aria-hidden="true">
+        <span class="home-star-base">★</span>
+        <span class="home-star-fill">★</span>
+      </span>
+    {% endfor %}
+  </span>
+{%- endmacro %}
+
 {% block styles %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
 {% endblock %}
@@ -55,7 +77,7 @@
     </div>
   </section>
 
-  <section class="home-section" aria-labelledby="home-models-title">
+  <section class="home-section home-section-models" aria-labelledby="home-models-title">
     <header class="home-section-heading">
       <div>
         <span class="home-eyebrow">Models</span>
@@ -88,8 +110,24 @@
           <article>
             <span>Fastest measured</span>
             {% if home_models.fastest %}
-              <strong>{{ home_models.fastest.label }}</strong>
-              <small>{{ home_models.fastest.value }} tok/s · {{ home_models.fastest.samples }} samples</small>
+              {% set fastest_winner = home_models.fastest[0] %}
+              <div class="home-ranking-winner-line">
+                <strong class="home-ranking-winner">{{ fastest_winner.label }}</strong>
+                {{ home_speedometer(fastest_winner) }}
+              </div>
+              <small>{{ fastest_winner.value }} tok/s · {{ fastest_winner.samples }} samples</small>
+              {% if home_models.fastest|length > 1 %}
+                <div class="home-ranking-list">
+                  {% for model in home_models.fastest[1:] %}
+                    <div class="home-ranking-row">
+                      <span>{{ "%02d"|format(loop.index + 1) }}</span>
+                      <strong title="{{ model.label }}">{{ model.label }}</strong>
+                      {{ home_speedometer(model) }}
+                      <small>{{ model.value }} tok/s</small>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
             {% else %}
               <strong>Waiting for usage data</strong>
               <small>Speed appears after measured responses.</small>
@@ -98,8 +136,24 @@
           <article>
             <span>Highest quality</span>
             {% if home_models.highest_quality %}
-              <strong>{{ home_models.highest_quality.label }}</strong>
-              <small>{{ home_models.highest_quality.value }}% · {{ home_models.highest_quality.samples }} ratings</small>
+              {% set quality_winner = home_models.highest_quality[0] %}
+              <strong class="home-ranking-winner">{{ quality_winner.label }}</strong>
+              <div class="home-quality-rating">
+                {{ home_quality_stars(quality_winner) }}
+                <small>{{ quality_winner.value }}/5 · {{ quality_winner.samples }} ratings</small>
+              </div>
+              {% if home_models.highest_quality|length > 1 %}
+                <div class="home-ranking-list">
+                  {% for model in home_models.highest_quality[1:] %}
+                    <div class="home-ranking-row home-quality-row">
+                      <span>{{ "%02d"|format(loop.index + 1) }}</span>
+                      <strong title="{{ model.label }}">{{ model.label }}</strong>
+                      {{ home_quality_stars(model) }}
+                      <small>{{ model.value }}/5</small>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
             {% else %}
               <strong>Waiting for ratings</strong>
               <small>Quality appears after model feedback.</small>
@@ -119,7 +173,7 @@
     </p>
   </section>
 
-  <section class="home-section" aria-labelledby="home-chats-title">
+  <section class="home-section home-section-chats" aria-labelledby="home-chats-title">
     <header class="home-section-heading">
       <div>
         <span class="home-eyebrow">Conversations</span>
@@ -142,7 +196,7 @@
     {% endif %}
   </section>
 
-  <section class="home-section" aria-labelledby="home-benchmarks-title">
+  <section class="home-section home-section-benchmarks" aria-labelledby="home-benchmarks-title">
     <header class="home-section-heading">
       <div>
         <span class="home-eyebrow">Benchmarks</span>
@@ -200,7 +254,7 @@
   </section>
 
   {% if home_benchmarks.charts %}
-    <section class="home-section" aria-labelledby="home-charts-title">
+    <section class="home-section home-section-charts" aria-labelledby="home-charts-title">
       <header class="home-section-heading">
         <div>
           <span class="home-eyebrow">Latest results</span>

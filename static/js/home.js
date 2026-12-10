@@ -13,6 +13,19 @@
     return;
   }
 
+  const dashboard = document.querySelector(".home-dashboard");
+  const chartPalette = () => {
+    const styles = window.getComputedStyle(dashboard);
+    return {
+      quality: styles.getPropertyValue("--home-quality-fill").trim(),
+      qualityBorder: styles.getPropertyValue("--home-teal").trim(),
+      speed: styles.getPropertyValue("--home-speed-fill").trim(),
+      speedBorder: styles.getPropertyValue("--home-blue").trim(),
+      text: styles.getPropertyValue("--home-chart-text").trim(),
+      grid: styles.getPropertyValue("--home-chart-grid").trim(),
+    };
+  };
+
   const charts = [];
   document.querySelectorAll("[data-home-benchmark-chart]").forEach((canvas) => {
     const index = Number.parseInt(canvas.dataset.homeBenchmarkChart, 10);
@@ -22,22 +35,25 @@
     }
 
     const datasets = [];
+    const palette = chartPalette();
     if (chartData.quality.some((value) => value !== null)) {
       datasets.push({
         label: "Quality",
         data: chartData.quality,
-        backgroundColor: "rgba(106, 145, 46, 0.78)",
-        borderColor: "rgb(82, 116, 34)",
+        backgroundColor: palette.quality,
+        borderColor: palette.qualityBorder,
         borderWidth: 1,
+        homeMetric: "quality",
       });
     }
     if (chartData.speed.some((value) => value !== null)) {
       datasets.push({
         label: "Speed",
         data: chartData.speed,
-        backgroundColor: "rgba(50, 124, 120, 0.68)",
-        borderColor: "rgb(36, 98, 95)",
+        backgroundColor: palette.speed,
+        borderColor: palette.speedBorder,
         borderWidth: 1,
+        homeMetric: "speed",
       });
     }
 
@@ -64,7 +80,7 @@
             labels: {
               boxHeight: 8,
               boxWidth: 16,
-              color: "#52605c",
+              color: palette.text,
               font: { family: "sans-serif", size: 11 },
             },
           },
@@ -80,7 +96,7 @@
           x: {
             grid: { display: false },
             ticks: {
-              color: "#52605c",
+              color: palette.text,
               maxRotation: 35,
               minRotation: 0,
               callback(value) {
@@ -93,16 +109,37 @@
             beginAtZero: true,
             max: 100,
             ticks: {
-              color: "#52605c",
+              color: palette.text,
               callback(value) {
                 return `${value}%`;
               },
             },
-            grid: { color: "rgba(82, 96, 92, 0.12)" },
+            grid: { color: palette.grid },
           },
         },
       },
     }));
+  });
+
+  const themeSelector = document.querySelector('[aria-label="Interface template"]');
+  themeSelector?.addEventListener("change", () => {
+    window.setTimeout(() => {
+      const palette = chartPalette();
+      charts.forEach((chart) => {
+        chart.data.datasets.forEach((dataset) => {
+          const quality = dataset.homeMetric === "quality";
+          dataset.backgroundColor = quality ? palette.quality : palette.speed;
+          dataset.borderColor = quality
+            ? palette.qualityBorder
+            : palette.speedBorder;
+        });
+        chart.options.plugins.legend.labels.color = palette.text;
+        chart.options.scales.x.ticks.color = palette.text;
+        chart.options.scales.y.ticks.color = palette.text;
+        chart.options.scales.y.grid.color = palette.grid;
+        chart.update("none");
+      });
+    }, 0);
   });
 
   document.addEventListener("cairnmark:navigation-before", () => {
