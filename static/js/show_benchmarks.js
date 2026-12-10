@@ -20,6 +20,8 @@
     const chartStatus = document.querySelector("[data-chart-status]");
     const chartContainer = document.querySelector("[data-chart-canvas-container]");
     const chartCanvas = document.querySelector("[data-benchmark-chart]");
+    const tableContainer = document.querySelector("[data-benchmark-table-container]");
+    const tableContent = document.querySelector("[data-benchmark-table]");
     const chartScope = document.querySelector("[data-chart-scope]");
     const chartScopeOptions = document.querySelector("[data-chart-scope-options]");
     const modelLegend = document.querySelector("[data-model-legend]");
@@ -117,6 +119,7 @@
             chartStatus.hidden = false;
         }
         if (chartContainer) chartContainer.hidden = true;
+        if (tableContainer) tableContainer.hidden = true;
         if (modelLegend) modelLegend.hidden = true;
         modelLegendItems?.replaceChildren();
     };
@@ -509,8 +512,81 @@
         return Math.min(0.63, (scopeToneAssignments.get(scope) || 0) * 0.09);
     };
 
+    const escapeMarkdownCell = (value) => String(value ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/([`*_])/g, "\\$1")
+        .replace(/\|/g, "\\|")
+        .replace(/\r?\n/g, " ");
+
+    const formatTableNumber = (value) => {
+        if (!Number.isFinite(value)) return "—";
+        return Number.isInteger(value)
+            ? String(value)
+            : value.toFixed(2).replace(/\.0+$/, "").replace(/(\.\d*[1-9])0+$/, "$1");
+    };
+
+    const renderBenchmarkTable = ({
+        scopeSeries,
+        modelNames,
+        qualitySelected,
+        speedSelected,
+        speedPercent,
+        aggregationLabel,
+    }) => {
+        if (!tableContainer || !tableContent || !window.CairnmarkMarkdown) return;
+        const columns = [];
+        const entriesByScope = new Map();
+        scopeSeries.forEach((series) => {
+            entriesByScope.set(
+                series.scope,
+                new Map(series.entries.map((entry) => [entry.model, entry]))
+            );
+            if (qualitySelected) {
+                columns.push({
+                    label: `${series.label} · ${aggregationLabel} quality (%)`,
+                    scope: series.scope,
+                    metric: "quality",
+                });
+            }
+            if (speedSelected) {
+                columns.push({
+                    label: `${series.label} · ${aggregationLabel} speed (%)`,
+                    scope: series.scope,
+                    metric: "speed",
+                });
+            }
+        });
+        const headers = ["Model", ...columns.map((column) => column.label)];
+        const lines = [
+            `| ${headers.map(escapeMarkdownCell).join(" | ")} |`,
+            `| --- | ${columns.map(() => "---:").join(" | ")} |`,
+        ];
+        modelNames.forEach((model) => {
+            const values = columns.map((column) => {
+                const entry = entriesByScope.get(column.scope)?.get(model);
+                if (!entry) return "—";
+                if (column.metric === "quality") {
+                    return formatTableNumber(entry.quality);
+                }
+                return entry.responseTime === null || entry.responseTime === undefined
+                    ? "—"
+                    : formatTableNumber(speedPercent(entry.responseTime));
+            });
+            lines.push(
+                `| ${[model, ...values].map(escapeMarkdownCell).join(" | ")} |`
+            );
+        });
+        tableContent.innerHTML = window.CairnmarkMarkdown.render(lines.join("\n"));
+        tableContainer.hidden = false;
+        window.requestAnimationFrame(() => {
+            window.CairnmarkTableTools?.balance(tableContent);
+        });
+    };
+
     const renderChart = () => {
         destroyChart();
+        if (tableContainer) tableContainer.hidden = true;
+        tableContent?.replaceChildren();
         const qualitySelected = selectedMetrics.has("quality");
         const speedSelected = selectedMetrics.has("speed");
         const circular = selectedChartType === "doughnut";
@@ -521,6 +597,7 @@
         const mixed = selectedChartType === "mixed";
         const scatter = selectedChartType === "scatter";
         const bubble = selectedChartType === "bubble";
+        const table = selectedChartType === "table";
         const pointChart = scatter || bubble;
         const columnChart = selectedChartType === "bar" || horizontal || stacked || mixed;
         const chartJsType = horizontal || stacked || mixed ? "bar" : selectedChartType;
@@ -689,6 +766,21 @@
                 );
             }
         });
+        if (table) {
+            renderBenchmarkTable({
+                scopeSeries,
+                modelNames,
+                qualitySelected,
+                speedSelected,
+                speedPercent,
+                aggregationLabel,
+            });
+            if (chartStatus) chartStatus.hidden = true;
+            if (chartContainer) chartContainer.hidden = true;
+            if (modelLegend) modelLegend.hidden = true;
+            modelLegendItems?.replaceChildren();
+            return;
+        }
         const columnDatasets = columnChart
             ? datasets.filter((dataset) => dataset.type !== "line")
             : [];
@@ -1074,6 +1166,10 @@
         });
     });
     closeButton?.addEventListener("click", () => closeResults(true));
+    results?.addEventListener("click", (event) => {
+        const exportButton = event.target.closest(".chat-table-export-btn");
+        if (exportButton) void window.CairnmarkTableTools?.exportFromButton(exportButton);
+    });
     document.addEventListener("cairnmark:navigation-before", () => {
         activeRequest?.abort();
         destroyChart();

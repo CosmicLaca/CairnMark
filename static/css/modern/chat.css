@@ -643,13 +643,6 @@ input:checked + .slider::before {
     background: #15263a;
 }
 
-.chat-content.markdown-content th,
-.prompt-modal-text.markdown-content th {
-    color: #edf7ff;
-    border-color: #3a5572;
-    background: #15263a;
-}
-
 .chat-search-bar {
     color: #d9e6f3;
     border-color: #304a67;

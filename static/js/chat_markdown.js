@@ -239,6 +239,7 @@
             return `@@INLINE${index}@@`;
         };
         let rendered = String(value)
+            .replace(/\\([\\`*_])/g, (_match, character) => protect(character))
             .replace(/`([^`]+)`/g, (_match, code) => {
                 if (/^https?:\/\/\S+$/i.test(code)) {
                     return protect(safeLink(`<code>${code}</code>`, code, {

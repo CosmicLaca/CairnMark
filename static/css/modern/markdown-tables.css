@@ -1,0 +1,6 @@
+.chat-content.markdown-content th,
+.prompt-modal-text.markdown-content th {
+    color: #edf7ff;
+    border-color: #3a5572;
+    background: #15263a;
+}

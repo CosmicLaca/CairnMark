@@ -4,6 +4,7 @@
   {{ themed_stylesheet('workspace-components.css') }}
   {{ themed_stylesheet('benchmark-common.css') }}
   {{ themed_stylesheet('benchmark-browser.css') }}
+  {{ themed_stylesheet('markdown-tables.css') }}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/show-benchmarks.css') }}">
 {% endblock %}
 
@@ -180,6 +181,12 @@
           </button>
         {% endfor %}
       </div>
+      <div class="benchmark-table-types" role="group" aria-label="Show results as a table">
+        <button class="benchmark-chart-type" type="button" data-chart-type="table" aria-pressed="false">
+          <img src="{{ url_for('static', filename='icons/chart-table.svg') }}" alt="" aria-hidden="true">
+          <span>Table</span>
+        </button>
+      </div>
     </div>
     <div class="benchmark-chart-scope" data-chart-scope hidden>
       <span class="benchmark-chart-scope-label">Results scope</span>
@@ -197,6 +204,9 @@
     <div class="benchmark-chart-canvas" data-chart-canvas-container hidden>
       <canvas data-benchmark-chart aria-label="Average benchmark score by model" role="img"></canvas>
     </div>
+    <div class="benchmark-table-view chat-message--assistant" data-benchmark-table-container hidden>
+      <div class="chat-content markdown-content" data-benchmark-table></div>
+    </div>
   </div>
 </section>
 {% endblock %}
@@ -204,5 +214,7 @@
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/api_client.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/vendor/chartjs/chart.umd.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/chat_markdown.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/table_tools.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/show_benchmarks.js') }}" defer></script>
 {% endblock %}

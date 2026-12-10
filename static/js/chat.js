@@ -1601,101 +1601,8 @@
         hideWebpagePreview();
     });
 
-    const boundedTableColumnShares = (widths, maxTextLengths) => {
-        const columnCount = widths.length;
-        if (columnCount < 2) return widths.map(() => 100);
-        const normalMinimum = 50 / columnCount;
-        const shortTextMinimum = 25 / columnCount;
-        const maximum = 200 / columnCount;
-        const minimums = widths.map((_width, index) => (
-            Number(maxTextLengths[index]) <= 4
-                ? shortTextMinimum
-                : normalMinimum
-        ));
-        const weights = widths.map((width) => Math.max(width, 1));
-        const totalWeight = weights.reduce((total, weight) => total + weight, 0);
-        const proportional = weights.map((weight) => 100 * weight / totalWeight);
-        const widestIndex = weights.reduce(
-            (widest, weight, index) => weight > weights[widest] ? index : widest,
-            0
-        );
-        const usesShortTextRange = proportional.some((share, index) => (
-            minimums[index] === shortTextMinimum && share < normalMinimum
-        ));
-        if (usesShortTextRange) {
-            const specialShares = proportional.map((share, index) => Math.min(
-                maximum,
-                Math.max(minimums[index], share)
-            ));
-            const remainingForWidest = 100 - specialShares.reduce(
-                (total, share, index) => (
-                    index === widestIndex ? total : total + share
-                ),
-                0
-            );
-            if (remainingForWidest >= minimums[widestIndex]) {
-                specialShares[widestIndex] = remainingForWidest;
-                return specialShares;
-            }
-        }
-        const shares = weights.map((weight, index) => Math.min(
-            maximum,
-            Math.max(minimums[index], 100 * weight / totalWeight)
-        ));
-        let difference = 100 - shares.reduce((total, share) => total + share, 0);
-        while (Math.abs(difference) > 0.0001) {
-            const increasing = difference > 0;
-            const eligible = shares.map((_share, index) => index).filter(
-                (index) => increasing
-                    ? shares[index] < maximum
-                    : shares[index] > minimums[index]
-            );
-            if (!eligible.length) break;
-            const eligibleWeight = eligible.reduce(
-                (total, index) => total + weights[index],
-                0
-            );
-            let applied = 0;
-            eligible.forEach((index) => {
-                const requested = Math.abs(difference) * (
-                    weights[index] / eligibleWeight
-                );
-                const capacity = increasing
-                    ? maximum - shares[index]
-                    : shares[index] - minimums[index];
-                const adjustment = Math.min(requested, capacity);
-                shares[index] += increasing ? adjustment : -adjustment;
-                applied += adjustment;
-            });
-            if (applied <= 0.0001) break;
-            difference += increasing ? -applied : applied;
-        }
-        return shares;
-    };
-
     const balanceAssistantTables = (root) => {
-        root.querySelectorAll(
-            ".markdown-table-wrap table:not([data-balanced-columns])"
-        ).forEach((table) => {
-            const cells = Array.from(table.rows[0]?.cells || []);
-            if (cells.length < 2) return;
-            const widths = cells.map((cell) => cell.getBoundingClientRect().width);
-            if (!widths.every((width) => width > 0)) return;
-            const maxTextLengths = cells.map((_cell, columnIndex) => Math.max(
-                ...Array.from(table.rows).map((row) => (
-                    row.cells[columnIndex]?.textContent || ""
-                ).trim().length)
-            ));
-            const colgroup = document.createElement("colgroup");
-            boundedTableColumnShares(widths, maxTextLengths).forEach((share) => {
-                const column = document.createElement("col");
-                column.style.width = `${share.toFixed(4)}%`;
-                colgroup.appendChild(column);
-            });
-            table.prepend(colgroup);
-            table.dataset.balancedColumns = "true";
-            table.classList.add("markdown-table-balanced");
-        });
+        window.CairnmarkTableTools.balance(root);
     };
 
     const hydrateAssistantMedia = (root) => {
@@ -9759,58 +9666,6 @@
         return "saved";
     };
 
-    const saveBlobWithPicker = async (blob, suggestedName, types) => {
-        if (typeof window.showSaveFilePicker === "function") {
-            try {
-                const handle = await window.showSaveFilePicker({ suggestedName, types });
-                const writable = await handle.createWritable();
-                await writable.write(blob);
-                await writable.close();
-                return "saved";
-            } catch (error) {
-                if (error?.name === "AbortError") return "cancelled";
-                throw error;
-            }
-        }
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = suggestedName;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
-        return "saved";
-    };
-
-    const extractTableExportData = (table) => {
-        const headers = Array.from(table.querySelectorAll("thead th")).map((cell) =>
-            (cell.textContent || "").trim()
-        );
-        const aligns = Array.from(table.querySelectorAll("thead th")).map((cell) => {
-            if (cell.classList.contains("markdown-table-align-right")) return "right";
-            if (cell.classList.contains("markdown-table-align-center")) return "center";
-            return "left";
-        });
-        const rows = Array.from(table.querySelectorAll("tbody tr")).map((tr) =>
-            Array.from(tr.querySelectorAll("td")).map((cell) => (cell.textContent || "").trim())
-        );
-        return { headers, rows, aligns };
-    };
-
-    const tableToMarkdown = ({ headers, rows, aligns }) => {
-        const esc = (value) => String(value || "").replace(/\|/g, "\\|").replace(/\n/g, " ");
-        const alignMark = (align) => {
-            if (align === "right") return "---:";
-            if (align === "center") return ":---:";
-            return "---";
-        };
-        const headerLine = `| ${headers.map(esc).join(" | ")} |`;
-        const sepLine = `| ${(aligns.length ? aligns : headers.map(() => "left")).map(alignMark).join(" | ")} |`;
-        const body = rows.map((row) => `| ${headers.map((_h, i) => esc(row[i] || "")).join(" | ")} |`);
-        return [headerLine, sepLine, ...body].join("\n");
-    };
-
     const stripLeakedThinkTags = (value) => String(value || "")
         .replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, "")
         .replace(/<thinking\b[^>]*>[\s\S]*?<\/thinking>/gi, "")
@@ -10200,52 +10055,7 @@
 
         const tableExportBtn = event.target.closest(".chat-table-export-btn");
         if (tableExportBtn) {
-            const wrap = tableExportBtn.closest(".markdown-table-wrap");
-            const table = wrap ? wrap.querySelector("table") : null;
-            if (!table) return;
-            const format = (tableExportBtn.dataset.tableExport || "").toLowerCase();
-            const data = extractTableExportData(table);
-            const oldTitle = tableExportBtn.title;
-            tableExportBtn.disabled = true;
-            try {
-                const extMap = { pdf: "pdf", docx: "rtf", xls: "xls", md: "md" };
-                const mimeMap = {
-                    pdf: "application/pdf",
-                    docx: "application/rtf",
-                    xls: "application/vnd.ms-excel",
-                    md: "text/markdown",
-                };
-                const ext = extMap[format] || "txt";
-                const suggestedName = `table.${ext}`;
-                let blob;
-                if (format === "md") {
-                    blob = new Blob([tableToMarkdown(data)], { type: mimeMap.md });
-                } else {
-                    const resp = await fetch("/chat/export_table", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ format, ...data }),
-                    });
-                    if (!resp.ok) {
-                        let message = "Export failed";
-                        try {
-                            const payload = await resp.json();
-                            message = payload.error || message;
-                        } catch (_) {}
-                        throw new Error(message);
-                    }
-                    blob = await resp.blob();
-                }
-                const types = [{ description: format.toUpperCase(), accept: { [mimeMap[format] || "application/octet-stream"]: [`.${ext}`] } }];
-                await saveBlobWithPicker(blob, suggestedName, types);
-            } catch (error) {
-                if (error?.name !== "AbortError") {
-                    tableExportBtn.title = "Export failed";
-                    setTimeout(() => { tableExportBtn.title = oldTitle; }, 1500);
-                }
-            } finally {
-                tableExportBtn.disabled = false;
-            }
+            await window.CairnmarkTableTools.exportFromButton(tableExportBtn);
             return;
         }
 

@@ -64,6 +64,13 @@
     gap: 8px;
 }
 
+.benchmark-table-types {
+    display: flex;
+    align-items: center;
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+}
+
 .benchmark-metric-types,
 .benchmark-aggregation-types {
     display: flex;
@@ -333,8 +340,19 @@
 }
 
 .benchmark-chart-status[hidden],
-.benchmark-chart-canvas[hidden] {
+.benchmark-chart-canvas[hidden],
+.benchmark-table-view[hidden] {
     display: none !important;
+}
+
+.benchmark-table-view {
+    min-height: 320px;
+    padding: 22px;
+}
+
+.benchmark-table-view .chat-content.markdown-content {
+    width: 100%;
+    max-width: 100%;
 }
 
 @media (max-width: 720px) {
@@ -350,6 +368,13 @@
 
     .benchmark-chart-types {
         justify-content: flex-start;
+    }
+
+    .benchmark-table-types {
+        justify-content: flex-start;
+        padding: 10px 0 0;
+        border-top: 1px solid var(--line);
+        border-left: 0;
     }
 
     .benchmark-metric-types,

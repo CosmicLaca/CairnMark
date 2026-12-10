@@ -4,6 +4,7 @@
 
 {% block styles %}
   {{ themed_stylesheet('workspace-components.css') }}
+  {{ themed_stylesheet('markdown-tables.css') }}
   {{ themed_stylesheet('chat.css') }}
 {% endblock %}
 
@@ -1807,6 +1808,7 @@
   <script src="{{ url_for('static', filename='js/model_threat_detection_badge.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat_attachment_preferences.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat_markdown.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/table_tools.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat_media.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat_context.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/model_select_filter.js') }}" defer></script>
