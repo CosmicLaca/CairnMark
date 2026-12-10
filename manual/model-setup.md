@@ -18,7 +18,7 @@ model are enabled.
 | --- | --- | --- |
 | Local multi-model | llama.cpp | Reads the live catalog and saves individual model switches |
 | Local single-model | vLLM | Saves the endpoint and reads the currently loaded model live |
-| Hosted APIs | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | Uses an API key to read the provider catalog and save model switches |
+| Hosted APIs | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | Uses an API key to read the provider catalog and save model switches; selected providers can alternatively use an installed CLI |
 | Custom | Any compatible local endpoint | Reads an OpenAI-compatible `/v1/models` catalog |
 
 The **Model providers** selector filters the setup cards. The selected filter is
@@ -65,6 +65,50 @@ unreachable, CairnMark turns it off so an unavailable model cannot remain
 active accidentally.
 
 <img src="./setup-models-04.jpg" width="600px" alt="Model setup workspace"> 
+
+### Use an installed provider CLI
+
+OpenAI, Anthropic, Google Gemini, OpenCode, and Grok can run through their
+locally installed command-line clients instead of CairnMark sending direct API
+requests. The supported commands are `codex`, `claude`, `gemini`, `opencode`,
+and `grok`, respectively.
+
+1. Install, authenticate, and configure the provider's CLI outside CairnMark.
+2. Open that provider's **Configure provider** dialog.
+3. In the **Read Models** area, turn on **Via CLI**.
+4. Select **Read Models**, review the CLI-provided model entry or entries, and
+   select **Save Configuration**.
+5. Enable the provider normally.
+
+CairnMark checks whether the corresponding executable is available. The switch
+shows **CLI installed** when it can be used; otherwise it remains disabled and
+shows **CLI not installed**. CLI availability also determines whether a saved
+CLI provider can report as online and be enabled.
+
+While **Via CLI** is on:
+
+- CairnMark ignores its API-key input and uses the CLI's own authentication and
+  configuration. A previously saved CairnMark API key is retained for later
+  direct-API use but is not passed to the CLI process.
+- **Read Models** reads from the installed client. Codex, Claude, and Gemini use
+  the model found in their local configuration, or expose **Client-configured
+  default** when no explicit model is found. OpenCode and Grok can return their
+  available CLI model lists.
+- The returned entries use CairnMark's normal model switches. Enable the models
+  that should appear in selectors; **Client-configured default** represents the
+  model choice managed entirely by the provider client.
+- Model selectors identify the transport explicitly, for example
+  `OpenCode.CLI::model-name` or `OpenAI.CLI::Client-configured default`.
+- Chat, benchmark creation, benchmark runs, and model-based evaluation use the
+  CLI transport whenever the selected provider is saved in CLI mode.
+
+Turn **Via CLI** off, read the API catalog again, and save to return to direct
+API-key mode. The two transports share one provider-level on/off state, but the
+saved transport choice determines which catalog and execution path CairnMark
+uses.
+
+CLI mode currently supports text requests only. CairnMark attachments and
+CairnMark MCP tool calls are not available through these CLI adapters.
 
 ### Local endpoint examples
 
@@ -176,3 +220,16 @@ Provider errors are intentionally summarized without exposing secrets. Verify
 the key belongs to the selected provider; for example, a Groq key is not an xAI
 Grok key. Check billing or usage permissions in the provider dashboard when the
 key is accepted but catalog access is denied.
+
+### A CLI provider cannot read models or run a request
+
+- Confirm the CLI is available on `PATH` and the setup dialog reports
+  **CLI installed**.
+- Run the provider client directly and confirm it is authenticated and can
+  complete a request with its current local configuration.
+- Reopen the provider setup, select **Read Models**, and save the refreshed CLI
+  catalog.
+- If CairnMark shows **Client-configured default**, change the model in the
+  provider CLI configuration when a different model is required.
+- Turn off **Via CLI** and save an API-key configuration when direct API access
+  is preferred.
