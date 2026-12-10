@@ -371,6 +371,7 @@ input:checked + .slider::before {
 }
 
 .modal .model-input-shell,
+.modal .read-models-cli-control,
 .modal .model-search-shell {
     color: #d9e6f3;
     border-color: #3a5572;
@@ -413,6 +414,14 @@ input:checked + .slider::before {
 
 .modal .field-description {
     color: #aabacd;
+}
+
+.modal .read-models-cli-control small {
+    color: #aabacd;
+}
+
+.modal .read-models-cli-control strong {
+    color: #d9e6f3;
 }
 
 .category-tab.provider-tab > span {

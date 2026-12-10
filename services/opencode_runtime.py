@@ -34,6 +34,52 @@ class OpenCodeRuntimeClient:
         """Return whether the OpenCode executable is available to Cairnmark."""
         return bool(self._find_executable())
 
+    def list_models(self, timeout=60):
+        """Return model identifiers visible to the installed OpenCode CLI."""
+        executable = self._find_executable()
+        if not executable:
+            raise OpenCodeRuntimeError(
+                "OpenCode CLI is not installed or is unavailable on PATH"
+            )
+        environment = os.environ.copy()
+        environment.pop("OPENCODE_API_KEY", None)
+        creation_flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+        try:
+            result = self.runner(
+                [executable, "models"],
+                cwd=str(self.working_directory),
+                env=environment,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=timeout,
+                check=False,
+                creationflags=creation_flags,
+            )
+        except subprocess.TimeoutExpired as error:
+            raise OpenCodeRuntimeError(
+                "OpenCode model discovery timed out"
+            ) from error
+        except OSError as error:
+            raise OpenCodeRuntimeError(
+                "OpenCode runtime could not be started"
+            ) from error
+        models = sorted(
+            {
+                line.strip()
+                for line in str(result.stdout or "").splitlines()
+                if line.strip() and "/" in line
+            },
+            key=str.casefold,
+        )
+        if result.returncode != 0 or not models:
+            message = str(result.stderr or "").strip()
+            raise OpenCodeRuntimeError(
+                message or "OpenCode did not return any available models"
+            )
+        return models
+
     def _find_executable(self):
         """Locate OpenCode through PATH or its standard user installation."""
         executable = self.executable_finder("opencode")
@@ -141,8 +187,8 @@ class OpenCodeRuntimeClient:
         except (OSError, subprocess.TimeoutExpired):
             pass
 
-    def complete(self, messages, timeout=300):
-        """Return a completion using OpenCode's own auth and default model."""
+    def complete(self, model, messages, timeout=300):
+        """Return a completion using OpenCode's auth and selected model."""
         executable = self._find_executable()
         if not executable:
             raise OpenCodeRuntimeError(
@@ -174,6 +220,8 @@ class OpenCodeRuntimeClient:
                 "none",
                 "--agent",
                 "plan",
+                "--model",
+                str(model),
                 "--file",
                 str(prompt_path),
                 (

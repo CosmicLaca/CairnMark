@@ -124,10 +124,10 @@
         const providerAction = setupButton.closest('.provider-action-bar');
         const providerToggle = providerAction?.querySelector('[data-provider-toggle]');
         const providerStatus = providerAction?.querySelector('[data-provider-status]');
-        const opencodeCliToggle = providerAction?.querySelector(
+        const opencodeCliToggle = modal.querySelector(
             '[data-opencode-cli-toggle]',
         );
-        const opencodeCliAvailability = providerAction?.querySelector(
+        const opencodeCliAvailability = modal.querySelector(
             '[data-opencode-cli-availability]',
         );
         const providerTabStatus = document.querySelector(
@@ -141,6 +141,7 @@
                     ip: modal.dataset.providerEndpoint,
                     port: '443',
                     api_key: apiKeyInput.value.trim(),
+                    via_cli: Boolean(opencodeCliToggle?.checked),
                 };
             }
             return {
@@ -163,7 +164,10 @@
             }
             if (providerModelName) {
                 const name = models.length > 0
-                    ? modelDisplayLabel(models[0], apiProvider)
+                    ? modelDisplayLabel(
+                        models[0],
+                        apiProvider && !opencodeCliToggle?.checked,
+                    )
                     : 'Setup required';
                 providerModelName.textContent = name;
                 providerModelName.title = name;
@@ -175,10 +179,10 @@
             providerToggle.disabled = !status.can_enable;
             if (opencodeCliToggle) {
                 const cliAvailable = Boolean(status.cli_available);
-                opencodeCliToggle.checked = cliAvailable && Boolean(status.via_cli);
+                opencodeCliToggle.checked = Boolean(status.via_cli);
                 opencodeCliToggle.disabled = !cliAvailable;
                 opencodeCliAvailability.textContent = cliAvailable
-                    ? (status.configured ? 'CLI installed' : 'Setup required')
+                    ? 'CLI installed'
                     : 'CLI not installed';
             }
             providerAction.classList.toggle('is-online', Boolean(status.online));
@@ -217,7 +221,7 @@
                 const name = status.model_name
                     ? modelDisplayLabel(
                         {name: status.model_name, size_gb: status.size_gb},
-                        apiProvider,
+                        apiProvider && !status.via_cli,
                     )
                     : (status.configured ? 'Server offline' : 'Setup required');
                 providerModelName.textContent = name;
@@ -321,7 +325,9 @@
                 nameShell.className = 'model-name-shell';
                 const nameElement = document.createElement('span');
                 nameElement.className = 'model-name-text';
-                nameElement.textContent = modelDisplayLabel(model, apiProvider);
+                const showApiSource = apiProvider
+                    && !opencodeCliToggle?.checked;
+                nameElement.textContent = modelDisplayLabel(model, showApiSource);
                 nameShell.appendChild(nameElement);
                 if (model.modalities && typeof model.modalities === 'object') {
                     MODALITY_ICONS.forEach((icon) => {
@@ -368,7 +374,7 @@
                     switchLabel.className = 'switch';
                     switchLabel.setAttribute(
                         'aria-label',
-                        `Enable ${modelDisplayLabel(model, apiProvider)}`,
+                        `Enable ${modelDisplayLabel(model, showApiSource)}`,
                     );
 
                     const toggle = document.createElement('input');
@@ -453,15 +459,21 @@
                         apiKeyInput.placeholder = 'Managed by OpenCode CLI';
                     }
                 }
-                readModelsButton.disabled = Boolean(data.via_cli);
+                if (opencodeCliToggle) {
+                    opencodeCliToggle.checked = Boolean(data.via_cli);
+                    opencodeCliToggle.disabled = !data.cli_available;
+                    opencodeCliAvailability.textContent = data.cli_available
+                        ? 'CLI installed'
+                        : 'CLI not installed';
+                }
+                readModelsButton.disabled = false;
                 if (singleModel && data.ip && data.port) {
                     await readModelsFromServer(true);
                 } else {
                     const models = displayModels(data.models, 'saved');
                     updateProviderSummary(models, data.models_count, data.enabled_count);
                     if (data.via_cli) {
-                        modelCount.textContent = '1 model · managed by OpenCode CLI';
-                        saveButton.disabled = true;
+                        modelCount.textContent = `${data.models_count} models · OpenCode CLI`;
                     }
                 }
             } catch (error) {
@@ -491,7 +503,7 @@
                 });
                 const models = displayModels(
                     responseData.data || responseData,
-                    'server',
+                    connection.via_cli ? 'OpenCode CLI' : 'server',
                 );
                 if (singleModel) {
                     updateProviderSummary(models, models.length, models.length);
@@ -499,17 +511,22 @@
             } catch (error) {
                 console.error(`Error fetching ${providerLabel} models:`, error);
                 if (!silent) {
+                    const recoveryHint = connection.via_cli
+                        ? 'Check that OpenCode CLI is installed and configured.\n\n'
+                        : (apiProvider
+                            ? 'Check the key type, permissions, billing, and provider status.\n\n'
+                            : `Please ensure it is available at ${connection.ip}:${connection.port}/v1/models.\n\n`);
                     alert(
                         `Failed to fetch models from ${providerLabel}. `
-                        + (apiProvider
-                            ? 'Check the key type, permissions, billing, and provider status.\n\n'
-                            : `Please ensure it is available at ${connection.ip}:${connection.port}/v1/models.\n\n`)
+                        + recoveryHint
                         + `Error details: ${error.message}`,
                     );
                 }
             } finally {
                 readModelsButton.disabled = false;
-                const source = apiProvider ? `Query ${providerLabel}` : 'Query local server';
+                const source = connection.via_cli
+                    ? 'Query OpenCode CLI'
+                    : (apiProvider ? `Query ${providerLabel}` : 'Query local server');
                 readModelsButton.innerHTML = `<span aria-hidden="true">↻</span><span><small>${source}</small><strong>Read Models</strong></span>`;
             }
         }
@@ -555,9 +572,12 @@
                 }
                 if (apiKeyInput) {
                     apiKeyInput.value = '';
-                    apiKeyInput.placeholder = result.has_api_key || connection.api_key
-                        ? 'Saved API key — leave blank to reuse'
-                        : (customProvider ? 'Optional API key' : 'Enter API key');
+                    apiKeyInput.disabled = Boolean(result.via_cli);
+                    apiKeyInput.placeholder = result.via_cli
+                        ? 'Managed by OpenCode CLI'
+                        : (result.has_api_key || connection.api_key
+                            ? 'Saved API key — leave blank to reuse'
+                            : (customProvider ? 'Optional API key' : 'Enter API key'));
                 }
                 setModalOpen(false);
                 if (newCustomProvider) {
@@ -586,7 +606,10 @@
                 return;
             }
             await loadSavedConfiguration();
-            (apiKeyInput || ipInput).focus();
+            const initialFocus = apiKeyInput?.disabled
+                ? (opencodeCliToggle || readModelsButton)
+                : (apiKeyInput || ipInput);
+            initialFocus?.focus();
         });
         closeButton.addEventListener('click', () => setModalOpen(false));
         cancelButton.addEventListener('click', () => setModalOpen(false));
@@ -618,20 +641,18 @@
             });
         }
         if (opencodeCliToggle) {
-            opencodeCliToggle.addEventListener('change', async () => {
-                const requestedState = opencodeCliToggle.checked;
-                opencodeCliToggle.disabled = true;
-                try {
-                    await api.json('/setup_models/opencode_cli_state', {
-                        method: 'POST',
-                        body: {enabled: requestedState},
-                    });
-                } catch (error) {
-                    console.error('Error changing OpenCode CLI state:', error);
-                    alert(error.message);
-                } finally {
-                    await refreshProviderStatus();
-                }
+            opencodeCliToggle.addEventListener('change', () => {
+                const cliMode = opencodeCliToggle.checked;
+                apiKeyInput.disabled = cliMode;
+                apiKeyInput.placeholder = cliMode
+                    ? 'Managed by OpenCode CLI'
+                    : 'Enter API key or leave blank to reuse the saved key';
+                modelList.hidden = false;
+                modelListItems.innerHTML = '<li>Read models from the selected source.</li>';
+                modelCount.textContent = cliMode
+                    ? 'CLI catalog not read'
+                    : 'API catalog not read';
+                saveButton.disabled = true;
             });
         }
 

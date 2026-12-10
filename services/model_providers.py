@@ -1158,8 +1158,6 @@ class ProviderCatalogClient:
 class ModelProviderService:
     """Coordinate provider rules, catalog access, and SQLite persistence."""
 
-    OPENCODE_CLI_MODEL = "cli-default"
-
     def __init__(
         self,
         catalog_client=None,
@@ -1183,6 +1181,7 @@ class ModelProviderService:
 
     def _opencode_runtime_completion(
         self,
+        model,
         messages,
         timeout,
         attachments=None,
@@ -1195,6 +1194,7 @@ class ModelProviderService:
             )
         try:
             return self.opencode_runtime.complete(
+                model,
                 messages,
                 timeout=timeout,
             )
@@ -1368,10 +1368,6 @@ class ModelProviderService:
             f"{entry['provider']}::{entry['model']}"
             for entry in entries
         }
-        cli_model = f"opencode::{self.OPENCODE_CLI_MODEL}"
-        if saved.startswith("opencode::") and cli_model in active:
-            self.models.model_selector_model(page, cli_model)
-            return cli_model
         return saved if saved in active else ""
 
     def save_model_selector_model(self, page, model_spec):
@@ -1410,9 +1406,14 @@ class ModelProviderService:
             and configuration
             and configuration.get("via_cli")
         ):
-            if model != self.OPENCODE_CLI_MODEL:
+            active_models = {
+                entry["model"]
+                for entry in self.active_models()
+                if entry["provider"] == "opencode"
+            }
+            if model not in active_models:
                 raise ProviderValidationError(
-                    "Select the OpenCode CLI configured model."
+                    "Select an enabled OpenCode CLI model."
                 )
             if not self.opencode_runtime.is_available():
                 raise ProviderOfflineError("OpenCode CLI is unavailable.")
@@ -1431,14 +1432,18 @@ class ModelProviderService:
         displayed_model = (
             model_display_name(spec, model_name) if spec else model_name
         )
-        if provider == "opencode" and model_name == self.OPENCODE_CLI_MODEL:
-            displayed_model = "OpenCode CLI default"
+        configuration = self.models.provider(provider)
+        cli_mode = (
+            provider == "opencode"
+            and configuration
+            and configuration.get("via_cli")
+        )
+        if cli_mode:
+            display_name = "OpenCode.CLI"
         label = f"{display_name}::{displayed_model}"
-        if provider == "opencode" and model_name == self.OPENCODE_CLI_MODEL:
-            label = f"{label} (CLI)"
-        elif spec is not None and not spec.local:
+        if not cli_mode and spec is not None and not spec.local:
             label = f"{label} (API)"
-        elif size_gb is not None:
+        elif not cli_mode and size_gb is not None:
             label = f"{label} ({size_gb} GB)"
         entry = {
             "provider": provider,
@@ -1471,28 +1476,13 @@ class ModelProviderService:
         one live model (vLLM) contribute that model only while the provider
         is enabled and its server is reachable.
         """
-        opencode = self.models.provider("opencode")
-        opencode_cli = bool(opencode and opencode.get("via_cli"))
         models = []
         for configuration in self.models.active():
-            if configuration["provider"] == "opencode" and opencode_cli:
-                continue
             models.append(
                 self._selector_entry(
                     configuration["provider"],
                     configuration["model"],
                     configuration.get("size_gb"),
-                )
-            )
-        if (
-            opencode_cli
-            and opencode.get("enabled")
-            and self.opencode_runtime.is_available()
-        ):
-            models.append(
-                self._selector_entry(
-                    "opencode",
-                    self.OPENCODE_CLI_MODEL,
                 )
             )
         for provider, spec in PROVIDER_SPECS.items():
@@ -1616,6 +1606,14 @@ class ModelProviderService:
 
     def fetch_models(self, provider, data):
         """Read a live model catalog without changing saved data."""
+        if provider == "opencode" and data.get("via_cli") is True:
+            try:
+                return [
+                    {"id": name, "name": name}
+                    for name in self.opencode_runtime.list_models()
+                ]
+            except OpenCodeRuntimeError as error:
+                raise ProviderCatalogError(str(error)) from error
         spec = None
         if provider == CUSTOM_PROVIDER_SENTINEL:
             custom_provider, display_name = self._custom_provider_identity(
@@ -1708,10 +1706,35 @@ class ModelProviderService:
             raise ProviderValidationError("Models must be a list")
         if any(not isinstance(model, dict) for model in models):
             raise ProviderValidationError("Every model must be an object")
-        connection = self.connection(provider, data, spec=spec)
+        cli_mode = provider == "opencode" and data.get("via_cli") is True
+        if cli_mode:
+            if not self.opencode_runtime.is_available():
+                raise ProviderValidationError("OpenCode CLI is unavailable")
+            try:
+                available_cli_models = set(
+                    self.opencode_runtime.list_models()
+                )
+            except OpenCodeRuntimeError as error:
+                raise ProviderCatalogError(str(error)) from error
+            submitted_cli_models = {
+                str(model.get("id") or model.get("name") or "")
+                for model in models
+            }
+            if not submitted_cli_models.issubset(available_cli_models):
+                raise ProviderValidationError(
+                    "Read the OpenCode CLI model catalog again"
+                )
+            saved = self.models.provider(provider)
+            connection = {
+                "ip": spec.fixed_endpoint,
+                "port": spec.fixed_port,
+                "api_key": saved.get("api_key") if saved else None,
+            }
+        else:
+            connection = self.connection(provider, data, spec=spec)
 
         live_models = None
-        if spec.single_live_model or spec.requires_api_key:
+        if not cli_mode and (spec.single_live_model or spec.requires_api_key):
             live_models = self._fetch_catalog(provider, connection)
 
         model_name = None
@@ -1748,6 +1771,8 @@ class ModelProviderService:
                 "custom": custom_display_name is not None,
             },
         )
+        if provider == "opencode":
+            self.models.set_via_cli(provider, cli_mode)
         configuration = self.saved_connection(provider)
         return {
             "message": "Model configuration saved successfully",
@@ -1804,17 +1829,6 @@ class ModelProviderService:
             self.opencode_runtime.is_available() if provider == "opencode" else False
         )
         via_cli = bool(configuration and configuration.get("via_cli"))
-        if via_cli:
-            models = [
-                {
-                    "id": self.OPENCODE_CLI_MODEL,
-                    "name": "OpenCode CLI default",
-                    "enabled": True,
-                    "size_gb": None,
-                    "locked": True,
-                }
-            ]
-            summary = {"total": 1, "enabled": 1}
         return {
             "models": models,
             "models_count": summary["total"],
@@ -2479,23 +2493,14 @@ class ModelProviderService:
         cli_available = (
             self.opencode_runtime.is_available() if provider == "opencode" else False
         )
-        if (
-            provider == "opencode"
-            and configuration.get("via_cli")
-            and not cli_available
-        ):
-            self.models.set_via_cli(provider, False)
-            configuration["via_cli"] = False
-
         model_name = None
         size_gb = None
         cli_mode = provider == "opencode" and configuration.get("via_cli")
         if cli_mode:
             online = cli_available
-            can_enable = online
-            models_count = 1 if online else 0
-            enabled_count = models_count
-            model_name = "OpenCode CLI default" if online else None
+            can_enable = online and summary["total"] > 0
+            models_count = summary["total"]
+            enabled_count = summary["enabled"]
         else:
             try:
                 live_models = self._fetch_catalog(
@@ -2999,6 +3004,7 @@ class ModelProviderService:
         messages = self._stateless_prompt_messages(system_prompt, user_prompt)
         if self._uses_opencode_runtime(provider, configuration):
             content, _usage = self._opencode_runtime_completion(
+                model,
                 messages,
                 timeout,
             )
@@ -3164,6 +3170,7 @@ class ModelProviderService:
         spec, configuration, base_url = self._completion_context(provider)
         if self._uses_opencode_runtime(provider, configuration):
             return self._opencode_runtime_completion(
+                model,
                 messages,
                 timeout,
                 attachments=attachments,
@@ -3347,6 +3354,7 @@ class ModelProviderService:
         spec, configuration, base_url = self._completion_context(provider)
         if self._uses_opencode_runtime(provider, configuration):
             content, usage = self._opencode_runtime_completion(
+                model,
                 messages,
                 timeout,
                 attachments=attachments,

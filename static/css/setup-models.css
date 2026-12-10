@@ -574,10 +574,6 @@ body.modal-open {
     margin-top: auto;
 }
 
-.provider-action-bar--with-cli {
-    grid-template-columns: minmax(0, 1fr) 142px 142px;
-}
-
 .provider-setup-button {
     display: grid;
     width: 100%;
@@ -990,7 +986,43 @@ body.modal-open {
 }
 
 .connection-fields.is-api-provider {
-    grid-template-columns: minmax(300px, 1fr) minmax(170px, 0.38fr);
+    grid-template-columns: minmax(300px, 1fr) minmax(280px, 0.55fr);
+}
+
+.read-models-area {
+    display: grid;
+    gap: 8px;
+}
+
+.read-models-area--with-cli {
+    grid-template-columns: minmax(118px, 0.7fr) minmax(150px, 1fr);
+}
+
+.read-models-cli-control {
+    display: flex;
+    min-height: 47px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 2px 11px 2px 2px;
+    background: #fffdf7;
+}
+
+.read-models-cli-control small,
+.read-models-cli-control strong {
+    display: block;
+}
+
+.read-models-cli-control small {
+    margin-bottom: 2px;
+    color: #76827d;
+    font-size: 0.5rem;
+}
+
+.read-models-cli-control strong {
+    font-size: 0.68rem;
 }
 
 .connection-fields.is-custom-provider {
@@ -1459,8 +1491,9 @@ body.modal-open {
     }
 
     .connection-fields,
+    .connection-fields.is-api-provider,
     .connection-fields.is-custom-provider {
-        grid-template-columns: minmax(220px, 1fr) 120px;
+        grid-template-columns: minmax(220px, 1fr) minmax(280px, 0.65fr);
     }
 
     .read-models-button {
@@ -1558,6 +1591,12 @@ body.modal-open {
     .model-modal-content .modal-footer > div {
         display: grid;
         grid-template-columns: 0.7fr 1.3fr;
+    }
+}
+
+@media (max-width: 420px) {
+    .read-models-area--with-cli {
+        grid-template-columns: 1fr;
     }
 }
 
