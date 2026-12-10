@@ -44,6 +44,14 @@
     const destroyChart = () => {
         activeChart?.destroy();
         activeChart = null;
+        chartContainer?.classList.remove(
+            "is-horizontal-chart",
+            "is-horizontal-chart-paired",
+            "is-horizontal-chart-standard",
+            "is-horizontal-chart-tall",
+            "is-horizontal-chart-taller",
+            "is-horizontal-chart-tallest"
+        );
     };
 
     const updateResultContext = (button) => {
@@ -316,15 +324,11 @@
                         ? Math.max(20, Math.abs(x - base) - (padding * 2))
                         : Math.max(20, chart.chartArea.right - x - (padding * 2));
                     context.save();
-                    context.font = "600 10px sans-serif";
+                    context.font = '400 14px "Segoe UI", Arial, sans-serif';
                     context.textAlign = "left";
                     context.textBaseline = "middle";
-                    context.lineJoin = "round";
                     context.fillStyle = "#24313d";
                     if (inside) {
-                        context.strokeStyle = "rgba(255, 255, 255, 0.82)";
-                        context.lineWidth = 3;
-                        context.strokeText(label, Math.min(base, x) + padding, y, availableWidth);
                         context.fillText(label, Math.min(base, x) + padding, y, availableWidth);
                     } else {
                         context.fillText(label, x + padding, y, availableWidth);
@@ -332,6 +336,30 @@
                     context.restore();
                 });
             });
+        },
+    };
+
+    const horizontalBarGapPlugin = {
+        id: "cairnmarkHorizontalBarGap",
+        beforeDatasetsDraw(chart) {
+            if (chart.config.type !== "bar"
+                || chart.options.indexAxis !== "y"
+                || selectedScopes.size <= 1) return;
+            chart.$cairnmarkHorizontalBarHeights = [];
+            chart.data.datasets.forEach((dataset, datasetIndex) => {
+                if (dataset.type === "line") return;
+                chart.getDatasetMeta(datasetIndex).data.forEach((element) => {
+                    if (!Number.isFinite(element.height)) return;
+                    chart.$cairnmarkHorizontalBarHeights.push([element, element.height]);
+                    element.height = Math.max(1, element.height - 8);
+                });
+            });
+        },
+        afterDatasetsDraw(chart) {
+            (chart.$cairnmarkHorizontalBarHeights || []).forEach(([element, height]) => {
+                element.height = height;
+            });
+            chart.$cairnmarkHorizontalBarHeights = [];
         },
     };
 
@@ -454,6 +482,8 @@
                 tension: lineLike ? 0.25 : undefined,
                 cairnmarkMarkerColors: modelColors,
                 cairnmarkSkipMarker: stacked,
+                barThickness: horizontal ? (scopeSeries.length > 1 ? 58 : 50) : undefined,
+                maxBarThickness: horizontal ? (scopeSeries.length > 1 ? 58 : 50) : undefined,
             };
         };
         const datasets = [];
@@ -524,6 +554,32 @@
                 );
             }
         });
+        if (chartContainer && horizontal) {
+            const horizontalBarCount = datasets.reduce((count, dataset) => (
+                count + dataset.data.filter((value) => value !== null).length
+            ), 0);
+            chartContainer.classList.add("is-horizontal-chart");
+            chartContainer.classList.toggle(
+                "is-horizontal-chart-paired",
+                horizontalBarCount > 5 && horizontalBarCount <= 10
+            );
+            chartContainer.classList.toggle(
+                "is-horizontal-chart-standard",
+                horizontalBarCount > 10 && horizontalBarCount <= 20
+            );
+            chartContainer.classList.toggle(
+                "is-horizontal-chart-tall",
+                horizontalBarCount > 20 && horizontalBarCount <= 32
+            );
+            chartContainer.classList.toggle(
+                "is-horizontal-chart-taller",
+                horizontalBarCount > 32 && horizontalBarCount <= 48
+            );
+            chartContainer.classList.toggle(
+                "is-horizontal-chart-tallest",
+                horizontalBarCount > 48
+            );
+        }
         const options = {
             responsive: true,
             maintainAspectRatio: false,
@@ -628,7 +684,7 @@
             type: chartJsType,
             data: { labels: modelNames, datasets },
             options,
-            plugins: [metricMarkerPlugin],
+            plugins: [horizontalBarGapPlugin, metricMarkerPlugin],
         });
         renderModelLegend(modelNames.map((model) => ({ model })));
         if (chartStatus) chartStatus.hidden = true;
