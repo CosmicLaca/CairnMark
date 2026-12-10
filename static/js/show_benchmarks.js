@@ -277,6 +277,50 @@
         return context.createPattern(tile, "repeat");
     };
 
+    const cartesianZebraPlugin = {
+        id: "cairnmarkCartesianZebra",
+        beforeDraw(chart) {
+            const xScale = chart.scales.x;
+            const yScale = chart.scales.y;
+            const area = chart.chartArea;
+            if (!xScale || !yScale || !area) return;
+            const horizontal = chart.options.indexAxis === "y";
+            const categoryScale = horizontal ? yScale : xScale;
+            const context = chart.ctx;
+            context.save();
+            context.fillStyle = "rgba(82, 96, 110, 0.035)";
+            if (categoryScale.type === "category" && chart.data.labels.length) {
+                const positions = chart.data.labels.map((_label, index) => (
+                    categoryScale.getPixelForValue(index)
+                ));
+                positions.forEach((position, index) => {
+                    if (index % 2 !== 0) return;
+                    const start = index === 0
+                        ? (horizontal ? area.top : area.left)
+                        : (positions[index - 1] + position) / 2;
+                    const end = index === positions.length - 1
+                        ? (horizontal ? area.bottom : area.right)
+                        : (position + positions[index + 1]) / 2;
+                    if (horizontal) {
+                        context.fillRect(area.left, start, area.right - area.left, end - start);
+                    } else {
+                        context.fillRect(start, area.top, end - start, area.bottom - area.top);
+                    }
+                });
+            } else {
+                const tickPositions = yScale.ticks
+                    .map((_tick, index) => yScale.getPixelForTick(index))
+                    .sort((left, right) => left - right);
+                for (let index = 0; index < tickPositions.length - 1; index += 2) {
+                    const start = tickPositions[index];
+                    const end = tickPositions[index + 1];
+                    context.fillRect(area.left, start, area.right - area.left, end - start);
+                }
+            }
+            context.restore();
+        },
+    };
+
     const metricMarkerPlugin = {
         id: "cairnmarkMetricMarkers",
         afterDatasetsDraw(chart) {
@@ -684,7 +728,7 @@
             type: chartJsType,
             data: { labels: modelNames, datasets },
             options,
-            plugins: [horizontalBarGapPlugin, metricMarkerPlugin],
+            plugins: [cartesianZebraPlugin, horizontalBarGapPlugin, metricMarkerPlugin],
         });
         renderModelLegend(modelNames.map((model) => ({ model })));
         if (chartStatus) chartStatus.hidden = true;
