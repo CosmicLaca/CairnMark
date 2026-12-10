@@ -632,6 +632,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/setup_models/opencode_cli_state",
+        "update_opencode_cli_state",
+        provider_controller.update_opencode_cli_state,
+        ("POST",),
+    ),
+    (
         "/setup_models/provider_selection",
         "save_provider_selection",
         provider_controller.save_selection,

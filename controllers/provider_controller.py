@@ -308,5 +308,18 @@ class ProviderController:
         except ProviderConflictError as error:
             return jsonify({"error": str(error)}), 409
 
+    def update_opencode_cli_state(self):
+        """Enable or disable the installed CLI transport for OpenCode."""
+        data = request.get_json(silent=True) or {}
+        enabled = data.get("enabled")
+        if not isinstance(enabled, bool):
+            return jsonify({"error": "Valid OpenCode CLI state is required"}), 400
+        try:
+            return jsonify(self.service.update_opencode_cli_state(enabled))
+        except ProviderValidationError as error:
+            return jsonify({"error": str(error)}), 400
+        except ProviderConflictError as error:
+            return jsonify({"error": str(error)}), 409
+
 
 provider_controller = ProviderController()

@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS provider_configurations (
     server_port INTEGER NOT NULL,
     api_key TEXT,
     is_enabled BOOLEAN NOT NULL DEFAULT 0,
+    via_cli BOOLEAN NOT NULL DEFAULT 0,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -49,6 +50,7 @@ LATER_COLUMNS = {
         "api_key": "TEXT",
         "display_name": "TEXT",
         "is_custom": "BOOLEAN NOT NULL DEFAULT 0",
+        "via_cli": "BOOLEAN NOT NULL DEFAULT 0",
     },
     "model_configurations": {
         "size_gb": "INTEGER",
@@ -171,7 +173,7 @@ class ModelConfigurationRepository:
             row = self.store.fetch(
                 """
                 SELECT provider_name, display_name, is_custom,
-                       server_ip, server_port, api_key, is_enabled
+                       server_ip, server_port, api_key, is_enabled, via_cli
                 FROM provider_configurations
                 WHERE provider_name = ?
                 """,
@@ -188,6 +190,7 @@ class ModelConfigurationRepository:
                 "port": row[4],
                 "api_key": decrypt_token(row[5]),
                 "enabled": bool(row[6]),
+                "via_cli": bool(row[7]),
             }
 
         self.store.execute(
@@ -241,6 +244,18 @@ class ModelConfigurationRepository:
             """
             UPDATE provider_configurations
             SET is_enabled = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE provider_name = ?
+            """,
+            (bool(enabled), provider),
+        )
+        return rowcount > 0
+
+    def set_via_cli(self, provider, enabled):
+        """Persist whether one provider uses its installed CLI transport."""
+        rowcount, _lastrowid = self.store.execute(
+            """
+            UPDATE provider_configurations
+            SET via_cli = ?, updated_at = CURRENT_TIMESTAMP
             WHERE provider_name = ?
             """,
             (bool(enabled), provider),

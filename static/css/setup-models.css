@@ -574,6 +574,10 @@ body.modal-open {
     margin-top: auto;
 }
 
+.provider-action-bar--with-cli {
+    grid-template-columns: minmax(0, 1fr) 142px 142px;
+}
+
 .provider-setup-button {
     display: grid;
     width: 100%;

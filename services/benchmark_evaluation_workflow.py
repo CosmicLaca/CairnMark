@@ -73,7 +73,25 @@ class BenchmarkEvaluationWorkflowService:
         return keys
 
     @classmethod
-    def _merge_all_zero_reassessment(cls, results, fallback_result):
+    def _embedding_adjudication_keys(cls, result, excluded_item_keys=()):
+        excluded = set(excluded_item_keys)
+        keys = set()
+        for item in cls._items(result):
+            item_key = (item.get("topic"), item.get("item_index"))
+            if item_key in excluded:
+                continue
+            for row in item.get("evaluations", []):
+                if row.get("requires_llm_adjudication"):
+                    keys.add((*item_key, row.get("answer_index")))
+        return keys
+
+    @classmethod
+    def _merge_reassessment(
+        cls,
+        results,
+        fallback_result,
+        audit_key,
+    ):
         if not fallback_result:
             return
         indexed = {
@@ -101,7 +119,7 @@ class BenchmarkEvaluationWorkflowService:
                     continue
                 original = dict(source_row)
                 source_row.update(fallback_row)
-                source_row["all_zero_reassessment"] = {
+                source_row[audit_key] = {
                     "original": original,
                     "replaced": True,
                 }
@@ -241,9 +259,27 @@ class BenchmarkEvaluationWorkflowService:
                 all_zero_keys,
                 progress_callback=progress_callback,
             )
-            self._merge_all_zero_reassessment(
+            self._merge_reassessment(
                 (deterministic_result, embedding_result),
                 fallback_result,
+                "all_zero_reassessment",
+            )
+
+        adjudication_keys = self._embedding_adjudication_keys(
+            embedding_result,
+            all_zero_keys,
+        )
+        adjudication_result = None
+        if adjudication_keys:
+            adjudication_result = self.llm.evaluate_embedding_adjudications(
+                filename,
+                adjudication_keys,
+                progress_callback=progress_callback,
+            )
+            self._merge_reassessment(
+                (embedding_result,),
+                adjudication_result,
+                "embedding_adjudication",
             )
 
         if (
@@ -251,6 +287,7 @@ class BenchmarkEvaluationWorkflowService:
             and llm_result is None
             and embedding_result is None
             and fallback_result is None
+            and adjudication_result is None
         ):
             if unsupported_count:
                 raise BenchmarkLlmEvaluationError(
@@ -299,6 +336,16 @@ class BenchmarkEvaluationWorkflowService:
             if fallback_result
             else 0
         )
+        adjudication_replaced = (
+            adjudication_result.get("replaced_count", 0)
+            if adjudication_result
+            else 0
+        )
+        adjudication_errors = (
+            adjudication_result.get("error_count", 0)
+            if adjudication_result
+            else 0
+        )
         saved_fallback_result = self._result_for_item_keys(
             fallback_result,
             saved_all_zero_keys - new_all_zero_keys,
@@ -324,16 +371,20 @@ class BenchmarkEvaluationWorkflowService:
             "llm_count": llm_scored,
             "embedding_count": embedding_scored,
             "all_zero_reassessment_count": fallback_replaced,
+            "llm_adjudication_count": adjudication_replaced,
             "deferred_count": deferred_count,
             "error_count": (
                 deterministic_errors
                 + llm_errors
                 + embedding_errors
                 + fallback_errors
+                + adjudication_errors
             ),
             "skipped_count": skipped_count,
             "log_filename": (
-                fallback_result.get("log_filename")
+                adjudication_result.get("log_filename")
+                if adjudication_result and adjudication_result.get("log_filename")
+                else fallback_result.get("log_filename")
                 if fallback_result and fallback_result.get("log_filename")
                 else llm_result.get("log_filename")
                 if llm_result and llm_result.get("log_filename")

@@ -19,7 +19,7 @@ from services.benchmark_evaluation_routing import (
 from services.response_guard import inspect_model_response
 
 
-SCORER_VERSION = "llm-reference-v1.3"
+SCORER_VERSION = "llm-reference-v1.4"
 METHOD = "llm.reference_comparison"
 SEMANTIC_EXACT_POLICY = """
 This item was classified as a sentence-length exact answer and therefore must
@@ -48,6 +48,24 @@ For every supplied key point, return one row in order with this structure:
 Allowed result/credit pairs are met/1.0, partial/0.5, not_met/0.0, and
 contradicted/0.0. If there are no key points, return an empty list. Set
 fatal_error true only for a material contradiction or invalid answer.
+
+Return exactly one JSON object with score, status, confidence, fatal_error,
+key_point_results, and reason. Status must be scored or needs_review. Return no
+Markdown or text outside the JSON object.
+""".strip()
+EMBEDDING_ADJUDICATION_SYSTEM_PROMPT = """
+You are adjudicating an embedding-generated score for one open benchmark
+answer. Judge the answer against the full reference response and every key
+point. Detect contradictions and wrong conclusions even when the answer shares
+many terms with the reference. A concise answer may receive partial or full
+credit when it directly satisfies the requested result; omitted supporting
+details reduce only the key points they affect.
+
+Return one row for every key point in order:
+{"index": 1, "result": "met", "credit": 1.0, "evidence": "brief evidence"}
+Allowed result/credit pairs are met/1.0, partial/0.5, not_met/0.0, and
+contradicted/0.0. Set fatal_error true when the answer's central conclusion
+materially contradicts the reference; that makes the final score zero.
 
 Return exactly one JSON object with score, status, confidence, fatal_error,
 key_point_results, and reason. Status must be scored or needs_review. Return no
@@ -239,6 +257,10 @@ class BenchmarkLlmEvaluationService:
     MAX_TOKENS = 4096
     MAX_ATTEMPTS = 2
 
+    @staticmethod
+    def _model_scoring_method(prefix, provider, model):
+        return f"{prefix} {provider}::{model}"
+
     def __init__(
         self,
         model_service,
@@ -340,6 +362,9 @@ class BenchmarkLlmEvaluationService:
             "universal_all_zero_policy_hash": _sha256(
                 UNIVERSAL_ALL_ZERO_SYSTEM_PROMPT
             ),
+            "embedding_adjudication_policy_hash": _sha256(
+                EMBEDDING_ADJUDICATION_SYSTEM_PROMPT
+            ),
             "parameters": parameters,
         }
         return settings, provider, model, system_prompt, user_prompt, parameters, config
@@ -368,6 +393,7 @@ class BenchmarkLlmEvaluationService:
         retry_callback=None,
         all_zero_fallback=False,
         universal_all_zero_fallback=False,
+        embedding_adjudication=False,
     ):
         benchmark_item = {
             key: copy.deepcopy(value)
@@ -389,7 +415,9 @@ class BenchmarkLlmEvaluationService:
                 "model_answer": answer.get("model_answer", ""),
             },
         )
-        if universal_all_zero_fallback:
+        if embedding_adjudication:
+            effective_system_prompt = EMBEDDING_ADJUDICATION_SYSTEM_PROMPT
+        elif universal_all_zero_fallback:
             effective_system_prompt = UNIVERSAL_ALL_ZERO_SYSTEM_PROMPT
         else:
             effective_system_prompt = system_prompt
@@ -505,9 +533,60 @@ class BenchmarkLlmEvaluationService:
         progress_callback=None,
     ):
         """Reassess explicit all-zero non-LLM items with the selected LLM."""
+        return self._evaluate_selected_answers(
+            filename,
+            item_keys,
+            progress_callback=progress_callback,
+            mode="all_zero",
+        )
+
+    def evaluate_embedding_adjudications(
+        self,
+        filename,
+        answer_keys,
+        progress_callback=None,
+    ):
+        """Adjudicate explicitly flagged embedding answers with the LLM."""
+        answer_keys = set(answer_keys)
+        return self._evaluate_selected_answers(
+            filename,
+            {(topic, item_index) for topic, item_index, _answer in answer_keys},
+            progress_callback=progress_callback,
+            mode="embedding_adjudication",
+            answer_keys=answer_keys,
+        )
+
+    def _evaluate_selected_answers(
+        self,
+        filename,
+        item_keys,
+        *,
+        progress_callback=None,
+        mode,
+        answer_keys=None,
+    ):
+        """Run one auditable LLM reassessment mode over explicit answers."""
         targets = set(item_keys)
         if not targets:
             return None
+        answer_keys = set(answer_keys or ())
+        is_recovery = mode == "all_zero"
+        method_name = (
+            "llm.all_zero_reassessment"
+            if is_recovery
+            else "llm.embedding_adjudication"
+        )
+        progress_method = (
+            "llm_all_zero_reassessment"
+            if is_recovery
+            else "llm_embedding_adjudication"
+        )
+        stage_prefix = "all_zero" if is_recovery else "embedding_adjudication"
+        storage_key = (
+            "all_zero_reassessment"
+            if is_recovery
+            else "embedding_adjudication"
+        )
         content = self.repository.load(filename)
         original_content = copy.deepcopy(content)
         metadata = self.metadata.metadata(filename)
@@ -530,15 +609,24 @@ class BenchmarkLlmEvaluationService:
                     answers = item.get("answers")
                     if not isinstance(answers, list):
                         continue
-                    answer_rows = [
+                    all_answer_rows = [
                         (answer_index, answer)
                         for answer_index, answer in enumerate(answers)
                         if isinstance(answer, dict)
                     ]
-                    if answer_rows and all(
-                        answer.get("score") == 0
-                        for _answer_index, answer in answer_rows
-                    ):
+                    answer_rows = [
+                        (answer_index, answer)
+                        for answer_index, answer in all_answer_rows
+                        if not answer_keys
+                        or (topic, item_index, answer_index) in answer_keys
+                    ]
+                    eligible = bool(answer_rows)
+                    if is_recovery:
+                        eligible = eligible and all(
+                            answer.get("score") == 0
+                            for _answer_index, answer in all_answer_rows
+                        )
+                    if eligible:
                         matches.append(
                             (topic, item_index, item, answer_rows)
                         )
@@ -566,7 +654,7 @@ class BenchmarkLlmEvaluationService:
                 progress_callback(
                     {
                         "type": "progress",
-                        "method": "llm_all_zero_reassessment",
+                        "method": progress_method,
                         **event,
                     }
                 )
@@ -586,12 +674,12 @@ class BenchmarkLlmEvaluationService:
                     "answer_index": answer_index,
                     "model_name": str(answer.get("model_name") or ""),
                 }
-                progress({"stage": "all_zero_reassessment", **context})
+                progress({"stage": stage_prefix, **context})
 
                 def retry_progress(attempt, error, retry_context=context):
                     progress(
                         {
-                            "stage": "all_zero_retry",
+                            "stage": f"{stage_prefix}_retry",
                             **retry_context,
                             "attempt": attempt,
                             "max_attempts": self.MAX_ATTEMPTS,
@@ -608,7 +696,7 @@ class BenchmarkLlmEvaluationService:
                         }
                     ),
                     "model_name": str(answer.get("model_name") or ""),
-                    "original_score": 0,
+                    "original_score": answer.get("score"),
                 }
                 try:
                     result, debug = self._evaluate_answer(
@@ -622,7 +710,8 @@ class BenchmarkLlmEvaluationService:
                         item=item,
                         answer=answer,
                         retry_callback=retry_progress,
-                        universal_all_zero_fallback=True,
+                        universal_all_zero_fallback=is_recovery,
+                        embedding_adjudication=not is_recovery,
                     )
                 except InterruptedError:
                     raise
@@ -630,8 +719,8 @@ class BenchmarkLlmEvaluationService:
                     error_count += 1
                     evaluation.update(
                         {
-                            "method": "llm.all_zero_reassessment",
-                            "score": 0,
+                            "method": method_name,
+                            "score": answer.get("score"),
                             "status": "error",
                             "error": str(error),
                             "replaced": False,
@@ -639,23 +728,27 @@ class BenchmarkLlmEvaluationService:
                     )
                     progress(
                         {
-                            "stage": "all_zero_failed",
+                            "stage": f"{stage_prefix}_failed",
                             **context,
                             "error": str(error),
                         }
                     )
                 else:
-                    replacement = (
-                        result.get("score") is not None
-                        and result["score"] > 0
+                    replacement = result.get("score") is not None and (
+                        result["score"] > 0 if is_recovery else True
                     )
                     if replacement:
                         answer["score"] = result["score"]
+                        answer["scoring_method"] = self._model_scoring_method(
+                            "zero recovery" if is_recovery else "llm",
+                            provider,
+                            model,
+                        )
                         replaced_count += 1
                     evaluation.update(
                         {
                             **result,
-                            "method": "llm.all_zero_reassessment",
+                            "method": method_name,
                             "replaced": replacement,
                             "raw_response_hash": debug[
                                 "raw_response_hash"
@@ -675,7 +768,7 @@ class BenchmarkLlmEvaluationService:
                     )
                     progress(
                         {
-                            "stage": "all_zero_scored",
+                            "stage": f"{stage_prefix}_scored",
                             **context,
                             "score": answer.get("score"),
                             "status": result["status"],
@@ -698,7 +791,7 @@ class BenchmarkLlmEvaluationService:
         evaluated_at = datetime.now(timezone.utc).isoformat()
         run = {
             "scorer_version": SCORER_VERSION,
-            "method": "llm.all_zero_reassessment",
+            "method": method_name,
             "config_hash": _sha256(config),
             "source_file_hash": _sha256(original_content),
             "result_file_hash": _sha256(content),
@@ -708,8 +801,10 @@ class BenchmarkLlmEvaluationService:
                 "model": model,
                 "model_hash": None,
             },
-            "universal_policy_hash": config[
+            "policy_hash": config[
                 "universal_all_zero_policy_hash"
+                if is_recovery
+                else "embedding_adjudication_policy_hash"
             ],
             "items": item_results,
             "evaluated_count": processed_count,
@@ -717,14 +812,14 @@ class BenchmarkLlmEvaluationService:
             "error_count": error_count,
         }
         existing_data = self.metadata.evaluation_data(filename) or {}
-        fallback_data = existing_data.get("all_zero_reassessment")
+        fallback_data = existing_data.get(storage_key)
         if not isinstance(fallback_data, dict):
             fallback_data = {"schema_version": 1, "runs": []}
         runs = fallback_data.get("runs")
         if not isinstance(runs, list):
             runs = []
         fallback_data["runs"] = [*runs, run]
-        existing_data["all_zero_reassessment"] = fallback_data
+        existing_data[storage_key] = fallback_data
 
         self.repository.save(filename, content)
         try:
@@ -737,7 +832,7 @@ class BenchmarkLlmEvaluationService:
         if settings.get("create_log"):
             timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
             log_filename = (
-                f"{Path(filename).stem}-all-zero-{timestamp}.json"
+                f"{Path(filename).stem}-{stage_prefix}-{timestamp}.json"
             )
             self.repository.save_json_log(
                 log_filename,
@@ -905,6 +1000,9 @@ class BenchmarkLlmEvaluationService:
                 else:
                     if result["score"] is not None:
                         answer["score"] = result["score"]
+                        answer["scoring_method"] = self._model_scoring_method(
+                            "llm", provider, model
+                        )
                     evaluation.update(
                         {
                             **result,
@@ -980,8 +1078,6 @@ class BenchmarkLlmEvaluationService:
                         )
                     except InterruptedError:
                         raise
-                    except InterruptedError:
-                        raise
                     except Exception as error:
                         evaluation["all_zero_fallback"] = {
                             "triggered": True,
@@ -1017,6 +1113,9 @@ class BenchmarkLlmEvaluationService:
                         and fallback_result["score"] > evaluation["score"]
                     ):
                         answer["score"] = fallback_result["score"]
+                        answer["scoring_method"] = self._model_scoring_method(
+                            "zero recovery", provider, model
+                        )
                         evaluation.update(
                             {
                                 **fallback_result,
@@ -1065,6 +1164,11 @@ class BenchmarkLlmEvaluationService:
                         )
                         if lexical_result.get("score", 0) > 0:
                             answer["score"] = lexical_result["score"]
+                            answer["scoring_method"] = (
+                                self._model_scoring_method(
+                                    "zero recovery", provider, model
+                                )
+                            )
                             evaluation.update(lexical_result)
             item_results.append(
                 {

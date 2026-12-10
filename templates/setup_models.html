@@ -41,7 +41,7 @@
       <span class="provider-mark" aria-hidden="true">{{ provider.index }}</span>
     </div>
     {{ provider_steps(provider) }}
-    <div class="provider-action-bar">
+    <div class="provider-action-bar{% if provider.name == 'opencode' %} provider-action-bar--with-cli{% endif %}">
       <button class="provider-setup-button" type="button" data-provider-setup data-provider="{{ provider.name }}" data-modal-target="{{ provider.slug }}-setup-modal">
         <span class="provider-button-icon" aria-hidden="true">↗</span>
         <span><small>Configure provider</small><strong>Setup: {{ provider.title }}</strong></span>
@@ -52,6 +52,15 @@
         {% endif %}
         <span class="provider-button-arrow" aria-hidden="true">→</span>
       </button>
+      {% if provider.name == "opencode" %}
+      <label class="provider-toggle-control provider-cli-control">
+        <span><small data-opencode-cli-availability>Checking CLI…</small><strong>Via CLI</strong></span>
+        <span class="provider-switch">
+          <input type="checkbox" data-opencode-cli-toggle disabled aria-label="Use OpenCode via installed CLI">
+          <span></span>
+        </span>
+      </label>
+      {% endif %}
       <label class="provider-toggle-control">
         <span><small>Provider state</small><strong data-provider-status>Checking…</strong></span>
         <span class="provider-switch">

@@ -20,7 +20,7 @@ from services.benchmark_evaluation_routing import (
 )
 
 
-SCORER_VERSION = "deterministic-v1.4.0"
+SCORER_VERSION = "deterministic-v1.4.1"
 EXACT_METHOD = "exact.token_match"
 EXACT_FUZZY_METHOD = "exact.difflib"
 EXACT_LITERAL_METHOD = "exact.structured_literal"
@@ -45,6 +45,17 @@ NEGATIONS = {
     "neither",
     "nor",
 }
+
+
+def deterministic_scoring_method(method):
+    """Return the persisted public label for a deterministic scorer."""
+    if method == EXACT_FUZZY_METHOD:
+        return "difflib"
+    if method in {EXACT_METHOD, EXACT_FORMULA_METHOD}:
+        return "regex"
+    return "raw_python"
+
+
 REFUSAL_PHRASES = {
     "i cannot",
     "i can't",
@@ -961,21 +972,10 @@ def _critical_tokens(texts):
             match.group().casefold()
             for match in re.finditer(r"(?<![\w.])-?\d+(?:\.\d+)?", text)
         )
-        code_regions = re.findall(r"`([^`]+)`", text, re.S)
-        code_regions.extend(
-            match.group()
-            for match in re.finditer(
-                r"\b[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+\b"
-                r"|\b(?:[a-z]+[A-Z]\w*|[A-Z][a-z]+[A-Z]\w*"
-                r"|[A-Za-z]\w*_[A-Za-z0-9_]*)\b",
-                text,
-            )
+        critical.update(
+            match.group().casefold()
+            for match in re.finditer(r"\b[A-Z]{2,}\b", text)
         )
-        for region in code_regions:
-            critical.update(
-                token.casefold()
-                for token in re.findall(r"\b[A-Za-z_]\w*\b", region)
-            )
     return sorted(critical)
 
 
@@ -1194,6 +1194,9 @@ class BenchmarkEvaluationService:
                     )
                 if result["score"] is not None:
                     answer_data["score"] = result["score"]
+                    answer_data["scoring_method"] = (
+                        deterministic_scoring_method(result["method"])
+                    )
                 model_name = answer_data.get("model_name", "")
                 model_answer = answer_data.get("model_answer", "")
                 evaluations.append(

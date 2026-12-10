@@ -56,6 +56,9 @@
 
     function modelDisplayLabel(model, apiProvider) {
         const name = modelName(model);
+        if (typeof model === 'object' && model?.locked === true) {
+            return `${name} (CLI)`;
+        }
         if (apiProvider) {
             return `${name} (API)`;
         }
@@ -121,6 +124,12 @@
         const providerAction = setupButton.closest('.provider-action-bar');
         const providerToggle = providerAction?.querySelector('[data-provider-toggle]');
         const providerStatus = providerAction?.querySelector('[data-provider-status]');
+        const opencodeCliToggle = providerAction?.querySelector(
+            '[data-opencode-cli-toggle]',
+        );
+        const opencodeCliAvailability = providerAction?.querySelector(
+            '[data-opencode-cli-availability]',
+        );
         const providerTabStatus = document.querySelector(
             `[data-provider-tab="${provider}"] [data-provider-tab-status]`,
         );
@@ -164,6 +173,14 @@
         function applyProviderStatus(status) {
             providerToggle.checked = Boolean(status.enabled);
             providerToggle.disabled = !status.can_enable;
+            if (opencodeCliToggle) {
+                const cliAvailable = Boolean(status.cli_available);
+                opencodeCliToggle.checked = cliAvailable && Boolean(status.via_cli);
+                opencodeCliToggle.disabled = !cliAvailable;
+                opencodeCliAvailability.textContent = cliAvailable
+                    ? (status.configured ? 'CLI installed' : 'Setup required')
+                    : 'CLI not installed';
+            }
             providerAction.classList.toggle('is-online', Boolean(status.online));
             providerAction.classList.toggle('is-enabled', Boolean(status.enabled));
             providerAction.classList.toggle('is-unconfigured', !status.configured);
@@ -231,6 +248,8 @@
                     enabled_count: 0,
                     model_name: null,
                     size_gb: null,
+                    via_cli: false,
+                    cli_available: false,
                 });
             }
         }
@@ -293,6 +312,10 @@
                 item.dataset.modelSize = size === null || size === undefined
                     ? ''
                     : String(size);
+                const cliManaged = typeof model === 'object'
+                    && model !== null
+                    && model.locked === true;
+                item.dataset.modelLocked = String(cliManaged);
 
                 const nameShell = document.createElement('span');
                 nameShell.className = 'model-name-shell';
@@ -332,11 +355,13 @@
                 const actionsShell = document.createElement('div');
                 actionsShell.className = 'model-item-actions';
 
-                if (singleModel) {
+                if (singleModel || cliManaged) {
                     item.classList.add('is-single-model');
                     const activeState = document.createElement('span');
                     activeState.className = 'single-model-state';
-                    activeState.textContent = 'Active';
+                    activeState.textContent = cliManaged
+                        ? 'Managed by CLI'
+                        : 'Active';
                     actionsShell.appendChild(activeState);
                 } else {
                     const switchLabel = document.createElement('label');
@@ -360,16 +385,18 @@
                     actionsShell.appendChild(switchLabel);
                 }
 
-                const setupButton = document.createElement('button');
-                setupButton.type = 'button';
-                setupButton.className = 'model-setup-button';
-                setupButton.dataset.modelSetup = '';
-                setupButton.setAttribute('aria-label', `Model setup for ${name}`);
-                setupButton.textContent = 'Model setup';
-                setupButton.addEventListener('click', () => {
-                    openModelSettings(provider, name);
-                });
-                actionsShell.appendChild(setupButton);
+                if (!cliManaged) {
+                    const setupButton = document.createElement('button');
+                    setupButton.type = 'button';
+                    setupButton.className = 'model-setup-button';
+                    setupButton.dataset.modelSetup = '';
+                    setupButton.setAttribute('aria-label', `Model setup for ${name}`);
+                    setupButton.textContent = 'Model setup';
+                    setupButton.addEventListener('click', () => {
+                        openModelSettings(provider, name);
+                    });
+                    actionsShell.appendChild(setupButton);
+                }
 
                 item.appendChild(actionsShell);
                 modelListItems.appendChild(item);
@@ -418,15 +445,24 @@
                 }
                 if (apiKeyInput) {
                     apiKeyInput.value = '';
+                    apiKeyInput.disabled = Boolean(data.via_cli);
                     apiKeyInput.placeholder = data.has_api_key
                         ? 'Saved API key — leave blank to reuse'
                         : (customProvider ? 'Optional API key' : 'Enter API key');
+                    if (data.via_cli) {
+                        apiKeyInput.placeholder = 'Managed by OpenCode CLI';
+                    }
                 }
+                readModelsButton.disabled = Boolean(data.via_cli);
                 if (singleModel && data.ip && data.port) {
                     await readModelsFromServer(true);
                 } else {
                     const models = displayModels(data.models, 'saved');
                     updateProviderSummary(models, data.models_count, data.enabled_count);
+                    if (data.via_cli) {
+                        modelCount.textContent = '1 model · managed by OpenCode CLI';
+                        saveButton.disabled = true;
+                    }
                 }
             } catch (error) {
                 console.error(`Error loading ${providerLabel} configuration:`, error);
@@ -488,6 +524,7 @@
                         ? Number(item.dataset.modelSize)
                         : null,
                     enabled: singleModel
+                        || item.dataset.modelLocked === 'true'
                         ? true
                         : item.querySelector('input[type="checkbox"]').checked,
                 }));
@@ -574,6 +611,23 @@
                     });
                 } catch (error) {
                     console.error(`Error changing ${providerLabel} state:`, error);
+                    alert(error.message);
+                } finally {
+                    await refreshProviderStatus();
+                }
+            });
+        }
+        if (opencodeCliToggle) {
+            opencodeCliToggle.addEventListener('change', async () => {
+                const requestedState = opencodeCliToggle.checked;
+                opencodeCliToggle.disabled = true;
+                try {
+                    await api.json('/setup_models/opencode_cli_state', {
+                        method: 'POST',
+                        body: {enabled: requestedState},
+                    });
+                } catch (error) {
+                    console.error('Error changing OpenCode CLI state:', error);
                     alert(error.message);
                 } finally {
                     await refreshProviderStatus();

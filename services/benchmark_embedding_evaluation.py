@@ -25,7 +25,7 @@ from services.benchmark_evaluation_routing import EMBEDDING_OPEN, evaluation_bra
 from services.local_embeddings import LocalEmbeddingError, LocalEmbeddingService
 
 
-SCORER_VERSION = "embedding-key-points-v1.2"
+SCORER_VERSION = "embedding-key-points-v1.3"
 METHOD = "embedding.key_point_soft_coverage"
 LEXICAL_FALLBACK_METHOD = "lexical_fallback"
 NEGATIONS = {
@@ -46,8 +46,9 @@ NEGATIONS = {
 SENTENCE_SPLIT_PATTERN = re.compile(r"(?<=[.!?])\s+|[\r\n]+")
 CONCEPT_STOPWORDS = frozenset(
     "a an and are as at be because been by can do does for from had has have "
-    "how if in into is it its main of on or that the their them these they this "
-    "those to was were what when where which while who will with without"
+    "behavior behaviors describe describes described explaining explains how if "
+    "in into is it its main of on or that the their them these they this those "
+    "to was were what when where which while who will with without"
     .split()
 )
 
@@ -63,9 +64,12 @@ MODEL_CALIBRATIONS = {
         "coverage_semantic_low": 0.62,
         "coverage_semantic_high": 0.78,
         "coverage_concept_recall": 0.30,
+        "code_coverage_semantic_low": 0.60,
+        "code_coverage_semantic_high": 0.80,
         "code_t_low": 0.80,
         "code_t_high": 0.93,
-        "source": "science-review-v2",
+        "unmatched_coverage_cap": 0.15,
+        "source": "programming-science-review-v3",
     },
 }
 
@@ -181,6 +185,32 @@ def _soft_credit(similarity, calibration):
     return (similarity - low) / (high - low)
 
 
+def _coverage_credit(similarity, concept_recall, calibration, code_profile):
+    low_key = (
+        "code_coverage_semantic_low"
+        if code_profile
+        else "coverage_semantic_low"
+    )
+    high_key = (
+        "code_coverage_semantic_high"
+        if code_profile
+        else "coverage_semantic_high"
+    )
+    low = calibration[low_key]
+    high = calibration[high_key]
+    if similarity >= high:
+        semantic_credit = 1.0
+    elif similarity <= low:
+        semantic_credit = 0.0
+    else:
+        semantic_credit = (similarity - low) / (high - low)
+    if concept_recall >= 0.8:
+        return 1.0
+    if concept_recall >= calibration["coverage_concept_recall"]:
+        return max(semantic_credit, concept_recall)
+    return semantic_credit if similarity >= high else 0.0
+
+
 class BenchmarkEmbeddingEvaluationService:
     """Score open key-point answers with one configured local embedder."""
 
@@ -292,13 +322,13 @@ class BenchmarkEmbeddingEvaluationService:
             coverage_index = int(np.argmax(coverage_row))
             coverage_similarity = float(coverage_row[coverage_index])
             concept_recall = _concept_recall(key_point, answer_text)
-            coverage_matched = code_profile or (
-                coverage_similarity >= calibration["coverage_semantic_high"]
-                or (
-                    coverage_similarity >= calibration["coverage_semantic_low"]
-                    and concept_recall >= calibration["coverage_concept_recall"]
-                )
+            coverage_credit = _coverage_credit(
+                coverage_similarity,
+                concept_recall,
+                calibration,
+                code_profile,
             )
+            coverage_matched = coverage_credit >= 0.5
             key_point_results.append(
                 {
                     "key_point": key_point,
@@ -310,6 +340,7 @@ class BenchmarkEmbeddingEvaluationService:
                     "coverage_similarity": round(coverage_similarity, 6),
                     "coverage_segment_index": coverage_index,
                     "concept_recall": round(concept_recall, 6),
+                    "coverage_credit": round(coverage_credit, 6),
                     "coverage_matched": coverage_matched,
                 }
             )
@@ -321,12 +352,12 @@ class BenchmarkEmbeddingEvaluationService:
         matched_key_points = sum(
             row["coverage_matched"] for row in key_point_results
         )
-        if not key_point_results:
-            coverage_ceiling = 0.0
-        elif code_profile:
-            coverage_ceiling = 1.0
-        else:
-            coverage_ceiling = matched_key_points / len(key_point_results)
+        coverage_ceiling = (
+            sum(row["coverage_credit"] for row in key_point_results)
+            / len(key_point_results)
+            if key_point_results
+            else 0.0
+        )
         references = [item.get("response", "")]
         references.extend(item.get("accepted_answers", []))
         references.extend(item.get("references", []))
@@ -337,7 +368,12 @@ class BenchmarkEmbeddingEvaluationService:
             (_token_f1(reference, answer_text) for reference in references), default=0.0
         )
         base = max(primary, 0.6 * token_f1)
-        base = min(base, coverage_ceiling)
+        effective_coverage_ceiling = (
+            coverage_ceiling
+            if coverage_ceiling > 0
+            else calibration["unmatched_coverage_cap"]
+        )
+        base = min(base, effective_coverage_ceiling)
 
         critical = _critical_tokens([*references, *key_points])
         answer_terms = _normalized_terms(answer_text)
@@ -365,6 +401,14 @@ class BenchmarkEmbeddingEvaluationService:
         status = "scored"
         if 35 <= score <= 65 or confidence < 0.5 or negation_mismatch:
             status = "needs_review"
+        adjudication_reasons = []
+        if status == "needs_review":
+            adjudication_reasons.append("needs_review")
+        if score >= 60 and any(
+            row["credit"] >= 0.5 and row["concept_recall"] < 0.2
+            for row in key_point_results
+        ):
+            adjudication_reasons.append("semantic_lexical_disagreement")
         return {
             "method": METHOD,
             "score": score,
@@ -376,6 +420,8 @@ class BenchmarkEmbeddingEvaluationService:
             "matched_key_point_count": matched_key_points,
             "coverage_ceiling": round(coverage_ceiling, 6),
             "coverage_profile": "code" if code_profile else "prose",
+            "requires_llm_adjudication": bool(adjudication_reasons),
+            "llm_adjudication_reasons": adjudication_reasons,
             "missing_critical_tokens": missing_critical,
             "key_point_results": key_point_results,
         }
@@ -451,10 +497,8 @@ class BenchmarkEmbeddingEvaluationService:
             texts.extend(
                 _context_text(category, request, point) for point in key_points
             )
-            coverage_enabled = not _uses_code_profile(item)
-            coverage_key_start = len(texts) if coverage_enabled else key_start
-            if coverage_enabled:
-                texts.extend(key_points)
+            coverage_key_start = len(texts)
+            texts.extend(key_points)
             answer_layouts = []
             for answer_index, answer in answers:
                 clean_answer, _tag_found, clean_flag = _clean_answer(
@@ -467,11 +511,8 @@ class BenchmarkEmbeddingEvaluationService:
                 texts.extend(
                     _context_text(category, request, segment) for segment in segments
                 )
-                coverage_segment_start = (
-                    len(texts) if coverage_enabled else segment_start
-                )
-                if coverage_enabled:
-                    texts.extend(segments)
+                coverage_segment_start = len(texts)
+                texts.extend(segments)
                 answer_layouts.append(
                     (
                         answer_index,
@@ -662,6 +703,11 @@ class BenchmarkEmbeddingEvaluationService:
                         "key_point_results": [],
                     }
                 answer["score"] = result["score"]
+                answer["scoring_method"] = (
+                    "raw_python"
+                    if result["method"] == LEXICAL_FALLBACK_METHOD
+                    else f"embedding {model_name}"
+                )
                 evaluations.append(
                     {
                         "answer_index": answer_index,
