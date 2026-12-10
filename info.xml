@@ -3,11 +3,11 @@
     <name>CairnMark</name>
     <author>Primere development</author>
     <repository>https://github.com/CosmicLaca/CairnMark</repository>
-    <last-update>2026-12-10 13:40:51</last-update>
+    <last-update>2026-12-10 13:52:00</last-update>
     <version>
         <major>0</major>
         <minor>2</minor>
-        <patch>126</patch>
+        <patch>127</patch>
     </version>
     <release>Alpha</release>
 </application>

@@ -274,6 +274,7 @@
         afterDatasetsDraw(chart) {
             if (chart.config.type !== "bar") return;
             const context = chart.ctx;
+            const horizontal = chart.options.indexAxis === "y";
             chart.data.datasets.forEach((dataset, datasetIndex) => {
                 if (dataset.type === "line" || dataset.cairnmarkSkipMarker) return;
                 const metadata = chart.getDatasetMeta(datasetIndex);
@@ -298,6 +299,36 @@
                     }
                     context.fill();
                     context.stroke();
+                    context.restore();
+
+                    if (!horizontal) return;
+                    const value = Number(dataset.data[dataIndex]);
+                    if (!Number.isFinite(value)) return;
+                    const metricName = dataset.metric === "speed" ? "Speed" : "Quality";
+                    const formattedValue = Number.isInteger(value)
+                        ? String(value)
+                        : value.toFixed(1).replace(/\.0$/, "");
+                    const label = `${metricName}::${dataset.scopeLabel}::${formattedValue}%`;
+                    const { base } = element.getProps(["base"], true);
+                    const inside = value >= 20;
+                    const padding = 8;
+                    const availableWidth = inside
+                        ? Math.max(20, Math.abs(x - base) - (padding * 2))
+                        : Math.max(20, chart.chartArea.right - x - (padding * 2));
+                    context.save();
+                    context.font = "600 10px sans-serif";
+                    context.textAlign = "left";
+                    context.textBaseline = "middle";
+                    context.lineJoin = "round";
+                    context.fillStyle = "#24313d";
+                    if (inside) {
+                        context.strokeStyle = "rgba(255, 255, 255, 0.82)";
+                        context.lineWidth = 3;
+                        context.strokeText(label, Math.min(base, x) + padding, y, availableWidth);
+                        context.fillText(label, Math.min(base, x) + padding, y, availableWidth);
+                    } else {
+                        context.fillText(label, x + padding, y, availableWidth);
+                    }
                     context.restore();
                 });
             });
