@@ -10,9 +10,10 @@ CairnMark stores benchmark prompt sets as user-owned JSON files. This manual cov
 4. [Run a benchmark](#4-run-a-benchmark)
 5. [Auto review](#5-auto-review)
 6. [Evaluate a benchmark](#6-evaluate-a-benchmark)
-7. [File expectations](#7-file-expectations)
-8. [Current limits](#8-current-limits)
-9. [Troubleshooting](#9-troubleshooting)
+7. [Show benchmark results](#7-show-benchmark-results)
+8. [File expectations](#8-file-expectations)
+9. [Current limits](#9-current-limits)
+10. [Troubleshooting](#10-troubleshooting)
 
 **Quick find**
 
@@ -27,8 +28,9 @@ CairnMark stores benchmark prompt sets as user-owned JSON files. This manual cov
 | Let a model check an item | [5](#5-auto-review) |
 | Score recorded model answers | [6](#6-evaluate-a-benchmark) |
 | Know how each item is scored | [6.2](#62-scorer-selection) |
+| Compare models in charts or a table | [7](#7-show-benchmark-results) |
 | Know what happens on a rerun | [1.5](#15-reruns-and-locks) |
-| Fix a missing file | [9](#9-troubleshooting) |
+| Fix a missing file | [10](#10-troubleshooting) |
 
 ---
 
@@ -43,6 +45,7 @@ CairnMark stores benchmark prompt sets as user-owned JSON files. This manual cov
 | Run | **Run benchmark** | Model answers and response times stored in the file |
 | Review (optional) | **Run benchmark** (item header) | Proposed fixes for one item |
 | Evaluate | **Evaluate benchmark** | Scores added to the recorded answers |
+| Show | **Show benchmarks** | Interactive charts, tables, and exports |
 
 ### 1.2 Before you start
 
@@ -281,7 +284,7 @@ A division sign inside a formula stays part of the formula and is not mistaken f
 - An answer that already has a `score` key is skipped, even when its value is `null`. This prevents accidental double scoring. Rescoring such an answer needs a manual correction or a development workflow.
 
 **Finish**
-- When the evaluation completes, CairnMark reports what was done, not a detailed score report. Result analysis belongs to a separate, future page.
+- When the evaluation completes, CairnMark reports what was done. Open **Show benchmarks** for result analysis.
 
 ### 6.4 Embedding-assisted key-point evaluation
 
@@ -297,7 +300,20 @@ This branch is used only for `open` items with one or more `key_points`.
 
 ---
 
-## 7. File expectations
+## 7. Show benchmark results
+
+**Show benchmarks** lists files that contain evaluated answers. Select a file to compare models using its scores and response times.
+
+- Choose one of the column, line, area, scatter, bubble, radar, doughnut, mixed, or stacked chart views.
+- Use **Results scope** to show the category summary, one or more topics, or both. Summary values stay visually distinct from topic values.
+- **Quality** uses evaluation scores. **Speed** converts response time to a relative speed percentage, where the fastest displayed result is `100%`. Either metric or both may be shown.
+- Switch between average and median aggregation. The table uses the same selected scopes, metrics, and aggregation as the charts.
+- In the table, quality winners are bold dark red and speed winners are bold dark blue. Summary-column best values are underlined.
+- Table results can be saved as **PDF**, **DOC**, **XLS**, or **MD**.
+
+---
+
+## 8. File expectations
 
 - The extension is `.json`.
 - The file is directly inside `Benchmark-prompts/`.
@@ -318,15 +334,15 @@ Fields that do not apply to an item are kept empty, not removed.
 
 ---
 
-## 8. Current limits
+## 9. Current limits
 
 - Key-point evaluation needs a calibrated local embedding model and does not use a contradiction model.
 - Unknown embedding models are rejected.
-- Not available yet: a result-analysis page, manual resolution of needs-review scores, benchmark result history, exports, and accounts.
+- Not available yet: manual resolution of needs-review scores, benchmark result history, and accounts.
 
 ---
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 | Problem | Cause and fix |
 | --- | --- |
