@@ -14,6 +14,11 @@
     gap: 20px;
 }
 
+.benchmark-result-toolbar-main > div:first-child {
+    min-width: 180px;
+    flex: 0 1 220px;
+}
+
 .benchmark-result-toolbar-label {
     display: block;
     margin-bottom: 3px;
@@ -33,8 +38,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    margin-inline: auto;
-    padding-inline: 18px;
+    padding-inline: 12px;
     border-right: 1px solid var(--line);
     border-left: 1px solid var(--line);
 }
@@ -51,9 +55,9 @@
 
 .benchmark-chart-type {
     display: grid;
-    min-width: 72px;
+    min-width: 64px;
     min-height: 58px;
-    padding: 6px 10px;
+    padding: 6px 8px;
     place-items: center;
     gap: 2px;
     border: 1px solid var(--line);
@@ -135,6 +139,86 @@
     background: color-mix(in srgb, var(--paper-raised) 78%, var(--aqua) 22%);
 }
 
+.benchmark-model-legend {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 9px 22px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper-raised) 94%, var(--aqua) 6%);
+}
+
+.benchmark-model-legend[hidden] {
+    display: none !important;
+}
+
+.benchmark-model-legend-label {
+    flex: 0 0 auto;
+    padding-top: 2px;
+    color: var(--ink-soft);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.benchmark-model-legend-items {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 5px 14px;
+}
+
+.benchmark-model-legend-item {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    gap: 6px;
+    color: var(--ink-soft);
+    font-size: 0.7rem;
+    line-height: 1.25;
+}
+
+.benchmark-model-legend-item > span:last-child {
+    max-width: min(360px, 100%);
+    overflow-wrap: anywhere;
+}
+
+.benchmark-model-legend-swatches {
+    display: inline-flex;
+    flex: 0 0 auto;
+    overflow: hidden;
+    width: 18px;
+    height: 9px;
+    border: 1px solid color-mix(in srgb, var(--ink-soft) 24%, transparent);
+    border-radius: 3px;
+}
+
+.benchmark-model-legend-swatch {
+    flex: 1 1 50%;
+}
+
+.benchmark-model-legend-swatch.is-quality {
+    background: var(--model-quality);
+}
+
+.benchmark-model-legend-swatch.is-speed {
+    background: var(--model-speed);
+}
+
+.benchmark-model-color-0 { --model-quality: #3da995; --model-speed: #83d2c3; }
+.benchmark-model-color-1 { --model-quality: #527de5; --model-speed: #8fa9ee; }
+.benchmark-model-color-2 { --model-quality: #e39a43; --model-speed: #efc27e; }
+.benchmark-model-color-3 { --model-quality: #8d68cf; --model-speed: #b59be1; }
+.benchmark-model-color-4 { --model-quality: #d65f72; --model-speed: #e497a4; }
+.benchmark-model-color-5 { --model-quality: #4b9fc6; --model-speed: #8cc5df; }
+.benchmark-model-color-6 { --model-quality: #78a942; --model-speed: #acd17e; }
+.benchmark-model-color-7 { --model-quality: #c46b3b; --model-speed: #dda07d; }
+.benchmark-model-color-8 { --model-quality: #64748b; --model-speed: #9aa6b6; }
+.benchmark-model-color-9 { --model-quality: #b45da7; --model-speed: #d395c9; }
+.benchmark-model-color-10 { --model-quality: #2f8d77; --model-speed: #79bba9; }
+.benchmark-model-color-11 { --model-quality: #8f7a39; --model-speed: #b9a76f; }
+
 .benchmark-results-body {
     min-height: 430px;
 }
@@ -186,6 +270,11 @@
         border-left: 0;
         border-top: 1px solid var(--line);
         border-bottom: 1px solid var(--line);
+    }
+
+    .benchmark-model-legend {
+        flex-direction: column;
+        gap: 6px;
     }
 
     .benchmark-chart-type {

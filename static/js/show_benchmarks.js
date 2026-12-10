@@ -16,12 +16,15 @@
     const chartCanvas = document.querySelector("[data-benchmark-chart]");
     const chartScope = document.querySelector("[data-chart-scope]");
     const chartScopeOptions = document.querySelector("[data-chart-scope-options]");
+    const modelLegend = document.querySelector("[data-model-legend]");
+    const modelLegendItems = document.querySelector("[data-model-legend-items]");
     let activeButton = null;
     let activeRequest = null;
     let activeChart = null;
     let currentContent = null;
     let currentCategory = "";
     let currentModelMetrics = [];
+    let modelColorAssignments = new Map();
     let selectedChartType = "bar";
     const selectedMetrics = new Set(["quality"]);
     let selectedTopic = null;
@@ -40,6 +43,8 @@
             chartStatus.hidden = false;
         }
         if (chartContainer) chartContainer.hidden = true;
+        if (modelLegend) modelLegend.hidden = true;
+        modelLegendItems?.replaceChildren();
     };
 
     const collectTopics = (content) => {
@@ -150,12 +155,55 @@
         chartScope.hidden = false;
     };
 
-    const chartColors = (count) => {
-        const palette = [
-            "#3da995", "#527de5", "#e39a43", "#8d68cf", "#d65f72", "#4b9fc6",
-            "#78a942", "#c46b3b", "#64748b", "#b45da7", "#2f8d77", "#8f7a39",
-        ];
-        return Array.from({ length: count }, (_unused, index) => palette[index % palette.length]);
+    const qualityPalette = [
+        "#3da995", "#527de5", "#e39a43", "#8d68cf", "#d65f72", "#4b9fc6",
+        "#78a942", "#c46b3b", "#64748b", "#b45da7", "#2f8d77", "#8f7a39",
+    ];
+    const speedPalette = [
+        "#83d2c3", "#8fa9ee", "#efc27e", "#b59be1", "#e497a4", "#8cc5df",
+        "#acd17e", "#dda07d", "#9aa6b6", "#d395c9", "#79bba9", "#b9a76f",
+    ];
+
+    const assignModelColors = (entries) => {
+        modelColorAssignments = new Map(
+            [...entries]
+                .sort((left, right) => left.model.localeCompare(right.model))
+                .map((entry, index) => [entry.model, index % qualityPalette.length])
+        );
+    };
+
+    const modelColorIndex = (model) => modelColorAssignments.get(model) ?? 0;
+
+    const modelColor = (model, metric) => {
+        const index = modelColorIndex(model);
+        return metric === "quality" ? qualityPalette[index] : speedPalette[index];
+    };
+
+    const renderModelLegend = (entries) => {
+        if (!modelLegend || !modelLegendItems) return;
+        modelLegendItems.replaceChildren();
+        entries.forEach((entry) => {
+            const item = document.createElement("span");
+            item.className = "benchmark-model-legend-item";
+            item.classList.add(`benchmark-model-color-${modelColorIndex(entry.model)}`);
+            const swatches = document.createElement("span");
+            swatches.className = "benchmark-model-legend-swatches";
+            if (selectedMetrics.has("quality")) {
+                const swatch = document.createElement("span");
+                swatch.className = "benchmark-model-legend-swatch is-quality";
+                swatches.append(swatch);
+            }
+            if (selectedMetrics.has("speed")) {
+                const swatch = document.createElement("span");
+                swatch.className = "benchmark-model-legend-swatch is-speed";
+                swatches.append(swatch);
+            }
+            const label = document.createElement("span");
+            label.textContent = entry.model;
+            item.append(swatches, label);
+            modelLegendItems.append(item);
+        });
+        modelLegend.hidden = false;
     };
 
     const renderChart = () => {
@@ -180,7 +228,8 @@
             return;
         }
         const labels = plottedMetrics.map((entry) => entry.model);
-        const colors = chartColors(labels.length);
+        const qualityColors = plottedMetrics.map((entry) => modelColor(entry.model, "quality"));
+        const speedColors = plottedMetrics.map((entry) => modelColor(entry.model, "speed"));
         const circular = selectedChartType === "doughnut";
         const radar = selectedChartType === "radar";
         const line = selectedChartType === "line";
@@ -198,18 +247,23 @@
             "aria-label",
             `Average benchmark ${metricLabel} by model for ${scopeLabel}`
         );
-        const datasetStyle = (metric, color, translucentColor) => ({
+        const datasetStyle = (metric, color, translucentColor) => {
+            const modelColors = metric === "quality" ? qualityColors : speedColors;
+            return {
             metric,
             borderWidth: line || radar ? 2 : 1,
-            borderColor: circular ? "#f8f5ed" : color,
-            backgroundColor: circular
-                ? (metric === "quality" ? colors : colors.map((value) => `${value}99`))
-                : (line || radar ? translucentColor : color),
-            pointBackgroundColor: line || radar ? color : undefined,
+            borderColor: circular
+                ? "#f8f5ed"
+                : (selectedChartType === "bar" ? modelColors : color),
+            backgroundColor: circular || selectedChartType === "bar"
+                ? modelColors
+                : translucentColor,
+            pointBackgroundColor: line || radar ? modelColors : undefined,
             pointRadius: line ? 4 : undefined,
             borderRadius: selectedChartType === "bar" ? 5 : undefined,
             tension: line ? 0.25 : undefined,
-        });
+            };
+        };
         const datasets = [];
         if (qualitySelected) {
             datasets.push({
@@ -289,6 +343,7 @@
             data: { labels, datasets },
             options,
         });
+        renderModelLegend(plottedMetrics);
         if (chartStatus) chartStatus.hidden = true;
         if (chartContainer) chartContainer.hidden = false;
     };
@@ -303,6 +358,8 @@
         selectedTopic = null;
         if (chartScope) chartScope.hidden = true;
         chartScopeOptions?.replaceChildren();
+        if (modelLegend) modelLegend.hidden = true;
+        modelLegendItems?.replaceChildren();
         destroyChart();
         showChartStatus("Reading scored benchmark data…");
         try {
@@ -313,6 +370,7 @@
             currentContent = payload.content;
             renderScopeOptions(currentCategory, collectTopics(currentContent));
             currentModelMetrics = collectModelMetrics(currentContent);
+            assignModelColors(currentModelMetrics);
             if (!currentModelMetrics.length) {
                 showChartStatus("This benchmark has no score or response-time data available for charting.");
                 return;
@@ -332,6 +390,7 @@
         currentContent = null;
         currentCategory = "";
         currentModelMetrics = [];
+        modelColorAssignments = new Map();
         selectedTopic = null;
         if (chartScope) chartScope.hidden = true;
         chartScopeOptions?.replaceChildren();
