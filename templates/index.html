@@ -56,6 +56,7 @@
 {% block content %}
 <main class="home-dashboard">
   <section class="home-hero" aria-labelledby="home-status-title">
+    <img class="home-dashboard-illustration home-hero-badge" src="{{ url_for('static', filename='icons/dashboard-workspace.svg') }}" alt="" aria-hidden="true">
     <div class="home-hero-copy">
       <span class="home-eyebrow">Workspace status</span>
       <h2 id="home-status-title">Ready for your next comparison</h2>
@@ -85,21 +86,25 @@
 
   <section class="home-stat-grid" aria-label="Workspace totals">
     <div class="home-stat">
+      <img class="home-dashboard-illustration home-stat-badge" src="{{ url_for('static', filename='icons/dashboard-active-models.svg') }}" alt="" aria-hidden="true">
       <span>Active models</span>
       <strong>{{ home_models.active_models }}</strong>
       <small>{{ home_models.total_models }} discovered</small>
     </div>
     <div class="home-stat">
+      <img class="home-dashboard-illustration home-stat-badge" src="{{ url_for('static', filename='icons/dashboard-saved-chats.svg') }}" alt="" aria-hidden="true">
       <span>Saved chats</span>
       <strong>{{ home_chats.count }}</strong>
       <small>{{ home_chats.total_exchanges }} exchanges</small>
     </div>
     <div class="home-stat">
+      <img class="home-dashboard-illustration home-stat-badge" src="{{ url_for('static', filename='icons/dashboard-benchmark-files.svg') }}" alt="" aria-hidden="true">
       <span>Benchmark files</span>
       <strong>{{ home_benchmarks.file_count }}</strong>
       <small>{{ home_benchmarks.questions }} questions</small>
     </div>
     <div class="home-stat{% if home_benchmarks.pending_measurement or home_benchmarks.pending_evaluation %} needs-attention{% endif %}">
+      <img class="home-dashboard-illustration home-stat-badge" src="{{ url_for('static', filename='icons/dashboard-pending-work.svg') }}" alt="" aria-hidden="true">
       <span>Pending work</span>
       <strong>{{ home_benchmarks.pending_measurement + home_benchmarks.pending_evaluation }}</strong>
       <small>{{ home_benchmarks.pending_measurement }} runs · {{ home_benchmarks.pending_evaluation }} evaluations</small>
@@ -112,6 +117,7 @@
         <span class="home-eyebrow">Models</span>
         <h2 id="home-models-title">Provider availability</h2>
       </div>
+      <img class="home-dashboard-illustration home-section-badge" src="{{ url_for('static', filename='icons/dashboard-providers.svg') }}" alt="" aria-hidden="true">
       <a class="home-text-link" href="{{ url_for('setup_models') }}">Setup models <span aria-hidden="true">→</span></a>
     </header>
 
@@ -208,6 +214,7 @@
         <span class="home-eyebrow">Conversations</span>
         <h2 id="home-chats-title">Saved chats</h2>
       </div>
+      <img class="home-dashboard-illustration home-section-badge" src="{{ url_for('static', filename='icons/dashboard-saved-chats.svg') }}" alt="" aria-hidden="true">
       <a class="home-text-link" href="{{ url_for('chat') }}">Open chat <span aria-hidden="true">→</span></a>
     </header>
     {% if home_chats["items"] %}
@@ -231,6 +238,7 @@
         <span class="home-eyebrow">Benchmarks</span>
         <h2 id="home-benchmarks-title">Recent activity</h2>
       </div>
+      <img class="home-dashboard-illustration home-section-badge" src="{{ url_for('static', filename='icons/dashboard-recent-activity.svg') }}" alt="" aria-hidden="true">
       {% if home_benchmarks.primary_action == "evaluate" %}
         <a class="home-text-link" href="{{ url_for('evaluate_benchmark') }}">Evaluate answers <span aria-hidden="true">→</span></a>
       {% elif home_benchmarks.primary_action == "run" %}
@@ -299,6 +307,7 @@
           <h2 id="home-charts-title">Results will appear after evaluation</h2>
         {% endif %}
       </div>
+      <img class="home-dashboard-illustration home-section-badge" src="{{ url_for('static', filename='icons/dashboard-snapshots.svg') }}" alt="" aria-hidden="true">
       {% if home_benchmarks.charts %}
         <a class="home-text-link" href="{{ url_for('show_benchmarks') }}">Explore charts <span aria-hidden="true">→</span></a>
       {% elif home_benchmarks.primary_action == "create" %}
@@ -344,8 +353,8 @@
   </section>
 
   <footer class="home-footer-links">
-    <a href="{{ url_for('manual') }}"><span>Guide</span><strong>Read the CairnMark manual</strong></a>
-    <a href="{{ application_info.repository }}" target="_blank" rel="noopener noreferrer"><span>Source</span><strong>Open the Git repository</strong></a>
+    <a href="{{ url_for('manual') }}"><span>Guide</span><strong>Read the CairnMark manual</strong><img class="home-dashboard-illustration home-footer-badge" src="{{ url_for('static', filename='icons/dashboard-manual.svg') }}" alt="" aria-hidden="true"></a>
+    <a href="{{ application_info.repository }}" target="_blank" rel="noopener noreferrer"><span>Source</span><strong>Open the Git repository</strong><img class="home-dashboard-illustration home-footer-badge" src="{{ url_for('static', filename='icons/dashboard-repository.svg') }}" alt="" aria-hidden="true"></a>
   </footer>
 </main>
 

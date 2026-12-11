@@ -74,6 +74,21 @@
   width: 15rem;
 }
 
+.home-dashboard-illustration {
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.home-hero-badge {
+  height: 6.8rem;
+  position: absolute;
+  right: 1.4rem;
+  top: 1.25rem;
+  width: 10.2rem;
+  z-index: 1;
+}
+
 .home-hero-copy {
   max-width: 48rem;
   min-width: 0;
@@ -214,7 +229,19 @@
   display: grid;
   gap: 0.15rem;
   min-width: 0;
-  padding: 1.3rem 1.35rem 1.25rem 1.55rem;
+  overflow: hidden;
+  padding: 1.3rem 5rem 1.25rem 1.55rem;
+  position: relative;
+}
+
+.home-stat-badge {
+  bottom: 0.65rem;
+  height: calc(100% - 1.3rem);
+  opacity: 0.92;
+  position: absolute;
+  right: 0.65rem;
+  top: 0.65rem;
+  width: 4rem;
 }
 
 .home-stat:nth-child(2) {
@@ -285,10 +312,22 @@
 
 .home-section-heading {
   align-items: flex-start;
-  display: flex;
+  display: grid;
   gap: 1.5rem;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   margin-bottom: 1.8rem;
+}
+
+.home-section-badge {
+  align-self: start;
+  height: 4.2rem;
+  justify-self: center;
+  margin-top: -0.35rem;
+  width: 7.2rem;
+}
+
+.home-section-heading .home-text-link {
+  justify-self: end;
 }
 
 .home-section h2 {
@@ -903,9 +942,21 @@
   color: var(--ink);
   display: grid;
   gap: 0.4rem;
-  padding: 1.4rem 1.5rem;
+  min-height: 6.2rem;
+  overflow: hidden;
+  padding: 1.4rem 8.2rem 1.4rem 1.5rem;
+  position: relative;
   text-decoration: none;
   transition: background 140ms ease, transform 140ms ease;
+}
+
+.home-footer-badge {
+  bottom: 0.65rem;
+  height: calc(100% - 1.3rem);
+  position: absolute;
+  right: 0.75rem;
+  top: 0.65rem;
+  width: 6.7rem;
 }
 
 .home-footer-links a:nth-child(2) {
@@ -982,8 +1033,31 @@
 
   .home-section-heading {
     align-items: flex-start;
-    flex-direction: column;
     gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .home-section-heading .home-text-link {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .home-section-badge {
+    grid-column: 2;
+    grid-row: 1;
+    height: 3.7rem;
+    width: 6.2rem;
+  }
+
+  .home-hero-badge {
+    height: 5rem;
+    right: 1rem;
+    top: 1rem;
+    width: 6rem;
+  }
+
+  .home-hero-copy {
+    padding-right: 6.5rem;
   }
 
   .home-model-layout {

@@ -160,12 +160,44 @@
     display: grid;
     gap: 4px;
     min-height: 68px;
+    grid-template-columns: minmax(0, 1fr) 48px;
+    grid-template-rows: auto auto;
+    align-items: center;
     padding: 11px 12px;
     color: #52615c;
     border: 1px solid var(--line);
     border-radius: 2px 10px 2px 2px;
     background: rgba(255, 255, 255, 0.28);
     transition: color var(--motion), border-color var(--motion), background var(--motion), box-shadow var(--motion);
+}
+
+.desired-answer-type-options strong,
+.desired-answer-type-options small {
+    grid-column: 1;
+}
+
+.desired-answer-type-options .benchmark-option-icon {
+    grid-column: 2;
+    grid-row: 1 / 3;
+}
+
+.difficulty-options label > span {
+    grid-template-columns: 25px minmax(0, 1fr) 48px;
+}
+
+.benchmark-option-icon {
+    width: 44px;
+    height: 30px;
+    justify-self: end;
+    object-fit: contain;
+    opacity: 0.72;
+    transition: opacity var(--motion), transform var(--motion);
+}
+
+.difficulty-options input:checked + span .benchmark-option-icon,
+.desired-answer-type-options input:checked + span .benchmark-option-icon {
+    opacity: 1;
+    transform: translateY(-1px);
 }
 
 .desired-answer-type-options strong {

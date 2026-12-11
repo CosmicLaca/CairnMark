@@ -121,6 +121,7 @@
             <span>
               <b aria-hidden="true">{{ loop.index }}</b>
               <strong>{{ level }}</strong>
+              <img class="benchmark-option-icon" src="{{ url_for('static', filename='icons/difficulty-' ~ level|lower ~ '.svg') }}" alt="" aria-hidden="true">
             </span>
           </label>
         {% endfor %}
@@ -250,6 +251,7 @@
             <span>
               <strong>{{ answer_type }}</strong>
               <small>{{ description }}</small>
+              <img class="benchmark-option-icon" src="{{ url_for('static', filename='icons/answer-type-' ~ answer_type ~ '.svg') }}" alt="" aria-hidden="true">
             </span>
           </label>
         {% endfor %}
