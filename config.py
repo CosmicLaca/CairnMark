@@ -18,6 +18,7 @@ class Config:
     MEDIA_DATABASE_PATH = PROJECT_ROOT / "instance" / "media.db"
     PARAMETER_DATABASE_PATH = PROJECT_ROOT / "instance" / "parameters.db"
     TOOLS_DATABASE_PATH = PROJECT_ROOT / "instance" / "tools.db"
+    CONTACT_DATABASE_PATH = PROJECT_ROOT / "instance" / "start.db"
     BENCHMARK_DIRECTORY = PROJECT_ROOT / "Benchmark-prompts"
     SYSTEM_PROMPT_DIRECTORY = PROJECT_ROOT / "System-prompts"
     CHAT_EXPORT_DIRECTORY = PROJECT_ROOT / "Exported-chat"

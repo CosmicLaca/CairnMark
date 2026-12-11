@@ -6,7 +6,7 @@
 
 {% block breadcrumb %}
   <a href="{{ url_for('index') }}">Home</a> <span>/</span>
-  About
+  {{ page.title }}
 {% endblock %}
 {% block section_index %}Reference{% endblock %}
 {% block page_title %}{{ page.title }}{% endblock %}
@@ -14,6 +14,6 @@
 {% block content %}
 
 <article class="content markdown-content">
-  {{ readme_html }}
+  {{ document_html }}
 </article>
 {% endblock %}

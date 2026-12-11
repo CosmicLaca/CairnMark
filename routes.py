@@ -6,6 +6,7 @@ from flask import current_app, render_template, request
 
 from controllers.benchmark_controller import benchmark_controller
 from controllers.chat_controller import chat_controller
+from controllers.contact_controller import contact_controller
 from controllers.create_benchmark_controller import create_benchmark_controller
 from controllers.index_controller import (
     PAGES,
@@ -25,6 +26,12 @@ CREATE_BENCHMARK_PAGE = next(
 )
 
 APPLICATION_ROUTES = (
+    (
+        "/contact/access-key",
+        "contact_access_key",
+        contact_controller.access_key,
+        ("POST",),
+    ),
     (
         "/application/update/status",
         "application_update_status",

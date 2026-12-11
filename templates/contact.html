@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block styles %}
+  {{ themed_stylesheet('contact.css') }}
+{% endblock %}
+
+{% block breadcrumb %}
+  <a href="{{ url_for('index') }}">Home</a> <span>/</span>
+  Contact
+{% endblock %}
+{% block section_index %}Secure message{% endblock %}
+{% block page_title %}Contact{% endblock %}
+{% block page_lede %}
+  <p class="section-lede">Send a concise message to the CairnMark team.</p>
+{% endblock %}
+
+{% block content %}
+<main class="contact-page">
+  <section class="contact-intro" aria-labelledby="contact-intro-title">
+    <div>
+      <span class="contact-eyebrow">Private by design</span>
+      <h2 id="contact-intro-title">Start a conversation</h2>
+      <p>Share a question, report an issue, or suggest an improvement. Your message is checked in the browser before secure delivery.</p>
+    </div>
+    <div class="contact-delivery-note">
+      <span aria-hidden="true">↗</span>
+      <div><strong>Direct delivery</strong><small>Prepared for secure Web3Forms transport.</small></div>
+    </div>
+  </section>
+
+  <section class="contact-compose" aria-labelledby="contact-form-title">
+    <header class="contact-compose-heading">
+      <span class="contact-step">01</span>
+      <div>
+        <span class="contact-eyebrow">Your message</span>
+        <h2 id="contact-form-title">What would you like to tell us?</h2>
+      </div>
+    </header>
+
+    <form class="contact-form" data-contact-form novalidate>
+      <div class="contact-field-grid">
+        <label class="contact-field">
+          <span>Full name</span>
+          <input type="text" name="name" autocomplete="name" maxlength="100" required placeholder="Your name">
+          <small>Required · up to 100 characters</small>
+        </label>
+
+        <label class="contact-field">
+          <span>Email address</span>
+          <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="contact-email-hint contact-email-error" placeholder="name@example.com">
+          <small id="contact-email-hint">Used only to reply to your message.</small>
+          <small class="contact-field-error" id="contact-email-error" data-contact-email-error aria-live="polite"></small>
+        </label>
+      </div>
+
+      <div class="contact-subject" role="group" aria-labelledby="contact-subject-label">
+        <span id="contact-subject-label">Subject</span>
+        <strong>Message from CairnMark</strong>
+        <small>Fixed subject</small>
+      </div>
+
+      <label class="contact-field contact-message-field">
+        <span>Message</span>
+        <textarea name="message" rows="10" maxlength="1000" required data-contact-message aria-describedby="contact-message-hint contact-message-count" placeholder="Write your message here…"></textarea>
+        <span class="contact-message-meta">
+          <small id="contact-message-hint">Required · keep personal or sensitive details to a minimum.</small>
+          <small id="contact-message-count" aria-live="polite"><strong data-contact-count>0</strong> / 1000</small>
+        </span>
+      </label>
+
+      <p class="contact-form-notice" data-contact-notice role="status" hidden></p>
+
+      <div class="contact-actions">
+        <button class="contact-button contact-button--reset" type="reset">Reset</button>
+        <button class="contact-button contact-button--send" type="submit"><span>Send message</span><b aria-hidden="true">→</b></button>
+      </div>
+    </form>
+  </section>
+</main>
+<script type="application/json" data-cairnmark-runtime data-contact-config>{{ {
+  "access_key_url": url_for("contact_access_key"),
+  "csrf_token": contact_csrf_token
+}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/contact.js') }}" defer></script>
+{% endblock %}

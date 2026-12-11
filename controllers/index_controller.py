@@ -8,12 +8,14 @@ from markupsafe import Markup
 
 from controllers.benchmark_controller import benchmark_controller
 from controllers.chat_controller import chat_controller
+from controllers.contact_controller import contact_controller
 from controllers.create_benchmark_controller import create_benchmark_controller
 from controllers.provider_controller import provider_controller
 from services.home_dashboard import HOME_DASHBOARD
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 README_PATH = PROJECT_ROOT / "README.md"
+LICENSE_PATH = PROJECT_ROOT / "LICENSE"
 TOOL_SETUP_PATH = PROJECT_ROOT / "manual" / "tool-setup.md"
 MARKDOWN_EXTENSIONS = ("fenced_code", "tables", "sane_lists")
 
@@ -35,9 +37,14 @@ def render_markdown_document(path):
     )
 
 
+def get_manual_context():
+    """Build the repository manual context."""
+    return {"document_html": render_markdown_document(README_PATH)}
+
+
 def get_about_context():
-    """Build the additional template context required by the About page."""
-    return {"readme_html": render_markdown_document(README_PATH)}
+    """Build the license context required by the About page."""
+    return {"document_html": render_markdown_document(LICENSE_PATH)}
 
 
 PAGES = (
@@ -98,12 +105,28 @@ PAGES = (
         "context_provider": provider_controller.setup_context,
     },
     {
+        "endpoint": "manual",
+        "path": "/manual",
+        "title": "Manual",
+        "icon": "▤",
+        "template": "about.html",
+        "context_provider": get_manual_context,
+    },
+    {
         "endpoint": "about",
         "path": "/about",
         "title": "About",
         "icon": "ⓘ",
         "template": "about.html",
         "context_provider": get_about_context,
+    },
+    {
+        "endpoint": "contact",
+        "path": "/contact",
+        "title": "Contact",
+        "icon": "✉",
+        "template": "contact.html",
+        "context_provider": contact_controller.context,
     },
 )
 
