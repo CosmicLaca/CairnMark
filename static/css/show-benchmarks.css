@@ -131,7 +131,8 @@
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aqua) 65%, transparent);
 }
 
-.benchmark-chart-scope {
+.benchmark-chart-scope,
+.benchmark-score-banding {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -139,7 +140,8 @@
     border-top: 1px solid var(--line);
 }
 
-.benchmark-chart-scope[hidden] {
+.benchmark-chart-scope[hidden],
+.benchmark-score-banding[hidden] {
     display: none !important;
 }
 
@@ -191,6 +193,11 @@
     color: var(--ink);
     border-color: var(--aqua);
     background: color-mix(in srgb, var(--paper-raised) 78%, var(--aqua) 22%);
+}
+
+.benchmark-score-band-button {
+    justify-content: center;
+    min-width: 66px;
 }
 
 .benchmark-model-legend {
@@ -469,7 +476,8 @@
     }
 
     .benchmark-result-toolbar-main,
-    .benchmark-chart-scope {
+    .benchmark-chart-scope,
+    .benchmark-score-banding {
         align-items: stretch;
         flex-direction: column;
     }

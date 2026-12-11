@@ -26,6 +26,8 @@
     const tableContent = document.querySelector("[data-benchmark-table]");
     const chartScope = document.querySelector("[data-chart-scope]");
     const chartScopeOptions = document.querySelector("[data-chart-scope-options]");
+    const scoreBanding = document.querySelector("[data-score-banding]");
+    const scoreBandButtons = [...document.querySelectorAll("[data-score-band]")];
     const modelLegend = document.querySelector("[data-model-legend]");
     const modelLegendItems = document.querySelector("[data-model-legend-items]");
     const summaryScope = "__summary__";
@@ -41,10 +43,36 @@
     let scopeToneCount = 1;
     let selectedChartType = "bar";
     let selectedAggregation = "average";
+    let selectedScoreBand = "none";
     const selectedMetrics = new Set(["quality"]);
     const selectedScopes = new Set([summaryScope]);
+    const scoreBands = Object.freeze({
+        none: null,
+        tens: Object.freeze([0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]),
+        "fifteen-point": Object.freeze([0, 15, 30, 45, 60, 75, 90, 100]),
+        fifths: Object.freeze([0, 20, 40, 60, 80, 100]),
+        quarters: Object.freeze([0, 25, 50, 75, 100]),
+        thirds: Object.freeze([0, 33, 67, 100]),
+        halves: Object.freeze([0, 50, 100]),
+    });
 
     if (!tabs.length || !panels.length || !fileCount) return;
+
+    const applyScoreBand = (value) => {
+        const numericValue = Number(value);
+        if (!Number.isFinite(numericValue)) return value;
+        const bands = scoreBands[selectedScoreBand];
+        if (!bands) return numericValue;
+        const clampedValue = Math.max(0, Math.min(100, numericValue));
+        return bands.reduce((closest, candidate) => {
+            const candidateDistance = Math.abs(candidate - clampedValue);
+            const closestDistance = Math.abs(closest - clampedValue);
+            return candidateDistance < closestDistance
+                || (candidateDistance === closestDistance && candidate > closest)
+                ? candidate
+                : closest;
+        });
+    };
 
     const wrapHorizontalModelLabel = (label) => {
         const text = String(label ?? "");
@@ -621,7 +649,7 @@
                 if (!entry) return null;
                 if (column.metric === "quality") {
                     const quality = Number(entry.quality);
-                    return Number.isFinite(quality) ? quality : null;
+                    return Number.isFinite(quality) ? applyScoreBand(quality) : null;
                 }
                 return entry.responseTime === null || entry.responseTime === undefined
                     ? null
@@ -935,20 +963,24 @@
             ? Math.min(...responseTimes.map((value) => effectiveTime(value)))
             : 1;
         const speedPercent = (value) => (
-            Math.round((fastestTime / effectiveTime(value)) * 10000) / 100
+            applyScoreBand(Math.round((fastestTime / effectiveTime(value)) * 10000) / 100)
         );
         const displayedModelAverages = modelNames.map((model) => {
             const values = [];
             scopeSeries.forEach((series) => {
                 const entry = series.entries.find((candidate) => candidate.model === model);
                 if (!entry) return;
-                if (qualitySelected && entry.quality !== null) values.push(entry.quality);
+                if (qualitySelected && entry.quality !== null) {
+                    values.push(applyScoreBand(entry.quality));
+                }
                 if (speedSelected && entry.responseTime !== null) {
                     values.push(speedPercent(entry.responseTime));
                 }
             });
             return values.length
-                ? values.reduce((total, value) => total + value, 0) / values.length
+                ? applyScoreBand(
+                    values.reduce((total, value) => total + value, 0) / values.length
+                )
                 : null;
         });
         const availableModelAverages = displayedModelAverages.filter(Number.isFinite);
@@ -1015,7 +1047,7 @@
                     const answerCount = Math.max(entry.qualityCount, entry.timeCount);
                     points.push({
                         x: speedPercent(entry.responseTime),
-                        y: entry.quality,
+                        y: applyScoreBand(entry.quality),
                         r: bubble ? Math.max(5, Math.min(18, 4 + (Math.sqrt(answerCount) * 2))) : undefined,
                         model,
                     });
@@ -1058,7 +1090,12 @@
                 addDataset(
                     "quality",
                     "Quality",
-                    modelNames.map((model) => entries.get(model)?.quality ?? null)
+                    modelNames.map((model) => {
+                        const quality = entries.get(model)?.quality;
+                        return quality === null || quality === undefined
+                            ? null
+                            : applyScoreBand(quality);
+                    })
                 );
             }
             if (speedSelected) {
@@ -1289,6 +1326,7 @@
         selectedScopes.clear();
         selectedScopes.add(summaryScope);
         if (chartScope) chartScope.hidden = true;
+        if (scoreBanding) scoreBanding.hidden = true;
         chartScopeOptions?.replaceChildren();
         if (modelLegend) modelLegend.hidden = true;
         modelLegendItems?.replaceChildren();
@@ -1301,6 +1339,7 @@
             });
             currentContent = payload.content;
             renderScopeOptions(currentCategory, collectTopics(currentContent));
+            if (scoreBanding) scoreBanding.hidden = false;
             currentModelMetrics = collectModelMetrics(currentContent);
             assignModelColors(currentModelMetrics);
             if (!currentModelMetrics.length) {
@@ -1328,6 +1367,7 @@
         selectedScopes.clear();
         selectedScopes.add(summaryScope);
         if (chartScope) chartScope.hidden = true;
+        if (scoreBanding) scoreBanding.hidden = true;
         chartScopeOptions?.replaceChildren();
         destroyChart();
         if (activeButton) {
@@ -1460,6 +1500,20 @@
             if (!aggregation || aggregation === selectedAggregation) return;
             selectedAggregation = aggregation;
             syncAggregationButtons();
+            renderChart();
+        });
+    });
+    scoreBandButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const band = button.dataset.scoreBand;
+            if (!band || !(band in scoreBands) || band === selectedScoreBand) return;
+            selectedScoreBand = band;
+            scoreBandButtons.forEach((item) => {
+                const active = item.dataset.scoreBand === selectedScoreBand;
+                item.classList.toggle("is-active", active);
+                item.setAttribute("aria-pressed", String(active));
+                item.disabled = active;
+            });
             renderChart();
         });
     });

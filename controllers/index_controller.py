@@ -132,6 +132,8 @@ PAGES = (
     },
 )
 
+MANUAL_PAGE = next(page for page in PAGES if page["endpoint"] == "manual")
+
 
 def available_pages(_dev_mode):
     """Return the page catalog available in either launch mode."""
@@ -174,6 +176,7 @@ class IndexController:
         title = path.stem.replace("-", " ").title()
         return render_template(
             "manual.html",
+            page=MANUAL_PAGE,
             manual_html=render_markdown_document(path),
             manual_title=title,
         )

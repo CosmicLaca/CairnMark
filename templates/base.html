@@ -49,7 +49,7 @@
 
         <nav class="sidebar-nav" aria-label="Main navigation">
             {% for item in navigation %}
-            {% set is_active = request.endpoint == item.endpoint or (request.endpoint == 'run_benchmark_select' and item.endpoint == 'run_benchmark') %}
+            {% set is_active = request.endpoint == item.endpoint or (page is defined and page.endpoint == item.endpoint) or (request.endpoint == 'run_benchmark_select' and item.endpoint == 'run_benchmark') %}
             <a
                 class="menu-item{% if is_active %} active{% endif %}"
                 href="{{ url_for(item.endpoint) }}"
@@ -107,7 +107,7 @@
         <header class="workspace-bar">
             <div class="workspace-bar-page-icon" aria-hidden="true">
                 {%- for item in navigation -%}
-                {%- set is_active = request.endpoint == item.endpoint or (request.endpoint == 'run_benchmark_select' and item.endpoint == 'run_benchmark') -%}
+                {%- set is_active = request.endpoint == item.endpoint or (page is defined and page.endpoint == item.endpoint) or (request.endpoint == 'run_benchmark_select' and item.endpoint == 'run_benchmark') -%}
                 {%- if is_active %}{{ item.icon }}{% endif -%}
                 {%- endfor -%}
             </div>

@@ -201,6 +201,9 @@
             const scripts = routeScripts(targetDocument);
             await stageStyles(targetDocument);
 
+            const finalUrl = new URL(page.url, window.location.href);
+            if (push) history.pushState({ cairnmarkWorkspace: true }, "", finalUrl);
+
             const update = () => swapWorkspace(targetDocument);
             if (document.startViewTransition) {
                 const transition = document.startViewTransition(update);
@@ -208,9 +211,6 @@
             } else {
                 update();
             }
-
-            const finalUrl = new URL(page.url, window.location.href);
-            if (push) history.pushState({ cairnmarkWorkspace: true }, "", finalUrl);
             await executeRouteScripts(scripts);
             document.dispatchEvent(new CustomEvent("cairnmark:navigation-after"));
         } catch (error) {

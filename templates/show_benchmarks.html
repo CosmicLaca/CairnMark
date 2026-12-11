@@ -192,6 +192,14 @@
       <span class="benchmark-chart-scope-label">Results scope</span>
       <div class="benchmark-chart-scope-options" data-chart-scope-options role="group" aria-label="Choose benchmark category summary or one or more topics"></div>
     </div>
+    <div class="benchmark-score-banding" data-score-banding hidden>
+      <span class="benchmark-chart-scope-label">Score banding</span>
+      <div class="benchmark-chart-scope-options" role="group" aria-label="Choose percentage score banding">
+        {% for band, label in [('none', 'None'), ('tens', 'Tens'), ('fifteen-point', '15-point'), ('fifths', 'Fifths'), ('quarters', 'Quarters'), ('thirds', 'Thirds'), ('halves', 'Halves')] %}
+          <button class="benchmark-chart-scope-button benchmark-score-band-button{% if loop.first %} is-active{% endif %}" type="button" data-score-band="{{ band }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"{% if loop.first %} disabled{% endif %}>{{ label }}</button>
+        {% endfor %}
+      </div>
+    </div>
   </div>
   <div class="benchmark-model-legend" data-model-legend hidden>
     <div class="benchmark-legend-group">
