@@ -60,8 +60,9 @@ each independent requested output or claim. Each row contains `index`,
 `outcome`, `result`, `credit`, and `evidence`. Use the same result/credit pairs
 as key points and an exact candidate excerpt for evidence. Use these outcomes
 to choose the score, but return the exact numeric score you judge appropriate;
-the application persists it without rounding or binary normalization. Return
-an empty list only when no independently scorable outcome exists.
+the application rounds it to the nearest integer only when writing the
+benchmark JSON and does not otherwise normalize it. Return an empty list only
+when no independently scorable outcome exists.
 """.strip()
 CODE_BINARY_POLICY = """
 Evaluation mode: code_binary. Judge syntax and functional behavior, not textual

@@ -273,7 +273,7 @@ A division sign inside a formula stays part of the formula and is not mistaken f
 **Scores**
 - Scores use a `0`–`100` scale. An exact match normally gives `100`, a definite mismatch gives `0`, and text similarity can give an intermediate score.
 - Implementation/code answers are judged by syntax and requested behavior. Fully working code gives `100`, unusable code or a central defect gives `0`, and partially working code may receive an intermediate score. Style and unrequested conveniences do not reduce a working solution.
-- The selected language model's numeric score is stored directly without forcing it into binary values or equal key-point increments. Key-point and outcome rows remain audit evidence.
+- The selected language model's numeric score is used directly without forcing it into binary values or equal key-point increments. Before a score from any method is written to the benchmark JSON, it is rounded to the nearest integer using conventional half-up rounding. Key-point and outcome rows remain audit evidence.
 - `response`, every `accepted_answers` entry, and `key_points` are sent together. Responses and accepted answers are valid alternatives; key points describe behavior that the answer should satisfy.
 - A reference consistency concern never removes the numeric result. It adds `evaluation_status: needs_review` and `review_reason: reference_conflict` while the candidate is still scored.
 - Evidence is checked for exact candidate excerpts. Invalid evidence adds a review marker but does not discard a valid numeric score or cause repeated requests.

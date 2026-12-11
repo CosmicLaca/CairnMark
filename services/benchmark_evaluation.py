@@ -8,7 +8,7 @@ import re
 import unicodedata
 from collections import Counter
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from difflib import SequenceMatcher
 
 from models.benchmark_metadata import BENCHMARK_METADATA
@@ -75,7 +75,9 @@ def apply_evaluation_result(answer, result, scoring_method, review_reason=None):
         score = result.get("provisional_score")
     if score is None:
         score = 0.0
-    answer["score"] = score
+    answer["score"] = int(
+        Decimal(str(score)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    )
     answer.pop("provisional_score", None)
     if status == "needs_review":
         reason = review_reason or result.get("review_reason") or result.get("flag")
