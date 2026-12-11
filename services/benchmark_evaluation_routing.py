@@ -123,6 +123,11 @@ def evaluation_branch(item, answer=None):
         isinstance(tolerance, (int, float)) and not isinstance(tolerance, bool)
     )
 
+    if answer_type == "code":
+        if key_points or tolerance is not None:
+            return UNSUPPORTED
+        return LLM_OPEN
+
     if answer_type == "open":
         if is_implementation_item(item):
             return LLM_OPEN

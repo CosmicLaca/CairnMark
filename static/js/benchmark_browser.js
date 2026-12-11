@@ -61,7 +61,7 @@
         "key_points",
     ];
     const HIDDEN_META_KEYS = new Set(["request", "response", "answers"]);
-    const ANSWER_TYPE_OPTIONS = ["exact", "numeric", "open"];
+    const ANSWER_TYPE_OPTIONS = ["exact", "numeric", "open", "code"];
     const NUMERIC_TOLERANCE_OPTIONS = [null, 0, 0.001, 0.01, 0.05, 0.1, 0.5, 1];
 
     const formatToleranceValue = (value) =>
@@ -262,7 +262,7 @@
 
     const META_FIELD_DESCRIPTIONS = {
         answer_type:
-            "How the answer should be evaluated: exact, numeric, or open.",
+            "How the answer should be evaluated: exact, numeric, open, or code.",
         accepted_answers:
             "Alternative answers accepted as correct. One value per row.",
         numeric_tolerance:

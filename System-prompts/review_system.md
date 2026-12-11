@@ -8,18 +8,20 @@ Return your result in exactly this format:
 
 **Rules**:
 - Keep the original keys: `response`, `answer_type`, `accepted_answers`, `numeric_tolerance`, `key_points`.
-- The `answer_type` key has 3 possible ENUM values: `exact`, `numeric`, or `open`.
+- The `answer_type` key has 4 possible ENUM values: `exact`, `numeric`, `open`, or `code`.
 - Do not add or remove keys. Only change values when needed.
 - Preserve good values as-is.
 - The final JSON must be valid and formatted as a Markdown JSON code block.
 - The actual value of `response` key not required to `accepted_answers`. `accepted_answers` is the list of acceptable alternatives.
 - If `answer_type`: `exact` this type indicates a match for both numbers and strings. it is also acceptable to write the numerical result as a letter.
 - If `answer_type`: `numeric` for numbers only, no string or any different non-numeric type.
+- If `answer_type`: `code`, the request must explicitly require writing or implementing source code. Check that `response` is complete, syntactically valid source code and that its behavior satisfies the request. Alternative implementations in `accepted_answers` must be syntactically valid and functionally equivalent. Use `numeric_tolerance: null` and `key_points: []`.
+- Do not use `code` for program output, an identifier, an exception name, a formula, or prose that explains code. Use `exact`, `numeric`, or `open` for those tasks as appropriate.
 - The reference answer on `response` and `accepted_answers` will be parsed together. No need to insert `response` value to the `accepted_answers` list.
 
 **Value types**:
 - `response`: string - the reference answer to review.
-- `answer_type`: string - ENUM, one of: `["exact", "numeric", "open"]`.
+- `answer_type`: string - ENUM, one of: `["exact", "numeric", "open", "code"]`.
 - `accepted_answers`: list of strings - alternative acceptable answers with the same meaning as `response`. One answer per list element.
 - `numeric_tolerance`: `null` or number (integer or float).
 - `key_points`: list of strings - required points for open-answer evaluation. One point per list element.

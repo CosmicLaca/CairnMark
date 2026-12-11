@@ -242,7 +242,8 @@
         {% for answer_type, description in (
           ("open", "Concise explanations or descriptions"),
           ("exact", "One exact value, term, or output"),
-          ("numeric", "A number with a tolerance")
+          ("numeric", "A number with a tolerance"),
+          ("code", "A source-code implementation")
         ) %}
           <label>
             <input type="checkbox" name="desired_answer_types" value="{{ answer_type }}" checked data-desired-answer-type>

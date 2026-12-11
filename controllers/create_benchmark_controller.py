@@ -50,7 +50,7 @@ BENCHMARK_PAIR_FIELDS = (
     "numeric_tolerance",
     "key_points",
 )
-ANSWER_TYPES = ("open", "exact", "numeric")
+ANSWER_TYPES = ("open", "exact", "numeric", "code")
 
 
 class BenchmarkGenerationError(Exception):

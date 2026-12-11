@@ -783,7 +783,7 @@ class BenchmarkLlmEvaluationService:
     @staticmethod
     def _evaluation_mode(item):
         """Choose binary functional scoring only for implementation tasks."""
-        if is_implementation_item(item):
+        if item.get("answer_type") == "code" or is_implementation_item(item):
             return CODE_BINARY
         return SEMANTIC_GRADED
 

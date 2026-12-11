@@ -59,7 +59,7 @@ CairnMark stores benchmark prompt sets as user-owned JSON files. This manual cov
 | **Item** | One question with its reference answer and settings, inside a topic. |
 | **Reference answer** | The validated correct answer (the `response` field). It is never sent to the model being benchmarked. |
 | **Accepted answers** | Other correct ways to write the same answer, such as `x = 10` for `10`. |
-| **Answer type** | `exact`: one correct value or name. `numeric`: a number that may be rounded within a tolerance. `open`: an explanation or description with many valid wordings. |
+| **Answer type** | `exact`: one correct value or name. `numeric`: a number that may be rounded within a tolerance. `open`: an explanation or description with many valid wordings. `code`: a source-code implementation whose syntax and behavior must be checked. |
 | **Numeric tolerance** | The allowed deviation for a numeric answer, as a fraction (for example `0.01` means 1%). Empty means no tolerance. |
 | **Key points** | Short statements that a good `open` answer should contain. They let the evaluator measure how much of the expected content an answer covers. |
 | **Score** | A value from `0` to `100` added to a model answer by evaluation. |
@@ -264,6 +264,7 @@ The item's `answer_type`, `key_points`, `numeric_tolerance`, content, and each c
 | `open` short prose | one or more | any | **Embedding comparison:** the local model measures key-point and acceptable-reference coverage |
 | `open` long prose | any | any | **Language-model comparison:** the selected model judges functional meaning against all reference sources |
 | `open` implementation/code task | any | any | **Language-model code evaluation:** syntax and requested behavior use the full `0`–`100` scale |
+| `code` | none | empty | **Language-model code evaluation:** explicit source-code tasks are checked for syntax and requested behavior |
 | any other combination | | | Left unscored |
 
 A division sign inside a formula stays part of the formula and is not mistaken for competing answers. Text similarity suits textual or formula variants, but it never judges numeric correctness: a numerically wrong answer can look very similar as text.
