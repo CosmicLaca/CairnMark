@@ -268,7 +268,7 @@
         numeric_tolerance:
             "Allowed relative numeric error. Use null when not applicable.",
         key_points:
-            "Required points for open-answer evaluation. One point per row.",
+            "Required points for open-answer or code evaluation. One point per row.",
     };
 
     const metaStatus = (container, message, isError = false) => {

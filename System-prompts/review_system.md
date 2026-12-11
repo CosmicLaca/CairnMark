@@ -15,7 +15,7 @@ Return your result in exactly this format:
 - The actual value of `response` key not required to `accepted_answers`. `accepted_answers` is the list of acceptable alternatives.
 - If `answer_type`: `exact` this type indicates a match for both numbers and strings. it is also acceptable to write the numerical result as a letter.
 - If `answer_type`: `numeric` for numbers only, no string or any different non-numeric type.
-- If `answer_type`: `code`, the request must explicitly require writing or implementing source code. Check that `response` is complete, syntactically valid source code and that its behavior satisfies the request. Alternative implementations in `accepted_answers` must be syntactically valid and functionally equivalent. Use `numeric_tolerance: null` and `key_points: []`.
+- If `answer_type`: `code`, the request must explicitly require writing or implementing source code. Check that `response` is complete, syntactically valid source code and that its behavior satisfies the request. Alternative implementations in `accepted_answers` must be syntactically valid and functionally equivalent. Use `numeric_tolerance: null`; `key_points` may contain concise, independently testable functional requirements.
 - Do not use `code` for program output, an identifier, an exception name, a formula, or prose that explains code. Use `exact`, `numeric`, or `open` for those tasks as appropriate.
 - The reference answer on `response` and `accepted_answers` will be parsed together. No need to insert `response` value to the `accepted_answers` list.
 
@@ -24,4 +24,4 @@ Return your result in exactly this format:
 - `answer_type`: string - ENUM, one of: `["exact", "numeric", "open", "code"]`.
 - `accepted_answers`: list of strings - alternative acceptable answers with the same meaning as `response`. One answer per list element.
 - `numeric_tolerance`: `null` or number (integer or float).
-- `key_points`: list of strings - required points for open-answer evaluation. One point per list element.
+- `key_points`: list of strings - required points for open-answer or code evaluation. One point per list element.

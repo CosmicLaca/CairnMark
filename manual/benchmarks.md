@@ -264,8 +264,8 @@ The item's `answer_type`, `key_points`, `numeric_tolerance`, content, and each c
 | `open` short prose | one or more | any | **Embedding comparison:** the local model measures key-point and acceptable-reference coverage |
 | `open` long prose | any | any | **Language-model comparison:** the selected model judges functional meaning against all reference sources |
 | `open` implementation/code task | any | any | **Language-model code evaluation:** syntax and requested behavior use the full `0`–`100` scale |
-| `code` (Python) | none | empty | **AST + language-model code evaluation:** invalid Python scores `0`; valid code is structurally audited and then judged for requested behavior |
-| `code` (other languages) | none | empty | **Language-model code evaluation:** syntax and requested behavior are judged without Python AST parsing |
+| `code` (Python) | optional functional requirements | empty | **AST + language-model code evaluation:** invalid Python scores `0`; valid code is structurally audited and then judged for requested behavior |
+| `code` (other languages) | optional functional requirements | empty | **Language-model code evaluation:** syntax and requested behavior are judged without Python AST parsing |
 | any other combination | | | Left unscored |
 
 A division sign inside a formula stays part of the formula and is not mistaken for competing answers. Text similarity suits textual or formula variants, but it never judges numeric correctness: a numerically wrong answer can look very similar as text.

@@ -384,8 +384,8 @@
     );
 
     const keyPointsInstruction = (allowed) => allowed
-        ? "For an open answer, detailed long-form content may use and populate the `key_points` list when useful, but it is optional."
-        : "Do not create detailed long-form responses. For every answer, including open answers, set `key_points` to an empty list.";
+        ? "For an open answer, detailed long-form content may use and populate the `key_points` list when useful, but it is optional. Code answers should use functional `key_points`."
+        : "Do not create detailed long-form open responses. For open answers, set `key_points` to an empty list. Code answers should still use functional `key_points`.";
 
     const syncDesiredKeyPoints = () => {
         const openSelected = selectedAnswerTypes().includes("open");

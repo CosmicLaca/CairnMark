@@ -267,10 +267,12 @@ class CreateBenchmarkController:
         desired_answer_types = desired_answer_types or list(ANSWER_TYPES)
         key_points_instruction = (
             "For an open answer, detailed long-form content may use and "
-            "populate the `key_points` list when useful, but it is optional."
+            "populate the `key_points` list when useful, but it is optional. "
+            "Code answers should use functional `key_points`."
             if allow_key_points
-            else "Do not create detailed long-form responses. For every "
-            "answer, including open answers, set `key_points` to an empty list."
+            else "Do not create detailed long-form open responses. For open "
+            "answers, set `key_points` to an empty list. Code answers should "
+            "still use functional `key_points`."
         )
         return (
             template.replace("{{category}}", category)
@@ -360,8 +362,11 @@ class CreateBenchmarkController:
             return f"The answer_type must be one of: {allowed}."
 
         key_points = value.get("key_points")
-        if answer_type != "open" and key_points != []:
-            return "key_points must be an empty list unless answer_type is open."
+        if answer_type not in {"open", "code"} and key_points != []:
+            return (
+                "key_points must be an empty list unless answer_type is "
+                "open or code."
+            )
         if answer_type == "open" and not allow_key_points and key_points != []:
             return (
                 "key_points must be an empty list because long-form answers "

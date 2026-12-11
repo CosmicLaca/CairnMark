@@ -129,7 +129,7 @@ def evaluation_branch(item, answer=None):
         return LLM_OPEN
 
     if answer_type == "code":
-        if key_points or tolerance is not None:
+        if tolerance is not None:
             return UNSUPPORTED
         return LLM_OPEN
 
