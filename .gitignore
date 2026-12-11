@@ -13,6 +13,7 @@ Generated-documents/
 mcp_tools/
 instance/preview
 instance/document-previews
+instance/*.py
 Benchmark-prompts
 # Byte-compiled / optimized / DLL files
 __pycache__/
