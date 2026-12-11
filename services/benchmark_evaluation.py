@@ -21,7 +21,7 @@ from services.benchmark_evaluation_routing import (
 )
 
 
-SCORER_VERSION = "deterministic-v1.7"
+SCORER_VERSION = "deterministic-v1.8"
 EXACT_METHOD = "exact.token_match"
 EXACT_FUZZY_METHOD = "exact.difflib"
 EXACT_LITERAL_METHOD = "exact.structured_literal"
@@ -1243,6 +1243,8 @@ def score_open_lexical_answer(reference, answer, key_points=(), references=()):
     negation_mismatch = (
         _negation_parity(closest_reference) != _negation_parity(cleaned)
     )
+    if negation_mismatch:
+        score = 0.0
     needs_review = 25 <= score <= 75 or negation_mismatch
     status = "needs_review" if needs_review else "scored"
     key_point_coverage = None
