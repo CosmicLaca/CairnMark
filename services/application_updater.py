@@ -1,6 +1,7 @@
 """Detached helper that replaces files and restarts the local application."""
 
 import argparse
+import hashlib
 import os
 import signal
 import subprocess
@@ -121,6 +122,61 @@ def git_pull(project_root, output):
     return commit.stdout.strip()
 
 
+def requirements_digest(project_root):
+    """Return a digest for the current requirements file, if it exists."""
+    requirements = Path(project_root) / "requirements.txt"
+    if not requirements.is_file():
+        return None
+    return hashlib.sha256(requirements.read_bytes()).hexdigest()
+
+
+def install_requirements(project_root, output):
+    """Install updated dependencies into the updater's Python environment."""
+    requirements = Path(project_root) / "requirements.txt"
+    if not requirements.is_file():
+        raise RuntimeError("Updated requirements.txt could not be found.")
+    command = [
+        sys.executable,
+        "-m",
+        "pip",
+        "install",
+        "--disable-pip-version-check",
+        "-r",
+        str(requirements),
+    ]
+    _assert_allowed(command, project_root)
+    output.write("requirements.txt changed; installing dependencies...\n")
+    output.flush()
+    completed = subprocess.run(
+        command,
+        cwd=project_root,
+        stdout=output,
+        stderr=subprocess.STDOUT,
+        text=True,
+        check=False,
+        **hidden_process_options(),
+    )
+    if completed.returncode != 0:
+        raise RuntimeError(
+            "Dependency installation failed. See instance/application-update.log."
+        )
+    output.write("Dependency installation completed.\n")
+    output.flush()
+
+
+def update_project(project_root, output):
+    """Pull the application and install dependencies only when required."""
+    previous_requirements = requirements_digest(project_root)
+    commit = git_pull(project_root, output)
+    current_requirements = requirements_digest(project_root)
+    if previous_requirements != current_requirements:
+        install_requirements(project_root, output)
+    else:
+        output.write("requirements.txt unchanged; dependency install skipped.\n")
+        output.flush()
+    return commit
+
+
 def record_result(database, *, commit="", error=""):
     """Record updater completion through the persistence boundary."""
     UpdateStorage.record_result(database, commit=commit, error=error)
@@ -178,7 +234,7 @@ def main():
         output.write(f"\n[{time.strftime('%Y-%m-%d %H:%M:%S')}] Update started\n")
         output.flush()
         try:
-            commit = git_pull(project_root, output)
+            commit = update_project(project_root, output)
         except Exception as exc:
             error = str(exc)
             output.write(f"Update failed: {error}\n")

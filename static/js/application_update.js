@@ -13,7 +13,7 @@
     };
 
     const waitForRestart = async (statusUrl, button, label) => {
-        const deadline = Date.now() + 120000;
+        const deadline = Date.now() + 900000;
         while (Date.now() < deadline) {
             await new Promise((resolve) => setTimeout(resolve, 1500));
             try {
@@ -40,7 +40,7 @@
             }
         }
         window.alert(
-            "The update did not finish within two minutes. Check instance/application-update.log."
+            "The update did not finish within fifteen minutes. Check instance/application-update.log."
         );
         if (button) {
             button.disabled = false;

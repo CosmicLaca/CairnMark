@@ -68,9 +68,28 @@ def is_internal_update_command(command, *, project_root=None):
             return True
         return False
     if exe_name in {"python", "python.exe", "python3", "python3.exe"}:
-
-        return len(command) >= 3 and command[1] == "-m" and str(command[2]).startswith("services.application_updater")
+        if (
+            len(command) >= 3
+            and command[1] == "-m"
+            and command[2] == "services.application_updater"
+        ):
+            return True
+        if len(command) != 7 or args[:4] != (
+            "-m",
+            "pip",
+            "install",
+            "--disable-pip-version-check",
+        ):
+            return False
+        if args[4] != "-r" or project_root is None:
+            return False
+        requirements = Path(args[5]).resolve()
+        return requirements == Path(project_root).resolve() / "requirements.txt"
 
     if exe_name == "taskkill":
-        return len(args) == 3 and args[0].lower() == "/pid" and args[2].upper() == "/F".upper()
+        return (
+            len(args) == 3
+            and args[0].lower() == "/pid"
+            and args[2].upper() == "/F"
+        )
     return False
