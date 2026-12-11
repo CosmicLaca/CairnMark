@@ -1,6 +1,7 @@
 """Provider catalog access and provider-configuration business rules."""
 
 import inspect
+import hashlib
 import json
 import logging
 import re
@@ -1529,6 +1530,59 @@ class ModelProviderService:
                 entry["quality_level"] = quality["quality_level"]
                 entry["quality_average"] = quality["average"]
         return models
+
+    @staticmethod
+    def _sampled_model_file_hash(path):
+        """Fingerprint a large local model without hashing every weight byte."""
+        sample_size = 1024 * 1024
+        digest = hashlib.sha256()
+        stat = path.stat()
+        digest.update(str(stat.st_size).encode("ascii"))
+        with path.open("rb") as model_file:
+            digest.update(model_file.read(sample_size))
+            if stat.st_size > sample_size:
+                model_file.seek(max(0, stat.st_size - sample_size))
+                digest.update(model_file.read(sample_size))
+        return digest.hexdigest(), stat
+
+    def model_identity(self, provider, model):
+        """Return reproducible provider identity and local file provenance."""
+        identifier = hashlib.sha256(
+            json.dumps(
+                {"provider": provider, "model": model},
+                separators=(",", ":"),
+                sort_keys=True,
+            ).encode("utf-8")
+        ).hexdigest()
+        identity = {
+            "provider": provider,
+            "model": model,
+            "model_hash": identifier,
+            "model_hash_kind": "provider_model_identifier_sha256",
+        }
+        if provider not in {"llama.cpp", "vllm"}:
+            return identity
+        saved = self.parameters.value(f"{provider}::{model}")
+        raw_path = saved.get("model_path") if isinstance(saved, dict) else None
+        if not raw_path:
+            return identity
+        try:
+            path = Path(str(raw_path)).resolve()
+            if not path.is_file():
+                return identity
+            sampled_hash, stat = self._sampled_model_file_hash(path)
+        except OSError:
+            return identity
+        identity.update(
+            {
+                "model_file_name": path.name,
+                "model_file_size": stat.st_size,
+                "model_file_mtime_ns": stat.st_mtime_ns,
+                "model_file_hash": sampled_hash,
+                "model_file_hash_kind": "sha256_size_first_last_1mib",
+            }
+        )
+        return identity
 
     def _live_single_model(self, provider):
         """Return the live model entry of an enabled single-model provider."""

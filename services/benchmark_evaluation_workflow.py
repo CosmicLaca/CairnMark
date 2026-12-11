@@ -36,7 +36,8 @@ class BenchmarkEvaluationWorkflowService:
             for evaluation in item.get("evaluations", [])
         ]
         return (
-            sum(row.get("status") != "error" for row in evaluations),
+            sum(row.get("status") == "scored" for row in evaluations),
+            sum(row.get("status") == "needs_review" for row in evaluations),
             sum(row.get("status") == "error" for row in evaluations),
         )
 
@@ -156,7 +157,8 @@ class BenchmarkEvaluationWorkflowService:
         score_counts = Counter(
             str(evaluation.get("score"))
             for evaluation in evaluations
-            if evaluation.get("status") != "error"
+            if evaluation.get("status") == "scored"
+            and evaluation.get("score") is not None
         )
         method_counts = Counter(
             evaluation.get("method")
@@ -182,6 +184,29 @@ class BenchmarkEvaluationWorkflowService:
             if isinstance(answer, dict)
             if "score" in answer
         )
+
+    @staticmethod
+    def _effective_counts(content):
+        """Return final scored and review counts from persisted answer state."""
+        scored = 0
+        review = 0
+        for section in content if isinstance(content, list) else []:
+            if not isinstance(section, dict):
+                continue
+            for node in section.values():
+                if not isinstance(node, dict):
+                    continue
+                for item in node.get(BENCHMARK_ITEMS_KEY, []):
+                    if not isinstance(item, dict):
+                        continue
+                    for answer in item.get("answers", []):
+                        if not isinstance(answer, dict):
+                            continue
+                        if answer.get("evaluation_status") == "needs_review":
+                            review += 1
+                        elif isinstance(answer.get("score"), (int, float)):
+                            scored += 1
+        return scored, review
 
     @staticmethod
     def _branch_count(content, branch):
@@ -340,11 +365,14 @@ class BenchmarkEvaluationWorkflowService:
             }
 
         deterministic_scored = 0
+        _deterministic_reviews = 0
         deterministic_errors = 0
         if deterministic_result is not None:
-            deterministic_scored, deterministic_errors = self._automatic_counts(
-                deterministic_result
-            )
+            (
+                deterministic_scored,
+                _deterministic_reviews,
+                deterministic_errors,
+            ) = self._automatic_counts(deterministic_result)
         llm_scored = llm_result.get("scored_count", 0) if llm_result else 0
         llm_errors = llm_result.get("error_count", 0) if llm_result else 0
         embedding_scored = (
@@ -377,26 +405,22 @@ class BenchmarkEvaluationWorkflowService:
             fallback_result,
             saved_all_zero_keys - new_all_zero_keys,
         )
-        fallback_only_evaluated = len(
-            self._evaluations(saved_fallback_result)
-        )
         summary = self._result_summary(
             deterministic_result,
             llm_result,
             embedding_result,
             saved_fallback_result,
         )
+        effective_scored, effective_reviews = self._effective_counts(
+            self.repository.load(filename)
+        )
         return {
             "filename": filename,
-            "scored_count": (
-                deterministic_scored
-                + llm_scored
-                + embedding_scored
-                + fallback_only_evaluated
-            ),
+            "scored_count": effective_scored,
             "deterministic_count": deterministic_scored,
             "llm_count": llm_scored,
             "embedding_count": embedding_scored,
+            "needs_review_count": effective_reviews,
             "all_zero_reassessment_count": fallback_replaced,
             "llm_adjudication_count": adjudication_replaced,
             "deferred_count": deferred_count,

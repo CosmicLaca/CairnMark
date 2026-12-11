@@ -20,7 +20,7 @@ from services.benchmark_evaluation_routing import (
 )
 
 
-SCORER_VERSION = "deterministic-v1.4.1"
+SCORER_VERSION = "deterministic-v1.5"
 EXACT_METHOD = "exact.token_match"
 EXACT_FUZZY_METHOD = "exact.difflib"
 EXACT_LITERAL_METHOD = "exact.structured_literal"
@@ -54,6 +54,29 @@ def deterministic_scoring_method(method):
     if method in {EXACT_METHOD, EXACT_FORMULA_METHOD}:
         return "regex"
     return "raw_python"
+
+
+def apply_evaluation_result(answer, result, scoring_method, review_reason=None):
+    """Persist one effective score while keeping review scores provisional."""
+    status = result.get("status", "scored")
+    answer["scoring_method"] = scoring_method
+    answer["evaluation_status"] = status
+    if status == "needs_review":
+        answer["score"] = None
+        provisional = result.get("provisional_score", result.get("score"))
+        if provisional is not None:
+            answer["provisional_score"] = provisional
+        else:
+            answer.pop("provisional_score", None)
+        reason = review_reason or result.get("review_reason") or result.get("flag")
+        if reason:
+            answer["review_reason"] = reason
+        else:
+            answer.pop("review_reason", None)
+        return
+    answer["score"] = result.get("score")
+    answer.pop("provisional_score", None)
+    answer.pop("review_reason", None)
 
 
 REFUSAL_PHRASES = {
@@ -1125,6 +1148,7 @@ class BenchmarkEvaluationService:
         )
         processed_count = 0
         scored_count = 0
+        review_count = 0
         error_count = 0
 
         def progress(event):
@@ -1197,10 +1221,11 @@ class BenchmarkEvaluationService:
                         item.get("accepted_answers", []),
                         locale=config["locale"],
                     )
-                if result["score"] is not None:
-                    answer_data["score"] = result["score"]
-                    answer_data["scoring_method"] = (
-                        deterministic_scoring_method(result["method"])
+                if result["status"] != "error":
+                    apply_evaluation_result(
+                        answer_data,
+                        result,
+                        deterministic_scoring_method(result["method"]),
                     )
                 model_name = answer_data.get("model_name", "")
                 model_answer = answer_data.get("model_answer", "")
@@ -1221,6 +1246,20 @@ class BenchmarkEvaluationService:
                 if result["status"] == "error":
                     error_count += 1
                     progress({"stage": "failed", **progress_context})
+                elif result["status"] == "needs_review":
+                    review_count += 1
+                    progress(
+                        {
+                            "stage": "scored",
+                            **progress_context,
+                            "score": None,
+                            "provisional_score": result.get("score"),
+                            "status": result["status"],
+                            "scoring_method": answer_data.get(
+                                "scoring_method", "raw_python"
+                            ),
+                        }
+                    )
                 else:
                     scored_count += 1
                     progress(
@@ -1258,6 +1297,7 @@ class BenchmarkEvaluationService:
             "difficulty": metadata["difficulty"],
             "items": evaluated_items,
             "scored_count": scored_count,
+            "review_count": review_count,
             "error_count": error_count,
         }
 

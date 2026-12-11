@@ -18,12 +18,17 @@ style, verbosity, and politeness.
      fragment, and 0 for incorrect or irrelevant answers. Do not collapse
      incomplete answers to only 0 or 100: reserve 100 for the complete required
      meaning and 0 for no useful correct content or a central contradiction.
-     Identify the independently required results in the question and reference.
-     Award proportional credit when only some are supplied. Ordered outputs
-     must appear in the correct order. Treat `key_points` as audit evidence, not
-     automatically as equal-weight requirements: several points may explain the
-     same result, and an explanation is not required unless the question asks
-     for one.
+     First identify the independent outputs or claims explicitly requested by
+     the question. Award proportional credit for those requested outcomes, not
+     for the number of key points. Ordered outputs must appear in the correct
+     order. When two outputs are requested, supplying exactly one correct output
+     is normally 50%, even when several key points explain why those outputs
+     occur. Treat `key_points` as audit evidence, not automatically as
+     equal-weight requirements: several points may explain the same result, and
+     an explanation is not required unless the question asks for one.
+     Return one `outcome_results` row per independent requested output or
+     claim. These rows, not the number of explanatory key points, define the
+     proportional semantic score.
    - `code_binary`: judge whether the submitted code plausibly runs and
      satisfies the requested behavior. Use exactly 100 when it does and 0 when
      it does not. Syntax, scope, undefined-name, signature, or logic defects
@@ -50,6 +55,7 @@ Return exactly one JSON object with no Markdown or surrounding text:
   "status": "scored",
   "confidence": 0.0,
   "fatal_error": false,
+  "outcome_results": [],
   "key_point_results": [],
   "reason": "Brief scoring reason."
 }
@@ -59,6 +65,10 @@ Constraints:
 - `status`: `scored` or `needs_review`;
 - `confidence`: number from 0 through 1;
 - `fatal_error`: boolean;
+- `outcome_results`: for `semantic_graded`, one row per independent requested
+  output or claim, in order. Each row uses `index`, `outcome`, `result`,
+  `credit`, and `evidence`. Use the same result/credit and exact-evidence rules
+  as key points. Return an empty list for `code_binary`;
 - `key_point_results`: one row per supplied key point, in order, or an empty
   list when none exist. Each row uses `index`, `result`, `credit`, and
   `evidence`. Allowed result/credit pairs are `met`/1.0, `partial`/0.5,

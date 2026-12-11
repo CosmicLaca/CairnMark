@@ -21,6 +21,7 @@ from services.benchmark_evaluation import (
     _critical_tokens,
     _token_f1,
     _tokens,
+    apply_evaluation_result,
 )
 from services.benchmark_evaluation_routing import (
     EMBEDDING_OPEN,
@@ -30,7 +31,7 @@ from services.benchmark_evaluation_routing import (
 from services.local_embeddings import LocalEmbeddingError, LocalEmbeddingService
 
 
-SCORER_VERSION = "embedding-key-points-v1.5"
+SCORER_VERSION = "embedding-key-points-v1.6"
 METHOD = "embedding.key_point_soft_coverage"
 LEXICAL_FALLBACK_METHOD = "lexical_fallback"
 NEGATIONS = {
@@ -74,6 +75,11 @@ MODEL_CALIBRATIONS = {
         "code_t_low": 0.80,
         "code_t_high": 0.93,
         "unmatched_coverage_cap": 0.15,
+        "review_score_low": 40.0,
+        "review_score_high": 60.0,
+        "review_confidence": 0.25,
+        "negation_min_primary": 0.55,
+        "negation_min_token_f1": 0.35,
         "source": "programming-science-review-v3",
     },
 }
@@ -393,9 +399,7 @@ class BenchmarkEmbeddingEvaluationService:
                 _critical_token_cap(critical, missing_critical),
             )
 
-        negation_mismatch = _negation_parity_differs(
-            [*references, *key_points], answer_text
-        )
+        negation_mismatch = _negation_parity_differs(references, answer_text)
         score = round(100 * base, 2)
         confidence = max(
             0.0,
@@ -405,12 +409,23 @@ class BenchmarkEmbeddingEvaluationService:
                 1 - abs(primary - coverage_ceiling),
             ),
         )
+        negation_risk = (
+            negation_mismatch
+            and primary >= calibration["negation_min_primary"]
+            and token_f1 >= calibration["negation_min_token_f1"]
+        )
         status = "scored"
-        if 35 <= score <= 65 or confidence < 0.5 or negation_mismatch:
+        if (
+            calibration["review_score_low"]
+            <= score
+            <= calibration["review_score_high"]
+            or confidence < calibration["review_confidence"]
+            or negation_risk
+        ):
             status = "needs_review"
         adjudication_reasons = []
-        if status == "needs_review":
-            adjudication_reasons.append("needs_review")
+        if negation_risk:
+            adjudication_reasons.append("scoped_negation_risk")
         if key_point_results and coverage_ceiling <= 0:
             adjudication_reasons.append("unmatched_key_point_coverage")
         if score >= 60 and any(
@@ -424,6 +439,7 @@ class BenchmarkEmbeddingEvaluationService:
             "status": status,
             "confidence": round(confidence, 6),
             "flag": "negation_mismatch" if negation_mismatch else None,
+            "negation_risk": negation_risk,
             "primary": round(primary, 6),
             "token_f1": round(token_f1, 6),
             "matched_key_point_count": matched_key_points,
@@ -634,6 +650,7 @@ class BenchmarkEmbeddingEvaluationService:
         }
         item_results = []
         scored_count = 0
+        review_count = 0
         error_count = 0
         processed_count = 0
         for item_position, layout in enumerate(layouts, 1):
@@ -735,12 +752,12 @@ class BenchmarkEmbeddingEvaluationService:
                         "result": copy.deepcopy(result),
                         "answer_index": answer_index,
                     }
-                answer["score"] = result["score"]
-                answer["scoring_method"] = (
+                scoring_method = (
                     "raw_python"
                     if result["method"] == LEXICAL_FALLBACK_METHOD
                     else f"embedding {model_name}"
                 )
+                apply_evaluation_result(answer, result, scoring_method)
                 evaluations.append(
                     {
                         "answer_index": answer_index,
@@ -756,7 +773,10 @@ class BenchmarkEmbeddingEvaluationService:
                         **result,
                     }
                 )
-                scored_count += 1
+                if result["status"] == "needs_review":
+                    review_count += 1
+                else:
+                    scored_count += 1
                 processed_count += 1
                 progress(
                     {
@@ -764,7 +784,7 @@ class BenchmarkEmbeddingEvaluationService:
                         **progress_context,
                         "score": result["score"],
                         "status": result["status"],
-                        "scoring_method": answer["scoring_method"],
+                        "scoring_method": scoring_method,
                     }
                 )
             item_results.append(
@@ -788,6 +808,7 @@ class BenchmarkEmbeddingEvaluationService:
             "calibration": calibration,
             "items": item_results,
             "scored_count": scored_count,
+            "review_count": review_count,
             "error_count": error_count,
         }
         existing_data = self.metadata.evaluation_data(filename) or {}
@@ -818,6 +839,7 @@ class BenchmarkEmbeddingEvaluationService:
         return {
             "filename": filename,
             "scored_count": scored_count,
+            "review_count": review_count,
             "error_count": error_count,
             "log_filename": log_filename,
             "run": run,
