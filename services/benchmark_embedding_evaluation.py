@@ -894,8 +894,7 @@ class BenchmarkEmbeddingEvaluationService:
         embedding_data = existing_data.get("embedding_evaluation")
         if not isinstance(embedding_data, dict):
             embedding_data = {"schema_version": 1, "runs": []}
-        runs = embedding_data.get("runs")
-        embedding_data["runs"] = [*(runs if isinstance(runs, list) else []), run]
+        embedding_data["runs"] = [run]
         existing_data["embedding_evaluation"] = embedding_data
 
         progress({"stage": "saving", "current": processed_count, "total": total_count})
@@ -908,12 +907,12 @@ class BenchmarkEmbeddingEvaluationService:
 
         log_filename = None
         if settings.get("create_log"):
-            timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-            log_filename = (
-                f"{Path(filename).stem}-embedding-evaluation-{timestamp}.json"
-            )
-            self.repository.save_json_log(
-                log_filename, {"filename": filename, "run": run}
+            log_stem = f"{Path(filename).stem}-embedding-evaluation"
+            log_filename = f"{log_stem}.json"
+            self.repository.save_current_json_log(
+                log_filename,
+                {"filename": filename, "run": run},
+                f"{log_stem}-",
             )
         return {
             "filename": filename,

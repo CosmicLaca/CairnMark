@@ -176,6 +176,20 @@ class BenchmarkRepository:
             json.dumps(content, indent=2, ensure_ascii=False),
         )
 
+    def save_current_json_log(
+        self, filename, content, historical_prefix
+    ):
+        """Replace one current JSON log and remove its older run files."""
+        self.save_json_log(filename, content)
+        for path in self.logs_directory.iterdir():
+            if (
+                path.is_file()
+                and path.name != filename
+                and path.name.startswith(historical_prefix)
+                and path.suffix.lower() == ".json"
+            ):
+                path.unlink()
+
     def unique_filename(self, stem, suffix=".json"):
         """Return a filename that does not exist in the benchmark directory."""
         candidate = f"{stem}{suffix}"

@@ -533,8 +533,8 @@ class BenchmarkLlmEvaluationService:
         """Create an incremental request/response log when logging is enabled."""
         if not enabled:
             return None
-        timestamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-        log_filename = f"{Path(filename).stem}-{stage}-{timestamp}.json"
+        log_stem = f"{Path(filename).stem}-{stage}"
+        log_filename = f"{log_stem}.json"
         state = {
             "schema_version": 1,
             "filename": filename,
@@ -546,7 +546,9 @@ class BenchmarkLlmEvaluationService:
             "run": None,
             "entries": [],
         }
-        self.repository.save_json_log(log_filename, state)
+        self.repository.save_current_json_log(
+            log_filename, state, f"{log_stem}-"
+        )
         return {"filename": log_filename, "content": state}
 
     def _record_runtime_log(self, runtime_log, event):
@@ -1733,10 +1735,7 @@ class BenchmarkLlmEvaluationService:
         fallback_data = existing_data.get(storage_key)
         if not isinstance(fallback_data, dict):
             fallback_data = {"schema_version": 1, "runs": []}
-        runs = fallback_data.get("runs")
-        if not isinstance(runs, list):
-            runs = []
-        fallback_data["runs"] = [*runs, run]
+        fallback_data["runs"] = [run]
         existing_data[storage_key] = fallback_data
 
         self.repository.save(filename, content)
@@ -2291,10 +2290,7 @@ class BenchmarkLlmEvaluationService:
         llm_data = existing_data.get("llm_evaluation")
         if not isinstance(llm_data, dict):
             llm_data = {"schema_version": 1, "runs": []}
-        runs = llm_data.get("runs")
-        if not isinstance(runs, list):
-            runs = []
-        llm_data["runs"] = [*runs, run]
+        llm_data["runs"] = [run]
         existing_data["llm_evaluation"] = llm_data
 
         progress(

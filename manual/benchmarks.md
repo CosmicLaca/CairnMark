@@ -289,6 +289,7 @@ A division sign inside a formula stays part of the formula and is not mistaken f
 
 **What is written**
 - `score`, `evaluation_status`, and the concise `scoring_method` are added to the matching entry in `answers`. Review rows also contain `review_reason`; their `score` remains numeric. Detailed method version, evaluator identity, local model-file fingerprint when available, confidence, consistency checks, evidence validation, and audit data are kept in the evaluation log.
+- Evaluation metadata and external evaluation logs retain only the latest run for each benchmark and scoring stage. Re-evaluating the same file replaces the previous database run record and its corresponding log instead of appending history.
 - Item-level method promotion records the original method, trigger reasons, whether promotion succeeded, and any rollback reason in the audit data.
 - Temporary evaluator failures use stable error codes and up to three attempts with short backoff. A failed answer receives no `score` key, so a later evaluation can retry it.
 
