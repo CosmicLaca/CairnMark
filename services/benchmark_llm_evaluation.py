@@ -29,7 +29,7 @@ from services.benchmark_evaluation_routing import (
 from services.response_guard import inspect_model_response
 
 
-SCORER_VERSION = "llm-reference-v1.13"
+SCORER_VERSION = "llm-reference-v1.15"
 METHOD = "llm.reference_comparison"
 SEMANTIC_GRADED = "semantic_graded"
 CODE_BINARY = "code_binary"
@@ -88,6 +88,14 @@ Set `reference_conflict` to true and status `needs_review`. Score the candidate
 against the coherent key points and valid alternatives. Do not set
 `fatal_error` merely because the candidate disagrees with the conflicting
 reference.
+""".strip()
+RESPONSE_CONSISTENCY_POLICY = """
+Output consistency is mandatory. The numeric score, fatal_error, rubric rows,
+and reason must agree. Do not return 100 when a required behavior is not_met or
+contradicted. Do not return 0 while the reason says the candidate is correct or
+deserves a positive score. A single secondary defect is not fatal when most of
+the requested behavior still works. Return strict JSON and escape quotation
+marks contained inside JSON strings.
 """.strip()
 ITEM_CONSISTENCY_SYSTEM_PROMPT = """
 Audit one benchmark item before candidate answers are scored. Determine only
@@ -316,6 +324,43 @@ class LlmEvaluationResponseParser:
                     start = None
         return candidates
 
+    @staticmethod
+    def _repair_unescaped_quotes(text):
+        """Escape quotes that cannot terminate their current JSON string."""
+        characters = []
+        in_string = False
+        escaped = False
+        length = len(text)
+        for index, character in enumerate(text):
+            if escaped:
+                characters.append(character)
+                escaped = False
+                continue
+            if character == "\\" and in_string:
+                characters.append(character)
+                escaped = True
+                continue
+            if character != '"':
+                characters.append(character)
+                continue
+            if not in_string:
+                in_string = True
+                characters.append(character)
+                continue
+            next_index = index + 1
+            while next_index < length and text[next_index].isspace():
+                next_index += 1
+            next_character = text[next_index] if next_index < length else ""
+            if not next_character or next_character in ",}]":
+                in_string = False
+                characters.append(character)
+            elif next_character == ":":
+                in_string = False
+                characters.append(character)
+            else:
+                characters.append('\\"')
+        return "".join(characters)
+
     @classmethod
     def _object(cls, raw_text):
         text = str(raw_text or "").strip()
@@ -323,12 +368,16 @@ class LlmEvaluationResponseParser:
             raise ValueError("The evaluation model returned an empty response.")
         candidates = [text, *reversed(cls._json_objects(text))]
         for candidate in candidates:
-            try:
-                value = json.loads(candidate)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(value, dict):
-                return value
+            for parse_candidate in (
+                candidate,
+                cls._repair_unescaped_quotes(candidate),
+            ):
+                try:
+                    value = json.loads(parse_candidate)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(value, dict):
+                    return value
         raise ValueError("The evaluation model did not return valid JSON.")
 
     @staticmethod
@@ -348,6 +397,7 @@ class LlmEvaluationResponseParser:
         key_points,
         evaluation_mode=SEMANTIC_GRADED,
         answer_text=None,
+        validate_consistency=True,
     ):
         """Return a normalized result for the supplied key-point rubric."""
         payload = self._object(raw_text)
@@ -471,46 +521,64 @@ class LlmEvaluationResponseParser:
             raise ValueError("Evaluation reason must be text.")
         normalized_reason = reason.strip()
         reason_key = normalized_reason.casefold()
-        rubric_rows = (
-            normalized_outcomes
-            if evaluation_mode == SEMANTIC_GRADED
-            else normalized_rows
-        )
+        rubric_rows = normalized_rows
+        if evaluation_mode == SEMANTIC_GRADED and normalized_outcomes:
+            rubric_rows = normalized_outcomes
         rubric_coverage = (
             sum(row["credit"] for row in rubric_rows) / len(rubric_rows)
             if rubric_rows
             else None
         )
-        if fatal_error and reported_score != 0:
+        if validate_consistency and fatal_error and reported_score != 0:
             raise ValueError("A fatal evaluation must have score 0.")
-        if reported_score == 0 and re.search(
-            r"\b(?:fully|factually|completely) correct\b", reason_key
+        if validate_consistency and reported_score == 0 and re.search(
+            r"\b(?:(?:answer|candidate|model|conclusion)\s+is\s+"
+            r"(?:factually\s+)?correct|(?:give|assign)(?:\s+it)?\s+\d+)",
+            reason_key,
         ):
             raise ValueError(
                 "Evaluation score contradicts its correctness reason."
             )
         if (
-            fatal_error
+            validate_consistency
+            and fatal_error
             and len(rubric_rows) >= 3
             and rubric_coverage is not None
-            and rubric_coverage >= 0.75
-            and not any(row["result"] == "contradicted" for row in rubric_rows)
+            and rubric_coverage > 0.75
         ):
             raise ValueError(
                 "Fatal evaluation contradicts its high rubric coverage."
             )
         if (
-            not fatal_error
-            and len(rubric_rows) >= 3
-            and rubric_coverage is not None
-            and abs(reported_score - 100 * rubric_coverage) > 40
+            validate_consistency
+            and evaluation_mode == CODE_BINARY
+            and reported_score == 100
+            and any(
+                row["result"] in {"not_met", "contradicted"}
+                for row in normalized_rows
+            )
         ):
             raise ValueError(
-                "Evaluation score is inconsistent with its rubric evidence."
+                "Perfect code score contradicts an unmet rubric requirement."
             )
         score_normalization = None
         score = reported_score
+        rubric_score_disagreement = (
+            len(rubric_rows) >= 3
+            and rubric_coverage is not None
+            and abs(reported_score - 100 * rubric_coverage) > 40
+            and (
+                evaluation_mode == CODE_BINARY
+                or normalized_outcomes
+                or re.search(
+                    r"\b(?:critical|required|fails?|miss(?:es|ing)|not met)\b",
+                    reason_key,
+                )
+            )
+        )
         if confidence < 0.5 or reference_conflict:
+            status = "needs_review"
+        if rubric_score_disagreement:
             status = "needs_review"
         review_reason = None
         if status == "needs_review":
@@ -518,8 +586,13 @@ class LlmEvaluationResponseParser:
                 review_reason = "reference_conflict"
             elif confidence < 0.5:
                 review_reason = "low_confidence"
+            elif rubric_score_disagreement:
+                review_reason = "rubric_score_disagreement"
             else:
                 review_reason = "model_review"
+        consistency_flags = []
+        if rubric_score_disagreement:
+            consistency_flags.append("rubric_score_disagreement")
         return {
             "method": METHOD,
             "evaluation_mode": evaluation_mode,
@@ -540,6 +613,7 @@ class LlmEvaluationResponseParser:
             "review_reason": review_reason,
             "score_recomputed": reported_score != score,
             "score_normalization": score_normalization,
+            "consistency_flags": consistency_flags,
         }
 
 
@@ -553,6 +627,42 @@ class BenchmarkLlmEvaluationService:
     @staticmethod
     def _model_scoring_method(prefix, provider, model):
         return f"{prefix} {provider}::{model}"
+
+    @staticmethod
+    def _is_consistency_error(error):
+        message = str(error)
+        return any(
+            marker in message
+            for marker in (
+                "contradicts its correctness reason",
+                "contradicts its high rubric coverage",
+                "inconsistent with its rubric evidence",
+                "Perfect code score contradicts",
+            )
+        )
+
+    @staticmethod
+    def _recover_inconsistent_result(result):
+        """Use returned rubric credits after repeated score inconsistency."""
+        rows = result.get("outcome_results") or result.get(
+            "key_point_results"
+        )
+        if not rows:
+            raise ValueError("No rubric rows are available for recovery.")
+        recovered_score = 100 * sum(
+            row["credit"] for row in rows
+        ) / len(rows)
+        result["score"] = recovered_score
+        result["status"] = "needs_review"
+        result["fatal_error"] = False
+        result["provisional_score"] = recovered_score
+        result["review_reason"] = "evaluator_inconsistent_rubric"
+        result["score_recomputed"] = True
+        result["score_normalization"] = "rubric_consistency_recovery"
+        flags = result.setdefault("consistency_flags", [])
+        if "evaluator_inconsistent_rubric" not in flags:
+            flags.append("evaluator_inconsistent_rubric")
+        return result
 
     def __init__(
         self,
@@ -1063,6 +1173,7 @@ class BenchmarkLlmEvaluationService:
             if evaluation_mode == CODE_BINARY
             else SEMANTIC_MODE_POLICY
         )
+        effective_system_prompt += "\n\n" + RESPONSE_CONSISTENCY_POLICY
         messages = [
             {"role": "system", "content": effective_system_prompt},
             {"role": "user", "content": user_prompt},
@@ -1172,30 +1283,50 @@ class BenchmarkLlmEvaluationService:
                 )
             except ValueError as error:
                 debug["error"] = str(error)
+                consistency_error = self._is_consistency_error(error)
                 if trace_callback is not None:
                     trace_callback(
                         {
-                            "event": "validation_error",
+                            "event": (
+                                "consistency_recovery"
+                                if consistency_error
+                                else "validation_error"
+                            ),
                             "operation": "answer_evaluation",
                             "attempt": attempt_number,
                             "error": str(error),
                         }
                     )
-                if attempt_number == self.MAX_ATTEMPTS:
+                if consistency_error:
+                    try:
+                        result = self.parser.parse(
+                            raw_text,
+                            item["key_points"],
+                            evaluation_mode=evaluation_mode,
+                            answer_text=answer.get("model_answer", ""),
+                            validate_consistency=False,
+                        )
+                        result = self._recover_inconsistent_result(result)
+                    except ValueError:
+                        raise BenchmarkLlmResponseError(
+                            str(error), attempts, "evaluator_invalid_response"
+                        ) from error
+                elif attempt_number == self.MAX_ATTEMPTS:
                     raise BenchmarkLlmResponseError(
                         str(error), attempts, "evaluator_invalid_response"
                     ) from error
-                if retry_callback is not None:
-                    retry_callback(attempt_number, str(error))
-                retry_instruction = (
-                    "The previous evaluator response was invalid: "
-                    f"{error} Return only one valid JSON object. Make score, "
-                    "fatal_error, reference_conflict, rubric rows, and reason "
-                    "internally consistent."
-                )
-                self._retry_delay(attempt_number)
-                continue
-            consistency_flags = []
+                else:
+                    if retry_callback is not None:
+                        retry_callback(attempt_number, str(error))
+                    retry_instruction = (
+                        "The previous evaluator response was invalid: "
+                        f"{error} Return only one valid JSON object. Make score, "
+                        "fatal_error, reference_conflict, rubric rows, and reason "
+                        "internally consistent."
+                    )
+                    self._retry_delay(attempt_number)
+                    continue
+            consistency_flags = list(result.get("consistency_flags", []))
             if (
                 result["invalid_evidence_indexes"]
                 or result["invalid_outcome_evidence_indexes"]
@@ -1218,7 +1349,8 @@ class BenchmarkLlmEvaluationService:
             if consistency_flags:
                 result["status"] = "needs_review"
                 result["consistency_flags"] = consistency_flags
-                result["review_reason"] = consistency_flags[0]
+                if not result.get("review_reason"):
+                    result["review_reason"] = consistency_flags[0]
             if trace_callback is not None:
                 trace_callback(
                     {
@@ -1608,6 +1740,7 @@ class BenchmarkLlmEvaluationService:
                     if item_consistency.get("conflict"):
                         result["status"] = "needs_review"
                         result["review_reason"] = "reference_conflict"
+                        result["reference_conflict"] = True
                         flags = result.setdefault("consistency_flags", [])
                         if "reference_key_point_conflict" not in flags:
                             flags.append("reference_key_point_conflict")
@@ -2004,6 +2137,7 @@ class BenchmarkLlmEvaluationService:
                     if item_consistency.get("conflict"):
                         result["status"] = "needs_review"
                         result["review_reason"] = "reference_conflict"
+                        result["reference_conflict"] = True
                         flags = result.setdefault("consistency_flags", [])
                         if "reference_key_point_conflict" not in flags:
                             flags.append("reference_key_point_conflict")
@@ -2315,6 +2449,7 @@ class BenchmarkLlmEvaluationService:
                     if evaluation.get("status") == "error":
                         continue
                     evaluation["status"] = "needs_review"
+                    evaluation["reference_conflict"] = True
                     flags = evaluation.setdefault("consistency_flags", [])
                     if "reference_key_point_conflict" not in flags:
                         flags.append("reference_key_point_conflict")

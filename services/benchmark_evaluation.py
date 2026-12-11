@@ -21,7 +21,7 @@ from services.benchmark_evaluation_routing import (
 )
 
 
-SCORER_VERSION = "deterministic-v1.6"
+SCORER_VERSION = "deterministic-v1.7"
 EXACT_METHOD = "exact.token_match"
 EXACT_FUZZY_METHOD = "exact.difflib"
 EXACT_LITERAL_METHOD = "exact.structured_literal"
@@ -935,6 +935,19 @@ def score_exact_answer(
             "tag_found": tag_found,
         },
     }
+    if score == 100 and matched is not None:
+        matched_tokens = _tokens(matched)
+        answer_tokens = _tokens(cleaned)
+        if (
+            _normalize(cleaned) != _normalize(matched)
+            and len(matched_tokens) <= 4
+            and len(answer_tokens) >= len(matched_tokens) + 6
+        ):
+            result.update(
+                status="needs_review",
+                confidence=0.5,
+                flag=flag or "expanded_exact_answer",
+            )
     if (
         score == 0
         and (key_points == () or key_points == [])
