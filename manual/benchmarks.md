@@ -276,6 +276,7 @@ A division sign inside a formula stays part of the formula and is not mistaken f
 - The selected language model's numeric score is used directly without forcing it into binary values or equal key-point increments. Before a score from any method is written to the benchmark JSON, it is rounded to the nearest integer using conventional half-up rounding. Key-point and outcome rows remain audit evidence.
 - `response`, every `accepted_answers` entry, and `key_points` are sent together. Responses and accepted answers are valid alternatives; key points describe behavior that the answer should satisfy.
 - A reference consistency concern never removes the numeric result. It adds `evaluation_status: needs_review` and `review_reason: reference_conflict` while the candidate is still scored.
+- The reference audit checks accepted alternatives and key points for factual or functional conflicts. A broken reference cannot by itself turn an otherwise correct candidate into a fatal zero.
 - Evidence is checked for exact candidate excerpts. Invalid evidence adds a review marker but does not discard a valid numeric score or cause repeated requests.
 - Answers that differ only by safe presentation details, such as surrounding whitespace, repeated prose whitespace, line-ending style, or prose capitalization, reuse one score within the same item and evaluation configuration. Code normalization preserves case and meaningful internal layout.
 - If every answer in an item has a non-LLM score of `0`, the selected language model reassesses the complete item. Positive reassessment scores replace the zero results; a block that already contains an LLM score is not recursively reassessed.
@@ -291,7 +292,7 @@ A division sign inside a formula stays part of the formula and is not mistaken f
 - `score`, `evaluation_status`, and the concise `scoring_method` are added to the matching entry in `answers`. Review rows also contain `review_reason`; their `score` remains numeric. Detailed method version, evaluator identity, local model-file fingerprint when available, confidence, consistency checks, evidence validation, and audit data are kept in the evaluation log.
 - Evaluation metadata and external evaluation logs retain only the latest run for each benchmark and scoring stage. Re-evaluating the same file replaces the previous database run record and its corresponding log instead of appending history.
 - Item-level method promotion records the original method, trigger reasons, whether promotion succeeded, and any rollback reason in the audit data.
-- Temporary evaluator failures use stable error codes and up to three attempts with short backoff. A failed answer receives no `score` key, so a later evaluation can retry it.
+- Temporary evaluator failures use stable error codes and up to three attempts with short backoff. When deterministic recovery produces a numeric review score, it is reported as recovered rather than as a terminal evaluation error.
 
 **Repeat protection**
 - An answer that already has a `score` key is skipped, even when its value is `null`. This prevents accidental double scoring. Rescoring such an answer needs a manual correction or a development workflow.
@@ -308,6 +309,7 @@ This branch is used for compact non-code `open` answers with one or more `key_po
 - **Score:** key-point coverage, best acceptable-reference similarity, and word overlap are combined. If numbers, acronyms, or names from the key points are missing, the score is capped.
 - **Negation:** polarity is compared only between substantially overlapping claims. A direct negation reversal scores `0`; unrelated uses of a negation word do not invalidate the entire answer.
 - **Uncertainty:** when coverage is weak or conflicting, the numeric embedding score is retained with **needs review**. It is not promoted to a second language-model method, so compact answers remain on their selected branch.
+- **Missing coverage:** semantic similarity alone cannot produce a high score when no key point has independent lexical or conceptual support. With no supported key point and no token overlap, the score is zero; otherwise it is capped at `40` and marked for review.
 - **Calibration:** each supported embedding model has its own built-in calibration. Unknown models are rejected rather than scored with another model's thresholds.
 - **Progress:** answers are processed in batches, so the progress notice shows the real numbers of completed answers and items.
 - **If the embedding model fails to load or run:** CairnMark records the failure and falls back to the word-overlap score only. The confidence is fixed at `0.5`, and scores from `25` through `75` need review.
@@ -320,7 +322,7 @@ This branch is used for compact non-code `open` answers with one or more `key_po
 
 - Choose one of the column, line, area, scatter, bubble, radar, doughnut, mixed, or stacked chart views.
 - Use **Results scope** to show the category summary, one or more topics, or both. Summary values stay visually distinct from topic values.
-- **Quality** uses evaluation scores. **Speed** converts response time to a relative speed percentage, where the fastest displayed result is `100%`. Either metric or both may be shown.
+- **Quality** uses final scored results. Numeric provisional results marked **needs review** stay available for review but are excluded from the default quality aggregates. **Speed** converts response time to a relative speed percentage, where the fastest displayed result is `100%`. Either metric or both may be shown.
 - Switch between average and median aggregation. The table uses the same selected scopes, metrics, and aggregation as the charts.
 - In the table, quality winners are bold dark red and speed winners are bold dark blue. Summary-column best values are underlined.
 

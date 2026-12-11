@@ -31,7 +31,7 @@ from services.benchmark_evaluation_routing import (
 from services.local_embeddings import LocalEmbeddingError, LocalEmbeddingService
 
 
-SCORER_VERSION = "embedding-key-points-v1.7"
+SCORER_VERSION = "embedding-key-points-v1.8"
 METHOD = "embedding.key_point_soft_coverage"
 LEXICAL_FALLBACK_METHOD = "lexical_fallback"
 NEGATIONS = {
@@ -430,6 +430,8 @@ class BenchmarkEmbeddingEvaluationService:
             else calibration["unmatched_coverage_cap"]
         )
         base = min(base, effective_coverage_ceiling)
+        if key_point_results and matched_key_points == 0:
+            base = 0.0 if token_f1 == 0 else min(base, 0.4)
 
         critical = _critical_tokens([*references, *key_points])
         answer_terms = _normalized_terms(answer_text)

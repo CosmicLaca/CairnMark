@@ -278,6 +278,7 @@ class BenchmarkEvaluationWorkflowService:
                 "embedding_count": 0,
                 "deferred_count": deferred_count,
                 "error_count": 0,
+                "recovered_count": 0,
                 "skipped_count": skipped_count,
                 "log_filename": None,
                 "score_counts": {},
@@ -295,6 +296,9 @@ class BenchmarkEvaluationWorkflowService:
             ) = self._automatic_counts(deterministic_result)
         llm_scored = llm_result.get("scored_count", 0) if llm_result else 0
         llm_errors = llm_result.get("error_count", 0) if llm_result else 0
+        llm_recovered = (
+            llm_result.get("recovered_count", 0) if llm_result else 0
+        )
         embedding_scored = (
             embedding_result.get("scored_count", 0) if embedding_result else 0
         )
@@ -308,6 +312,11 @@ class BenchmarkEvaluationWorkflowService:
         )
         fallback_errors = (
             fallback_result.get("error_count", 0)
+            if fallback_result
+            else 0
+        )
+        fallback_recovered = (
+            fallback_result.get("recovered_count", 0)
             if fallback_result
             else 0
         )
@@ -345,6 +354,7 @@ class BenchmarkEvaluationWorkflowService:
                 + embedding_errors
                 + fallback_errors
             ),
+            "recovered_count": llm_recovered + fallback_recovered,
             "skipped_count": skipped_count,
             "log_filename": (
                 fallback_result.get("log_filename")

@@ -153,7 +153,8 @@
                     const answers = Array.isArray(item?.answers) ? item.answers : [];
                     answers.forEach((answer) => {
                         if (!answer || typeof answer !== "object") return;
-                        const hasScore = typeof answer.score === "number"
+                        const hasScore = answer.evaluation_status !== "needs_review"
+                            && typeof answer.score === "number"
                             && Number.isFinite(answer.score);
                         const hasResponseTime = typeof answer.response_time === "number"
                             && Number.isFinite(answer.response_time)

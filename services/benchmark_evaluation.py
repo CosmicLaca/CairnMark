@@ -21,7 +21,7 @@ from services.benchmark_evaluation_routing import (
 )
 
 
-SCORER_VERSION = "deterministic-v1.5"
+SCORER_VERSION = "deterministic-v1.6"
 EXACT_METHOD = "exact.token_match"
 EXACT_FUZZY_METHOD = "exact.difflib"
 EXACT_LITERAL_METHOD = "exact.structured_literal"
@@ -952,8 +952,8 @@ def score_exact_answer(
             else (None, None)
         )
         result["evidence"]["difflib"] = closest_match
-        if closest_match is not None:
-            ratio = closest_match["ratio"]
+        if fuzzy_match is not None:
+            ratio = fuzzy_match["ratio"]
             result.update(
                 score=100 * ratio,
                 status="needs_review",
@@ -961,7 +961,7 @@ def score_exact_answer(
                 method=EXACT_FUZZY_METHOD,
                 flag=flag or "fuzzy_match",
             )
-            result["evidence"]["matched"] = closest_match["candidate"]
+            result["evidence"]["matched"] = fuzzy_match["candidate"]
     return result
 
 
