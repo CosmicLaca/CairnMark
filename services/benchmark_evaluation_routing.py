@@ -4,11 +4,30 @@ import re
 
 PYTHON_EXACT = "python_exact"
 PYTHON_NUMERIC = "python_numeric"
+PYTHON_OPEN_SHORT = "python_open_short"
 LLM_OPEN = "llm_open"
 LLM_EXACT_TEXT = "llm_exact_text"
 EMBEDDING_OPEN = "embedding_open"
 DEFERRED_EMBEDDING = EMBEDDING_OPEN
 UNSUPPORTED = "unsupported"
+SHORT_ANSWER_MAX_CHARACTERS = 80
+SHORT_ANSWER_MAX_TOKENS = 18
+
+
+def is_short_answer(answer):
+    """Return whether an answer is compact enough for non-LLM comparison."""
+    if not isinstance(answer, dict):
+        return False
+    text = answer.get("model_answer")
+    if not isinstance(text, str):
+        return False
+    stripped = text.strip()
+    return (
+        bool(stripped)
+        and len(stripped) <= SHORT_ANSWER_MAX_CHARACTERS
+        and len(re.findall(r"\w+|[^\w\s]", stripped))
+        <= SHORT_ANSWER_MAX_TOKENS
+    )
 
 
 def _looks_like_code(value):
@@ -71,8 +90,10 @@ def is_ordered_structured_result_item(item):
     return order_language and len(structured_values) >= 2
 
 
-def _is_long_prose_exact(item):
+def is_long_prose_exact(item):
     """Return whether an exact item is really a prose-equivalence problem."""
+    if item.get("answer_type") != "exact":
+        return False
     response = item.get("response")
     if not isinstance(response, str):
         return False
@@ -88,8 +109,8 @@ def _is_long_prose_exact(item):
     return True
 
 
-def evaluation_branch(item):
-    """Return the single evaluation branch assigned to a benchmark item."""
+def evaluation_branch(item, answer=None):
+    """Return the evaluation branch for an item or one answer occurrence."""
     if not isinstance(item, dict):
         return UNSUPPORTED
     key_points = item.get("key_points")
@@ -103,13 +124,14 @@ def evaluation_branch(item):
     )
 
     if answer_type == "open":
+        if is_implementation_item(item):
+            return LLM_OPEN
+        if answer is not None and is_short_answer(answer):
+            if is_ordered_structured_result_item(item):
+                return PYTHON_OPEN_SHORT
+            return EMBEDDING_OPEN if key_points else PYTHON_OPEN_SHORT
         if key_points:
-            if (
-                is_implementation_item(item)
-                or is_ordered_structured_result_item(item)
-            ):
-                return LLM_OPEN
-            return EMBEDDING_OPEN
+            return LLM_OPEN
         if tolerance is None:
             return LLM_OPEN
         return UNSUPPORTED
@@ -121,7 +143,5 @@ def evaluation_branch(item):
     if answer_type == "exact":
         if tolerance is not None:
             return PYTHON_NUMERIC
-        if _is_long_prose_exact(item):
-            return LLM_EXACT_TEXT
         return PYTHON_EXACT
     return UNSUPPORTED

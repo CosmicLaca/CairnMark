@@ -63,7 +63,7 @@ CairnMark stores benchmark prompt sets as user-owned JSON files. This manual cov
 | **Numeric tolerance** | The allowed deviation for a numeric answer, as a fraction (for example `0.01` means 1%). Empty means no tolerance. |
 | **Key points** | Short statements that a good `open` answer should contain. They let the evaluator measure how much of the expected content an answer covers. |
 | **Score** | A value from `0` to `100` added to a model answer by evaluation. |
-| **Needs review** | An automatic score that is uncertain. It is provisional and left out of totals until it is resolved manually (see [6.3](#63-requests-scores-and-repeat-protection)). |
+| **Needs review** | An automatic numeric score that is uncertain. The score remains usable, while `evaluation_status` and `review_reason` make the uncertainty visible (see [6.3](#63-requests-scores-and-repeat-protection)). |
 
 ### 1.4 Where files live
 
@@ -253,17 +253,17 @@ Saved evaluation settings are separate from the Chat, benchmark creation, and be
 
 ### 6.2 Scorer selection
 
-The item's `answer_type`, `key_points`, and `numeric_tolerance` select exactly one branch. An item is never scored by more than one branch in an evaluation.
+The item's `answer_type`, `key_points`, `numeric_tolerance`, content, and each candidate answer's length select one branch for that answer occurrence. Different answers in one item may use different branches, but one answer is never scored by two primary branches.
 
 | Answer type | Key points | Tolerance | Scoring branch |
 | --- | --- | --- | --- |
-| `exact` | none | empty | **Text matching**, or **language-model semantic comparison** for sentence-length propositions |
+| `exact` | none | empty | **Deterministic comparison:** normalization, structured matching, contextual concise matching, and text similarity |
 | `exact` | none | set | **Numeric scoring** with units and tolerance |
 | `numeric` | none | set or empty (empty counts as zero) | **Numeric scoring** with units and tolerance |
-| `open` | none | any | **Language-model comparison:** the selected language model compares the answer with the reference and the accepted answers |
-| `open` implementation/code task | one or more | any | **Binary language-model code evaluation:** `100` when the code satisfies the requested behavior, otherwise `0` |
-| `open` ordered structured results | one or more | any | **Language-model semantic comparison:** independently required results receive proportional credit and order matters |
-| `open` prose | one or more | any | **Key-point coverage:** the local embedding model measures how well the key points are covered |
+| `open` short structured result | any | any | **Deterministic ordered comparison:** required outputs receive proportional credit, such as `50` for one of two outputs |
+| `open` short prose | one or more | any | **Embedding comparison:** the local model measures key-point and acceptable-reference coverage |
+| `open` long prose | any | any | **Language-model comparison:** the selected model judges functional meaning against all reference sources |
+| `open` implementation/code task | any | any | **Language-model code evaluation:** syntax and requested behavior use the full `0`–`100` scale |
 | any other combination | | | Left unscored |
 
 A division sign inside a formula stays part of the formula and is not mistaken for competing answers. Text similarity suits textual or formula variants, but it never judges numeric correctness: a numerically wrong answer can look very similar as text.
@@ -272,23 +272,23 @@ A division sign inside a formula stays part of the formula and is not mistaken f
 
 **Scores**
 - Scores use a `0`–`100` scale. An exact match normally gives `100`, a definite mismatch gives `0`, and text similarity can give an intermediate score.
-- Implementation/code answers are judged functionally and use a binary `0` or `100`. Syntax, scope, undefined-name, signature, or logic defects that prevent the requested behavior fail; optional style improvements do not reduce a working solution.
-- A binary `0` without a fatal defect is checked again when most functional key points were marked as met. An unresolved inconsistency is kept as a provisional score and marked **needs review**.
-- In semantic language-model scoring, key points remain audit evidence rather than forced equal-weight score increments. The evaluator lists the independently requested outcomes, and CairnMark recomputes proportional credit from those outcomes. Several explanatory key points cannot reduce one of two correct outputs from `50` to one third.
-- Before answers are judged, reference data with key points receives one item-level consistency audit. A material conflict between `response`, `accepted_answers`, and `key_points` marks every result for that item **needs review** instead of silently treating one reference source as authoritative.
-- Key-point evidence for met, partial, or contradicted claims must be an exact excerpt from the candidate answer. Invalid evidence is retried and, if still invalid, marked **needs review**.
+- Implementation/code answers are judged by syntax and requested behavior. Fully working code gives `100`, unusable code or a central defect gives `0`, and partially working code may receive an intermediate score. Style and unrequested conveniences do not reduce a working solution.
+- The selected language model's numeric score is stored directly without forcing it into binary values or equal key-point increments. Key-point and outcome rows remain audit evidence.
+- `response`, every `accepted_answers` entry, and `key_points` are sent together. Responses and accepted answers are valid alternatives; key points describe behavior that the answer should satisfy.
+- A reference consistency concern never removes the numeric result. It adds `evaluation_status: needs_review` and `review_reason: reference_conflict` while the candidate is still scored.
+- Evidence is checked for exact candidate excerpts. Invalid evidence adds a review marker but does not discard a valid numeric score or cause repeated requests.
 - Answers that differ only by safe presentation details, such as surrounding whitespace, repeated prose whitespace, line-ending style, or prose capitalization, reuse one score within the same item and evaluation configuration. Code normalization preserves case and meaningful internal layout.
-- Embedding adjudication is promoted at item level. If one answer requires language-model adjudication, every answer in that item is adjudicated by the same model. The promotion is applied only when every answer succeeds; otherwise the complete item keeps its original embedding results.
-- Embedding-based scores in the uncertain range, low-confidence results, and scoped negation risks are marked **needs review**. The JSON stores `score: null`, `evaluation_status: needs_review`, and, when defensible, `provisional_score`. Charts and aggregates therefore cannot accidentally include provisional values.
+- If every answer in an item has a non-LLM score of `0`, the selected language model reassesses the complete item. Positive reassessment scores replace the zero results; a block that already contains an LLM score is not recursively reassessed.
+- Embedding-based scores in the uncertain range, low-confidence results, and scoped polarity conflicts are marked **needs review**, but always retain a numeric `score`.
 
 **What is sent**
 - A language-model request contains one benchmark item and one model answer. Items are not combined into one request.
 - The item-level reference audit is a separate request containing one benchmark item and no candidate answers. It runs once per item that has key points.
-- The comparison uses the reference answer, the accepted answers, the answer type, the numeric tolerance, and the category and topic as context. This data is used only for comparison and is never sent to the model being benchmarked during the Run benchmark step. If you choose a remote language model, this data is sent to that service.
+- The comparison uses the reference answer, every accepted answer, all key points, the answer type, the numeric tolerance, and the category and topic as context. This data is used only for comparison and is never sent to the model being benchmarked during the Run benchmark step. If you choose a remote language model, this data is sent to that service.
 - The language-model prompt shown in the setup is the one used, so your saved edits are part of the evaluation configuration, not just display text.
 
 **What is written**
-- `score`, `evaluation_status`, and the concise `scoring_method` are added to the matching entry in `answers`. Review rows also contain `review_reason` and may contain `provisional_score`. Detailed method version, evaluator identity, local model-file fingerprint when available, confidence, consistency checks, evidence validation, and audit data are kept in the evaluation log.
+- `score`, `evaluation_status`, and the concise `scoring_method` are added to the matching entry in `answers`. Review rows also contain `review_reason`; their `score` remains numeric. Detailed method version, evaluator identity, local model-file fingerprint when available, confidence, consistency checks, evidence validation, and audit data are kept in the evaluation log.
 - Item-level method promotion records the original method, trigger reasons, whether promotion succeeded, and any rollback reason in the audit data.
 - Temporary evaluator failures use stable error codes and up to three attempts with short backoff. A failed answer receives no `score` key, so a later evaluation can retry it.
 
@@ -300,13 +300,13 @@ A division sign inside a formula stays part of the formula and is not mistaken f
 
 ### 6.4 Embedding-assisted key-point evaluation
 
-This branch is used for non-code `open` items with one or more `key_points`. Implementation tasks and order-sensitive structured results are routed directly to language-model evaluation.
+This branch is used for compact non-code `open` answers with one or more `key_points`. Long prose and implementation tasks use the selected language model; compact order-sensitive structured results use deterministic proportional scoring.
 
 - **Model:** the local `Qwen3-Embedding-0.6B` model runs on your computer. Nothing is downloaded or run from remote sources during evaluation.
-- **Comparison:** each key point is compared with the sentences of the answer. The best-matching sentence gives that key point's coverage. The category and the question are used as shared context on both sides.
-- **Score:** the mean coverage of all key points is combined with a word-overlap score. If numbers, acronyms, or names from the key points are missing in the answer, the score is capped.
-- **Negation:** without a contradiction model, an answer whose negation differs from the key point (for example one says "not" and the other does not) is marked for review and is not treated as a confident match.
-- **Adjudication:** when no key point has independently verified coverage, the provisional embedding result is sent to the selected language model instead of preserving the unmatched-coverage cap as the final score.
+- **Comparison:** each key point and each acceptable reference is compared with the answer. The best matching sentence gives key-point coverage, and the best matching `response` or `accepted_answers` alternative can raise the reference score. The category and question are shared context on both sides.
+- **Score:** key-point coverage, best acceptable-reference similarity, and word overlap are combined. If numbers, acronyms, or names from the key points are missing, the score is capped.
+- **Negation:** polarity is compared only between substantially overlapping claims. A direct negation reversal scores `0`; unrelated uses of a negation word do not invalidate the entire answer.
+- **Uncertainty:** when coverage is weak or conflicting, the numeric embedding score is retained with **needs review**. It is not promoted to a second language-model method, so compact answers remain on their selected branch.
 - **Calibration:** each supported embedding model has its own built-in calibration. Unknown models are rejected rather than scored with another model's thresholds.
 - **Progress:** answers are processed in batches, so the progress notice shows the real numbers of completed answers and items.
 - **If the embedding model fails to load or run:** CairnMark records the failure and falls back to the word-overlap score only. The confidence is fixed at `0.5`, and scores from `25` through `75` need review.

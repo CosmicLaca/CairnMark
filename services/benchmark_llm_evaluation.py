@@ -16,6 +16,7 @@ from models.evaluate_benchmark_settings import EVALUATE_BENCHMARK_SETTINGS
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY, BenchmarkRepository
 from services.benchmark_evaluation import (
     apply_evaluation_result,
+    deterministic_scoring_method,
     score_open_lexical_answer,
 )
 from services.benchmark_evaluation_routing import (
@@ -23,14 +24,22 @@ from services.benchmark_evaluation_routing import (
     LLM_OPEN,
     evaluation_branch,
     is_implementation_item,
+    is_long_prose_exact,
 )
 from services.response_guard import inspect_model_response
 
 
-SCORER_VERSION = "llm-reference-v1.11"
+SCORER_VERSION = "llm-reference-v1.12"
 METHOD = "llm.reference_comparison"
 SEMANTIC_GRADED = "semantic_graded"
 CODE_BINARY = "code_binary"
+REFERENCE_INPUT_POLICY = """
+Mandatory reference policy: the benchmark item JSON contains `response`,
+`accepted_answers`, and `key_points`. Treat `response` and every accepted answer
+as valid alternatives, enforce the relevant key points, and use all three
+sources when assigning the numeric score. Do not ignore a source merely because
+another alternative uses different wording or implementation details.
+""".strip()
 SEMANTIC_MODE_POLICY = """
 Evaluation mode: semantic_graded. Judge the answer's meaning. Use the full
 0-100 scale for complete, partial, incorrect, and contradictory answers. Do
@@ -49,46 +58,35 @@ not automatically equal-weight requirements. Do not require an explanation
 unless the question asks for one. Return `outcome_results` with one row for
 each independent requested output or claim. Each row contains `index`,
 `outcome`, `result`, `credit`, and `evidence`. Use the same result/credit pairs
-as key points and an exact candidate excerpt for evidence. The application
-recomputes the semantic score by equally weighting these independent outcomes.
-Return an empty list only when no independently scorable outcome exists.
+as key points and an exact candidate excerpt for evidence. Use these outcomes
+to choose the score, but return the exact numeric score you judge appropriate;
+the application persists it without rounding or binary normalization. Return
+an empty list only when no independently scorable outcome exists.
 """.strip()
 CODE_BINARY_POLICY = """
-Evaluation mode: code_binary. Judge whether the submitted code plausibly runs
-and satisfies the behavior requested by the question. Return 100 only when it
-does; otherwise return 0. A syntax, scope, undefined-name, signature, or logic
-defect that prevents the requested behavior is a failure. Do not deduct for
-style, formatting, or optional conveniences that the question did not request.
-Intermediate scores are invalid in this mode.
+Evaluation mode: code_binary. Judge syntax and functional behavior, not textual
+similarity. Use the full 0-100 scale: 100 for code that plausibly runs and fully
+satisfies the request, 0 for unusable code or a central syntax/logic failure,
+and proportional intermediate credit for an implementation that performs only
+part of the requested behavior. Do not deduct for style, formatting, or
+optional conveniences that the question did not request.
 Return one `key_point_results` row for every supplied key point, in order, for
 audit evidence. Each row must contain `index`, `result`, `credit`, and
 `evidence`; allowed pairs are met/1.0, partial/0.5, not_met/0.0, and
-contradicted/0.0. These rows do not set the binary score.
+contradicted/0.0. These rows are audit evidence and do not mechanically set the
+numeric score.
 """.strip()
 ITEM_CONSISTENCY_SYSTEM_PROMPT = """
 Audit one benchmark item before candidate answers are scored. Determine only
-whether the primary `response`, `accepted_answers`, and `key_points` are
-mutually compatible. Do not judge candidate answers and do not replace the
-reference. Minor wording or detail differences are not conflicts. Set
-`conflict` true only when following one reference source would require a
-materially different or contradictory answer from another source.
+whether `response`, `accepted_answers`, and `key_points` can be used together.
+`response` and every `accepted_answers` entry may be alternative valid answers;
+they do not need identical wording or implementation. `key_points` describe
+required or useful behavior. Do not judge candidate answers and do not replace
+the references. Set `conflict` true only when no reasonable interpretation can
+use the supplied alternatives consistently.
 
 Return exactly one JSON object and no other text:
 {"conflict": false, "confidence": 1.0, "reason": "Brief reason."}
-""".strip()
-BINARY_ZERO_RETRY_POLICY = """
-Consistency check: the previous result assigned binary score 0 without a fatal
-error while most functional key points were marked met. Re-evaluate whether the
-code plausibly runs and performs the behavior explicitly requested. Missing
-style or optional conveniences must not fail it. If score 0 is correct, identify
-the concrete blocking syntax, scope, name, signature, or logic defect and set
-fatal_error true.
-""".strip()
-EVIDENCE_RETRY_POLICY = """
-Evidence check: one or more evidence fields were not exact verbatim excerpts
-from the candidate answer. Re-evaluate and use a short exact quote from the
-candidate for met, partial, or contradicted rows. Use an empty string for a
-not_met row. Do not invent or paraphrase evidence.
 """.strip()
 SEMANTIC_EXACT_POLICY = """
 This item was classified as a sentence-length exact answer and therefore must
@@ -441,55 +439,17 @@ class LlmEvaluationResponseParser:
                 }
             )
 
-        reported_score = payload.get("score")
-        if reported_score is not None:
-            reported_score = self._number(reported_score, "score", 0, 100)
+        reported_score = self._number(payload.get("score"), "score", 0, 100)
         score_normalization = None
-        if evaluation_mode == CODE_BINARY:
-            if reported_score is None and status != "needs_review":
-                raise ValueError(
-                    "Code evaluation may omit its score only for review."
-                )
-            if reported_score not in {None, 0.0, 100.0}:
-                score_normalization = {
-                    "rule": "binary_intermediate_requires_review",
-                    "reported_score": reported_score,
-                    "normalized_score": None,
-                }
-                reported_binary_score = None
-                status = "needs_review"
-            else:
-                reported_binary_score = reported_score
-            score = 0.0 if fatal_error else reported_binary_score
-        else:
-            if reported_score is None and status != "needs_review":
-                raise ValueError(
-                    "Evaluation score may be null only when review is required."
-                )
-            if normalized_outcomes:
-                outcome_score = round(
-                    100
-                    * sum(row["credit"] for row in normalized_outcomes)
-                    / len(normalized_outcomes),
-                    2,
-                )
-                score = 0.0 if fatal_error else outcome_score
-                if reported_score != score:
-                    score_normalization = {
-                        "rule": "independent_outcome_coverage",
-                        "reported_score": reported_score,
-                        "normalized_score": score,
-                    }
-            else:
-                score = 0.0 if fatal_error else reported_score
+        score = reported_score
         if confidence < 0.5:
             status = "needs_review"
         review_reason = None
         if status == "needs_review":
-            if score_normalization:
-                review_reason = score_normalization["rule"]
-            elif confidence < 0.5:
+            if confidence < 0.5:
                 review_reason = "low_confidence"
+            else:
+                review_reason = "model_review"
         reason = payload.get("reason")
         if not isinstance(reason, str):
             raise ValueError("Evaluation reason must be text.")
@@ -508,9 +468,7 @@ class LlmEvaluationResponseParser:
             ),
             "reason": reason.strip(),
             "reported_score": reported_score,
-            "provisional_score": (
-                score if score is not None else reported_score
-            ) if status == "needs_review" else None,
+            "provisional_score": score if status == "needs_review" else None,
             "review_reason": review_reason,
             "score_recomputed": reported_score != score,
             "score_normalization": score_normalization,
@@ -629,7 +587,10 @@ class BenchmarkLlmEvaluationService:
                 if not isinstance(items, list):
                     continue
                 for item_index, item in enumerate(items):
-                    if evaluation_branch(item) in {LLM_OPEN, LLM_EXACT_TEXT}:
+                    if (
+                        evaluation_branch(item) in {LLM_OPEN, LLM_EXACT_TEXT}
+                        or is_long_prose_exact(item)
+                    ):
                         yield topic, item_index, item
 
     @staticmethod
@@ -931,6 +892,20 @@ class BenchmarkLlmEvaluationService:
             "evaluator_invalid_reference_audit",
         )
 
+    def _item_consistency(self, *, item, **audit_arguments):
+        """Audit prose references while treating code samples as alternatives."""
+        if is_implementation_item(item):
+            return {
+                "conflict": False,
+                "confidence": 1.0,
+                "reason": (
+                    "Implementation references are alternative examples; "
+                    "candidate syntax and requested behavior are judged directly."
+                ),
+                "attempts": [],
+            }
+        return self._audit_item_consistency(item=item, **audit_arguments)
+
     def _configuration(self):
         settings = self.settings.get()
         model_value = str(settings.get("model") or "").strip()
@@ -961,6 +936,7 @@ class BenchmarkLlmEvaluationService:
             **self._evaluator_identity(provider, model),
             "system_prompt_hash": _sha256(system_prompt),
             "user_prompt_hash": _sha256(user_prompt),
+            "reference_input_policy_hash": _sha256(REFERENCE_INPUT_POLICY),
             "semantic_exact_policy_hash": _sha256(SEMANTIC_EXACT_POLICY),
             "all_zero_fallback_policy_hash": _sha256(
                 ALL_ZERO_FALLBACK_POLICY
@@ -1029,13 +1005,14 @@ class BenchmarkLlmEvaluationService:
                 "evaluation_mode": evaluation_mode,
             },
         )
+        user_prompt += "\n\n" + REFERENCE_INPUT_POLICY
         if embedding_adjudication:
             effective_system_prompt = EMBEDDING_ADJUDICATION_SYSTEM_PROMPT
         elif universal_all_zero_fallback:
             effective_system_prompt = UNIVERSAL_ALL_ZERO_SYSTEM_PROMPT
         else:
             effective_system_prompt = system_prompt
-            if evaluation_branch(item) == LLM_EXACT_TEXT:
+            if is_long_prose_exact(item):
                 effective_system_prompt += "\n\n" + SEMANTIC_EXACT_POLICY
             if all_zero_fallback:
                 effective_system_prompt += "\n\n" + ALL_ZERO_FALLBACK_POLICY
@@ -1171,13 +1148,11 @@ class BenchmarkLlmEvaluationService:
                 self._retry_delay(attempt_number)
                 continue
             consistency_flags = []
-            retry_policies = []
             if (
                 result["invalid_evidence_indexes"]
                 or result["invalid_outcome_evidence_indexes"]
             ):
                 consistency_flags.append("invalid_evidence_quote")
-                retry_policies.append(EVIDENCE_RETRY_POLICY)
             key_point_results = result["key_point_results"]
             coverage = (
                 sum(row["credit"] for row in key_point_results)
@@ -1192,27 +1167,10 @@ class BenchmarkLlmEvaluationService:
                 and coverage >= 0.75
             ):
                 consistency_flags.append("binary_zero_high_coverage")
-                retry_policies.append(BINARY_ZERO_RETRY_POLICY)
-            if retry_policies and attempt_number < self.MAX_ATTEMPTS:
-                debug["consistency_flags"] = consistency_flags
-                retry_instruction = "\n\n".join(retry_policies)
-                if trace_callback is not None:
-                    trace_callback(
-                        {
-                            "event": "consistency_retry",
-                            "operation": "answer_evaluation",
-                            "attempt": attempt_number,
-                            "flags": consistency_flags,
-                            "instruction": retry_instruction,
-                        }
-                    )
-                if retry_callback is not None:
-                    retry_callback(attempt_number, retry_instruction)
-                self._retry_delay(attempt_number)
-                continue
             if consistency_flags:
                 result["status"] = "needs_review"
                 result["consistency_flags"] = consistency_flags
+                result["review_reason"] = consistency_flags[0]
             if trace_callback is not None:
                 trace_callback(
                     {
@@ -1241,7 +1199,7 @@ class BenchmarkLlmEvaluationService:
     @staticmethod
     def _needs_all_zero_fallback(item, answers, evaluations):
         """Return whether a semantic-exact item needs a consistency retry."""
-        if evaluation_branch(item) != LLM_EXACT_TEXT:
+        if not is_long_prose_exact(item):
             return False
         if not answers or len(answers) != len(evaluations):
             return False
@@ -1263,6 +1221,31 @@ class BenchmarkLlmEvaluationService:
             result["score"] = 0.0
             result["status"] = "scored"
         result["method"] = "llm.all_zero_lexical_fallback"
+        return result
+
+    @staticmethod
+    def _llm_failure_result(item, answer, error_code):
+        """Return a numeric lexical result when evaluator output is unusable."""
+        references = [
+            *item.get("accepted_answers", []),
+            *item.get("references", []),
+        ]
+        result = score_open_lexical_answer(
+            item.get("response"),
+            answer.get("model_answer"),
+            item.get("key_points", []),
+            references,
+        )
+        if not isinstance(result.get("score"), (int, float)):
+            result["score"] = 0.0
+        result["status"] = "needs_review"
+        result["confidence"] = min(
+            float(result.get("confidence") or 0.0),
+            0.5,
+        )
+        result["method"] = "llm_failure.lexical_fallback"
+        result["review_reason"] = error_code
+        result["llm_error_code"] = error_code
         return result
 
     def evaluate_all_zero_items(
@@ -1463,7 +1446,7 @@ class BenchmarkLlmEvaluationService:
                 )
 
             try:
-                item_consistency = self._audit_item_consistency(
+                item_consistency = self._item_consistency(
                     provider=provider,
                     model=model,
                     parameters=parameters,
@@ -1534,56 +1517,47 @@ class BenchmarkLlmEvaluationService:
                     config_hash,
                 )
                 try:
-                    if item_consistency.get("conflict"):
-                        result = self._reference_conflict_result(
-                            item_consistency, evaluation_mode
+                    cached = answer_cache.get(cache_key)
+                    if cached is not None:
+                        result = copy.deepcopy(cached["result"])
+                        result = self._adapt_cached_evidence(
+                            result, answer.get("model_answer", "")
                         )
-                        debug = {
-                            "raw_response_hash": None,
-                            "usage": {},
-                            "cache_hit": False,
-                            "cache_key": None,
-                            "cached_from_answer_index": None,
-                            "attempt_count": 0,
-                            "attempts": [],
-                            "quarantined_before_scoring": True,
-                        }
+                        debug = copy.deepcopy(cached["debug"])
+                        debug["cache_hit"] = True
+                        debug["cache_key"] = cache_key
+                        debug["cached_from_answer_index"] = cached[
+                            "answer_index"
+                        ]
                     else:
-                        cached = answer_cache.get(cache_key)
-                        if cached is not None:
-                            result = copy.deepcopy(cached["result"])
-                            result = self._adapt_cached_evidence(
-                                result, answer.get("model_answer", "")
-                            )
-                            debug = copy.deepcopy(cached["debug"])
-                            debug["cache_hit"] = True
-                            debug["cache_key"] = cache_key
-                            debug["cached_from_answer_index"] = cached[
-                                "answer_index"
-                            ]
-                        else:
-                            result, debug = self._evaluate_answer(
-                                provider=provider,
-                                model=model,
-                                system_prompt=system_prompt,
-                                user_template=user_template,
-                                parameters=parameters,
-                                metadata=metadata,
-                                topic=topic,
-                                item=item,
-                                answer=answer,
-                                retry_callback=retry_progress,
-                                universal_all_zero_fallback=is_recovery,
-                                embedding_adjudication=not is_recovery,
-                                trace_callback=answer_trace,
-                            )
-                            debug["cache_hit"] = False
-                            debug["cache_key"] = cache_key
-                            answer_cache[cache_key] = {
-                                "result": copy.deepcopy(result),
-                                "debug": copy.deepcopy(debug),
-                                "answer_index": answer_index,
-                            }
+                        result, debug = self._evaluate_answer(
+                            provider=provider,
+                            model=model,
+                            system_prompt=system_prompt,
+                            user_template=user_template,
+                            parameters=parameters,
+                            metadata=metadata,
+                            topic=topic,
+                            item=item,
+                            answer=answer,
+                            retry_callback=retry_progress,
+                            universal_all_zero_fallback=is_recovery,
+                            embedding_adjudication=not is_recovery,
+                            trace_callback=answer_trace,
+                        )
+                        debug["cache_hit"] = False
+                        debug["cache_key"] = cache_key
+                        answer_cache[cache_key] = {
+                            "result": copy.deepcopy(result),
+                            "debug": copy.deepcopy(debug),
+                            "answer_index": answer_index,
+                        }
+                    if item_consistency.get("conflict"):
+                        result["status"] = "needs_review"
+                        result["review_reason"] = "reference_conflict"
+                        flags = result.setdefault("consistency_flags", [])
+                        if "reference_key_point_conflict" not in flags:
+                            flags.append("reference_key_point_conflict")
                 except InterruptedError:
                     raise
                 except Exception as error:
@@ -1709,7 +1683,11 @@ class BenchmarkLlmEvaluationService:
                     "topic": topic,
                     "item_index": item_index,
                     "item_hash": item_hash,
-                    "source_branch": evaluation_branch(item),
+                    "source_branch": (
+                        evaluation_branch(item, answers[0][1])
+                        if answers
+                        else evaluation_branch(item)
+                    ),
                     "item_consistency": item_consistency,
                     "method_promotion": {
                         "fallback_from": sorted(
@@ -1864,7 +1842,7 @@ class BenchmarkLlmEvaluationService:
                 )
 
             try:
-                item_consistency = self._audit_item_consistency(
+                item_consistency = self._item_consistency(
                     provider=provider,
                     model=model,
                     parameters=parameters,
@@ -1934,64 +1912,66 @@ class BenchmarkLlmEvaluationService:
                     config_hash,
                 )
                 try:
-                    if item_consistency.get("conflict"):
-                        result = self._reference_conflict_result(
-                            item_consistency, evaluation_mode
+                    cached = answer_cache.get(cache_key)
+                    if cached is not None:
+                        result = copy.deepcopy(cached["result"])
+                        result = self._adapt_cached_evidence(
+                            result, model_answer
                         )
-                        debug = {
-                            "raw_response_hash": None,
-                            "usage": {},
-                            "cache_hit": False,
-                            "cache_key": None,
-                            "cached_from_answer_index": None,
-                            "attempt_count": 0,
-                            "attempts": [],
-                            "quarantined_before_scoring": True,
-                        }
+                        debug = copy.deepcopy(cached["debug"])
+                        debug["cache_hit"] = True
+                        debug["cache_key"] = cache_key
+                        debug["cached_from_answer_index"] = cached[
+                            "answer_index"
+                        ]
                     else:
-                        cached = answer_cache.get(cache_key)
-                        if cached is not None:
-                            result = copy.deepcopy(cached["result"])
-                            result = self._adapt_cached_evidence(
-                                result, model_answer
-                            )
-                            debug = copy.deepcopy(cached["debug"])
-                            debug["cache_hit"] = True
-                            debug["cache_key"] = cache_key
-                            debug["cached_from_answer_index"] = cached[
-                                "answer_index"
-                            ]
-                        else:
-                            result, debug = self._evaluate_answer(
-                                provider=provider,
-                                model=model,
-                                system_prompt=system_prompt,
-                                user_template=user_template,
-                                parameters=parameters,
-                                metadata=metadata,
-                                topic=topic,
-                                item=item,
-                                answer=answer,
-                                retry_callback=retry_progress,
-                                trace_callback=answer_trace,
-                            )
-                            debug["cache_hit"] = False
-                            debug["cache_key"] = cache_key
-                            answer_cache[cache_key] = {
-                                "result": copy.deepcopy(result),
-                                "debug": copy.deepcopy(debug),
-                                "answer_index": answer_index,
-                            }
+                        result, debug = self._evaluate_answer(
+                            provider=provider,
+                            model=model,
+                            system_prompt=system_prompt,
+                            user_template=user_template,
+                            parameters=parameters,
+                            metadata=metadata,
+                            topic=topic,
+                            item=item,
+                            answer=answer,
+                            retry_callback=retry_progress,
+                            trace_callback=answer_trace,
+                        )
+                        debug["cache_hit"] = False
+                        debug["cache_key"] = cache_key
+                        answer_cache[cache_key] = {
+                            "result": copy.deepcopy(result),
+                            "debug": copy.deepcopy(debug),
+                            "answer_index": answer_index,
+                        }
+                    if item_consistency.get("conflict"):
+                        result["status"] = "needs_review"
+                        result["review_reason"] = "reference_conflict"
+                        flags = result.setdefault("consistency_flags", [])
+                        if "reference_key_point_conflict" not in flags:
+                            flags.append("reference_key_point_conflict")
                 except BenchmarkLlmResponseError as error:
                     error_count += 1
+                    result = self._llm_failure_result(
+                        item,
+                        answer,
+                        error.error_code,
+                    )
+                    apply_evaluation_result(
+                        answer,
+                        result,
+                        deterministic_scoring_method("lexical_fallback"),
+                        review_reason=error.error_code,
+                    )
+                    review_count += 1
                     evaluation.update(
                         {
-                            "method": METHOD,
-                            "status": "error",
-                            "score": None,
+                            **result,
                             "error_code": error.error_code,
                             "error": str(error),
                             "attempts": _json_safe(error.attempts),
+                            "recovered": True,
                         }
                     )
                     log_entries.append(
@@ -2002,13 +1982,17 @@ class BenchmarkLlmEvaluationService:
                             "error": str(error),
                             "error_code": error.error_code,
                             "attempts": _json_safe(error.attempts),
+                            "fallback_result": copy.deepcopy(result),
                         }
                     )
                     progress(
                         {
-                            "stage": "failed",
+                            "stage": "scored",
                             **progress_context,
+                            "score": answer.get("score"),
+                            "status": "needs_review",
                             "error": str(error),
+                            "scoring_method": answer.get("scoring_method"),
                         }
                     )
                 except Exception as error:

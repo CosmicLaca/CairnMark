@@ -31,7 +31,7 @@ from services.benchmark_evaluation_routing import (
 from services.local_embeddings import LocalEmbeddingError, LocalEmbeddingService
 
 
-SCORER_VERSION = "embedding-key-points-v1.6"
+SCORER_VERSION = "embedding-key-points-v1.7"
 METHOD = "embedding.key_point_soft_coverage"
 LEXICAL_FALLBACK_METHOD = "lexical_fallback"
 NEGATIONS = {
@@ -179,13 +179,35 @@ def _uses_code_profile(item):
 
 
 def _negation_parity_differs(reference_texts, answer):
-    answer_negated = bool(_normalized_terms(answer) & NEGATIONS)
-    reference_negated = any(
-        bool(_normalized_terms(text) & NEGATIONS)
+    """Detect opposite polarity only for substantially identical claims."""
+    answer_clauses = _answer_sentences(str(answer or ""))
+    reference_clauses = [
+        clause
         for text in reference_texts
         if isinstance(text, str)
-    )
-    return answer_negated != reference_negated
+        for clause in _answer_sentences(text)
+    ]
+    for answer_clause in answer_clauses:
+        answer_terms = _normalized_terms(answer_clause)
+        answer_concepts = answer_terms - NEGATIONS - CONCEPT_STOPWORDS
+        if len(answer_concepts) < 2:
+            continue
+        for reference_clause in reference_clauses:
+            reference_terms = _normalized_terms(reference_clause)
+            reference_concepts = (
+                reference_terms - NEGATIONS - CONCEPT_STOPWORDS
+            )
+            shared = answer_concepts & reference_concepts
+            denominator = min(len(answer_concepts), len(reference_concepts))
+            if (
+                denominator
+                and len(shared) >= 2
+                and len(shared) / denominator >= 0.75
+                and bool(answer_terms & NEGATIONS)
+                != bool(reference_terms & NEGATIONS)
+            ):
+                return True
+    return False
 
 
 def _soft_credit(similarity, calibration):
@@ -254,7 +276,13 @@ class BenchmarkEmbeddingEvaluationService:
                 if not isinstance(items, list):
                     continue
                 for item_index, item in enumerate(items):
-                    if evaluation_branch(item) == EMBEDDING_OPEN:
+                    answers = item.get("answers", []) if isinstance(item, dict) else []
+                    if isinstance(answers, list) and any(
+                        isinstance(answer, dict)
+                        and "score" not in answer
+                        and evaluation_branch(item, answer) == EMBEDDING_OPEN
+                        for answer in answers
+                    ):
                         yield topic, item_index, item
 
     @staticmethod
@@ -263,7 +291,11 @@ class BenchmarkEmbeddingEvaluationService:
         if not isinstance(answers, list):
             return
         for answer_index, answer in enumerate(answers):
-            if isinstance(answer, dict) and "score" not in answer:
+            if (
+                isinstance(answer, dict)
+                and "score" not in answer
+                and evaluation_branch(item, answer) == EMBEDDING_OPEN
+            ):
                 yield answer_index, answer
 
     def pending_answer_count(self, filename):
@@ -310,6 +342,7 @@ class BenchmarkEmbeddingEvaluationService:
         similarities,
         calibration,
         coverage_similarities=None,
+        reference_similarities=None,
     ):
         key_points = [
             point.strip()
@@ -380,10 +413,20 @@ class BenchmarkEmbeddingEvaluationService:
         token_f1 = max(
             (_token_f1(reference, answer_text) for reference in references), default=0.0
         )
-        base = max(primary, 0.6 * token_f1)
+        best_reference_similarity = (
+            float(np.max(reference_similarities))
+            if reference_similarities is not None
+            and reference_similarities.size
+            else 0.0
+        )
+        reference_credit = _soft_credit(
+            best_reference_similarity,
+            score_calibration,
+        )
+        base = max(primary, reference_credit, 0.6 * token_f1)
         effective_coverage_ceiling = (
-            coverage_ceiling
-            if coverage_ceiling > 0
+            max(coverage_ceiling, reference_credit)
+            if coverage_ceiling > 0 or reference_credit > 0
             else calibration["unmatched_coverage_cap"]
         )
         base = min(base, effective_coverage_ceiling)
@@ -401,6 +444,8 @@ class BenchmarkEmbeddingEvaluationService:
 
         negation_mismatch = _negation_parity_differs(references, answer_text)
         score = round(100 * base, 2)
+        if negation_mismatch:
+            score = 0.0
         confidence = max(
             0.0,
             min(
@@ -423,16 +468,16 @@ class BenchmarkEmbeddingEvaluationService:
             or negation_risk
         ):
             status = "needs_review"
-        adjudication_reasons = []
-        if negation_risk:
-            adjudication_reasons.append("scoped_negation_risk")
+        review_reasons = []
         if key_point_results and coverage_ceiling <= 0:
-            adjudication_reasons.append("unmatched_key_point_coverage")
+            review_reasons.append("unmatched_key_point_coverage")
         if score >= 60 and any(
             row["credit"] >= 0.5 and row["concept_recall"] < 0.2
             for row in key_point_results
         ):
-            adjudication_reasons.append("semantic_lexical_disagreement")
+            review_reasons.append("semantic_lexical_disagreement")
+        if review_reasons:
+            status = "needs_review"
         return {
             "method": METHOD,
             "score": score,
@@ -442,11 +487,15 @@ class BenchmarkEmbeddingEvaluationService:
             "negation_risk": negation_risk,
             "primary": round(primary, 6),
             "token_f1": round(token_f1, 6),
+            "best_reference_similarity": round(
+                best_reference_similarity, 6
+            ),
+            "reference_credit": round(reference_credit, 6),
             "matched_key_point_count": matched_key_points,
             "coverage_ceiling": round(coverage_ceiling, 6),
             "coverage_profile": "code" if code_profile else "prose",
-            "requires_llm_adjudication": bool(adjudication_reasons),
-            "llm_adjudication_reasons": adjudication_reasons,
+            "review_reason": review_reasons[0] if review_reasons else None,
+            "review_reasons": review_reasons,
             "missing_critical_tokens": missing_critical,
             "key_point_results": key_point_results,
         }
@@ -531,6 +580,18 @@ class BenchmarkEmbeddingEvaluationService:
             )
             coverage_key_start = len(texts)
             texts.extend(key_points)
+            references = [item.get("response", "")]
+            references.extend(item.get("accepted_answers", []))
+            references.extend(item.get("references", []))
+            references = [
+                value.strip()
+                for value in references
+                if isinstance(value, str) and value.strip()
+            ]
+            reference_start = len(texts)
+            texts.extend(
+                _context_text(category, request, value) for value in references
+            )
             answer_layouts = []
             for answer_index, answer in answers:
                 clean_answer, _tag_found, clean_flag = _clean_answer(
@@ -564,6 +625,8 @@ class BenchmarkEmbeddingEvaluationService:
                     key_start,
                     coverage_key_start,
                     len(key_points),
+                    reference_start,
+                    len(references),
                     answer_layouts,
                 )
             )
@@ -581,12 +644,15 @@ class BenchmarkEmbeddingEvaluationService:
                     key_start,
                     coverage_key_start,
                     key_count,
+                    reference_start,
+                    reference_count,
                     answer_layouts,
                 ) = layout
                 item_end = max(
                     [
                         key_start + key_count,
                         coverage_key_start + key_count,
+                        reference_start + reference_count,
                     ]
                     + [
                         max(segment_start, coverage_segment_start) + segment_count
@@ -661,6 +727,8 @@ class BenchmarkEmbeddingEvaluationService:
                 key_start,
                 coverage_key_start,
                 key_count,
+                reference_start,
+                reference_count,
                 answer_layouts,
             ) = layout
             key_vectors = (
@@ -670,6 +738,11 @@ class BenchmarkEmbeddingEvaluationService:
             )
             coverage_key_vectors = (
                 vectors[coverage_key_start : coverage_key_start + key_count]
+                if vectors is not None
+                else None
+            )
+            reference_vectors = (
+                vectors[reference_start : reference_start + reference_count]
                 if vectors is not None
                 else None
             )
@@ -724,12 +797,18 @@ class BenchmarkEmbeddingEvaluationService:
                     coverage_similarities = (
                         coverage_key_vectors @ coverage_answer_vectors.T
                     )
+                    reference_similarities = (
+                        reference_vectors @ answer_vectors.T
+                        if reference_vectors is not None
+                        else None
+                    )
                     result = self._score_answer(
                         item,
                         clean_answer,
                         similarities,
                         calibration,
                         coverage_similarities,
+                        reference_similarities,
                     )
                     if clean_flag:
                         result["flag"] = clean_flag

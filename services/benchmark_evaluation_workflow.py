@@ -5,8 +5,6 @@ from collections import Counter
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY
 from services.benchmark_evaluation_routing import (
     EMBEDDING_OPEN,
-    LLM_EXACT_TEXT,
-    LLM_OPEN,
     UNSUPPORTED,
     evaluation_branch,
 )
@@ -62,55 +60,6 @@ class BenchmarkEvaluationWorkflowService:
         )
 
     @classmethod
-    def _all_zero_item_keys(cls, result):
-        keys = set()
-        for item in cls._items(result):
-            evaluations = item.get("evaluations", [])
-            if evaluations and all(
-                row.get("status") != "error" and row.get("score") == 0
-                for row in evaluations
-            ):
-                keys.add((item.get("topic"), item.get("item_index")))
-        return keys
-
-    @classmethod
-    def _embedding_adjudication_plan(cls, result, excluded_item_keys=()):
-        excluded = set(excluded_item_keys)
-        keys = set()
-        reasons = {}
-        for item in cls._items(result):
-            item_key = (item.get("topic"), item.get("item_index"))
-            if item_key in excluded:
-                continue
-            rows = item.get("evaluations", [])
-            triggered_rows = [
-                row for row in rows if row.get("requires_llm_adjudication")
-            ]
-            if not triggered_rows:
-                continue
-            keys.update(
-                (*item_key, row.get("answer_index"))
-                for row in rows
-                if row.get("answer_index") is not None
-            )
-            reasons[item_key] = sorted(
-                {
-                    reason
-                    for row in triggered_rows
-                    for reason in row.get("llm_adjudication_reasons", [])
-                }
-            )
-        return keys, reasons
-
-    @classmethod
-    def _embedding_adjudication_keys(cls, result, excluded_item_keys=()):
-        """Return every answer in an item requiring LLM adjudication."""
-        keys, _reasons = cls._embedding_adjudication_plan(
-            result, excluded_item_keys
-        )
-        return keys
-
-    @classmethod
     def _merge_reassessment(
         cls,
         results,
@@ -157,8 +106,7 @@ class BenchmarkEvaluationWorkflowService:
         score_counts = Counter(
             str(evaluation.get("score"))
             for evaluation in evaluations
-            if evaluation.get("status") == "scored"
-            and evaluation.get("score") is not None
+            if isinstance(evaluation.get("score"), (int, float))
         )
         method_counts = Counter(
             evaluation.get("method")
@@ -202,10 +150,10 @@ class BenchmarkEvaluationWorkflowService:
                     for answer in item.get("answers", []):
                         if not isinstance(answer, dict):
                             continue
+                        if isinstance(answer.get("score"), (int, float)):
+                            scored += 1
                         if answer.get("evaluation_status") == "needs_review":
                             review += 1
-                        elif isinstance(answer.get("score"), (int, float)):
-                            scored += 1
         return scored, review
 
     @staticmethod
@@ -217,9 +165,9 @@ class BenchmarkEvaluationWorkflowService:
             for node in section.values()
             if isinstance(node, dict)
             for item in node.get(BENCHMARK_ITEMS_KEY, [])
-            if isinstance(item, dict) and evaluation_branch(item) == branch
+            if isinstance(item, dict)
             for answer in item.get("answers", [])
-            if isinstance(answer, dict)
+            if isinstance(answer, dict) and evaluation_branch(item, answer) == branch
             if "score" not in answer
         )
 
@@ -237,19 +185,16 @@ class BenchmarkEvaluationWorkflowService:
                 ):
                     if not isinstance(item, dict):
                         continue
-                    if evaluation_branch(item) in {
-                        LLM_OPEN,
-                        LLM_EXACT_TEXT,
-                        UNSUPPORTED,
-                    }:
-                        continue
                     answers = item.get("answers")
                     valid_answers = (
                         [answer for answer in answers if isinstance(answer, dict)]
                         if isinstance(answers, list)
                         else []
                     )
-                    if valid_answers and all(
+                    if valid_answers and not any(
+                        str(answer.get("scoring_method") or "").startswith("llm ")
+                        for answer in valid_answers
+                    ) and all(
                         answer.get("score") == 0
                         for answer in valid_answers
                     ):
@@ -271,22 +216,12 @@ class BenchmarkEvaluationWorkflowService:
         """Evaluate deterministic answers first, then LLM-only answers."""
         original_content = self.repository.load(filename)
         skipped_count = self._score_key_count(original_content)
-        saved_all_zero_keys = self._saved_non_llm_all_zero_keys(
-            original_content
-        )
         embedding_pending = self._branch_count(original_content, EMBEDDING_OPEN)
         deferred_count = embedding_pending if self.embedding is None else 0
         unsupported_count = self._branch_count(original_content, UNSUPPORTED)
         deterministic_result = None
         if self.deterministic.pending_answer_count(filename):
             deterministic_result = self.deterministic.evaluate_supported_items(
-                filename,
-                progress_callback=progress_callback,
-            )
-
-        llm_result = None
-        if self.llm.pending_answer_count(filename):
-            llm_result = self.llm.evaluate(
                 filename,
                 progress_callback=progress_callback,
             )
@@ -298,9 +233,15 @@ class BenchmarkEvaluationWorkflowService:
                 progress_callback=progress_callback,
             )
 
-        new_all_zero_keys = self._all_zero_item_keys(deterministic_result)
-        new_all_zero_keys.update(self._all_zero_item_keys(embedding_result))
-        all_zero_keys = saved_all_zero_keys | new_all_zero_keys
+        llm_result = None
+        if self.llm.pending_answer_count(filename):
+            llm_result = self.llm.evaluate(
+                filename,
+                progress_callback=progress_callback,
+            )
+
+        primary_content = self.repository.load(filename)
+        all_zero_keys = self._saved_non_llm_all_zero_keys(primary_content)
         fallback_result = None
         if all_zero_keys:
             fallback_result = self.llm.evaluate_all_zero_items(
@@ -314,32 +255,11 @@ class BenchmarkEvaluationWorkflowService:
                 "all_zero_reassessment",
             )
 
-        adjudication_keys, adjudication_reasons = (
-            self._embedding_adjudication_plan(
-                embedding_result,
-                all_zero_keys,
-            )
-        )
-        adjudication_result = None
-        if adjudication_keys:
-            adjudication_result = self.llm.evaluate_embedding_adjudications(
-                filename,
-                adjudication_keys,
-                progress_callback=progress_callback,
-                item_reasons=adjudication_reasons,
-            )
-            self._merge_reassessment(
-                (embedding_result,),
-                adjudication_result,
-                "embedding_adjudication",
-            )
-
         if (
             deterministic_result is None
             and llm_result is None
             and embedding_result is None
             and fallback_result is None
-            and adjudication_result is None
         ):
             if unsupported_count:
                 raise BenchmarkLlmEvaluationError(
@@ -391,19 +311,14 @@ class BenchmarkEvaluationWorkflowService:
             if fallback_result
             else 0
         )
-        adjudication_replaced = (
-            adjudication_result.get("replaced_count", 0)
-            if adjudication_result
-            else 0
-        )
-        adjudication_errors = (
-            adjudication_result.get("error_count", 0)
-            if adjudication_result
-            else 0
-        )
+        current_result_keys = {
+            (item.get("topic"), item.get("item_index"))
+            for result in (deterministic_result, embedding_result)
+            for item in self._items(result)
+        }
         saved_fallback_result = self._result_for_item_keys(
             fallback_result,
-            saved_all_zero_keys - new_all_zero_keys,
+            all_zero_keys - current_result_keys,
         )
         summary = self._result_summary(
             deterministic_result,
@@ -422,20 +337,17 @@ class BenchmarkEvaluationWorkflowService:
             "embedding_count": embedding_scored,
             "needs_review_count": effective_reviews,
             "all_zero_reassessment_count": fallback_replaced,
-            "llm_adjudication_count": adjudication_replaced,
+            "llm_adjudication_count": 0,
             "deferred_count": deferred_count,
             "error_count": (
                 deterministic_errors
                 + llm_errors
                 + embedding_errors
                 + fallback_errors
-                + adjudication_errors
             ),
             "skipped_count": skipped_count,
             "log_filename": (
-                adjudication_result.get("log_filename")
-                if adjudication_result and adjudication_result.get("log_filename")
-                else fallback_result.get("log_filename")
+                fallback_result.get("log_filename")
                 if fallback_result and fallback_result.get("log_filename")
                 else llm_result.get("log_filename")
                 if llm_result and llm_result.get("log_filename")

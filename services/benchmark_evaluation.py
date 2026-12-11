@@ -16,6 +16,7 @@ from services.benchmark_documents import BENCHMARK_ITEMS_KEY, BenchmarkRepositor
 from services.benchmark_evaluation_routing import (
     PYTHON_EXACT,
     PYTHON_NUMERIC,
+    PYTHON_OPEN_SHORT,
     evaluation_branch,
 )
 
@@ -30,6 +31,8 @@ EXACT_RATIO_METHOD = "exact.numeric_ratio"
 EXACT_FORMULA_METHOD = "exact.math_formula"
 NUMERIC_METHOD = "numeric.tolerance"
 LEXICAL_METHOD = "lexical_fallback"
+SHORT_STRUCTURED_METHOD = "open.structured_sequence"
+SHORT_TEXT_METHOD = "open.short_text"
 NEGATIONS = {
     "not",
     "no",
@@ -45,6 +48,12 @@ NEGATIONS = {
     "neither",
     "nor",
 }
+CONTEXT_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "by", "for", "in",
+    "is", "it", "of", "on", "or", "that", "the", "their", "they",
+    "this", "to", "was", "were", "what", "when", "with", "purpose",
+    "purposes",
+}
 
 
 def deterministic_scoring_method(method):
@@ -57,25 +66,24 @@ def deterministic_scoring_method(method):
 
 
 def apply_evaluation_result(answer, result, scoring_method, review_reason=None):
-    """Persist one effective score while keeping review scores provisional."""
+    """Persist a numeric score while retaining advisory review metadata."""
     status = result.get("status", "scored")
     answer["scoring_method"] = scoring_method
     answer["evaluation_status"] = status
+    score = result.get("score")
+    if score is None:
+        score = result.get("provisional_score")
+    if score is None:
+        score = 0.0
+    answer["score"] = score
+    answer.pop("provisional_score", None)
     if status == "needs_review":
-        answer["score"] = None
-        provisional = result.get("provisional_score", result.get("score"))
-        if provisional is not None:
-            answer["provisional_score"] = provisional
-        else:
-            answer.pop("provisional_score", None)
         reason = review_reason or result.get("review_reason") or result.get("flag")
         if reason:
             answer["review_reason"] = reason
         else:
             answer.pop("review_reason", None)
         return
-    answer["score"] = result.get("score")
-    answer.pop("provisional_score", None)
     answer.pop("review_reason", None)
 
 
@@ -263,6 +271,49 @@ def _has_conflicting_qualifier(answer, candidates):
     )
 
 
+def _stemmed_content_tokens(text):
+    """Return lightweight English content stems for contextual matching."""
+    stems = []
+    for token in _tokens(text):
+        if token in CONTEXT_STOPWORDS or token in NEGATIONS or len(token) <= 1:
+            continue
+        if token.endswith("ies") and len(token) > 4:
+            token = token[:-3] + "y"
+        elif token.endswith("ing") and len(token) > 5:
+            token = token[:-3]
+        elif token.endswith("ed") and len(token) > 4:
+            token = token[:-2]
+        elif token.endswith("s") and len(token) > 3:
+            token = token[:-1]
+        stems.append(token)
+    return stems
+
+
+def _contextual_concise_match(answer, candidates, request):
+    """Match concise claims and short accepted phrases within longer prose."""
+    answer_terms = set(_stemmed_content_tokens(answer))
+    if not answer_terms:
+        return None
+    context_terms = set(_stemmed_content_tokens(request))
+    for candidate in candidates:
+        if _negation_parity(answer) != _negation_parity(candidate):
+            continue
+        candidate_terms = set(_stemmed_content_tokens(candidate))
+        if not candidate_terms or not answer_terms & candidate_terms:
+            continue
+        concise_answer_match = (
+            len(answer_terms) <= 4
+            and answer_terms.issubset(candidate_terms | context_terms)
+        )
+        accepted_phrase_match = (
+            2 <= len(candidate_terms) <= 5
+            and candidate_terms.issubset(answer_terms | context_terms)
+        )
+        if concise_answer_match or accepted_phrase_match:
+            return candidate
+    return None
+
+
 def _fuzzy_length_class(candidate):
     if not re.search(r"\s", _normalize(candidate)):
         return "single_token"
@@ -328,6 +379,116 @@ def _parse_structured_literal(text):
     if not isinstance(value, (list, tuple, dict, set, frozenset)):
         return None
     return value
+
+
+def _structured_literals(text):
+    """Extract ordered Python-style collection literals from compact text."""
+    if not isinstance(text, str):
+        return []
+    values = []
+    for match in re.finditer(
+        r"\[[^\[\]\r\n]*\]|\([^()\r\n]*\)|\{[^{}\r\n]*\}",
+        text,
+    ):
+        value = _parse_structured_literal(match.group())
+        if value is not None:
+            values.append(value)
+    return values
+
+
+def _ordered_match_count(expected, actual):
+    """Return the longest ordered match count for two literal sequences."""
+    rows = len(expected) + 1
+    columns = len(actual) + 1
+    lengths = [[0] * columns for _ in range(rows)]
+    for expected_index in range(1, rows):
+        for actual_index in range(1, columns):
+            if expected[expected_index - 1] == actual[actual_index - 1]:
+                lengths[expected_index][actual_index] = (
+                    lengths[expected_index - 1][actual_index - 1] + 1
+                )
+            else:
+                lengths[expected_index][actual_index] = max(
+                    lengths[expected_index - 1][actual_index],
+                    lengths[expected_index][actual_index - 1],
+                )
+    return lengths[-1][-1]
+
+
+def score_short_open_answer(
+    reference,
+    answer,
+    accepted_answers=(),
+    key_points=(),
+):
+    """Score a compact open answer against every supplied reference source."""
+    cleaned, clean_flag, terminal = _clean_model_answer(
+        answer, SHORT_TEXT_METHOD
+    )
+    if terminal:
+        return terminal
+    candidates = [reference]
+    candidates.extend(accepted_answers if isinstance(accepted_answers, list) else [])
+    candidates = [
+        candidate
+        for candidate in candidates
+        if isinstance(candidate, str) and candidate.strip()
+    ]
+    expected_sequences = [
+        sequence
+        for sequence in (_structured_literals(candidate) for candidate in candidates)
+        if sequence
+    ]
+    actual_sequence = _structured_literals(cleaned)
+    if expected_sequences and actual_sequence:
+        scores = [
+            100 * _ordered_match_count(expected, actual_sequence) / len(expected)
+            for expected in expected_sequences
+        ]
+        score = max(scores)
+        return _base_result(
+            SHORT_STRUCTURED_METHOD,
+            score,
+            flag=clean_flag,
+            evidence={
+                "actual_literals": actual_sequence,
+                "expected_literals": expected_sequences,
+            },
+        )
+
+    all_references = [*candidates]
+    if isinstance(key_points, list):
+        all_references.extend(
+            point for point in key_points
+            if isinstance(point, str) and point.strip()
+        )
+    comparisons = []
+    answer_negated = _negation_parity(cleaned)
+    for candidate in all_references:
+        negation_mismatch = _negation_parity(candidate) != answer_negated
+        fuzzy = _difflib_comparison(cleaned, candidate)
+        token_f1 = _token_f1(candidate, cleaned)
+        score = 0.0 if negation_mismatch else 100 * max(
+            fuzzy["ratio"], token_f1
+        )
+        comparisons.append(
+            {
+                **fuzzy,
+                "token_f1": token_f1,
+                "negation_mismatch": negation_mismatch,
+                "score": score,
+            }
+        )
+    best = max(comparisons, key=lambda row: row["score"], default=None)
+    score = best["score"] if best else 0.0
+    return _base_result(
+        SHORT_TEXT_METHOD,
+        score,
+        "needs_review" if 0 < score < 100 else "scored",
+        best["ratio"] if best else 0.0,
+        clean_flag,
+        {"best_reference": best, "reference_count": len(all_references)},
+    )
 
 
 def _same_structured_literal(left, right):
@@ -396,8 +557,8 @@ FORMULA_MARKER_PATTERN = re.compile(
 def _numeric_ratios(text):
     ratios = []
     for match in RATIO_PATTERN.finditer(unicodedata.normalize("NFKC", text)):
-        left = _parse_decimal(match.group(1), "en")
-        right = _parse_decimal(match.group(2), "en")
+        left = _parse_decimal(match.group(1))
+        right = _parse_decimal(match.group(2))
         if left is not None and right is not None:
             ratios.append((left, right))
     return ratios
@@ -605,7 +766,7 @@ def _standalone_numeric_value(text):
     match = NUMERIC_PATTERN.fullmatch(value)
     if match is None:
         return None
-    return _parse_decimal(match.group(), "en")
+    return _parse_decimal(match.group())
 
 
 def _score_exact_numeric(answer, candidates):
@@ -616,7 +777,7 @@ def _score_exact_numeric(answer, candidates):
     }
     if not expected_values:
         return None
-    occurrences = _numeric_occurrences(answer, "en")
+    occurrences = _numeric_occurrences(answer)
     distinct = {occurrence[0] for occurrence in occurrences}
     if not occurrences:
         return None
@@ -654,7 +815,13 @@ def _score_exact_numeric(answer, candidates):
     }
 
 
-def score_exact_answer(reference, answer, accepted_answers=(), key_points=()):
+def score_exact_answer(
+    reference,
+    answer,
+    accepted_answers=(),
+    key_points=(),
+    request="",
+):
     """Score one exact answer and return its auditable result fields."""
     if not isinstance(reference, str) or not reference.strip():
         return {
@@ -751,6 +918,8 @@ def score_exact_answer(reference, answer, accepted_answers=(), key_points=()):
             }
 
     matched = _match_exact_candidate(cleaned, candidates)
+    if matched is None and not key_points:
+        matched = _contextual_concise_match(cleaned, candidates, request)
     score = 100 if matched is not None else 0
     result = {
         "score": score,
@@ -767,21 +936,30 @@ def score_exact_answer(reference, answer, accepted_answers=(), key_points=()):
     if (
         score == 0
         and (key_points == () or key_points == [])
-        and not _has_negated_candidate(cleaned, candidates)
-        and not _has_conflicting_qualifier(cleaned, candidates)
     ):
-        fuzzy_match, closest_match = _best_difflib_match(cleaned, candidates)
+        comparable_candidates = [
+            candidate for candidate in candidates
+            if _negation_parity(candidate) == _negation_parity(cleaned)
+            and len(_tokens(candidate)) > 1
+            and re.search(r"\s", candidate)
+            and _parse_structured_literal(candidate) is None
+        ]
+        fuzzy_match, closest_match = (
+            _best_difflib_match(cleaned, comparable_candidates)
+            if comparable_candidates
+            else (None, None)
+        )
         result["evidence"]["difflib"] = closest_match
-        if fuzzy_match is not None:
-            ratio = fuzzy_match["ratio"]
+        if closest_match is not None:
+            ratio = closest_match["ratio"]
             result.update(
-                score=100,
+                score=100 * ratio,
                 status="needs_review",
                 confidence=ratio,
                 method=EXACT_FUZZY_METHOD,
                 flag=flag or "fuzzy_match",
             )
-            result["evidence"]["matched"] = fuzzy_match["candidate"]
+            result["evidence"]["matched"] = closest_match["candidate"]
     return result
 
 
@@ -815,7 +993,7 @@ def _clean_model_answer(answer, method):
     return cleaned, flag, None
 
 
-def _parse_decimal(raw_number, locale="en"):
+def _parse_decimal(raw_number):
     value = raw_number.strip().casefold()
     is_percent = value.endswith("%")
     if is_percent:
@@ -827,10 +1005,7 @@ def _parse_decimal(raw_number, locale="en"):
         except (InvalidOperation, ZeroDivisionError):
             return None
     else:
-        if locale == "hu":
-            value = value.replace(".", "").replace(",", ".")
-        else:
-            value = value.replace(",", "")
+        value = value.replace(",", "")
         try:
             parsed = Decimal(value)
         except InvalidOperation:
@@ -838,10 +1013,10 @@ def _parse_decimal(raw_number, locale="en"):
     return parsed / 100 if is_percent else parsed
 
 
-def _numeric_occurrences(text, locale="en"):
+def _numeric_occurrences(text):
     occurrences = []
     for match in NUMERIC_PATTERN.finditer(unicodedata.normalize("NFKC", text)):
-        value = _parse_decimal(match.group(), locale)
+        value = _parse_decimal(match.group())
         if value is not None:
             occurrences.append((value, match.group(), match.start(), match.end()))
     return occurrences
@@ -882,8 +1057,7 @@ def _numeric_is_negated(answer, occurrence):
     return any(token in NEGATIONS for token in preceding)
 
 
-def score_numeric_answer(reference, answer, tolerance, accepted_answers=(),
-                         locale="en"):
+def score_numeric_answer(reference, answer, tolerance, accepted_answers=()):
     """Score one numeric answer with an explicit relative tolerance."""
     if isinstance(tolerance, bool) or not isinstance(tolerance, (int, float)):
         return _base_result(
@@ -897,12 +1071,12 @@ def score_numeric_answer(reference, answer, tolerance, accepted_answers=(),
     if terminal:
         return terminal
 
-    occurrences = _numeric_occurrences(cleaned, locale)
+    occurrences = _numeric_occurrences(cleaned)
     distinct_values = {occurrence[0] for occurrence in occurrences}
     if not occurrences:
         aliases = [
             alias for alias in accepted_answers
-            if isinstance(alias, str) and not _numeric_occurrences(alias, locale)
+            if isinstance(alias, str) and not _numeric_occurrences(alias)
         ] if isinstance(accepted_answers, (list, tuple)) else []
         matched = _match_exact_candidate(cleaned, aliases)
         if matched is not None:
@@ -936,7 +1110,7 @@ def score_numeric_answer(reference, answer, tolerance, accepted_answers=(),
     comparable_candidate = False
     tolerance_value = Decimal(str(tolerance))
     for candidate in candidates:
-        reference_values = _numeric_occurrences(candidate, locale)
+        reference_values = _numeric_occurrences(candidate)
         if len({entry[0] for entry in reference_values}) != 1:
             continue
         reference_occurrence = reference_values[0]
@@ -1095,7 +1269,13 @@ class BenchmarkEvaluationService:
                 content
             )
             for answer in item.get("answers", [])
-            if isinstance(answer, dict) and "score" not in answer
+            if isinstance(answer, dict)
+            and "score" not in answer
+            and evaluation_branch(item, answer) in {
+                PYTHON_EXACT,
+                PYTHON_NUMERIC,
+                PYTHON_OPEN_SHORT,
+            }
         )
 
     def evaluate_supported_items(self, filename, progress_callback=None):
@@ -1130,7 +1310,6 @@ class BenchmarkEvaluationService:
             "exact_method_combination": "structured_methods_take_precedence",
             "exact_fuzzy_method": EXACT_FUZZY_METHOD,
             "exact_fuzzy_minimums": EXACT_FUZZY_MINIMUMS,
-            "locale": "en",
             "language": "en",
             "negation_language": "en",
             "numeric_null_tolerance": 0,
@@ -1144,7 +1323,13 @@ class BenchmarkEvaluationService:
             1
             for _topic, _item_index, item, _branch in matches
             for answer in item.get("answers", [])
-            if isinstance(answer, dict) and "score" not in answer
+            if isinstance(answer, dict)
+            and "score" not in answer
+            and evaluation_branch(item, answer) in {
+                PYTHON_EXACT,
+                PYTHON_NUMERIC,
+                PYTHON_OPEN_SHORT,
+            }
         )
         processed_count = 0
         scored_count = 0
@@ -1193,6 +1378,13 @@ class BenchmarkEvaluationService:
                     continue
                 if "score" in answer_data:
                     continue
+                answer_branch = evaluation_branch(item, answer_data)
+                if answer_branch not in {
+                    PYTHON_EXACT,
+                    PYTHON_NUMERIC,
+                    PYTHON_OPEN_SHORT,
+                }:
+                    continue
                 current_count = processed_count + 1
                 progress_context = {
                     "current": current_count,
@@ -1205,21 +1397,28 @@ class BenchmarkEvaluationService:
                     "model_name": str(answer_data.get("model_name") or ""),
                 }
                 progress({"stage": "scoring", **progress_context})
-                if branch == "exact":
+                if answer_branch == PYTHON_EXACT:
                     result = score_exact_answer(
                         item.get("response"),
                         answer_data.get("model_answer"),
                         item.get("accepted_answers", []),
                         item.get("key_points", []),
+                        item.get("request", ""),
                     )
-                elif branch == "numeric":
+                elif answer_branch == PYTHON_NUMERIC:
                     tolerance = item.get("numeric_tolerance")
                     result = score_numeric_answer(
                         item.get("response"),
                         answer_data.get("model_answer"),
                         0 if tolerance is None else tolerance,
                         item.get("accepted_answers", []),
-                        locale=config["locale"],
+                    )
+                else:
+                    result = score_short_open_answer(
+                        item.get("response"),
+                        answer_data.get("model_answer"),
+                        item.get("accepted_answers", []),
+                        item.get("key_points", []),
                     )
                 if result["status"] != "error":
                     apply_evaluation_result(
@@ -1252,8 +1451,7 @@ class BenchmarkEvaluationService:
                         {
                             "stage": "scored",
                             **progress_context,
-                            "score": None,
-                            "provisional_score": result.get("score"),
+                            "score": answer_data.get("score"),
                             "status": result["status"],
                             "scoring_method": answer_data.get(
                                 "scoring_method", "raw_python"
@@ -1340,8 +1538,17 @@ class BenchmarkEvaluationService:
                 for item_index, item in enumerate(items):
                     if not isinstance(item, dict):
                         continue
-                    branch = evaluation_branch(item)
-                    if branch == PYTHON_EXACT:
-                        yield topic_name, item_index, item, "exact"
-                    elif branch == PYTHON_NUMERIC:
-                        yield topic_name, item_index, item, "numeric"
+                    answers = item.get("answers", [])
+                    if not isinstance(answers, list):
+                        continue
+                    branches = {
+                        evaluation_branch(item, answer)
+                        for answer in answers
+                        if isinstance(answer, dict) and "score" not in answer
+                    }
+                    if branches & {
+                        PYTHON_EXACT,
+                        PYTHON_NUMERIC,
+                        PYTHON_OPEN_SHORT,
+                    }:
+                        yield topic_name, item_index, item, "mixed_deterministic"
