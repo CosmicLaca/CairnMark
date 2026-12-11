@@ -1,4 +1,5 @@
-.contact-page {
+.contact-page,
+.contact-success {
   --contact-teal: #176b63;
   --contact-blue: #315f9f;
   --contact-violet: #7650a7;
@@ -9,7 +10,12 @@
   padding: clamp(1.25rem, 3.5vw, 3rem) clamp(1.25rem, 5vw, 5rem) 3rem;
 }
 
-[data-theme="modern"] .contact-page {
+.contact-page[hidden] {
+  display: none;
+}
+
+[data-theme="modern"] .contact-page,
+[data-theme="modern"] .contact-success {
   --contact-teal: #4fd7d0;
   --contact-blue: #76a8ff;
   --contact-violet: #c09aff;
@@ -17,7 +23,8 @@
   --contact-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
 }
 
-[data-theme="minimalist"] .contact-page {
+[data-theme="minimalist"] .contact-page,
+[data-theme="minimalist"] .contact-success {
   --contact-teal: #155f6b;
   --contact-blue: #244fc7;
   --contact-violet: #6942a0;
@@ -136,10 +143,24 @@
   gap: 1.35rem;
 }
 
+.contact-form[hidden] {
+  display: none;
+}
+
+.contact-form[hidden] {
+  display: none;
+}
+
 .contact-field-grid {
+  align-items: start;
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.contact-field-grid .contact-field > span:first-child {
+  line-height: 1rem;
+  min-height: 1rem;
 }
 
 .contact-field {
@@ -234,6 +255,34 @@
   padding: 0.85rem 1rem;
 }
 
+.contact-form + .contact-form-notice {
+  margin-top: 1.35rem;
+}
+
+.contact-success {
+  align-items: center;
+  background: color-mix(in srgb, var(--contact-teal) 10%, var(--contact-panel));
+  border-left: 0.3rem solid var(--contact-teal);
+  box-shadow: 0 0.9rem 2.2rem color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+  display: flex;
+  gap: 1.25rem;
+  justify-content: space-between;
+  margin: clamp(1.2rem, 4vw, 3.2rem) auto;
+  max-width: 48rem;
+  padding: 1.15rem 1.3rem;
+}
+
+.contact-success[hidden] {
+  display: none;
+}
+
+.contact-success a {
+  color: var(--contact-blue);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 .contact-form-notice[data-state="error"] {
   background: color-mix(in srgb, #b83b37 9%, var(--contact-panel));
   border-left-color: #b83b37;
@@ -325,5 +374,11 @@
 
   .contact-button {
     width: 100%;
+  }
+
+  .contact-success {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-inline: 0.8rem;
   }
 }

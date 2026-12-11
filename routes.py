@@ -33,6 +33,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/contact/sent",
+        "contact_record_sent",
+        contact_controller.record_sent,
+        ("POST",),
+    ),
+    (
         "/application/update/status",
         "application_update_status",
         update_controller.status,
@@ -687,6 +693,16 @@ def init_routes(app):
     @app.context_processor
     def inject_navigation():
         """Make the launch-mode page catalog available to every template."""
+        contact_available = any(
+            page["endpoint"] == "contact"
+            and page.get("availability_provider", lambda: True)()
+            for page in navigation_pages
+        )
+        visible_navigation = tuple(
+            page
+            for page in navigation_pages
+            if page["endpoint"] != "contact" or contact_available
+        )
         update_status = APPLICATION_UPDATES.daily_status(
             enabled=app.config.get("UPDATE_CHECK_ENABLED", True)
         )
@@ -695,7 +711,8 @@ def init_routes(app):
         )
         active_theme = resolve_theme(request.cookies.get("cairnmark_theme"))
         return {
-            "navigation": navigation_pages,
+            "navigation": visible_navigation,
+            "contact_available": contact_available,
             "dev_mode": app.config["DEV_MODE"],
             "application_update": update_status,
             "application_info": application_info,

@@ -11,7 +11,9 @@
   const messageInput = form.querySelector("[data-contact-message]");
   const emailError = form.querySelector("[data-contact-email-error]");
   const characterCount = form.querySelector("[data-contact-count]");
-  const notice = form.querySelector("[data-contact-notice]");
+  const notice = document.querySelector("[data-contact-notice]");
+  const content = document.querySelector("[data-contact-content]");
+  const success = document.querySelector("[data-contact-success]");
   const submitButton = form.querySelector('button[type="submit"]');
   const submitLabel = submitButton.querySelector("span");
   const configElement = document.querySelector("[data-contact-config]");
@@ -93,15 +95,21 @@
       form.reportValidity();
       return;
     }
-    if (!config.access_key_url || !config.csrf_token) {
+    if (!config.access_key_url || !config.sent_url || !config.csrf_token) {
       setNotice("Contact delivery is not configured.", "error");
       return;
     }
 
     const originalLabel = submitLabel.textContent;
+    const contactPayload = Object.freeze({
+      name: nameInput.value.trim(),
+      email: emailInput.value.trim(),
+      message: messageInput.value,
+    });
     submitLabel.textContent = "Sending…";
     submitButton.disabled = true;
     setNotice("");
+    let accessKey = "";
     try {
       const credentialResponse = await fetch(config.access_key_url, {
         method: "POST",
@@ -111,13 +119,16 @@
           "Content-Type": "application/json",
           "X-CSRF-Token": config.csrf_token,
         },
-        body: "{}",
+        body: JSON.stringify(contactPayload),
       });
       const credential = await credentialResponse.json().catch(() => ({}));
       if (!credentialResponse.ok || !credential.access_key) {
         throw new Error(credential.error || "Contact delivery is unavailable.");
       }
+      accessKey = credential.access_key;
+      credential.access_key = "";
 
+      const submissionId = window.crypto.randomUUID();
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
@@ -125,23 +136,53 @@
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          access_key: credential.access_key,
+          access_key: accessKey,
           subject: "Message from CairnMark",
-          name: nameInput.value.trim(),
-          email: emailInput.value.trim(),
-          message: messageInput.value.trim(),
+          name: contactPayload.name,
+          email: contactPayload.email,
+          message: contactPayload.message.trim(),
         }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.success !== true) {
         throw new Error(result.message || "The message could not be sent.");
       }
+
+      let recorded = false;
+      for (let attempt = 0; attempt < 2 && !recorded; attempt += 1) {
+        try {
+          const recordResponse = await fetch(config.sent_url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": config.csrf_token,
+            },
+            body: JSON.stringify({ submission_id: submissionId }),
+          });
+          recorded = recordResponse.ok;
+        } catch (_error) {
+          recorded = false;
+        }
+      }
       form.reset();
       await new Promise((resolve) => window.requestAnimationFrame(resolve));
-      setNotice("Your message has been sent successfully.", "success");
+      if (recorded) {
+        form.hidden = true;
+        content.hidden = true;
+        success.hidden = false;
+        success.focus();
+      } else {
+        setNotice(
+          "Your message was sent, but the local sent counter could not be updated.",
+          "error"
+        );
+      }
     } catch (error) {
       setNotice(error.message || "Something went wrong. Please try again.", "error");
     } finally {
+      accessKey = "";
       submitLabel.textContent = originalLabel;
       submitButton.disabled = false;
     }

@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import markdown
-from flask import current_app, render_template, send_from_directory
+from flask import abort, current_app, render_template, send_from_directory
 from markupsafe import Markup
 
 from controllers.benchmark_controller import benchmark_controller
@@ -11,6 +11,7 @@ from controllers.chat_controller import chat_controller
 from controllers.contact_controller import contact_controller
 from controllers.create_benchmark_controller import create_benchmark_controller
 from controllers.provider_controller import provider_controller
+from services.contact_availability import CONTACT_AVAILABILITY
 from services.home_dashboard import HOME_DASHBOARD
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -127,6 +128,7 @@ PAGES = (
         "icon": "✉",
         "template": "contact.html",
         "context_provider": contact_controller.context,
+        "availability_provider": CONTACT_AVAILABILITY.is_available,
     },
 )
 
@@ -141,6 +143,9 @@ class IndexController:
 
     def show(self, page):
         """Render a page-specific template or the shared placeholder."""
+        availability_provider = page.get("availability_provider")
+        if availability_provider and not availability_provider():
+            abort(404)
         template = page.get("template", "placeholder.html")
         context = {"page": page}
         context_provider = page.get("context_provider")

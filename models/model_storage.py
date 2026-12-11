@@ -167,6 +167,14 @@ class ModelConfigurationRepository:
         )
         return {"total": total, "enabled": enabled}
 
+    def discovered_count(self):
+        """Return the total number of saved discovered models."""
+        row = self.store.fetch(
+            "SELECT COUNT(*) FROM model_configurations",
+            one=True,
+        )
+        return int(row[0])
+
     def provider(self, name, values=_UNSET):
         """Read a provider connection, or save it when values are supplied."""
         if values is _UNSET:

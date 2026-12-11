@@ -15,7 +15,7 @@
 {% endblock %}
 
 {% block content %}
-<main class="contact-page">
+<main class="contact-page" data-contact-content>
   <section class="contact-intro" aria-labelledby="contact-intro-title">
     <div>
       <span class="contact-eyebrow">Private by design</span>
@@ -68,17 +68,21 @@
         </span>
       </label>
 
-      <p class="contact-form-notice" data-contact-notice role="status" hidden></p>
-
       <div class="contact-actions">
         <button class="contact-button contact-button--reset" type="reset">Reset</button>
         <button class="contact-button contact-button--send" type="submit"><span>Send message</span><b aria-hidden="true">→</b></button>
       </div>
     </form>
+    <p class="contact-form-notice" data-contact-notice role="status" hidden></p>
   </section>
 </main>
+<section class="contact-success" data-contact-success role="status" tabindex="-1" hidden>
+  <strong>Your message has been sent successfully.</strong>
+  <a href="{{ url_for('index') }}">Return to homepage</a>
+</section>
 <script type="application/json" data-cairnmark-runtime data-contact-config>{{ {
   "access_key_url": url_for("contact_access_key"),
+  "sent_url": url_for("contact_record_sent"),
   "csrf_token": contact_csrf_token
 }|tojson }}</script>
 {% endblock %}

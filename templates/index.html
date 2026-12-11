@@ -62,11 +62,13 @@
       <p>Configure models, continue conversations, and follow benchmark progress from one concise overview.</p>
     </div>
     <div class="home-hero-actions">
+      {% if contact_available %}
       <a class="home-contact-link" href="{{ url_for('contact') }}">
         <span aria-hidden="true">✉</span>
         <span><small>Need help?</small><strong>Contact CairnMark</strong></span>
         <b aria-hidden="true">→</b>
       </a>
+      {% endif %}
       {% if application_update is defined and application_update.update_available %}
         <a class="home-update-status is-outdated" href="{{ application_info.repository }}" target="_blank" rel="noopener noreferrer">
           <span>Update available</span>
