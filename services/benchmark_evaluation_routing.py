@@ -2,6 +2,8 @@
 
 import re
 
+from services.benchmark_code_evaluation import requires_python_ast
+
 PYTHON_EXACT = "python_exact"
 PYTHON_NUMERIC = "python_numeric"
 PYTHON_OPEN_SHORT = "python_open_short"
@@ -122,6 +124,9 @@ def evaluation_branch(item, answer=None):
     valid_tolerance = tolerance is None or (
         isinstance(tolerance, (int, float)) and not isinstance(tolerance, bool)
     )
+
+    if answer_type != "code" and requires_python_ast(item):
+        return LLM_OPEN
 
     if answer_type == "code":
         if key_points or tolerance is not None:

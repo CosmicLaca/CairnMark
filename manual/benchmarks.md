@@ -264,7 +264,8 @@ The item's `answer_type`, `key_points`, `numeric_tolerance`, content, and each c
 | `open` short prose | one or more | any | **Embedding comparison:** the local model measures key-point and acceptable-reference coverage |
 | `open` long prose | any | any | **Language-model comparison:** the selected model judges functional meaning against all reference sources |
 | `open` implementation/code task | any | any | **Language-model code evaluation:** syntax and requested behavior use the full `0`–`100` scale |
-| `code` | none | empty | **Language-model code evaluation:** explicit source-code tasks are checked for syntax and requested behavior |
+| `code` (Python) | none | empty | **AST + language-model code evaluation:** invalid Python scores `0`; valid code is structurally audited and then judged for requested behavior |
+| `code` (other languages) | none | empty | **Language-model code evaluation:** syntax and requested behavior are judged without Python AST parsing |
 | any other combination | | | Left unscored |
 
 A division sign inside a formula stays part of the formula and is not mistaken for competing answers. Text similarity suits textual or formula variants, but it never judges numeric correctness: a numerically wrong answer can look very similar as text.
@@ -274,6 +275,8 @@ A division sign inside a formula stays part of the formula and is not mistaken f
 **Scores**
 - Scores use a `0`–`100` scale. An exact match normally gives `100`, a definite mismatch gives `0`, and text similarity can give an intermediate score.
 - Implementation/code answers are judged by syntax and requested behavior. Fully working code gives `100`, unusable code or a central defect gives `0`, and partially working code may receive an intermediate score. Style and unrequested conveniences do not reduce a working solution.
+- Explicit Python `code` answers are extracted from Markdown fences when needed and parsed with Python's standard-library `ast` module, then compiled without execution to validate scope rules. Invalid syntax receives `0` with `scoring_method: ast python`. Valid syntax and structural facts are supplied to the evaluator, recorded as `ast + llm [model]`; AST validity alone never proves functional correctness or awards `100`.
+- Legacy or incorrectly typed `exact` items are checked conservatively: when the request and reference clearly require Python source code, the same AST gate is used. Automatic source-code detection is never applied to `open` or `numeric` items. Ordinary exact outputs, names, formulas, lists, numeric answers, and prose are not treated as source code merely because Python could parse them as an expression.
 - The selected language model's numeric score is used directly without forcing it into binary values or equal key-point increments. Before a score from any method is written to the benchmark JSON, it is rounded to the nearest integer using conventional half-up rounding. Key-point and outcome rows remain audit evidence.
 - `response`, every `accepted_answers` entry, and `key_points` are sent together. Responses and accepted answers are valid alternatives; key points describe behavior that the answer should satisfy.
 - A reference consistency concern never removes the numeric result. It adds `evaluation_status: needs_review` and `review_reason: reference_conflict` while the candidate is still scored.

@@ -14,6 +14,12 @@ from pathlib import Path
 from models.benchmark_metadata import BENCHMARK_METADATA
 from models.evaluate_benchmark_settings import EVALUATE_BENCHMARK_SETTINGS
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY, BenchmarkRepository
+from services.benchmark_code_evaluation import (
+    analyze_python_source,
+    invalid_python_result,
+    python_ast_context,
+    requires_python_ast,
+)
 from services.benchmark_evaluation import (
     apply_evaluation_result,
     deterministic_scoring_method,
@@ -29,7 +35,7 @@ from services.benchmark_evaluation_routing import (
 from services.response_guard import inspect_model_response
 
 
-SCORER_VERSION = "llm-reference-v1.15"
+SCORER_VERSION = "llm-reference-v1.17"
 METHOD = "llm.reference_comparison"
 SEMANTIC_GRADED = "semantic_graded"
 CODE_BINARY = "code_binary"
@@ -80,6 +86,14 @@ audit evidence. Each row must contain `index`, `result`, `credit`, and
 `evidence`; allowed pairs are met/1.0, partial/0.5, not_met/0.0, and
 contradicted/0.0. These rows are audit evidence and do not mechanically set the
 numeric score.
+""".strip()
+PYTHON_AST_POLICY = """
+For an explicit Python `code` item, the application performs a non-executing
+AST preflight. Invalid Python receives score 0 before model evaluation. For
+valid Python, the user message contains trusted AST structure for the candidate
+and references. Use those facts when checking syntax, names, signatures, nested
+functions, calls, imports, and scope declarations. AST validity alone never
+proves functional correctness and must not automatically receive score 100.
 """.strip()
 REFERENCE_CONFLICT_POLICY = """
 The separate reference audit found a material conflict in this item:
@@ -628,6 +642,14 @@ class BenchmarkLlmEvaluationService:
     def _model_scoring_method(prefix, provider, model):
         return f"{prefix} {provider}::{model}"
 
+    @classmethod
+    def _code_scoring_method(cls, debug, provider, model, prefix="llm"):
+        """Describe whether AST alone or AST plus a model set the score."""
+        if debug.get("ast_only"):
+            return "ast python"
+        method = cls._model_scoring_method(prefix, provider, model)
+        return f"ast + {method}" if debug.get("ast_analysis") else method
+
     @staticmethod
     def _is_consistency_error(error):
         message = str(error)
@@ -1096,6 +1118,7 @@ class BenchmarkLlmEvaluationService:
             ),
             "semantic_mode_policy_hash": _sha256(SEMANTIC_MODE_POLICY),
             "code_binary_policy_hash": _sha256(CODE_BINARY_POLICY),
+            "python_ast_policy_hash": _sha256(PYTHON_AST_POLICY),
             "item_consistency_policy_hash": _sha256(
                 ITEM_CONSISTENCY_SYSTEM_PROMPT
             ),
@@ -1137,6 +1160,24 @@ class BenchmarkLlmEvaluationService:
             if key != "answers"
         }
         evaluation_mode = self._evaluation_mode(item)
+        ast_analysis = None
+        if requires_python_ast(item, topic):
+            ast_analysis = analyze_python_source(
+                answer.get("model_answer", "")
+            )
+            if not ast_analysis["valid_syntax"]:
+                result = invalid_python_result(ast_analysis)
+                return result, {
+                    "request_body": None,
+                    "attempt_count": 0,
+                    "attempts": [],
+                    "raw_response": "",
+                    "raw_response_hash": _sha256(""),
+                    "usage": {},
+                    "response_guard": None,
+                    "ast_only": True,
+                    "ast_analysis": ast_analysis,
+                }
         user_prompt = self._render_user_prompt(
             user_template,
             {
@@ -1154,6 +1195,11 @@ class BenchmarkLlmEvaluationService:
             },
         )
         user_prompt += "\n\n" + REFERENCE_INPUT_POLICY
+        if ast_analysis is not None:
+            user_prompt += (
+                "\n\nTrusted application AST preflight:\n"
+                + python_ast_context(item, ast_analysis)
+            )
         if reference_conflict:
             user_prompt += "\n\n" + REFERENCE_CONFLICT_POLICY.format(
                 reason=str(reference_conflict.get("reason") or "unspecified")
@@ -1173,6 +1219,8 @@ class BenchmarkLlmEvaluationService:
             if evaluation_mode == CODE_BINARY
             else SEMANTIC_MODE_POLICY
         )
+        if ast_analysis is not None:
+            effective_system_prompt += "\n\n" + PYTHON_AST_POLICY
         effective_system_prompt += "\n\n" + RESPONSE_CONSISTENCY_POLICY
         messages = [
             {"role": "system", "content": effective_system_prompt},
@@ -1368,6 +1416,7 @@ class BenchmarkLlmEvaluationService:
                 },
                 "attempt_count": attempt_number,
                 "attempts": attempts,
+                "ast_analysis": ast_analysis,
                 **debug,
             }
         raise BenchmarkLlmResponseError(
@@ -1776,10 +1825,11 @@ class BenchmarkLlmEvaluationService:
                         else True
                     )
                     if replacement:
-                        scoring_method = self._model_scoring_method(
-                            "zero recovery" if is_recovery else "llm",
+                        scoring_method = self._code_scoring_method(
+                            debug,
                             provider,
                             model,
+                            "zero recovery" if is_recovery else "llm",
                         )
                         apply_evaluation_result(
                             answer,
@@ -2055,7 +2105,18 @@ class BenchmarkLlmEvaluationService:
                     "answer_index": answer_index,
                     "model_name": model_name,
                 }
-                progress({"stage": "scoring", **progress_context})
+                active_scoring_method = evaluator_scoring_method
+                if requires_python_ast(item, topic):
+                    active_scoring_method = (
+                        f"ast + {evaluator_scoring_method}"
+                    )
+                progress(
+                    {
+                        "stage": "scoring",
+                        "scoring_method": active_scoring_method,
+                        **progress_context,
+                    }
+                )
 
                 def answer_trace(event, context=progress_context):
                     self._record_runtime_log(
@@ -2204,8 +2265,8 @@ class BenchmarkLlmEvaluationService:
                         }
                     )
                 else:
-                    scoring_method = self._model_scoring_method(
-                        "llm", provider, model
+                    scoring_method = self._code_scoring_method(
+                        debug, provider, model
                     )
                     apply_evaluation_result(
                         answer,
