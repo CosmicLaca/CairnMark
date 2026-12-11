@@ -36,57 +36,31 @@ from services.benchmark_evaluation_routing import (
 from services.response_guard import inspect_model_response
 
 
-SCORER_VERSION = "llm-reference-v1.19"
+SCORER_VERSION = "llm-reference-v1.20"
 METHOD = "llm.reference_comparison"
 SEMANTIC_GRADED = "semantic_graded"
 CODE_BINARY = "code_binary"
 REFERENCE_INPUT_POLICY = """
-Mandatory reference policy: the benchmark item JSON contains `response`,
-`accepted_answers`, and `key_points`. Treat `response` and every accepted answer
-as valid alternatives, enforce the relevant key points, and use all three
-sources when assigning the numeric score. Do not ignore a source merely because
-another alternative uses different wording or implementation details.
-If the response, accepted answers, or key points materially conflict, set
-`reference_conflict` to true, use status `needs_review`, and still assign the
-most defensible numeric score from the coherent evidence. Never mark a
-candidate fatally wrong only because it contradicts a broken reference.
+`response` and `accepted_answers` are alternative valid references. Score the
+independent outcomes requested by the question against the best coherent
+alternative. `key_points` are audit hints, not scoring units or extra mandatory
+requirements unless the question explicitly requests them. A missing optional
+detail is not a reference conflict. Flag only a material contradiction among
+references or required outcomes, and still return a numeric score.
 """.strip()
 SEMANTIC_MODE_POLICY = """
-Evaluation mode: semantic_graded. Judge the answer's meaning. Use the full
-0-100 scale for complete, partial, incorrect, and contradictory answers. Do
-not collapse uncertain or incomplete answers to only 0 or 100: use an
-intermediate score when a meaningful part of the required claim is correct.
-Reserve 100 for the complete required meaning and 0 for no useful correct
-content or a central contradiction. Identify independently required results
-from the question and reference, award proportional credit when only some are
-present, and preserve required order. First identify the independent outputs or
-claims explicitly requested by the question. Weight those requested outcomes,
-not the number of key points. Several key points may explain the same outcome
-and must not create extra scoring units. For example, when two ordered outputs
-are requested, supplying exactly one correct output is normally 50%, even if
-several key points explain why the outputs occur. Key points are audit evidence,
-not automatically equal-weight requirements. Do not require an explanation
-unless the question asks for one. Return `outcome_results` with one row for
-each independent requested output or claim. Each row contains `index`,
-`outcome`, `result`, `credit`, and `evidence`. Use the same result/credit pairs
-as key points and an exact candidate excerpt for evidence. Use these outcomes
-to choose the score, but return the exact numeric score you judge appropriate;
-the application rounds it to the nearest integer only when writing the
-benchmark JSON and does not otherwise normalize it. Return an empty list only
-when no independently scorable outcome exists.
+Mode `semantic_graded`: judge meaning, not wording. Return one outcome row for
+each independent result or claim explicitly requested by the question, in the
+requested order. Never turn explanatory key points into extra outcomes. Use
+met/1, partial/0.5, not_met/0, or contradicted/0. At least one outcome row is
+required. The application computes the score from these outcome credits.
 """.strip()
 CODE_BINARY_POLICY = """
-Evaluation mode: code_binary. Judge syntax and functional behavior, not textual
-similarity. Use the full 0-100 scale: 100 for code that plausibly runs and fully
-satisfies the request, 0 for unusable code or a central syntax/logic failure,
-and proportional intermediate credit for an implementation that performs only
-part of the requested behavior. Do not deduct for style, formatting, or
-optional conveniences that the question did not request.
-Return one `key_point_results` row for every supplied key point, in order, for
-audit evidence. Each row must contain `index`, `result`, `credit`, and
-`evidence`; allowed pairs are met/1.0, partial/0.5, not_met/0.0, and
-contradicted/0.0. These rows are audit evidence and do not mechanically set the
-numeric score.
+Mode `code_binary`: judge syntax and requested functional behavior, not textual
+similarity, style, or unrequested conveniences. Return one outcome row for each
+independent requested behavior. At least one outcome row is required, and the
+application computes the score from its credits. Key-point rows remain audit
+notes only.
 """.strip()
 PYTHON_AST_POLICY = """
 For an explicit Python `code` item, the application performs a non-executing
@@ -95,6 +69,9 @@ valid Python, the user message contains trusted AST structure for the candidate
 and references. Use those facts when checking syntax, names, signatures, nested
 functions, calls, imports, and scope declarations. AST validity alone never
 proves functional correctness and must not automatically receive score 100.
+An invalid optional accepted-answer alias is not a usable code reference when a
+valid primary response exists; ignore that alias rather than failing every
+candidate.
 """.strip()
 REFERENCE_CONFLICT_POLICY = """
 The separate reference audit found a material conflict in this item:
@@ -105,26 +82,16 @@ against the coherent key points and valid alternatives. Do not set
 reference.
 """.strip()
 RESPONSE_CONSISTENCY_POLICY = """
-Output consistency is mandatory. The numeric score, fatal_error, rubric rows,
-and reason must agree. Do not return 100 when a required behavior is not_met or
-contradicted. Do not return 0 while the reason says the candidate is correct or
-deserves a positive score. A single secondary defect is not fatal when most of
-the requested behavior still works. Return strict JSON and escape quotation
-marks contained inside JSON strings.
+Return strict JSON. Outcome rows, fatal_error, and reason must agree. The
+application derives the final score from outcomes. A secondary defect is not
+fatal when other requested outcomes work.
 """.strip()
 ITEM_CONSISTENCY_SYSTEM_PROMPT = """
-Audit one benchmark item before candidate answers are scored. Determine only
-whether `response`, `accepted_answers`, and `key_points` can be used together.
-`response` and every `accepted_answers` entry may be alternative valid answers;
-they do not need identical wording or implementation. However, each purported
-valid answer must satisfy the required behavior and must not contradict a key
-point. For code, check syntax and functional logic rather than textual form.
-For factual or numeric conclusions, verify that the conclusion follows from
-the supplied values and rules instead of assuming the response is correct.
-Do not judge candidate answers and do not replace the references. Set
-`conflict` true when a supplied reference materially contradicts another
-reference, a required key point, or the logical consequence of the supplied
-facts.
+Audit one item, not its candidate answers. `response` and `accepted_answers`
+may be differently worded valid alternatives. Key points are audit hints, not
+extra required outcomes. Set `conflict` true only for a material contradiction
+among references, required outcomes, or necessary facts. Omission of an
+unrequested detail is not a conflict. For code, judge syntax and behavior.
 
 Return exactly one JSON object and no other text:
 {"conflict": false, "confidence": 1.0, "reason": "Brief reason."}
@@ -142,56 +109,21 @@ zero merely because answer_type is exact. Distinguish faithful paraphrases,
 partial answers, and contradictions on the 0-100 scale.
 """.strip()
 UNIVERSAL_ALL_ZERO_SYSTEM_PROMPT = """
-You are performing a consistency reassessment because every model answer for
-one benchmark item received zero from a non-LLM scorer. Evaluate one answer by
-meaning against the reference response, accepted answers, and key points.
-
-Use a 0-100 scale. Do not award points merely because an all-zero result looks
-unlikely: preserve 0 for an incorrect or contradictory answer. A concise answer
-can receive credit when it directly answers the question even if it omits
-supporting context from the reference.
-
-For every supplied key point, return one row in order with this structure:
-{"index": 1, "result": "met", "credit": 1.0, "evidence": "exact candidate quote"}
-Allowed result/credit pairs are met/1.0, partial/0.5, not_met/0.0, and
-contradicted/0.0. If there are no key points, return an empty list. Set
-fatal_error true only for a material contradiction or invalid answer.
-Evidence for met, partial, or contradicted must be an exact candidate excerpt;
-use an empty evidence string for not_met.
-
-For semantic scoring, also return `outcome_results` with one row per
-independent output or claim explicitly requested by the question. Each row has
-`index`, `outcome`, `result`, `credit`, and exact candidate `evidence`, using
-the same result/credit pairs as key points. Do not split one requested outcome
-into multiple rows merely because several key points explain it.
-
-Return exactly one JSON object with score, status, confidence, fatal_error,
-key_point_results, outcome_results, and reason. Status must be scored or
-needs_review. Return no Markdown or text outside the JSON object.
+Reassess one answer because a non-LLM method scored every answer zero. Preserve
+zero for an incorrect or contradictory answer; concise correct answers still
+earn credit. `response` and `accepted_answers` are alternatives. Key points are
+audit hints only. Return at least one requested-outcome row and one key-point
+row per supplied key point. Use met/1, partial/0.5, not_met/0, or contradicted/0.
+Evidence is an exact candidate excerpt, or empty for not_met. Return only the
+required evaluation JSON object.
 """.strip()
 EMBEDDING_ADJUDICATION_SYSTEM_PROMPT = """
-You are adjudicating an embedding-generated score for one open benchmark
-answer. Judge the answer against the full reference response and every key
-point. Detect contradictions and wrong conclusions even when the answer shares
-many terms with the reference. A concise answer may receive partial or full
-credit when it directly satisfies the requested result; omitted supporting
-details reduce only the key points they affect.
-
-Return one row for every key point in order:
-{"index": 1, "result": "met", "credit": 1.0, "evidence": "exact candidate quote"}
-Allowed result/credit pairs are met/1.0, partial/0.5, not_met/0.0, and
-contradicted/0.0. Set fatal_error true when the answer's central conclusion
-materially contradicts the reference; that makes the final score zero.
-Evidence for met, partial, or contradicted must be an exact candidate excerpt;
-use an empty evidence string for not_met.
-
-Return exactly one JSON object with score, status, confidence, fatal_error,
-key_point_results, outcome_results, and reason. `outcome_results` contains one
-row per independent output or claim explicitly requested by the question, with
-`index`, `outcome`, `result`, `credit`, and exact candidate `evidence`. Use the
-same result/credit pairs and do not count multiple explanatory key points as
-separate outcomes. Status must be scored or needs_review. Return no Markdown
-or text outside the JSON object.
+Adjudicate one embedding score by meaning. Detect contradictions despite shared
+words. `response` and `accepted_answers` are alternatives; key points are audit
+hints only. Return at least one row per independently requested outcome and one
+audit row per key point. Use met/1, partial/0.5, not_met/0, or contradicted/0.
+Evidence is an exact candidate excerpt, or empty for not_met. Return only the
+required evaluation JSON object.
 """.strip()
 RESULT_CREDITS = {
     "met": 1.0,
@@ -249,8 +181,44 @@ def _json_safe(value):
 class LlmEvaluationResponseParser:
     """Validate one evaluator response and recompute its rubric score."""
 
+    EVIDENCE_FORMATTING_CHARACTERS = frozenset("`*_~'\"“”‘’")
+
+    @classmethod
+    def _normalized_evidence_text(cls, value):
+        """Return searchable text plus offsets into the original value."""
+        source = str(value or "")
+        normalized = []
+        offsets = []
+        for source_index, character in enumerate(source):
+            expanded = unicodedata.normalize("NFKC", character).casefold()
+            for normalized_character in expanded:
+                if normalized_character in cls.EVIDENCE_FORMATTING_CHARACTERS:
+                    continue
+                if normalized_character.isspace():
+                    if normalized and normalized[-1] != " ":
+                        normalized.append(" ")
+                        offsets.append(source_index)
+                    continue
+                normalized.append(normalized_character)
+                offsets.append(source_index)
+        if normalized and normalized[-1] == " ":
+            normalized.pop()
+            offsets.pop()
+        return "".join(normalized), offsets
+
     @staticmethod
-    def _evidence_excerpt(candidate_text, evidence, key_point):
+    def _candidate_excerpts(candidate):
+        excerpts = []
+        seen = set()
+        for match in re.finditer(r"[^\n.!?]+(?:[.!?]+|$)|[^\n]+", candidate):
+            excerpt = match.group(0).strip()
+            if excerpt and excerpt not in seen:
+                seen.add(excerpt)
+                excerpts.append(excerpt)
+        return excerpts
+
+    @classmethod
+    def _evidence_excerpt(cls, candidate_text, evidence, key_point):
         """Return an exact candidate excerpt for imperfect model evidence."""
         candidate = str(candidate_text or "")
         supplied = str(evidence or "").strip()
@@ -263,20 +231,15 @@ class LlmEvaluationResponseParser:
         if unwrapped and unwrapped in candidate:
             return unwrapped, "unwrapped"
 
-        if unwrapped:
-            flexible = re.escape(unwrapped)
-            flexible = re.sub(r"(?:\\\s)+", r"\\s+", flexible)
-            match = re.search(flexible, candidate, flags=re.IGNORECASE)
-            if match:
-                return candidate[match.start():match.end()], "normalized"
+        normalized_candidate, offsets = cls._normalized_evidence_text(candidate)
+        normalized_supplied, _unused = cls._normalized_evidence_text(unwrapped)
+        if normalized_supplied:
+            start = normalized_candidate.find(normalized_supplied)
+            if start >= 0:
+                end = start + len(normalized_supplied) - 1
+                return candidate[offsets[start]:offsets[end] + 1], "normalized"
 
-        excerpts = []
-        seen = set()
-        for match in re.finditer(r"[^\n.!?]+(?:[.!?]+|$)|[^\n]+", candidate):
-            excerpt = match.group(0).strip()
-            if excerpt and excerpt not in seen:
-                seen.add(excerpt)
-                excerpts.append(excerpt)
+        excerpts = cls._candidate_excerpts(candidate)
         if not excerpts:
             return candidate, "full_candidate"
 
@@ -434,6 +397,7 @@ class LlmEvaluationResponseParser:
             )
         normalized_rows = []
         invalid_evidence_indexes = []
+        repaired_evidence_indexes = []
         candidate_text = str(answer_text or "")
         for expected_index, row in enumerate(rows, 1):
             if not isinstance(row, dict) or row.get("index") != expected_index:
@@ -465,9 +429,12 @@ class LlmEvaluationResponseParser:
                 evidence_valid = (
                     bool(normalized_evidence)
                     and normalized_evidence in candidate_text
-                    and evidence_repair
-                    in {"exact", "unwrapped", "normalized"}
                 )
+                if evidence_valid and evidence_repair in {
+                    "candidate_excerpt",
+                    "full_candidate",
+                }:
+                    repaired_evidence_indexes.append(expected_index)
             if not evidence_valid:
                 invalid_evidence_indexes.append(expected_index)
             normalized_rows.append(
@@ -486,6 +453,7 @@ class LlmEvaluationResponseParser:
             raise ValueError("Evaluation outcome_results must be a list.")
         normalized_outcomes = []
         invalid_outcome_evidence_indexes = []
+        repaired_outcome_evidence_indexes = []
         for expected_index, row in enumerate(outcome_rows, 1):
             if not isinstance(row, dict) or row.get("index") != expected_index:
                 raise ValueError("Evaluation outcome indexes are invalid.")
@@ -519,9 +487,12 @@ class LlmEvaluationResponseParser:
                 evidence_valid = (
                     bool(normalized_evidence)
                     and normalized_evidence in candidate_text
-                    and evidence_repair
-                    in {"exact", "unwrapped", "normalized"}
                 )
+                if evidence_valid and evidence_repair in {
+                    "candidate_excerpt",
+                    "full_candidate",
+                }:
+                    repaired_outcome_evidence_indexes.append(expected_index)
             if not evidence_valid:
                 invalid_outcome_evidence_indexes.append(expected_index)
             normalized_outcomes.append(
@@ -536,30 +507,20 @@ class LlmEvaluationResponseParser:
                 }
             )
 
+        if not normalized_outcomes:
+            raise ValueError(
+                "Evaluation must return at least one requested outcome."
+            )
+
         reported_score = self._number(payload.get("score"), "score", 0, 100)
         reason = payload.get("reason")
         if not isinstance(reason, str):
             raise ValueError("Evaluation reason must be text.")
         normalized_reason = reason.strip()
-        reason_key = normalized_reason.casefold()
-        rubric_rows = normalized_rows
-        if evaluation_mode == SEMANTIC_GRADED and normalized_outcomes:
-            rubric_rows = normalized_outcomes
-        rubric_coverage = (
-            sum(row["credit"] for row in rubric_rows) / len(rubric_rows)
-            if rubric_rows
-            else None
-        )
-        if validate_consistency and fatal_error and reported_score != 0:
-            raise ValueError("A fatal evaluation must have score 0.")
-        if validate_consistency and reported_score == 0 and re.search(
-            r"\b(?:(?:answer|candidate|model|conclusion)\s+is\s+"
-            r"(?:factually\s+)?correct|(?:give|assign)(?:\s+it)?\s+\d+)",
-            reason_key,
-        ):
-            raise ValueError(
-                "Evaluation score contradicts its correctness reason."
-            )
+        rubric_rows = normalized_outcomes
+        rubric_coverage = sum(
+            row["credit"] for row in rubric_rows
+        ) / len(rubric_rows)
         if (
             validate_consistency
             and fatal_error
@@ -570,52 +531,27 @@ class LlmEvaluationResponseParser:
             raise ValueError(
                 "Fatal evaluation contradicts its high rubric coverage."
             )
-        if (
-            validate_consistency
-            and evaluation_mode == CODE_BINARY
-            and reported_score == 100
-            and any(
-                row["result"] in {"not_met", "contradicted"}
-                for row in normalized_rows
-            )
-        ):
-            raise ValueError(
-                "Perfect code score contradicts an unmet rubric requirement."
-            )
-        score_normalization = None
-        score = reported_score
-        disagreement_limit = 20 if evaluation_mode == CODE_BINARY else 40
-        rubric_score_disagreement = (
-            len(rubric_rows) >= 3
-            and rubric_coverage is not None
-            and abs(reported_score - 100 * rubric_coverage)
-            >= disagreement_limit
-            and (
-                evaluation_mode == CODE_BINARY
-                or normalized_outcomes
-                or re.search(
-                    r"\b(?:critical|required|fails?|miss(?:es|ing)|not met)\b",
-                    reason_key,
-                )
-            )
+        score = 0.0 if fatal_error else 100 * rubric_coverage
+        score_normalization = (
+            "outcome_coverage" if reported_score != score else None
         )
-        if confidence < 0.5 or reference_conflict:
-            status = "needs_review"
-        if rubric_score_disagreement:
-            status = "needs_review"
+        status = (
+            "needs_review"
+            if confidence < 0.5 or reference_conflict
+            else "scored"
+        )
         review_reason = None
         if status == "needs_review":
             if reference_conflict:
                 review_reason = "reference_conflict"
-            elif confidence < 0.5:
-                review_reason = "low_confidence"
-            elif rubric_score_disagreement:
-                review_reason = "rubric_score_disagreement"
             else:
-                review_reason = "model_review"
+                review_reason = "low_confidence"
         consistency_flags = []
-        if rubric_score_disagreement:
-            consistency_flags.append("rubric_score_disagreement")
+        audit_warnings = []
+        if invalid_evidence_indexes or invalid_outcome_evidence_indexes:
+            audit_warnings.append("invalid_evidence_quote")
+        if repaired_evidence_indexes or repaired_outcome_evidence_indexes:
+            audit_warnings.append("evidence_excerpt_repaired")
         return {
             "method": METHOD,
             "evaluation_mode": evaluation_mode,
@@ -630,6 +566,11 @@ class LlmEvaluationResponseParser:
             "invalid_outcome_evidence_indexes": (
                 invalid_outcome_evidence_indexes
             ),
+            "repaired_evidence_indexes": repaired_evidence_indexes,
+            "repaired_outcome_evidence_indexes": (
+                repaired_outcome_evidence_indexes
+            ),
+            "audit_warnings": audit_warnings,
             "reason": normalized_reason,
             "reported_score": reported_score,
             "provisional_score": score if status == "needs_review" else None,
@@ -660,6 +601,15 @@ class BenchmarkLlmEvaluationService:
         return f"ast + {method}" if debug.get("ast_analysis") else method
 
     @staticmethod
+    def _attempt_audit(debug):
+        """Return compact per-answer request-attempt metadata."""
+        count = int(debug.get("attempt_count") or 0)
+        return {
+            "attempt_count": count,
+            "retry_count": max(0, count - 1),
+        }
+
+    @staticmethod
     def _is_consistency_error(error):
         message = str(error)
         return any(
@@ -675,11 +625,9 @@ class BenchmarkLlmEvaluationService:
     @staticmethod
     def _recover_inconsistent_result(result):
         """Use returned rubric credits after repeated score inconsistency."""
-        rows = result.get("outcome_results") or result.get(
-            "key_point_results"
-        )
+        rows = result.get("outcome_results")
         if not rows:
-            raise ValueError("No rubric rows are available for recovery.")
+            raise ValueError("No outcome rows are available for recovery.")
         recovered_score = 100 * sum(
             row["credit"] for row in rows
         ) / len(rows)
@@ -846,6 +794,7 @@ class BenchmarkLlmEvaluationService:
         """Keep cached rubric evidence verbatim for the current occurrence."""
         candidate = str(answer_text or "").strip()
         invalid_by_field = {}
+        repaired_by_field = {}
         for field, invalid_field in (
             ("key_point_results", "invalid_evidence_indexes"),
             ("outcome_results", "invalid_outcome_evidence_indexes"),
@@ -859,16 +808,28 @@ class BenchmarkLlmEvaluationService:
                 evidence = str(row.get("evidence") or "")
                 if not evidence or evidence not in str(answer_text or ""):
                     row["evidence"] = candidate
+                    row["evidence_repair"] = "cached_candidate"
                 row["evidence_valid"] = bool(candidate)
                 if not row["evidence_valid"]:
                     invalid_indexes.append(row.get("index"))
             result[invalid_field] = invalid_indexes
             invalid_by_field[invalid_field] = invalid_indexes
-        if any(invalid_by_field.values()):
-            result["status"] = "needs_review"
-            flags = result.setdefault("consistency_flags", [])
-            if "invalid_evidence_quote" not in flags:
-                flags.append("invalid_evidence_quote")
+            repaired_by_field[field] = [
+                row.get("index")
+                for row in result.get(field, [])
+                if row.get("evidence_repair") == "cached_candidate"
+            ]
+        warnings = result.setdefault("audit_warnings", [])
+        if (
+            any(invalid_by_field.values())
+            and "invalid_evidence_quote" not in warnings
+        ):
+            warnings.append("invalid_evidence_quote")
+        if (
+            any(repaired_by_field.values())
+            and "evidence_excerpt_repaired" not in warnings
+        ):
+            warnings.append("evidence_excerpt_repaired")
         return result
 
     def _evaluator_identity(self, provider, model):
@@ -1085,12 +1046,23 @@ class BenchmarkLlmEvaluationService:
         topic = audit_arguments.pop("topic", None)
         if requires_python_ast(item, topic):
             analyses = analyze_python_references(item)
+            accepted_answers = item.get("accepted_answers", [])
+            if not isinstance(accepted_answers, list):
+                accepted_answers = []
+            references = [item.get("response", ""), *accepted_answers]
+            declared_indexes = {
+                index
+                for index, reference in enumerate(references)
+                if isinstance(reference, str) and reference.strip()
+            }
             invalid_references = [
                 index
                 for index, analysis in enumerate(analyses)
-                if not analysis.get("valid_syntax")
+                if index in declared_indexes
+                and not analysis.get("valid_syntax")
             ]
-            if invalid_references:
+            valid_references = declared_indexes - set(invalid_references)
+            if 0 in invalid_references or not valid_references:
                 labels = [
                     "response" if index == 0 else f"accepted_answers[{index - 1}]"
                     for index in invalid_references
@@ -1109,6 +1081,31 @@ class BenchmarkLlmEvaluationService:
                     "invalid_reference_indexes": invalid_references,
                     "reference_analyses": analyses,
                 }
+            if invalid_references:
+                audited_item = copy.deepcopy(item)
+                audited_item["accepted_answers"] = [
+                    answer
+                    for index, answer in enumerate(accepted_answers, 1)
+                    if index not in invalid_references
+                ]
+                required_audit_arguments = {"provider", "model", "parameters"}
+                if required_audit_arguments.issubset(audit_arguments):
+                    result = self._audit_item_consistency(
+                        item=audited_item,
+                        **audit_arguments,
+                    )
+                else:
+                    result = {
+                        "conflict": False,
+                        "confidence": 1.0,
+                        "reason": "Invalid optional code aliases were ignored.",
+                        "status": "warning",
+                        "attempts": [],
+                        "deterministic": True,
+                    }
+                result["ignored_invalid_reference_indexes"] = invalid_references
+                result["reference_analyses"] = analyses
+                return result
         return self._audit_item_consistency(item=item, **audit_arguments)
 
     @staticmethod
@@ -1116,8 +1113,8 @@ class BenchmarkLlmEvaluationService:
         """Attach item-level conflict metadata without obscuring AST facts."""
         result["reference_conflict"] = True
         flags = result.setdefault("consistency_flags", [])
-        if "reference_key_point_conflict" not in flags:
-            flags.append("reference_key_point_conflict")
+        if "reference_material_conflict" not in flags:
+            flags.append("reference_material_conflict")
         if result.get("method") == "code.ast_syntax":
             return result
         result["status"] = "needs_review"
@@ -1423,31 +1420,6 @@ class BenchmarkLlmEvaluationService:
                     )
                     self._retry_delay(attempt_number)
                     continue
-            consistency_flags = list(result.get("consistency_flags", []))
-            if (
-                result["invalid_evidence_indexes"]
-                or result["invalid_outcome_evidence_indexes"]
-            ):
-                consistency_flags.append("invalid_evidence_quote")
-            key_point_results = result["key_point_results"]
-            coverage = (
-                sum(row["credit"] for row in key_point_results)
-                / len(key_point_results)
-                if key_point_results
-                else 0.0
-            )
-            if (
-                evaluation_mode == CODE_BINARY
-                and result["score"] == 0
-                and not result["fatal_error"]
-                and coverage >= 0.75
-            ):
-                consistency_flags.append("binary_zero_high_coverage")
-            if consistency_flags:
-                result["status"] = "needs_review"
-                result["consistency_flags"] = consistency_flags
-                if not result.get("review_reason"):
-                    result["review_reason"] = consistency_flags[0]
             if trace_callback is not None:
                 trace_callback(
                     {
@@ -1802,6 +1774,11 @@ class BenchmarkLlmEvaluationService:
                         )
                         debug = copy.deepcopy(cached["debug"])
                         debug["cache_hit"] = True
+                        debug["source_attempt_count"] = debug.get(
+                            "attempt_count", 0
+                        )
+                        debug["attempt_count"] = 0
+                        debug["attempts"] = []
                         debug["cache_key"] = cache_key
                         debug["cached_from_answer_index"] = cached[
                             "answer_index"
@@ -1892,6 +1869,7 @@ class BenchmarkLlmEvaluationService:
                                 "raw_response_hash"
                             ],
                             "usage": _json_safe(debug["usage"]),
+                            **self._attempt_audit(debug),
                             "cache_hit": debug.get("cache_hit", False),
                             "cache_key": debug.get("cache_key"),
                             "cached_from_answer_index": debug.get(
@@ -2209,6 +2187,11 @@ class BenchmarkLlmEvaluationService:
                         )
                         debug = copy.deepcopy(cached["debug"])
                         debug["cache_hit"] = True
+                        debug["source_attempt_count"] = debug.get(
+                            "attempt_count", 0
+                        )
+                        debug["attempt_count"] = 0
+                        debug["attempts"] = []
                         debug["cache_key"] = cache_key
                         debug["cached_from_answer_index"] = cached[
                             "answer_index"
@@ -2261,6 +2244,8 @@ class BenchmarkLlmEvaluationService:
                             "error_code": error.error_code,
                             "error": str(error),
                             "attempts": _json_safe(error.attempts),
+                            "attempt_count": len(error.attempts),
+                            "retry_count": max(0, len(error.attempts) - 1),
                             "recovered": True,
                         }
                     )
@@ -2318,6 +2303,7 @@ class BenchmarkLlmEvaluationService:
                             **result,
                             "raw_response_hash": debug["raw_response_hash"],
                             "usage": _json_safe(debug["usage"]),
+                            **self._attempt_audit(debug),
                             "cache_hit": debug.get("cache_hit", False),
                             "cache_key": debug.get("cache_key"),
                             "cached_from_answer_index": debug.get(
@@ -2495,6 +2481,7 @@ class BenchmarkLlmEvaluationService:
                                 "usage": _json_safe(
                                     fallback_debug["usage"]
                                 ),
+                                **self._attempt_audit(fallback_debug),
                             }
                         )
                     log_entries.append(

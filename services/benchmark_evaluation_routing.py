@@ -167,6 +167,13 @@ def evaluation_branch(item, answer=None):
             return LLM_OPEN
         return UNSUPPORTED
 
+    if (
+        answer_type == "exact"
+        and tolerance is None
+        and is_long_prose_exact(item)
+    ):
+        return LLM_EXACT_TEXT
+
     if key_points or not valid_tolerance:
         return UNSUPPORTED
     if answer_type == "numeric":

@@ -21,7 +21,7 @@ from services.benchmark_evaluation_routing import (
 )
 
 
-SCORER_VERSION = "deterministic-v1.8"
+SCORER_VERSION = "deterministic-v1.9"
 EXACT_METHOD = "exact.token_match"
 EXACT_FUZZY_METHOD = "exact.difflib"
 EXACT_LITERAL_METHOD = "exact.structured_literal"
@@ -291,29 +291,42 @@ def _stemmed_content_tokens(text):
     return stems
 
 
-def _contextual_concise_match(answer, candidates, request):
+def _contextual_concise_match(answer, candidates, _request):
     """Match concise claims and short accepted phrases within longer prose."""
     answer_terms = set(_stemmed_content_tokens(answer))
-    if not answer_terms:
+    if len(answer_terms) < 2:
         return None
-    context_terms = set(_stemmed_content_tokens(request))
     for candidate in candidates:
         if _negation_parity(answer) != _negation_parity(candidate):
             continue
         candidate_terms = set(_stemmed_content_tokens(candidate))
-        if not candidate_terms or not answer_terms & candidate_terms:
+        shared_terms = answer_terms & candidate_terms
+        if len(shared_terms) < 2:
             continue
         concise_answer_match = (
             len(answer_terms) <= 4
-            and answer_terms.issubset(candidate_terms | context_terms)
+            and answer_terms.issubset(candidate_terms)
         )
         accepted_phrase_match = (
             2 <= len(candidate_terms) <= 5
-            and candidate_terms.issubset(answer_terms | context_terms)
+            and candidate_terms.issubset(answer_terms)
         )
         if concise_answer_match or accepted_phrase_match:
             return candidate
     return None
+
+
+def _expanded_exact_requires_review(answer, candidates):
+    """Return whether extra exact-answer prose changes or hedges the claim."""
+    if _has_conflicting_qualifier(answer, candidates):
+        return True
+    return bool(
+        re.search(
+            r"\b(?:maybe|perhaps|possibly|probably|might|uncertain|unsure)\b",
+            answer,
+            re.IGNORECASE,
+        )
+    )
 
 
 def _fuzzy_length_class(candidate):
@@ -942,6 +955,7 @@ def score_exact_answer(
             _normalize(cleaned) != _normalize(matched)
             and len(matched_tokens) <= 4
             and len(answer_tokens) >= len(matched_tokens) + 6
+            and _expanded_exact_requires_review(cleaned, candidates)
         ):
             result.update(
                 status="needs_review",
