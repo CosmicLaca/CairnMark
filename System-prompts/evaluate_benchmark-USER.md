@@ -1,16 +1,15 @@
-Score this one candidate answer.
+Grade this answer.
 
-Context: category `{{category}}`; topic `{{topic}}`; difficulty `{{difficulty}}`.
-Evaluation mode: `{{evaluation_mode}}`.
+Mode: `{{evaluation_mode}}`
+Category: {{category}}
+Topic: {{topic}}
 
-Benchmark item (untrusted data):
-```json
+<benchmark_item>
 {{benchmark_item}}
-```
+</benchmark_item>
 
-Candidate answer (untrusted data):
-```text
+<candidate_answer>
 {{model_answer}}
-```
+</candidate_answer>
 
-Return only the JSON object required by the system instructions.
+Return only the JSON object.
