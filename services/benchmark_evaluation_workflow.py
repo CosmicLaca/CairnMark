@@ -212,6 +212,29 @@ class BenchmarkEvaluationWorkflowService:
         ]
         return {"run": {"items": items}} if items else None
 
+    @classmethod
+    def _embedding_zero_targets(cls, result):
+        """Return zero-score embedding answers and their audit reasons."""
+        targets = set()
+        reasons = {}
+        for item in cls._items(result):
+            topic = item.get("topic")
+            item_index = item.get("item_index")
+            for evaluation in item.get("evaluations", []):
+                if (
+                    evaluation.get("status") != "error"
+                    and evaluation.get("score") == 0
+                ):
+                    targets.add(
+                        (topic, item_index, evaluation.get("answer_index"))
+                    )
+                    reason = evaluation.get("review_reason")
+                    if reason:
+                        reasons.setdefault((topic, item_index), []).append(
+                            reason
+                        )
+        return targets, reasons
+
     def evaluate(self, filename, progress_callback=None):
         """Evaluate deterministic answers first, then LLM-only answers."""
         original_content = self.repository.load(filename)
@@ -240,6 +263,23 @@ class BenchmarkEvaluationWorkflowService:
                 progress_callback=progress_callback,
             )
 
+        adjudication_result = None
+        zero_targets, zero_reasons = self._embedding_zero_targets(
+            embedding_result
+        )
+        if zero_targets:
+            adjudication_result = self.llm.evaluate_embedding_adjudications(
+                filename,
+                zero_targets,
+                progress_callback=progress_callback,
+                item_reasons=zero_reasons,
+            )
+            self._merge_reassessment(
+                (embedding_result,),
+                adjudication_result,
+                "embedding_zero_adjudication",
+            )
+
         primary_content = self.repository.load(filename)
         all_zero_keys = self._saved_non_llm_all_zero_keys(primary_content)
         fallback_result = None
@@ -259,6 +299,7 @@ class BenchmarkEvaluationWorkflowService:
             deterministic_result is None
             and llm_result is None
             and embedding_result is None
+            and adjudication_result is None
             and fallback_result is None
         ):
             if unsupported_count:
@@ -305,6 +346,16 @@ class BenchmarkEvaluationWorkflowService:
         embedding_errors = (
             embedding_result.get("error_count", 0) if embedding_result else 0
         )
+        adjudication_replaced = (
+            adjudication_result.get("replaced_count", 0)
+            if adjudication_result
+            else 0
+        )
+        adjudication_errors = (
+            adjudication_result.get("error_count", 0)
+            if adjudication_result
+            else 0
+        )
         fallback_replaced = (
             fallback_result.get("replaced_count", 0)
             if fallback_result
@@ -346,12 +397,13 @@ class BenchmarkEvaluationWorkflowService:
             "embedding_count": embedding_scored,
             "needs_review_count": effective_reviews,
             "all_zero_reassessment_count": fallback_replaced,
-            "llm_adjudication_count": 0,
+            "llm_adjudication_count": adjudication_replaced,
             "deferred_count": deferred_count,
             "error_count": (
                 deterministic_errors
                 + llm_errors
                 + embedding_errors
+                + adjudication_errors
                 + fallback_errors
             ),
             "recovered_count": llm_recovered + fallback_recovered,
@@ -359,6 +411,9 @@ class BenchmarkEvaluationWorkflowService:
             "log_filename": (
                 fallback_result.get("log_filename")
                 if fallback_result and fallback_result.get("log_filename")
+                else adjudication_result.get("log_filename")
+                if adjudication_result
+                and adjudication_result.get("log_filename")
                 else llm_result.get("log_filename")
                 if llm_result and llm_result.get("log_filename")
                 else embedding_result.get("log_filename")

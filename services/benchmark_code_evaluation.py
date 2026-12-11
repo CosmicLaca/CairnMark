@@ -238,10 +238,7 @@ def analyze_python_source(value):
 
 def python_ast_context(item, candidate_analysis):
     """Return trusted AST evidence for a candidate and its references."""
-    references = [item.get("response", ""), *item.get("accepted_answers", [])]
-    reference_analyses = [
-        analyze_python_source(reference) for reference in references
-    ]
+    reference_analyses = analyze_python_references(item)
     payload = {
         "candidate": candidate_analysis,
         "references": reference_analyses,
@@ -251,6 +248,15 @@ def python_ast_context(item, candidate_analysis):
         ),
     }
     return json.dumps(payload, ensure_ascii=False, indent=2)
+
+
+def analyze_python_references(item):
+    """Return static analyses for every declared Python reference."""
+    accepted_answers = item.get("accepted_answers", [])
+    if not isinstance(accepted_answers, list):
+        accepted_answers = []
+    references = [item.get("response", ""), *accepted_answers]
+    return [analyze_python_source(reference) for reference in references]
 
 
 def invalid_python_result(analysis):

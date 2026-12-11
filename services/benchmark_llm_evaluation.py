@@ -15,6 +15,7 @@ from models.benchmark_metadata import BENCHMARK_METADATA
 from models.evaluate_benchmark_settings import EVALUATE_BENCHMARK_SETTINGS
 from services.benchmark_documents import BENCHMARK_ITEMS_KEY, BenchmarkRepository
 from services.benchmark_code_evaluation import (
+    analyze_python_references,
     analyze_python_source,
     invalid_python_result,
     python_ast_context,
@@ -35,7 +36,7 @@ from services.benchmark_evaluation_routing import (
 from services.response_guard import inspect_model_response
 
 
-SCORER_VERSION = "llm-reference-v1.17"
+SCORER_VERSION = "llm-reference-v1.19"
 METHOD = "llm.reference_comparison"
 SEMANTIC_GRADED = "semantic_graded"
 CODE_BINARY = "code_binary"
@@ -461,8 +462,11 @@ class LlmEvaluationResponseParser:
                     normalized_evidence,
                     key_points[expected_index - 1],
                 )
-                evidence_valid = bool(normalized_evidence) and (
-                    normalized_evidence in candidate_text
+                evidence_valid = (
+                    bool(normalized_evidence)
+                    and normalized_evidence in candidate_text
+                    and evidence_repair
+                    in {"exact", "unwrapped", "normalized"}
                 )
             if not evidence_valid:
                 invalid_evidence_indexes.append(expected_index)
@@ -512,8 +516,11 @@ class LlmEvaluationResponseParser:
                     normalized_evidence,
                     outcome,
                 )
-                evidence_valid = bool(normalized_evidence) and (
-                    normalized_evidence in candidate_text
+                evidence_valid = (
+                    bool(normalized_evidence)
+                    and normalized_evidence in candidate_text
+                    and evidence_repair
+                    in {"exact", "unwrapped", "normalized"}
                 )
             if not evidence_valid:
                 invalid_outcome_evidence_indexes.append(expected_index)
@@ -577,10 +584,12 @@ class LlmEvaluationResponseParser:
             )
         score_normalization = None
         score = reported_score
+        disagreement_limit = 20 if evaluation_mode == CODE_BINARY else 40
         rubric_score_disagreement = (
             len(rubric_rows) >= 3
             and rubric_coverage is not None
-            and abs(reported_score - 100 * rubric_coverage) > 40
+            and abs(reported_score - 100 * rubric_coverage)
+            >= disagreement_limit
             and (
                 evaluation_mode == CODE_BINARY
                 or normalized_outcomes
@@ -1073,7 +1082,47 @@ class BenchmarkLlmEvaluationService:
 
     def _item_consistency(self, *, item, **audit_arguments):
         """Audit every reference set, including implementation behavior."""
+        topic = audit_arguments.pop("topic", None)
+        if requires_python_ast(item, topic):
+            analyses = analyze_python_references(item)
+            invalid_references = [
+                index
+                for index, analysis in enumerate(analyses)
+                if not analysis.get("valid_syntax")
+            ]
+            if invalid_references:
+                labels = [
+                    "response" if index == 0 else f"accepted_answers[{index - 1}]"
+                    for index in invalid_references
+                ]
+                return {
+                    "conflict": True,
+                    "confidence": 1.0,
+                    "reason": (
+                        "Python reference source is syntactically invalid: "
+                        + ", ".join(labels)
+                        + "."
+                    ),
+                    "status": "needs_review",
+                    "attempts": [],
+                    "deterministic": True,
+                    "invalid_reference_indexes": invalid_references,
+                    "reference_analyses": analyses,
+                }
         return self._audit_item_consistency(item=item, **audit_arguments)
+
+    @staticmethod
+    def _apply_reference_conflict(result):
+        """Attach item-level conflict metadata without obscuring AST facts."""
+        result["reference_conflict"] = True
+        flags = result.setdefault("consistency_flags", [])
+        if "reference_key_point_conflict" not in flags:
+            flags.append("reference_key_point_conflict")
+        if result.get("method") == "code.ast_syntax":
+            return result
+        result["status"] = "needs_review"
+        result["review_reason"] = "reference_conflict"
+        return result
 
     def _configuration(self):
         settings = self.settings.get()
@@ -1498,7 +1547,7 @@ class BenchmarkLlmEvaluationService:
         progress_callback=None,
         item_reasons=None,
     ):
-        """Adjudicate every answer in each flagged embedding item."""
+        """Adjudicate only the explicitly flagged embedding answers."""
         answer_keys = set(answer_keys)
         return self._evaluate_selected_answers(
             filename,
@@ -1525,8 +1574,6 @@ class BenchmarkLlmEvaluationService:
             return None
         answer_keys = set(answer_keys or ())
         item_reasons = item_reasons or {}
-        if mode == "embedding_adjudication":
-            answer_keys = set()
         is_recovery = mode == "all_zero"
         method_name = (
             "llm.all_zero_reassessment"
@@ -1679,6 +1726,7 @@ class BenchmarkLlmEvaluationService:
                     provider=provider,
                     model=model,
                     parameters=parameters,
+                    topic=topic,
                     item=item,
                     trace_callback=item_trace,
                 )
@@ -1787,12 +1835,7 @@ class BenchmarkLlmEvaluationService:
                             "answer_index": answer_index,
                         }
                     if item_consistency.get("conflict"):
-                        result["status"] = "needs_review"
-                        result["review_reason"] = "reference_conflict"
-                        result["reference_conflict"] = True
-                        flags = result.setdefault("consistency_flags", [])
-                        if "reference_key_point_conflict" not in flags:
-                            flags.append("reference_key_point_conflict")
+                        self._apply_reference_conflict(result)
                 except InterruptedError:
                     raise
                 except Exception as error:
@@ -2080,6 +2123,7 @@ class BenchmarkLlmEvaluationService:
                     provider=provider,
                     model=model,
                     parameters=parameters,
+                    topic=topic,
                     item=item,
                     trace_callback=item_trace,
                 )
@@ -2196,12 +2240,7 @@ class BenchmarkLlmEvaluationService:
                             "answer_index": answer_index,
                         }
                     if item_consistency.get("conflict"):
-                        result["status"] = "needs_review"
-                        result["review_reason"] = "reference_conflict"
-                        result["reference_conflict"] = True
-                        flags = result.setdefault("consistency_flags", [])
-                        if "reference_key_point_conflict" not in flags:
-                            flags.append("reference_key_point_conflict")
+                        self._apply_reference_conflict(result)
                 except BenchmarkLlmResponseError as error:
                     recovered_count += 1
                     result = self._llm_failure_result(
@@ -2509,11 +2548,7 @@ class BenchmarkLlmEvaluationService:
                 for evaluation in evaluations:
                     if evaluation.get("status") == "error":
                         continue
-                    evaluation["status"] = "needs_review"
-                    evaluation["reference_conflict"] = True
-                    flags = evaluation.setdefault("consistency_flags", [])
-                    if "reference_key_point_conflict" not in flags:
-                        flags.append("reference_key_point_conflict")
+                    self._apply_reference_conflict(evaluation)
             item_results.append(
                 {
                     "topic": topic,

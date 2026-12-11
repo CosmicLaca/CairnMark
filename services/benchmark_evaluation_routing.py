@@ -16,11 +16,8 @@ SHORT_ANSWER_MAX_CHARACTERS = 80
 SHORT_ANSWER_MAX_TOKENS = 18
 
 
-def is_short_answer(answer):
-    """Return whether an answer is compact enough for non-LLM comparison."""
-    if not isinstance(answer, dict):
-        return False
-    text = answer.get("model_answer")
+def is_short_text(text):
+    """Return whether text is compact enough for non-LLM comparison."""
     if not isinstance(text, str):
         return False
     stripped = text.strip()
@@ -30,6 +27,28 @@ def is_short_answer(answer):
         and len(re.findall(r"\w+|[^\w\s]", stripped))
         <= SHORT_ANSWER_MAX_TOKENS
     )
+
+
+def is_short_answer(answer):
+    """Return whether an answer is compact enough for non-LLM comparison."""
+    if not isinstance(answer, dict):
+        return False
+    return is_short_text(answer.get("model_answer"))
+
+
+def has_only_long_references(item):
+    """Return whether every usable declared answer reference is long-form."""
+    if not isinstance(item, dict):
+        return False
+    accepted_answers = item.get("accepted_answers", [])
+    if not isinstance(accepted_answers, list):
+        accepted_answers = []
+    references = [item.get("response"), *accepted_answers]
+    usable = [
+        value for value in references
+        if isinstance(value, str) and value.strip()
+    ]
+    return bool(usable) and all(not is_short_text(value) for value in usable)
 
 
 def _looks_like_code(value):
@@ -139,6 +158,8 @@ def evaluation_branch(item, answer=None):
         if answer is not None and is_short_answer(answer):
             if is_ordered_structured_result_item(item):
                 return PYTHON_OPEN_SHORT
+            if key_points and has_only_long_references(item):
+                return LLM_OPEN
             return EMBEDDING_OPEN if key_points else PYTHON_OPEN_SHORT
         if key_points:
             return LLM_OPEN
