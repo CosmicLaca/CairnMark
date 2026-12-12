@@ -36,7 +36,11 @@ from services.benchmark_documents import (
     BenchmarkRepository,
     read_prompt_template,
 )
-from services.benchmark_novelty import closest_item, looks_like_source_code
+from services.benchmark_novelty import (
+    closest_item,
+    looks_like_source_code,
+    request_fingerprint,
+)
 from services.chat_requests import ChatRequestWorkflow
 from services.model_providers import (
     ModelProviderService,
@@ -473,6 +477,21 @@ class CreateBenchmarkController:
         return previous, profile
 
     @staticmethod
+    def _matching_exact_request(candidate, previous_items):
+        """Return the latest prior item with the same request fingerprint."""
+        if not isinstance(candidate, dict):
+            return None
+        fingerprint = request_fingerprint(candidate.get("request"))
+        if not fingerprint:
+            return None
+        for previous in reversed(previous_items or []):
+            if not isinstance(previous, dict):
+                continue
+            if request_fingerprint(previous.get("request")) == fingerprint:
+                return previous
+        return None
+
+    @staticmethod
     def _apply_reference_code_type(value):
         """Force source-code references to use the code answer type."""
         if not isinstance(value, dict):
@@ -483,6 +502,31 @@ class CreateBenchmarkController:
         value["answer_type"] = "code"
         value["numeric_tolerance"] = None
         return original if original != "code" else None
+
+    @staticmethod
+    def _answer_identity(value):
+        """Return a stable identity while preserving meaningful punctuation."""
+        normalized = unicodedata.normalize("NFKC", str(value or ""))
+        return " ".join(normalized.split())
+
+    @classmethod
+    def _normalize_accepted_answers(cls, value):
+        """Remove empty, repeated, and response-equivalent alternatives."""
+        if not isinstance(value, dict):
+            return
+        accepted = value.get("accepted_answers")
+        if not isinstance(accepted, list):
+            return
+        seen = {cls._answer_identity(value.get("response"))}
+        normalized = []
+        for answer in accepted:
+            cleaned = str(answer or "").strip()
+            identity = cls._answer_identity(cleaned)
+            if not identity or identity in seen:
+                continue
+            seen.add(identity)
+            normalized.append(cleaned)
+        value["accepted_answers"] = normalized
 
     @staticmethod
     def _validate_desired_answers(data):
@@ -552,6 +596,7 @@ class CreateBenchmarkController:
         allow_key_points,
         previous_items=None,
         similarity_cutoff=QUESTION_SIMILARITY_CUTOFF,
+        all_previous_items=None,
     ):
         """Return a retry reason when output violates the selected restrictions."""
         if not cls._is_benchmark_pair(value):
@@ -575,6 +620,8 @@ class CreateBenchmarkController:
                 "key_points must be an empty list because long-form answers "
                 "are disabled."
             )
+        if cls._matching_exact_request(value, all_previous_items or []):
+            return DUPLICATE_QUESTION_ERROR
         previous_item, _profile = cls._closest_previous_item(
             value,
             previous_items or [],
@@ -891,11 +938,12 @@ class CreateBenchmarkController:
 
             for pair_number in range(1, expected + 1):
                 selected_answer_type = type_schedule[pair_number - 1]
-                previous_items = self.repository.recent_items(
-                    filename,
-                    selected_answer_type,
-                    limit=5,
-                )
+                all_previous_items = list(benchmarks)
+                previous_items = [
+                    item
+                    for item in all_previous_items
+                    if item.get("answer_type") == selected_answer_type
+                ][-5:]
                 pair_system_prompt = self._render_system_prompt(
                     system_prompt,
                     selected_answer_type,
@@ -1073,23 +1121,26 @@ class CreateBenchmarkController:
                     original_answer_type = self._apply_reference_code_type(
                         parsed
                     )
+                    self._normalize_accepted_answers(parsed)
                     comparison_items = previous_items
                     if (
                         isinstance(parsed, dict)
                         and parsed.get("answer_type")
                         != selected_answer_type
                     ):
-                        comparison_items = self.repository.recent_items(
-                            filename,
-                            parsed.get("answer_type"),
-                            limit=5,
-                        )
+                        comparison_items = [
+                            item
+                            for item in all_previous_items
+                            if item.get("answer_type")
+                            == parsed.get("answer_type")
+                        ][-5:]
                     failure = self._pair_validation_error(
                         parsed,
                         [selected_answer_type],
                         allow_key_points,
                         comparison_items,
                         similarity_cutoff,
+                        all_previous_items,
                     )
                     if failure is None:
                         if attempt_record is not None:
@@ -1116,14 +1167,24 @@ class CreateBenchmarkController:
                     matched_similarity = None
                     matched_profile = None
                     if isinstance(parsed, dict):
-                        (
-                            matched_item,
-                            matched_profile,
-                        ) = self._closest_previous_item(
+                        matched_item = self._matching_exact_request(
                             parsed,
-                            comparison_items,
-                            similarity_cutoff,
+                            all_previous_items,
                         )
+                        if matched_item is not None:
+                            matched_item, matched_profile = closest_item(
+                                parsed,
+                                [matched_item],
+                            )
+                        else:
+                            (
+                                matched_item,
+                                matched_profile,
+                            ) = self._closest_previous_item(
+                                parsed,
+                                comparison_items,
+                                similarity_cutoff,
+                            )
                         if matched_item is not None:
                             matched_question = matched_item.get("request")
                             matched_similarity = matched_profile["score"]

@@ -112,7 +112,7 @@ The right-hand **Benchmark setup** sidebar controls only benchmark creation. It 
 | **Allow detailed, long answers** | Available only when `open` is selected. On permits, but does not require, open items with `key_points`. Off requires open items to keep `key_points` empty. It starts on and is not saved. |
 | Generation parameters | Temperature, Top P, Top K, and Min P. CairnMark generates a fresh seed for every creation attempt. |
 | **More variants** | When enabled, each creation attempt varies the saved sampling values within narrow limits: Temperature −0.2/+0.5, Top P ±0.05, Top K ±10, and Min P from 0 to 0.05. Values stay inside their valid ranges, and the saved base settings are unchanged. When disabled, the entered values are used exactly. |
-| **Similarity cutoff** | Controls the local composite duplicate check from `0.1` to `1.0`; the default is `0.8`. CairnMark combines sequence similarity, token overlap, token containment, and character n-grams across each request, its reference and accepted answers, and its key points. Generic request wording is removed using `static/benchmark-similarity-stopwords.txt`. Code items use identifier-aware token sequences and Python AST structure when available, without executing code; structural similarity supports the request intent instead of dominating it. The candidate is checked against the five most recent accepted items of the same final answer type. When the cutoff is reached, the retry prompt includes only the closest earlier question and asks for a different task. If all three structurally valid candidates remain above the cutoff, CairnMark saves the candidate with the lowest composite similarity and continues. Malformed or otherwise invalid output still fails after three attempts. |
+| **Similarity cutoff** | Controls the local composite duplicate check from `0.1` to `1.0`; the default is `0.8`. CairnMark combines sequence similarity, token overlap, token containment, and character n-grams. Token overlap and containment are averaged and must be supported by sequence similarity, so a short contained phrase cannot trigger the check by itself. Generic request wording is removed using `static/benchmark-similarity-stopwords.txt`. Exact normalized request duplicates are checked against every earlier item in the current topic, regardless of answer type; the more expensive composite comparison uses the five most recent items of the same final type. References, key points, and identifier-aware code/AST similarity can support request similarity but cannot dominate it. When the cutoff is reached, the retry prompt includes only the closest earlier question and asks for a different task. If all three structurally valid candidates remain above the cutoff, CairnMark saves the candidate with the lowest composite similarity and continues. Malformed or otherwise invalid output still fails after three attempts. |
 | **Save setup** | Stores the generation parameters, **More variants**, **Similarity cutoff**, and the **Create log** choice and restores them on the next visit. |
 | **Set more parameters** | Opens the Additional model parameters dialog. **Set** adds its parameters to creation requests. **Unset** removes them and keeps only the main sidebar values. |
 | **Use LoRA** (llama.cpp) | Appears when the selected model has saved LoRA settings. On: uses the saved scales. Off: sends the saved adapters with scale `0`. Saved when you create the benchmark. |
@@ -125,6 +125,7 @@ The selected model is remembered when you create the benchmark and restored on t
 
 - Every generation step is an independent model request.
 - A request contains only the benchmark system prompt and the current user prompt with its placeholders filled in. The answer-type and long-answer choices are part of those placeholders. No conversation history is sent.
+- Generated `accepted_answers` are normalized before saving: empty values, exact duplicates, and entries equivalent to the main `response` after Unicode and whitespace normalization are removed.
 - Tools are used only when they are selected in **Quick tool setting** and allowed by the global tool policy.
 
 ---
@@ -151,7 +152,7 @@ In the **View benchmark** preview, each item shows editable fields below the req
 
 | Field | Editor |
 | --- | --- |
-| `answer_type` | Selection from `open`, `exact`, and `numeric` |
+| `answer_type` | Selection from `open`, `exact`, `numeric`, and `code` |
 | `numeric_tolerance` | A number, or empty |
 | `accepted_answers` | Row-by-row list (add and remove rows) |
 | `key_points` | Row-by-row list (add and remove rows) |
@@ -363,7 +364,7 @@ The export controls below the result view use the currently selected topics, cat
 | `request` | yes | The question shown to the benchmarked model |
 | `response` | yes | The validated reference answer |
 | `accepted_answers` | no | Equivalent correct answers |
-| `answer_type` | recommended | `open`, `exact`, or `numeric` |
+| `answer_type` | recommended | `open`, `exact`, `numeric`, or `code` |
 | `numeric_tolerance` | for numeric items | Allowed deviation, or empty |
 | `key_points` | for detailed `open` items | Statements the answer should cover, or empty |
 | `answers` | added by Run | The recorded answers. Each has `model_name`, `model_answer`, `response_time`, and, after evaluation, `score` |

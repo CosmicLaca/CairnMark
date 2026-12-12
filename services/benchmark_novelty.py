@@ -107,9 +107,25 @@ def intent_similarity(left, right):
         if left_set and right_set
         else 0.0
     )
+    token_similarity = (
+        profile["token_jaccard"] + token_containment
+    ) / 2
+    supported_token_similarity = (
+        profile["sequence"] + token_similarity
+    ) / 2
     profile["token_containment"] = token_containment
-    profile["score"] = max(profile["score"], token_containment)
+    profile["token_similarity"] = token_similarity
+    profile["score"] = max(
+        profile["sequence"],
+        profile["char_ngram_jaccard"],
+        supported_token_similarity,
+    )
     return profile
+
+
+def request_fingerprint(value):
+    """Return a stable local fingerprint for exact request deduplication."""
+    return normalize_text(value)
 
 
 def _code_text(value):
@@ -368,15 +384,15 @@ def item_similarity(candidate, previous):
             code_ast = code_profile["ast"]
         combined = max(
             request["score"],
-            (0.65 * key_point_score) + (0.35 * request["score"]),
+            (0.25 * key_point_score) + (0.75 * request["score"]),
             (0.55 * code_score) + (0.45 * request["score"]),
         )
     elif answer_type == "open":
         combined = max(
             request["score"],
-            (0.65 * substantive_reference_score)
-            + (0.35 * request["score"]),
-            (0.65 * key_point_score) + (0.35 * request["score"]),
+            (0.35 * substantive_reference_score)
+            + (0.65 * request["score"]),
+            (0.25 * key_point_score) + (0.75 * request["score"]),
         )
     else:
         combined = max(
@@ -390,6 +406,7 @@ def item_similarity(candidate, previous):
         "request_sequence": request["sequence"],
         "request_token_jaccard": request["token_jaccard"],
         "request_token_containment": request["token_containment"],
+        "request_token_similarity": request["token_similarity"],
         "request_char_ngram_jaccard": request["char_ngram_jaccard"],
         "reference": reference_score,
         "reference_substantive": substantive_reference_score,
