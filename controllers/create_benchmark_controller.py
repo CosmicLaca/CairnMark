@@ -367,6 +367,16 @@ class CreateBenchmarkController:
         variation_target=None,
     ):
         """Render the user prompt for one model-generated benchmark pair."""
+        template = (
+            template.replace(
+                "`{{desired_answer_types}}`",
+                "{{desired_answer_types}}",
+            )
+            .replace(
+                "`{{desired_key_points}}`",
+                "{{desired_key_points}}",
+            )
+        )
         if selected_answer_type == "code":
             key_points_instruction = (
                 "Use concise, independently testable functional requirements "
@@ -620,6 +630,35 @@ class CreateBenchmarkController:
         return original if original != "code" else None
 
     @staticmethod
+    def _strip_code_fence(value):
+        """Remove one Markdown fence surrounding an otherwise raw code value."""
+        text = str(value or "").strip()
+        match = re.fullmatch(
+            r"```[^\n`]*\n?(.*?)\n?```",
+            text,
+            flags=re.DOTALL,
+        )
+        return match.group(1).strip() if match else text
+
+    @classmethod
+    def _normalize_code_payload(cls, value):
+        """Store code references as raw source and discard prose alternatives."""
+        if not isinstance(value, dict) or value.get("answer_type") != "code":
+            return
+        value["response"] = cls._strip_code_fence(value.get("response"))
+        accepted = value.get("accepted_answers")
+        if not isinstance(accepted, list) or any(
+            not isinstance(answer, str) for answer in accepted
+        ):
+            return
+        value["accepted_answers"] = [
+            cleaned
+            for answer in accepted
+            if (cleaned := cls._strip_code_fence(answer))
+            and looks_like_primary_source_code(cleaned)
+        ]
+
+    @staticmethod
     def _answer_identity(value):
         """Return a stable identity while preserving meaningful punctuation."""
         normalized = unicodedata.normalize("NFKC", str(value or ""))
@@ -719,6 +758,28 @@ class CreateBenchmarkController:
             "\n".join(lines[1:])
         )
 
+    @staticmethod
+    def _has_concrete_numeric_input(value):
+        """Return whether a calculation request supplies an actual input value."""
+        text = unicodedata.normalize("NFKC", str(value or "")).casefold()
+        text = re.sub(
+            r"\b(?:for example|e\.g\.)\b[^.!?]*(?:[.!?]|$)",
+            " ",
+            text,
+        )
+        text = re.sub(
+            r"\b(?:less than|below|under|at most|up to|maximum(?: of)?|"
+            r"minimum(?: of)?)\s*[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
+            " ",
+            text,
+        )
+        return bool(
+            re.search(
+                r"(?<!\w)[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
+                text,
+            )
+        )
+
     @classmethod
     def _pair_content_error(cls, value):
         """Return a retry reason for type-incompatible question content."""
@@ -727,12 +788,6 @@ class CreateBenchmarkController:
         answer_type = str(value.get("answer_type") or "").casefold()
         normalized_question = " ".join(question.casefold().split())
 
-        output_request = bool(
-            re.search(
-                r"\b(?:evaluate|output|print|result)\b",
-                normalized_question,
-            )
-        )
         referenced_artifact = bool(
             re.search(
                 r"\b(?:following|below|given|this)\b.*"
@@ -742,7 +797,7 @@ class CreateBenchmarkController:
                 normalized_question,
             )
         )
-        references_code = output_request and referenced_artifact
+        references_code = referenced_artifact
         if references_code and not cls._request_contains_code(question):
             return (
                 "The question refers to code or an expression but does not "
@@ -767,12 +822,7 @@ class CreateBenchmarkController:
                 response,
             ):
                 return "A numeric response must contain a numeric value."
-            has_concrete_input = bool(
-                re.search(
-                    r"(?<!\w)[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
-                    question,
-                )
-            )
+            has_concrete_input = cls._has_concrete_numeric_input(question)
             if implementation_request and not has_concrete_input:
                 return (
                     "A numeric implementation question must include concrete "
@@ -887,14 +937,6 @@ class CreateBenchmarkController:
         """Add a compact structural correction after an invalid response."""
         json_instruction = "Return only the six-field JSON object."
         base_prompt = base_prompt.replace(json_instruction, "").rstrip()
-        if failure == DUPLICATE_QUESTION_ERROR:
-            return (
-                f"{base_prompt}\n\nNOVELTY RETRY (attempt {attempt}/"
-                f"{PAIR_GENERATION_ATTEMPTS}): The task was too similar. "
-                "Change its central concept, required operation, inputs, and "
-                "scenario. Keep the required answer type and valid six-field "
-                f"structure.\n\n{json_instruction}"
-            )
         tolerance = "0.01" if selected_answer_type == "numeric" else "null"
         schema = (
             '{"request":"...","response":"...","answer_type":"'
@@ -902,6 +944,39 @@ class CreateBenchmarkController:
             f'"accepted_answers":[],"numeric_tolerance":{tolerance},'
             '"key_points":[]}'
         )
+        if selected_answer_type == "numeric":
+            if failure == DUPLICATE_QUESTION_ERROR:
+                label = "NOVELTY RETRY"
+                guidance = (
+                    "Choose a different calculation family and central concept. "
+                    "Change the quantities, units, concrete inputs, operation, "
+                    "and scenario."
+                )
+            else:
+                label = "TYPE CORRECTION"
+                guidance = (
+                    "Produce one self-contained calculation with concrete actual "
+                    "inputs. Store the numeric answer as a string, use tolerance "
+                    "0.001 to 0.05, and do not substitute an example or upper "
+                    "bound for an input."
+                )
+            return (
+                f"{base_prompt}\n\n{label} (attempt {attempt}/"
+                f"{PAIR_GENERATION_ATTEMPTS}): {failure} {guidance} Keep the "
+                "required answer type. Return exactly this six-field shape: "
+                f"{schema}\n\n{json_instruction}"
+            )
+        if (
+            failure == DUPLICATE_QUESTION_ERROR
+            and selected_answer_type != "exact"
+        ):
+            return (
+                f"{base_prompt}\n\nNOVELTY RETRY (attempt {attempt}/"
+                f"{PAIR_GENERATION_ATTEMPTS}): The task was too similar. "
+                "Change its central concept, required operation, inputs, and "
+                "scenario. Keep the required answer type and valid six-field "
+                f"structure.\n\n{json_instruction}"
+            )
         return (
             f"{base_prompt}\n\nFORMAT CORRECTION (attempt {attempt}/"
             f"{PAIR_GENERATION_ATTEMPTS}): {failure} Discard the previous "
@@ -1398,6 +1473,7 @@ class CreateBenchmarkController:
                     original_answer_type = self._apply_reference_code_type(
                         parsed
                     )
+                    self._normalize_code_payload(parsed)
                     self._normalize_accepted_answers(parsed)
                     comparison_items = previous_items
                     if (
