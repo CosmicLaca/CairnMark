@@ -532,6 +532,15 @@ class CreateBenchmarkController:
                     ],
                     "concept_rare_anchor": concept["rare_anchor"],
                     "concept_shared_terms": concept["shared_terms"],
+                    "concept_single_token_supported": concept[
+                        "single_token_supported"
+                    ],
+                    "concept_single_token_intent_similarity": concept[
+                        "single_token_intent_similarity"
+                    ],
+                    "concept_inline_similarity": concept[
+                        "inline_similarity"
+                    ],
                     "concept_decisive_contrast": concept[
                         "decisive_contrast"
                     ],
@@ -1324,6 +1333,21 @@ class CreateBenchmarkController:
                                         "request_concept_shared_terms": (
                                             request_profile[
                                                 "concept_shared_terms"
+                                            ]
+                                        ),
+                                        "request_concept_single_token_supported": (
+                                            request_profile[
+                                                "concept_single_token_supported"
+                                            ]
+                                        ),
+                                        "request_concept_single_token_intent_similarity": (
+                                            request_profile[
+                                                "concept_single_token_intent_similarity"
+                                            ]
+                                        ),
+                                        "request_concept_inline_similarity": (
+                                            request_profile[
+                                                "concept_inline_similarity"
                                             ]
                                         ),
                                         "request_concept_contrast": (

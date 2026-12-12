@@ -1,0 +1,3 @@
+# Equivalent English terms used only by the local concept similarity check.
+# Put one pipe-separated group on each line; the first term is canonical.
+preserve|maintain

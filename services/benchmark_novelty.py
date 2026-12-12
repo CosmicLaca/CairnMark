@@ -21,6 +21,11 @@ CONTRAST_WORDS_PATH = (
     / "static"
     / "benchmark-similarity-contrasts.txt"
 )
+CONCEPT_ALIASES_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "static"
+    / "benchmark-similarity-aliases.txt"
+)
 
 
 def normalize_text(value):
@@ -94,7 +99,8 @@ def _stem_token(value):
     """Return a small deterministic English stem for similarity only."""
     token = str(value or "").casefold()
     if len(token) > 5 and token.endswith("ing"):
-        return token[:-3]
+        base = token[:-3]
+        return f"{base}e" if base.endswith("v") else base
     if len(token) > 4 and token.endswith("ed"):
         base = token[:-2]
         return token[:-1] if base.endswith("v") else base
@@ -107,11 +113,35 @@ def _stem_token(value):
 
 def _concept_tokens(value):
     generic_words = _generic_words()
+    aliases = _concept_aliases()
     return {
-        _stem_token(token)
+        aliases.get(_stem_token(token), _stem_token(token))
         for token in normalize_text(value).split()
         if token not in generic_words and len(token) >= 3
     }
+
+
+def _concept_aliases():
+    """Load equivalent deterministic terms used only for concept matching."""
+    try:
+        lines = CONCEPT_ALIASES_PATH.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return {}
+    aliases = {}
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        terms = [
+            _stem_token(token.strip())
+            for token in stripped.split("|")
+            if token.strip()
+        ]
+        if len(terms) < 2:
+            continue
+        canonical = terms[0]
+        aliases.update({term: canonical for term in terms})
+    return aliases
 
 
 def _contrast_groups():
@@ -148,6 +178,31 @@ def _has_decisive_contrast(left, right):
     return False
 
 
+def _inline_fragment_similarity(left, right):
+    """Return similarity for comparable inline expressions, when present."""
+
+    def fragments(value):
+        return [
+            fragment
+            for fragment in re.findall(r"`([^`]+)`", str(value or ""))
+            if re.search(r"[\d()\[\]{}+*/%<>=]", fragment)
+        ]
+
+    left_fragments = fragments(left)
+    right_fragments = fragments(right)
+    if not left_fragments or not right_fragments:
+        return None
+    return max(
+        SequenceMatcher(
+            None,
+            re.sub(r"\s+", "", left_fragment).casefold(),
+            re.sub(r"\s+", "", right_fragment).casefold(),
+        ).ratio()
+        for left_fragment in left_fragments
+        for right_fragment in right_fragments
+    )
+
+
 def concept_similarity(left, right, corpus_requests=()):
     """Compare topic-local concepts using weighted deterministic tokens."""
     left_tokens = _concept_tokens(left)
@@ -160,6 +215,9 @@ def concept_similarity(left, right, corpus_requests=()):
             "weighted_containment": 0.0,
             "rare_anchor": 0.0,
             "shared_terms": 0,
+            "single_token_supported": False,
+            "single_token_intent_similarity": 0.0,
+            "inline_similarity": None,
             "decisive_contrast": False,
         }
 
@@ -185,14 +243,40 @@ def concept_similarity(left, right, corpus_requests=()):
         (0.35 * weighted_jaccard)
         + (0.65 * weighted_containment)
     )
+    inline_similarity = _inline_fragment_similarity(left, right)
+    single_token_supported = False
+    single_token_intent_similarity = 0.0
     if len(shared) >= 2 and weighted_containment >= 0.4:
         score = max(score, 0.75 + (0.25 * weighted_containment))
     elif (
         len(shared) == 1
         and len(next(iter(shared))) >= 7
         and rare_anchor >= 0.75
+        and weighted_containment >= 0.85
     ):
-        score = max(score, 0.8)
+        lexical_profile = text_similarity(left, right)
+        single_token_intent_similarity = intent_similarity(
+            left,
+            right,
+        )["score"]
+        single_token_supported = (
+            lexical_profile["score"] >= 0.45
+            and single_token_intent_similarity >= 0.45
+            and (
+                inline_similarity is None
+                or inline_similarity == 1.0
+            )
+        )
+        if single_token_supported:
+            score = max(score, 0.8)
+    if len(shared) == 1 and not single_token_supported:
+        score = min(score, 0.75)
+    if (
+        len(shared) == 1
+        and inline_similarity is not None
+        and inline_similarity < 1.0
+    ):
+        score = min(score, 0.75)
 
     decisive_contrast = _has_decisive_contrast(left, right)
     if decisive_contrast:
@@ -203,6 +287,9 @@ def concept_similarity(left, right, corpus_requests=()):
         "weighted_containment": weighted_containment,
         "rare_anchor": rare_anchor,
         "shared_terms": len(shared),
+        "single_token_supported": single_token_supported,
+        "single_token_intent_similarity": single_token_intent_similarity,
+        "inline_similarity": inline_similarity,
         "decisive_contrast": decisive_contrast,
     }
 
@@ -283,27 +370,8 @@ def intent_similarity(left, right):
     )
     score = max(score, 0.85 * identifier_similarity)
 
-    def inline_fragments(value):
-        fragments = re.findall(r"`([^`]+)`", str(value or ""))
-        return [
-            fragment
-            for fragment in fragments
-            if re.search(r"[\d()\[\]{}+*/%<>=]", fragment)
-        ]
-
-    left_inline = inline_fragments(left)
-    right_inline = inline_fragments(right)
-    inline_similarity = None
-    if left_inline and right_inline:
-        inline_similarity = max(
-            SequenceMatcher(
-                None,
-                re.sub(r"\s+", "", left_fragment).casefold(),
-                re.sub(r"\s+", "", right_fragment).casefold(),
-            ).ratio()
-            for left_fragment in left_inline
-            for right_fragment in right_inline
-        )
+    inline_similarity = _inline_fragment_similarity(left, right)
+    if inline_similarity is not None:
         score *= 0.7 + (0.3 * inline_similarity)
     decisive_contrast = _has_decisive_contrast(left, right)
     if decisive_contrast:
