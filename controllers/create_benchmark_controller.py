@@ -1420,8 +1420,7 @@ class CreateBenchmarkController:
                         )
                     if (
                         attempt == PAIR_GENERATION_ATTEMPTS
-                        and len(similarity_candidates)
-                        == PAIR_GENERATION_ATTEMPTS
+                        and similarity_candidates
                     ):
                         selected_candidate = min(
                             similarity_candidates,
