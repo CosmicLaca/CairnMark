@@ -15,7 +15,7 @@ class UpdateController:
         self.service = service
 
     def status(self):
-        """Return update state, refreshing an expired remote comparison."""
+        """Return update state, refreshing at most once per local day."""
         return jsonify(
             self.service.daily_status(
                 enabled=current_app.config.get("UPDATE_CHECK_ENABLED", True)

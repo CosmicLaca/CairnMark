@@ -15,7 +15,6 @@ from models.update_storage import UPDATE_STORAGE
 
 UPDATE_REPOSITORY = "https://github.com/CosmicLaca/CairnMark.git"
 UPDATE_BRANCH = "main"
-UPDATE_CHECK_INTERVAL_SECONDS = 300
 COMMIT_PATTERN = re.compile(r"^[0-9a-fA-F]{40,64}$")
 
 
@@ -24,19 +23,19 @@ class ApplicationUpdateError(RuntimeError):
 
 
 class ApplicationUpdateService:
-    """Periodically compare Git commits and launch a safe updater process."""
+    """Compare Git commits daily and launch a safe updater process."""
 
     def __init__(
         self,
         storage=UPDATE_STORAGE,
         project_root=PROJECT_ROOT,
-        check_interval=UPDATE_CHECK_INTERVAL_SECONDS,
         clock=time.time,
+        today=date.today,
     ):
         self.storage = storage
         self.project_root = Path(project_root)
-        self.check_interval = max(1, int(check_interval))
         self.clock = clock
+        self.today = today
         self._check_lock = threading.Lock()
 
     @property
@@ -44,26 +43,24 @@ class ApplicationUpdateService:
         return self.project_root / ".git"
 
     def daily_status(self, enabled=True):
-        """Return status, refreshing the fixed remote after a short interval."""
+        """Return status, refreshing the fixed remote once per local day."""
         status = self.storage.status()
         if not enabled or not self.git_directory.exists():
             return {**status, "supported": False, "update_available": False}
 
         checked_at = self.clock()
-        if self._is_fresh(status, checked_at):
+        if self._is_fresh(status):
             return {**status, "supported": True}
 
         with self._check_lock:
             status = self.storage.status()
             checked_at = self.clock()
-            if self._is_fresh(status, checked_at):
+            if self._is_fresh(status):
                 return {**status, "supported": True}
             return self._perform_check(checked_at)
 
-    def _is_fresh(self, status, checked_at):
-        previous = float(status.get("last_checked_at") or 0)
-        age = checked_at - previous
-        return previous > 0 and 0 <= age < self.check_interval
+    def _is_fresh(self, status):
+        return status.get("last_checked_date") == self.today().isoformat()
 
     def _perform_check(self, checked_at):
         """Perform the network comparison while the refresh lock is held."""
@@ -94,7 +91,7 @@ class ApplicationUpdateService:
             error = str(exc)
 
         status = self.storage.record_check(
-            date.today().isoformat(),
+            self.today().isoformat(),
             checked_at,
             local_commit,
             remote_commit,

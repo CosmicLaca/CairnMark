@@ -13,6 +13,30 @@
     };
 
     const currentButton = () => document.querySelector("[data-application-update]");
+    const updateCheckKey = "cairnmark-update-check-date";
+
+    const localDateKey = (value = new Date()) => {
+        const year = value.getFullYear();
+        const month = String(value.getMonth() + 1).padStart(2, "0");
+        const day = String(value.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    };
+
+    const storedCheckDate = () => {
+        try {
+            return window.localStorage.getItem(updateCheckKey) || "";
+        } catch (_error) {
+            return "";
+        }
+    };
+
+    const storeCheckDate = (value) => {
+        try {
+            window.localStorage.setItem(updateCheckKey, value);
+        } catch (_error) {
+            // Storage can be unavailable in privacy-restricted browsers.
+        }
+    };
 
     const applyStatus = (status) => {
         const button = currentButton();
@@ -40,10 +64,42 @@
                 headers: { Accept: "application/json" },
                 cache: "no-store",
             });
-            applyStatus(await readJson(response));
+            const status = await readJson(response);
+            if (status.last_checked_date) {
+                button.dataset.updateCheckedDate = status.last_checked_date;
+            }
+            applyStatus(status);
         } catch (_error) {
             // A temporary network or server failure must not disrupt the workspace.
         }
+    };
+
+    const refreshDailyStatus = async () => {
+        const today = localDateKey();
+        const checkedByServer = currentButton()?.dataset.updateCheckedDate || "";
+        if (checkedByServer === today) {
+            storeCheckDate(today);
+            return;
+        }
+        if (storedCheckDate() === today) return;
+        storeCheckDate(today);
+        await refreshStatus();
+    };
+
+    const scheduleNextDailyCheck = () => {
+        const now = new Date();
+        const nextDay = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate() + 1,
+            0,
+            0,
+            1,
+        );
+        window.setTimeout(async () => {
+            await refreshDailyStatus();
+            scheduleNextDailyCheck();
+        }, Math.max(1000, nextDay.getTime() - now.getTime()));
     };
 
     const waitForRestart = async (statusUrl, button, label) => {
@@ -114,6 +170,6 @@
         }
     });
 
-    window.setInterval(refreshStatus, 60000);
-    refreshStatus();
+    refreshDailyStatus();
+    scheduleNextDailyCheck();
 })();

@@ -1,5 +1,6 @@
 """Page context and category creation for the benchmark creator."""
 
+import copy
 import json
 import random
 import re
@@ -35,6 +36,7 @@ from services.benchmark_documents import (
     BenchmarkRepository,
     read_prompt_template,
 )
+from services.benchmark_novelty import closest_item, looks_like_source_code
 from services.chat_requests import ChatRequestWorkflow
 from services.model_providers import (
     ModelProviderService,
@@ -455,6 +457,34 @@ class CreateBenchmarkController:
         return closest_match, closest_similarity
 
     @staticmethod
+    def _closest_previous_item(
+        candidate,
+        previous_items,
+        similarity_cutoff=QUESTION_SIMILARITY_CUTOFF,
+    ):
+        """Return the closest prior item when composite similarity is high."""
+        previous, profile = closest_item(candidate, previous_items)
+        if (
+            previous is None
+            or profile is None
+            or profile["score"] < similarity_cutoff
+        ):
+            return None, None
+        return previous, profile
+
+    @staticmethod
+    def _apply_reference_code_type(value):
+        """Force source-code references to use the code answer type."""
+        if not isinstance(value, dict):
+            return None
+        if not looks_like_source_code(value.get("response")):
+            return None
+        original = value.get("answer_type")
+        value["answer_type"] = "code"
+        value["numeric_tolerance"] = None
+        return original if original != "code" else None
+
+    @staticmethod
     def _validate_desired_answers(data):
         """Validate answer-type and long-form restrictions from the creator."""
         raw_types = data.get("desired_answer_types", list(ANSWER_TYPES))
@@ -520,7 +550,7 @@ class CreateBenchmarkController:
         value,
         desired_answer_types,
         allow_key_points,
-        previous_requests=None,
+        previous_items=None,
         similarity_cutoff=QUESTION_SIMILARITY_CUTOFF,
     ):
         """Return a retry reason when output violates the selected restrictions."""
@@ -528,7 +558,9 @@ class CreateBenchmarkController:
             return cls._pair_shape_error(value)
 
         answer_type = value.get("answer_type")
-        if answer_type not in desired_answer_types:
+        reference_is_code = looks_like_source_code(value.get("response"))
+        code_override = answer_type == "code" and reference_is_code
+        if answer_type not in desired_answer_types and not code_override:
             allowed = ", ".join(desired_answer_types)
             return f"The answer_type must be one of: {allowed}."
 
@@ -543,11 +575,12 @@ class CreateBenchmarkController:
                 "key_points must be an empty list because long-form answers "
                 "are disabled."
             )
-        if cls._question_repeats(
-            value.get("request"),
-            previous_requests or [],
+        previous_item, _profile = cls._closest_previous_item(
+            value,
+            previous_items or [],
             similarity_cutoff,
-        ):
+        )
+        if previous_item is not None:
             return DUPLICATE_QUESTION_ERROR
         return None
 
@@ -858,7 +891,7 @@ class CreateBenchmarkController:
 
             for pair_number in range(1, expected + 1):
                 selected_answer_type = type_schedule[pair_number - 1]
-                previous_requests = self.repository.recent_questions(
+                previous_items = self.repository.recent_items(
                     filename,
                     selected_answer_type,
                     limit=5,
@@ -884,6 +917,14 @@ class CreateBenchmarkController:
                 attempt_prompt = pair_prompt
                 similarity_candidates = []
                 similarity_fallback = None
+                generation_entry = None
+                if create_log:
+                    generation_entry = {
+                        "selected_answer_type": selected_answer_type,
+                        "resolved_answer_type": None,
+                        "attempts": [],
+                    }
+                    generations.append(generation_entry)
                 yield {
                     "type": "processing",
                     "topic": topic_name,
@@ -900,6 +941,36 @@ class CreateBenchmarkController:
                         else dict(parameters)
                     )
                     round_parameters["seed"] = secrets.randbelow(4294967296)
+                    attempt_record = None
+                    if generation_entry is not None:
+                        attempt_request_body = {
+                            "model": model,
+                            "messages": [
+                                {
+                                    "role": "system",
+                                    "content": pair_system_prompt,
+                                },
+                                {"role": "user", "content": attempt_prompt},
+                            ],
+                            **{
+                                name: value
+                                for name, value in round_parameters.items()
+                                if value is not None
+                            },
+                            **self.service.local_extra_parameters(
+                                provider, extra_parameters
+                            ),
+                        }
+                        attempt_record = {
+                            "attempt": attempt,
+                            "status": "running",
+                            "request_body": attempt_request_body,
+                        }
+                        generation_entry["attempts"].append(attempt_record)
+                        self.repository.save_json_log(
+                            log_filename,
+                            creation_log,
+                        )
                     try:
                         if tool_bindings:
                             from services.chat_tools import ChatToolService
@@ -956,6 +1027,17 @@ class CreateBenchmarkController:
                                         activity_characters = 0
                                         yield {"type": "activity"}
                     except Exception as error:
+                        if attempt_record is not None:
+                            attempt_record.update(
+                                {
+                                    "status": "request_error",
+                                    "error": str(error),
+                                }
+                            )
+                            self.repository.save_json_log(
+                                log_filename,
+                                creation_log,
+                            )
                         current_app.logger.exception(
                             "Benchmark generation failed for provider=%s model=%s",
                             provider,
@@ -969,33 +1051,110 @@ class CreateBenchmarkController:
                         content,
                     )
                     if response_guard and response_guard["blocked"]:
+                        if attempt_record is not None:
+                            attempt_record.update(
+                                {
+                                    "status": "blocked",
+                                    "raw_response": content,
+                                }
+                            )
+                            self.repository.save_json_log(
+                                log_filename,
+                                creation_log,
+                            )
                         raise BenchmarkGenerationError(
                             "Malicious response detected. Benchmark generation was blocked.",
                             422,
                         )
 
                     character_count += len(content)
-                    parsed = self._extract_json(content)
+                    raw_parsed = self._extract_json(content)
+                    parsed = copy.deepcopy(raw_parsed)
+                    original_answer_type = self._apply_reference_code_type(
+                        parsed
+                    )
+                    comparison_items = previous_items
+                    if (
+                        isinstance(parsed, dict)
+                        and parsed.get("answer_type")
+                        != selected_answer_type
+                    ):
+                        comparison_items = self.repository.recent_items(
+                            filename,
+                            parsed.get("answer_type"),
+                            limit=5,
+                        )
                     failure = self._pair_validation_error(
                         parsed,
                         [selected_answer_type],
                         allow_key_points,
-                        previous_requests,
+                        comparison_items,
                         similarity_cutoff,
                     )
                     if failure is None:
+                        if attempt_record is not None:
+                            attempt_record.update(
+                                {
+                                    "status": "accepted",
+                                    "raw_response": content,
+                                    "parsed_response": raw_parsed,
+                                    "normalized_response": parsed,
+                                }
+                            )
+                            if original_answer_type is not None:
+                                attempt_record["answer_type_override"] = {
+                                    "from": original_answer_type,
+                                    "to": "code",
+                                }
+                            self.repository.save_json_log(
+                                log_filename,
+                                creation_log,
+                            )
                         break
 
                     matched_question = None
                     matched_similarity = None
+                    matched_profile = None
                     if isinstance(parsed, dict):
                         (
-                            matched_question,
-                            matched_similarity,
-                        ) = self._closest_previous_question(
-                            parsed.get("request"),
-                            previous_requests,
+                            matched_item,
+                            matched_profile,
+                        ) = self._closest_previous_item(
+                            parsed,
+                            comparison_items,
                             similarity_cutoff,
+                        )
+                        if matched_item is not None:
+                            matched_question = matched_item.get("request")
+                            matched_similarity = matched_profile["score"]
+                    if attempt_record is not None:
+                        attempt_record.update(
+                            {
+                                "status": "rejected",
+                                "raw_response": content,
+                                "parsed_response": raw_parsed,
+                                "normalized_response": parsed,
+                                "validation_error": failure,
+                            }
+                        )
+                        if original_answer_type is not None:
+                            attempt_record["answer_type_override"] = {
+                                "from": original_answer_type,
+                                "to": "code",
+                            }
+                        if matched_profile is not None:
+                            attempt_record.update(
+                                {
+                                    "matched_question": matched_question,
+                                    "similarity_profile": {
+                                        name: round(value, 4)
+                                        for name, value in matched_profile.items()
+                                    },
+                                }
+                            )
+                        self.repository.save_json_log(
+                            log_filename,
+                            creation_log,
                         )
                     if (
                         failure == DUPLICATE_QUESTION_ERROR
@@ -1010,11 +1169,13 @@ class CreateBenchmarkController:
                                 "parameters": dict(round_parameters),
                                 "matched_question": matched_question,
                                 "similarity": matched_similarity,
+                                "similarity_profile": matched_profile,
                             }
                         )
                     if (
                         attempt == PAIR_GENERATION_ATTEMPTS
-                        and similarity_candidates
+                        and len(similarity_candidates)
+                        == PAIR_GENERATION_ATTEMPTS
                     ):
                         selected_candidate = min(
                             similarity_candidates,
@@ -1037,7 +1198,27 @@ class CreateBenchmarkController:
                             "matched_question": selected_candidate[
                                 "matched_question"
                             ],
+                            "similarity_profile": {
+                                name: round(value, 4)
+                                for name, value in selected_candidate[
+                                    "similarity_profile"
+                                ].items()
+                            },
                         }
+                        if generation_entry is not None:
+                            for logged_attempt in generation_entry["attempts"]:
+                                if (
+                                    logged_attempt["attempt"]
+                                    == selected_candidate["attempt"]
+                                ):
+                                    logged_attempt["status"] = (
+                                        "accepted_similarity_fallback"
+                                    )
+                                    break
+                            self.repository.save_json_log(
+                                log_filename,
+                                creation_log,
+                            )
                         yield {
                             "type": "similarity_fallback",
                             "topic": topic_name,
@@ -1092,7 +1273,7 @@ class CreateBenchmarkController:
 
                 benchmarks.append(parsed)
 
-                if create_log:
+                if generation_entry is not None:
                     request_body = {
                         "model": model,
                         "messages": [
@@ -1111,16 +1292,25 @@ class CreateBenchmarkController:
                             provider, extra_parameters
                         ),
                     }
-                    generation_entry = {
-                        "selected_answer_type": selected_answer_type,
-                        "request_body": request_body,
-                        "raw_response": parsed,
-                    }
+                    generation_entry.update(
+                        {
+                            "resolved_answer_type": parsed.get(
+                                "answer_type",
+                                selected_answer_type,
+                            ),
+                            "request_body": request_body,
+                            "raw_response": parsed,
+                        }
+                    )
+                    if parsed.get("answer_type") != selected_answer_type:
+                        generation_entry["answer_type_override"] = {
+                            "from": selected_answer_type,
+                            "to": parsed.get("answer_type"),
+                        }
                     if similarity_fallback is not None:
                         generation_entry["similarity_fallback"] = (
                             similarity_fallback
                         )
-                    generations.append(generation_entry)
 
                 try:
                     self.repository.save_progress(filename, document)
@@ -1156,7 +1346,10 @@ class CreateBenchmarkController:
                     "topic": topic_name,
                     "pairs": pair_number,
                     "expected": expected,
-                    "answer_type": selected_answer_type,
+                    "answer_type": parsed.get(
+                        "answer_type",
+                        selected_answer_type,
+                    ),
                     "topics_done": topics_done,
                     "filename": filename,
                     "log_filename": log_filename,

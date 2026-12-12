@@ -140,6 +140,7 @@
                     data-application-update
                     data-update-url="{{ url_for('application_update_start') }}"
                     data-update-status-url="{{ url_for('application_update_status') }}"
+                    data-update-checked-date="{{ application_update.last_checked_date if application_update is defined else '' }}"
                     {% if not (application_update is defined and application_update.update_available) %}hidden{% endif %}
                     title="{% if application_update is defined and application_update.update_available %}Update CairnMark to commit {{ application_update.remote_commit[:12] }}{% else %}CairnMark is up to date{% endif %}"
                 >

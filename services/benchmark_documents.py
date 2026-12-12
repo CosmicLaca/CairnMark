@@ -169,18 +169,24 @@ class BenchmarkRepository:
 
     def recent_questions(self, filename, answer_type, limit=5):
         """Return recent questions of one type from a progressive document."""
-        if not self.contains(filename):
-            return []
         questions = [
             item.get("request", "")
+            for item in self.recent_items(filename, answer_type, limit)
+        ]
+        return [
+            str(question) for question in questions if str(question).strip()
+        ]
+
+    def recent_items(self, filename, answer_type, limit=5):
+        """Return recent complete items of one answer type."""
+        if not self.contains(filename):
+            return []
+        items = [
+            item
             for _topic, item in iter_benchmark_items(self.load(filename))
             if item.get("answer_type") == answer_type
         ]
-        return [
-            str(question)
-            for question in questions[-max(1, int(limit)):]
-            if str(question).strip()
-        ]
+        return items[-max(1, int(limit)):]
 
     def save_log(self, filename, content):
         """Atomically write a Markdown log for a benchmark filename."""
