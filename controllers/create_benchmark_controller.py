@@ -38,6 +38,8 @@ from services.benchmark_documents import (
 )
 from services.benchmark_novelty import (
     closest_item,
+    concept_similarity,
+    intent_similarity,
     looks_like_source_code,
     request_fingerprint,
 )
@@ -492,6 +494,65 @@ class CreateBenchmarkController:
         return None
 
     @staticmethod
+    def _closest_previous_request(
+        candidate,
+        previous_items,
+        similarity_cutoff=QUESTION_SIMILARITY_CUTOFF,
+    ):
+        """Return the closest prior item using request text only."""
+        if not isinstance(candidate, dict):
+            return None, None
+        closest = None
+        closest_profile = None
+        corpus_requests = [
+            previous.get("request")
+            for previous in previous_items or []
+            if isinstance(previous, dict)
+        ]
+        for previous in previous_items or []:
+            if not isinstance(previous, dict):
+                continue
+            profile = intent_similarity(
+                candidate.get("request"),
+                previous.get("request"),
+            )
+            concept = concept_similarity(
+                candidate.get("request"),
+                previous.get("request"),
+                corpus_requests,
+            )
+            profile.update(
+                {
+                    "concept_similarity": concept["score"],
+                    "concept_weighted_jaccard": concept[
+                        "weighted_jaccard"
+                    ],
+                    "concept_weighted_containment": concept[
+                        "weighted_containment"
+                    ],
+                    "concept_rare_anchor": concept["rare_anchor"],
+                    "concept_shared_terms": concept["shared_terms"],
+                    "concept_decisive_contrast": concept[
+                        "decisive_contrast"
+                    ],
+                    "score": max(profile["score"], concept["score"]),
+                }
+            )
+            if (
+                closest_profile is None
+                or profile["score"] >= closest_profile["score"]
+            ):
+                closest = previous
+                closest_profile = profile
+        if (
+            closest is None
+            or closest_profile is None
+            or closest_profile["score"] < similarity_cutoff
+        ):
+            return None, None
+        return closest, closest_profile
+
+    @staticmethod
     def _apply_reference_code_type(value):
         """Force source-code references to use the code answer type."""
         if not isinstance(value, dict):
@@ -516,6 +577,8 @@ class CreateBenchmarkController:
             return
         accepted = value.get("accepted_answers")
         if not isinstance(accepted, list):
+            return
+        if any(not isinstance(answer, str) for answer in accepted):
             return
         seen = {cls._answer_identity(value.get("response"))}
         normalized = []
@@ -602,6 +665,27 @@ class CreateBenchmarkController:
         if not cls._is_benchmark_pair(value):
             return cls._pair_shape_error(value)
 
+        if (
+            not isinstance(value.get("request"), str)
+            or not value["request"].strip()
+        ):
+            return "request must be a non-empty string."
+        if (
+            not isinstance(value.get("response"), str)
+            or not value["response"].strip()
+        ):
+            return "response must be a non-empty string."
+        accepted_answers = value.get("accepted_answers")
+        if not isinstance(accepted_answers, list) or any(
+            not isinstance(answer, str) for answer in accepted_answers
+        ):
+            return "accepted_answers must be an array of strings."
+        key_points = value.get("key_points")
+        if not isinstance(key_points, list) or any(
+            not isinstance(key_point, str) for key_point in key_points
+        ):
+            return "key_points must be an array of strings."
+
         answer_type = value.get("answer_type")
         reference_is_code = looks_like_source_code(value.get("response"))
         code_override = answer_type == "code" and reference_is_code
@@ -609,7 +693,20 @@ class CreateBenchmarkController:
             allowed = ", ".join(desired_answer_types)
             return f"The answer_type must be one of: {allowed}."
 
-        key_points = value.get("key_points")
+        tolerance = value.get("numeric_tolerance")
+        if answer_type == "numeric":
+            if (
+                isinstance(tolerance, bool)
+                or not isinstance(tolerance, (int, float))
+                or not 0.001 <= tolerance <= 0.05
+            ):
+                return (
+                    "numeric_tolerance must be a number from 0.001 to 0.05 "
+                    "for numeric answers."
+                )
+        elif tolerance is not None:
+            return "numeric_tolerance must be null unless answer_type is numeric."
+
         if answer_type not in {"open", "code"} and key_points != []:
             return (
                 "key_points must be an empty list unless answer_type is "
@@ -621,6 +718,13 @@ class CreateBenchmarkController:
                 "are disabled."
             )
         if cls._matching_exact_request(value, all_previous_items or []):
+            return DUPLICATE_QUESTION_ERROR
+        previous_request, _request_profile = cls._closest_previous_request(
+            value,
+            all_previous_items or [],
+            similarity_cutoff,
+        )
+        if previous_request is not None:
             return DUPLICATE_QUESTION_ERROR
         previous_item, _profile = cls._closest_previous_item(
             value,
@@ -639,10 +743,11 @@ class CreateBenchmarkController:
         selected_answer_type="exact",
     ):
         """Add a compact structural correction after an invalid response."""
+        tolerance = "0.01" if selected_answer_type == "numeric" else "null"
         schema = (
             '{"request":"...","response":"...","answer_type":"'
             f'{selected_answer_type}",'
-            '"accepted_answers":[],"numeric_tolerance":null,'
+            f'"accepted_answers":[],"numeric_tolerance":{tolerance},'
             '"key_points":[]}'
         )
         json_instruction = "Return only the six-field JSON object."
@@ -1166,7 +1271,10 @@ class CreateBenchmarkController:
                     matched_question = None
                     matched_similarity = None
                     matched_profile = None
-                    if isinstance(parsed, dict):
+                    if (
+                        isinstance(parsed, dict)
+                        and failure == DUPLICATE_QUESTION_ERROR
+                    ):
                         matched_item = self._matching_exact_request(
                             parsed,
                             all_previous_items,
@@ -1177,14 +1285,63 @@ class CreateBenchmarkController:
                                 [matched_item],
                             )
                         else:
-                            (
-                                matched_item,
-                                matched_profile,
-                            ) = self._closest_previous_item(
-                                parsed,
-                                comparison_items,
-                                similarity_cutoff,
+                            matched_item, request_profile = (
+                                self._closest_previous_request(
+                                    parsed,
+                                    all_previous_items,
+                                    similarity_cutoff,
+                                )
                             )
+                            if matched_item is not None:
+                                matched_item, matched_profile = closest_item(
+                                    parsed,
+                                    [matched_item],
+                                )
+                                matched_profile.update(
+                                    {
+                                        "score": max(
+                                            matched_profile["score"],
+                                            request_profile["score"],
+                                        ),
+                                        "request_concept": request_profile[
+                                            "concept_similarity"
+                                        ],
+                                        "request_concept_jaccard": (
+                                            request_profile[
+                                                "concept_weighted_jaccard"
+                                            ]
+                                        ),
+                                        "request_concept_containment": (
+                                            request_profile[
+                                                "concept_weighted_containment"
+                                            ]
+                                        ),
+                                        "request_concept_rare_anchor": (
+                                            request_profile[
+                                                "concept_rare_anchor"
+                                            ]
+                                        ),
+                                        "request_concept_shared_terms": (
+                                            request_profile[
+                                                "concept_shared_terms"
+                                            ]
+                                        ),
+                                        "request_concept_contrast": (
+                                            request_profile[
+                                                "concept_decisive_contrast"
+                                            ]
+                                        ),
+                                    }
+                                )
+                            else:
+                                (
+                                    matched_item,
+                                    matched_profile,
+                                ) = self._closest_previous_item(
+                                    parsed,
+                                    comparison_items,
+                                    similarity_cutoff,
+                                )
                         if matched_item is not None:
                             matched_question = matched_item.get("request")
                             matched_similarity = matched_profile["score"]
@@ -1208,7 +1365,11 @@ class CreateBenchmarkController:
                                 {
                                     "matched_question": matched_question,
                                     "similarity_profile": {
-                                        name: round(value, 4)
+                                        name: (
+                                            round(value, 4)
+                                            if type(value) in (int, float)
+                                            else value
+                                        )
                                         for name, value in matched_profile.items()
                                     },
                                 }
@@ -1260,7 +1421,11 @@ class CreateBenchmarkController:
                                 "matched_question"
                             ],
                             "similarity_profile": {
-                                name: round(value, 4)
+                                name: (
+                                    round(value, 4)
+                                    if type(value) in (int, float)
+                                    else value
+                                )
                                 for name, value in selected_candidate[
                                     "similarity_profile"
                                 ].items()

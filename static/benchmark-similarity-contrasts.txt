@@ -1,0 +1,14 @@
+# Mutually distinct English task terms used by local similarity checks.
+# Put one pipe-separated group on each line.
+time|space
+remove|move
+include|exclude
+minimum|maximum|min|max
+first|last
+before|after
+ascending|descending
+positive|negative|even|odd
+true|false
+add|subtract|multiply|divide
+encode|decode
+read|write

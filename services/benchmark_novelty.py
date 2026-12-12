@@ -3,6 +3,7 @@
 import ast
 import io
 import keyword
+import math
 import re
 import tokenize
 import unicodedata
@@ -14,6 +15,11 @@ GENERIC_WORDS_PATH = (
     Path(__file__).resolve().parents[1]
     / "static"
     / "benchmark-similarity-stopwords.txt"
+)
+CONTRAST_WORDS_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "static"
+    / "benchmark-similarity-contrasts.txt"
 )
 
 
@@ -84,8 +90,146 @@ def _generic_words():
     )
 
 
+def _stem_token(value):
+    """Return a small deterministic English stem for similarity only."""
+    token = str(value or "").casefold()
+    if len(token) > 5 and token.endswith("ing"):
+        return token[:-3]
+    if len(token) > 4 and token.endswith("ed"):
+        base = token[:-2]
+        return token[:-1] if base.endswith("v") else base
+    if len(token) > 4 and token.endswith("ies"):
+        return f"{token[:-3]}y"
+    if len(token) > 4 and token.endswith("s"):
+        return token[:-1]
+    return token
+
+
+def _concept_tokens(value):
+    generic_words = _generic_words()
+    return {
+        _stem_token(token)
+        for token in normalize_text(value).split()
+        if token not in generic_words and len(token) >= 3
+    }
+
+
+def _contrast_groups():
+    """Load mutually distinct terms that must not be treated as synonyms."""
+    try:
+        lines = CONTRAST_WORDS_PATH.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return ()
+    groups = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        group = frozenset(
+            _stem_token(token.strip())
+            for token in stripped.split("|")
+            if token.strip()
+        )
+        if len(group) >= 2:
+            groups.append(group)
+    return tuple(groups)
+
+
+def _has_decisive_contrast(left, right):
+    left_tokens = {_stem_token(token) for token in normalize_text(left).split()}
+    right_tokens = {
+        _stem_token(token) for token in normalize_text(right).split()
+    }
+    for group in _contrast_groups():
+        left_terms = left_tokens & group
+        right_terms = right_tokens & group
+        if left_terms and right_terms and left_terms.isdisjoint(right_terms):
+            return True
+    return False
+
+
+def concept_similarity(left, right, corpus_requests=()):
+    """Compare topic-local concepts using weighted deterministic tokens."""
+    left_tokens = _concept_tokens(left)
+    right_tokens = _concept_tokens(right)
+    shared = left_tokens & right_tokens
+    if not left_tokens or not right_tokens or not shared:
+        return {
+            "score": 0.0,
+            "weighted_jaccard": 0.0,
+            "weighted_containment": 0.0,
+            "rare_anchor": 0.0,
+            "shared_terms": 0,
+            "decisive_contrast": False,
+        }
+
+    corpus = [_concept_tokens(request) for request in corpus_requests]
+    document_count = max(1, len(corpus))
+
+    def weight(token):
+        frequency = sum(token in document for document in corpus)
+        return 1.0 + math.log(
+            (document_count + 1) / (frequency + 1)
+        )
+
+    union = left_tokens | right_tokens
+    shared_weight = sum(weight(token) for token in shared)
+    left_weight = sum(weight(token) for token in left_tokens)
+    right_weight = sum(weight(token) for token in right_tokens)
+    union_weight = sum(weight(token) for token in union)
+    weighted_jaccard = shared_weight / union_weight
+    weighted_containment = shared_weight / min(left_weight, right_weight)
+    maximum_weight = 1.0 + math.log((document_count + 1) / 2)
+    rare_anchor = max(weight(token) for token in shared) / maximum_weight
+    score = (
+        (0.35 * weighted_jaccard)
+        + (0.65 * weighted_containment)
+    )
+    if len(shared) >= 2 and weighted_containment >= 0.4:
+        score = max(score, 0.75 + (0.25 * weighted_containment))
+    elif (
+        len(shared) == 1
+        and len(next(iter(shared))) >= 7
+        and rare_anchor >= 0.75
+    ):
+        score = max(score, 0.8)
+
+    decisive_contrast = _has_decisive_contrast(left, right)
+    if decisive_contrast:
+        score = min(score, 0.75)
+    return {
+        "score": min(1.0, score),
+        "weighted_jaccard": weighted_jaccard,
+        "weighted_containment": weighted_containment,
+        "rare_anchor": rare_anchor,
+        "shared_terms": len(shared),
+        "decisive_contrast": decisive_contrast,
+    }
+
+
 def intent_similarity(left, right):
     """Compare task intent after removing configurable generic wording."""
+    left_normalized = normalize_text(left)
+    right_normalized = normalize_text(right)
+    if left_normalized and left_normalized == right_normalized:
+        left_identifiers = set(
+            re.findall(
+                r"\b[A-Za-z_]\w*_[A-Za-z_]\w*\b",
+                str(left or "").casefold(),
+            )
+        )
+        inline_fragments = re.findall(r"`([^`]+)`", str(left or ""))
+        return {
+            "sequence": 1.0,
+            "token_jaccard": 1.0,
+            "char_ngram_jaccard": 1.0,
+            "token_containment": 1.0,
+            "token_similarity": 1.0,
+            "identifier_similarity": 1.0 if left_identifiers else 0.0,
+            "inline_similarity": 1.0 if inline_fragments else None,
+            "decisive_contrast": False,
+            "score": 1.0,
+        }
     generic_words = _generic_words()
 
     def meaningful_tokens(value):
@@ -108,18 +252,66 @@ def intent_similarity(left, right):
         else 0.0
     )
     token_similarity = (
-        profile["token_jaccard"] + token_containment
-    ) / 2
+        (0.75 * profile["token_jaccard"])
+        + (0.25 * token_containment)
+    )
     supported_token_similarity = (
         profile["sequence"] + token_similarity
     ) / 2
     profile["token_containment"] = token_containment
     profile["token_similarity"] = token_similarity
-    profile["score"] = max(
-        profile["sequence"],
-        profile["char_ngram_jaccard"],
-        supported_token_similarity,
+    supported_character_similarity = (
+        profile["sequence"] + profile["char_ngram_jaccard"]
+    ) / 2
+    score = max(supported_token_similarity, supported_character_similarity)
+
+    def named_identifiers(value):
+        return set(
+            re.findall(
+                r"\b[A-Za-z_]\w*_[A-Za-z_]\w*\b",
+                str(value or "").casefold(),
+            )
+        )
+
+    left_identifiers = named_identifiers(left)
+    right_identifiers = named_identifiers(right)
+    identifier_similarity = (
+        len(left_identifiers & right_identifiers)
+        / min(len(left_identifiers), len(right_identifiers))
+        if left_identifiers and right_identifiers
+        else 0.0
     )
+    score = max(score, 0.85 * identifier_similarity)
+
+    def inline_fragments(value):
+        fragments = re.findall(r"`([^`]+)`", str(value or ""))
+        return [
+            fragment
+            for fragment in fragments
+            if re.search(r"[\d()\[\]{}+*/%<>=]", fragment)
+        ]
+
+    left_inline = inline_fragments(left)
+    right_inline = inline_fragments(right)
+    inline_similarity = None
+    if left_inline and right_inline:
+        inline_similarity = max(
+            SequenceMatcher(
+                None,
+                re.sub(r"\s+", "", left_fragment).casefold(),
+                re.sub(r"\s+", "", right_fragment).casefold(),
+            ).ratio()
+            for left_fragment in left_inline
+            for right_fragment in right_inline
+        )
+        score *= 0.7 + (0.3 * inline_similarity)
+    decisive_contrast = _has_decisive_contrast(left, right)
+    if decisive_contrast:
+        score = min(score, 0.75)
+    profile["inline_similarity"] = inline_similarity
+    profile["identifier_similarity"] = identifier_similarity
+    profile["decisive_contrast"] = decisive_contrast
+    profile["score"] = score
     return profile
 
 
@@ -261,6 +453,11 @@ def looks_like_source_code(value):
         return True
     text = _code_text(raw)
     if re.fullmatch(r"[OΘΩ]\s*\([^\n]*\)", text, re.IGNORECASE):
+        return False
+    if re.fullmatch(
+        r"<class\s+['\"][A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*['\"]>",
+        text,
+    ):
         return False
     if re.search(r"</?[A-Za-z][^>]*>", text):
         return True
@@ -407,6 +604,8 @@ def item_similarity(candidate, previous):
         "request_token_jaccard": request["token_jaccard"],
         "request_token_containment": request["token_containment"],
         "request_token_similarity": request["token_similarity"],
+        "request_identifier_similarity": request["identifier_similarity"],
+        "request_inline_similarity": request["inline_similarity"],
         "request_char_ngram_jaccard": request["char_ngram_jaccard"],
         "reference": reference_score,
         "reference_substantive": substantive_reference_score,
