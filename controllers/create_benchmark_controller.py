@@ -62,6 +62,9 @@ DUPLICATE_QUESTION_ERROR = (
     "The question repeats or closely paraphrases an earlier question for "
     "this topic. Create a genuinely different task."
 )
+MISSING_ARTIFACT_ERROR = (
+    "The question refers to code or an expression but does not include it."
+)
 BENCHMARK_PAIR_FIELDS = (
     "request",
     "response",
@@ -1091,10 +1094,7 @@ class CreateBenchmarkController:
         )
         references_code = referenced_artifact
         if references_code and not cls._request_contains_code(question):
-            return (
-                "The question refers to code or an expression but does not "
-                "include it."
-            )
+            return MISSING_ARTIFACT_ERROR
 
         implementation_request = bool(
             re.search(
@@ -1288,6 +1288,22 @@ class CreateBenchmarkController:
             f"{PAIR_GENERATION_ATTEMPTS}): {failure} Discard the previous "
             "output. Return one object only, with exactly these keys and no "
             f"wrapper: {schema}\n\n{json_instruction}"
+        )
+
+    @staticmethod
+    def _missing_artifact_followup(value):
+        """Request omitted code while preserving the rejected pair."""
+        response = ""
+        if isinstance(value, dict):
+            response = str(value.get("response") or "").strip()
+        serialized_response = json.dumps(response, ensure_ascii=False)
+        return (
+            "Your previous JSON question refers to Python code or an "
+            "expression but does not include it. Keep the same intended task "
+            "and reference answer, but include the complete executable code "
+            "or expression directly in the `request` field. The previous "
+            f"reference response was {serialized_response}. Return the full "
+            "six-field JSON object only."
         )
 
     def generate(self):
@@ -1617,6 +1633,8 @@ class CreateBenchmarkController:
                 similarity_candidates = []
                 similarity_fallback = None
                 accepted_candidate = False
+                retry_messages = None
+                last_attempt_messages = None
                 generation_entry = None
                 if create_log:
                     generation_entry = {
@@ -1647,17 +1665,24 @@ class CreateBenchmarkController:
                         else dict(parameters)
                     )
                     round_parameters["seed"] = secrets.randbelow(4294967296)
+                    attempt_messages = (
+                        copy.deepcopy(retry_messages)
+                        if retry_messages is not None
+                        else [
+                            {
+                                "role": "system",
+                                "content": pair_system_prompt,
+                            },
+                            {"role": "user", "content": attempt_prompt},
+                        ]
+                    )
+                    last_attempt_messages = attempt_messages
+                    retry_messages = None
                     attempt_record = None
                     if generation_entry is not None:
                         attempt_request_body = {
                             "model": model,
-                            "messages": [
-                                {
-                                    "role": "system",
-                                    "content": pair_system_prompt,
-                                },
-                                {"role": "user", "content": attempt_prompt},
-                            ],
+                            "messages": attempt_messages,
                             **{
                                 name: value
                                 for name, value in round_parameters.items()
@@ -1680,18 +1705,11 @@ class CreateBenchmarkController:
                     try:
                         if tool_bindings:
                             from services.chat_tools import ChatToolService
-                            messages = [
-                                {
-                                    "role": "system",
-                                    "content": pair_system_prompt,
-                                },
-                                {"role": "user", "content": attempt_prompt},
-                            ]
                             tool_service = ChatToolService(self.service)
                             response_text, _usage, _transcript = tool_service.complete(
                                 provider,
                                 model,
-                                messages,
+                                attempt_messages,
                                 tool_bindings,
                                 {
                                     "temperature": round_parameters.get("temperature"),
@@ -1721,6 +1739,7 @@ class CreateBenchmarkController:
                                 **round_parameters,
                                 extra_parameters=extra_parameters,
                                 use_saved_lora=use_saved_lora,
+                                messages=attempt_messages,
                             ):
                                 if event.get("type") == "chunk":
                                     text = event.get("text") or ""
@@ -1958,6 +1977,7 @@ class CreateBenchmarkController:
                                 "attempt": attempt,
                                 "parsed": parsed,
                                 "prompt": attempt_prompt,
+                                "messages": copy.deepcopy(attempt_messages),
                                 "parameters": dict(round_parameters),
                                 "matched_question": matched_question,
                                 "similarity": matched_similarity,
@@ -1986,6 +2006,7 @@ class CreateBenchmarkController:
                     if selected_candidate is not None:
                         parsed = selected_candidate["parsed"]
                         attempt_prompt = selected_candidate["prompt"]
+                        last_attempt_messages = selected_candidate["messages"]
                         round_parameters = selected_candidate["parameters"]
                         similarity_fallback = {
                             "attempt": selected_candidate["attempt"],
@@ -2096,6 +2117,14 @@ class CreateBenchmarkController:
                         selected_answer_type,
                         allow_key_points,
                     )
+                    if failure == MISSING_ARTIFACT_ERROR and content:
+                        followup = self._missing_artifact_followup(parsed)
+                        retry_messages = [
+                            *attempt_messages,
+                            {"role": "assistant", "content": content},
+                            {"role": "user", "content": followup},
+                        ]
+                        attempt_prompt = followup
 
                 if not accepted_candidate:
                     discarded_candidates += 1
@@ -2106,13 +2135,7 @@ class CreateBenchmarkController:
                 if generation_entry is not None:
                     request_body = {
                         "model": model,
-                        "messages": [
-                            {
-                                "role": "system",
-                                "content": pair_system_prompt,
-                            },
-                            {"role": "user", "content": attempt_prompt},
-                        ],
+                        "messages": last_attempt_messages,
                         **{
                             name: value
                             for name, value in round_parameters.items()

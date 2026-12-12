@@ -3135,9 +3135,14 @@ class ModelProviderService:
         extra_parameters=None,
         timeout=300,
         use_saved_lora=None,
+        messages=None,
     ):
-        """Stream one stateless, tool-free benchmark creation request."""
-        messages = self._stateless_prompt_messages(system_prompt, user_prompt)
+        """Stream one tool-free benchmark creation request."""
+        if messages is None:
+            messages = self._stateless_prompt_messages(
+                system_prompt,
+                user_prompt,
+            )
         yield from self.chat_completion_with_params_stream(
             provider,
             model,
