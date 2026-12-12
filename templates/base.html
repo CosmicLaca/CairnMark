@@ -134,19 +134,18 @@
                 >
                     <img src="{{ url_for('static', filename='git.svg') }}" alt="">
                 </a>
-                {% if application_update is defined and application_update.update_available %}
                 <button
                     class="workspace-update-button"
                     type="button"
                     data-application-update
                     data-update-url="{{ url_for('application_update_start') }}"
                     data-update-status-url="{{ url_for('application_update_status') }}"
-                    title="Update CairnMark to commit {{ application_update.remote_commit[:12] }}"
+                    {% if not (application_update is defined and application_update.update_available) %}hidden{% endif %}
+                    title="{% if application_update is defined and application_update.update_available %}Update CairnMark to commit {{ application_update.remote_commit[:12] }}{% else %}CairnMark is up to date{% endif %}"
                 >
                     <span aria-hidden="true">↻</span>
                     <span data-update-label>Update</span>
                 </button>
-                {% endif %}
             </div>
         </header>
         <div class="workspace-canvas">

@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS application_updates (
     update_in_progress INTEGER NOT NULL DEFAULT 0,
     last_error TEXT NOT NULL DEFAULT '',
     last_update_at TIMESTAMP,
+    last_checked_at REAL NOT NULL DEFAULT 0,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 """
@@ -25,6 +26,11 @@ STORE = SQLiteStore(
     "DATABASE_PATH",
     default_path=PROJECT_ROOT / "instance" / "cairnmark.db",
     schema=SCHEMA,
+    columns={
+        "application_updates": {
+            "last_checked_at": "REAL NOT NULL DEFAULT 0",
+        },
+    },
 )
 
 
@@ -42,7 +48,7 @@ class UpdateStorage:
             """
             SELECT last_checked_date, local_commit, remote_commit,
                    update_available, update_in_progress, last_error,
-                   last_update_at
+                   last_update_at, last_checked_at
             FROM application_updates WHERE id = 1
             """,
             one=True,
@@ -57,10 +63,18 @@ class UpdateStorage:
             "update_in_progress": bool(row[4]),
             "last_error": row[5] or "",
             "last_update_at": row[6],
+            "last_checked_at": float(row[7] or 0),
         }
 
-    def record_check(self, checked_date, local_commit, remote_commit, error=""):
-        """Persist one daily remote comparison."""
+    def record_check(
+        self,
+        checked_date,
+        checked_at,
+        local_commit,
+        remote_commit,
+        error="",
+    ):
+        """Persist one timestamped remote comparison."""
         available = bool(
             local_commit
             and remote_commit
@@ -71,8 +85,9 @@ class UpdateStorage:
             """
             INSERT INTO application_updates (
                 id, last_checked_date, local_commit, remote_commit,
-                update_available, update_in_progress, last_error
-            ) VALUES (1, ?, ?, ?, ?, 0, ?)
+                update_available, update_in_progress, last_error,
+                last_checked_at
+            ) VALUES (1, ?, ?, ?, ?, 0, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 last_checked_date = excluded.last_checked_date,
                 local_commit = excluded.local_commit,
@@ -80,6 +95,7 @@ class UpdateStorage:
                 update_available = excluded.update_available,
                 update_in_progress = 0,
                 last_error = excluded.last_error,
+                last_checked_at = excluded.last_checked_at,
                 updated_at = CURRENT_TIMESTAMP
             """,
             (
@@ -88,6 +104,7 @@ class UpdateStorage:
                 remote_commit,
                 int(available),
                 error,
+                checked_at,
             ),
         )
         return self.status()
@@ -147,6 +164,7 @@ class UpdateStorage:
             "update_in_progress": False,
             "last_error": "",
             "last_update_at": None,
+            "last_checked_at": 0.0,
         }
 
 

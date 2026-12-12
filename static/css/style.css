@@ -714,6 +714,10 @@ body.is-resizing .main-content {
     transition: border-color var(--motion), background var(--motion), opacity var(--motion);
 }
 
+.workspace-update-button[hidden] {
+    display: none;
+}
+
 .workspace-update-button:hover,
 .workspace-update-button:focus-visible {
     border-color: rgba(49, 93, 84, 0.58);

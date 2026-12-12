@@ -130,13 +130,28 @@ def requirements_digest(project_root):
     return hashlib.sha256(requirements.read_bytes()).hexdigest()
 
 
+def application_python(project_root):
+    """Return the Python executable from this application copy's virtualenv."""
+    relative_path = (
+        Path("venv") / "Scripts" / "python.exe"
+        if os.name == "nt"
+        else Path("venv") / "bin" / "python"
+    )
+    executable = Path(project_root) / relative_path
+    if not executable.is_file():
+        raise RuntimeError(
+            f"Application virtual environment Python was not found: {executable}"
+        )
+    return executable
+
+
 def install_requirements(project_root, output):
     """Install updated dependencies into the updater's Python environment."""
     requirements = Path(project_root) / "requirements.txt"
     if not requirements.is_file():
         raise RuntimeError("Updated requirements.txt could not be found.")
     command = [
-        sys.executable,
+        str(application_python(project_root)),
         "-m",
         "pip",
         "install",

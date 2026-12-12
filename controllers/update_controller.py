@@ -15,8 +15,12 @@ class UpdateController:
         self.service = service
 
     def status(self):
-        """Return cached state without triggering another remote check."""
-        return jsonify(self.service.cached_status())
+        """Return update state, refreshing an expired remote comparison."""
+        return jsonify(
+            self.service.daily_status(
+                enabled=current_app.config.get("UPDATE_CHECK_ENABLED", True)
+            )
+        )
 
     def start(self):
         """Launch the detached fast-forward updater."""

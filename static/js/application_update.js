@@ -12,6 +12,40 @@
         return payload;
     };
 
+    const currentButton = () => document.querySelector("[data-application-update]");
+
+    const applyStatus = (status) => {
+        const button = currentButton();
+        if (!button || button.classList.contains("is-updating")) return;
+        const available = status?.supported === true
+            && status?.update_available === true;
+        button.hidden = !available;
+        button.disabled = false;
+        if (available) {
+            const commit = String(status.remote_commit || "").slice(0, 12);
+            button.title = commit
+                ? `Update CairnMark to commit ${commit}`
+                : "Update CairnMark";
+        } else {
+            button.title = "CairnMark is up to date";
+        }
+    };
+
+    const refreshStatus = async () => {
+        const button = currentButton();
+        const statusUrl = button?.dataset.updateStatusUrl;
+        if (!statusUrl || button.classList.contains("is-updating")) return;
+        try {
+            const response = await fetch(statusUrl, {
+                headers: { Accept: "application/json" },
+                cache: "no-store",
+            });
+            applyStatus(await readJson(response));
+        } catch (_error) {
+            // A temporary network or server failure must not disrupt the workspace.
+        }
+    };
+
     const waitForRestart = async (statusUrl, button, label) => {
         const deadline = Date.now() + 900000;
         while (Date.now() < deadline) {
@@ -79,4 +113,7 @@
             if (label) label.textContent = "Update";
         }
     });
+
+    window.setInterval(refreshStatus, 60000);
+    refreshStatus();
 })();

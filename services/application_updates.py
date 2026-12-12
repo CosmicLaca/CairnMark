@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 from datetime import date
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from models.update_storage import UPDATE_STORAGE
 
 UPDATE_REPOSITORY = "https://github.com/CosmicLaca/CairnMark.git"
 UPDATE_BRANCH = "main"
+UPDATE_CHECK_INTERVAL_SECONDS = 300
 COMMIT_PATTERN = re.compile(r"^[0-9a-fA-F]{40,64}$")
 
 
@@ -22,11 +24,19 @@ class ApplicationUpdateError(RuntimeError):
 
 
 class ApplicationUpdateService:
-    """Compare Git commits once daily and launch a safe updater process."""
+    """Periodically compare Git commits and launch a safe updater process."""
 
-    def __init__(self, storage=UPDATE_STORAGE, project_root=PROJECT_ROOT):
+    def __init__(
+        self,
+        storage=UPDATE_STORAGE,
+        project_root=PROJECT_ROOT,
+        check_interval=UPDATE_CHECK_INTERVAL_SECONDS,
+        clock=time.time,
+    ):
         self.storage = storage
         self.project_root = Path(project_root)
+        self.check_interval = max(1, int(check_interval))
+        self.clock = clock
         self._check_lock = threading.Lock()
 
     @property
@@ -34,23 +44,29 @@ class ApplicationUpdateService:
         return self.project_root / ".git"
 
     def daily_status(self, enabled=True):
-        """Return cached status, checking the fixed remote once per date."""
+        """Return status, refreshing the fixed remote after a short interval."""
         status = self.storage.status()
-        if not enabled or not self.git_directory.is_dir():
+        if not enabled or not self.git_directory.exists():
             return {**status, "supported": False, "update_available": False}
 
-        today = date.today().isoformat()
-        if status["last_checked_date"] == today:
+        checked_at = self.clock()
+        if self._is_fresh(status, checked_at):
             return {**status, "supported": True}
 
         with self._check_lock:
             status = self.storage.status()
-            if status["last_checked_date"] == today:
+            checked_at = self.clock()
+            if self._is_fresh(status, checked_at):
                 return {**status, "supported": True}
-            return self._perform_daily_check(today)
+            return self._perform_check(checked_at)
 
-    def _perform_daily_check(self, today):
-        """Perform the network comparison while the daily lock is held."""
+    def _is_fresh(self, status, checked_at):
+        previous = float(status.get("last_checked_at") or 0)
+        age = checked_at - previous
+        return previous > 0 and 0 <= age < self.check_interval
+
+    def _perform_check(self, checked_at):
+        """Perform the network comparison while the refresh lock is held."""
 
         local_commit = ""
         remote_commit = ""
@@ -78,7 +94,8 @@ class ApplicationUpdateService:
             error = str(exc)
 
         status = self.storage.record_check(
-            today,
+            date.today().isoformat(),
+            checked_at,
             local_commit,
             remote_commit,
             error,
@@ -90,12 +107,12 @@ class ApplicationUpdateService:
         status = self.storage.status()
         return {
             **status,
-            "supported": self.git_directory.is_dir(),
+            "supported": self.git_directory.exists(),
         }
 
     def start_update(self, *, dev_mode=False):
         """Validate the worktree and start the detached update helper."""
-        if not self.git_directory.is_dir():
+        if not self.git_directory.exists():
             raise ApplicationUpdateError(
                 "Automatic updates require a Git clone of CairnMark."
             )
