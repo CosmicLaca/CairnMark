@@ -192,6 +192,24 @@
       <span class="benchmark-chart-scope-label">Results scope</span>
       <div class="benchmark-chart-scope-options" data-chart-scope-options role="group" aria-label="Choose benchmark category summary or one or more topics"></div>
     </div>
+    <div class="benchmark-answer-types" data-answer-type-filter hidden>
+      <span class="benchmark-chart-scope-label">Answer types</span>
+      <div class="benchmark-chart-scope-options" role="group" aria-label="Filter results by answer type, evaluation status, and scoring method">
+        {% for answer_type, label in [('exact', 'Exact'), ('numeric', 'Numeric'), ('open', 'Open'), ('code', 'Code')] %}
+          <button class="benchmark-chart-scope-button benchmark-answer-type-button is-active" type="button" data-answer-type="{{ answer_type }}" aria-pressed="true">{{ label }}</button>
+        {% endfor %}
+        <span class="benchmark-filter-divider" aria-hidden="true"></span>
+        <span class="benchmark-inline-filter-label">Status</span>
+        {% for status, label in [('scored', 'Scored'), ('needs_review', 'Needs review')] %}
+          <button class="benchmark-chart-scope-button benchmark-evaluation-status-button is-active" type="button" data-evaluation-status="{{ status }}" aria-pressed="true">{{ label }}</button>
+        {% endfor %}
+        <span class="benchmark-scoring-method-filter" data-scoring-method-filter hidden>
+          <span class="benchmark-filter-divider" aria-hidden="true"></span>
+          <span class="benchmark-inline-filter-label">Method</span>
+          <span class="benchmark-scoring-method-options" data-scoring-method-options></span>
+        </span>
+      </div>
+    </div>
     <div class="benchmark-score-banding" data-score-banding hidden>
       <span class="benchmark-chart-scope-label">Score banding</span>
       <div class="benchmark-chart-scope-options" role="group" aria-label="Choose percentage score banding">

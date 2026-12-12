@@ -331,8 +331,12 @@ This branch is used for compact non-code `open` answers with one or more `key_po
 
 - Choose one of the column, line, area, scatter, bubble, radar, doughnut, mixed, or stacked chart views.
 - Use **Results scope** to show the category summary, one or more topics, or both. Summary values stay visually distinct from topic values.
+- Use **Answer types** to include only `exact`, `numeric`, `open`, or `code` items. Types that do not occur in the selected file are greyed out and unavailable.
+- Use **Status** to include **Scored** answers, **Needs review** answers, or both. A status that does not occur in the file is greyed out and unavailable.
+- Use **Method** to filter by the recorded `scoring_method`. Model-backed methods use compact labels such as **LLM**, **Embedding**, and **AST + LLM**; hover over a button to see the model name. Only methods present in the selected file are shown.
+- A normal click toggles multiple values in **Results scope**, **Answer types**, **Status**, and **Method**. **Ctrl+click** makes the clicked value the only active value in its own group. Each group keeps at least one available value selected. These filters apply to both quality scores and response-time speed data, including tables and exports.
 - Use **Score banding** to snap displayed quality and relative-speed percentages to the nearest selected band. **None** keeps the calculated value; **Tens** uses 10-point steps; **15-point** uses 0, 15, 30, 45, 60, 75, 90, and 100; **Fifths**, **Quarters**, **Thirds**, and **Halves** use their named divisions of the 0–100 scale. Exactly one mode is active. Banding affects charts, tables, labels, and displayed winner calculations, but never changes scores stored in the benchmark JSON.
-- **Quality** uses final scored results. Numeric provisional results marked **needs review** stay available for review but are excluded from the default quality aggregates. **Speed** converts response time to a relative speed percentage, where the fastest displayed result is `100%`. Either metric or both may be shown.
+- **Quality** uses the selected scored and needs-review results. **Speed** converts response time to a relative speed percentage, where the fastest displayed result is `100%`. Either metric or both may be shown.
 - Switch between average and median aggregation. The table uses the same selected scopes, metrics, and aggregation as the charts.
 - In the table, quality winners are bold dark red and speed winners are bold dark blue. Summary-column best values are underlined.
 

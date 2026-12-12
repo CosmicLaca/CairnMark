@@ -132,6 +132,7 @@
 }
 
 .benchmark-chart-scope,
+.benchmark-answer-types,
 .benchmark-score-banding {
     display: flex;
     align-items: center;
@@ -141,6 +142,7 @@
 }
 
 .benchmark-chart-scope[hidden],
+.benchmark-answer-types[hidden],
 .benchmark-score-banding[hidden] {
     display: none !important;
 }
@@ -198,6 +200,61 @@
 .benchmark-score-band-button {
     justify-content: center;
     min-width: 66px;
+}
+
+.benchmark-answer-type-button {
+    justify-content: center;
+    min-width: 72px;
+}
+
+.benchmark-answer-type-button.is-unavailable,
+.benchmark-answer-type-button.is-unavailable:hover,
+.benchmark-answer-type-button.is-unavailable:focus-visible,
+.benchmark-evaluation-status-button.is-unavailable,
+.benchmark-evaluation-status-button.is-unavailable:hover,
+.benchmark-evaluation-status-button.is-unavailable:focus-visible {
+    color: color-mix(in srgb, var(--ink-soft) 58%, transparent);
+    border-color: color-mix(in srgb, var(--line) 70%, transparent);
+    background: color-mix(in srgb, var(--paper-raised) 72%, var(--line) 28%);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.58;
+}
+
+.benchmark-filter-divider {
+    align-self: stretch;
+    width: 1px;
+    min-height: 24px;
+    margin: 0 5px;
+    background: var(--line);
+}
+
+.benchmark-inline-filter-label {
+    align-self: center;
+    color: var(--ink-soft);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.benchmark-evaluation-status-button {
+    justify-content: center;
+    min-width: 82px;
+}
+
+.benchmark-scoring-method-filter,
+.benchmark-scoring-method-options {
+    display: contents;
+}
+
+.benchmark-scoring-method-filter[hidden] {
+    display: none !important;
+}
+
+.benchmark-scoring-method-button {
+    justify-content: center;
+    min-width: 76px;
 }
 
 .benchmark-model-legend {
@@ -477,6 +534,7 @@
 
     .benchmark-result-toolbar-main,
     .benchmark-chart-scope,
+    .benchmark-answer-types,
     .benchmark-score-banding {
         align-items: stretch;
         flex-direction: column;

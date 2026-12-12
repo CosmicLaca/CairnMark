@@ -26,11 +26,20 @@
     const tableContent = document.querySelector("[data-benchmark-table]");
     const chartScope = document.querySelector("[data-chart-scope]");
     const chartScopeOptions = document.querySelector("[data-chart-scope-options]");
+    const answerTypeFilter = document.querySelector("[data-answer-type-filter]");
+    const answerTypeButtons = [...document.querySelectorAll("[data-answer-type]")];
+    const evaluationStatusButtons = [
+        ...document.querySelectorAll("[data-evaluation-status]"),
+    ];
+    const scoringMethodFilter = document.querySelector("[data-scoring-method-filter]");
+    const scoringMethodOptions = document.querySelector("[data-scoring-method-options]");
     const scoreBanding = document.querySelector("[data-score-banding]");
     const scoreBandButtons = [...document.querySelectorAll("[data-score-band]")];
     const modelLegend = document.querySelector("[data-model-legend]");
     const modelLegendItems = document.querySelector("[data-model-legend-items]");
     const summaryScope = "__summary__";
+    const answerTypes = Object.freeze(["exact", "numeric", "open", "code"]);
+    const evaluationStatuses = Object.freeze(["scored", "needs_review"]);
     let activeButton = null;
     let activeRequest = null;
     let activeChart = null;
@@ -46,6 +55,12 @@
     let selectedScoreBand = "none";
     const selectedMetrics = new Set(["quality"]);
     const selectedScopes = new Set([summaryScope]);
+    let availableAnswerTypes = new Set(answerTypes);
+    const selectedAnswerTypes = new Set(answerTypes);
+    let availableEvaluationStatuses = new Set(evaluationStatuses);
+    const selectedEvaluationStatuses = new Set(evaluationStatuses);
+    let availableScoringMethods = new Map();
+    const selectedScoringMethods = new Set();
     const scoreBands = Object.freeze({
         none: null,
         tens: Object.freeze([0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]),
@@ -169,6 +184,107 @@
         return topics;
     };
 
+    const collectAvailableAnswerTypes = (content) => {
+        const available = new Set();
+        if (!Array.isArray(content)) return available;
+        content.forEach((section) => {
+            if (!section || typeof section !== "object") return;
+            Object.values(section).forEach((topic) => {
+                const items = Array.isArray(topic?.benchmarks) ? topic.benchmarks : [];
+                items.forEach((item) => {
+                    const answerType = String(item?.answer_type || "").trim().toLowerCase();
+                    if (answerTypes.includes(answerType)) available.add(answerType);
+                });
+            });
+        });
+        return available;
+    };
+
+    const collectAvailableEvaluationStatuses = (content) => {
+        const available = new Set();
+        if (!Array.isArray(content)) return available;
+        content.forEach((section) => {
+            if (!section || typeof section !== "object") return;
+            Object.values(section).forEach((topic) => {
+                const items = Array.isArray(topic?.benchmarks) ? topic.benchmarks : [];
+                items.forEach((item) => {
+                    const answers = Array.isArray(item?.answers) ? item.answers : [];
+                    answers.forEach((answer) => {
+                        const status = String(answer?.evaluation_status || "")
+                            .trim()
+                            .toLowerCase();
+                        if (evaluationStatuses.includes(status)) available.add(status);
+                    });
+                });
+            });
+        });
+        return available;
+    };
+
+    const describeScoringMethod = (value) => {
+        const raw = String(value || "").trim();
+        if (!raw) return null;
+        const modelBackedMethods = [
+            { pattern: /^ast\s*\+\s*llm(?:\s+(.+))?$/i, key: "ast_llm", label: "AST + LLM" },
+            { pattern: /^llm(?:\s+(.+))?$/i, key: "llm", label: "LLM" },
+            { pattern: /^embedding(?:\s+(.+))?$/i, key: "embedding", label: "Embedding" },
+            { pattern: /^zero\s+recovery(?:\s+(.+))?$/i, key: "zero_recovery", label: "Zero recovery" },
+        ];
+        for (const method of modelBackedMethods) {
+            const match = raw.match(method.pattern);
+            if (match) {
+                return {
+                    key: method.key,
+                    label: method.label,
+                    detail: String(match[1] || "").trim(),
+                };
+            }
+        }
+        if (/^ast(?:\s+python)?$/i.test(raw)) {
+            return { key: "ast", label: "AST", detail: "" };
+        }
+        if (/^raw[_\s-]*python$/i.test(raw)) {
+            return { key: "raw_python", label: "Raw Python", detail: "" };
+        }
+        if (/^regex$/i.test(raw)) {
+            return { key: "regex", label: "Regex", detail: "" };
+        }
+        if (/^difflib$/i.test(raw)) {
+            return { key: "difflib", label: "Difflib", detail: "" };
+        }
+        const key = raw.toLowerCase();
+        const label = raw
+            .replace(/[_-]+/g, " ")
+            .replace(/\b\w/g, (character) => character.toUpperCase());
+        return { key, label, detail: "" };
+    };
+
+    const collectAvailableScoringMethods = (content) => {
+        const available = new Map();
+        if (!Array.isArray(content)) return available;
+        content.forEach((section) => {
+            if (!section || typeof section !== "object") return;
+            Object.values(section).forEach((topic) => {
+                const items = Array.isArray(topic?.benchmarks) ? topic.benchmarks : [];
+                items.forEach((item) => {
+                    const answers = Array.isArray(item?.answers) ? item.answers : [];
+                    answers.forEach((answer) => {
+                        const method = describeScoringMethod(answer?.scoring_method);
+                        if (!method) return;
+                        const group = available.get(method.key) || {
+                            key: method.key,
+                            label: method.label,
+                            details: new Set(),
+                        };
+                        if (method.detail) group.details.add(method.detail);
+                        available.set(method.key, group);
+                    });
+                });
+            });
+        });
+        return available;
+    };
+
     const collectModelMetrics = (content, topicFilter = null) => {
         const models = new Map();
         if (!Array.isArray(content)) return [];
@@ -178,11 +294,35 @@
                 if (topicFilter !== null && topicName !== topicFilter) return;
                 const items = Array.isArray(topic?.benchmarks) ? topic.benchmarks : [];
                 items.forEach((item) => {
+                    const filterActive = selectedAnswerTypes.size < availableAnswerTypes.size;
+                    const answerType = String(item?.answer_type || "").trim().toLowerCase();
+                    if (filterActive && !selectedAnswerTypes.has(answerType)) return;
                     const answers = Array.isArray(item?.answers) ? item.answers : [];
                     answers.forEach((answer) => {
                         if (!answer || typeof answer !== "object") return;
-                        const hasScore = answer.evaluation_status !== "needs_review"
-                            && typeof answer.score === "number"
+                        const statusFilterActive = (
+                            selectedEvaluationStatuses.size
+                            < availableEvaluationStatuses.size
+                        );
+                        const evaluationStatus = String(answer.evaluation_status || "")
+                            .trim()
+                            .toLowerCase();
+                        if (
+                            statusFilterActive
+                            && !selectedEvaluationStatuses.has(evaluationStatus)
+                        ) return;
+                        const scoringMethodFilterActive = (
+                            selectedScoringMethods.size
+                            < availableScoringMethods.size
+                        );
+                        const scoringMethod = describeScoringMethod(
+                            answer.scoring_method
+                        )?.key || "";
+                        if (
+                            scoringMethodFilterActive
+                            && !selectedScoringMethods.has(scoringMethod)
+                        ) return;
+                        const hasScore = typeof answer.score === "number"
                             && Number.isFinite(answer.score);
                         const hasResponseTime = typeof answer.response_time === "number"
                             && Number.isFinite(answer.response_time)
@@ -241,13 +381,23 @@
         });
     };
 
-    const selectScope = (scope) => {
-        if (selectedScopes.has(scope)) {
-            if (selectedScopes.size === 1) return;
-            selectedScopes.delete(scope);
-        } else {
-            selectedScopes.add(scope);
+    const updateSelection = (selection, value, exclusive = false) => {
+        if (exclusive) {
+            selection.clear();
+            selection.add(value);
+            return true;
         }
+        if (selection.has(value)) {
+            if (selection.size === 1) return false;
+            selection.delete(value);
+        } else {
+            selection.add(value);
+        }
+        return true;
+    };
+
+    const selectScope = (scope, exclusive = false) => {
+        if (!updateSelection(selectedScopes, scope, exclusive)) return;
         syncScopeButtons();
         renderChart();
     };
@@ -271,13 +421,124 @@
             const text = document.createElement("span");
             text.textContent = label;
             button.append(led, text);
-            button.addEventListener("click", () => selectScope(scope));
+            button.addEventListener("click", (event) => {
+                selectScope(scope, event.ctrlKey);
+            });
             chartScopeOptions.append(button);
         };
         addButton(`${category || "Benchmark"} summary`, summaryScope, true);
         topics.forEach((topic) => addButton(topic, topic));
         syncScopeButtons();
         chartScope.hidden = false;
+    };
+
+    const syncAnswerTypeButtons = () => {
+        answerTypeButtons.forEach((button) => {
+            const available = availableAnswerTypes.has(button.dataset.answerType);
+            const active = available && selectedAnswerTypes.has(button.dataset.answerType);
+            button.classList.toggle("is-active", active);
+            button.classList.toggle("is-unavailable", !available);
+            button.setAttribute("aria-pressed", String(active));
+            button.disabled = !available || (active && selectedAnswerTypes.size === 1);
+            button.title = available ? "" : "Not present in this benchmark";
+        });
+    };
+
+    const resetAnswerTypes = (available = answerTypes) => {
+        availableAnswerTypes = new Set(available);
+        selectedAnswerTypes.clear();
+        availableAnswerTypes.forEach((answerType) => selectedAnswerTypes.add(answerType));
+        syncAnswerTypeButtons();
+    };
+
+    const syncEvaluationStatusButtons = () => {
+        evaluationStatusButtons.forEach((button) => {
+            const available = availableEvaluationStatuses.has(
+                button.dataset.evaluationStatus
+            );
+            const active = available && selectedEvaluationStatuses.has(
+                button.dataset.evaluationStatus
+            );
+            button.classList.toggle("is-active", active);
+            button.classList.toggle("is-unavailable", !available);
+            button.setAttribute("aria-pressed", String(active));
+            button.disabled = (
+                !available || (active && selectedEvaluationStatuses.size === 1)
+            );
+            button.title = available ? "" : "Not present in this benchmark";
+        });
+    };
+
+    const resetEvaluationStatuses = (available = evaluationStatuses) => {
+        availableEvaluationStatuses = new Set(available);
+        selectedEvaluationStatuses.clear();
+        availableEvaluationStatuses.forEach((status) => {
+            selectedEvaluationStatuses.add(status);
+        });
+        syncEvaluationStatusButtons();
+    };
+
+    const syncScoringMethodButtons = () => {
+        scoringMethodOptions?.querySelectorAll("[data-scoring-method]").forEach((button) => {
+            const active = selectedScoringMethods.has(button.dataset.scoringMethod);
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", String(active));
+            button.disabled = active && selectedScoringMethods.size === 1;
+        });
+    };
+
+    const renderScoringMethodButtons = () => {
+        if (!scoringMethodOptions) return;
+        scoringMethodOptions.replaceChildren();
+        const preferredOrder = [
+            "raw_python", "regex", "difflib", "ast", "llm", "ast_llm",
+            "embedding", "zero_recovery",
+        ];
+        const orderOf = (key) => {
+            const index = preferredOrder.indexOf(key);
+            return index === -1 ? preferredOrder.length : index;
+        };
+        [...availableScoringMethods.values()]
+            .sort((left, right) => (
+                orderOf(left.key) - orderOf(right.key)
+                || left.label.localeCompare(right.label)
+            ))
+            .forEach((method) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = (
+                    "benchmark-chart-scope-button "
+                    + "benchmark-scoring-method-button is-active"
+                );
+                button.dataset.scoringMethod = method.key;
+                button.setAttribute("aria-pressed", "true");
+                button.textContent = method.label;
+                const details = [...method.details].sort();
+                if (details.length) button.title = details.join("\n");
+                button.addEventListener("click", (event) => {
+                    if (!updateSelection(
+                        selectedScoringMethods,
+                        method.key,
+                        event.ctrlKey
+                    )) return;
+                    syncScoringMethodButtons();
+                    renderChart();
+                });
+                scoringMethodOptions.append(button);
+            });
+        if (scoringMethodFilter) {
+            scoringMethodFilter.hidden = availableScoringMethods.size === 0;
+        }
+        syncScoringMethodButtons();
+    };
+
+    const resetScoringMethods = (available = new Map()) => {
+        availableScoringMethods = new Map(available);
+        selectedScoringMethods.clear();
+        availableScoringMethods.forEach((method, key) => {
+            selectedScoringMethods.add(key);
+        });
+        renderScoringMethodButtons();
     };
 
     const qualityPalette = [
@@ -1325,7 +1586,11 @@
         currentModelMetrics = [];
         selectedScopes.clear();
         selectedScopes.add(summaryScope);
+        resetAnswerTypes();
+        resetEvaluationStatuses();
+        resetScoringMethods();
         if (chartScope) chartScope.hidden = true;
+        if (answerTypeFilter) answerTypeFilter.hidden = true;
         if (scoreBanding) scoreBanding.hidden = true;
         chartScopeOptions?.replaceChildren();
         if (modelLegend) modelLegend.hidden = true;
@@ -1339,6 +1604,12 @@
             });
             currentContent = payload.content;
             renderScopeOptions(currentCategory, collectTopics(currentContent));
+            resetAnswerTypes(collectAvailableAnswerTypes(currentContent));
+            resetEvaluationStatuses(
+                collectAvailableEvaluationStatuses(currentContent)
+            );
+            resetScoringMethods(collectAvailableScoringMethods(currentContent));
+            if (answerTypeFilter) answerTypeFilter.hidden = false;
             if (scoreBanding) scoreBanding.hidden = false;
             currentModelMetrics = collectModelMetrics(currentContent);
             assignModelColors(currentModelMetrics);
@@ -1366,7 +1637,11 @@
         scopeToneCount = 1;
         selectedScopes.clear();
         selectedScopes.add(summaryScope);
+        resetAnswerTypes();
+        resetEvaluationStatuses();
+        resetScoringMethods();
         if (chartScope) chartScope.hidden = true;
+        if (answerTypeFilter) answerTypeFilter.hidden = true;
         if (scoreBanding) scoreBanding.hidden = true;
         chartScopeOptions?.replaceChildren();
         destroyChart();
@@ -1503,6 +1778,26 @@
             renderChart();
         });
     });
+    answerTypeButtons.forEach((button) => {
+        button.addEventListener("click", (event) => {
+            const answerType = button.dataset.answerType;
+            if (!answerTypes.includes(answerType)) return;
+            if (!availableAnswerTypes.has(answerType)) return;
+            if (!updateSelection(selectedAnswerTypes, answerType, event.ctrlKey)) return;
+            syncAnswerTypeButtons();
+            renderChart();
+        });
+    });
+    evaluationStatusButtons.forEach((button) => {
+        button.addEventListener("click", (event) => {
+            const status = button.dataset.evaluationStatus;
+            if (!evaluationStatuses.includes(status)) return;
+            if (!availableEvaluationStatuses.has(status)) return;
+            if (!updateSelection(selectedEvaluationStatuses, status, event.ctrlKey)) return;
+            syncEvaluationStatusButtons();
+            renderChart();
+        });
+    });
     scoreBandButtons.forEach((button) => {
         button.addEventListener("click", () => {
             const band = button.dataset.scoreBand;
@@ -1548,5 +1843,7 @@
     }, { once: true });
     syncAggregationButtons();
     syncMetricButtons();
+    syncAnswerTypeButtons();
+    syncEvaluationStatusButtons();
     activateTab(tabs[0]);
 })();
