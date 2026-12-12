@@ -885,6 +885,16 @@ class CreateBenchmarkController:
         selected_answer_type="exact",
     ):
         """Add a compact structural correction after an invalid response."""
+        json_instruction = "Return only the six-field JSON object."
+        base_prompt = base_prompt.replace(json_instruction, "").rstrip()
+        if failure == DUPLICATE_QUESTION_ERROR:
+            return (
+                f"{base_prompt}\n\nNOVELTY RETRY (attempt {attempt}/"
+                f"{PAIR_GENERATION_ATTEMPTS}): The task was too similar. "
+                "Change its central concept, required operation, inputs, and "
+                "scenario. Keep the required answer type and valid six-field "
+                f"structure.\n\n{json_instruction}"
+            )
         tolerance = "0.01" if selected_answer_type == "numeric" else "null"
         schema = (
             '{"request":"...","response":"...","answer_type":"'
@@ -892,8 +902,6 @@ class CreateBenchmarkController:
             f'"accepted_answers":[],"numeric_tolerance":{tolerance},'
             '"key_points":[]}'
         )
-        json_instruction = "Return only the six-field JSON object."
-        base_prompt = base_prompt.replace(json_instruction, "").rstrip()
         return (
             f"{base_prompt}\n\nFORMAT CORRECTION (attempt {attempt}/"
             f"{PAIR_GENERATION_ATTEMPTS}): {failure} Discard the previous "
