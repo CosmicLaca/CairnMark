@@ -371,6 +371,7 @@
       </button>
       <small>Vary Temperature −0.2/+0.5, Top K ±10, Top P ±0.05, and Min P from 0–0.05 per attempt.</small>
     </div>
+    {{ benchmark_parameter("benchmark-similarity-cutoff", "Similarity cutoff", "Retry when difflib similarity to an earlier question of the same answer type reaches this value.", "similarity_cutoff", benchmark_settings.similarity_cutoff, "0.1", "0.1", "1") }}
   </div>
   </fieldset>
 

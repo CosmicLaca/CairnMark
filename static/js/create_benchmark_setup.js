@@ -8,6 +8,7 @@
             top_p: "[data-benchmark-top-p]",
             top_k: "[data-benchmark-top-k]",
             min_p: "[data-benchmark-min-p]",
+            similarity_cutoff: "[data-benchmark-similarity-cutoff]",
         },
         switchFields: {
             more_variants: "[data-benchmark-more-variants]",

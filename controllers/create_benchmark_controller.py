@@ -45,6 +45,7 @@ from services.response_guard import inspect_model_response
 
 
 PAIR_GENERATION_ATTEMPTS = 3
+QUESTION_SIMILARITY_CUTOFF = 0.8
 BENCHMARK_PAIR_FIELDS = (
     "request",
     "response",
@@ -138,6 +139,7 @@ class CreateBenchmarkController:
         try:
             saved = {
                 **self._validate_parameters(data),
+                "similarity_cutoff": self._validate_similarity_cutoff(data),
                 "more_variants": bool(data.get("more_variants", False)),
                 "create_log": bool(data.get("create_log", False)),
             }
@@ -263,6 +265,20 @@ class CreateBenchmarkController:
         return cleaned
 
     @staticmethod
+    def _validate_similarity_cutoff(data):
+        """Return a valid difflib cutoff for duplicate-question retries."""
+        value = data.get("similarity_cutoff", QUESTION_SIMILARITY_CUTOFF)
+        if value in (None, ""):
+            value = QUESTION_SIMILARITY_CUTOFF
+        try:
+            value = float(value)
+        except (TypeError, ValueError) as error:
+            raise ValueError("Similarity cutoff must be a valid number.") from error
+        if value < 0.1 or value > 1:
+            raise ValueError("Similarity cutoff must be between 0.1 and 1.")
+        return value
+
+    @staticmethod
     def _render_pair_prompt(
         template,
         category,
@@ -293,12 +309,12 @@ class CreateBenchmarkController:
                 ensure_ascii=False,
             )
             previous_question_instruction = (
-                f"The previous question was {quoted_question}. Create a "
-                "substantially different task with a different goal, data, "
-                "and solution approach."
+                f"The previous question was: {quoted_question}. Create one "
+                "genuinely different question-answer pair now for this topic."
             )
 
-        return (
+        json_instruction = "Return only the six-field JSON object."
+        rendered = (
             template.replace("{{category}}", category)
             .replace("{{difficulty_level}}", difficulty)
             .replace("{{user_topics}}", topic)
@@ -310,7 +326,9 @@ class CreateBenchmarkController:
             .replace("{{desired_key_points}}", key_points_instruction)
             .replace("{{previous_question}}", previous_question_instruction)
             .replace("{{previous_questions}}", "")
-        ).rstrip()
+        )
+        rendered = rendered.replace(json_instruction, "").strip()
+        return f"{rendered}\n\n{json_instruction}"
 
     @staticmethod
     def _render_system_prompt(template, selected_answer_type, type_policy):
@@ -382,20 +400,33 @@ class CreateBenchmarkController:
         return " ".join(re.findall(r"\w+", value, flags=re.UNICODE))
 
     @classmethod
-    def _question_repeats(cls, candidate, previous_requests):
+    def _question_repeats(
+        cls,
+        candidate,
+        previous_requests,
+        similarity_cutoff=QUESTION_SIMILARITY_CUTOFF,
+    ):
         """Return whether a question repeats or closely paraphrases one before it."""
         return (
-            cls._matching_previous_question(candidate, previous_requests)
+            cls._matching_previous_question(
+                candidate,
+                previous_requests,
+                similarity_cutoff,
+            )
             is not None
         )
 
     @classmethod
-    def _matching_previous_question(cls, candidate, previous_requests):
+    def _matching_previous_question(
+        cls,
+        candidate,
+        previous_requests,
+        similarity_cutoff=QUESTION_SIMILARITY_CUTOFF,
+    ):
         """Return the closest prior question when it crosses duplicate limits."""
         candidate_normalized = cls._normalize_question(candidate)
         if not candidate_normalized:
             return None
-        candidate_tokens = set(candidate_normalized.split())
         closest_match = None
         closest_similarity = -1.0
         for previous in previous_requests or []:
@@ -404,32 +435,15 @@ class CreateBenchmarkController:
                 continue
             if candidate_normalized == previous_normalized:
                 return previous
-            previous_tokens = set(previous_normalized.split())
-            union = candidate_tokens | previous_tokens
-            token_similarity = (
-                len(candidate_tokens & previous_tokens) / len(union)
-                if union
-                else 0.0
-            )
             sequence_similarity = SequenceMatcher(
                 None,
                 candidate_normalized,
                 previous_normalized,
             ).ratio()
-            if (
-                min(len(candidate_tokens), len(previous_tokens)) >= 6
-                and (
-                    token_similarity >= 0.82
-                    or (
-                        token_similarity >= 0.65
-                        and sequence_similarity >= 0.82
-                    )
-                )
-            ):
-                similarity = max(token_similarity, sequence_similarity)
-                if similarity > closest_similarity:
+            if sequence_similarity >= similarity_cutoff:
+                if sequence_similarity > closest_similarity:
                     closest_match = previous
-                    closest_similarity = similarity
+                    closest_similarity = sequence_similarity
         return closest_match
 
     @staticmethod
@@ -499,6 +513,7 @@ class CreateBenchmarkController:
         desired_answer_types,
         allow_key_points,
         previous_requests=None,
+        similarity_cutoff=QUESTION_SIMILARITY_CUTOFF,
     ):
         """Return a retry reason when output violates the selected restrictions."""
         if not cls._is_benchmark_pair(value):
@@ -520,7 +535,11 @@ class CreateBenchmarkController:
                 "key_points must be an empty list because long-form answers "
                 "are disabled."
             )
-        if cls._question_repeats(value.get("request"), previous_requests or []):
+        if cls._question_repeats(
+            value.get("request"),
+            previous_requests or [],
+            similarity_cutoff,
+        ):
             return (
                 "The question repeats or closely paraphrases an earlier "
                 "question for this topic. Create a genuinely different task."
@@ -541,11 +560,13 @@ class CreateBenchmarkController:
             '"accepted_answers":[],"numeric_tolerance":null,'
             '"key_points":[]}'
         )
+        json_instruction = "Return only the six-field JSON object."
+        base_prompt = base_prompt.replace(json_instruction, "").rstrip()
         return (
             f"{base_prompt}\n\nFORMAT CORRECTION (attempt {attempt}/"
             f"{PAIR_GENERATION_ATTEMPTS}): {failure} Discard the previous "
             "output. Return one object only, with exactly these keys and no "
-            f"wrapper: {schema}"
+            f"wrapper: {schema}\n\n{json_instruction}"
         )
 
     def generate(self):
@@ -565,6 +586,7 @@ class CreateBenchmarkController:
 
         try:
             parameters = self._validate_parameters(data)
+            similarity_cutoff = self._validate_similarity_cutoff(data)
             more_variants = data.get("more_variants", False)
             if not isinstance(more_variants, bool):
                 raise ValueError("More variants setting is invalid.")
@@ -654,6 +676,7 @@ class CreateBenchmarkController:
             "desired_answer_types": desired_answer_types,
             "allow_key_points": allow_key_points,
             "more_variants": more_variants,
+            "similarity_cutoff": similarity_cutoff,
             "parameters": parameters,
             "extra_parameters": extra_parameters,
             "create_log": create_log,
@@ -778,6 +801,7 @@ class CreateBenchmarkController:
         desired_answer_types,
         allow_key_points,
         more_variants,
+        similarity_cutoff,
         parameters,
         extra_parameters,
         create_log,
@@ -920,6 +944,7 @@ class CreateBenchmarkController:
                         [selected_answer_type],
                         allow_key_points,
                         previous_requests,
+                        similarity_cutoff,
                     )
                     if failure is None:
                         break
@@ -944,6 +969,7 @@ class CreateBenchmarkController:
                         matched_question = self._matching_previous_question(
                             parsed.get("request"),
                             previous_requests,
+                            similarity_cutoff,
                         )
                     retry_prompt = self._render_pair_prompt(
                         user_prompt_template,
