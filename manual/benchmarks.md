@@ -108,10 +108,12 @@ The right-hand **Benchmark setup** sidebar controls only benchmark creation. It 
 
 | Setting | Effect |
 | --- | --- |
-| **Desired answer type** | Selects any combination of `open`, `exact`, and `numeric`. At least one must stay selected. The generator creates only the selected types. All three are selected by default, and this temporary choice is not saved. |
+| **Desired answer type** | Selects any combination of `open`, `exact`, `numeric`, and `code`. At least one must stay selected. The generator creates only the selected types. All four are selected by default, and this temporary choice is not saved. |
 | **Allow detailed, long answers** | Available only when `open` is selected. On permits, but does not require, open items with `key_points`. Off requires open items to keep `key_points` empty. It starts on and is not saved. |
-| Generation parameters | Temperature, Top P, Top K, Seed, and Min P. The randomize switch beside Seed decides whether your seed is used or CairnMark generates one for each request. |
-| **Save setup** | Stores the generation parameters and the **Create log** choice and restores them on the next visit. |
+| Generation parameters | Temperature, Top P, Top K, and Min P. CairnMark generates a fresh seed for every creation attempt. |
+| **More variants** | When enabled, each creation attempt varies the saved sampling values within narrow limits: Temperature −0.2/+0.5, Top P ±0.05, Top K ±10, and Min P from 0 to 0.05. Values stay inside their valid ranges, and the saved base settings are unchanged. When disabled, the entered values are used exactly. |
+| **Similarity cutoff** | Controls the difflib duplicate-question check from `0.1` to `1.0`; the default is `0.8`. A lower value detects looser similarities, while a higher value permits more similar wording. Questions are compared only with earlier accepted questions of the same topic and answer type. When the cutoff is reached, the retry prompt includes only the closest earlier question and asks for a different task. |
+| **Save setup** | Stores the generation parameters, **More variants**, **Similarity cutoff**, and the **Create log** choice and restores them on the next visit. |
 | **Set more parameters** | Opens the Additional model parameters dialog. **Set** adds its parameters to creation requests. **Unset** removes them and keeps only the main sidebar values. |
 | **Use LoRA** (llama.cpp) | Appears when the selected model has saved LoRA settings. On: uses the saved scales. Off: sends the saved adapters with scale `0`. Saved when you create the benchmark. |
 | **Quick tool setting** | Chooses the tools the model may use during generation. Only tools enabled system-wide in the tool setup are listed. Select a service to choose its individual tools. Saved when you create the benchmark. Starts off when nothing is saved. |
@@ -329,6 +331,7 @@ This branch is used for compact non-code `open` answers with one or more `key_po
 
 - Choose one of the column, line, area, scatter, bubble, radar, doughnut, mixed, or stacked chart views.
 - Use **Results scope** to show the category summary, one or more topics, or both. Summary values stay visually distinct from topic values.
+- Use **Score banding** to snap displayed quality and relative-speed percentages to the nearest selected band. **None** keeps the calculated value; **Tens** uses 10-point steps; **15-point** uses 0, 15, 30, 45, 60, 75, 90, and 100; **Fifths**, **Quarters**, **Thirds**, and **Halves** use their named divisions of the 0–100 scale. Exactly one mode is active. Banding affects charts, tables, labels, and displayed winner calculations, but never changes scores stored in the benchmark JSON.
 - **Quality** uses final scored results. Numeric provisional results marked **needs review** stay available for review but are excluded from the default quality aggregates. **Speed** converts response time to a relative speed percentage, where the fastest displayed result is `100%`. Either metric or both may be shown.
 - Switch between average and median aggregation. The table uses the same selected scopes, metrics, and aggregation as the charts.
 - In the table, quality winners are bold dark red and speed winners are bold dark blue. Summary-column best values are underlined.
