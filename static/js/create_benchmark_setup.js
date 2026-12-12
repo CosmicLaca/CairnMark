@@ -9,6 +9,9 @@
             top_k: "[data-benchmark-top-k]",
             min_p: "[data-benchmark-min-p]",
         },
+        switchFields: {
+            more_variants: "[data-benchmark-more-variants]",
+        },
         createLog: "[data-benchmark-create-log]",
         saveButton: "[data-benchmark-save-settings]",
         message: "[data-benchmark-setup-message]",

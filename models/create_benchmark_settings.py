@@ -11,6 +11,7 @@ CREATE_BENCHMARK_DEFAULTS = {
     "top_p": 1.0,
     "top_k": 40,
     "min_p": 0.05,
+    "more_variants": False,
     "create_log": False,
     "use_lora": False,
     "tool_scope": [],
@@ -29,6 +30,7 @@ CREATE TABLE IF NOT EXISTS create_benchmark_settings (
     top_p REAL,
     top_k INTEGER,
     min_p REAL,
+    more_variants INTEGER NOT NULL DEFAULT 0,
     create_log INTEGER NOT NULL DEFAULT 0,
     use_lora INTEGER NOT NULL DEFAULT 0,
     tool_scope TEXT NOT NULL DEFAULT '[]',
@@ -108,6 +110,11 @@ class CreateBenchmarkSettingsRepository:
             self.store.execute(
                 "ALTER TABLE create_benchmark_settings ADD COLUMN tool_scope TEXT NOT NULL DEFAULT '[]'"
             )
+        if "more_variants" not in columns:
+            self.store.execute(
+                "ALTER TABLE create_benchmark_settings ADD COLUMN "
+                "more_variants INTEGER NOT NULL DEFAULT 0"
+            )
 
     def get(self):
         """Return saved creator settings or independent defaults."""
@@ -116,7 +123,8 @@ class CreateBenchmarkSettingsRepository:
         self._ensure_schema()
         row = self.store.fetch(
             """
-            SELECT temperature, top_p, top_k, min_p, create_log, use_lora, tool_scope
+            SELECT temperature, top_p, top_k, min_p, more_variants,
+                   create_log, use_lora, tool_scope
             FROM create_benchmark_settings WHERE id = 1
             """,
             one=True,
@@ -127,7 +135,7 @@ class CreateBenchmarkSettingsRepository:
             return defaults
         tool_scope = []
         try:
-            parsed = json.loads(row[6] or "[]")
+            parsed = json.loads(row[7] or "[]")
             if isinstance(parsed, list):
                 tool_scope = [str(item) for item in parsed if str(item).strip()]
         except (TypeError, json.JSONDecodeError):
@@ -137,8 +145,9 @@ class CreateBenchmarkSettingsRepository:
             "top_p": row[1],
             "top_k": row[2],
             "min_p": row[3],
-            "create_log": bool(row[4]),
-            "use_lora": bool(row[5]),
+            "more_variants": bool(row[4]),
+            "create_log": bool(row[5]),
+            "use_lora": bool(row[6]),
             "tool_scope": tool_scope,
             "tool_scope_saved": True,
         }
@@ -155,6 +164,7 @@ class CreateBenchmarkSettingsRepository:
             except (TypeError, ValueError) as error:
                 label = name.replace("_", " ").title()
                 raise ValueError(f"{label} is invalid.") from error
+        saved["more_variants"] = bool(values.get("more_variants", False))
         saved["create_log"] = bool(values.get("create_log", False))
         saved["use_lora"] = bool(values.get("use_lora", False))
         tool_scope = values.get("tool_scope", [])
@@ -165,13 +175,15 @@ class CreateBenchmarkSettingsRepository:
         self.store.execute(
             """
             INSERT INTO create_benchmark_settings (
-                id, temperature, top_p, top_k, min_p, create_log, use_lora, tool_scope
-            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?)
+                id, temperature, top_p, top_k, min_p, more_variants,
+                create_log, use_lora, tool_scope
+            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 temperature = excluded.temperature,
                 top_p = excluded.top_p,
                 top_k = excluded.top_k,
                 min_p = excluded.min_p,
+                more_variants = excluded.more_variants,
                 create_log = excluded.create_log,
                 use_lora = excluded.use_lora,
                 tool_scope = excluded.tool_scope,
@@ -179,7 +191,8 @@ class CreateBenchmarkSettingsRepository:
             """,
             (
                 saved["temperature"], saved["top_p"], saved["top_k"],
-                saved["min_p"], int(saved["create_log"]), int(saved["use_lora"]),
+                saved["min_p"], int(saved["more_variants"]),
+                int(saved["create_log"]), int(saved["use_lora"]),
                 json.dumps(saved["tool_scope"]),
             ),
         )

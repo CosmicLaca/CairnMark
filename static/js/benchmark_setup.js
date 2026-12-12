@@ -72,6 +72,12 @@
                 document.querySelector(selector),
             ])
         );
+        const switchFields = Object.fromEntries(
+            Object.entries(options.switchFields || {}).map(([name, selector]) => [
+                name,
+                document.querySelector(selector),
+            ])
+        );
         const seedSwitch = options.seedSwitch
             ? document.querySelector(options.seedSwitch)
             : null;
@@ -102,6 +108,9 @@
                     fields.seed.value = String(result.seed);
                 }
             }
+            Object.entries(switchFields).forEach(([name, control]) => {
+                result[name] = control?.getAttribute("aria-checked") === "true";
+            });
             result.create_log = Boolean(createLog?.checked);
             Object.entries(textFields).forEach(([name, input]) => {
                 result[name] = input?.value || "";
@@ -210,6 +219,12 @@
         seedSwitch?.addEventListener("click", () => {
             const enabled = seedSwitch.getAttribute("aria-checked") !== "true";
             seedSwitch.setAttribute("aria-checked", String(enabled));
+        });
+        Object.values(switchFields).forEach((control) => {
+            control?.addEventListener("click", () => {
+                const enabled = control.getAttribute("aria-checked") !== "true";
+                control.setAttribute("aria-checked", String(enabled));
+            });
         });
         const saveSettings = async () => {
             if (saveButton) saveButton.disabled = true;

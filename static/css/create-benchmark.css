@@ -15,6 +15,27 @@
 
 .benchmark-setup-message { min-height: 1.2em; margin: 0; }
 
+.benchmark-variant-control {
+    display: grid;
+    gap: 8px;
+    align-items: start;
+    padding-top: 4px;
+}
+
+.benchmark-variant-label {
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+}
+
+.benchmark-variant-control small {
+    color: #6f7c77;
+    font-size: 0.72rem;
+    line-height: 1.35;
+}
+
 .benchmark-title-row {
     display: flex;
     align-items: center;

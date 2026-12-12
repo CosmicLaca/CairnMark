@@ -1,9 +1,12 @@
 """Page context and category creation for the benchmark creator."""
 
 import json
+import random
 import re
 import secrets
+import unicodedata
 from datetime import datetime
+from difflib import SequenceMatcher
 
 from flask import (
     Response,
@@ -51,6 +54,10 @@ BENCHMARK_PAIR_FIELDS = (
     "key_points",
 )
 ANSWER_TYPES = ("open", "exact", "numeric", "code")
+ANSWER_TYPE_PROMPT_FILES = {
+    answer_type: f"create_benchmark-SYSTEM-{answer_type}.md"
+    for answer_type in ANSWER_TYPES
+}
 
 
 class BenchmarkGenerationError(Exception):
@@ -131,6 +138,7 @@ class CreateBenchmarkController:
         try:
             saved = {
                 **self._validate_parameters(data),
+                "more_variants": bool(data.get("more_variants", False)),
                 "create_log": bool(data.get("create_log", False)),
             }
             saved = self.settings.save(saved)
@@ -260,30 +268,169 @@ class CreateBenchmarkController:
         category,
         difficulty,
         topic,
-        desired_answer_types=None,
+        selected_answer_type="exact",
         allow_key_points=False,
+        previous_question=None,
     ):
         """Render the user prompt for one model-generated benchmark pair."""
-        desired_answer_types = desired_answer_types or list(ANSWER_TYPES)
-        key_points_instruction = (
-            "For an open answer, detailed long-form content may use and "
-            "populate the `key_points` list when useful, but it is optional. "
-            "Code answers should use functional `key_points`."
-            if allow_key_points
-            else "Do not create detailed long-form open responses. For open "
-            "answers, set `key_points` to an empty list. Code answers should "
-            "still use functional `key_points`."
-        )
+        if selected_answer_type == "code":
+            key_points_instruction = (
+                "Use concise, independently testable functional requirements "
+                "in `key_points`."
+            )
+        elif selected_answer_type == "open" and allow_key_points:
+            key_points_instruction = (
+                "Detailed long-form content may populate `key_points` when "
+                "useful, but it is optional."
+            )
+        else:
+            key_points_instruction = "Set `key_points` to an empty list."
+
+        previous_question_instruction = ""
+        if previous_question:
+            quoted_question = json.dumps(
+                str(previous_question),
+                ensure_ascii=False,
+            )
+            previous_question_instruction = (
+                f"The previous question was {quoted_question}. Create a "
+                "substantially different task with a different goal, data, "
+                "and solution approach."
+            )
+
         return (
             template.replace("{{category}}", category)
             .replace("{{difficulty_level}}", difficulty)
             .replace("{{user_topics}}", topic)
             .replace(
                 "{{desired_answer_types}}",
-                " and ".join(desired_answer_types),
+                f"`{selected_answer_type}`",
             )
+            .replace("{{selected_answer_type}}", selected_answer_type)
             .replace("{{desired_key_points}}", key_points_instruction)
+            .replace("{{previous_question}}", previous_question_instruction)
+            .replace("{{previous_questions}}", "")
+        ).rstrip()
+
+    @staticmethod
+    def _render_system_prompt(template, selected_answer_type, type_policy):
+        """Combine the editable common prompt with one answer-type policy."""
+        common = str(template or "").replace(
+            "{{selected_answer_type}}",
+            selected_answer_type,
+        ).rstrip()
+        policy = str(type_policy or "").strip()
+        return f"{common}\n\n{policy}".strip()
+
+    @staticmethod
+    def _answer_type_schedule(answer_types, count):
+        """Return a random, near-even schedule of enabled answer types."""
+        schedule = [
+            answer_types[index % len(answer_types)]
+            for index in range(count)
+        ]
+        random.SystemRandom().shuffle(schedule)
+        return schedule
+
+    @staticmethod
+    def _previous_requests_for_type(benchmarks, answer_type):
+        """Return accepted questions for one answer type in the active topic."""
+        return [
+            pair.get("request", "")
+            for pair in benchmarks
+            if (
+                isinstance(pair, dict)
+                and pair.get("answer_type") == answer_type
+            )
+        ]
+
+    @staticmethod
+    def _varied_generation_parameters(parameters, randomizer=None):
+        """Vary sampling narrowly without changing the user's saved values."""
+        varied = dict(parameters)
+        randomizer = randomizer or random.SystemRandom()
+        temperature = varied.get("temperature")
+        if temperature is not None:
+            temperature = float(temperature)
+            varied["temperature"] = round(
+                randomizer.uniform(
+                    max(0.0, temperature - 0.2),
+                    min(2.0, temperature + 0.5),
+                ),
+                4,
+            )
+        top_k = varied.get("top_k")
+        if top_k is not None and top_k > 0:
+            varied["top_k"] = max(
+                0,
+                min(200, int(top_k) + randomizer.randint(-10, 10)),
+            )
+        top_p = varied.get("top_p")
+        if top_p is not None:
+            varied["top_p"] = round(
+                max(0.0, min(1.0, float(top_p) + randomizer.uniform(-0.05, 0.05))),
+                4,
+            )
+        if varied.get("min_p") is not None:
+            varied["min_p"] = round(randomizer.uniform(0.0, 0.05), 4)
+        return varied
+
+    @staticmethod
+    def _normalize_question(value):
+        """Normalize a question for deterministic near-duplicate checks."""
+        value = unicodedata.normalize("NFKC", str(value or "")).casefold()
+        return " ".join(re.findall(r"\w+", value, flags=re.UNICODE))
+
+    @classmethod
+    def _question_repeats(cls, candidate, previous_requests):
+        """Return whether a question repeats or closely paraphrases one before it."""
+        return (
+            cls._matching_previous_question(candidate, previous_requests)
+            is not None
         )
+
+    @classmethod
+    def _matching_previous_question(cls, candidate, previous_requests):
+        """Return the closest prior question when it crosses duplicate limits."""
+        candidate_normalized = cls._normalize_question(candidate)
+        if not candidate_normalized:
+            return None
+        candidate_tokens = set(candidate_normalized.split())
+        closest_match = None
+        closest_similarity = -1.0
+        for previous in previous_requests or []:
+            previous_normalized = cls._normalize_question(previous)
+            if not previous_normalized:
+                continue
+            if candidate_normalized == previous_normalized:
+                return previous
+            previous_tokens = set(previous_normalized.split())
+            union = candidate_tokens | previous_tokens
+            token_similarity = (
+                len(candidate_tokens & previous_tokens) / len(union)
+                if union
+                else 0.0
+            )
+            sequence_similarity = SequenceMatcher(
+                None,
+                candidate_normalized,
+                previous_normalized,
+            ).ratio()
+            if (
+                min(len(candidate_tokens), len(previous_tokens)) >= 6
+                and (
+                    token_similarity >= 0.82
+                    or (
+                        token_similarity >= 0.65
+                        and sequence_similarity >= 0.82
+                    )
+                )
+            ):
+                similarity = max(token_similarity, sequence_similarity)
+                if similarity > closest_similarity:
+                    closest_match = previous
+                    closest_similarity = similarity
+        return closest_match
 
     @staticmethod
     def _validate_desired_answers(data):
@@ -351,6 +498,7 @@ class CreateBenchmarkController:
         value,
         desired_answer_types,
         allow_key_points,
+        previous_requests=None,
     ):
         """Return a retry reason when output violates the selected restrictions."""
         if not cls._is_benchmark_pair(value):
@@ -372,13 +520,24 @@ class CreateBenchmarkController:
                 "key_points must be an empty list because long-form answers "
                 "are disabled."
             )
+        if cls._question_repeats(value.get("request"), previous_requests or []):
+            return (
+                "The question repeats or closely paraphrases an earlier "
+                "question for this topic. Create a genuinely different task."
+            )
         return None
 
     @staticmethod
-    def _repair_pair_prompt(base_prompt, attempt, failure):
+    def _repair_pair_prompt(
+        base_prompt,
+        attempt,
+        failure,
+        selected_answer_type="exact",
+    ):
         """Add a compact structural correction after an invalid response."""
         schema = (
-            '{"request":"...","response":"...","answer_type":"exact",'
+            '{"request":"...","response":"...","answer_type":"'
+            f'{selected_answer_type}",'
             '"accepted_answers":[],"numeric_tolerance":null,'
             '"key_points":[]}'
         )
@@ -406,6 +565,9 @@ class CreateBenchmarkController:
 
         try:
             parameters = self._validate_parameters(data)
+            more_variants = data.get("more_variants", False)
+            if not isinstance(more_variants, bool):
+                raise ValueError("More variants setting is invalid.")
             desired_answer_types, allow_key_points = (
                 self._validate_desired_answers(data)
             )
@@ -491,6 +653,7 @@ class CreateBenchmarkController:
             "topics": filled_topics,
             "desired_answer_types": desired_answer_types,
             "allow_key_points": allow_key_points,
+            "more_variants": more_variants,
             "parameters": parameters,
             "extra_parameters": extra_parameters,
             "create_log": create_log,
@@ -614,6 +777,7 @@ class CreateBenchmarkController:
         topics,
         desired_answer_types,
         allow_key_points,
+        more_variants,
         parameters,
         extra_parameters,
         create_log,
@@ -622,7 +786,10 @@ class CreateBenchmarkController:
     ):
         """Generate individual pairs and assemble the final benchmark JSON."""
         tool_bindings = self._create_benchmark_tool_bindings(provider, tool_scope)
-        system_prompt = self._system_prompt_with_tools(system_prompt, tool_bindings)
+        type_policies = {
+            answer_type: read_prompt_template(filename)
+            for answer_type, filename in ANSWER_TYPE_PROMPT_FILES.items()
+        }
         document = []
         creation_log = {}
         character_count = 0
@@ -633,14 +800,32 @@ class CreateBenchmarkController:
             expected = self._pair_target(topic)
             benchmarks = []
             generations = []
+            type_schedule = self._answer_type_schedule(
+                desired_answer_types,
+                expected,
+            )
 
             for pair_number in range(1, expected + 1):
+                selected_answer_type = type_schedule[pair_number - 1]
+                previous_requests = self._previous_requests_for_type(
+                    benchmarks,
+                    selected_answer_type,
+                )
+                pair_system_prompt = self._render_system_prompt(
+                    system_prompt,
+                    selected_answer_type,
+                    type_policies[selected_answer_type],
+                )
+                pair_system_prompt = self._system_prompt_with_tools(
+                    pair_system_prompt,
+                    tool_bindings,
+                )
                 pair_prompt = self._render_pair_prompt(
                     user_prompt_template,
                     category,
                     difficulty,
                     topic_name,
-                    desired_answer_types,
+                    selected_answer_type,
                     allow_key_points,
                 )
                 parsed = None
@@ -648,13 +833,20 @@ class CreateBenchmarkController:
                 for attempt in range(1, PAIR_GENERATION_ATTEMPTS + 1):
                     content = ""
                     activity_characters = 0
-                    round_parameters = dict(parameters)
+                    round_parameters = (
+                        self._varied_generation_parameters(parameters)
+                        if more_variants
+                        else dict(parameters)
+                    )
                     round_parameters["seed"] = secrets.randbelow(4294967296)
                     try:
                         if tool_bindings:
                             from services.chat_tools import ChatToolService
                             messages = [
-                                {"role": "system", "content": system_prompt},
+                                {
+                                    "role": "system",
+                                    "content": pair_system_prompt,
+                                },
                                 {"role": "user", "content": attempt_prompt},
                             ]
                             tool_service = ChatToolService(self.service)
@@ -686,7 +878,7 @@ class CreateBenchmarkController:
                             for event in self.service.benchmark_generation_stream(
                                 provider,
                                 model,
-                                system_prompt,
+                                pair_system_prompt,
                                 attempt_prompt,
                                 **round_parameters,
                                 extra_parameters=extra_parameters,
@@ -725,8 +917,9 @@ class CreateBenchmarkController:
                     parsed = self._extract_json(content)
                     failure = self._pair_validation_error(
                         parsed,
-                        desired_answer_types,
+                        [selected_answer_type],
                         allow_key_points,
+                        previous_requests,
                     )
                     if failure is None:
                         break
@@ -746,10 +939,26 @@ class CreateBenchmarkController:
                             f"{PAIR_GENERATION_ATTEMPTS} failed attempts for "
                             f"'{topic_name}' pair {pair_number} of {expected}."
                         )
+                    matched_question = None
+                    if isinstance(parsed, dict):
+                        matched_question = self._matching_previous_question(
+                            parsed.get("request"),
+                            previous_requests,
+                        )
+                    retry_prompt = self._render_pair_prompt(
+                        user_prompt_template,
+                        category,
+                        difficulty,
+                        topic_name,
+                        selected_answer_type,
+                        allow_key_points,
+                        previous_question=matched_question,
+                    )
                     attempt_prompt = self._repair_pair_prompt(
-                        pair_prompt,
+                        retry_prompt,
                         attempt + 1,
                         failure,
+                        selected_answer_type,
                     )
 
                 benchmarks.append(parsed)
@@ -758,7 +967,10 @@ class CreateBenchmarkController:
                     request_body = {
                         "model": model,
                         "messages": [
-                            {"role": "system", "content": system_prompt},
+                            {
+                                "role": "system",
+                                "content": pair_system_prompt,
+                            },
                             {"role": "user", "content": attempt_prompt},
                         ],
                         **{
@@ -772,6 +984,7 @@ class CreateBenchmarkController:
                     }
                     generations.append(
                         {
+                            "selected_answer_type": selected_answer_type,
                             "request_body": request_body,
                             "raw_response": parsed,
                         }

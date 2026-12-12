@@ -357,6 +357,20 @@
     {{ benchmark_parameter("benchmark-top-p", "Top P", "Nucleus sampling threshold. 1.0 considers all tokens.", "top_p", benchmark_settings.top_p, "0.05", "0", "1") }}
     {{ benchmark_parameter("benchmark-top-k", "Top K", "Limits sampling to the K most likely tokens. 0 disables the limit.", "top_k", benchmark_settings.top_k, "1", "0", "200") }}
     {{ benchmark_parameter("benchmark-min-p", "Min P", "Minimum relative probability threshold; a common range is 0.0–0.1.", "min_p", benchmark_settings.min_p, "0.01", "0", "1") }}
+    <div class="benchmark-variant-control">
+      <span class="benchmark-variant-label">More variants</span>
+      <button
+        type="button"
+        class="chat-save-original-switch chat-search-switch"
+        data-benchmark-more-variants
+        role="switch"
+        aria-checked="{{ 'true' if benchmark_settings.more_variants else 'false' }}"
+        aria-label="Randomize sampling parameters for more variants"
+      >
+        <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
+      </button>
+      <small>Vary Temperature −0.2/+0.5, Top K ±10, Top P ±0.05, and Min P from 0–0.05 per attempt.</small>
+    </div>
   </div>
   </fieldset>
 
