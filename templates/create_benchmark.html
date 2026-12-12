@@ -378,7 +378,7 @@
       </div>
       <small data-benchmark-variation-summary>Ranges: Temperature {{ benchmark_settings.variation_temperature_min }}–{{ benchmark_settings.variation_temperature_max }}, Top K {{ benchmark_settings.variation_top_k_min }}–{{ benchmark_settings.variation_top_k_max }}, Top P {{ benchmark_settings.variation_top_p_min }}–{{ benchmark_settings.variation_top_p_max }}, Min P {{ benchmark_settings.variation_min_p_min }}–{{ benchmark_settings.variation_min_p_max }}.</small>
     </div>
-    {{ benchmark_parameter("benchmark-similarity-cutoff", "Similarity cutoff", "Retry when difflib similarity to an earlier question of the same answer type reaches this value.", "similarity_cutoff", benchmark_settings.similarity_cutoff, "0.1", "0.1", "1") }}
+    {{ benchmark_parameter("benchmark-similarity-cutoff", "Similarity cutoff", "Base retry threshold; CairnMark applies a small tested adjustment for each answer type.", "similarity_cutoff", "%.2f"|format(benchmark_settings.similarity_cutoff), "0.01", "0.1", "1") }}
   </div>
   </fieldset>
 

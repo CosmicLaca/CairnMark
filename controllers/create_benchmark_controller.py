@@ -79,6 +79,12 @@ PAIR_REPAIR_POLICIES = {
     "open": "schema_focused",
     "code": "global_novelty",
 }
+ANSWER_TYPE_SIMILARITY_OFFSETS = {
+    "exact": 0.0,
+    "numeric": 0.10,
+    "open": 0.0,
+    "code": 0.05,
+}
 VARIATION_TARGETS = {
     "numeric": (
         "Use a fully specified calculation with concrete input values.",
@@ -529,6 +535,12 @@ class CreateBenchmarkController:
             similarity_cutoff,
         )
         return question
+
+    @staticmethod
+    def _answer_type_similarity_cutoff(base_cutoff, answer_type):
+        """Return the calibrated cutoff for one generated answer type."""
+        offset = ANSWER_TYPE_SIMILARITY_OFFSETS.get(answer_type, 0.0)
+        return round(min(1.0, max(0.1, base_cutoff + offset)), 2)
 
     @classmethod
     def _closest_previous_question(
@@ -1485,6 +1497,17 @@ class CreateBenchmarkController:
                     )
                     self._normalize_code_payload(parsed)
                     self._normalize_accepted_answers(parsed)
+                    resolved_answer_type = (
+                        parsed.get("answer_type")
+                        if isinstance(parsed, dict)
+                        else selected_answer_type
+                    )
+                    active_similarity_cutoff = (
+                        self._answer_type_similarity_cutoff(
+                            similarity_cutoff,
+                            resolved_answer_type,
+                        )
+                    )
                     comparison_items = previous_items
                     if (
                         isinstance(parsed, dict)
@@ -1502,7 +1525,7 @@ class CreateBenchmarkController:
                         [selected_answer_type],
                         allow_key_points,
                         comparison_items,
-                        similarity_cutoff,
+                        active_similarity_cutoff,
                         all_previous_items,
                     )
                     if failure is None:
@@ -1548,7 +1571,7 @@ class CreateBenchmarkController:
                                 self._closest_previous_request(
                                     parsed,
                                     all_previous_items,
-                                    similarity_cutoff,
+                                    active_similarity_cutoff,
                                 )
                             )
                             if matched_item is not None:
@@ -1591,7 +1614,7 @@ class CreateBenchmarkController:
                                 ) = self._closest_previous_item(
                                     parsed,
                                     comparison_items,
-                                    similarity_cutoff,
+                                    active_similarity_cutoff,
                                 )
                         if matched_item is not None:
                             matched_question = matched_item.get("request")
@@ -1642,6 +1665,7 @@ class CreateBenchmarkController:
                                 "parameters": dict(round_parameters),
                                 "matched_question": matched_question,
                                 "similarity": matched_similarity,
+                                "similarity_cutoff": active_similarity_cutoff,
                                 "similarity_profile": matched_profile,
                             }
                         )
@@ -1662,7 +1686,9 @@ class CreateBenchmarkController:
                         similarity_fallback = {
                             "attempt": selected_candidate["attempt"],
                             "candidate_count": len(similarity_candidates),
-                            "similarity_cutoff": similarity_cutoff,
+                            "similarity_cutoff": selected_candidate[
+                                "similarity_cutoff"
+                            ],
                             "selected_similarity": round(
                                 selected_candidate["similarity"],
                                 4,
@@ -1719,7 +1745,7 @@ class CreateBenchmarkController:
                     if matched_question is not None:
                         retry_event.update(
                             {
-                                "similarity_cutoff": similarity_cutoff,
+                                "similarity_cutoff": active_similarity_cutoff,
                                 "question_similarity": round(
                                     matched_similarity,
                                     4,
