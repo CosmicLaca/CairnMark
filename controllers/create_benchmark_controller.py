@@ -1,5 +1,6 @@
 """Page context and category creation for the benchmark creator."""
 
+import ast
 import copy
 import json
 import random
@@ -248,29 +249,97 @@ class CreateBenchmarkController:
 
         return redirect(url_for("create_benchmark", category=choice))
 
+    @classmethod
+    def _unwrap_json_container(cls, value, depth=0):
+        """Unwrap one-item containers and JSON encoded as a string."""
+        if depth >= 3:
+            return value
+        if isinstance(value, str):
+            try:
+                decoded = json.loads(value.strip())
+            except (json.JSONDecodeError, TypeError, ValueError):
+                return value
+            if decoded == value:
+                return value
+            return cls._unwrap_json_container(decoded, depth + 1)
+        if isinstance(value, list) and len(value) == 1:
+            return cls._unwrap_json_container(value[0], depth + 1)
+        if isinstance(value, dict) and len(value) == 1:
+            if set(value) & set(BENCHMARK_PAIR_FIELDS):
+                return value
+            nested = cls._unwrap_json_container(
+                next(iter(value.values())),
+                depth + 1,
+            )
+            if isinstance(nested, dict) and (
+                set(nested) & set(BENCHMARK_PAIR_FIELDS)
+            ):
+                return nested
+        return value
+
     @staticmethod
-    def _extract_json(text):
-        """Return the first JSON value found in a model response."""
+    def _repair_json_punctuation(value):
+        """Repair conservative comma mistakes around known JSON fields."""
+        fields = "|".join(re.escape(field) for field in BENCHMARK_PAIR_FIELDS)
+        repaired = re.sub(
+            rf"([}}\]])([ \t]*\r?\n[ \t]*)(?=\"(?:{fields})\"\s*:)",
+            r"\1,\2",
+            str(value or ""),
+        )
+        repaired = re.sub(r",(\s*[}\]])", r"\1", repaired)
+        return repaired
+
+    @classmethod
+    def _decode_json_candidate(cls, value):
+        """Decode exact JSON, then one conservatively repaired variant."""
+        candidate = str(value or "").strip()
+        variants = [candidate]
+        repaired = cls._repair_json_punctuation(candidate)
+        if repaired != candidate:
+            variants.append(repaired)
+        for variant in variants:
+            try:
+                return cls._unwrap_json_container(json.loads(variant))
+            except (json.JSONDecodeError, TypeError, ValueError):
+                continue
+        return None
+
+    @classmethod
+    def _extract_json(cls, text):
+        """Return the benchmark JSON value found in a model response."""
         if not text:
             return None
         text = text.strip()
-        try:
-            return json.loads(text)
-        except (json.JSONDecodeError, ValueError):
-            pass
-        match = re.search(r"```(?:json)?\s*(.*?)```", text, re.DOTALL | re.IGNORECASE)
-        if match:
+        decoded = cls._decode_json_candidate(text)
+        if decoded is not None:
+            return decoded
+        for match in re.finditer(
+            r"```(?:json)?\s*(.*?)```",
+            text,
+            re.DOTALL | re.IGNORECASE,
+        ):
+            decoded = cls._decode_json_candidate(match.group(1))
+            if decoded is not None:
+                return decoded
+
+        structural_positions = [
+            index for index, char in enumerate(text) if char in "[{"
+        ]
+        first_position = (
+            structural_positions[0] if structural_positions else None
+        )
+        for index in structural_positions:
             try:
-                return json.loads(match.group(1).strip())
+                value, _end = json.JSONDecoder().raw_decode(text[index:])
             except (json.JSONDecodeError, ValueError):
-                pass
-        for index, char in enumerate(text):
-            if char in "[{":
-                try:
-                    value, _end = json.JSONDecoder().raw_decode(text[index:])
-                    return value
-                except (json.JSONDecodeError, ValueError):
-                    continue
+                continue
+            value = cls._unwrap_json_container(value)
+            if isinstance(value, dict) and (
+                set(value) & set(BENCHMARK_PAIR_FIELDS)
+            ):
+                return value
+            if index == first_position and isinstance(value, list):
+                return value
         return None
 
     @staticmethod
@@ -624,13 +693,15 @@ class CreateBenchmarkController:
             return None, None
         return closest, closest_profile
 
-    @staticmethod
-    def _apply_reference_code_type(value):
+    @classmethod
+    def _apply_reference_code_type(cls, value):
         """Force source-code references to use the code answer type."""
         if not isinstance(value, dict):
             return None
-        if not looks_like_primary_source_code(value.get("response")):
+        response = cls._strip_code_fence(value.get("response"))
+        if not looks_like_primary_source_code(response):
             return None
+        value["response"] = response
         original = value.get("answer_type")
         value["answer_type"] = "code"
         value["numeric_tolerance"] = None
@@ -646,6 +717,82 @@ class CreateBenchmarkController:
             flags=re.DOTALL,
         )
         return match.group(1).strip() if match else text
+
+    @staticmethod
+    def _clean_model_key(value):
+        """Remove common Markdown decoration from a model-produced JSON key."""
+        key = str(value or "").strip().strip("`").strip()
+        key = re.sub(r"^[-*\u2022]\s*", "", key)
+        return key.strip().strip("`").strip()
+
+    @classmethod
+    def _repair_pair_payload(cls, value):
+        """Apply deterministic schema repairs without inventing content."""
+        if not isinstance(value, dict):
+            return []
+        repairs = []
+
+        cleaned_items = []
+        cleaned_keys = set()
+        keys_changed = False
+        for key, item in value.items():
+            cleaned_key = cls._clean_model_key(key)
+            if not cleaned_key or cleaned_key in cleaned_keys:
+                return repairs
+            cleaned_keys.add(cleaned_key)
+            cleaned_items.append((cleaned_key, item))
+            keys_changed = keys_changed or cleaned_key != key
+        if keys_changed:
+            value.clear()
+            value.update(cleaned_items)
+            repairs.append("normalized decorated field names")
+
+        answer_type = value.get("answer_type")
+        if isinstance(answer_type, str):
+            normalized_type = answer_type.strip().strip("`\"'").casefold()
+            if normalized_type in ANSWER_TYPES and normalized_type != answer_type:
+                value["answer_type"] = normalized_type
+                repairs.append("normalized answer_type")
+
+        response = value.get("response")
+        if isinstance(response, (int, float)) and not isinstance(response, bool):
+            value["response"] = str(response)
+            repairs.append("converted scalar response to string")
+
+        for field in ("accepted_answers", "key_points"):
+            field_value = value.get(field)
+            if field_value is None:
+                value[field] = []
+                repairs.append(f"converted null {field} to a list")
+            elif isinstance(field_value, str):
+                stripped = field_value.strip()
+                value[field] = [stripped] if stripped else []
+                repairs.append(f"converted string {field} to a list")
+
+        tolerance = value.get("numeric_tolerance")
+        if isinstance(tolerance, str):
+            stripped = tolerance.strip().casefold()
+            if stripped in {"", "none", "null"}:
+                value["numeric_tolerance"] = None
+                repairs.append("converted null numeric_tolerance string")
+            else:
+                try:
+                    value["numeric_tolerance"] = float(stripped)
+                except ValueError:
+                    pass
+                else:
+                    repairs.append("converted numeric_tolerance to a number")
+        if (
+            value.get("answer_type") == "numeric"
+            and value.get("numeric_tolerance") is None
+            and re.search(
+                r"(?<!\w)[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
+                str(value.get("response") or ""),
+            )
+        ):
+            value["numeric_tolerance"] = 0
+            repairs.append("added exact numeric tolerance")
+        return repairs
 
     @classmethod
     def _promote_missing_response(cls, value):
@@ -687,7 +834,55 @@ class CreateBenchmarkController:
         return True
 
     @classmethod
-    def _normalize_code_payload(cls, value):
+    def _promote_invalid_typed_response(cls, value, topic=None):
+        """Replace an invalid numeric or code response with a valid alternative."""
+        if not isinstance(value, dict):
+            return False
+        answer_type = value.get("answer_type")
+        if answer_type not in {"numeric", "code"}:
+            return False
+        response = cls._strip_code_fence(value.get("response"))
+
+        def is_valid(candidate):
+            if answer_type == "numeric":
+                return bool(
+                    re.search(
+                        r"(?<!\w)[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
+                        candidate,
+                    )
+                )
+            if not looks_like_primary_source_code(candidate):
+                return False
+            if str(topic or "").strip().casefold() != "python":
+                return True
+            try:
+                ast.parse(candidate)
+            except (SyntaxError, ValueError):
+                return False
+            return True
+
+        if response and is_valid(response):
+            return False
+        accepted = value.get("accepted_answers")
+        if not isinstance(accepted, list) or any(
+            not isinstance(answer, str) for answer in accepted
+        ):
+            return False
+        for index, answer in enumerate(accepted):
+            cleaned = cls._strip_code_fence(answer)
+            if not cleaned or not is_valid(cleaned):
+                continue
+            value["response"] = cleaned
+            value["accepted_answers"] = [
+                alternative
+                for position, alternative in enumerate(accepted)
+                if position != index
+            ]
+            return True
+        return False
+
+    @classmethod
+    def _normalize_code_payload(cls, value, topic=None):
         """Store code references as raw source and discard prose alternatives."""
         if not isinstance(value, dict) or value.get("answer_type") != "code":
             return
@@ -697,12 +892,18 @@ class CreateBenchmarkController:
             not isinstance(answer, str) for answer in accepted
         ):
             return
-        value["accepted_answers"] = [
-            cleaned
-            for answer in accepted
-            if (cleaned := cls._strip_code_fence(answer))
-            and looks_like_primary_source_code(cleaned)
-        ]
+        normalized = []
+        for answer in accepted:
+            cleaned = cls._strip_code_fence(answer)
+            if not cleaned or not looks_like_primary_source_code(cleaned):
+                continue
+            if str(topic or "").strip().casefold() == "python":
+                try:
+                    ast.parse(cleaned)
+                except (SyntaxError, ValueError):
+                    continue
+            normalized.append(cleaned)
+        value["accepted_answers"] = normalized
 
     @staticmethod
     def _answer_identity(value):
@@ -872,7 +1073,7 @@ class CreateBenchmarkController:
         )
 
     @classmethod
-    def _pair_content_error(cls, value):
+    def _pair_content_error(cls, value, topic=None):
         """Return a retry reason for type-incompatible question content."""
         question = str(value.get("request") or "").strip()
         response = str(value.get("response") or "").strip()
@@ -927,6 +1128,14 @@ class CreateBenchmarkController:
                 "A code response must primarily contain executable source "
                 "code, not explanatory prose."
             )
+        if (
+            answer_type == "code"
+            and str(topic or "").strip().casefold() == "python"
+        ):
+            try:
+                ast.parse(response)
+            except (SyntaxError, ValueError):
+                return "A Python code response must be syntactically valid."
         return None
 
     @classmethod
@@ -938,6 +1147,7 @@ class CreateBenchmarkController:
         previous_items=None,
         similarity_cutoff=QUESTION_SIMILARITY_CUTOFF,
         all_previous_items=None,
+        topic=None,
     ):
         """Return a retry reason when output violates the selected restrictions."""
         if not cls._is_benchmark_pair(value):
@@ -978,10 +1188,10 @@ class CreateBenchmarkController:
             if (
                 isinstance(tolerance, bool)
                 or not isinstance(tolerance, (int, float))
-                or not 0.001 <= tolerance <= 0.05
+                or not 0 <= tolerance <= 0.05
             ):
                 return (
-                    "numeric_tolerance must be a number from 0.001 to 0.05 "
+                    "numeric_tolerance must be a number from 0 to 0.05 "
                     "for numeric answers."
                 )
         elif tolerance is not None:
@@ -997,7 +1207,7 @@ class CreateBenchmarkController:
                 "key_points must be an empty list because long-form answers "
                 "are disabled."
             )
-        content_error = cls._pair_content_error(value)
+        content_error = cls._pair_content_error(value, topic)
         if content_error is not None:
             return content_error
         if cls._matching_exact_request(value, all_previous_items or []):
@@ -1055,7 +1265,8 @@ class CreateBenchmarkController:
                 guidance = (
                     "Produce one self-contained calculation with concrete actual "
                     "inputs. Store the numeric answer as a string, use tolerance "
-                    "0.001 to 0.05, and do not substitute an example or upper "
+                    "0 for exact results or 0.001 to 0.05 otherwise, and do "
+                    "not substitute an example or upper "
                     "bound for an input."
                 )
             return (
@@ -1565,11 +1776,26 @@ class CreateBenchmarkController:
                     character_count += len(content)
                     raw_parsed = self._extract_json(content)
                     parsed = copy.deepcopy(raw_parsed)
-                    self._promote_missing_response(parsed)
+                    payload_repairs = self._repair_pair_payload(parsed)
+                    if self._promote_missing_response(parsed):
+                        payload_repairs.append(
+                            "promoted an accepted answer to response"
+                        )
+                    if attempt_record is not None and payload_repairs:
+                        attempt_record["payload_repairs"] = payload_repairs
                     original_answer_type = self._apply_reference_code_type(
                         parsed
                     )
-                    self._normalize_code_payload(parsed)
+                    if self._promote_invalid_typed_response(
+                        parsed,
+                        topic_name,
+                    ):
+                        payload_repairs.append(
+                            "promoted a valid typed alternative to response"
+                        )
+                        if attempt_record is not None:
+                            attempt_record["payload_repairs"] = payload_repairs
+                    self._normalize_code_payload(parsed, topic_name)
                     self._normalize_accepted_answers(parsed)
                     resolved_answer_type = (
                         parsed.get("answer_type")
@@ -1596,6 +1822,7 @@ class CreateBenchmarkController:
                         comparison_items,
                         active_similarity_cutoff,
                         all_previous_items,
+                        topic_name,
                     )
                     if failure is None:
                         accepted_candidate = True
