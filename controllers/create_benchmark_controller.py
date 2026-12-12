@@ -55,6 +55,7 @@ from services.response_guard import inspect_model_response
 
 PAIR_GENERATION_ATTEMPTS = 4
 SIMILARITY_FALLBACK_ATTEMPTS = 3
+SIMILARITY_FALLBACK_CEILING = 0.98
 QUESTION_SIMILARITY_CUTOFF = 0.8
 DUPLICATE_QUESTION_ERROR = (
     "The question repeats or closely paraphrases an earlier question for "
@@ -78,12 +79,6 @@ PAIR_REPAIR_POLICIES = {
     "numeric": "numeric_targeted",
     "open": "schema_focused",
     "code": "global_novelty",
-}
-ANSWER_TYPE_SIMILARITY_OFFSETS = {
-    "exact": 0.0,
-    "numeric": 0.10,
-    "open": 0.0,
-    "code": 0.05,
 }
 VARIATION_TARGETS = {
     "numeric": (
@@ -536,12 +531,6 @@ class CreateBenchmarkController:
         )
         return question
 
-    @staticmethod
-    def _answer_type_similarity_cutoff(base_cutoff, answer_type):
-        """Return the calibrated cutoff for one generated answer type."""
-        offset = ANSWER_TYPE_SIMILARITY_OFFSETS.get(answer_type, 0.0)
-        return round(min(1.0, max(0.1, base_cutoff + offset)), 2)
-
     @classmethod
     def _closest_previous_question(
         cls,
@@ -659,6 +648,45 @@ class CreateBenchmarkController:
         return match.group(1).strip() if match else text
 
     @classmethod
+    def _promote_missing_response(cls, value):
+        """Use a valid alternative when a model omits the primary response."""
+        if not isinstance(value, dict) or str(value.get("response") or "").strip():
+            return False
+        accepted = value.get("accepted_answers")
+        if not isinstance(accepted, list) or any(
+            not isinstance(answer, str) for answer in accepted
+        ):
+            return False
+
+        answer_type = str(value.get("answer_type") or "").casefold()
+        candidates = []
+        for index, answer in enumerate(accepted):
+            cleaned = cls._strip_code_fence(answer)
+            if not cleaned:
+                continue
+            if answer_type == "code" and not looks_like_primary_source_code(
+                cleaned
+            ):
+                continue
+            if answer_type == "numeric" and not re.search(
+                r"(?<!\w)[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
+                cleaned,
+            ):
+                continue
+            candidates.append((index, cleaned))
+
+        if not candidates:
+            return False
+        selected_index, response = candidates[0]
+        value["response"] = response
+        value["accepted_answers"] = [
+            answer
+            for index, answer in enumerate(accepted)
+            if index != selected_index
+        ]
+        return True
+
+    @classmethod
     def _normalize_code_payload(cls, value):
         """Store code references as raw source and discard prose alternatives."""
         if not isinstance(value, dict) or value.get("answer_type") != "code":
@@ -769,7 +797,15 @@ class CreateBenchmarkController:
         text = str(value or "")
         if re.search(r"```[^`]+```", text, flags=re.DOTALL):
             return True
-        if re.search(r"`[^`\n]+`", text):
+        inline_fragments = re.findall(r"`([^`\n]+)`", text)
+        if any(
+            re.search(
+                r"(?:\b(?:print|return|len|sum|min|max|range)\s*\(|"
+                r"[+*/%]|-{1,2}|==|!=|<=|>=|\[[^\]]*\]|\([^)]*\))",
+                fragment,
+            )
+            for fragment in inline_fragments
+        ):
             return True
         lines = text.splitlines()
         return len(lines) > 1 and looks_like_source_code(
@@ -781,13 +817,50 @@ class CreateBenchmarkController:
         """Return whether a calculation request supplies an actual input value."""
         text = unicodedata.normalize("NFKC", str(value or "")).casefold()
         text = re.sub(
-            r"\b(?:for example|e\.g\.)\b[^.!?]*(?:[.!?]|$)",
+            r"(?:\bfor example\b|\be\.g\.).*?"
+            r"(?:(?<!\d)[.!?]|[.!?](?!\d)|$)",
+            " ",
+            text,
+            flags=re.DOTALL,
+        )
+        text = re.sub(
+            r"\b(?:less than|below|under|at most|up to|maximum(?: of)?|"
+            r"minimum(?: of)?|no more than|not exceed(?:ing)?|"
+            r"(?:does|will) not exceed)\s*"
+            r"[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
             " ",
             text,
         )
         text = re.sub(
-            r"\b(?:less than|below|under|at most|up to|maximum(?: of)?|"
-            r"minimum(?: of)?)\s*[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
+            r"\b(?:tolerance|relative error|precision)\s*"
+            r"(?:of|=|:)?\s*[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
+            " ",
+            text,
+        )
+        text = re.sub(
+            r"\b(?:contains?|containing|has|with)\s+(?:exactly\s+)?"
+            r"\d+\s+(?:integers?|numbers?|elements?|items?|values?)\b|"
+            r"\b(?:list|array|collection|sequence)\s+of\s+"
+            r"(?:exactly\s+)?\d+\s+"
+            r"(?:integers?|numbers?|elements?|items?|values?)\b|"
+            r"\bexactly\s+\d+\s+"
+            r"(?:integers?|numbers?|elements?|items?|values?)\b",
+            " ",
+            text,
+        )
+        text = re.sub(
+            r"\b(?:use\s+(?:the\s+value\s+of\s+)?pi\s+as|"
+            r"pi\s+(?:is|=))\s*[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
+            " ",
+            text,
+        )
+        text = re.sub(
+            r"\brounded\s+to\s+(?:\w+|\d+)\s+decimal\s+places?",
+            " ",
+            text,
+        )
+        text = re.sub(
+            r"\breturn(?:ing|s)?\s+[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
             " ",
             text,
         )
@@ -1309,7 +1382,7 @@ class CreateBenchmarkController:
                     item
                     for item in all_previous_items
                     if item.get("answer_type") == selected_answer_type
-                ][-5:]
+                ]
                 pair_system_prompt = self._render_system_prompt(
                     system_prompt,
                     selected_answer_type,
@@ -1492,6 +1565,7 @@ class CreateBenchmarkController:
                     character_count += len(content)
                     raw_parsed = self._extract_json(content)
                     parsed = copy.deepcopy(raw_parsed)
+                    self._promote_missing_response(parsed)
                     original_answer_type = self._apply_reference_code_type(
                         parsed
                     )
@@ -1502,12 +1576,7 @@ class CreateBenchmarkController:
                         if isinstance(parsed, dict)
                         else selected_answer_type
                     )
-                    active_similarity_cutoff = (
-                        self._answer_type_similarity_cutoff(
-                            similarity_cutoff,
-                            resolved_answer_type,
-                        )
-                    )
+                    active_similarity_cutoff = similarity_cutoff
                     comparison_items = previous_items
                     if (
                         isinstance(parsed, dict)
@@ -1519,7 +1588,7 @@ class CreateBenchmarkController:
                             for item in all_previous_items
                             if item.get("answer_type")
                             == parsed.get("answer_type")
-                        ][-5:]
+                        ]
                     failure = self._pair_validation_error(
                         parsed,
                         [selected_answer_type],
@@ -1680,6 +1749,14 @@ class CreateBenchmarkController:
                                 candidate["attempt"],
                             ),
                         )
+                        if (
+                            selected_candidate["similarity"]
+                            >= SIMILARITY_FALLBACK_CEILING
+                        ):
+                            selected_candidate = None
+                    else:
+                        selected_candidate = None
+                    if selected_candidate is not None:
                         parsed = selected_candidate["parsed"]
                         attempt_prompt = selected_candidate["prompt"]
                         round_parameters = selected_candidate["parameters"]
