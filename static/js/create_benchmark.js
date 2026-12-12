@@ -705,11 +705,15 @@
                     setStatus(progressMessage(message), false, true);
                 } else if (message.type === "retry") {
                     const attempt = message.attempt || 1;
-                    const maximum = message.max_attempts || 3;
+                    const maximum = message.max_attempts || 4;
                     const pair = message.pair || 1;
                     const expected = message.expected || "?";
                     const detail = message.error || "Invalid model response.";
-                    const action = attempt < maximum ? " Retrying..." : " Aborting...";
+                    const action = attempt < maximum
+                        ? " Retrying..."
+                        : message.will_continue
+                            ? " Discarding this candidate and continuing..."
+                            : " Aborting...";
                     const answerType = message.answer_type
                         ? ` Answer type: ${message.answer_type}.`
                         : "";
@@ -724,6 +728,17 @@
                         `${detail}${answerType}${similarity} ${message.topic} pair ${pair} / ${expected}, failed attempt ${attempt} / ${maximum}.${action}`,
                         true,
                         attempt < maximum
+                    );
+                } else if (message.type === "candidate_discarded") {
+                    const pair = message.pair || 1;
+                    const expected = message.expected || "?";
+                    const detail = message.error || "Invalid model response.";
+                    setStatus(
+                        `${detail} Discarded after ${message.attempts || 4} attempts. `
+                        + `Generating a replacement for ${message.topic} pair ${pair} / ${expected}; `
+                        + "the discarded candidate does not count toward the requested total.",
+                        false,
+                        true
                     );
                 } else if (message.type === "similarity_fallback") {
                     const pair = message.pair || 1;

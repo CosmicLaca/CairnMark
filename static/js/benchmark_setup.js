@@ -115,6 +115,9 @@
             Object.entries(textFields).forEach(([name, input]) => {
                 result[name] = input?.value || "";
             });
+            if (typeof options.extraValues === "function") {
+                Object.assign(result, options.extraValues());
+            }
             if (options.includeModel) result.model = model?.value || "";
             return result;
         };

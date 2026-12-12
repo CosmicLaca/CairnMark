@@ -22,6 +22,7 @@ from flask import (
 
 from models.benchmark_metadata import BENCHMARK_METADATA
 from models.create_benchmark_settings import (
+    CREATE_BENCHMARK_DEFAULTS,
     CREATE_BENCHMARK_SETTINGS,
     CREATE_BENCHMARK_TOPICS,
 )
@@ -53,7 +54,8 @@ from services.model_providers import (
 from services.response_guard import inspect_model_response
 
 
-PAIR_GENERATION_ATTEMPTS = 3
+PAIR_GENERATION_ATTEMPTS = 4
+SIMILARITY_FALLBACK_ATTEMPTS = 3
 QUESTION_SIMILARITY_CUTOFF = 0.8
 DUPLICATE_QUESTION_ERROR = (
     "The question repeats or closely paraphrases an earlier question for "
@@ -179,6 +181,7 @@ class CreateBenchmarkController:
             saved = {
                 **self._validate_parameters(data),
                 "similarity_cutoff": self._validate_similarity_cutoff(data),
+                **self._validate_variation_ranges(data),
                 "more_variants": bool(data.get("more_variants", False)),
                 "create_log": bool(data.get("create_log", False)),
             }
@@ -318,6 +321,42 @@ class CreateBenchmarkController:
         return value
 
     @staticmethod
+    def _validate_variation_ranges(data):
+        """Return validated absolute ranges for varied sampling parameters."""
+        definitions = {
+            "temperature": (float, 0, 2),
+            "top_p": (float, 0, 1),
+            "top_k": (int, 0, 200),
+            "min_p": (float, 0, 1),
+        }
+        cleaned = {}
+        for name, (converter, allowed_minimum, allowed_maximum) in definitions.items():
+            values = []
+            for boundary in ("min", "max"):
+                field = f"variation_{name}_{boundary}"
+                value = data.get(field, CREATE_BENCHMARK_DEFAULTS[field])
+                try:
+                    value = converter(value)
+                except (TypeError, ValueError) as error:
+                    raise ValueError(
+                        f"{name.replace('_', ' ').title()} {boundary} must be "
+                        "a valid number."
+                    ) from error
+                if value < allowed_minimum or value > allowed_maximum:
+                    raise ValueError(
+                        f"{name.replace('_', ' ').title()} {boundary} must be "
+                        f"between {allowed_minimum} and {allowed_maximum}."
+                    )
+                cleaned[field] = value
+                values.append(value)
+            if values[0] > values[1]:
+                raise ValueError(
+                    f"{name.replace('_', ' ').title()} minimum cannot exceed "
+                    "its maximum."
+                )
+        return cleaned
+
+    @staticmethod
     def _render_pair_prompt(
         template,
         category,
@@ -415,34 +454,27 @@ class CreateBenchmarkController:
         return schedule
 
     @staticmethod
-    def _varied_generation_parameters(parameters, randomizer=None):
-        """Vary sampling narrowly without changing the user's saved values."""
+    def _varied_generation_parameters(
+        parameters,
+        variation_ranges=None,
+        randomizer=None,
+    ):
+        """Sample absolute configured ranges without changing saved values."""
         varied = dict(parameters)
         randomizer = randomizer or random.SystemRandom()
-        temperature = varied.get("temperature")
-        if temperature is not None:
-            temperature = float(temperature)
-            varied["temperature"] = round(
-                randomizer.uniform(
-                    max(0.0, temperature - 0.2),
-                    min(2.0, temperature + 0.5),
-                ),
-                4,
-            )
-        top_k = varied.get("top_k")
-        if top_k is not None and top_k > 0:
-            varied["top_k"] = max(
-                0,
-                min(200, int(top_k) + randomizer.randint(-10, 10)),
-            )
-        top_p = varied.get("top_p")
-        if top_p is not None:
-            varied["top_p"] = round(
-                max(0.0, min(1.0, float(top_p) + randomizer.uniform(-0.05, 0.05))),
-                4,
-            )
-        if varied.get("min_p") is not None:
-            varied["min_p"] = round(randomizer.uniform(0.0, 0.05), 4)
+        ranges = variation_ranges or {
+            name: CREATE_BENCHMARK_DEFAULTS[name]
+            for name in CREATE_BENCHMARK_DEFAULTS
+            if name.startswith("variation_")
+        }
+        for name in ("temperature", "top_p", "min_p"):
+            minimum = float(ranges[f"variation_{name}_min"])
+            maximum = float(ranges[f"variation_{name}_max"])
+            varied[name] = round(randomizer.uniform(minimum, maximum), 4)
+        varied["top_k"] = randomizer.randint(
+            int(ranges["variation_top_k_min"]),
+            int(ranges["variation_top_k_max"]),
+        )
         return varied
 
     @staticmethod
@@ -924,6 +956,7 @@ class CreateBenchmarkController:
         try:
             parameters = self._validate_parameters(data)
             similarity_cutoff = self._validate_similarity_cutoff(data)
+            variation_ranges = self._validate_variation_ranges(data)
             more_variants = data.get("more_variants", False)
             if not isinstance(more_variants, bool):
                 raise ValueError("More variants setting is invalid.")
@@ -1014,6 +1047,7 @@ class CreateBenchmarkController:
             "allow_key_points": allow_key_points,
             "more_variants": more_variants,
             "similarity_cutoff": similarity_cutoff,
+            "variation_ranges": variation_ranges,
             "parameters": parameters,
             "extra_parameters": extra_parameters,
             "create_log": create_log,
@@ -1142,6 +1176,7 @@ class CreateBenchmarkController:
         parameters,
         extra_parameters,
         create_log,
+        variation_ranges=None,
         use_saved_lora=None,
         tool_scope=None,
     ):
@@ -1191,9 +1226,16 @@ class CreateBenchmarkController:
                 type_schedule
             )
 
-            for pair_number in range(1, expected + 1):
+            pair_number = 1
+            discarded_candidates = 0
+            while pair_number <= expected:
                 selected_answer_type = type_schedule[pair_number - 1]
-                variation_target = variation_schedule[pair_number - 1]
+                base_variation_target = variation_schedule[pair_number - 1]
+                target_pool = VARIATION_TARGETS[selected_answer_type]
+                target_offset = target_pool.index(base_variation_target)
+                variation_target = target_pool[
+                    (target_offset + discarded_candidates) % len(target_pool)
+                ]
                 all_previous_items = list(benchmarks)
                 previous_items = [
                     item
@@ -1222,9 +1264,12 @@ class CreateBenchmarkController:
                 attempt_prompt = pair_prompt
                 similarity_candidates = []
                 similarity_fallback = None
+                accepted_candidate = False
                 generation_entry = None
                 if create_log:
                     generation_entry = {
+                        "pair": pair_number,
+                        "candidate": discarded_candidates + 1,
                         "selected_answer_type": selected_answer_type,
                         "resolved_answer_type": None,
                         "variation_target": variation_target,
@@ -1242,7 +1287,10 @@ class CreateBenchmarkController:
                     content = ""
                     activity_characters = 0
                     round_parameters = (
-                        self._varied_generation_parameters(parameters)
+                        self._varied_generation_parameters(
+                            parameters,
+                            variation_ranges,
+                        )
                         if more_variants
                         else dict(parameters)
                     )
@@ -1401,6 +1449,7 @@ class CreateBenchmarkController:
                         all_previous_items,
                     )
                     if failure is None:
+                        accepted_candidate = True
                         if attempt_record is not None:
                             attempt_record.update(
                                 {
@@ -1563,7 +1612,7 @@ class CreateBenchmarkController:
                             }
                         )
                     if (
-                        attempt == PAIR_GENERATION_ATTEMPTS
+                        attempt >= SIMILARITY_FALLBACK_ATTEMPTS
                         and similarity_candidates
                     ):
                         selected_candidate = min(
@@ -1620,6 +1669,7 @@ class CreateBenchmarkController:
                             "answer_type": selected_answer_type,
                             **similarity_fallback,
                         }
+                        accepted_candidate = True
                         break
                     retry_event = {
                         "type": "retry",
@@ -1630,6 +1680,7 @@ class CreateBenchmarkController:
                         "attempt": attempt,
                         "max_attempts": PAIR_GENERATION_ATTEMPTS,
                         "error": failure,
+                        "will_continue": attempt == PAIR_GENERATION_ATTEMPTS,
                     }
                     if matched_question is not None:
                         retry_event.update(
@@ -1643,11 +1694,27 @@ class CreateBenchmarkController:
                         )
                     yield retry_event
                     if attempt == PAIR_GENERATION_ATTEMPTS:
-                        raise BenchmarkGenerationError(
-                            f"{failure} Aborted after "
-                            f"{PAIR_GENERATION_ATTEMPTS} failed attempts for "
-                            f"'{topic_name}' pair {pair_number} of {expected}."
-                        )
+                        if generation_entry is not None:
+                            generation_entry.update(
+                                {
+                                    "status": "discarded",
+                                    "final_validation_error": failure,
+                                }
+                            )
+                            self.repository.save_json_log(
+                                log_filename,
+                                creation_log,
+                            )
+                        yield {
+                            "type": "candidate_discarded",
+                            "topic": topic_name,
+                            "pair": pair_number,
+                            "expected": expected,
+                            "answer_type": selected_answer_type,
+                            "attempts": PAIR_GENERATION_ATTEMPTS,
+                            "error": failure,
+                        }
+                        break
                     retry_prompt = self._render_pair_prompt(
                         user_prompt_template,
                         category,
@@ -1664,6 +1731,10 @@ class CreateBenchmarkController:
                         failure,
                         selected_answer_type,
                     )
+
+                if not accepted_candidate:
+                    discarded_candidates += 1
+                    continue
 
                 benchmarks.append(parsed)
 
@@ -1748,6 +1819,8 @@ class CreateBenchmarkController:
                     "filename": filename,
                     "log_filename": log_filename,
                 }
+                pair_number += 1
+                discarded_candidates = 0
 
             topics_done += 1
 

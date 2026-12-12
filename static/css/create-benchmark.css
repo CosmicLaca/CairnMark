@@ -22,6 +22,45 @@
     padding-top: 4px;
 }
 
+.benchmark-variant-heading,
+.benchmark-variant-actions {
+    display: flex;
+    align-items: center;
+}
+
+.benchmark-variant-heading {
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.benchmark-variant-actions {
+    gap: 8px;
+}
+
+.benchmark-variant-settings-button {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    padding: 0;
+    color: #315d54;
+    border: 1px solid rgba(49, 93, 84, 0.3);
+    border-radius: 50%;
+    background: rgba(111, 214, 195, 0.1);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9rem;
+    transition: color var(--motion), border-color var(--motion), background var(--motion), transform var(--motion);
+}
+
+.benchmark-variant-settings-button:hover,
+.benchmark-variant-settings-button:focus-visible {
+    color: var(--sidebar);
+    border-color: rgba(37, 107, 96, 0.58);
+    background: rgba(111, 214, 195, 0.22);
+    transform: rotate(18deg);
+}
+
 .benchmark-variant-label {
     color: var(--ink);
     font-size: 0.78rem;
@@ -34,6 +73,67 @@
     color: #6f7c77;
     font-size: 0.72rem;
     line-height: 1.35;
+}
+
+.benchmark-variation-modal .modal-content {
+    width: min(720px, calc(100vw - 32px));
+}
+
+.benchmark-variation-modal .modal-header > div {
+    display: grid;
+    gap: 4px;
+}
+
+.benchmark-variation-modal .modal-header p {
+    margin: 0;
+}
+
+.benchmark-variation-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.benchmark-variation-range {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 2px 10px 2px 2px;
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.benchmark-variation-range legend {
+    grid-column: 1 / -1;
+    padding: 0 4px;
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.benchmark-variation-range label {
+    display: grid;
+    gap: 5px;
+    color: #64716c;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.benchmark-variation-range input {
+    min-width: 0;
+}
+
+.benchmark-variation-error {
+    min-height: 1.3em;
+    margin: 10px 0 0;
+    color: #b04a39;
+}
+
+@media (max-width: 620px) {
+    .benchmark-variation-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .benchmark-title-row {

@@ -358,18 +358,25 @@
     {{ benchmark_parameter("benchmark-top-k", "Top K", "Limits sampling to the K most likely tokens. 0 disables the limit.", "top_k", benchmark_settings.top_k, "1", "0", "200") }}
     {{ benchmark_parameter("benchmark-min-p", "Min P", "Minimum relative probability threshold; a common range is 0.0–0.1.", "min_p", benchmark_settings.min_p, "0.01", "0", "1") }}
     <div class="benchmark-variant-control">
-      <span class="benchmark-variant-label">More variants</span>
-      <button
-        type="button"
-        class="chat-save-original-switch chat-search-switch"
-        data-benchmark-more-variants
-        role="switch"
-        aria-checked="{{ 'true' if benchmark_settings.more_variants else 'false' }}"
-        aria-label="Randomize sampling parameters for more variants"
-      >
-        <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
-      </button>
-      <small>Vary Temperature −0.2/+0.5, Top K ±10, Top P ±0.05, and Min P from 0–0.05 per attempt.</small>
+      <div class="benchmark-variant-heading">
+        <span class="benchmark-variant-label">More variants</span>
+        <div class="benchmark-variant-actions">
+          <button
+            type="button"
+            class="chat-save-original-switch chat-search-switch"
+            data-benchmark-more-variants
+            role="switch"
+            aria-checked="{{ 'true' if benchmark_settings.more_variants else 'false' }}"
+            aria-label="Randomize sampling parameters for more variants"
+          >
+            <span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>
+          </button>
+          <button type="button" class="benchmark-variant-settings-button" data-benchmark-variation-open aria-label="Configure random parameter ranges" title="Configure random parameter ranges">
+            <span aria-hidden="true">⚙</span>
+          </button>
+        </div>
+      </div>
+      <small data-benchmark-variation-summary>Ranges: Temperature {{ benchmark_settings.variation_temperature_min }}–{{ benchmark_settings.variation_temperature_max }}, Top K {{ benchmark_settings.variation_top_k_min }}–{{ benchmark_settings.variation_top_k_max }}, Top P {{ benchmark_settings.variation_top_p_min }}–{{ benchmark_settings.variation_top_p_max }}, Min P {{ benchmark_settings.variation_min_p_min }}–{{ benchmark_settings.variation_min_p_max }}.</small>
     </div>
     {{ benchmark_parameter("benchmark-similarity-cutoff", "Similarity cutoff", "Retry when difflib similarity to an earlier question of the same answer type reaches this value.", "similarity_cutoff", benchmark_settings.similarity_cutoff, "0.1", "0.1", "1") }}
   </div>
@@ -395,6 +402,46 @@
   </div>
   <p class="field-hint benchmark-setup-message" data-benchmark-setup-message role="status"></p>
 </aside>
+</div>
+
+<div class="modal benchmark-variation-modal" data-benchmark-variation-modal hidden role="dialog" aria-modal="true" aria-labelledby="benchmark-variation-title">
+  <div class="modal-content">
+    <header class="modal-header">
+      <div>
+        <span class="modal-eyebrow">More variants</span>
+        <h2 id="benchmark-variation-title">Random parameter ranges</h2>
+        <p class="field-hint">Each generation attempt samples one value between the configured minimum and maximum.</p>
+      </div>
+      <button type="button" class="close-modal-button" data-benchmark-variation-cancel aria-label="Close">&times;</button>
+    </header>
+    <div class="modal-body">
+      <div class="benchmark-variation-grid">
+        {% for name, label, step, minimum, maximum in [
+          ('temperature', 'Temperature', '0.05', '0', '2'),
+          ('top_k', 'Top K', '1', '0', '200'),
+          ('top_p', 'Top P', '0.01', '0', '1'),
+          ('min_p', 'Min P', '0.01', '0', '1')
+        ] %}
+          <fieldset class="benchmark-variation-range">
+            <legend>{{ label }}</legend>
+            <label>
+              <span>Minimum</span>
+              <input type="number" step="{{ step }}" min="{{ minimum }}" max="{{ maximum }}" value="{{ benchmark_settings['variation_' ~ name ~ '_min'] }}" data-benchmark-variation-range="variation_{{ name }}_min">
+            </label>
+            <label>
+              <span>Maximum</span>
+              <input type="number" step="{{ step }}" min="{{ minimum }}" max="{{ maximum }}" value="{{ benchmark_settings['variation_' ~ name ~ '_max'] }}" data-benchmark-variation-range="variation_{{ name }}_max">
+            </label>
+          </fieldset>
+        {% endfor %}
+      </div>
+      <p class="field-hint benchmark-variation-error" data-benchmark-variation-error role="alert"></p>
+    </div>
+    <footer class="modal-footer">
+      <button type="button" class="modal-cancel-button" data-benchmark-variation-cancel>Cancel</button>
+      <button type="button" class="modal-save-button" data-benchmark-variation-save><span aria-hidden="true">✓</span> Save</button>
+    </footer>
+  </div>
 </div>
 
 <div class="modal more-params-modal" data-benchmark-more-modal hidden role="dialog" aria-modal="true" aria-labelledby="benchmark-more-title">

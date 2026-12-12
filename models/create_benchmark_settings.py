@@ -13,6 +13,14 @@ CREATE_BENCHMARK_DEFAULTS = {
     "min_p": 0.05,
     "similarity_cutoff": 0.8,
     "more_variants": False,
+    "variation_temperature_min": 0.55,
+    "variation_temperature_max": 1.3,
+    "variation_top_p_min": 0.75,
+    "variation_top_p_max": 1.0,
+    "variation_top_k_min": 20,
+    "variation_top_k_max": 90,
+    "variation_min_p_min": 0.0,
+    "variation_min_p_max": 0.12,
     "create_log": False,
     "use_lora": False,
     "tool_scope": [],
@@ -23,7 +31,26 @@ _NUMERIC_FIELDS = {
     "top_k": int,
     "min_p": float,
     "similarity_cutoff": float,
+    "variation_temperature_min": float,
+    "variation_temperature_max": float,
+    "variation_top_p_min": float,
+    "variation_top_p_max": float,
+    "variation_top_k_min": int,
+    "variation_top_k_max": int,
+    "variation_min_p_min": float,
+    "variation_min_p_max": float,
 }
+
+VARIATION_RANGE_FIELDS = (
+    "variation_temperature_min",
+    "variation_temperature_max",
+    "variation_top_p_min",
+    "variation_top_p_max",
+    "variation_top_k_min",
+    "variation_top_k_max",
+    "variation_min_p_min",
+    "variation_min_p_max",
+)
 
 SETTINGS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS create_benchmark_settings (
@@ -34,6 +61,14 @@ CREATE TABLE IF NOT EXISTS create_benchmark_settings (
     min_p REAL,
     similarity_cutoff REAL NOT NULL DEFAULT 0.8,
     more_variants INTEGER NOT NULL DEFAULT 0,
+    variation_temperature_min REAL NOT NULL DEFAULT 0.55,
+    variation_temperature_max REAL NOT NULL DEFAULT 1.3,
+    variation_top_p_min REAL NOT NULL DEFAULT 0.75,
+    variation_top_p_max REAL NOT NULL DEFAULT 1.0,
+    variation_top_k_min INTEGER NOT NULL DEFAULT 20,
+    variation_top_k_max INTEGER NOT NULL DEFAULT 90,
+    variation_min_p_min REAL NOT NULL DEFAULT 0.0,
+    variation_min_p_max REAL NOT NULL DEFAULT 0.12,
     create_log INTEGER NOT NULL DEFAULT 0,
     use_lora INTEGER NOT NULL DEFAULT 0,
     tool_scope TEXT NOT NULL DEFAULT '[]',
@@ -123,6 +158,15 @@ class CreateBenchmarkSettingsRepository:
                 "ALTER TABLE create_benchmark_settings ADD COLUMN "
                 "similarity_cutoff REAL NOT NULL DEFAULT 0.8"
             )
+        for name in VARIATION_RANGE_FIELDS:
+            if name in columns:
+                continue
+            default = CREATE_BENCHMARK_DEFAULTS[name]
+            column_type = "INTEGER" if "top_k" in name else "REAL"
+            self.store.execute(
+                "ALTER TABLE create_benchmark_settings ADD COLUMN "
+                f"{name} {column_type} NOT NULL DEFAULT {default}"
+            )
 
     def get(self):
         """Return saved creator settings or independent defaults."""
@@ -132,7 +176,11 @@ class CreateBenchmarkSettingsRepository:
         row = self.store.fetch(
             """
             SELECT temperature, top_p, top_k, min_p, similarity_cutoff,
-                   more_variants, create_log, use_lora, tool_scope
+                   more_variants, create_log, use_lora, tool_scope,
+                   variation_temperature_min, variation_temperature_max,
+                   variation_top_p_min, variation_top_p_max,
+                   variation_top_k_min, variation_top_k_max,
+                   variation_min_p_min, variation_min_p_max
             FROM create_benchmark_settings WHERE id = 1
             """,
             one=True,
@@ -159,6 +207,14 @@ class CreateBenchmarkSettingsRepository:
             "use_lora": bool(row[7]),
             "tool_scope": tool_scope,
             "tool_scope_saved": True,
+            "variation_temperature_min": row[9],
+            "variation_temperature_max": row[10],
+            "variation_top_p_min": row[11],
+            "variation_top_p_max": row[12],
+            "variation_top_k_min": row[13],
+            "variation_top_k_max": row[14],
+            "variation_min_p_min": row[15],
+            "variation_min_p_max": row[16],
         }
 
     def save(self, values):
@@ -185,8 +241,12 @@ class CreateBenchmarkSettingsRepository:
             """
             INSERT INTO create_benchmark_settings (
                 id, temperature, top_p, top_k, min_p, similarity_cutoff,
-                more_variants, create_log, use_lora, tool_scope
-            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                more_variants, create_log, use_lora, tool_scope,
+                variation_temperature_min, variation_temperature_max,
+                variation_top_p_min, variation_top_p_max,
+                variation_top_k_min, variation_top_k_max,
+                variation_min_p_min, variation_min_p_max
+            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 temperature = excluded.temperature,
                 top_p = excluded.top_p,
@@ -194,6 +254,14 @@ class CreateBenchmarkSettingsRepository:
                 min_p = excluded.min_p,
                 similarity_cutoff = excluded.similarity_cutoff,
                 more_variants = excluded.more_variants,
+                variation_temperature_min = excluded.variation_temperature_min,
+                variation_temperature_max = excluded.variation_temperature_max,
+                variation_top_p_min = excluded.variation_top_p_min,
+                variation_top_p_max = excluded.variation_top_p_max,
+                variation_top_k_min = excluded.variation_top_k_min,
+                variation_top_k_max = excluded.variation_top_k_max,
+                variation_min_p_min = excluded.variation_min_p_min,
+                variation_min_p_max = excluded.variation_min_p_max,
                 create_log = excluded.create_log,
                 use_lora = excluded.use_lora,
                 tool_scope = excluded.tool_scope,
@@ -205,6 +273,14 @@ class CreateBenchmarkSettingsRepository:
                 int(saved["more_variants"]),
                 int(saved["create_log"]), int(saved["use_lora"]),
                 json.dumps(saved["tool_scope"]),
+                saved["variation_temperature_min"],
+                saved["variation_temperature_max"],
+                saved["variation_top_p_min"],
+                saved["variation_top_p_max"],
+                saved["variation_top_k_min"],
+                saved["variation_top_k_max"],
+                saved["variation_min_p_min"],
+                saved["variation_min_p_max"],
             ),
         )
         return saved
