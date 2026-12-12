@@ -40,6 +40,7 @@ from services.benchmark_novelty import (
     closest_item,
     concept_similarity,
     intent_similarity,
+    looks_like_primary_source_code,
     looks_like_source_code,
     request_fingerprint,
 )
@@ -70,6 +71,32 @@ ANSWER_TYPES = ("open", "exact", "numeric", "code")
 ANSWER_TYPE_PROMPT_FILES = {
     answer_type: f"create_benchmark-SYSTEM-{answer_type}.md"
     for answer_type in ANSWER_TYPES
+}
+VARIATION_TARGETS = {
+    "numeric": (
+        "Use a fully specified calculation with concrete input values.",
+        "Use an estimated quantity with explicit units and assumptions.",
+        "Use the numeric output of a complete expression or code snippet.",
+        "Use a count, size, rate, or probability with all required context.",
+    ),
+    "exact": (
+        "Ask for one determinate identifier, term, exception, or API name.",
+        "Ask for the exact output of a complete example in the question.",
+        "Use a concrete classification or boolean result for a specified case.",
+        "Ask for one exact formula or symbolic result needing no explanation.",
+    ),
+    "open": (
+        "Ask for a focused explanation of a mechanism or cause.",
+        "Ask for a comparison of trade-offs in a specific scenario.",
+        "Ask for analysis of a concrete situation and its consequences.",
+        "Ask for a concise design justification including limitations.",
+    ),
+    "code": (
+        "Request a data transformation with explicit input and output rules.",
+        "Request validation or parsing with defined error behavior.",
+        "Request an algorithm with concrete constraints and edge cases.",
+        "Request stateful behavior or composition of reusable components.",
+    ),
 }
 
 
@@ -299,6 +326,7 @@ class CreateBenchmarkController:
         selected_answer_type="exact",
         allow_key_points=False,
         previous_question=None,
+        variation_target=None,
     ):
         """Render the user prompt for one model-generated benchmark pair."""
         if selected_answer_type == "code":
@@ -326,6 +354,7 @@ class CreateBenchmarkController:
             )
 
         json_instruction = "Return only the six-field JSON object."
+        has_variation_placeholder = "{{variation_target}}" in template
         rendered = (
             template.replace("{{category}}", category)
             .replace("{{difficulty_level}}", difficulty)
@@ -338,7 +367,10 @@ class CreateBenchmarkController:
             .replace("{{desired_key_points}}", key_points_instruction)
             .replace("{{previous_question}}", previous_question_instruction)
             .replace("{{previous_questions}}", "")
+            .replace("{{variation_target}}", str(variation_target or ""))
         )
+        if variation_target and not has_variation_placeholder:
+            rendered = f"{rendered.rstrip()}\n\n{variation_target}"
         rendered = rendered.replace(json_instruction, "").strip()
         return f"{rendered}\n\n{json_instruction}"
 
@@ -361,6 +393,25 @@ class CreateBenchmarkController:
             cycle = list(answer_types)
             randomizer.shuffle(cycle)
             schedule.extend(cycle[:count - len(schedule)])
+        return schedule
+
+    @staticmethod
+    def _variation_target_schedule(type_schedule, randomizer=None):
+        """Return rotating, locally selected task-shape cues by answer type."""
+        randomizer = randomizer or random.SystemRandom()
+        pools = {}
+        positions = {}
+        schedule = []
+        for answer_type in type_schedule:
+            if answer_type not in pools or positions[answer_type] >= len(
+                pools[answer_type]
+            ):
+                pool = list(VARIATION_TARGETS[answer_type])
+                randomizer.shuffle(pool)
+                pools[answer_type] = pool
+                positions[answer_type] = 0
+            schedule.append(pools[answer_type][positions[answer_type]])
+            positions[answer_type] += 1
         return schedule
 
     @staticmethod
@@ -566,7 +617,7 @@ class CreateBenchmarkController:
         """Force source-code references to use the code answer type."""
         if not isinstance(value, dict):
             return None
-        if not looks_like_source_code(value.get("response")):
+        if not looks_like_primary_source_code(value.get("response")):
             return None
         original = value.get("answer_type")
         value["answer_type"] = "code"
@@ -660,6 +711,88 @@ class CreateBenchmarkController:
             details.append(f"extra keys: {', '.join(extra)}")
         return "The JSON object had " + "; ".join(details) + "."
 
+    @staticmethod
+    def _request_contains_code(value):
+        """Return whether a question includes the code it asks about."""
+        text = str(value or "")
+        if re.search(r"```[^`]+```", text, flags=re.DOTALL):
+            return True
+        if re.search(r"`[^`\n]+`", text):
+            return True
+        lines = text.splitlines()
+        return len(lines) > 1 and looks_like_source_code(
+            "\n".join(lines[1:])
+        )
+
+    @classmethod
+    def _pair_content_error(cls, value):
+        """Return a retry reason for type-incompatible question content."""
+        question = str(value.get("request") or "").strip()
+        response = str(value.get("response") or "").strip()
+        answer_type = str(value.get("answer_type") or "").casefold()
+        normalized_question = " ".join(question.casefold().split())
+
+        output_request = bool(
+            re.search(
+                r"\b(?:evaluate|output|print|result)\b",
+                normalized_question,
+            )
+        )
+        referenced_artifact = bool(
+            re.search(
+                r"\b(?:following|below|given|this)\b.*"
+                r"\b(?:code|expression|program|snippet)\b|"
+                r"\b(?:code|expression|program|snippet)\b.*"
+                r"\b(?:following|below|given|this)\b",
+                normalized_question,
+            )
+        )
+        references_code = output_request and referenced_artifact
+        if references_code and not cls._request_contains_code(question):
+            return (
+                "The question refers to code or an expression but does not "
+                "include it."
+            )
+
+        implementation_request = bool(
+            re.search(
+                r"\b(?:write|implement|create|define|develop)\b.*"
+                r"\b(?:class|code|decorator|function|method|program)\b",
+                normalized_question,
+            )
+        )
+        if answer_type == "exact" and implementation_request:
+            return (
+                "An exact question must request one determinate short answer, "
+                "not a source-code implementation."
+            )
+        if answer_type == "numeric":
+            if not re.search(
+                r"(?<!\w)[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
+                response,
+            ):
+                return "A numeric response must contain a numeric value."
+            has_concrete_input = bool(
+                re.search(
+                    r"(?<!\w)[+-]?(?:\d+(?:[.,]\d+)?|\.\d+)",
+                    question,
+                )
+            )
+            if implementation_request and not has_concrete_input:
+                return (
+                    "A numeric implementation question must include concrete "
+                    "input values for one determinate result."
+                )
+        if (
+            answer_type == "code"
+            and not looks_like_primary_source_code(response)
+        ):
+            return (
+                "A code response must primarily contain executable source "
+                "code, not explanatory prose."
+            )
+        return None
+
     @classmethod
     def _pair_validation_error(
         cls,
@@ -696,7 +829,9 @@ class CreateBenchmarkController:
             return "key_points must be an array of strings."
 
         answer_type = value.get("answer_type")
-        reference_is_code = looks_like_source_code(value.get("response"))
+        reference_is_code = looks_like_primary_source_code(
+            value.get("response")
+        )
         code_override = answer_type == "code" and reference_is_code
         if answer_type not in desired_answer_types and not code_override:
             allowed = ", ".join(desired_answer_types)
@@ -726,6 +861,9 @@ class CreateBenchmarkController:
                 "key_points must be an empty list because long-form answers "
                 "are disabled."
             )
+        content_error = cls._pair_content_error(value)
+        if content_error is not None:
+            return content_error
         if cls._matching_exact_request(value, all_previous_items or []):
             return DUPLICATE_QUESTION_ERROR
         previous_request, _request_profile = cls._closest_previous_request(
@@ -1049,9 +1187,13 @@ class CreateBenchmarkController:
                 desired_answer_types,
                 expected,
             )
+            variation_schedule = self._variation_target_schedule(
+                type_schedule
+            )
 
             for pair_number in range(1, expected + 1):
                 selected_answer_type = type_schedule[pair_number - 1]
+                variation_target = variation_schedule[pair_number - 1]
                 all_previous_items = list(benchmarks)
                 previous_items = [
                     item
@@ -1074,6 +1216,7 @@ class CreateBenchmarkController:
                     topic_name,
                     selected_answer_type,
                     allow_key_points,
+                    variation_target=variation_target,
                 )
                 parsed = None
                 attempt_prompt = pair_prompt
@@ -1084,6 +1227,7 @@ class CreateBenchmarkController:
                     generation_entry = {
                         "selected_answer_type": selected_answer_type,
                         "resolved_answer_type": None,
+                        "variation_target": variation_target,
                         "attempts": [],
                     }
                     generations.append(generation_entry)
@@ -1512,6 +1656,7 @@ class CreateBenchmarkController:
                         selected_answer_type,
                         allow_key_points,
                         previous_question=matched_question,
+                        variation_target=variation_target,
                     )
                     attempt_prompt = self._repair_pair_prompt(
                         retry_prompt,

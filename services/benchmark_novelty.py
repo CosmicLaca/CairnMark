@@ -567,6 +567,62 @@ def looks_like_source_code(value):
     )
 
 
+def looks_like_primary_source_code(value):
+    """Return whether executable source code is the response's main content."""
+    raw = str(value or "").strip()
+    if not raw or not looks_like_source_code(raw):
+        return False
+    if re.fullmatch(
+        r"```(?:[A-Za-z0-9_+.#-]+)?\s*\n?.*?\n?```",
+        raw,
+        flags=re.DOTALL,
+    ):
+        return True
+    if "```" in raw:
+        return False
+
+    text = _code_text(raw)
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, TypeError, ValueError):
+        tree = None
+    if tree is not None:
+        if len(tree.body) != 1 or not isinstance(tree.body[0], ast.Expr):
+            return bool(tree.body)
+        if isinstance(
+            tree.body[0].value,
+            (
+                ast.Await,
+                ast.Call,
+                ast.DictComp,
+                ast.GeneratorExp,
+                ast.Lambda,
+                ast.ListComp,
+                ast.NamedExpr,
+                ast.SetComp,
+            ),
+        ):
+            return True
+
+    lines = [line for line in text.splitlines() if line.strip()]
+    if not lines:
+        return False
+    code_line = re.compile(
+        r"^\s*(?:(?:async\s+)?def\s+|class\s+|from\s+\S+\s+import\s+|"
+        r"import\s+|(?:if|elif|else|for|while|try|except|finally|match)\b|"
+        r"(?:const|enum|fn|function|impl|let|package|private|protected|"
+        r"public|static|struct|use|var)\b|[A-Za-z_]\w*\s*=|[{}<>])"
+    )
+    code_lines = sum(
+        bool(code_line.search(line) or re.search(r"[{};]|=>|::", line))
+        for line in lines
+    )
+    return bool(code_line.search(lines[0])) and code_lines >= max(
+        1,
+        math.ceil(len(lines) / 2),
+    )
+
+
 def _reference_variants(item):
     values = [item.get("response")]
     accepted = item.get("accepted_answers")
