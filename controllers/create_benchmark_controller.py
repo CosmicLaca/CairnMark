@@ -73,6 +73,12 @@ ANSWER_TYPE_PROMPT_FILES = {
     answer_type: f"create_benchmark-SYSTEM-{answer_type}.md"
     for answer_type in ANSWER_TYPES
 }
+PAIR_REPAIR_POLICIES = {
+    "exact": "schema_focused",
+    "numeric": "numeric_targeted",
+    "open": "schema_focused",
+    "code": "global_novelty",
+}
 VARIATION_TARGETS = {
     "numeric": (
         "Use a fully specified calculation with concrete input values.",
@@ -933,18 +939,25 @@ class CreateBenchmarkController:
         attempt,
         failure,
         selected_answer_type="exact",
+        allow_key_points=False,
     ):
         """Add a compact structural correction after an invalid response."""
         json_instruction = "Return only the six-field JSON object."
         base_prompt = base_prompt.replace(json_instruction, "").rstrip()
         tolerance = "0.01" if selected_answer_type == "numeric" else "null"
+        key_points = (
+            '["required claim"]'
+            if selected_answer_type == "open" and allow_key_points
+            else "[]"
+        )
         schema = (
             '{"request":"...","response":"...","answer_type":"'
             f'{selected_answer_type}",'
             f'"accepted_answers":[],"numeric_tolerance":{tolerance},'
-            '"key_points":[]}'
+            f'"key_points":{key_points}}}'
         )
-        if selected_answer_type == "numeric":
+        policy = PAIR_REPAIR_POLICIES[selected_answer_type]
+        if policy == "numeric_targeted":
             if failure == DUPLICATE_QUESTION_ERROR:
                 label = "NOVELTY RETRY"
                 guidance = (
@@ -966,10 +979,7 @@ class CreateBenchmarkController:
                 "required answer type. Return exactly this six-field shape: "
                 f"{schema}\n\n{json_instruction}"
             )
-        if (
-            failure == DUPLICATE_QUESTION_ERROR
-            and selected_answer_type != "exact"
-        ):
+        if policy == "global_novelty" and failure == DUPLICATE_QUESTION_ERROR:
             return (
                 f"{base_prompt}\n\nNOVELTY RETRY (attempt {attempt}/"
                 f"{PAIR_GENERATION_ATTEMPTS}): The task was too similar. "
@@ -1754,6 +1764,7 @@ class CreateBenchmarkController:
                         attempt + 1,
                         failure,
                         selected_answer_type,
+                        allow_key_points,
                     )
 
                 if not accepted_candidate:
