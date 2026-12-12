@@ -39,7 +39,6 @@ from services.benchmark_documents import (
 )
 from services.benchmark_novelty import (
     closest_item,
-    concept_similarity,
     intent_similarity,
     looks_like_primary_source_code,
     looks_like_source_code,
@@ -582,53 +581,17 @@ class CreateBenchmarkController:
         previous_items,
         similarity_cutoff=QUESTION_SIMILARITY_CUTOFF,
     ):
-        """Return the closest prior item using request text only."""
+        """Return the closest prior item using independently supported intent."""
         if not isinstance(candidate, dict):
             return None, None
         closest = None
         closest_profile = None
-        corpus_requests = [
-            previous.get("request")
-            for previous in previous_items or []
-            if isinstance(previous, dict)
-        ]
         for previous in previous_items or []:
             if not isinstance(previous, dict):
                 continue
             profile = intent_similarity(
                 candidate.get("request"),
                 previous.get("request"),
-            )
-            concept = concept_similarity(
-                candidate.get("request"),
-                previous.get("request"),
-                corpus_requests,
-            )
-            profile.update(
-                {
-                    "concept_similarity": concept["score"],
-                    "concept_weighted_jaccard": concept[
-                        "weighted_jaccard"
-                    ],
-                    "concept_weighted_containment": concept[
-                        "weighted_containment"
-                    ],
-                    "concept_rare_anchor": concept["rare_anchor"],
-                    "concept_shared_terms": concept["shared_terms"],
-                    "concept_single_token_supported": concept[
-                        "single_token_supported"
-                    ],
-                    "concept_single_token_intent_similarity": concept[
-                        "single_token_intent_similarity"
-                    ],
-                    "concept_inline_similarity": concept[
-                        "inline_similarity"
-                    ],
-                    "concept_decisive_contrast": concept[
-                        "decisive_contrast"
-                    ],
-                    "score": max(profile["score"], concept["score"]),
-                }
             )
             if (
                 closest_profile is None
@@ -1505,48 +1468,25 @@ class CreateBenchmarkController:
                                             matched_profile["score"],
                                             request_profile["score"],
                                         ),
-                                        "request_concept": request_profile[
-                                            "concept_similarity"
+                                        "request_intent": request_profile[
+                                            "score"
                                         ],
-                                        "request_concept_jaccard": (
-                                            request_profile[
-                                                "concept_weighted_jaccard"
-                                            ]
+                                        "request_identifier_similarity": (
+                                            request_profile.get(
+                                                "identifier_similarity",
+                                                0.0,
+                                            )
                                         ),
-                                        "request_concept_containment": (
-                                            request_profile[
-                                                "concept_weighted_containment"
-                                            ]
+                                        "request_inline_similarity": (
+                                            request_profile.get(
+                                                "inline_similarity"
+                                            )
                                         ),
-                                        "request_concept_rare_anchor": (
-                                            request_profile[
-                                                "concept_rare_anchor"
-                                            ]
-                                        ),
-                                        "request_concept_shared_terms": (
-                                            request_profile[
-                                                "concept_shared_terms"
-                                            ]
-                                        ),
-                                        "request_concept_single_token_supported": (
-                                            request_profile[
-                                                "concept_single_token_supported"
-                                            ]
-                                        ),
-                                        "request_concept_single_token_intent_similarity": (
-                                            request_profile[
-                                                "concept_single_token_intent_similarity"
-                                            ]
-                                        ),
-                                        "request_concept_inline_similarity": (
-                                            request_profile[
-                                                "concept_inline_similarity"
-                                            ]
-                                        ),
-                                        "request_concept_contrast": (
-                                            request_profile[
-                                                "concept_decisive_contrast"
-                                            ]
+                                        "request_decisive_contrast": (
+                                            request_profile.get(
+                                                "decisive_contrast",
+                                                False,
+                                            )
                                         ),
                                     }
                                 )
