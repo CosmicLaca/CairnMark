@@ -46,6 +46,10 @@ from services.response_guard import inspect_model_response
 
 PAIR_GENERATION_ATTEMPTS = 3
 QUESTION_SIMILARITY_CUTOFF = 0.8
+DUPLICATE_QUESTION_ERROR = (
+    "The question repeats or closely paraphrases an earlier question for "
+    "this topic. Create a genuinely different task."
+)
 BENCHMARK_PAIR_FIELDS = (
     "request",
     "response",
@@ -342,12 +346,13 @@ class CreateBenchmarkController:
 
     @staticmethod
     def _answer_type_schedule(answer_types, count):
-        """Return a random, near-even schedule of enabled answer types."""
-        schedule = [
-            answer_types[index % len(answer_types)]
-            for index in range(count)
-        ]
-        random.SystemRandom().shuffle(schedule)
+        """Return randomized cycles containing every enabled answer type."""
+        schedule = []
+        randomizer = random.SystemRandom()
+        while len(schedule) < count:
+            cycle = list(answer_types)
+            randomizer.shuffle(cycle)
+            schedule.extend(cycle[:count - len(schedule)])
         return schedule
 
     @staticmethod
@@ -543,10 +548,7 @@ class CreateBenchmarkController:
             previous_requests or [],
             similarity_cutoff,
         ):
-            return (
-                "The question repeats or closely paraphrases an earlier "
-                "question for this topic. Create a genuinely different task."
-            )
+            return DUPLICATE_QUESTION_ERROR
         return None
 
     @staticmethod
@@ -880,6 +882,8 @@ class CreateBenchmarkController:
                 )
                 parsed = None
                 attempt_prompt = pair_prompt
+                similarity_candidates = []
+                similarity_fallback = None
                 yield {
                     "type": "processing",
                     "topic": topic_name,
@@ -993,6 +997,56 @@ class CreateBenchmarkController:
                             previous_requests,
                             similarity_cutoff,
                         )
+                    if (
+                        failure == DUPLICATE_QUESTION_ERROR
+                        and matched_question is not None
+                        and matched_similarity is not None
+                    ):
+                        similarity_candidates.append(
+                            {
+                                "attempt": attempt,
+                                "parsed": parsed,
+                                "prompt": attempt_prompt,
+                                "parameters": dict(round_parameters),
+                                "matched_question": matched_question,
+                                "similarity": matched_similarity,
+                            }
+                        )
+                    if (
+                        attempt == PAIR_GENERATION_ATTEMPTS
+                        and similarity_candidates
+                    ):
+                        selected_candidate = min(
+                            similarity_candidates,
+                            key=lambda candidate: (
+                                candidate["similarity"],
+                                candidate["attempt"],
+                            ),
+                        )
+                        parsed = selected_candidate["parsed"]
+                        attempt_prompt = selected_candidate["prompt"]
+                        round_parameters = selected_candidate["parameters"]
+                        similarity_fallback = {
+                            "attempt": selected_candidate["attempt"],
+                            "candidate_count": len(similarity_candidates),
+                            "similarity_cutoff": similarity_cutoff,
+                            "selected_similarity": round(
+                                selected_candidate["similarity"],
+                                4,
+                            ),
+                            "matched_question": selected_candidate[
+                                "matched_question"
+                            ],
+                        }
+                        yield {
+                            "type": "similarity_fallback",
+                            "topic": topic_name,
+                            "pair": pair_number,
+                            "expected": expected,
+                            "answer_type": selected_answer_type,
+                            **similarity_fallback,
+                        }
+                        break
                     retry_event = {
                         "type": "retry",
                         "topic": topic_name,
@@ -1057,13 +1111,16 @@ class CreateBenchmarkController:
                             provider, extra_parameters
                         ),
                     }
-                    generations.append(
-                        {
-                            "selected_answer_type": selected_answer_type,
-                            "request_body": request_body,
-                            "raw_response": parsed,
-                        }
-                    )
+                    generation_entry = {
+                        "selected_answer_type": selected_answer_type,
+                        "request_body": request_body,
+                        "raw_response": parsed,
+                    }
+                    if similarity_fallback is not None:
+                        generation_entry["similarity_fallback"] = (
+                            similarity_fallback
+                        )
+                    generations.append(generation_entry)
 
                 try:
                     self.repository.save_progress(filename, document)

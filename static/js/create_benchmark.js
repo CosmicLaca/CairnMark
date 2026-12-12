@@ -725,6 +725,22 @@
                         true,
                         attempt < maximum
                     );
+                } else if (message.type === "similarity_fallback") {
+                    const pair = message.pair || 1;
+                    const expected = message.expected || "?";
+                    const selectedSimilarity = Number.isFinite(
+                        message.selected_similarity
+                    ) ? message.selected_similarity : "?";
+                    const cutoff = Number.isFinite(message.similarity_cutoff)
+                        ? message.similarity_cutoff
+                        : "?";
+                    setStatus(
+                        `Similarity remained above ${cutoff} after three attempts. `
+                        + `Using the least-similar valid candidate (${selectedSimilarity}) `
+                        + `for ${message.topic} pair ${pair} / ${expected} and continuing.`,
+                        false,
+                        true
+                    );
                 } else if (message.type === "result") {
                     result = message;
                 } else if (message.type === "error") {
