@@ -157,11 +157,30 @@ class BenchmarkRepository:
 
     def create(self, filename, content):
         """Atomically create a new benchmark JSON document."""
+        self.save_progress(filename, content)
+
+    def save_progress(self, filename, content):
+        """Atomically create or replace an in-progress benchmark document."""
         self.directory.mkdir(parents=True, exist_ok=True)
         self._atomic_write(
             self.directory / filename,
             json.dumps(content, indent=2, ensure_ascii=False),
         )
+
+    def recent_questions(self, filename, answer_type, limit=5):
+        """Return recent questions of one type from a progressive document."""
+        if not self.contains(filename):
+            return []
+        questions = [
+            item.get("request", "")
+            for _topic, item in iter_benchmark_items(self.load(filename))
+            if item.get("answer_type") == answer_type
+        ]
+        return [
+            str(question)
+            for question in questions[-max(1, int(limit)):]
+            if str(question).strip()
+        ]
 
     def save_log(self, filename, content):
         """Atomically write a Markdown log for a benchmark filename."""

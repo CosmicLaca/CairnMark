@@ -351,18 +351,6 @@ class CreateBenchmarkController:
         return schedule
 
     @staticmethod
-    def _previous_requests_for_type(benchmarks, answer_type):
-        """Return accepted questions for one answer type in the active topic."""
-        return [
-            pair.get("request", "")
-            for pair in benchmarks
-            if (
-                isinstance(pair, dict)
-                and pair.get("answer_type") == answer_type
-            )
-        ]
-
-    @staticmethod
     def _varied_generation_parameters(parameters, randomizer=None):
         """Vary sampling narrowly without changing the user's saved values."""
         varied = dict(parameters)
@@ -424,27 +412,42 @@ class CreateBenchmarkController:
         similarity_cutoff=QUESTION_SIMILARITY_CUTOFF,
     ):
         """Return the closest prior question when it crosses duplicate limits."""
+        question, _similarity = cls._closest_previous_question(
+            candidate,
+            previous_requests,
+            similarity_cutoff,
+        )
+        return question
+
+    @classmethod
+    def _closest_previous_question(
+        cls,
+        candidate,
+        previous_requests,
+        similarity_cutoff=QUESTION_SIMILARITY_CUTOFF,
+    ):
+        """Return the highest-similarity prior question and its ratio."""
         candidate_normalized = cls._normalize_question(candidate)
         if not candidate_normalized:
-            return None
+            return None, None
         closest_match = None
         closest_similarity = -1.0
         for previous in previous_requests or []:
             previous_normalized = cls._normalize_question(previous)
             if not previous_normalized:
                 continue
-            if candidate_normalized == previous_normalized:
-                return previous
             sequence_similarity = SequenceMatcher(
                 None,
                 candidate_normalized,
                 previous_normalized,
             ).ratio()
             if sequence_similarity >= similarity_cutoff:
-                if sequence_similarity > closest_similarity:
+                if sequence_similarity >= closest_similarity:
                     closest_match = previous
                     closest_similarity = sequence_similarity
-        return closest_match
+        if closest_match is None:
+            return None, None
+        return closest_match, closest_similarity
 
     @staticmethod
     def _validate_desired_answers(data):
@@ -819,11 +822,33 @@ class CreateBenchmarkController:
         character_count = 0
         topics_done = 0
 
+        timestamp = datetime.now().strftime("%Y%m%d%H%M")
+        safe_category = self._sanitize_filename_part(category)
+        filename = self.repository.unique_filename(
+            f"Benchmark-prompts-{timestamp}-{safe_category}-{difficulty}"
+        )
+        log_filename = (
+            f"{filename.rsplit('.', 1)[0]}-creation.json"
+            if create_log
+            else None
+        )
+        metadata_saved = False
+
+        yield {
+            "type": "started",
+            "filename": filename,
+            "log_filename": log_filename,
+        }
+
         for topic in topics:
             topic_name = topic["name"].strip()
             expected = self._pair_target(topic)
-            benchmarks = []
+            topic_document = {topic_name: {"benchmarks": []}}
+            document.append(topic_document)
+            benchmarks = topic_document[topic_name]["benchmarks"]
             generations = []
+            if create_log:
+                creation_log[topic_name] = {"generations": generations}
             type_schedule = self._answer_type_schedule(
                 desired_answer_types,
                 expected,
@@ -831,9 +856,10 @@ class CreateBenchmarkController:
 
             for pair_number in range(1, expected + 1):
                 selected_answer_type = type_schedule[pair_number - 1]
-                previous_requests = self._previous_requests_for_type(
-                    benchmarks,
+                previous_requests = self.repository.recent_questions(
+                    filename,
                     selected_answer_type,
+                    limit=5,
                 )
                 pair_system_prompt = self._render_system_prompt(
                     system_prompt,
@@ -854,6 +880,13 @@ class CreateBenchmarkController:
                 )
                 parsed = None
                 attempt_prompt = pair_prompt
+                yield {
+                    "type": "processing",
+                    "topic": topic_name,
+                    "pair": pair_number,
+                    "expected": expected,
+                    "answer_type": selected_answer_type,
+                }
                 for attempt in range(1, PAIR_GENERATION_ATTEMPTS + 1):
                     content = ""
                     activity_characters = 0
@@ -949,27 +982,43 @@ class CreateBenchmarkController:
                     if failure is None:
                         break
 
-                    yield {
+                    matched_question = None
+                    matched_similarity = None
+                    if isinstance(parsed, dict):
+                        (
+                            matched_question,
+                            matched_similarity,
+                        ) = self._closest_previous_question(
+                            parsed.get("request"),
+                            previous_requests,
+                            similarity_cutoff,
+                        )
+                    retry_event = {
                         "type": "retry",
                         "topic": topic_name,
                         "pair": pair_number,
                         "expected": expected,
+                        "answer_type": selected_answer_type,
                         "attempt": attempt,
                         "max_attempts": PAIR_GENERATION_ATTEMPTS,
                         "error": failure,
                     }
+                    if matched_question is not None:
+                        retry_event.update(
+                            {
+                                "similarity_cutoff": similarity_cutoff,
+                                "question_similarity": round(
+                                    matched_similarity,
+                                    4,
+                                ),
+                            }
+                        )
+                    yield retry_event
                     if attempt == PAIR_GENERATION_ATTEMPTS:
                         raise BenchmarkGenerationError(
                             f"{failure} Aborted after "
                             f"{PAIR_GENERATION_ATTEMPTS} failed attempts for "
                             f"'{topic_name}' pair {pair_number} of {expected}."
-                        )
-                    matched_question = None
-                    if isinstance(parsed, dict):
-                        matched_question = self._matching_previous_question(
-                            parsed.get("request"),
-                            previous_requests,
-                            similarity_cutoff,
                         )
                     retry_prompt = self._render_pair_prompt(
                         user_prompt_template,
@@ -1016,61 +1065,47 @@ class CreateBenchmarkController:
                         }
                     )
 
+                try:
+                    self.repository.save_progress(filename, document)
+                    if create_log:
+                        self.repository.save_json_log(
+                            log_filename,
+                            creation_log,
+                        )
+                except OSError as error:
+                    current_app.logger.exception(
+                        "Could not save benchmark creation progress"
+                    )
+                    raise BenchmarkGenerationError(
+                        "The generated pair could not be saved."
+                    ) from error
+
+                if not metadata_saved:
+                    create_category(category)
+                    self.metadata.metadata(
+                        filename,
+                        {
+                            "category": category,
+                            "difficulty": difficulty,
+                            "notes": "",
+                            "generation_prompt": user_prompt,
+                            "model_name": model_spec,
+                        },
+                    )
+                    metadata_saved = True
+
                 yield {
                     "type": "progress",
                     "topic": topic_name,
                     "pairs": pair_number,
                     "expected": expected,
+                    "answer_type": selected_answer_type,
                     "topics_done": topics_done,
+                    "filename": filename,
+                    "log_filename": log_filename,
                 }
 
-            document.append({topic_name: {"benchmarks": benchmarks}})
-            if create_log:
-                creation_log[topic_name] = {"generations": generations}
             topics_done += 1
-
-
-        create_category(category)
-
-        timestamp = datetime.now().strftime("%Y%m%d%H%M")
-        safe_category = self._sanitize_filename_part(category)
-        filename = self.repository.unique_filename(
-            f"Benchmark-prompts-{timestamp}-{safe_category}-{difficulty}"
-        )
-        try:
-            self.repository.create(filename, document)
-        except OSError as error:
-            current_app.logger.exception("Could not save generated benchmark")
-            raise BenchmarkGenerationError(
-                "The benchmark was generated but could not be saved."
-            ) from error
-
-        self.metadata.metadata(
-            filename,
-            {
-                "category": category,
-                "difficulty": difficulty,
-                "notes": "",
-                "generation_prompt": user_prompt,
-                "model_name": model_spec,
-            },
-        )
-
-        log_filename = None
-        if create_log:
-            log_filename = f"{filename.rsplit('.', 1)[0]}-creation.json"
-            try:
-                self.repository.save_json_log(
-                    log_filename,
-                    creation_log,
-                )
-            except OSError as error:
-                current_app.logger.exception(
-                    "Could not save benchmark creation log"
-                )
-                raise BenchmarkGenerationError(
-                    "The benchmark was saved but its creation log could not be saved."
-                ) from error
 
         yield {
             "type": "result",

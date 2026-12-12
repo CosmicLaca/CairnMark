@@ -630,6 +630,7 @@
                 /\{\{desired_key_points\}\}/g,
                 keyPointsInstruction(allowKeyPoints)
             );
+            userPrompt = userPrompt.replace(/\{\{previous_question\}\}/g, "");
             userPromptTextarea.value = userPrompt;
         }
         disablePromptInputs(true);
@@ -637,11 +638,19 @@
         const generationController = new AbortController();
         activeGenerationController = generationController;
         statusDismissed = false;
+        const partialResult = {
+            filename: "",
+            logFilename: "",
+            completedPairs: 0,
+        };
         const progressMessage = (state) => {
             const pairs = Number.isFinite(state.pairs) ? state.pairs : 0;
             const expected = Number.isFinite(state.expected) ? state.expected : null;
             const count = expected === null ? `${pairs}` : `${pairs} / ${expected}`;
-            return `Model is running, please wait... ${state.topic} ${count}`;
+            const answerType = state.answer_type
+                ? ` — answer type: ${state.answer_type}`
+                : "";
+            return `Model is running, please wait... ${state.topic} ${count}${answerType}`;
         };
 
         try {
@@ -683,7 +692,16 @@
             let failure = "";
 
             for await (const message of events) {
-                if (message.type === "progress") {
+                if (message.type === "started") {
+                    partialResult.filename = message.filename || "";
+                    partialResult.logFilename = message.log_filename || "";
+                } else if (message.type === "processing") {
+                    setStatus(progressMessage({
+                        ...message,
+                        pairs: Math.max(0, (message.pair || 1) - 1),
+                    }), false, true);
+                } else if (message.type === "progress") {
+                    partialResult.completedPairs += 1;
                     setStatus(progressMessage(message), false, true);
                 } else if (message.type === "retry") {
                     const attempt = message.attempt || 1;
@@ -692,8 +710,18 @@
                     const expected = message.expected || "?";
                     const detail = message.error || "Invalid model response.";
                     const action = attempt < maximum ? " Retrying..." : " Aborting...";
+                    const answerType = message.answer_type
+                        ? ` Answer type: ${message.answer_type}.`
+                        : "";
+                    const similarity = Number.isFinite(message.similarity_cutoff)
+                        ? ` Similarity cutoff: ${message.similarity_cutoff}${
+                            Number.isFinite(message.question_similarity)
+                                ? `; matched similarity: ${message.question_similarity}`
+                                : ""
+                        }.`
+                        : "";
                     setStatus(
-                        `${detail} ${message.topic} pair ${pair} / ${expected}, failed attempt ${attempt} / ${maximum}.${action}`,
+                        `${detail}${answerType}${similarity} ${message.topic} pair ${pair} / ${expected}, failed attempt ${attempt} / ${maximum}.${action}`,
                         true,
                         attempt < maximum
                     );
@@ -717,14 +745,24 @@
             resetPromptInputs();
         } catch (error) {
             if (generationController.signal.aborted || error?.name === "AbortError") {
-                setStatus("Generation aborted.", true, false);
+                const saved = partialResult.completedPairs > 0
+                    ? ` Saved ${partialResult.completedPairs} completed pair(s) to ${partialResult.filename}${
+                        partialResult.logFilename
+                            ? `; log: ${partialResult.logFilename}`
+                            : ""
+                    }.`
+                    : "";
+                setStatus(`Generation aborted.${saved}`, true, false);
                 disablePromptInputs(false);
                 return;
             }
             const message = error && error.message
                 ? error.message
                 : `Request failed: ${error}`;
-            setStatus(message, true, false);
+            const saved = partialResult.completedPairs > 0
+                ? ` ${partialResult.completedPairs} completed pair(s) remain saved in ${partialResult.filename}.`
+                : "";
+            setStatus(`${message}${saved}`, true, false);
             window.alert(message);
             disablePromptInputs(false);
         } finally {
