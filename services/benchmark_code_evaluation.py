@@ -127,6 +127,23 @@ def extract_code_block(value):
     return selected.group("code").strip()
 
 
+def distinct_code_blocks(value):
+    """Return distinct fenced source blocks without choosing one silently."""
+    text = str(value or "").strip()
+    blocks = []
+    identities = set()
+    for match in FENCED_CODE_PATTERN.finditer(text):
+        language = match.group("language").strip().casefold()
+        if language and language not in PYTHON_LANGUAGE_NAMES:
+            continue
+        code = match.group("code").strip()
+        identity = code.replace("\r\n", "\n").replace("\r", "\n")
+        if code and identity not in identities:
+            identities.add(identity)
+            blocks.append(code)
+    return blocks
+
+
 class _StructureVisitor(ast.NodeVisitor):
     """Collect a compact, non-executable summary of Python structure."""
 
@@ -195,7 +212,8 @@ def _call_name(node):
 
 def analyze_python_source(value):
     """Parse and compile Python source without executing it."""
-    source = extract_code_block(value)
+    blocks = distinct_code_blocks(value)
+    source = blocks[0] if blocks else extract_code_block(value)
     if not source:
         return {
             "language": "python",
@@ -224,7 +242,7 @@ def analyze_python_source(value):
         for node in tree.body
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
     ]
-    return {
+    result = {
         "language": "python",
         "valid_syntax": True,
         "top_level_functions": top_level_functions,
@@ -234,6 +252,9 @@ def analyze_python_source(value):
         "scope_declarations": sorted(visitor.scope_declarations),
         "node_count": sum(1 for _node in ast.walk(tree)),
     }
+    if len(blocks) > 1:
+        result["multiple_code_blocks"] = len(blocks)
+    return result
 
 
 def python_ast_context(item, candidate_analysis):

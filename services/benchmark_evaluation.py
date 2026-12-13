@@ -21,7 +21,7 @@ from services.benchmark_evaluation_routing import (
 )
 
 
-SCORER_VERSION = "deterministic-v1.10"
+SCORER_VERSION = "deterministic-v1.12"
 EXACT_METHOD = "exact.token_match"
 EXACT_FUZZY_METHOD = "exact.difflib"
 EXACT_LITERAL_METHOD = "exact.structured_literal"
@@ -237,6 +237,18 @@ def _match_exact_candidate(answer, candidates):
             preceding = answer_tokens[max(0, index - 3) : index]
             if any(token in NEGATIONS for token in preceding):
                 continue
+            return candidate
+    return None
+
+
+def _match_full_exact_candidate(answer, candidates):
+    """Match a complete candidate before applying specialized parsers."""
+    normalized_answer = _normalize(_strip_assignment(answer))
+    if not normalized_answer:
+        return None
+    for candidate in candidates:
+        normalized_candidate = _normalize(_strip_assignment(candidate))
+        if normalized_candidate and normalized_answer == normalized_candidate:
             return candidate
     return None
 
@@ -884,6 +896,24 @@ def score_exact_answer(
         for candidate in accepted_answers
         if isinstance(candidate, str) and candidate.strip()
     )
+    full_match = _match_full_exact_candidate(cleaned, candidates)
+    full_match_result = (
+        {
+            "score": 100,
+            "status": "scored",
+            "confidence": 1.0,
+            "method": EXACT_METHOD,
+            "flag": flag,
+            "evidence": {
+                "extracted": cleaned,
+                "matched": full_match,
+                "tag_found": tag_found,
+                "match_type": "full_candidate",
+            },
+        }
+        if full_match is not None
+        else None
+    )
     for raw_special_result in (
         _score_structured_literal(cleaned, candidates),
         _score_css_grid(cleaned, candidates),
@@ -899,6 +929,8 @@ def score_exact_answer(
         score = special_result.pop("score")
         status = special_result.pop("status")
         confidence = special_result.pop("confidence")
+        if full_match_result is not None and score != 100:
+            return full_match_result
         evaluation = {
             "score": score,
             "status": status,
@@ -912,6 +944,8 @@ def score_exact_answer(
             },
         }
         return evaluation
+    if full_match_result is not None:
+        return full_match_result
     alternatives = _split_competing_answers(cleaned)
     if len(alternatives) > 1:
         matches = [
@@ -1004,6 +1038,71 @@ def _base_result(method, score, status="scored", confidence=1.0, flag=None,
     }
 
 
+def score_distribution_warning(evaluations):
+    """Describe a saturated item without changing any answer score."""
+    scores = [
+        evaluation.get("score")
+        for evaluation in evaluations
+        if evaluation.get("status") != "error"
+        and isinstance(evaluation.get("score"), (int, float))
+    ]
+    if not scores:
+        return None
+    if all(score == 0 for score in scores):
+        return "all_zero_scores"
+    if all(score == 100 for score in scores):
+        return "all_full_scores"
+    return None
+
+
+def reference_diagnostics(item, topic=None):
+    """Return deterministic reference warnings without mutating an item."""
+    if not isinstance(item, dict):
+        return ["invalid_item"]
+    answer_type = item.get("answer_type")
+    response = item.get("response")
+    accepted = item.get("accepted_answers", [])
+    if not isinstance(accepted, list):
+        accepted = []
+    warnings = []
+    if answer_type == "exact":
+        result = score_exact_answer(
+            response,
+            response,
+            accepted,
+            item.get("key_points", []),
+            item.get("request", ""),
+        )
+        if result.get("score") != 100:
+            warnings.append("reference_self_mismatch")
+    elif answer_type == "numeric":
+        tolerance = item.get("numeric_tolerance")
+        result = score_numeric_answer(
+            response,
+            response,
+            0 if tolerance is None else tolerance,
+            accepted,
+        )
+        if result.get("score") != 100:
+            warnings.append("reference_self_mismatch")
+    elif answer_type == "code":
+        from services.benchmark_code_evaluation import (
+            analyze_python_references,
+            is_python_code_item,
+        )
+
+        if is_python_code_item(item, topic):
+            analyses = analyze_python_references(item)
+            if analyses and not analyses[0].get("valid_syntax"):
+                warnings.append("invalid_primary_code_reference")
+            if any(
+                not analysis.get("valid_syntax")
+                for analysis in analyses[1:]
+            ):
+                warnings.append("invalid_accepted_code_reference")
+    return warnings
+
+
 def _clean_model_answer(answer, method):
     raw_answer = answer if isinstance(answer, str) else ""
     cleaned, tag_found, flag = _clean_answer(raw_answer)
@@ -1069,12 +1168,14 @@ UNIT_ALIASES = tuple(
 
 def _extract_unit(text, occurrence):
     normalized_text = unicodedata.normalize("NFKC", text).casefold()
+    if str(occurrence[1]).strip().endswith("%"):
+        return "%", "%"
+    suffix = normalized_text[occurrence[3] :]
     for alias, canonical in UNIT_ALIASES:
         pattern = re.escape(alias).replace(r"\ ", r"\s*")
-        if re.search(rf"(?<![a-z]){pattern}(?![a-z])", normalized_text):
+        if re.match(rf"\s*{pattern}(?![a-z])", suffix):
             return canonical, alias
 
-    suffix = normalized_text[occurrence[3] :]
     unknown = re.match(r"\s*([a-z°][a-z0-9°/%^²-]*)", suffix)
     if unknown:
         return None, unknown.group(1)
@@ -1084,6 +1185,41 @@ def _extract_unit(text, occurrence):
 def _numeric_is_negated(answer, occurrence):
     preceding = _tokens(answer[: occurrence[2]])[-3:]
     return any(token in NEGATIONS for token in preceding)
+
+
+def _inside_parentheses(text, position):
+    """Return whether a position is enclosed by round parentheses."""
+    depth = 0
+    for character in text[:position]:
+        if character == "(":
+            depth += 1
+        elif character == ")" and depth:
+            depth -= 1
+    return depth > 0
+
+
+def _primary_numeric_occurrence(text, occurrences):
+    """Select a stated result when the remaining numbers are derivation detail."""
+    outside = [
+        occurrence
+        for occurrence in occurrences
+        if not _inside_parentheses(text, occurrence[2])
+    ]
+    if len({occurrence[0] for occurrence in outside}) == 1 and outside:
+        return outside[0]
+    return None
+
+
+def _unit_identity(canonical, raw):
+    """Return a comparable identity for known and matching unknown units."""
+    if canonical:
+        return f"known:{canonical}"
+    if not raw:
+        return None
+    normalized = unicodedata.normalize("NFKC", raw).casefold()
+    normalized = normalized.replace("²", "2").replace("^", "")
+    normalized = re.sub(r"\s+", "", normalized)
+    return f"unknown:{normalized}"
 
 
 def score_numeric_answer(reference, answer, tolerance, accepted_answers=()):
@@ -1101,7 +1237,6 @@ def score_numeric_answer(reference, answer, tolerance, accepted_answers=()):
         return terminal
 
     occurrences = _numeric_occurrences(cleaned)
-    distinct_values = {occurrence[0] for occurrence in occurrences}
     if not occurrences:
         aliases = [
             alias for alias in accepted_answers
@@ -1117,12 +1252,17 @@ def score_numeric_answer(reference, answer, tolerance, accepted_answers=()):
             NUMERIC_METHOD, None, "needs_review", 0.0, "no_number",
             {"extracted": cleaned},
         )
-    if len(distinct_values) != 1:
+    distinct_values = {occurrence[0] for occurrence in occurrences}
+    occurrence = (
+        occurrences[0]
+        if len(distinct_values) == 1
+        else _primary_numeric_occurrence(cleaned, occurrences)
+    )
+    if occurrence is None:
         return _base_result(
             NUMERIC_METHOD, None, "needs_review", 0.0, "ambiguous",
             {"values": [str(value) for value in sorted(distinct_values)]},
         )
-    occurrence = occurrences[0]
     if _numeric_is_negated(cleaned, occurrence):
         return _base_result(
             NUMERIC_METHOD, 0, flag=clean_flag,
@@ -1135,10 +1275,11 @@ def score_numeric_answer(reference, answer, tolerance, accepted_answers=()):
             alias for alias in accepted_answers if isinstance(alias, str)
         )
     answer_unit, raw_answer_unit = _extract_unit(cleaned, occurrence)
+    answer_unit_identity = _unit_identity(answer_unit, raw_answer_unit)
     unresolved_unit = False
     comparable_candidate = False
     tolerance_value = Decimal(str(tolerance))
-    for candidate in candidates:
+    for candidate_index, candidate in enumerate(candidates):
         reference_values = _numeric_occurrences(candidate)
         if len({entry[0] for entry in reference_values}) != 1:
             continue
@@ -1146,16 +1287,21 @@ def score_numeric_answer(reference, answer, tolerance, accepted_answers=()):
         reference_unit, raw_reference_unit = _extract_unit(
             candidate, reference_occurrence
         )
-        if raw_answer_unit and not answer_unit:
-            unresolved_unit = True
-            continue
-        if raw_reference_unit and not reference_unit:
-            unresolved_unit = True
-            continue
-        if answer_unit and reference_unit and answer_unit != reference_unit:
-            unresolved_unit = True
-            continue
-        if answer_unit and not reference_unit:
+        reference_unit_identity = _unit_identity(
+            reference_unit, raw_reference_unit
+        )
+        if answer_unit_identity and reference_unit_identity:
+            if answer_unit_identity != reference_unit_identity:
+                if answer_unit and reference_unit:
+                    comparable_candidate = True
+                else:
+                    unresolved_unit = True
+                continue
+        elif (
+            answer_unit_identity
+            and not reference_unit_identity
+            and candidate_index == 0
+        ):
             unresolved_unit = True
             continue
         comparable_candidate = True
@@ -1403,6 +1549,7 @@ class BenchmarkEvaluationService:
                 "key_points": item.get("key_points", []),
                 "references": item.get("references", []),
             }
+            item_reference_warnings = reference_diagnostics(item, topic_name)
             evaluations = []
             for answer_index, answer_data in enumerate(answers):
                 if not isinstance(answer_data, dict):
@@ -1503,15 +1650,20 @@ class BenchmarkEvaluationService:
                             ),
                         }
                     )
-            evaluated_items.append(
-                {
-                    "topic": topic_name,
-                    "item_index": item_index,
-                    "item_hash": _sha256(item_identity),
-                    "answer_type": branch,
-                    "evaluations": evaluations,
-                }
-            )
+            item_result = {
+                "topic": topic_name,
+                "item_index": item_index,
+                "item_hash": _sha256(item_identity),
+                "answer_type": branch,
+                "reference_warnings": item_reference_warnings,
+                "evaluations": evaluations,
+            }
+            distribution_warning = score_distribution_warning(evaluations)
+            if distribution_warning:
+                item_result["score_distribution_warning"] = (
+                    distribution_warning
+                )
+            evaluated_items.append(item_result)
 
         evaluated_at = datetime.now(timezone.utc).isoformat()
         existing_data = self.metadata.evaluation_data(filename) or {}

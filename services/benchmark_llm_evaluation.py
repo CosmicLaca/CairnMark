@@ -24,6 +24,8 @@ from services.benchmark_code_evaluation import (
 from services.benchmark_evaluation import (
     apply_evaluation_result,
     deterministic_scoring_method,
+    reference_diagnostics,
+    score_distribution_warning,
     score_open_lexical_answer,
 )
 from services.benchmark_evaluation_routing import (
@@ -36,7 +38,7 @@ from services.benchmark_evaluation_routing import (
 from services.response_guard import inspect_model_response
 
 
-SCORER_VERSION = "llm-reference-v1.21"
+SCORER_VERSION = "llm-reference-v1.23"
 METHOD = "llm.reference_comparison"
 SEMANTIC_GRADED = "semantic_graded"
 CODE_BINARY = "code_binary"
@@ -190,6 +192,18 @@ def _json_safe(value):
         return json.loads(json.dumps(value, ensure_ascii=False, default=str))
     except (TypeError, ValueError):
         return str(value)
+
+
+def _evaluator_overlap_warnings(matches, provider, model):
+    """Warn when the evaluator also produced answers in the selected work."""
+    evaluator_name = f"{provider}::{model}".casefold()
+    observed = {
+        str(answer.get("model_name") or "").strip().casefold()
+        for match in matches
+        for answer in match[3]
+        if isinstance(answer, dict)
+    }
+    return ["evaluator_is_benchmarked_model"] if evaluator_name in observed else []
 
 
 class LlmEvaluationResponseParser:
@@ -642,12 +656,15 @@ class BenchmarkLlmEvaluationService:
         rows = result.get("outcome_results")
         if not rows:
             raise ValueError("No outcome rows are available for recovery.")
-        recovered_score = 100 * sum(
-            row["credit"] for row in rows
-        ) / len(rows)
+        fatal_error = bool(result.get("fatal_error"))
+        recovered_score = 0.0
+        if not fatal_error:
+            recovered_score = 100 * sum(
+                row["credit"] for row in rows
+            ) / len(rows)
         result["score"] = recovered_score
         result["status"] = "needs_review"
-        result["fatal_error"] = False
+        result["fatal_error"] = fatal_error
         result["provisional_score"] = recovered_score
         result["review_reason"] = "evaluator_inconsistent_rubric"
         result["score_recomputed"] = True
@@ -1241,6 +1258,15 @@ class BenchmarkLlmEvaluationService:
                     "ast_only": True,
                     "ast_analysis": ast_analysis,
                 }
+            accepted_answers = item.get("accepted_answers", [])
+            if isinstance(accepted_answers, list):
+                reference_analyses = analyze_python_references(item)
+                benchmark_item["accepted_answers"] = [
+                    accepted_answer
+                    for index, accepted_answer in enumerate(accepted_answers, 1)
+                    if index < len(reference_analyses)
+                    and reference_analyses[index].get("valid_syntax")
+                ]
         user_prompt = self._render_user_prompt(
             user_template,
             {
@@ -1261,7 +1287,7 @@ class BenchmarkLlmEvaluationService:
         if ast_analysis is not None:
             user_prompt += (
                 "\n\nTrusted application AST preflight:\n"
-                + python_ast_context(item, ast_analysis)
+                + python_ast_context(benchmark_item, ast_analysis)
             )
         if reference_conflict:
             user_prompt += "\n\n" + REFERENCE_CONFLICT_POLICY.format(
@@ -1436,6 +1462,15 @@ class BenchmarkLlmEvaluationService:
                     )
                     self._retry_delay(attempt_number)
                     continue
+            if ast_analysis and ast_analysis.get("multiple_code_blocks"):
+                result["status"] = "needs_review"
+                result["confidence"] = min(
+                    float(result.get("confidence") or 0.0), 0.5
+                )
+                result["review_reason"] = "multiple_code_blocks"
+                warnings = result.setdefault("audit_warnings", [])
+                if "multiple_code_blocks" not in warnings:
+                    warnings.append("multiple_code_blocks")
             if trace_callback is not None:
                 trace_callback(
                     {
@@ -1964,6 +1999,10 @@ class BenchmarkLlmEvaluationService:
                         else evaluation_branch(item)
                     ),
                     "item_consistency": item_consistency,
+                    "reference_warnings": reference_diagnostics(item, topic),
+                    "score_distribution_warning": score_distribution_warning(
+                        evaluations
+                    ),
                     "method_promotion": {
                         "fallback_from": sorted(
                             {
@@ -1992,6 +2031,7 @@ class BenchmarkLlmEvaluationService:
             "result_file_hash": _sha256(content),
             "evaluated_at": evaluated_at,
             "evaluator": self._evaluator_identity(provider, model),
+            "warnings": _evaluator_overlap_warnings(matches, provider, model),
             "policy_hash": config[
                 "universal_all_zero_policy_hash"
                 if is_recovery
@@ -2561,6 +2601,10 @@ class BenchmarkLlmEvaluationService:
                     "item_hash": item_hash,
                     "answer_type": item.get("answer_type"),
                     "item_consistency": item_consistency,
+                    "reference_warnings": reference_diagnostics(item, topic),
+                    "score_distribution_warning": score_distribution_warning(
+                        evaluations
+                    ),
                     "evaluations": evaluations,
                 }
             )
@@ -2574,6 +2618,7 @@ class BenchmarkLlmEvaluationService:
             "result_file_hash": _sha256(content),
             "evaluated_at": evaluated_at,
             "evaluator": self._evaluator_identity(provider, model),
+            "warnings": _evaluator_overlap_warnings(matches, provider, model),
             "parameters": parameters,
             "system_prompt_hash": config["system_prompt_hash"],
             "user_prompt_hash": config["user_prompt_hash"],

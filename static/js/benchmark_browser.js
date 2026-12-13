@@ -349,9 +349,15 @@
             list.replaceChildren();
             items.forEach((itemValue, index) => {
                 const itemRow = createElement("div", "benchmark-meta-list-item");
-                const input = document.createElement("input");
-                input.type = "text";
+                const input = document.createElement(
+                    field === "accepted_answers" ? "textarea" : "input"
+                );
+                if (field !== "accepted_answers") input.type = "text";
                 input.className = "benchmark-meta-list-input";
+                if (field === "accepted_answers") {
+                    input.rows = 3;
+                    input.spellcheck = false;
+                }
                 input.value = itemValue;
                 input.placeholder =
                     field === "key_points" ? "Key point" : "Accepted answer";

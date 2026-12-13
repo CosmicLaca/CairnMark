@@ -22,6 +22,8 @@ from services.benchmark_evaluation import (
     _token_f1,
     _tokens,
     apply_evaluation_result,
+    reference_diagnostics,
+    score_distribution_warning,
 )
 from services.benchmark_evaluation_routing import (
     EMBEDDING_OPEN,
@@ -31,7 +33,7 @@ from services.benchmark_evaluation_routing import (
 from services.local_embeddings import LocalEmbeddingError, LocalEmbeddingService
 
 
-SCORER_VERSION = "embedding-key-points-v1.8"
+SCORER_VERSION = "embedding-key-points-v1.9"
 METHOD = "embedding.key_point_soft_coverage"
 LEXICAL_FALLBACK_METHOD = "lexical_fallback"
 NEGATIONS = {
@@ -875,6 +877,10 @@ class BenchmarkEmbeddingEvaluationService:
                     "item_index": item_index,
                     "item_hash": _sha256(self._item_identity(category, topic, item)),
                     "answer_type": "open",
+                    "reference_warnings": reference_diagnostics(item, topic),
+                    "score_distribution_warning": score_distribution_warning(
+                        evaluations
+                    ),
                     "evaluations": evaluations,
                 }
             )
