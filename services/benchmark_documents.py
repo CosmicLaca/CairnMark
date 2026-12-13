@@ -22,8 +22,10 @@ EDITABLE_BENCHMARK_ITEM_KEYS = {
     "accepted_answers",
     "numeric_tolerance",
     "key_points",
+    "review_status",
 }
 PROTECTED_BENCHMARK_ITEM_KEYS = {"request", "answers"}
+REVIEW_STATUSES = {"Change recommended", "Review passed"}
 
 
 class BenchmarkRepository:
@@ -146,6 +148,10 @@ class BenchmarkRepository:
                     raise ValueError("numeric_tolerance must be a number or null.")
                 if isinstance(value, bool):
                     raise ValueError("numeric_tolerance must be a number or null.")
+                normalized[key] = value
+            elif key == "review_status":
+                if value not in REVIEW_STATUSES:
+                    raise ValueError("review_status is invalid.")
                 normalized[key] = value
             else:
                 normalized[key] = value

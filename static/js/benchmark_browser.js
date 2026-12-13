@@ -61,9 +61,47 @@
         "numeric_tolerance",
         "key_points",
     ];
-    const HIDDEN_META_KEYS = new Set(["request", "response", "answers"]);
+    const HIDDEN_META_KEYS = new Set(["request", "response", "answers", "review_status"]);
     const ANSWER_TYPE_OPTIONS = ["exact", "numeric", "open", "code"];
     const NUMERIC_TOLERANCE_OPTIONS = [null, 0, 0.001, 0.01, 0.05, 0.1, 0.5, 1];
+    const REVIEW_STATUS = Object.freeze({
+        recommended: "Change recommended",
+        passed: "Review passed",
+    });
+    const REVIEW_COMPARISON_KEYS = [
+        "response",
+        "answer_type",
+        "accepted_answers",
+        "numeric_tolerance",
+        "key_points",
+    ];
+
+    const comparableReviewItem = (item) => Object.fromEntries(
+        REVIEW_COMPARISON_KEYS.map((key) => [
+            key,
+            item && Object.hasOwn(item, key) ? item[key] : null,
+        ])
+    );
+
+    const reviewProposalChanged = (original, proposed) =>
+        JSON.stringify(comparableReviewItem(original))
+        !== JSON.stringify(comparableReviewItem(proposed));
+
+    const syncReviewStatusLed = (led, status) => {
+        const state = status === REVIEW_STATUS.passed
+            ? "passed"
+            : status === REVIEW_STATUS.recommended
+              ? "recommended"
+              : "unknown";
+        const label = state === "passed"
+            ? "Auto review passed"
+            : state === "recommended"
+              ? "Auto review recommends changes"
+              : "Auto review status is not available";
+        led.dataset.reviewState = state;
+        led.title = label;
+        led.setAttribute("aria-label", label);
+    };
 
     const formatToleranceValue = (value) =>
         value === null || value === undefined ? "null" : String(value);
@@ -439,6 +477,12 @@
         );
         autoReviewButton.type = "button";
         autoReviewButton.dataset.autoReview = "true";
+        const reviewStatusLed = createElement("span", "benchmark-review-status-led");
+        reviewStatusLed.setAttribute("role", "img");
+        let reviewStatus = Object.values(REVIEW_STATUS).includes(entry?.review_status)
+            ? entry.review_status
+            : "";
+        syncReviewStatusLed(reviewStatusLed, reviewStatus);
         const isEvaluated = hasEvaluationScore(entry);
         autoReviewButton.disabled = isEvaluated;
         autoReviewButton.dataset.evaluationState = isEvaluated ? "scored" : "unscored";
@@ -450,7 +494,7 @@
                 "Auto review unavailable: benchmark item already evaluated"
             );
         }
-        reviewTools.append(setupWheelButton, autoReviewButton);
+        reviewTools.append(setupWheelButton, autoReviewButton, reviewStatusLed);
         reviewAction.append(reviewTools);
 
         const actions = createElement("div", "benchmark-meta-actions");
@@ -581,7 +625,27 @@
 
         meta._collectValues = collectValues;
         meta._applyValues = applyValues;
-        meta._getCurrentItem = () => ({ ...entry, ...collectValues() });
+        meta._getCurrentItem = () => {
+            const { review_status: _reviewStatus, ...item } = {
+                ...entry,
+                ...collectValues(),
+            };
+            return item;
+        };
+        meta._setReviewStatus = (status) => {
+            reviewStatus = status;
+            entry.review_status = status;
+            syncReviewStatusLed(reviewStatusLed, status);
+        };
+        meta._persistReviewStatus = async (status) => {
+            await updateBenchmarkItem(
+                currentPreviewFilename,
+                sectionIndex,
+                entryIndex,
+                { review_status: status }
+            );
+            meta._setReviewStatus(status);
+        };
         meta._reviewContext = { filename: currentPreviewFilename || "", topic: topicName || "" };
         autoReviewButton._benchmarkMeta = meta;
 
@@ -600,7 +664,9 @@
             saveButton.disabled = true;
             resetButton.disabled = true;
             metaStatus(actions, "Saving…");
-            const updates = collectValues();
+            const updates = meta._collectValues();
+            const marksReviewPassed = reviewStatus === REVIEW_STATUS.recommended;
+            if (marksReviewPassed) updates.review_status = REVIEW_STATUS.passed;
 
             try {
                 await updateBenchmarkItem(
@@ -617,6 +683,7 @@
                 if (typeof meta._onSaved === "function") {
                     meta._onSaved(updates);
                 }
+                if (marksReviewPassed) meta._setReviewStatus(REVIEW_STATUS.passed);
                 metaStatus(actions, "Saved.");
             } catch (error) {
                 metaStatus(actions, `Save failed: ${error.message || error}`, true);
@@ -739,7 +806,7 @@
                 const meta = renderBenchmarkMeta(item, entry, sectionIndex, entryIndex, sectionName);
                 meta._responseText = responseText;
                 meta._entry = entry;
-                const originalResponse = entry?.response ?? "";
+                let originalResponse = entry?.response ?? "";
                 meta._originalResponse = originalResponse;
                 meta._setResponse = (value) => {
                     if (typeof value !== "string") return;
@@ -1333,7 +1400,7 @@
 
     const autoReviewBenchmarkJson = () => {
         if (!autoReviewEntry || typeof autoReviewEntry !== "object") return "";
-        const { request, ...reviewItem } = autoReviewEntry;
+        const { request, review_status: _reviewStatus, ...reviewItem } = autoReviewEntry;
         return JSON.stringify(reviewItem, null, 2);
     };
 
@@ -1440,6 +1507,7 @@
     let activeAutoReviewMeta = null;
     let autoReviewJsonDraft = "";
     let autoReviewAbortController = null;
+    let autoReviewOriginalItem = null;
     let autoReviewOriginalJson = "";
     let autoReviewDebugPayload = null;
     let autoReviewRequestBody = null;
@@ -1618,6 +1686,7 @@
         autoReviewResultModal.hidden = true;
         activeAutoReviewMeta = null;
         autoReviewJsonDraft = "";
+        autoReviewOriginalItem = null;
         autoReviewOriginalJson = "";
         autoReviewRequestBody = null;
         if (autoReviewRequestBodyButton) autoReviewRequestBodyButton.hidden = true;
@@ -1663,7 +1732,7 @@
         }
     };
 
-    const applyAutoReviewProposal = () => {
+    const applyAutoReviewProposal = async () => {
         if (!activeAutoReviewMeta || !autoReviewJson) return;
         let proposed;
         try {
@@ -1676,8 +1745,21 @@
             setAutoReviewResultError("Proposed JSON must be an object.");
             return;
         }
-        activeAutoReviewMeta._applyValues?.(proposed);
-        closeAutoReviewResultModal();
+        const status = reviewProposalChanged(autoReviewOriginalItem, proposed)
+            ? REVIEW_STATUS.recommended
+            : REVIEW_STATUS.passed;
+        if (autoReviewApply) autoReviewApply.disabled = true;
+        setAutoReviewResultError("");
+        try {
+            await activeAutoReviewMeta._persistReviewStatus?.(status);
+            activeAutoReviewMeta._applyValues?.(proposed);
+            closeAutoReviewResultModal();
+        } catch (error) {
+            setAutoReviewResultError(
+                `Review status could not be saved: ${error.message || error}`
+            );
+            if (autoReviewApply) autoReviewApply.disabled = false;
+        }
     };
 
     const runAutoReview = async (meta) => {
@@ -1698,6 +1780,7 @@
             autoReviewModelLabel.textContent = autoReviewModel?.value || "";
         }
         const originalItem = meta?._getCurrentItem ? meta._getCurrentItem() : {};
+        autoReviewOriginalItem = JSON.parse(JSON.stringify(originalItem));
         autoReviewOriginalJson = JSON.stringify(originalItem, null, 2);
         if (autoReviewJson) {
             autoReviewJson.value = "";
@@ -1822,7 +1905,9 @@
     autoReviewJsonEdit?.addEventListener("click", startAutoReviewJsonEdit);
     autoReviewJsonCancel?.addEventListener("click", cancelAutoReviewJsonEdit);
     autoReviewJsonSave?.addEventListener("click", saveAutoReviewJsonEdit);
-    autoReviewApply?.addEventListener("click", applyAutoReviewProposal);
+    autoReviewApply?.addEventListener("click", () => {
+        void applyAutoReviewProposal();
+    });
     autoReviewAbort?.addEventListener("click", () => {
         if (autoReviewAbort) {
             autoReviewAbort.disabled = true;
