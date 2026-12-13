@@ -530,7 +530,7 @@ class BenchmarkEmbeddingEvaluationService:
         }
 
     def evaluate(self, filename, progress_callback=None):
-        """Score eligible answers and atomically persist JSON and audit data."""
+        """Score eligible answers and save each completed answer atomically."""
         content = self.repository.load(filename)
         original_content = copy.deepcopy(content)
         metadata = self.metadata.metadata(filename)
@@ -839,6 +839,7 @@ class BenchmarkEmbeddingEvaluationService:
                     else f"embedding {model_name}"
                 )
                 apply_evaluation_result(answer, result, scoring_method)
+                self.repository.save(filename, content)
                 evaluations.append(
                     {
                         "answer_index": answer_index,
@@ -901,11 +902,7 @@ class BenchmarkEmbeddingEvaluationService:
 
         progress({"stage": "saving", "current": processed_count, "total": total_count})
         self.repository.save(filename, content)
-        try:
-            self.metadata.evaluation_data(filename, existing_data)
-        except Exception:
-            self.repository.save(filename, original_content)
-            raise
+        self.metadata.evaluation_data(filename, existing_data)
 
         log_filename = None
         if settings.get("create_log"):

@@ -1873,6 +1873,7 @@ class BenchmarkLlmEvaluationService:
                             scoring_method,
                             review_reason=result.get("review_reason"),
                         )
+                        self.repository.save(filename, content)
                         replaced_count += 1
                         if result["status"] == "needs_review":
                             review_count += 1
@@ -1951,6 +1952,7 @@ class BenchmarkLlmEvaluationService:
                     if evaluation.get("replaced"):
                         evaluation["replaced"] = False
                         evaluation["promotion_rolled_back"] = True
+                self.repository.save(filename, content)
             item_results.append(
                 {
                     "topic": topic,
@@ -2009,11 +2011,7 @@ class BenchmarkLlmEvaluationService:
         existing_data[storage_key] = fallback_data
 
         self.repository.save(filename, content)
-        try:
-            self.metadata.evaluation_data(filename, existing_data)
-        except Exception:
-            self.repository.save(filename, original_content)
-            raise
+        self.metadata.evaluation_data(filename, existing_data)
 
         log_filename = self._finish_runtime_log(runtime_log, run, log_entries)
         return {
@@ -2027,7 +2025,7 @@ class BenchmarkLlmEvaluationService:
         }
 
     def evaluate(self, filename, progress_callback=None):
-        """Evaluate eligible unscored answers and atomically persist results."""
+        """Evaluate eligible answers and save each completed score atomically."""
         content = self.repository.load(filename)
         original_content = copy.deepcopy(content)
         metadata = self.metadata.metadata(filename)
@@ -2253,6 +2251,7 @@ class BenchmarkLlmEvaluationService:
                         deterministic_scoring_method("lexical_fallback"),
                         review_reason=error.error_code,
                     )
+                    self.repository.save(filename, content)
                     review_count += 1
                     evaluation.update(
                         {
@@ -2314,6 +2313,7 @@ class BenchmarkLlmEvaluationService:
                         scoring_method,
                         review_reason=result.get("review_reason"),
                     )
+                    self.repository.save(filename, content)
                     evaluation.update(
                         {
                             **result,
@@ -2488,6 +2488,7 @@ class BenchmarkLlmEvaluationService:
                             fallback_result,
                             fallback_method,
                         )
+                        self.repository.save(filename, content)
                         evaluation.update(
                             {
                                 **fallback_result,
@@ -2546,6 +2547,7 @@ class BenchmarkLlmEvaluationService:
                                     "zero recovery", provider, model
                                 ),
                             )
+                            self.repository.save(filename, content)
                             evaluation.update(lexical_result)
             if item_consistency.get("conflict"):
                 for evaluation in evaluations:
@@ -2597,11 +2599,7 @@ class BenchmarkLlmEvaluationService:
             }
         )
         self.repository.save(filename, content)
-        try:
-            self.metadata.evaluation_data(filename, existing_data)
-        except Exception:
-            self.repository.save(filename, original_content)
-            raise
+        self.metadata.evaluation_data(filename, existing_data)
 
         log_filename = self._finish_runtime_log(runtime_log, run, log_entries)
         return {

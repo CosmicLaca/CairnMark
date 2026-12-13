@@ -174,7 +174,7 @@ def evaluation_branch(item, answer=None):
     ):
         return LLM_EXACT_TEXT
 
-    if key_points or not valid_tolerance:
+    if not valid_tolerance:
         return UNSUPPORTED
     if answer_type == "numeric":
         return PYTHON_NUMERIC

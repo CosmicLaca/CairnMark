@@ -21,7 +21,7 @@ from services.benchmark_evaluation_routing import (
 )
 
 
-SCORER_VERSION = "deterministic-v1.9"
+SCORER_VERSION = "deterministic-v1.10"
 EXACT_METHOD = "exact.token_match"
 EXACT_FUZZY_METHOD = "exact.difflib"
 EXACT_LITERAL_METHOD = "exact.structured_literal"
@@ -1310,7 +1310,7 @@ class BenchmarkEvaluationService:
         )
 
     def evaluate_supported_items(self, filename, progress_callback=None):
-        """Evaluate every benchmark item supported without model inference."""
+        """Evaluate supported items and save each completed answer."""
         content = self.repository.load(filename)
         original_content = copy.deepcopy(content)
         metadata = self.metadata.metadata(filename)
@@ -1457,6 +1457,7 @@ class BenchmarkEvaluationService:
                         result,
                         deterministic_scoring_method(result["method"]),
                     )
+                    self.repository.save(filename, content)
                 model_name = answer_data.get("model_name", "")
                 model_answer = answer_data.get("model_answer", "")
                 evaluations.append(
@@ -1538,11 +1539,7 @@ class BenchmarkEvaluationService:
             }
         )
         self.repository.save(filename, content)
-        try:
-            self.metadata.evaluation_data(filename, evaluation_data)
-        except Exception:
-            self.repository.save(filename, original_content)
-            raise
+        self.metadata.evaluation_data(filename, evaluation_data)
         return evaluation_data
 
     @staticmethod
