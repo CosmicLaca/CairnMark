@@ -27,6 +27,87 @@
   };
 
   const charts = [];
+  const workspaceCanvas = document.querySelector("[data-home-workspace-chart]");
+  if (workspaceCanvas) {
+    const index = Number.parseInt(workspaceCanvas.dataset.homeWorkspaceChart, 10);
+    const chartData = benchmarks[index] && benchmarks[index].chart;
+    if (chartData) {
+      const rows = chartData.labels
+        .map((label, rowIndex) => ({
+          label,
+          quality: chartData.quality[rowIndex],
+        }))
+        .filter((row) => Number.isFinite(row.quality))
+        .sort((left, right) => (
+          right.quality - left.quality
+          || left.label.localeCompare(right.label)
+        ))
+        .slice(0, 5);
+      if (rows.length) {
+        const palette = chartPalette();
+        charts.push(new window.Chart(workspaceCanvas, {
+          type: "bar",
+          data: {
+            labels: rows.map((row) => row.label),
+            datasets: [{
+              label: "Quality",
+              data: rows.map((row) => row.quality),
+              backgroundColor: palette.quality,
+              borderColor: palette.qualityBorder,
+              borderWidth: 1,
+              borderRadius: 3,
+              barThickness: 10,
+              homeMetric: "quality",
+            }],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 300 },
+            plugins: {
+              legend: { display: false, labels: { color: palette.text } },
+              tooltip: {
+                callbacks: {
+                  label(context) {
+                    return `Quality: ${context.parsed.x}%`;
+                  },
+                },
+              },
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                  color: palette.text,
+                  font: { size: 9 },
+                  callback(value) {
+                    return `${value}%`;
+                  },
+                },
+                grid: { color: palette.grid },
+              },
+              y: {
+                grid: { display: false },
+                ticks: {
+                  color: palette.text,
+                  font: { size: 9 },
+                  callback(value) {
+                    const label = this.getLabelForValue(value);
+                    return label.length > 24
+                      ? `${label.slice(0, 22)}…`
+                      : label;
+                  },
+                },
+              },
+            },
+          },
+        }));
+      }
+    }
+  }
+
   document.querySelectorAll("[data-home-benchmark-chart]").forEach((canvas) => {
     const index = Number.parseInt(canvas.dataset.homeBenchmarkChart, 10);
     const chartData = benchmarks[index] && benchmarks[index].chart;
@@ -136,7 +217,12 @@
         chart.options.plugins.legend.labels.color = palette.text;
         chart.options.scales.x.ticks.color = palette.text;
         chart.options.scales.y.ticks.color = palette.text;
-        chart.options.scales.y.grid.color = palette.grid;
+        if (chart.options.scales.x.grid.display !== false) {
+          chart.options.scales.x.grid.color = palette.grid;
+        }
+        if (chart.options.scales.y.grid.display !== false) {
+          chart.options.scales.y.grid.color = palette.grid;
+        }
         chart.update("none");
       });
     }, 0);

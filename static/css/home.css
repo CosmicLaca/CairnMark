@@ -53,6 +53,7 @@
   border: 1px solid color-mix(in srgb, var(--home-teal) 28%, var(--line));
   box-shadow: var(--home-shadow);
   display: flex;
+  flex-wrap: wrap;
   gap: 2rem;
   justify-content: space-between;
   margin: clamp(1.25rem, 3.5vw, 3rem) clamp(1.25rem, 5vw, 5rem) 0;
@@ -90,10 +91,54 @@
 }
 
 .home-hero-copy {
+  flex: 1 1 24rem;
   max-width: 48rem;
-  min-width: 0;
+  min-width: min(18rem, 100%);
   position: relative;
   z-index: 1;
+}
+
+.home-hero-chart {
+  align-self: center;
+  background: color-mix(in srgb, var(--home-teal) 6%, var(--home-panel));
+  border: 1px solid color-mix(in srgb, var(--home-teal) 28%, var(--line));
+  flex: 1 1 22rem;
+  min-width: 18rem;
+  max-width: 40rem;
+  padding: 0.75rem 0.85rem 0.65rem;
+  position: relative;
+  z-index: 1;
+}
+
+.home-hero-chart-heading {
+  align-items: baseline;
+  display: flex;
+  gap: 0.65rem;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+
+.home-hero-chart-heading span {
+  color: var(--home-teal);
+  font-size: 0.65rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.home-hero-chart-heading strong {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-hero-chart-wrap {
+  height: 9.5rem;
+  min-width: 0;
+  position: relative;
 }
 
 .home-eyebrow {
@@ -980,6 +1025,10 @@
 }
 
 @media (max-width: 1000px) {
+  .home-hero-chart {
+    flex-basis: 100%;
+  }
+
   .home-stat-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1012,6 +1061,11 @@
   }
 
   .home-hero-actions {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .home-hero-chart {
     min-width: 0;
     width: 100%;
   }
@@ -1057,6 +1111,7 @@
   }
 
   .home-hero-copy {
+    min-width: 0;
     padding-right: 6.5rem;
   }
 
