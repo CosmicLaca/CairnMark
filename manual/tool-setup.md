@@ -156,7 +156,7 @@ request is:
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
 > 
-> <img src="./tool-example-05.jpg" height="650px" alt="MCP tool example">
+> <img src="./tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
 
 The assistant bubble must show a SearXNG tool-call status. If the model answers
 with phrases such as “simulated results” or produces example URLs without a
@@ -271,7 +271,7 @@ Example video request:
 > title, publication date, channel name, and direct YouTube watch URL. Do not
 > invent or simulate results.
 > 
-> <img src="./tool-example-06.jpg" width="600px" alt="MCP tool example">
+> <img src="./tools/tool-example-06.jpg" width="600px" alt="MCP tool example">
 
 Example music request:
 
@@ -279,7 +279,7 @@ Example music request:
 > Return the track title, provider, source-page URL, and direct playable URL when the search result supplies one. 
 > Do not replace missing URLs with examples.
 > 
-> <img src="./tool-example-07.jpg" width="600px" alt="MCP tool example">
+> <img src="./tools/tool-example-07.jpg" width="600px" alt="MCP tool example">
 
 Example radio request:
 
@@ -287,7 +287,7 @@ Example radio request:
 > Return station name, codec, bitrate, source page, and the direct stream URL in
 > a table whose final column is named Stream URL.
 > 
-> <img src="./tool-example-01.jpg" width="600px" alt="MCP tool example">
+> <img src="./tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
 
 CairnMark turns recognized direct stream links into lazy audio controls. A
 plain direct link is recognized by a common audio extension or by an explicit

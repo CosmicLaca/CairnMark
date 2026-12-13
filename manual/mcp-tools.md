@@ -10,7 +10,7 @@ service switch, and individual subtool switches.
 
 | Main tool setup                                                                             | Tool setup                                                                                | Endpoint setting                                                                          |
 |---------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| <img src="./tool-setting-01.jpg" height="300px" alt="MCP tool setting"> | <img src="./tool-setting-02.jpg" height="300px" alt="MCP tool setting"> | <img src="./tool-setting-03.jpg" height="300px" alt="MCP tool setting"> |
+| <img src="./tools/tool-setting-01.jpg" height="300px" alt="MCP tool setting"> | <img src="./tools/tool-setting-02.jpg" height="300px" alt="MCP tool setting"> | <img src="./tools/tool-setting-03.jpg" height="300px" alt="MCP tool setting"> |
  
 ---
 
@@ -38,7 +38,7 @@ not collide.
 6. Select **Save**.
 7. Right-click the tool button, enable global tool use, and save again.
 
-<img src="./first-mcp.jpg" height="400px" alt="MCP tool setting">
+<img src="./tools/first-mcp.jpg" height="400px" alt="MCP tool setting">
 
 Import from OpenCode is offered only on first setup and is never automatic.
 Private connection declarations remain in `services/mcp.json` rather than the
@@ -69,7 +69,7 @@ backend service calls and are not returned to browser JavaScript.
   definitions in `instance/tools.db`.
 - **Cancel** closes the modal without persisting edited fields.
 
-<img src="./tool-setup.jpg" height="400px" alt="MCP tool global setting">
+<img src="./tools/tool-setup.jpg" height="400px" alt="MCP tool global setting">
 
 Use **Status check** for availability problems. Use **Refresh** only after a
 service adds, removes, or renames tools.
@@ -96,7 +96,7 @@ settings apply to every MCP source and are saved in `instance/tools.db` when
 | Capture webpage preview | On | Creates hover screenshots for ordinary public page links in assistant responses |
 | Webpage preview timeout | 2 seconds | Bounds each page capture; range 1–30 seconds |
 
-<img src="./tool-global.jpg" height="550px" alt="MCP tool global setting">
+<img src="./tools/tool-global.jpg" height="550px" alt="MCP tool global setting">
 
 The global switch does not rewrite service or subtool choices. Turning it off
 temporarily pauses them; turning it on restores the previously selected set.
@@ -119,7 +119,7 @@ to clear them. Services with four or fewer subtools omit this bulk control.
 
 The quick scope is a request allowlist layered on top of **MCP settings**:
 
-<img src="./tool-autoscope.jpg" width="95%" alt="MCP tool global setting">
+<img src="./tools/tool-autoscope.jpg" width="95%" alt="MCP tool global setting">
 
 - it never enables a service or subtool that is disabled in MCP settings;
 - a main service turns grey automatically when all its subtools are off;
@@ -144,7 +144,7 @@ the bindings whose `Service: tool` names match that generated list. User-prompt
 wording is not scanned for tool selection. This keeps the model-visible schemas
 and system guidance synchronized with the accordion.
 
-<img src="./auto-scope.jpg" width="95%" alt="MCP tool global setting">
+<img src="./tools/auto-scope.jpg" width="95%" alt="MCP tool global setting">
 
 Turn **Automatic tool scope** off to hide the accordion and retain the complete
 enabled tool set. In that mode, `{tools}` keeps the qualified identities used
@@ -218,12 +218,12 @@ and upgrade instructions, follow
 
 | Search radio station (player on the result)                             | Search actual information                                               |
 |-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| <img src="./tool-example-01.jpg" height="400px" alt="MCP tool example"> | <img src="./tool-example-02.jpg" height="400px" alt="MCP tool example"> |
+| <img src="./tools/tool-example-01.jpg" height="400px" alt="MCP tool example"> | <img src="./tools/tool-example-02.jpg" height="400px" alt="MCP tool example"> |
 
 
 | Read content from local and from web                                    | Summarize info by web search                                            |
 |-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| <img src="./tool-example-03.jpg" height="400px" alt="MCP tool example"> | <img src="./tool-example-04.jpg" height="400px" alt="MCP tool example"> |
+| <img src="./tools/tool-example-03.jpg" height="400px" alt="MCP tool example"> | <img src="./tools/tool-example-04.jpg" height="400px" alt="MCP tool example"> |
 ## Troubleshooting
 
 ### The tool button is absent

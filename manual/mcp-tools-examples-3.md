@@ -148,14 +148,14 @@ Current-time test:
 > their UTC offsets, whether daylight saving time is active, and list the exact
 > tools you called.
 > 
-> <img src="tool-time-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-time-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 Conversion test:
 
 > Convert 09:30 from `Europe/Budapest` to `America/New_York`. Report the source time, converted time, and time
 > difference. List the exact tool called.
 > 
-> <img src="tool-time-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-time-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 Local-timezone test:
 
@@ -163,7 +163,7 @@ Local-timezone test:
 > timezone? State the timezone name, ISO timestamp, UTC offset, and whether
 > daylight saving time is active.
 > 
-> <img src="tool-time-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-time-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 Change **Local IANA timezone** to `America/New_York`, save the service, and run
 the local-timezone test again. The returned local timezone should change

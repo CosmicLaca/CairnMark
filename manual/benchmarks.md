@@ -87,7 +87,7 @@ CairnMark keeps benchmark question sets as plain JSON files that you own. This m
 
 ## 2. Create a benchmark
 
-<img src="create-benchmark.jpg" width="82%" alt="Create benchmark page">
+<img src="./benchmark/create-benchmark.jpg" width="82%" alt="Create benchmark page">
 
 ### 2.1 Steps
 
@@ -140,7 +140,7 @@ The setup wheel next to **More variants** opens the range editor.
 
 ## 3. Browse and edit files
 
-<img src="view-benchmark.jpg" width="82%" alt="Benchmark browser and preview">
+<img src="./benchmark/view-benchmark.jpg" width="82%" alt="Benchmark browser and preview">
 
 ### 3.1 Browse and preview
 
@@ -174,7 +174,7 @@ In the preview, each item shows editable fields below its question and reference
 
 ## 4. Run a benchmark
 
-<img src="run-benchmark.jpg" width="82%" alt="Run benchmark page">
+<img src="./benchmark/run-benchmark.jpg" width="82%" alt="Run benchmark page">
 
 ### 4.1 Steps
 

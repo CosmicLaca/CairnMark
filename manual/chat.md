@@ -42,7 +42,7 @@ The Home page combines model selection, system prompt, generation controls, atta
 
 Each assistant bubble shows provider, model, response time, token counts, and the request body (**Show API request body**). **Use this model** reselects the bubble's model if it is still available.
 
-<img src="dialog-01.jpg" width="82%" alt="Chat conversation with assistant response details">
+<img src="./chat/dialog-01.jpg" width="82%" alt="Chat conversation with assistant response details">
 
 ### 1.2 Model list filters
 
@@ -56,13 +56,13 @@ Provider buttons above the selector show one provider at a time. The icon row be
 
 Provider, capability, speed, quality, and name search combine with **AND**. An empty result is possible.
 
-<img src="model-filter-01.jpg" width="50%" alt="Model list filtered by provider, capability, speed, and quality icons">
+<img src="./chat/model-filter-01.jpg" width="50%" alt="Model list filtered by provider, capability, speed, and quality icons">
 
 ### 1.3 Saved setup
 
 **Save setup** stores the selected model, system prompt, temperature, top p, top k, min p, seed, and the recent-message limit. The additional parameter modal is not part of it.
 
-<img src="chat-setup.jpg" width="30%" alt="Save setup button and saved form values">
+<img src="./chat/chat-setup.jpg" width="30%" alt="Save setup button and saved form values">
 
 ### 1.4 LoRA adapters (llama.cpp)
 
@@ -84,7 +84,7 @@ A reply shows a LoRA icon next to the request-body icon when any used scale is a
 
 ## 2. Generation controls
 
-<img src="chat-controls.jpg" width="80%" alt="Chat controls: streaming, reasoning, context, and compaction options">
+<img src="./chat/chat-controls.jpg" width="80%" alt="Chat controls: streaming, reasoning, context, and compaction options">
 
 ### 2.1 Streaming, cache, weights, threat detection, and abort
 
@@ -122,7 +122,7 @@ The context meter estimates input and output tokens against the model's context 
 
 Each tab is an independent conversation with its own messages, context meter, and attachment list.
 
-<img src="chat-tabs.jpg" width="90%" alt="Chat tabs above the conversation with the add-tab button">
+<img src="./chat/chat-tabs.jpg" width="90%" alt="Chat tabs above the conversation with the add-tab button">
 
 - **+** creates an empty tab (`Chat 1`, `Chat 2`, …). Up to 10 tabs can be open.
 - Double-click a title to rename. `Enter` or a click elsewhere saves.
@@ -150,7 +150,7 @@ Your messages have three icons:
 - **Re-use** puts the message back in the message box for editing and resending.
 - **Answer again** re-sends the message with the current model and settings and adds the answer as a response tab (3.4).
 
-<img src="chat-icons.jpg" width="90%" alt="User message with Copy, Re-use, and Answer again icons">
+<img src="./chat/chat-icons.jpg" width="90%" alt="User message with Copy, Re-use, and Answer again icons">
 
 Hovering over **Answer again** previews the context: both meters show the values of the request that would be sent (history before that message, latest compaction summary, **Prev. messages** (2.3), no 👎 pairs (3.5), no unselected response tabs). Moving the pointer away restores the current values.
 
@@ -162,7 +162,7 @@ Shortcuts, listed above the message box: `Enter` sends, `Shift+Enter` adds a new
 
 Each **Answer again** adds a **Response n** tab below the message, up to 10 per request.
 
-<img src="chat-responses.jpg" width="90%" alt="Response tabs below a user message">
+<img src="./chat/chat-responses.jpg" width="90%" alt="Response tabs below a user message">
 
 - Click a tab to switch answers. The tooltip names the model.
 - The last clicked tab is the request's default and stays active after a reload.
@@ -176,7 +176,7 @@ Each assistant reply has two thumbs at the right end of the bottom row, next to 
 - **👍 Use in history** (default) keeps the reply in the history and in the context calculation.
 - **👎 Exclude from history** removes the reply and its user message from the history sent to the model and from the context meters.
 
-<img src="chat-history.jpg" width="90%" alt="Row below a reply with Raw, Copy, rating stars, and history thumbs">
+<img src="./chat/chat-history.jpg" width="90%" alt="Row below a reply with Raw, Copy, rating stars, and history thumbs">
 
 A thumb can be changed at any time. The active thumb is blue, the inactive one grey, and the meters update immediately.
 
@@ -197,8 +197,8 @@ Error bubbles, link screenshots (4.7), and document cards (4.8) persist across r
 
 To try an example, select **Import** and open `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json`.
 
-<img src="chat-controls.jpg" width="70%" alt="Save chat, Load, Replace, Delete, Export, and Import buttons">
-<img src="chat-controls-02.jpg" width="70%" alt="Saved chat selection and import or export dialog">
+<img src="./chat/chat-controls.jpg" width="70%" alt="Save chat, Load, Replace, Delete, Export, and Import buttons">
+<img src="./chat/chat-controls-02.jpg" width="70%" alt="Saved chat selection and import or export dialog">
 
 ---
 
@@ -208,7 +208,7 @@ To try an example, select **Import** and open `Exported-chat/Exported-Alpha_moon
 
 Replies render Markdown with syntax-highlighted code blocks.
 
-<img src="codeblock-header.jpg" width="90%" alt="Code block header with language label, Copy, Save, and accordion arrow">
+<img src="./chat/codeblock-header.jpg" width="90%" alt="Code block header with language label, Copy, Save, and accordion arrow">
 
 | Block | Control | Effect |
 | --- | --- | --- |
@@ -222,11 +222,11 @@ Replies render Markdown with syntax-highlighted code blocks.
 
 A rendered HTML or SVG preview keeps its full height. The accordion arrow is disabled until you return to **Code**.
 
-<img src="html-preview.jpg" width="90%" alt="HTML code block with Show, Save, Copy, open-in-new-tab, and Preview HTML controls and a floating page preview">
+<img src="./chat/html-preview.jpg" width="90%" alt="HTML code block with Show, Save, Copy, open-in-new-tab, and Preview HTML controls and a floating page preview">
 
-<img src="chat-code02.jpg" width="90%" alt="HTML reply shown as a rendered preview in the chat bubble">
+<img src="./chat/chat-code02.jpg" width="90%" alt="HTML reply shown as a rendered preview in the chat bubble">
 
-<img src="chat-code01.jpg" width="90%" alt="HTML reply shown as highlighted source code in the chat bubble">
+<img src="./chat/chat-code01.jpg" width="90%" alt="HTML reply shown as highlighted source code in the chat bubble">
 
 ### 4.2 Table export
 
@@ -251,7 +251,7 @@ Two thin lines in the bubble header show:
 - **Upper line:** input + output tokens of this exchange against the model's maximum context size. It runs from green through blue and orange to red as it fills.
 - **Lower line:** speed of this reply compared with the usual speed of its model (4.4).
 
-<img src="assistant-icons.jpg" width="85%" alt="Assistant bubble header with context and speed meter lines and tool icon">
+<img src="./chat/assistant-icons.jpg" width="85%" alt="Assistant bubble header with context and speed meter lines and tool icon">
 
 Hover over a line for exact values. The context line is grey when the context size is unknown. Open **Set more parameters** once to read it from a local model.
 
@@ -275,7 +275,7 @@ Speed is output tokens per second. Failed replies, replies under 30 output token
 
 The tooltip shows tokens/s, the ratio to the median, and the reply count. Levels shift until more replies are measured. The model list speed filter (1.2) uses these levels.
 
-<img src="speedomaters.jpg" width="50%" alt="Speedometer icons showing relative model speed levels">
+<img src="./chat/speedomaters.jpg" width="50%" alt="Speedometer icons showing relative model speed levels">
 
 **Reply speed line.** The lower header line compares one reply with the usual speed of its model (the model's totals without that reply):
 
@@ -308,13 +308,13 @@ A quality ring appears next to the speedometer once a model has at least 3 ratin
 - **Audio and video:** direct audio URLs become compact players. Supported YouTube and Vimeo watch URLs become video players. Search pages and unsupported hosts stay links.
 - **Reverse search:** uploaded image previews offer **Google Lens**, **TinEye**, and **Yandex**. CairnMark opens the provider's upload page and you send the image. For public external images CairnMark passes the image URL to the provider.
 
-<img src="embedd-images.jpg" width="80%" alt="Image preview in a response with download and reverse-search buttons">
+<img src="./chat/embedd-images.jpg" width="80%" alt="Image preview in a response with download and reverse-search buttons">
 
 ### 4.7 Webpage link screenshots
 
 Hovering over a public HTTP/HTTPS link can show a 320-pixel-high screenshot. CairnMark captures up to five distinct pages per response and skips pages that do not return HTTP 200, are not safe public destinations, or load too slowly.
 
-<img src="link-screenshot.jpg" width="80%" alt="Screenshot preview shown when hovering a webpage link">
+<img src="./chat/link-screenshot.jpg" width="80%" alt="Screenshot preview shown when hovering a webpage link">
 
 Right-click the chat tool icon to switch **Capture webpage preview** on or off and set its timeout (1–30 seconds, default on and 2 seconds). The other options of that dialog are in **[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)**.
 
@@ -335,7 +335,7 @@ Previews need no LibreOffice. Download the original for exact pagination, embedd
 
 ### 5.1 Attaching files
 
-<img src="chat-attachments-01.jpg" width="70%" alt="Attachment button in the chat composer">
+<img src="./chat/chat-attachments-01.jpg" width="70%" alt="Attachment button in the chat composer">
 
 Supported files are checked before they are sent to a provider.
 
@@ -352,18 +352,18 @@ Media preference switches are saved separately. Cancelling the parameter modal d
 
 **Image**
 
-<img src="media-01.jpg" width="70%" alt="Image attached to a chat message">
-<img src="media-01a.jpg" width="70%" alt="Model's analysis of the attached image">
+<img src="./chat/media-01.jpg" width="70%" alt="Image attached to a chat message">
+<img src="./chat/media-01a.jpg" width="70%" alt="Model's analysis of the attached image">
 
 **Video**
 
-<img src="media-02.jpg" width="70%" alt="Video attached with FPS setting">
-<img src="media-02a.jpg" width="70%" alt="Model's analysis of the attached video">
+<img src="./chat/media-02.jpg" width="70%" alt="Video attached with FPS setting">
+<img src="./chat/media-02a.jpg" width="70%" alt="Model's analysis of the attached video">
 
 **Audio**
 
-<img src="media-03.jpg" width="70%" alt="Audio file attached to a chat message">
-<img src="media-03a.jpg" width="70%" alt="Model's analysis of the attached audio">
+<img src="./chat/media-03.jpg" width="70%" alt="Audio file attached to a chat message">
+<img src="./chat/media-03a.jpg" width="70%" alt="Model's analysis of the attached audio">
 
 ### 5.2 Chat attachments accordion
 
@@ -373,7 +373,7 @@ When the active tab contains files or links, a collapsed **Chat attachments** ro
 - Hovering over an image filename shows a floating preview.
 - A moved or deleted file keeps its name with a **Missing** notice.
 
-<img src="chat-attachments.jpg" width="70%" alt="Chat attachments accordion listing images, documents, and links">
+<img src="./chat/chat-attachments.jpg" width="70%" alt="Chat attachments accordion listing images, documents, and links">
 
 Deleting or clearing a tab removes only the preview copies that no other tab or saved chat uses. Files in `Generated-documents/` are never deleted with a chat. Manage that folder yourself.
 
@@ -383,9 +383,9 @@ Deleting or clearing a tab removes only the preview copies that no other tab or 
 
 The tool button appears for models that support tool calls. With **Automatic tool scope** on, a quick bar next to it lists each enabled service. Select a service to open its tools, then switch single tools on (red LED) or off (grey LED) for the next request. Only the selected tools are sent to the model, which keeps tool definitions small.
 
-<img src="tool-connect.jpg" width="35%" alt="Chat tool button for connecting MCP tools">
+<img src="./tools/tool-connect.jpg" width="35%" alt="Chat tool button for connecting MCP tools">
 
-<img src="mcp-quick.jpg" width="70%" alt="Quick tool bar under the message box with service LEDs and a tool dropdown">
+<img src="./chat/mcp-quick.jpg" width="70%" alt="Quick tool bar under the message box with service LEDs and a tool dropdown">
 
 - **[MCP tool handling](mcp-tools.md)**: switches, status, and global policy
 - **[Automatic tool scope](mcp-tools.md#automatic-tool-scope)**: the quick bar in detail
@@ -398,7 +398,7 @@ The tool button appears for models that support tool calls. With **Automatic too
 
 The search bar above the chat tabs searches the active tab. **Word search** matches the text you type. **Semantic search** matches the meaning of response tags.
 
-<img src="searchbar.jpg" width="90%" alt="Search bar with semantic search switch, Body, tags, user, case, and match switches, and result counter">
+<img src="./chat/searchbar.jpg" width="90%" alt="Search bar with semantic search switch, Body, tags, user, case, and match switches, and result counter">
 
 ### 7.1 Searching a chat
 
@@ -421,13 +421,13 @@ Word search syntax: plain terms must all match (AND), `-term` excludes, `"phrase
 
 Semantic search compares the query with the tags of each assistant reply, so a reply can match with different words. It searches tags only. Replies without a usable embedding trigger a notice (for example "Semantic partial: 1 assistant responses missing/stale embeddings; body word fallback used") and are searched by body words. Generate tags or regenerate the embedding (7.3) to include them.
 
-<img src="search-results.jpg" width="90%" alt="Search results with non-matching message pairs hidden and a match counter">
+<img src="./chat/search-results.jpg" width="90%" alt="Search results with non-matching message pairs hidden and a match counter">
 
 ### 7.2 Tag and search settings
 
 The gear button on the right of the search bar opens **Tag and search settings**. **Save settings** saves and closes the dialog.
 
-<img src="search-global-setup.jpg" width="70%" alt="Tag and search settings dialog with tag generation and embedding options">
+<img src="./chat/search-global-setup.jpg" width="70%" alt="Tag and search settings dialog with tag generation and embedding options">
 
 To set up semantic search:
 
@@ -471,7 +471,7 @@ Assistant replies show a **#** tag icon next to the history thumbs. The icon cha
 | **Regenerate embedding** | Rebuilds the embedding from the saved tags with the current embedding settings. Requires saved tags. |
 | **Delete tags** | Removes the tags and the embedding. |
 
-<img src="search-assistant-tags.jpg" width="90%" alt="Response tags dialog with tag list and Generate tags, Regenerate embedding, Save tags, and Delete tags buttons">
+<img src="./chat/search-assistant-tags.jpg" width="90%" alt="Response tags dialog with tag list and Generate tags, Regenerate embedding, Save tags, and Delete tags buttons">
 
 Tags are normalized keywords separated by a semicolon and a space, for example `python; async-io; error-handling;`. Saved tags serve both searches: their embeddings power semantic search, and the tag text is searched by keyword when **#Tags** is on (7.1).
 

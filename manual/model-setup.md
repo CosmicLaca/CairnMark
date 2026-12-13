@@ -8,7 +8,7 @@ benchmark pages only when its provider is reachable and both the provider and
 model are enabled.
 
 <!-- Screenshot placeholder: replace manual/setup-models.jpg when the setup UI changes. -->
-<img src="setup-models.jpg" width="82%" alt="Model provider setup page">
+<img src="./setup/setup-models.jpg" width="82%" alt="Model provider setup page">
 
 ---
 
@@ -31,7 +31,7 @@ changing it.
 The numbered circle in each provider filter gives a compact status summary
 without changing the filter button itself:
 
-<img src="setup-models-top.jpg" width="95%" alt="Model provider setup page">
+<img src="./setup/setup-models-top.jpg" width="95%" alt="Model provider setup page">
 
 | Provider state | Numbered circle |
 | --- | --- |
@@ -46,7 +46,7 @@ switches remain independent and are managed inside the provider setup.
 
 | Known provider setup                                                         | Custom setup                                                                 | Custom provider                                                                                       |
 |------------------------------------------------------------------------------|------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| <img src="./setup-models-01.jpg" height="300px" alt="Model setup workspace"> | <img src="./setup-models-02.jpg" height="300px" alt="Model setup workspace"> | <img src="./setup-models-03.jpg" height="300px" alt="Model setup workspace"> |
+| <img src="./setup/setup-models-01.jpg" height="300px" alt="Model setup workspace"> | <img src="./setup/setup-models-02.jpg" height="300px" alt="Model setup workspace"> | <img src="./setup/setup-models-03.jpg" height="300px" alt="Model setup workspace"> |
 
 ---
 
@@ -64,7 +64,7 @@ New provider configurations start disabled. If an enabled provider becomes
 unreachable, CairnMark turns it off so an unavailable model cannot remain
 active accidentally.
 
-<img src="./setup-models-04.jpg" width="600px" alt="Model setup workspace"> 
+<img src="./setup/setup-models-04.jpg" width="600px" alt="Model setup workspace">
 
 ### Use an installed provider CLI
 
@@ -165,7 +165,7 @@ Each model row in a provider setup has a **Model setup** button. It opens a
 **Model settings** modal where context size and capability flags can be defined
 when the provider does not expose them through an API (hosted providers).
 
-<img src="./model-setup.jpg" width="400px" alt="Model setup workspace">
+<img src="./setup/model-setup.jpg" width="400px" alt="Model setup workspace">
 
 - **n_ctx** – context size in tokens. For llama.cpp this follows the detected
   starting mode (`n_ctx`, `fit_off`, or `fit_on`); for hosted providers it is
@@ -189,7 +189,7 @@ the setup list and in model selector dropdowns throughout the app.
 Model selector dropdowns on the chat, create benchmark, and run benchmark pages
 include a compact provider filter above the list.
 
-<img src="./model-filter.jpg" width="400px" alt="Model setup workspace">
+<img src="./chat/model-filter.jpg" width="400px" alt="Model setup workspace">
 
 - **All** is always available and shows every active model.
 - Additional buttons appear only for providers that are online and enabled.

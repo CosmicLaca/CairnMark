@@ -185,7 +185,7 @@ Ask the model to name the exact tools it called.
 > inspect it and report duration, resolution, fps, and codec. List the exact MCP
 > tools you called.
 > 
-> <img src="tool-ffmpeg.jpg" width="90%" alt="Os Doctor MCP">
+> <img src="./tools/tool-ffmpeg.jpg" width="90%" alt="Os Doctor MCP">
 
 **Expected result:** `find_video_path` then `get_video_info`, with a clear path
 and metadata summary. If multiple files match, the model should report which one

@@ -43,7 +43,7 @@ CairnMark puts local and hosted model providers in one browser interface. Reques
 
 ### Model setup
 
-<img src="manual/setup-models.jpg" width="50%" alt="Model setup workspace">
+<img src="manual/setup/setup-models.jpg" width="50%" alt="Model setup workspace">
 
 Connect llama.cpp, vLLM, major hosted APIs, or a custom OpenAI-compatible endpoint. Discover model catalogs, switch models on and off individually, check live reachability, and keep hosted API keys encrypted at rest.
 
@@ -69,7 +69,7 @@ Templates use the same pages, controls, HTML, and JavaScript. Only the matching 
 
 ### MCP tools
 
-<img src="manual/tool-setting.jpg" width="50%" alt="MCP tool setting">
+<img src="manual/tools/tool-setting.jpg" width="50%" alt="MCP tool setting">
 
 Global, service, and subtool switches limit what the model can call. Execution limits, tool-use policy, and webpage-preview settings are saved locally. Each reply shows which tools it used.
 
@@ -85,7 +85,7 @@ Global, service, and subtool switches limit what the model can call. Execution l
 
 ### Benchmark creation and checking (work in progress)
 
-<img src="manual/create-benchmark.jpg" width="50%" alt="Benchmark creator">
+<img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark creator">
 
 Generate benchmark JSON from topics and custom prompts, organize files by category and difficulty, edit metadata, and run every request against an enabled model.
 

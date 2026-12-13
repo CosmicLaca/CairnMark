@@ -124,7 +124,7 @@ for a model to select, so leave the prefixed aliases disabled.
 > suggest three related Wikipedia topics. Answer in English and list the exact
 > tools you called.
 > 
-> <img src="tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
 
 <!-- Add the Wikipedia result screenshot here. -->
 
@@ -133,7 +133,7 @@ Change the setup language to Hungarian, save it, and try:
 > Search for “Béla Bartók,” summarize the article in Hungarian, list five important facts, 
 > and then list three related topics. At the end, list the tools you used.
 > 
-> <img src="tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 ### Wikipedia troubleshooting
 
@@ -243,7 +243,7 @@ argument explicitly chosen by the model for the current request takes priority.
 > information, latest news, and five-day daily price history. Present the
 > prices in a Markdown table and list every tool called.
 > 
-> <img src="tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 <!-- Add the yfmcp search and history result screenshot here. -->
 
@@ -251,13 +251,13 @@ argument explicitly chosen by the model for the current request takes priority.
 > available date, and summarize both calls and puts for that date. Clearly show
 > the expiration date and identify the tools used.
 > 
-> <img src="tool-yfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-yfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Show the ten largest Technology-sector companies and then
 > retrieve detailed ticker information for the first company. State that the
 > Yahoo Finance source is unofficial.
 > 
-> <img src="tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 ### yfmcp troubleshooting
 
@@ -334,7 +334,7 @@ field and the model did not already provide a value.
 > one-month daily history, recent news, corporate actions, and analyst
 > recommendations from the last six months. List every tool called.
 > 
-> <img src="tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 <!-- Add the alternative Yahoo Finance result screenshot here. -->
 
@@ -342,13 +342,13 @@ field and the model did not already provide a value.
 > statement and institutional holders. Summarize the important values without
 > presenting them as investment advice.
 > 
-> <img src="tool-jfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-jfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Find the available SPY option expiration
 > dates, select the nearest date, and retrieve its call option chain. State the
 > selected expiration date and the exact tools used.
 > 
-> <img src="tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 ### Alternative-server troubleshooting
 
@@ -378,7 +378,7 @@ Comparison prompt:
 > label which service supplied each result, report any differences, and list
 > every tool called. Do not provide investment advice.
 > 
-> <img src="tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
 
 <!-- Add the side-by-side Yahoo Finance result screenshot here. -->
 
