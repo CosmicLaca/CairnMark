@@ -1027,8 +1027,7 @@
             window.alert("Model is required.");
             return;
         }
-        if (processCoordinator?.isLocalProviderBusy(model)) {
-            window.alert(processCoordinator.localProviderMessage);
+        if (processCoordinator && !processCoordinator.guardLocalProvider(model, true)) {
             return;
         }
         const systemPrompt = systemPromptTextarea?.value || "";
@@ -1448,6 +1447,13 @@
     const requestBodyModal = document.querySelector("[data-request-body-modal]");
     const requestBodyText = requestBodyModal?.querySelector("[data-request-body-text]");
 
+    const setAutoReviewInteractionLock = (locked) => {
+        document.body.classList.toggle("auto-review-process-running", locked);
+        autoReviewResultModal?.setAttribute("aria-busy", String(locked));
+        if (autoReviewResultClose) autoReviewResultClose.disabled = locked;
+        if (autoReviewResultCancel) autoReviewResultCancel.disabled = locked;
+    };
+
     const openRequestBodyModal = (body) => {
         if (!requestBodyModal) return;
         if (requestBodyText) {
@@ -1607,6 +1613,7 @@
     };
 
     const closeAutoReviewResultModal = () => {
+        if (autoReviewAbortController) return;
         if (!autoReviewResultModal) return;
         autoReviewResultModal.hidden = true;
         activeAutoReviewMeta = null;
@@ -1676,14 +1683,12 @@
     const runAutoReview = async (meta) => {
         if (!autoReviewResultModal) return;
         const reviewModel = autoReviewModel?.value || "";
-        const providerReservation = processCoordinator?.reserveLocalProvider(
+        const providerReservation = processCoordinator?.acquireLocalProvider(
             reviewModel,
-            "auto-review"
+            "auto-review",
+            true
         );
-        if (processCoordinator && !providerReservation) {
-            window.alert(processCoordinator.localProviderMessage);
-            return;
-        }
+        if (processCoordinator && !providerReservation) return;
         activeAutoReviewMeta = meta;
         setAutoReviewResultError("");
         autoReviewRequestBody = null;
@@ -1711,6 +1716,7 @@
             autoReviewAbort.textContent = "Abort";
         }
         autoReviewAbortController = new AbortController();
+        setAutoReviewInteractionLock(true);
         openAutoReviewResultModal();
         setAutoReviewRunStatus("Running Auto review...", true);
         try {
@@ -1770,6 +1776,7 @@
                 autoReviewAbort.textContent = "Abort";
             }
             autoReviewAbortController = null;
+            setAutoReviewInteractionLock(false);
         }
     };
 
@@ -1792,7 +1799,25 @@
             setupButton._benchmarkEntry || null,
             setupButton._reviewContext || {}
         );
-    });
+    }, { signal: navigationListeners.signal });
+
+    document.addEventListener("click", (event) => {
+        if (!autoReviewAbortController) return;
+        const insideDialog = Boolean(
+            autoReviewResultModal
+            && event.target !== autoReviewResultModal
+            && autoReviewResultModal.contains(event.target)
+        );
+        if (insideDialog) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, { capture: true, signal: navigationListeners.signal });
+    document.addEventListener("keydown", (event) => {
+        if (autoReviewAbortController && event.key === "Escape") {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }, { capture: true, signal: navigationListeners.signal });
 
     autoReviewJsonEdit?.addEventListener("click", startAutoReviewJsonEdit);
     autoReviewJsonCancel?.addEventListener("click", cancelAutoReviewJsonEdit);
@@ -1806,16 +1831,13 @@
         autoReviewAbortController?.abort();
     });
     autoReviewResultClose?.addEventListener("click", () => {
-        autoReviewAbortController?.abort();
         closeAutoReviewResultModal();
     });
     autoReviewResultCancel?.addEventListener("click", () => {
-        autoReviewAbortController?.abort();
         closeAutoReviewResultModal();
     });
     autoReviewResultModal?.addEventListener("click", (event) => {
-        if (event.target === autoReviewResultModal) {
-            autoReviewAbortController?.abort();
+        if (event.target === autoReviewResultModal && !autoReviewAbortController) {
             closeAutoReviewResultModal();
         }
     });

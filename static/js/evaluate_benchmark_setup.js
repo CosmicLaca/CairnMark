@@ -169,8 +169,7 @@
         const selectedModel = document.querySelector(
             "#evaluate-benchmark-model"
         )?.value || "";
-        if (processCoordinator?.isLocalProviderBusy(selectedModel)) {
-            window.alert(processCoordinator.localProviderMessage);
+        if (processCoordinator && !processCoordinator.guardLocalProvider(selectedModel, true)) {
             return;
         }
         evaluateButton.disabled = true;

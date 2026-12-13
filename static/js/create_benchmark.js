@@ -648,8 +648,7 @@
         const desiredAnswerTypes = selectedAnswerTypes();
         const allowKeyPoints = keyPointsAllowed();
         const selectedModel = modelSelect?.value || "";
-        if (processCoordinator?.isLocalProviderBusy(selectedModel)) {
-            window.alert(processCoordinator.localProviderMessage);
+        if (processCoordinator && !processCoordinator.guardLocalProvider(selectedModel, true)) {
             return;
         }
 

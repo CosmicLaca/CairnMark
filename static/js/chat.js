@@ -5,12 +5,7 @@
     const processCoordinator = window.CairnmarkBenchmarkProcess;
     const reserveModelProvider = (model, owner) => {
         if (!processCoordinator) return { provider: "" };
-        const reservation = processCoordinator.reserveLocalProvider(model, owner);
-        if (!reservation) {
-            window.alert(processCoordinator.localProviderMessage);
-            return null;
-        }
-        return reservation;
+        return processCoordinator.acquireLocalProvider(model, owner, true);
     };
     const firstHistoryEl = document.querySelector("[data-chat-history]") || document.querySelector(".chat-history");
     let activeChatHistory = firstHistoryEl;

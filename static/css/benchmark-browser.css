@@ -1204,6 +1204,12 @@
     opacity: 0.6;
 }
 
+body.auto-review-process-running #auto-review-result-modal [data-auto-review-result-close],
+body.auto-review-process-running #auto-review-result-modal [data-auto-review-result-cancel] {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
 .auto-review-debug-pre {
     margin: 0;
     padding: 14px;
