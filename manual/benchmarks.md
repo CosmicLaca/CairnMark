@@ -79,8 +79,8 @@ CairnMark keeps benchmark question sets as plain JSON files that you own. This m
 | Run a file again | New answers are added. Earlier answers stay. |
 | Evaluate again | Only answers without a `score` are scored. Existing scores are kept, even an empty one. |
 | Abort an evaluation | Scores already written stay. A later evaluation continues with the remaining answers. |
-| Auto review an item | Not possible once any answer in that item has a score. |
-| Apply a review | Changes the view only. Use the item's **Save** to write the file. |
+| Auto review an item | Not possible once any answer in that item has a score or the item has already passed review. |
+| Apply a review | Saves the review status, but keeps proposed field changes in the view only. Use the item's **Save** to write those changes. |
 | Evaluate the same file again | The previous evaluation log for that file is replaced, not appended. |
 
 ---
@@ -206,9 +206,12 @@ The page has two setup areas: **Create benchmark setup** (left) holds the model 
 
 ## 5. Auto review (optional)
 
-Auto review lets a model check one item and propose fixes. Use the joined **Auto review** and settings control in the item's header.
+Auto review checks benchmark questions and reference data before evaluation. Open **View benchmark**, expand a topic, then use either:
 
-It works only before the item has a score. Once an answer in the item has a `score`, Auto review is disabled so that an already evaluated reference answer cannot change later. The check is made for each item separately.
+- **Auto review** in an item's header to check one question-answer pair; or
+- **Auto review topic** in the topic header to check every eligible item in that topic.
+
+Items that already contain a model-answer `score` are locked. Items that have passed review are also skipped, so a later topic review checks only unreviewed items and items where changes are still recommended.
 
 ### 5.1 Settings
 
@@ -222,7 +225,7 @@ The wheel button opens **Auto review settings**.
 | **Set review generation parameters** | Parameters used for reviews only. |
 | **Use LoRA** | Appears only when the review model has saved LoRA settings (see [chat.md, section 1.4](chat.md#14-lora-adapters-llamacpp)). Off by default. The icon tooltip lists the saved names and scales. LoRA is used only if the running llama.cpp model supports it. |
 
-**Save settings** keeps the review model, the system prompt, the parameters, and the LoRA choice.
+**Save settings** keeps the review model, the system prompt, the parameters, and the LoRA choice. Item review and topic review share these settings; the wheel in either header opens the same setup.
 
 ### 5.2 The review result
 
@@ -237,7 +240,30 @@ Running Auto review opens **Check the review**.
 
 **Saving takes two steps.** After **Apply**, use the item's **Save** button to write the changes to the file ([3.3](#33-edit-an-item)).
 
+- **Save** writes the displayed proposal and marks the item as passed.
+- **Reset** discards the displayed proposal and restores the values last read from the file. It does not clear the review recommendation.
+- Closing or reloading the preview discards any proposal that was applied but not saved.
+
 If the review fails, the error is shown and **Apply** is disabled. The debug (eye) button shows the raw response.
+
+### 5.3 Review a complete topic
+
+1. Open the topic accordion and use its settings wheel if you need to change the shared review setup.
+2. Click **Auto review topic**.
+3. Watch each result in the existing review dialog. CairnMark applies the proposal to that item's visible fields and pauses briefly before continuing.
+4. A completed topic closes the dialog automatically. Review the red items in the page and use their individual **Save** or **Reset** buttons.
+
+During the run, the page and sidebar are locked to prevent navigation from interrupting the sequence. **Abort** stops the remaining items and leaves the dialog open so you can inspect the last result.
+
+Topic review never saves proposed reference fields automatically. It records only the review status in the JSON; every proposed content change remains an unsaved front-end edit until you press that item's **Save**.
+
+### 5.4 Status lights
+
+| Light | Meaning | What to do |
+| --- | --- | --- |
+| Grey | The item has no review status yet. | Run an item or topic review. |
+| Red | The reviewer recommends a change. | Inspect the visible proposal, then **Save** or **Reset** the item. |
+| Green | The review passed, or you saved the recommended correction. | No further review is required. |
 
 ---
 
@@ -403,7 +429,7 @@ Content from files and models is shown as plain text, so it cannot run anything 
 | Review changes are gone after reopening the file | **Apply** does not write the file. Use the item's **Save** ([5.2](#52-the-review-result)). |
 | Edited item fields are gone | Unsaved edits are lost when the preview closes or reloads. Use **Save** first ([3.3](#33-edit-an-item)). |
 | **Apply** is disabled | The review failed. Use the debug (eye) button to read the raw response. |
-| **Auto review** is disabled for one item | That item already has a score. Evaluated reference answers are locked against later automatic changes. |
+| **Auto review** is disabled for one item | That item already has a score or a green **Review passed** status. Evaluated or passed reference answers are locked against another automatic review. |
 | **Use LoRA** is missing | The selected model has no saved LoRA settings. Set them up in the chat (see chat.md, section 1.4). |
 | Evaluation skips an answer | Any existing `score` counts as already processed, including an empty one. |
 | An item stays unscored | Its combination of answer type, key points, and tolerance is not supported ([6.2](#62-how-each-answer-is-scored)). Check them in [3.3](#33-edit-an-item). |

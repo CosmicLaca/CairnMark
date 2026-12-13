@@ -484,7 +484,8 @@
             : "";
         syncReviewStatusLed(reviewStatusLed, reviewStatus);
         const isEvaluated = hasEvaluationScore(entry);
-        autoReviewButton.disabled = isEvaluated;
+        const isReviewPassed = reviewStatus === REVIEW_STATUS.passed;
+        autoReviewButton.disabled = isEvaluated || isReviewPassed;
         autoReviewButton.dataset.evaluationState = isEvaluated ? "scored" : "unscored";
         if (isEvaluated) {
             autoReviewButton.title =
@@ -492,6 +493,12 @@
             autoReviewButton.setAttribute(
                 "aria-label",
                 "Auto review unavailable: benchmark item already evaluated"
+            );
+        } else if (isReviewPassed) {
+            autoReviewButton.title = "Auto review is unavailable because this item already passed review.";
+            autoReviewButton.setAttribute(
+                "aria-label",
+                "Auto review unavailable: item already passed review"
             );
         }
         reviewTools.append(setupWheelButton, autoReviewButton, reviewStatusLed);
@@ -636,7 +643,24 @@
             reviewStatus = status;
             entry.review_status = status;
             syncReviewStatusLed(reviewStatusLed, status);
+            if (!isEvaluated) {
+                const passed = status === REVIEW_STATUS.passed;
+                autoReviewButton.disabled = passed;
+                if (passed) {
+                    autoReviewButton.title =
+                        "Auto review is unavailable because this item already passed review.";
+                    autoReviewButton.setAttribute(
+                        "aria-label",
+                        "Auto review unavailable: item already passed review"
+                    );
+                } else {
+                    autoReviewButton.removeAttribute("title");
+                    autoReviewButton.removeAttribute("aria-label");
+                }
+            }
+            meta._onReviewStatusChanged?.(status);
         };
+        meta._getReviewStatus = () => reviewStatus;
         meta._persistReviewStatus = async (status) => {
             await updateBenchmarkItem(
                 currentPreviewFilename,
@@ -727,6 +751,36 @@
             details.open = sectionIndex === 0;
 
             const summary = createElement("summary");
+            const topicReviewTools = createElement(
+                "div",
+                "benchmark-topic-review-tools"
+            );
+            const topicSetupButton = createElement(
+                "button",
+                "benchmark-meta-button benchmark-meta-setup-wheel benchmark-topic-setup-button"
+            );
+            topicSetupButton.append(
+                createElement("span", "benchmark-meta-button-icon", "⚙"),
+                createElement("span", "benchmark-meta-button-label", "Review setup")
+            );
+            topicSetupButton.type = "button";
+            topicSetupButton.dataset.autoReviewSetup = "true";
+            topicSetupButton.setAttribute("aria-label", `Auto review setup for ${sectionName}`);
+            topicSetupButton.title = "Auto review setup";
+            topicSetupButton._benchmarkEntry = entries[0]?.[1] || null;
+            topicSetupButton._reviewContext = { topic: sectionName };
+            const topicReviewButton = createElement(
+                "button",
+                "benchmark-meta-button benchmark-meta-auto-review benchmark-topic-review-button"
+            );
+            topicReviewButton.append(
+                createElement("span", "benchmark-meta-button-icon", "◆"),
+                createElement("span", "benchmark-meta-button-label", "Auto review topic")
+            );
+            topicReviewButton.type = "button";
+            topicReviewButton.dataset.autoReviewTopic = "true";
+            topicReviewButton._reviewContext = { topic: sectionName };
+            topicReviewTools.append(topicSetupButton, topicReviewButton);
             summary.append(
                 createElement(
                     "span",
@@ -734,6 +788,7 @@
                     String(sectionIndex + 1).padStart(2, "0")
                 ),
                 createElement("strong", "accordion-title", sectionName),
+                topicReviewTools,
                 createElement(
                     "small",
                     "accordion-count",
@@ -744,6 +799,7 @@
             details.append(summary);
 
             const promptList = createElement("ol", "prompt-pair-list");
+            const topicReviewMetas = [];
             entries.forEach(([entryKey, entry], entryIndex) => {
                 const item = createElement("li", "prompt-pair");
                 item.append(
@@ -807,10 +863,11 @@
                 meta._responseText = responseText;
                 meta._entry = entry;
                 let originalResponse = entry?.response ?? "";
+                let draftResponse = originalResponse;
                 meta._originalResponse = originalResponse;
                 meta._setResponse = (value) => {
                     if (typeof value !== "string") return;
-                    entry.response = value;
+                    draftResponse = value;
                     responseText.textContent = printableValue(value);
                 };
                 meta._resetExtras = () => {
@@ -820,17 +877,19 @@
                     if (updates && typeof updates.response === "string") {
                         meta._originalResponse = updates.response;
                         originalResponse = updates.response;
+                        draftResponse = updates.response;
+                        entry.response = updates.response;
                     }
                 };
                 const baseGetCurrentItem = meta._getCurrentItem;
                 meta._getCurrentItem = () => ({
                     ...(baseGetCurrentItem ? baseGetCurrentItem() : { ...entry }),
-                    response: entry?.response ?? "",
+                    response: draftResponse,
                 });
                 const baseCollectValues = meta._collectValues;
                 meta._collectValues = () => ({
                     ...(baseCollectValues ? baseCollectValues() : {}),
-                    response: entry?.response ?? "",
+                    response: draftResponse,
                 });
                 const baseApplyValues = meta._applyValues;
                 meta._applyValues = (values) => {
@@ -839,8 +898,30 @@
                     }
                     if (baseApplyValues) baseApplyValues(values);
                 };
+                if (!hasEvaluationScore(entry)) {
+                    topicReviewMetas.push(meta);
+                }
                 promptList.append(item);
             });
+            const syncTopicReviewButton = () => {
+                const pendingReviewMetas = topicReviewMetas.filter(
+                    (meta) => meta._getReviewStatus?.() !== REVIEW_STATUS.passed
+                );
+                topicReviewButton.disabled = pendingReviewMetas.length === 0;
+                if (topicReviewButton.disabled) {
+                    topicReviewButton.title = topicReviewMetas.length
+                        ? "Every reviewable item in this topic already passed review."
+                        : "No reviewable items are available in this topic.";
+                } else {
+                    topicReviewButton.removeAttribute("title");
+                }
+            };
+            topicReviewMetas.forEach((meta) => {
+                meta._onReviewStatusChanged = syncTopicReviewButton;
+            });
+            topicReviewButton._topicReviewMetas = topicReviewMetas;
+            syncTopicReviewButton();
+            topicSetupButton.disabled = entries.length === 0;
             details.append(promptList);
             fragment.append(details);
         });
@@ -1507,6 +1588,7 @@
     let activeAutoReviewMeta = null;
     let autoReviewJsonDraft = "";
     let autoReviewAbortController = null;
+    let autoReviewTopicState = null;
     let autoReviewOriginalItem = null;
     let autoReviewOriginalJson = "";
     let autoReviewDebugPayload = null;
@@ -1515,12 +1597,22 @@
     const requestBodyModal = document.querySelector("[data-request-body-modal]");
     const requestBodyText = requestBodyModal?.querySelector("[data-request-body-text]");
 
+    const isAutoReviewRunning = () => Boolean(
+        autoReviewAbortController || autoReviewTopicState?.running
+    );
+
     const setAutoReviewInteractionLock = (locked) => {
         document.body.classList.toggle("auto-review-process-running", locked);
+        const sidebar = document.getElementById("sidebar");
+        if (sidebar) sidebar.inert = locked;
         autoReviewResultModal?.setAttribute("aria-busy", String(locked));
         if (autoReviewResultClose) autoReviewResultClose.disabled = locked;
         if (autoReviewResultCancel) autoReviewResultCancel.disabled = locked;
     };
+
+    const waitForTopicReviewResult = () => new Promise((resolve) => {
+        window.setTimeout(resolve, 2000);
+    });
 
     const openRequestBodyModal = (body) => {
         if (!requestBodyModal) return;
@@ -1681,7 +1773,7 @@
     };
 
     const closeAutoReviewResultModal = () => {
-        if (autoReviewAbortController) return;
+        if (isAutoReviewRunning()) return;
         if (!autoReviewResultModal) return;
         autoReviewResultModal.hidden = true;
         activeAutoReviewMeta = null;
@@ -1732,18 +1824,18 @@
         }
     };
 
-    const applyAutoReviewProposal = async () => {
-        if (!activeAutoReviewMeta || !autoReviewJson) return;
+    const applyAutoReviewProposal = async ({ closeModal = true } = {}) => {
+        if (!activeAutoReviewMeta || !autoReviewJson) return false;
         let proposed;
         try {
             proposed = JSON.parse(autoReviewJson.value);
         } catch (error) {
             setAutoReviewResultError("JSON is invalid. Fix it before applying.");
-            return;
+            return false;
         }
         if (!proposed || typeof proposed !== "object" || Array.isArray(proposed)) {
             setAutoReviewResultError("Proposed JSON must be an object.");
-            return;
+            return false;
         }
         const status = reviewProposalChanged(autoReviewOriginalItem, proposed)
             ? REVIEW_STATUS.recommended
@@ -1753,23 +1845,28 @@
         try {
             await activeAutoReviewMeta._persistReviewStatus?.(status);
             activeAutoReviewMeta._applyValues?.(proposed);
-            closeAutoReviewResultModal();
+            if (closeModal) closeAutoReviewResultModal();
+            return true;
         } catch (error) {
             setAutoReviewResultError(
                 `Review status could not be saved: ${error.message || error}`
             );
             if (autoReviewApply) autoReviewApply.disabled = false;
+            return false;
         }
     };
 
-    const runAutoReview = async (meta) => {
+    const runAutoReview = async (meta, options = {}) => {
         if (!autoReviewResultModal) return;
         const reviewModel = autoReviewModel?.value || "";
-        const providerReservation = processCoordinator?.acquireLocalProvider(
-            reviewModel,
-            "auto-review",
-            true
-        );
+        const usesSharedReservation = Object.hasOwn(options, "providerReservation");
+        const providerReservation = usesSharedReservation
+            ? options.providerReservation
+            : processCoordinator?.acquireLocalProvider(
+                reviewModel,
+                "auto-review",
+                true
+            );
         if (processCoordinator && !providerReservation) return;
         activeAutoReviewMeta = meta;
         setAutoReviewResultError("");
@@ -1799,9 +1896,10 @@
             autoReviewAbort.textContent = "Abort";
         }
         autoReviewAbortController = new AbortController();
-        setAutoReviewInteractionLock(true);
+        if (!usesSharedReservation) setAutoReviewInteractionLock(true);
         openAutoReviewResultModal();
-        setAutoReviewRunStatus("Running Auto review...", true);
+        setAutoReviewRunStatus(options.progressMessage || "Running Auto review...", true);
+        let succeeded = false;
         try {
             const item = meta?._getCurrentItem ? meta._getCurrentItem() : null;
             const context = meta?._reviewContext || {};
@@ -1837,10 +1935,21 @@
             if (autoReviewModelLabel && result.model) {
                 autoReviewModelLabel.textContent = result.model;
             }
-            setAutoReviewRunStatus("Review ready. Check the proposal before applying.", false);
-            if (autoReviewApply) autoReviewApply.disabled = false;
             autoReviewRequestBody = result.request_body || null;
             if (autoReviewRequestBodyButton) autoReviewRequestBodyButton.hidden = !autoReviewRequestBody;
+            if (options.autoApply) {
+                if (autoReviewTopicState?.aborted) {
+                    const abortError = new Error("Auto review aborted.");
+                    abortError.name = "AbortError";
+                    throw abortError;
+                }
+                setAutoReviewRunStatus("Applying review result...", true);
+                succeeded = await applyAutoReviewProposal({ closeModal: false });
+            } else {
+                setAutoReviewRunStatus("Review ready. Check the proposal before applying.", false);
+                if (autoReviewApply) autoReviewApply.disabled = false;
+                succeeded = true;
+            }
         } catch (error) {
             if (autoReviewApply) autoReviewApply.disabled = true;
             if (error?.name === "AbortError") {
@@ -1852,18 +1961,109 @@
                 setAutoReviewResultError(error.message || String(error), debug);
             }
         } finally {
+            autoReviewAbortController = null;
+            if (!usesSharedReservation) {
+                processCoordinator?.releaseLocalProvider(providerReservation);
+                if (autoReviewAbort) {
+                    autoReviewAbort.hidden = true;
+                    autoReviewAbort.disabled = false;
+                    autoReviewAbort.textContent = "Abort";
+                }
+                setAutoReviewInteractionLock(false);
+            }
+        }
+        return succeeded;
+    };
+
+    const runTopicAutoReview = async (button) => {
+        const metas = (Array.isArray(button?._topicReviewMetas)
+            ? button._topicReviewMetas
+            : []).filter(
+            (meta) => meta._getReviewStatus?.() !== REVIEW_STATUS.passed
+        );
+        if (!metas.length || isAutoReviewRunning()) return;
+        const reviewModel = autoReviewModel?.value || "";
+        const providerReservation = processCoordinator?.acquireLocalProvider(
+            reviewModel,
+            "auto-review-topic",
+            true
+        );
+        if (processCoordinator && !providerReservation) return;
+
+        const topicName = button?._reviewContext?.topic || "topic";
+        autoReviewTopicState = {
+            aborted: false,
+            running: true,
+            topic: topicName,
+        };
+        if (autoReviewAbort) {
+            autoReviewAbort.hidden = false;
+            autoReviewAbort.disabled = false;
+            autoReviewAbort.textContent = "Abort";
+        }
+        if (autoReviewApply) autoReviewApply.disabled = true;
+        openAutoReviewResultModal();
+        setAutoReviewInteractionLock(true);
+
+        let completed = 0;
+        let failed = 0;
+        try {
+            for (let index = 0; index < metas.length; index += 1) {
+                if (autoReviewTopicState.aborted) break;
+                const succeeded = await runAutoReview(metas[index], {
+                    autoApply: true,
+                    providerReservation,
+                    progressMessage:
+                        `Reviewing ${topicName}: ${index + 1} / ${metas.length}...`,
+                });
+                if (autoReviewTopicState.aborted) break;
+                if (succeeded) {
+                    completed += 1;
+                } else {
+                    failed += 1;
+                }
+                if (index < metas.length - 1) {
+                    await waitForTopicReviewResult();
+                }
+            }
+        } finally {
+            const aborted = autoReviewTopicState.aborted;
+            autoReviewTopicState.running = false;
+            autoReviewAbortController = null;
             processCoordinator?.releaseLocalProvider(providerReservation);
             if (autoReviewAbort) {
                 autoReviewAbort.hidden = true;
                 autoReviewAbort.disabled = false;
                 autoReviewAbort.textContent = "Abort";
             }
-            autoReviewAbortController = null;
             setAutoReviewInteractionLock(false);
+            if (autoReviewApply) autoReviewApply.disabled = true;
+            if (aborted) {
+                setAutoReviewRunStatus(
+                    `Topic review aborted after ${completed} of ${metas.length} items.`,
+                    false
+                );
+            } else {
+                const failedText = failed ? ` ${failed} item(s) failed.` : "";
+                setAutoReviewRunStatus(
+                    `Topic review complete: ${completed} of ${metas.length} items reviewed.${failedText}`,
+                    false
+                );
+            }
+            autoReviewTopicState = null;
+            if (!aborted && failed === 0) closeAutoReviewResultModal();
         }
     };
 
     document.addEventListener("click", (event) => {
+        const topicReviewButton = event.target.closest("[data-auto-review-topic]");
+        if (topicReviewButton) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!topicReviewButton.disabled) void runTopicAutoReview(topicReviewButton);
+            return;
+        }
+
         const autoReviewButton = event.target.closest("[data-auto-review='true']");
         if (autoReviewButton) {
             event.preventDefault();
@@ -1885,7 +2085,7 @@
     }, { signal: navigationListeners.signal });
 
     document.addEventListener("click", (event) => {
-        if (!autoReviewAbortController) return;
+        if (!isAutoReviewRunning()) return;
         const insideDialog = Boolean(
             autoReviewResultModal
             && event.target !== autoReviewResultModal
@@ -1896,7 +2096,7 @@
         event.stopImmediatePropagation();
     }, { capture: true, signal: navigationListeners.signal });
     document.addEventListener("keydown", (event) => {
-        if (autoReviewAbortController && event.key === "Escape") {
+        if (isAutoReviewRunning() && event.key === "Escape") {
             event.preventDefault();
             event.stopImmediatePropagation();
         }
@@ -1913,6 +2113,7 @@
             autoReviewAbort.disabled = true;
             autoReviewAbort.textContent = "Aborting...";
         }
+        if (autoReviewTopicState) autoReviewTopicState.aborted = true;
         autoReviewAbortController?.abort();
     });
     autoReviewResultClose?.addEventListener("click", () => {
@@ -1922,7 +2123,7 @@
         closeAutoReviewResultModal();
     });
     autoReviewResultModal?.addEventListener("click", (event) => {
-        if (event.target === autoReviewResultModal && !autoReviewAbortController) {
+        if (event.target === autoReviewResultModal && !isAutoReviewRunning()) {
             closeAutoReviewResultModal();
         }
     });
