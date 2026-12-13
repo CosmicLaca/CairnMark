@@ -2,7 +2,7 @@
 
 The Home page combines model selection, system prompt, generation controls, attachments, chat tabs, saved conversations, search, and MCP tools.
 
-<img src="homepage.jpg" width="82%" alt="CairnMark Home page with the chat workspace, model selector, and composer">
+<img src="./chat/chat-main.jpg" width="82%" alt="CairnMark Home page with the chat workspace, model selector, and composer">
 
 ## Contents
 

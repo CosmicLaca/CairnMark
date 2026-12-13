@@ -23,6 +23,10 @@ CairnMark puts local and hosted model providers in one browser interface. Reques
 
 ---
 
+<img src="./manual/homepage.jpg" width="85%" alt="Dashboard">
+
+---
+
 ## Highlights
 
 - **Tabbed chats** and **response tabs**: run parallel conversations, and answer one prompt again with another model or settings. Individual per tab settings for generation parameters.
@@ -51,7 +55,7 @@ Connect llama.cpp, vLLM, major hosted APIs, or a custom OpenAI-compatible endpoi
 
 ### Chat workspace
 
-<img src="manual/homepage.jpg" width="50%" alt="Chat workspace">
+<img src="./manual/chat/chat-main.jpg" width="50%" alt="Chat workspace">
 
 Chat with any enabled model using saved system prompts, generation controls, streaming Markdown, attachments, and context metering. Save, import, and export conversations. Failed requests stay visible as diagnostic replies with the full request body.
 
