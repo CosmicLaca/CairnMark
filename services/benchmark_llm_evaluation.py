@@ -36,7 +36,7 @@ from services.benchmark_evaluation_routing import (
 from services.response_guard import inspect_model_response
 
 
-SCORER_VERSION = "llm-reference-v1.20"
+SCORER_VERSION = "llm-reference-v1.21"
 METHOD = "llm.reference_comparison"
 SEMANTIC_GRADED = "semantic_graded"
 CODE_BINARY = "code_binary"
@@ -85,6 +85,20 @@ RESPONSE_CONSISTENCY_POLICY = """
 Return strict JSON. Outcome rows, fatal_error, and reason must agree. The
 application derives the final score from outcomes. A secondary defect is not
 fatal when other requested outcomes work.
+""".strip()
+MANDATORY_RESPONSE_CONTRACT = """
+Mandatory application output contract; this overrides every earlier JSON
+example. Return exactly one JSON object with numeric `score`, `status`, numeric
+`confidence`, boolean `fatal_error`, boolean `reference_conflict`, non-empty
+`outcome_results`, `key_point_results`, and text `reason`.
+
+Each outcome row is:
+{"index":1,"outcome":"requested result","result":"met","credit":1.0,"evidence":"exact candidate excerpt"}
+Use sequential one-based indexes and at least one outcome row. Each key-point
+row uses the same fields except `outcome`; return exactly one row per supplied
+key point, or an empty list. Allowed result/credit pairs are met/1.0,
+partial/0.5, not_met/0.0, and contradicted/0.0. Evidence is an exact candidate
+excerpt, or an empty string for not_met.
 """.strip()
 ITEM_CONSISTENCY_SYSTEM_PROMPT = """
 Audit one item, not its candidate answers. `response` and `accepted_answers`
@@ -1168,6 +1182,9 @@ class BenchmarkLlmEvaluationService:
             "item_consistency_policy_hash": _sha256(
                 ITEM_CONSISTENCY_SYSTEM_PROMPT
             ),
+            "mandatory_response_contract_hash": _sha256(
+                MANDATORY_RESPONSE_CONTRACT
+            ),
             "parameters": parameters,
         }
         return settings, provider, model, system_prompt, user_prompt, parameters, config
@@ -1268,6 +1285,7 @@ class BenchmarkLlmEvaluationService:
         if ast_analysis is not None:
             effective_system_prompt += "\n\n" + PYTHON_AST_POLICY
         effective_system_prompt += "\n\n" + RESPONSE_CONSISTENCY_POLICY
+        effective_system_prompt += "\n\n" + MANDATORY_RESPONSE_CONTRACT
         messages = [
             {"role": "system", "content": effective_system_prompt},
             {"role": "user", "content": user_prompt},
@@ -1414,9 +1432,7 @@ class BenchmarkLlmEvaluationService:
                         retry_callback(attempt_number, str(error))
                     retry_instruction = (
                         "The previous evaluator response was invalid: "
-                        f"{error} Return only one valid JSON object. Make score, "
-                        "fatal_error, reference_conflict, rubric rows, and reason "
-                        "internally consistent."
+                        f"{error}\n\n{MANDATORY_RESPONSE_CONTRACT}"
                     )
                     self._retry_delay(attempt_number)
                     continue
