@@ -28,18 +28,20 @@
     const chartScopeOptions = document.querySelector("[data-chart-scope-options]");
     const answerTypeFilter = document.querySelector("[data-answer-type-filter]");
     const answerTypeButtons = [...document.querySelectorAll("[data-answer-type]")];
-    const evaluationStatusButtons = [
-        ...document.querySelectorAll("[data-evaluation-status]"),
-    ];
     const scoringMethodFilter = document.querySelector("[data-scoring-method-filter]");
     const scoringMethodOptions = document.querySelector("[data-scoring-method-options]");
+    const evaluationStatusFilter = document.querySelector(
+        "[data-evaluation-status-filter]"
+    );
+    const evaluationStatusOptions = document.querySelector(
+        "[data-evaluation-status-options]"
+    );
     const scoreBanding = document.querySelector("[data-score-banding]");
     const scoreBandButtons = [...document.querySelectorAll("[data-score-band]")];
     const modelLegend = document.querySelector("[data-model-legend]");
     const modelLegendItems = document.querySelector("[data-model-legend-items]");
     const summaryScope = "__summary__";
     const answerTypes = Object.freeze(["exact", "numeric", "open", "code"]);
-    const evaluationStatuses = Object.freeze(["scored", "needs_review"]);
     let activeButton = null;
     let activeRequest = null;
     let activeChart = null;
@@ -57,8 +59,8 @@
     const selectedScopes = new Set([summaryScope]);
     let availableAnswerTypes = new Set(answerTypes);
     const selectedAnswerTypes = new Set(answerTypes);
-    let availableEvaluationStatuses = new Set(evaluationStatuses);
-    const selectedEvaluationStatuses = new Set(evaluationStatuses);
+    let availableEvaluationStatuses = new Map();
+    const selectedEvaluationStatuses = new Set();
     let availableScoringMethods = new Map();
     const selectedScoringMethods = new Set();
     const scoreBands = Object.freeze({
@@ -200,8 +202,17 @@
         return available;
     };
 
+    const describeEvaluationStatus = (value) => {
+        const key = String(value || "").trim().toLowerCase();
+        if (!key) return null;
+        const label = key
+            .replace(/[_-]+/g, " ")
+            .replace(/\b\w/g, (character) => character.toUpperCase());
+        return { key, label };
+    };
+
     const collectAvailableEvaluationStatuses = (content) => {
-        const available = new Set();
+        const available = new Map();
         if (!Array.isArray(content)) return available;
         content.forEach((section) => {
             if (!section || typeof section !== "object") return;
@@ -210,10 +221,10 @@
                 items.forEach((item) => {
                     const answers = Array.isArray(item?.answers) ? item.answers : [];
                     answers.forEach((answer) => {
-                        const status = String(answer?.evaluation_status || "")
-                            .trim()
-                            .toLowerCase();
-                        if (evaluationStatuses.includes(status)) available.add(status);
+                        const status = describeEvaluationStatus(
+                            answer?.evaluation_status
+                        );
+                        if (status) available.set(status.key, status);
                     });
                 });
             });
@@ -452,30 +463,61 @@
     };
 
     const syncEvaluationStatusButtons = () => {
-        evaluationStatusButtons.forEach((button) => {
-            const available = availableEvaluationStatuses.has(
-                button.dataset.evaluationStatus
-            );
-            const active = available && selectedEvaluationStatuses.has(
-                button.dataset.evaluationStatus
-            );
-            button.classList.toggle("is-active", active);
-            button.classList.toggle("is-unavailable", !available);
-            button.setAttribute("aria-pressed", String(active));
-            button.disabled = (
-                !available || (active && selectedEvaluationStatuses.size === 1)
-            );
-            button.title = available ? "" : "Not present in this benchmark";
-        });
+        evaluationStatusOptions
+            ?.querySelectorAll("[data-evaluation-status]")
+            .forEach((button) => {
+                const active = selectedEvaluationStatuses.has(
+                    button.dataset.evaluationStatus
+                );
+                button.classList.toggle("is-active", active);
+                button.setAttribute("aria-pressed", String(active));
+                button.disabled = (
+                    active && selectedEvaluationStatuses.size === 1
+                );
+            });
     };
 
-    const resetEvaluationStatuses = (available = evaluationStatuses) => {
-        availableEvaluationStatuses = new Set(available);
-        selectedEvaluationStatuses.clear();
-        availableEvaluationStatuses.forEach((status) => {
-            selectedEvaluationStatuses.add(status);
-        });
+    const renderEvaluationStatusButtons = () => {
+        if (!evaluationStatusOptions) return;
+        evaluationStatusOptions.replaceChildren();
+        [...availableEvaluationStatuses.values()]
+            .sort((left, right) => left.label.localeCompare(right.label))
+            .forEach((status) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = (
+                    "benchmark-chart-scope-button "
+                    + "benchmark-evaluation-status-button is-active"
+                );
+                button.dataset.evaluationStatus = status.key;
+                button.setAttribute("aria-pressed", "true");
+                button.textContent = status.label;
+                button.addEventListener("click", (event) => {
+                    if (!updateSelection(
+                        selectedEvaluationStatuses,
+                        status.key,
+                        event.ctrlKey
+                    )) return;
+                    syncEvaluationStatusButtons();
+                    renderChart();
+                });
+                evaluationStatusOptions.append(button);
+            });
+        if (evaluationStatusFilter) {
+            evaluationStatusFilter.hidden = (
+                availableEvaluationStatuses.size === 0
+            );
+        }
         syncEvaluationStatusButtons();
+    };
+
+    const resetEvaluationStatuses = (available = new Map()) => {
+        availableEvaluationStatuses = new Map(available);
+        selectedEvaluationStatuses.clear();
+        availableEvaluationStatuses.forEach((status, key) => {
+            selectedEvaluationStatuses.add(key);
+        });
+        renderEvaluationStatusButtons();
     };
 
     const syncScoringMethodButtons = () => {
@@ -1785,16 +1827,6 @@
             if (!availableAnswerTypes.has(answerType)) return;
             if (!updateSelection(selectedAnswerTypes, answerType, event.ctrlKey)) return;
             syncAnswerTypeButtons();
-            renderChart();
-        });
-    });
-    evaluationStatusButtons.forEach((button) => {
-        button.addEventListener("click", (event) => {
-            const status = button.dataset.evaluationStatus;
-            if (!evaluationStatuses.includes(status)) return;
-            if (!availableEvaluationStatuses.has(status)) return;
-            if (!updateSelection(selectedEvaluationStatuses, status, event.ctrlKey)) return;
-            syncEvaluationStatusButtons();
             renderChart();
         });
     });

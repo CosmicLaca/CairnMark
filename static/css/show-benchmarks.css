@@ -244,11 +244,14 @@
 }
 
 .benchmark-scoring-method-filter,
-.benchmark-scoring-method-options {
+.benchmark-scoring-method-options,
+.benchmark-evaluation-status-filter,
+.benchmark-evaluation-status-options {
     display: contents;
 }
 
-.benchmark-scoring-method-filter[hidden] {
+.benchmark-scoring-method-filter[hidden],
+.benchmark-evaluation-status-filter[hidden] {
     display: none !important;
 }
 

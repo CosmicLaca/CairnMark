@@ -367,13 +367,13 @@ An answer that already has a `score` is skipped, even if the score is empty. Thi
 | **Chart view** | Column, line, area, scatter, bubble, radar, doughnut, mixed, or stacked. |
 | **Results scope** | Category summary, one or more topics, or both. Summary values stay visually distinct from topic values. |
 | **Answer types** | Include only `exact`, `numeric`, `open`, or `code` items. Types missing from the file are greyed out. |
-| **Status** | **Scored** answers, **Needs review** answers, or both. |
 | **Method** | Filter by the recorded scoring method. Model-based methods use compact labels such as **LLM**, **Embedding**, and **AST + LLM** (the Python syntax check plus the language model). Hover to see the model name. Only methods present in the file are shown. |
+| **Evaluation status** | Show answers with one or more evaluation states, such as **Scored** or **Needs review**. Only statuses present in the selected file are shown. |
 | **Score banding** | Snaps displayed percentages to bands: **None** (exact values), **Tens**, **15-point** (0, 15, 30, 45, 60, 75, 90, 100), **Fifths**, **Quarters**, **Thirds**, or **Halves**. One mode is active. Banding changes only what is displayed. It never changes scores in the file. |
 | **Quality / Speed** | Quality shows scores. Speed converts response time to a relative percentage, where the fastest displayed result is `100%`. Show either or both. |
 | **Average / Median** | Choose the aggregation. The table uses the same scope, metrics, and aggregation as the charts. |
 
-**Clicking filters.** A normal click toggles values in **Results scope**, **Answer types**, **Status**, and **Method**. **Ctrl+click** makes the clicked value the only active one in its group. Each group keeps at least one value selected. The filters apply to charts, tables, exports, and both quality and speed data.
+**Clicking filters.** A normal click toggles values in **Results scope**, **Answer types**, **Method**, and **Evaluation status**. **Ctrl+click** makes the clicked value the only active one in its group. Each group keeps at least one value selected. The filters apply to charts, tables, exports, and both quality and speed data.
 
 **Reading the table.** Quality winners are bold dark red and speed winners are bold dark blue. Best values in the summary column are underlined.
 
@@ -436,4 +436,4 @@ Content from files and models is shown as plain text, so it cannot run anything 
 | Key-point scoring reports an uncalibrated model | Select `Qwen3-Embedding-0.6B`. Calibration cannot be shared between embedding models. |
 | Evaluation stops after **Abort** | This is expected. Scores already written stay in the file, and a later evaluation continues with the rest. |
 | A file is missing from **Show benchmarks** | Only files that contain evaluated answers are listed. Run an evaluation first. |
-| A filter button is greyed out | That answer type, status, or method does not occur in the selected file. |
+| A filter button is greyed out | That answer type does not occur in the selected file. Status and method buttons are shown only when their values occur in the file. |
