@@ -253,12 +253,12 @@ def main():
         except Exception as exc:
             error = str(exc)
             output.write(f"Update failed: {error}\n")
-        try:
-            record_result(database, commit=commit, error=error)
-        except DatabaseError as exc:
-            output.write(f"Could not save update status: {exc}\n")
-        output.flush()
         if error:
+            try:
+                record_result(database, error=error)
+            except DatabaseError as exc:
+                output.write(f"Could not save update status: {exc}\n")
+            output.flush()
             return 1
         try:
             server_process = restart(project_root, arguments.dev, output)
@@ -285,6 +285,10 @@ def main():
                 output.write(f"Could not save restart failure: {database_error}\n")
             output.flush()
             return 1
+        try:
+            record_result(database, commit=commit)
+        except DatabaseError as exc:
+            output.write(f"Could not save update status: {exc}\n")
         output.write("Update completed. CairnMark restarted.\n")
         output.flush()
     return 0

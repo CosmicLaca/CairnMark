@@ -129,27 +129,37 @@ class UpdateStorage:
             if error:
                 connection.execute(
                     """
-                    UPDATE application_updates
-                    SET update_in_progress = 0,
+                    INSERT INTO application_updates (
+                        id, update_in_progress, last_error
+                    ) VALUES (1, 0, ?)
+                    ON CONFLICT(id) DO UPDATE SET
+                        update_in_progress = 0,
                         last_error = ?,
                         updated_at = CURRENT_TIMESTAMP
-                    WHERE id = 1
                     """,
-                    (error,),
+                    (error, error),
                 )
                 return
             connection.execute(
                 """
-                UPDATE application_updates
-                SET last_checked_date = ?,
-                    local_commit = ?,
-                    remote_commit = ?,
+                INSERT INTO application_updates (
+                    id, last_checked_date, local_commit, remote_commit,
+                    update_available, update_in_progress, last_error,
+                    last_update_at, last_checked_at
+                ) VALUES (
+                    1, ?, ?, ?, 0, 0, '', CURRENT_TIMESTAMP,
+                    CAST(strftime('%s', 'now') AS REAL)
+                )
+                ON CONFLICT(id) DO UPDATE SET
+                    last_checked_date = excluded.last_checked_date,
+                    local_commit = excluded.local_commit,
+                    remote_commit = excluded.remote_commit,
                     update_available = 0,
                     update_in_progress = 0,
                     last_error = '',
                     last_update_at = CURRENT_TIMESTAMP,
+                    last_checked_at = CAST(strftime('%s', 'now') AS REAL),
                     updated_at = CURRENT_TIMESTAMP
-                WHERE id = 1
                 """,
                 (date.today().isoformat(), commit, commit),
             )
