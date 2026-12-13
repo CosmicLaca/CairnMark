@@ -2,6 +2,16 @@
     "use strict";
 
     const api = window.CairnmarkApi;
+    const processCoordinator = window.CairnmarkBenchmarkProcess;
+    const reserveModelProvider = (model, owner) => {
+        if (!processCoordinator) return { provider: "" };
+        const reservation = processCoordinator.reserveLocalProvider(model, owner);
+        if (!reservation) {
+            window.alert(processCoordinator.localProviderMessage);
+            return null;
+        }
+        return reservation;
+    };
     const firstHistoryEl = document.querySelector("[data-chat-history]") || document.querySelector(".chat-history");
     let activeChatHistory = firstHistoryEl;
     const createChatEmptyState = () => {
@@ -3798,6 +3808,8 @@
                 "Allow the enabled tools for this response?"
             );
         }
+        let providerReservation = reserveModelProvider(settings.model, "chat");
+        if (!providerReservation) return;
         const saveOriginalMedia = attachmentPreferences.get("save_original_media");
         const userPreviewImages = pendingAttachments
             .filter((attachment) => attachment.previewUrl && (
@@ -3834,8 +3846,6 @@
             preview_media: immediateMedia.concat(documentPreviewMedia),
         });
         if (inputEl) inputEl.value = "";
-        if (sendBtn) sendBtn.disabled = true;
-
         const controller = new AbortController();
         let aborted = false;
         const streamResponseContent = Boolean(
@@ -3878,7 +3888,8 @@
                 } catch (error) {
                     if (loadingEl && loadingEl.element) loadingEl.element.remove();
                     window.alert(`Document processing failed: ${error}`);
-                    if (sendBtn) sendBtn.disabled = false;
+                    processCoordinator?.releaseLocalProvider(providerReservation);
+                    providerReservation = null;
                     return;
                 }
             }
@@ -4076,6 +4087,8 @@
             pendingAttachments.length = 0;
             renderAttachments();
             if (completedResponse && shouldAutoCompact()) {
+                processCoordinator?.releaseLocalProvider(providerReservation);
+                providerReservation = null;
                 await handleCompact();
             }
         } catch (error) {
@@ -4103,6 +4116,7 @@
                 window.alert(`Request failed: ${errorMessage}`);
             }
         } finally {
+            processCoordinator?.releaseLocalProvider(providerReservation);
             updateTokenUsage();
         }
     };
@@ -4168,6 +4182,8 @@
              window.alert("Maximum of 10 responses reached.");
              return;
          }
+         const providerReservation = reserveModelProvider(settings.model, "chat-fork");
+         if (!providerReservation) return;
 
          const { modal, history: modalHistory, close: closeModal } = openForkModal();
          const prevHistory = activeChatHistory;
@@ -4346,6 +4362,8 @@
                  }
              }
              return;
+         } finally {
+             processCoordinator?.releaseLocalProvider(providerReservation);
          }
 
          cancelStreamingBubble(loadingEl);
@@ -9014,9 +9032,10 @@
             window.alert("Model is required.");
             return;
         }
+        const providerReservation = reserveModelProvider(model, "chat-compact");
+        if (!providerReservation) return;
         compactRequestActive = true;
         compactBtn.disabled = true;
-        if (sendBtn) sendBtn.disabled = true;
 
         const controller = new AbortController();
         let aborted = false;
@@ -9143,6 +9162,7 @@
             }
             window.alert(`Compact failed: ${error}`);
         } finally {
+            processCoordinator?.releaseLocalProvider(providerReservation);
             compactRequestActive = false;
             if (compactBtn) compactBtn.disabled = false;
             updateTokenUsage();

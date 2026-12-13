@@ -631,6 +631,33 @@ body.is-resizing .main-content {
     align-self: center;
 }
 
+.workspace-process-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    padding: 3px 9px;
+    color: #173c34;
+    border: 1px solid rgba(32, 139, 113, 0.34);
+    border-radius: 5px;
+    background: rgba(111, 214, 195, 0.2);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.64rem;
+    line-height: 1.25;
+    text-decoration: none;
+}
+
+.workspace-process-link:hover,
+.workspace-process-link:focus-visible {
+    color: #0d2b25;
+    border-color: rgba(32, 139, 113, 0.66);
+    background: rgba(111, 214, 195, 0.34);
+}
+
+.workspace-process-link[hidden] {
+    display: none;
+}
+
 .workspace-bar-center .section-lede {
     margin: 4px 0 0;
     font-size: 0.6rem;

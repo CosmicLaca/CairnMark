@@ -2,6 +2,7 @@
     "use strict";
 
     const api = window.CairnmarkApi;
+    const processCoordinator = window.CairnmarkBenchmarkProcess;
     const BENCHMARK_ITEMS_KEY = "benchmarks";
     const tabs = [...document.querySelectorAll("[data-category-trigger]")];
     const panels = [...document.querySelectorAll("[data-category-panel]")];
@@ -909,7 +910,10 @@
         evaluateSetup?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
-    const setRunStatus = (message, isError, isRunning) => {
+    const setRunStatus = (message, isError, isRunning, publish = true) => {
+        if (publish && processCoordinator?.isActive("run")) {
+            processCoordinator.update("run", { message, isError, isRunning });
+        }
         if (!runStatus || runStatusDismissed) return;
         runStatus.hidden = false;
         runStatus.classList.toggle("is-running", !!isRunning);
@@ -937,7 +941,10 @@
         text.className = "status-text";
         text.textContent = message;
         runStatus.appendChild(text);
-        if (isRunning && activeRunController) {
+        if (
+            isRunning
+            && (activeRunController || processCoordinator?.isActive("run"))
+        ) {
             const abortButton = document.createElement("button");
             abortButton.className = "status-abort-button";
             abortButton.type = "button";
@@ -945,7 +952,11 @@
             abortButton.addEventListener("click", () => {
                 abortButton.disabled = true;
                 abortButton.textContent = "Aborting...";
-                activeRunController?.abort();
+                if (processCoordinator?.isActive("run")) {
+                    processCoordinator.abort("run");
+                } else {
+                    activeRunController?.abort();
+                }
             }, { once: true });
             runStatus.appendChild(abortButton);
         }
@@ -967,12 +978,42 @@
             !runStatus
             || runStatus.hidden
             || activeRunController
+            || processCoordinator?.isActive("run")
             || runStatus.contains(event.target)
         ) {
             return;
         }
         hideRunStatus();
     }, { capture: true, signal: navigationListeners.signal });
+    document.addEventListener("cairnmark:benchmark-process-change", (event) => {
+        const active = event.detail?.active;
+        if (active?.kind !== "run" || !active.status) return;
+        runStatusDismissed = false;
+        setRunStatus(
+            active.status.message,
+            active.status.isError,
+            active.status.isRunning,
+            false
+        );
+    }, { signal: navigationListeners.signal });
+
+    const restoredProcess = processCoordinator?.current();
+    if (restoredProcess?.kind === "run" && restoredProcess.status) {
+        setRunStatus(
+            restoredProcess.status.message,
+            restoredProcess.status.isError,
+            restoredProcess.status.isRunning,
+            false
+        );
+    }
+    processCoordinator?.sync();
+
+    const releaseRunProcess = (controller) => {
+        if (activeRunController === controller) activeRunController = null;
+        processCoordinator?.finish("run");
+        if (runButton && !processCoordinator?.isActive()) runButton.disabled = false;
+        processCoordinator?.sync();
+    };
 
     const runBenchmark = async () => {
         const filename = activeCreateButton?.dataset?.filename;
@@ -986,10 +1027,21 @@
             window.alert("Model is required.");
             return;
         }
+        if (processCoordinator?.isLocalProviderBusy(model)) {
+            window.alert(processCoordinator.localProviderMessage);
+            return;
+        }
         const systemPrompt = systemPromptTextarea?.value || "";
         const generationSettings =
             window.CairnmarkRunBenchmarkSetup?.requestValues?.() || {};
         const runController = new AbortController();
+        if (
+            processCoordinator
+            && !processCoordinator.start("run", runController, null, model)
+        ) {
+            processCoordinator.sync();
+            return;
+        }
         activeRunController = runController;
         runStatusDismissed = false;
 
@@ -1012,16 +1064,14 @@
                 true,
                 false
             );
-            if (activeRunController === runController) activeRunController = null;
-            if (runButton) runButton.disabled = false;
+            releaseRunProcess(runController);
             return;
         }
 
         const content = payload.content;
         if (!Array.isArray(content)) {
             setRunStatus("Unsupported benchmark JSON structure.", true, false);
-            if (activeRunController === runController) activeRunController = null;
-            if (runButton) runButton.disabled = false;
+            releaseRunProcess(runController);
             return;
         }
         let total = 0;
@@ -1082,8 +1132,7 @@
                 true,
                 false
             );
-            if (activeRunController === runController) activeRunController = null;
-            if (runButton) runButton.disabled = false;
+            releaseRunProcess(runController);
             return;
         }
         setRunStatus("Saving benchmark JSON…", false, true);
@@ -1119,8 +1168,7 @@
                 false
             );
         } finally {
-            if (activeRunController === runController) activeRunController = null;
-            if (runButton) runButton.disabled = false;
+            releaseRunProcess(runController);
         }
     };
 
@@ -1627,6 +1675,15 @@
 
     const runAutoReview = async (meta) => {
         if (!autoReviewResultModal) return;
+        const reviewModel = autoReviewModel?.value || "";
+        const providerReservation = processCoordinator?.reserveLocalProvider(
+            reviewModel,
+            "auto-review"
+        );
+        if (processCoordinator && !providerReservation) {
+            window.alert(processCoordinator.localProviderMessage);
+            return;
+        }
         activeAutoReviewMeta = meta;
         setAutoReviewResultError("");
         autoReviewRequestBody = null;
@@ -1706,6 +1763,7 @@
                 setAutoReviewResultError(error.message || String(error), debug);
             }
         } finally {
+            processCoordinator?.releaseLocalProvider(providerReservation);
             if (autoReviewAbort) {
                 autoReviewAbort.hidden = true;
                 autoReviewAbort.disabled = false;

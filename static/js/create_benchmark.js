@@ -2,6 +2,7 @@
     "use strict";
 
     const api = window.CairnmarkApi;
+    const processCoordinator = window.CairnmarkBenchmarkProcess;
     const templatesEl = document.getElementById("prompt-templates");
     let templates = { system: "", user: "" };
     try {
@@ -508,7 +509,10 @@
         }
     };
 
-    const setStatus = (message, isError, isRunning) => {
+    const setStatus = (message, isError, isRunning, publish = true) => {
+        if (publish && processCoordinator?.isActive("create")) {
+            processCoordinator.update("create", { message, isError, isRunning });
+        }
         if (!statusEl || statusDismissed) return;
         statusEl.hidden = false;
         statusEl.classList.toggle("is-running", !!isRunning);
@@ -534,7 +538,10 @@
         text.className = "status-text";
         text.textContent = message;
         statusEl.appendChild(text);
-        if (isRunning && activeGenerationController) {
+        if (
+            isRunning
+            && (activeGenerationController || processCoordinator?.isActive("create"))
+        ) {
             const abortButton = document.createElement("button");
             abortButton.className = "status-abort-button";
             abortButton.type = "button";
@@ -542,7 +549,11 @@
             abortButton.addEventListener("click", () => {
                 abortButton.disabled = true;
                 abortButton.textContent = "Aborting...";
-                activeGenerationController?.abort();
+                if (processCoordinator?.isActive("create")) {
+                    processCoordinator.abort("create");
+                } else {
+                    activeGenerationController?.abort();
+                }
             }, { once: true });
             statusEl.appendChild(abortButton);
         }
@@ -572,12 +583,35 @@
             !statusEl
             || statusEl.hidden
             || activeGenerationController
+            || processCoordinator?.isActive("create")
             || statusEl.contains(event.target)
         ) {
             return;
         }
         hideStatus();
     }, { capture: true, signal: navigationListeners.signal });
+    document.addEventListener("cairnmark:benchmark-process-change", (event) => {
+        const active = event.detail?.active;
+        if (active?.kind !== "create" || !active.status) return;
+        statusDismissed = false;
+        setStatus(
+            active.status.message,
+            active.status.isError,
+            active.status.isRunning,
+            false
+        );
+    }, { signal: navigationListeners.signal });
+
+    const restoredProcess = processCoordinator?.current();
+    if (restoredProcess?.kind === "create" && restoredProcess.status) {
+        setStatus(
+            restoredProcess.status.message,
+            restoredProcess.status.isError,
+            restoredProcess.status.isRunning,
+            false
+        );
+    }
+    processCoordinator?.sync();
 
     const disablePromptInputs = (disabled) => {
         if (systemPromptTextarea) systemPromptTextarea.disabled = disabled;
@@ -613,6 +647,11 @@
         const firstTopic = topics[0].name;
         const desiredAnswerTypes = selectedAnswerTypes();
         const allowKeyPoints = keyPointsAllowed();
+        const selectedModel = modelSelect?.value || "";
+        if (processCoordinator?.isLocalProviderBusy(selectedModel)) {
+            window.alert(processCoordinator.localProviderMessage);
+            return;
+        }
 
         if (systemPromptTextarea) {
             systemPromptTextarea.value = templates.system || "";
@@ -636,6 +675,19 @@
         disablePromptInputs(true);
         if (createButton) createButton.disabled = true;
         const generationController = new AbortController();
+        if (
+            processCoordinator
+            && !processCoordinator.start(
+                "create",
+                generationController,
+                null,
+                selectedModel
+            )
+        ) {
+            disablePromptInputs(false);
+            processCoordinator.sync();
+            return;
+        }
         activeGenerationController = generationController;
         statusDismissed = false;
         const partialResult = {
@@ -800,7 +852,11 @@
             if (activeGenerationController === generationController) {
                 activeGenerationController = null;
             }
-            if (createButton) createButton.disabled = false;
+            processCoordinator?.finish("create");
+            if (createButton && !processCoordinator?.isActive()) {
+                createButton.disabled = false;
+            }
+            processCoordinator?.sync();
         }
     };
 

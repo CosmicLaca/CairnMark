@@ -2,6 +2,7 @@
     "use strict";
 
     const api = window.CairnmarkApi;
+    const processCoordinator = window.CairnmarkBenchmarkProcess;
     const setup = window.CairnmarkBenchmarkSetupFactory.create({
         model: "#evaluate-benchmark-model",
         fields: {
@@ -46,7 +47,15 @@
         navigationListeners.abort();
     }, { once: true });
 
-    const setStatus = (text, isError = false, isRunning = false) => {
+    const setStatus = (
+        text,
+        isError = false,
+        isRunning = false,
+        publish = true
+    ) => {
+        if (publish && processCoordinator?.isActive("evaluate")) {
+            processCoordinator.update("evaluate", { message: text, isError, isRunning });
+        }
         if (!statusEl || statusDismissed) return;
         statusEl.hidden = false;
         statusEl.classList.toggle("is-error", isError);
@@ -66,7 +75,10 @@
         label.className = "status-text";
         label.textContent = text;
         statusEl.append(indicator, label);
-        if (isRunning && activeEvaluationController) {
+        if (
+            isRunning
+            && (activeEvaluationController || processCoordinator?.isActive("evaluate"))
+        ) {
             const abortButton = document.createElement("button");
             abortButton.className = "status-abort-button";
             abortButton.type = "button";
@@ -74,7 +86,11 @@
             abortButton.addEventListener("click", () => {
                 abortButton.disabled = true;
                 abortButton.textContent = "Aborting...";
-                activeEvaluationController?.abort();
+                if (processCoordinator?.isActive("evaluate")) {
+                    processCoordinator.abort("evaluate");
+                } else {
+                    activeEvaluationController?.abort();
+                }
             }, { once: true });
             statusEl.appendChild(abortButton);
         }
@@ -92,12 +108,35 @@
             !statusEl
             || statusEl.hidden
             || activeEvaluationController
+            || processCoordinator?.isActive("evaluate")
             || statusEl.contains(event.target)
         ) {
             return;
         }
         hideStatus();
     }, { capture: true, signal: navigationListeners.signal });
+    document.addEventListener("cairnmark:benchmark-process-change", (event) => {
+        const active = event.detail?.active;
+        if (active?.kind !== "evaluate" || !active.status) return;
+        statusDismissed = false;
+        setStatus(
+            active.status.message,
+            active.status.isError,
+            active.status.isRunning,
+            false
+        );
+    }, { signal: navigationListeners.signal });
+
+    const restoredProcess = processCoordinator?.current();
+    if (restoredProcess?.kind === "evaluate" && restoredProcess.status) {
+        setStatus(
+            restoredProcess.status.message,
+            restoredProcess.status.isError,
+            restoredProcess.status.isRunning,
+            false
+        );
+    }
+    processCoordinator?.sync();
 
     const progressLabel = (event) => {
         const object = event.item_position && event.item_count
@@ -127,8 +166,27 @@
 
     evaluateButton?.addEventListener("click", async () => {
         statusDismissed = false;
+        const selectedModel = document.querySelector(
+            "#evaluate-benchmark-model"
+        )?.value || "";
+        if (processCoordinator?.isLocalProviderBusy(selectedModel)) {
+            window.alert(processCoordinator.localProviderMessage);
+            return;
+        }
         evaluateButton.disabled = true;
         const evaluationController = new AbortController();
+        if (
+            processCoordinator
+            && !processCoordinator.start(
+                "evaluate",
+                evaluationController,
+                null,
+                selectedModel
+            )
+        ) {
+            processCoordinator.sync();
+            return;
+        }
         activeEvaluationController = evaluationController;
         try {
             await setup.save();
@@ -204,7 +262,9 @@
             if (activeEvaluationController === evaluationController) {
                 activeEvaluationController = null;
             }
-            evaluateButton.disabled = false;
+            processCoordinator?.finish("evaluate");
+            if (!processCoordinator?.isActive()) evaluateButton.disabled = false;
+            processCoordinator?.sync();
         }
     });
 

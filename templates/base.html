@@ -117,6 +117,10 @@
             </div>
             <div class="workspace-bar-center">
                 <h1 class="workspace-page-title">{% block page_title %}{{ page.title if page is defined else 'Cairnmark' }}{% endblock %}</h1>
+                <a class="workspace-process-link" href="#" data-benchmark-process-link hidden>
+                    <span>Process running &rarr;</span>
+                    <strong data-benchmark-process-label></strong>
+                </a>
                 {% block page_lede %}{% endblock %}
             </div>
             <div class="workspace-status-group">
@@ -159,6 +163,7 @@
     <script src="{{ url_for('static', filename='js/template_selector.js') }}" defer data-navigation-persist></script>
     {% endif %}
     <script src="{{ url_for('static', filename='js/application_update.js') }}" defer data-navigation-persist></script>
+    <script src="{{ url_for('static', filename='js/benchmark_process.js') }}" defer data-navigation-persist></script>
     <script src="{{ url_for('static', filename='js/workspace_navigation.js') }}" defer data-navigation-persist></script>
     {% block scripts %}{% endblock %}
 </body>
