@@ -1379,13 +1379,31 @@
     });
 
     viewButtons.forEach((button) => {
-        button.addEventListener("click", () => showPreview(button));
+        button.addEventListener("click", () => {
+            if (activeViewButton === button && !preview?.hidden) {
+                closePreview(true);
+                return;
+            }
+            showPreview(button);
+        });
     });
     createButtons.forEach((button) => {
-        button.addEventListener("click", () => showCreateSetup(button));
+        button.addEventListener("click", () => {
+            if (activeCreateButton === button && !createSetup?.hidden) {
+                closeCreateSetup(true);
+                return;
+            }
+            showCreateSetup(button);
+        });
     });
     evaluateButtons.forEach((button) => {
-        button.addEventListener("click", () => showEvaluateSetup(button));
+        button.addEventListener("click", () => {
+            if (activeEvaluateButton === button && !evaluateSetup?.hidden) {
+                closeEvaluateSetup(true);
+                return;
+            }
+            showEvaluateSetup(button);
+        });
     });
     closeCreateSetupButton?.addEventListener("click", () => closeCreateSetup(true));
     closeEvaluateSetupButton?.addEventListener("click", () => closeEvaluateSetup(true));

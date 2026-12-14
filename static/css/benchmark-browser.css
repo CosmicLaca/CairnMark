@@ -49,7 +49,8 @@
 }
 
 
-.view-benchmark-button {
+.view-benchmark-button,
+.evaluate-benchmark-button {
     display: inline-grid;
     min-width: 116px;
     grid-template-columns: auto;
@@ -70,7 +71,8 @@
     transition: color var(--motion), border-color var(--motion), background var(--motion), transform var(--motion);
 }
 
-.view-benchmark-button > span {
+.view-benchmark-button > span,
+.evaluate-benchmark-button > span {
     color: #3c897c;
     font-family: "Segoe UI Symbol", sans-serif;
     font-size: 1rem;
@@ -78,13 +80,17 @@
 
 .view-benchmark-button:hover,
 .view-benchmark-button:focus-visible,
-.view-benchmark-button.is-active {
+.view-benchmark-button.is-active,
+.evaluate-benchmark-button:hover,
+.evaluate-benchmark-button:focus-visible,
+.evaluate-benchmark-button.is-active {
     color: #f3f8ec;
     background: var(--sidebar);
     transform: none;
 }
 
-.view-benchmark-button.is-active > span {
+.view-benchmark-button.is-active > span,
+.evaluate-benchmark-button.is-active > span {
     color: var(--lichen);
 }
 
@@ -1577,7 +1583,8 @@ body.auto-review-process-running .sidebar {
     }
 
     .view-benchmark-button,
-    .create-benchmark-button {
+    .create-benchmark-button,
+    .evaluate-benchmark-button {
         min-height: 42px;
         grid-template-columns: auto auto;
         border-top: 1px solid var(--line);

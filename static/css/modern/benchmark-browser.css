@@ -97,14 +97,16 @@
 }
 
 .view-benchmark-button,
-.create-benchmark-button {
+.create-benchmark-button,
+.evaluate-benchmark-button {
     color: #d9f6ff;
     border-color: #2f526c;
     background: #102536;
 }
 
 .view-benchmark-button > span,
-.create-benchmark-button > span {
+.create-benchmark-button > span,
+.evaluate-benchmark-button > span {
     color: #76e9ff;
 }
 

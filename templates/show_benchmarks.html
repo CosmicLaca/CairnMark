@@ -92,7 +92,7 @@
                     <span class="benchmark-file-type">JSON</span>
                     <span class="benchmark-file-arrow" aria-hidden="true">↗</span>
                   </span>
-                  <button class="evaluate-benchmark-button" type="button" data-show-benchmark data-filename="{{ file.name }}" data-category="{{ group.name }}" data-difficulty="{{ file.difficulty }}" data-item-count="{{ file.item_count }}" data-model-name="{{ file.metadata.model_name if file.metadata else '' }}" data-notes="{{ file.metadata.notes if file.metadata else '' }}" data-content-url="{{ url_for('benchmark_content', filename=file.name) }}">
+                  <button class="evaluate-benchmark-button" type="button" data-show-benchmark data-filename="{{ file.name }}" data-category="{{ group.name }}" data-difficulty="{{ file.difficulty }}" data-item-count="{{ file.item_count }}" data-model-name="{{ file.metadata.model_name if file.metadata else '' }}" data-notes="{{ file.metadata.notes if file.metadata else '' }}" data-content-url="{{ url_for('benchmark_content', filename=file.name) }}" aria-controls="show-benchmark-results" aria-expanded="false">
                     <span aria-hidden="true">▥</span>
                     Show benchmark
                   </button>
@@ -124,7 +124,7 @@
   </div>
 </div>
 
-<section class="benchmark-preview content" data-show-benchmark-results hidden aria-live="polite">
+<section class="benchmark-preview content" id="show-benchmark-results" data-show-benchmark-results hidden aria-live="polite">
   <header class="benchmark-preview-header">
     <div>
       <span class="panel-kicker">Show benchmark results</span>

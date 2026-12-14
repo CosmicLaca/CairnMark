@@ -1766,6 +1766,10 @@
     showButtons.forEach((button) => {
         button.setAttribute("aria-expanded", "false");
         button.addEventListener("click", () => {
+            if (activeButton === button && !results?.hidden) {
+                closeResults(true);
+                return;
+            }
             showButtons.forEach((item) => {
                 const active = item === button;
                 item.classList.toggle("is-active", active);
