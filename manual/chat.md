@@ -21,7 +21,7 @@ The Home page combines model selection, system prompt, generation controls, atta
 | --- | --- |
 | Find a model by capability, speed, or quality | [1.2](#12-model-list-filters) |
 | Use a LoRA adapter | [1.4](#14-lora-adapters-llamacpp) |
-| Use or verify MTP/DFlash speculative decoding | [1.5](#15-speculative-decoding-llamacpp) |
+| Use or verify speculative decoding | [1.5](#15-speculative-decoding-llamacpp) |
 | Keep a context small | [2.3](#23-context-and-compaction), [3.5](#35-history-feedback) |
 | Use different settings per chat | [3.2](#32-per-tab-setup) |
 | Compare models on one prompt | [3.4](#34-response-tabs), [4.4](#44-speed), [4.5](#45-model-quality) |
@@ -83,11 +83,17 @@ A reply shows a LoRA icon next to the request-body icon when any used scale is a
 
 ### 1.5 Speculative decoding (llama.cpp)
 
-MTP (multi-token prediction) and DFlash can accelerate generation by drafting several tokens and accepting the valid ones. CairnMark detects either mechanism when you open **Set more parameters** for a local llama.cpp model. They share the speculative-decoding capability icon in model lists and in the **Additional model parameters** header; its tooltip identifies MTP, DFlash, or DFlash2. Select the same icon below the chat model selector to list all detected speculative-decoding models.
+Speculative decoding can accelerate generation by drafting several tokens and keeping the ones accepted by the main model. CairnMark recognizes configured **MTP** (including integrated MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr**, and **n-gram** speculation. These mechanisms share one capability icon; its tooltip identifies the detected mechanism.
 
-The capability icon means that the model is configured for speculative decoding. It does not mean that every reply used drafted tokens. When a particular reply uses it, its assistant bubble shows the same icon. Hover over it to see the mechanism name, drafted-token count, accepted-token count, and acceptance percentage reported for that reply.
+Open **Set more parameters** once for a local llama.cpp model to detect and save its speculative-decoding support. The saved result is reused on later opens, including a saved unsupported result, so CairnMark does not repeatedly probe the server. If the llama.cpp launch configuration changes, use **Delete from local DB**, then reopen the modal to detect the model again.
 
-llama.cpp's router may automatically discover an `mtp-*.gguf` sidecar stored beside the main model, even when the active preset does not explicitly name it. To keep separate MTP and non-MTP launch configurations, store the MTP sidecar outside the main model directory and reference it only from the MTP preset. MTP cannot currently be switched off for one chat request; use a llama.cpp configuration started without the draft model when you need a guaranteed non-MTP run.
+The shared icon appears beside supported models, in the **Additional model parameters** header, and as a filter below the chat model selector. Select the filter to list only models with detected speculative-decoding support. The icon indicates that the loaded model is configured for speculation; it does not guarantee that a particular reply accepted draft tokens.
+
+When a reply actually uses speculation, its assistant bubble shows the same icon. Hover over it to see the mechanism name and the available per-request details, such as drafted-token count, accepted-token count, and acceptance percentage reported by llama.cpp.
+
+Some draft models are designed for a particular base model or LoRA. Use only a documented compatible combination; for a paired LoRA and MTP, load both in the same llama.cpp preset with the recommended LoRA scale. The draft model is fixed when the model instance starts, even though LoRA scales can be changed per request.
+
+llama.cpp's router may automatically discover an `mtp-*.gguf` sidecar stored beside the main model, even when the active preset does not explicitly name it. To keep separate speculative and non-speculative launch configurations, store sidecars outside the main model directory and reference them only from the speculative preset. Speculation cannot currently be switched off reliably for one chat request; use a llama.cpp configuration started without the draft mechanism when you need a guaranteed non-speculative run.
 
 ---
 
@@ -254,7 +260,7 @@ Each icon opens the standard save dialog, or a browser download when the dialog 
 
 - A failed request adds a red error bubble with the same details as a successful reply (provider, model, system prompt, request body, time).
 - A tool icon next to **Show API request body** appears when a reply used MCP tools. Hover to list the tools called, in `provider::tool` form.
-- A speculative-decoding icon appears when that reply generated draft tokens. Hover to see whether it used MTP or DFlash, along with drafted tokens, accepted tokens, and their acceptance percentage.
+- A speculative-decoding icon appears when that reply used a supported draft mechanism. Hover to see its type and the available drafted-token, accepted-token, and acceptance details.
 
 Two thin lines in the bubble header show:
 
@@ -492,7 +498,8 @@ Tags are normalized keywords separated by a semicolon and a space, for example `
 | Problem | Cause and fix |
 | --- | --- |
 | Context meter has no maximum | The context size is unknown. Open the local model's parameter modal once to read it. Hosted models may not report one. |
-| MTP appears after starting a non-MTP llama.cpp preset | The llama.cpp router can automatically discover an `mtp-*.gguf` sidecar beside the main model. Move the sidecar to a separate directory, reference it only from the MTP preset, and restart llama.cpp. |
+| MTP appears after starting a non-MTP llama.cpp preset | The llama.cpp router can automatically discover an `mtp-*.gguf` sidecar beside the main model. Move the sidecar to a separate directory, reference it only from the MTP preset, and restart llama.cpp. In CairnMark, delete the model's saved local parameter data and reopen **Set more parameters** to refresh detection. |
+| Speculative support is missing or shows an old type | Detection is cached after the first check, including an unsupported result. Use **Delete from local DB** in **Set more parameters**, then reopen it while the intended llama.cpp preset is active. |
 | Media conversion fails | Check that `ffmpeg` is available in the terminal that started CairnMark. Retry with a smaller file or a lower video FPS. |
 | Imported chat is rejected | Import a JSON file exported by CairnMark. Invalid or oversized content is rejected and the current conversation stays unchanged. |
 | **Semantic search** switch is disabled | The active chat has no tag embeddings. Enable embeddings (7.2) and generate tags (7.3). |
