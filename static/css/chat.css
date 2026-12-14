@@ -1101,14 +1101,10 @@
     cursor: help;
 }
 
-.chat-reasoning-used-icon svg {
-    width: 14px;
-    height: 14px;
-    fill: none;
-    stroke: #256b60;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.chat-reasoning-used-icon img {
+    width: 20px;
+    height: 20px;
+    display: block;
 }
 
 .chat-meta,

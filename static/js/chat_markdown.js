@@ -314,9 +314,18 @@
         return cells.map((item) => item.replace(/\\\|/g, "|"));
     };
 
+    const TABLE_SEPARATOR_PATTERN = /^:?-{3,}:?$/;
+
+    const normalizeTableSeparatorCell = (value) => {
+        const cell = String(value).trim();
+        if (TABLE_SEPARATOR_PATTERN.test(cell)) return cell;
+        const repaired = cell.replace(/^[*_]+|[*_]+$/g, "");
+        return TABLE_SEPARATOR_PATTERN.test(repaired) ? repaired : cell;
+    };
+
     const tableAlignments = (value) => {
-        const cells = splitTableRow(value);
-        if (!cells.length || !cells.every((cell) => /^:?-{3,}:?$/.test(cell))) {
+        const cells = splitTableRow(value).map(normalizeTableSeparatorCell);
+        if (!cells.length || !cells.every((cell) => TABLE_SEPARATOR_PATTERN.test(cell))) {
             return null;
         }
         return cells.map((cell) => {

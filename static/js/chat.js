@@ -3136,23 +3136,12 @@
                     "aria-label",
                     `Reasoning effort: ${reasoningEffort}`,
                 );
-                const reasoningSvg = document.createElementNS(
-                    "http://www.w3.org/2000/svg",
-                    "svg",
-                );
-                reasoningSvg.setAttribute("viewBox", "0 0 24 24");
-                reasoningSvg.setAttribute("aria-hidden", "true");
-                reasoningSvg.setAttribute("focusable", "false");
-                const reasoningPath = document.createElementNS(
-                    "http://www.w3.org/2000/svg",
-                    "path",
-                );
-                reasoningPath.setAttribute(
-                    "d",
-                    "M12 5.5A3.5 3.5 0 0 0 5.5 7.3a3.5 3.5 0 0 0-.7 6.4A3.5 3.5 0 0 0 9 18.9a3 3 0 0 0 3-3V5.5Zm0 0a3.5 3.5 0 0 1 6.5 1.8 3.5 3.5 0 0 1 .7 6.4 3.5 3.5 0 0 1-4.2 5.2 3 3 0 0 1-3-3M8 8.5h1.5A2.5 2.5 0 0 1 12 11m4-2.5h-1.5A2.5 2.5 0 0 0 12 11m-4 4h1a3 3 0 0 0 3-3m4 3h-1a3 3 0 0 1-3-3",
-                );
-                reasoningSvg.appendChild(reasoningPath);
-                reasoningIcon.appendChild(reasoningSvg);
+                const reasoningImg = document.createElement("img");
+                reasoningImg.src = "/static/icons/support-reasoning.svg";
+                reasoningImg.alt = "";
+                reasoningImg.draggable = false;
+                reasoningImg.setAttribute("aria-hidden", "true");
+                reasoningIcon.appendChild(reasoningImg);
                 metaRow.appendChild(reasoningIcon);
             }
             const usedTools = Array.isArray(meta.used_tools)
