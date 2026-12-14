@@ -386,7 +386,9 @@
               {% set mtp_drafted = message.mtp_draft_tokens|int %}
               {% set mtp_accepted = message.mtp_accepted_tokens|int %}
               {% set mtp_rate = ((mtp_accepted * 100 / mtp_drafted)|round(1)) if mtp_drafted else 0 %}
-              {% set mtp_details = 'MTP used · Drafted: %s · Accepted: %s · Acceptance: %s%%'|format(mtp_drafted, mtp_accepted, mtp_rate) %}
+              {% set speculative_type = message.speculative_type|default('mtp', true)|lower %}
+              {% set speculative_label = 'DFlash2' if speculative_type == 'dflash2' else ('DFlash' if speculative_type == 'dflash' else 'MTP') %}
+              {% set mtp_details = '%s used · Drafted: %s · Accepted: %s · Acceptance: %s%%'|format(speculative_label, mtp_drafted, mtp_accepted, mtp_rate) %}
               <span class="chat-mtp-used-icon" title="{{ mtp_details }}" aria-label="{{ mtp_details }}">
                 <img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="" aria-hidden="true" draggable="false">
               </span>
@@ -757,6 +759,7 @@
                 data-model-feature-tools="{{ 'true' if model.chat_template_caps and model.chat_template_caps.supports_tool_calls else 'false' }}"
                 data-model-feature-reasoning="{{ 'true' if model.chat_template_caps and model.chat_template_caps.supports_reasoning_effort else 'false' }}"
                 data-model-feature-mtp="{{ 'true' if model.mtp is defined and model.mtp else 'false' }}"
+                data-model-speculative-type="{{ model.speculative_type|default('mtp' if model.mtp is defined and model.mtp else '') }}"
                 data-model-feature-moe="{{ 'true' if model.moe is defined and model.moe else 'false' }}"
                 {% if model.moe is defined and model.moe %} data-moe="{{ model.moe }}"{% endif %}
                 {% if chat_settings.model_name|trim == (model.provider ~ "::" ~ model.model)|trim %}selected{% endif %}>
@@ -773,7 +776,7 @@
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="tools" aria-label="Filter models with tool support" aria-pressed="false" title="Tool support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-tool.svg') }}" alt="" draggable="false"></span></button>
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="reasoning" aria-label="Filter models with reasoning support" aria-pressed="false" title="Reasoning support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-reasoning.svg') }}" alt="" draggable="false"></span></button>
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="moe" aria-label="Filter Mixture-of-Experts models" aria-pressed="false" title="MoE support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-moe.svg') }}" alt="" draggable="false"></span></button>
-            <button type="button" class="chat-model-subfilter" data-model-feature-filter="mtp" aria-label="Filter models with MTP support" aria-pressed="false" title="MTP support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="" draggable="false"></span></button>
+            <button type="button" class="chat-model-subfilter" data-model-feature-filter="mtp" aria-label="Filter models with speculative decoding support" aria-pressed="false" title="MTP or DFlash speculative decoding"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="" draggable="false"></span></button>
           </div>
           <div class="chat-model-subfilter-group" aria-label="Model speed filters">
             <button type="button" class="chat-model-subfilter" data-model-speed-filter="very-fast" aria-label="Filter very fast models" aria-pressed="false" title="Very fast models"></button>
@@ -1543,7 +1546,7 @@
       <div class="more-params-title-row">
         <h2 data-more-params-title>Additional model parameters</h2>
         <span class="more-params-capability-signs" data-more-params-capability-signs></span>
-        <span class="more-params-capability-sign more-params-mtp-sign" data-more-params-mtp-sign data-tooltip="MTP speculative decoding" aria-label="MTP speculative decoding" hidden>
+        <span class="more-params-capability-sign more-params-mtp-sign" data-more-params-mtp-sign data-tooltip="Speculative decoding" aria-label="Speculative decoding" hidden>
           <img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="" aria-hidden="true" draggable="false">
         </span>
         <span class="more-params-moe-sign" data-more-params-moe-sign hidden title="Mixture-of-Experts model" aria-label="Mixture-of-Experts model">

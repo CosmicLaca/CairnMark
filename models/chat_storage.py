@@ -89,6 +89,7 @@ MESSAGE_COLUMNS = (
     "is_error",
     "used_tools",
     "mtp_used",
+    "speculative_type",
     "mtp_draft_tokens",
     "mtp_accepted_tokens",
     "generated_documents",
@@ -126,6 +127,7 @@ MESSAGE_DEFAULTS = {
     "is_error": False,
     "used_tools": [],
     "mtp_used": False,
+    "speculative_type": "",
     "mtp_draft_tokens": 0,
     "mtp_accepted_tokens": 0,
     "generated_documents": [],
@@ -160,6 +162,7 @@ LATER_MESSAGE_COLUMNS = {
     "is_error": "INTEGER NOT NULL DEFAULT 0",
     "used_tools": "TEXT NOT NULL DEFAULT ''",
     "mtp_used": "INTEGER NOT NULL DEFAULT 0",
+    "speculative_type": "TEXT NOT NULL DEFAULT ''",
     "mtp_draft_tokens": "INTEGER NOT NULL DEFAULT 0",
     "mtp_accepted_tokens": "INTEGER NOT NULL DEFAULT 0",
     "generated_documents": "TEXT NOT NULL DEFAULT ''",
@@ -731,6 +734,7 @@ class ChatRepository:
         values["compacted"] = int(bool(values["compacted"]))
         values["is_error"] = int(bool(values["is_error"]))
         values["mtp_used"] = int(bool(values["mtp_used"]))
+        values["speculative_type"] = str(values.get("speculative_type") or "")
         values["reply_speed_cold_start"] = int(
             bool(values["reply_speed_cold_start"])
         )

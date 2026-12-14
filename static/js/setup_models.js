@@ -94,11 +94,17 @@
         return icon;
     }
 
-    function createMtpIcon() {
+    function createMtpIcon(speculativeType = 'mtp') {
+        const mechanism = String(speculativeType || 'mtp').toLowerCase();
+        const label = mechanism === 'dflash2'
+            ? 'DFlash2 speculative decoding'
+            : mechanism === 'dflash'
+                ? 'DFlash speculative decoding'
+                : 'MTP speculative decoding';
         const icon = document.createElement('span');
         icon.className = 'model-modality-icon model-mtp-icon';
-        icon.title = 'MTP speculative decoding';
-        icon.setAttribute('aria-label', 'MTP speculative decoding');
+        icon.title = label;
+        icon.setAttribute('aria-label', label);
         const image = document.createElement('img');
         image.src = '/static/icons/support-mtp.svg';
         image.alt = '';
@@ -370,7 +376,7 @@
                     nameShell.appendChild(createReasoningIcon());
                 }
                 if (model.mtp === true) {
-                    nameShell.appendChild(createMtpIcon());
+                    nameShell.appendChild(createMtpIcon(model.speculative_type));
                 }
 
                 item.appendChild(nameShell);

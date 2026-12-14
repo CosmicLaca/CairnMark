@@ -1520,6 +1520,7 @@ class ModelProviderService:
                 entry["moe"] = moe
             if self._display_mtp(saved):
                 entry["mtp"] = True
+                entry["speculative_type"] = self._display_speculative_type(saved)
         return entry
 
     def active_models(self):
@@ -2053,6 +2054,7 @@ class ModelProviderService:
                 "tier": tier,
                 "moe": 0,
                 "mtp": False,
+                "speculative_type": "",
                 "source": "database",
             }
         ctx_mode = (
@@ -2076,6 +2078,7 @@ class ModelProviderService:
                     ),
                     "moe": ModelProviderService._display_moe(saved_params),
                     "mtp": ModelProviderService._display_mtp(saved_params),
+                    "speculative_type": ModelProviderService._display_speculative_type(saved_params),
                     "n_ctx": saved_n_ctx,
                     "ctx_mode": ctx_mode,
                     "source": "database",
@@ -2091,6 +2094,7 @@ class ModelProviderService:
                 ),
                 "moe": ModelProviderService._display_moe(saved_params),
                 "mtp": ModelProviderService._display_mtp(saved_params),
+                "speculative_type": ModelProviderService._display_speculative_type(saved_params),
                 "n_ctx": ModelProviderService._display_n_ctx(saved_params),
                 "ctx_mode": None,
                 "source": "database",
@@ -2122,6 +2126,7 @@ class ModelProviderService:
                     ),
                     "moe": ModelProviderService._display_moe(saved_params),
                     "mtp": ModelProviderService._display_mtp(saved_params),
+                    "speculative_type": ModelProviderService._display_speculative_type(saved_params),
                     "n_ctx": ModelProviderService._display_n_ctx(
                         saved_params, ctx_mode
                     ),
@@ -2180,6 +2185,7 @@ class ModelProviderService:
                 ),
                 "moe": ModelProviderService._display_moe(merged),
                 "mtp": ModelProviderService._display_mtp(merged),
+                "speculative_type": ModelProviderService._display_speculative_type(merged),
                 "n_ctx": n_ctx,
                 "ctx_mode": ctx_mode,
                 "source": "provider",
@@ -2199,6 +2205,7 @@ class ModelProviderService:
             full["moe"] = self._display_moe(saved_params)
         if isinstance(saved_params, dict) and "mtp" in saved_params:
             full["mtp"] = self._display_mtp(saved_params)
+            full["speculative_type"] = self._display_speculative_type(saved_params)
         if ctx_mode is not None and n_ctx is not None:
             modes = {}
             if isinstance(saved_params, dict):
@@ -2224,6 +2231,7 @@ class ModelProviderService:
             ),
             "moe": self._display_moe(full),
             "mtp": self._display_mtp(full),
+            "speculative_type": self._display_speculative_type(full),
             "n_ctx": n_ctx,
             "ctx_mode": ctx_mode,
             "source": "provider",
@@ -2240,8 +2248,8 @@ class ModelProviderService:
                 return value or None
         return None
 
-    def _detect_llama_mtp(self, model, timeout=10):
-        """Return live MTP support, or ``None`` when discovery is unavailable."""
+    def _detect_llama_speculative_type(self, model, timeout=10):
+        """Return the verified llama.cpp speculative decoder type."""
         configuration = self.saved_connection("llama.cpp")
         if not configuration:
             return None
@@ -2264,7 +2272,7 @@ class ModelProviderService:
         if not isinstance(entries, list):
             entries = payload.get("models") if isinstance(payload, dict) else None
         if not isinstance(entries, list):
-            return False
+            return ""
         entry = next(
             (
                 item
@@ -2282,10 +2290,8 @@ class ModelProviderService:
         status = entry.get("status") if isinstance(entry, dict) else None
         args = status.get("args") if isinstance(status, dict) else None
         draft_path = self._runtime_argument(args, "--model-draft", "-md")
-        if not draft_path or "mtp" not in Path(
-            draft_path.replace("\\", "/")
-        ).name.casefold():
-            return False
+        if not draft_path:
+            return ""
         spec_types = []
         if isinstance(args, list):
             spec_types = [
@@ -2293,12 +2299,31 @@ class ModelProviderService:
                 for index, item in enumerate(args[:-1])
                 if str(item) == "--spec-type"
             ]
-        has_mtp_type = any(
-            "draft-mtp" in {item.strip() for item in value.split(",")}
-            for value in spec_types
-        )
-        if spec_types and not has_mtp_type:
-            return False
+        supported_types = {
+            "draft-mtp": "mtp",
+            "draft-dflash": "dflash",
+            "draft-dflash2": "dflash2",
+        }
+        detected_type = ""
+        for value in spec_types:
+            for item in (part.strip() for part in value.split(",")):
+                if item in supported_types:
+                    detected_type = supported_types[item]
+                    break
+            if detected_type:
+                break
+        if spec_types and not detected_type:
+            return ""
+        if not detected_type:
+            draft_name = Path(draft_path.replace("\\", "/")).name.casefold()
+            if "dflash2" in draft_name:
+                detected_type = "dflash2"
+            elif "dflash" in draft_name:
+                detected_type = "dflash"
+            elif "mtp" in draft_name:
+                detected_type = "mtp"
+            else:
+                return ""
 
         worker_port = self._runtime_argument(args, "--port")
         try:
@@ -2343,8 +2368,16 @@ class ModelProviderService:
                             value.strip()
                             for value in str(types).casefold().split(",")
                         }
-                        if "draft-mtp" in active_types:
-                            return True
+                        active_decoder = next(
+                            (
+                                supported_types[value]
+                                for value in active_types
+                                if value in supported_types
+                            ),
+                            "",
+                        )
+                        if active_decoder:
+                            return active_decoder
             except (OSError, TimeoutError, urllib.error.URLError, ValueError):
                 pass
 
@@ -2379,31 +2412,54 @@ class ModelProviderService:
             ) as response:
                 probe = json.load(response)
         except (OSError, TimeoutError, urllib.error.URLError, ValueError):
-            return False
+            return ""
         timings = probe.get("timings") if isinstance(probe, dict) else None
         drafted = timings.get("draft_n") if isinstance(timings, dict) else 0
-        return isinstance(drafted, (int, float)) and not isinstance(
-            drafted, bool
-        ) and drafted > 0
+        if (
+            isinstance(drafted, (int, float))
+            and not isinstance(drafted, bool)
+            and drafted > 0
+        ):
+            return detected_type
+        return ""
+
+    def _detect_llama_mtp(self, model, timeout=10):
+        """Return live native-MTP support for compatibility callers."""
+        detected = self._detect_llama_speculative_type(model, timeout=timeout)
+        if detected is None:
+            return None
+        return detected == "mtp"
 
     def fetch_model_metadata(self, provider, model):
-        """Return local MoE and MTP metadata, caching the result."""
+        """Return local MoE and speculative-decoding metadata."""
         if provider not in ("llama.cpp", "vllm"):
             self.spec(provider)
-            return {"moe": 0, "mtp": False, "source": "database"}
+            return {
+                "moe": 0,
+                "mtp": False,
+                "speculative_type": "",
+                "source": "database",
+            }
 
         parameter_key = f"{provider}::{model}"
         saved_params = self.parameters.value(parameter_key)
-        mtp = self._detect_llama_mtp(model) if provider == "llama.cpp" else False
-        if mtp is None:
-            mtp = self._display_mtp(saved_params)
+        speculative_type = (
+            self._detect_llama_speculative_type(model)
+            if provider == "llama.cpp"
+            else ""
+        )
+        if speculative_type is None:
+            speculative_type = self._display_speculative_type(saved_params)
+        mtp = bool(speculative_type)
         if isinstance(saved_params, dict) and "moe" in saved_params:
             merged = dict(saved_params)
             merged["mtp"] = bool(mtp)
+            merged["speculative_type"] = speculative_type
             self.parameters.value(parameter_key, merged)
             return {
                 "moe": self._display_moe(saved_params),
                 "mtp": bool(mtp),
+                "speculative_type": speculative_type,
                 "source": "provider" if provider == "llama.cpp" else "database",
             }
 
@@ -2443,10 +2499,12 @@ class ModelProviderService:
             merged["model_path"] = str(model_path)
         merged["moe"] = int(moe_expert_count)
         merged["mtp"] = bool(mtp)
+        merged["speculative_type"] = speculative_type
         self.parameters.value(parameter_key, merged)
         return {
             "moe": int(moe_expert_count),
             "mtp": bool(mtp),
+            "speculative_type": speculative_type,
             "source": "provider",
         }
 
@@ -2487,6 +2545,7 @@ class ModelProviderService:
             "chat_template_caps": self._display_field(saved, "chat_template_caps"),
             "moe": self._display_moe(saved),
             "mtp": self._display_mtp(saved),
+            "speculative_type": self._display_speculative_type(saved),
             "ctx_mode": ctx_mode,
             "n_ctx": n_ctx,
             "tier": tier,
@@ -2608,6 +2667,7 @@ class ModelProviderService:
             "n_ctx",
             "moe",
             "mtp",
+            "speculative_type",
             "model_path",
         }
         return any(key not in metadata_keys for key in saved_params)
@@ -2633,8 +2693,18 @@ class ModelProviderService:
 
     @staticmethod
     def _display_mtp(saved_params):
-        """Return whether live MTP support was verified for the model."""
-        return bool(isinstance(saved_params, dict) and saved_params.get("mtp") is True)
+        """Return whether speculative drafting was verified for the model."""
+        return bool(ModelProviderService._display_speculative_type(saved_params))
+
+    @staticmethod
+    def _display_speculative_type(saved_params):
+        """Return the normalized saved speculative decoder type."""
+        if not isinstance(saved_params, dict):
+            return ""
+        value = str(saved_params.get("speculative_type") or "").casefold().strip()
+        if value in {"mtp", "dflash", "dflash2"}:
+            return value
+        return "mtp" if saved_params.get("mtp") is True else ""
 
     @staticmethod
     def _display_n_ctx(saved_params, mode=None):
@@ -2697,6 +2767,9 @@ class ModelProviderService:
                     entry["chat_template_caps"] = caps
                 if ModelProviderService._display_mtp(saved):
                     entry["mtp"] = True
+                    entry["speculative_type"] = (
+                        ModelProviderService._display_speculative_type(saved)
+                    )
             updated.append(entry)
         return updated
 
@@ -2722,6 +2795,7 @@ class ModelProviderService:
             "chat_template_caps",
             "tier",
             "mtp",
+            "speculative_type",
         }
         capability_data = {
             key: params[key] for key in capability_keys if key in params
@@ -2778,6 +2852,10 @@ class ModelProviderService:
             full["tier"] = capability_data["tier"] or "Free"
         if "mtp" in capability_data:
             full["mtp"] = capability_data["mtp"] is True
+        if "speculative_type" in capability_data:
+            full["speculative_type"] = str(
+                capability_data["speculative_type"] or ""
+            ).casefold().strip()
         self.parameters.value(parameter_key, full)
         return full
 
@@ -3517,7 +3595,7 @@ class ModelProviderService:
             **self.local_extra_parameters(provider, extra_parameters),
             **self._llama_lora_extra_body(provider, model, use_saved_lora=effective_use_saved_lora),
         }
-        return self.catalog_client.sdk_client.chat_completion(
+        content, usage = self.catalog_client.sdk_client.chat_completion(
             spec,
             configuration.get("api_key"),
             model,
@@ -3529,6 +3607,28 @@ class ModelProviderService:
             attachments=attachments,
             documents=documents,
         )
+        return content, self._usage_with_speculative_type(
+            provider, model, usage
+        )
+
+    def _usage_with_speculative_type(self, provider, model, usage):
+        """Annotate draft-token usage with the configured decoder type."""
+        if not isinstance(usage, dict) or not usage.get("mtp_used"):
+            return usage
+        result = dict(usage)
+        parameter_key = f"{provider}::{model}"
+        saved = self.parameters.value(parameter_key)
+        speculative_type = self._display_speculative_type(saved)
+        if not speculative_type and provider == "llama.cpp":
+            detected = self._detect_llama_speculative_type(model)
+            speculative_type = detected or ""
+            if speculative_type:
+                merged = dict(saved) if isinstance(saved, dict) else {}
+                merged["mtp"] = True
+                merged["speculative_type"] = speculative_type
+                self.parameters.value(parameter_key, merged)
+        result["speculative_type"] = speculative_type or "mtp"
+        return result
 
     def chat_completion_with_tools(
         self,
@@ -3666,7 +3766,7 @@ class ModelProviderService:
             "role": "assistant",
             "content": message_text,
             "tool_calls": normalized_calls,
-        }, result_usage
+        }, self._usage_with_speculative_type(provider, model, result_usage)
 
     def chat_completion_with_params_stream(
         self, provider, model, messages, temperature, top_p, top_k, max_tokens=None,
@@ -3729,7 +3829,7 @@ class ModelProviderService:
                         "mtp_accepted_tokens", 0
                     ),
                 }
-            return usage
+            return self._usage_with_speculative_type(provider, model, usage)
 
 
         if spec.sdk_client == "openai":

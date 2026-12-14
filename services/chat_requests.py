@@ -586,6 +586,11 @@ class ChatRequestWorkflow:
         }
         if primary_usage.get("mtp_used") or audio_usage.get("mtp_used"):
             usage["mtp_used"] = True
+            usage["speculative_type"] = (
+                primary_usage.get("speculative_type")
+                or audio_usage.get("speculative_type")
+                or "mtp"
+            )
             usage["mtp_draft_tokens"] = sum(
                 int(item.get("mtp_draft_tokens", 0) or 0)
                 for item in (primary_usage, audio_usage)
@@ -639,6 +644,11 @@ class ChatRequestWorkflow:
         }
         if primary_usage.get("mtp_used") or audio_usage.get("mtp_used"):
             usage["mtp_used"] = True
+            usage["speculative_type"] = (
+                primary_usage.get("speculative_type")
+                or audio_usage.get("speculative_type")
+                or "mtp"
+            )
             usage["mtp_draft_tokens"] = sum(
                 int(item.get("mtp_draft_tokens", 0) or 0)
                 for item in (primary_usage, audio_usage)
@@ -703,6 +713,11 @@ class ChatRequestWorkflow:
             or audio_usage.get("mtp_used")
         ):
             usage["mtp_used"] = True
+            usage["speculative_type"] = (
+                completed["usage"].get("speculative_type")
+                or audio_usage.get("speculative_type")
+                or "mtp"
+            )
             usage["mtp_draft_tokens"] = sum(
                 int(item.get("mtp_draft_tokens", 0) or 0)
                 for item in (completed["usage"], audio_usage)
@@ -737,6 +752,7 @@ class ChatRequestWorkflow:
             "input_tokens": usage.get("prompt_tokens", 0),
             "output_tokens": usage.get("completion_tokens", 0),
             "mtp_used": bool(usage.get("mtp_used")),
+            "speculative_type": usage.get("speculative_type", ""),
             "mtp_draft_tokens": usage.get("mtp_draft_tokens", 0),
             "mtp_accepted_tokens": usage.get("mtp_accepted_tokens", 0),
             "provider": provider,

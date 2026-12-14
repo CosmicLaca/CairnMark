@@ -3151,7 +3151,11 @@
                 const acceptance = drafted > 0
                     ? `${Math.round((accepted / drafted) * 1000) / 10}%`
                     : "0%";
-                const mtpDetails = `MTP used · Drafted: ${drafted} · Accepted: ${accepted} · Acceptance: ${acceptance}`;
+                const mechanism = String(meta.speculative_type || "mtp").toLowerCase();
+                const mechanismLabel = mechanism === "dflash2"
+                    ? "DFlash2"
+                    : mechanism === "dflash" ? "DFlash" : "MTP";
+                const mtpDetails = `${mechanismLabel} used · Drafted: ${drafted} · Accepted: ${accepted} · Acceptance: ${acceptance}`;
                 const mtpIcon = document.createElement("span");
                 mtpIcon.className = "chat-mtp-used-icon";
                 mtpIcon.title = mtpDetails;
@@ -3424,6 +3428,7 @@
         weighted_history_used: Boolean(m.weighted_history_used),
         used_tools: m.used_tools || [],
         mtp_used: Boolean(m.mtp_used),
+        speculative_type: m.speculative_type || "",
         mtp_draft_tokens: m.mtp_draft_tokens || 0,
         mtp_accepted_tokens: m.mtp_accepted_tokens || 0,
         generated_documents: m.generated_documents || [],
@@ -3629,6 +3634,7 @@
             weighted_history_used: payload.weighted_history_used === true,
             used_tools: payload.used_tools || [],
             mtp_used: payload.mtp_used === true,
+            speculative_type: payload.speculative_type || "",
             mtp_draft_tokens: payload.mtp_draft_tokens || 0,
             mtp_accepted_tokens: payload.mtp_accepted_tokens || 0,
             generated_documents: generatedDocuments,
@@ -4413,6 +4419,7 @@
                      weighted_history_used: finalPayload.weighted_history_used === true,
                      used_tools: finalPayload.used_tools || [],
                      mtp_used: finalPayload.mtp_used === true,
+                     speculative_type: finalPayload.speculative_type || "",
                      mtp_draft_tokens: finalPayload.mtp_draft_tokens || 0,
                      mtp_accepted_tokens: finalPayload.mtp_accepted_tokens || 0,
                      generated_documents: generatedDocuments,
@@ -5185,11 +5192,23 @@
         }
     };
 
-    const renderMoreParamsMtpSign = (supported) => {
-        if (moreParamsMtpSign) moreParamsMtpSign.hidden = supported !== true;
+    const renderMoreParamsMtpSign = (supported, speculativeType = "mtp") => {
+        if (!moreParamsMtpSign) return;
+        moreParamsMtpSign.hidden = supported !== true;
+        if (supported === true) {
+            const mechanism = String(speculativeType || "mtp").toLowerCase();
+            const label = mechanism === "dflash2"
+                ? "DFlash2 speculative decoding"
+                : mechanism === "dflash"
+                    ? "DFlash speculative decoding"
+                    : "MTP speculative decoding";
+            moreParamsMtpSign.title = label;
+            moreParamsMtpSign.dataset.tooltip = label;
+            moreParamsMtpSign.setAttribute("aria-label", label);
+        }
     };
 
-    const updateSelectedModelMtpSupport = (provider, model, supported) => {
+    const updateSelectedModelMtpSupport = (provider, model, supported, speculativeType = "") => {
         if (!modelSelect) return;
         const modelValue = `${provider}::${model}`;
         const option = Array.from(modelSelect.options).find(
@@ -5197,6 +5216,9 @@
         );
         if (!option) return;
         option.dataset.modelFeatureMtp = supported === true ? "true" : "false";
+        option.dataset.modelSpeculativeType = supported === true
+            ? String(speculativeType || "mtp")
+            : "";
         const instances = Array.isArray(window.CairnmarkModelSelects)
             ? window.CairnmarkModelSelects
             : [];
@@ -5487,15 +5509,22 @@
                     `/setup_models/model_metadata?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`
                 );
                 renderMoreParamsMoeSign(metadata && metadata.moe);
-                renderMoreParamsMtpSign(metadata && metadata.mtp === true);
+                renderMoreParamsMtpSign(
+                    metadata && metadata.mtp === true,
+                    metadata && metadata.speculative_type,
+                );
                 updateSelectedModelMtpSupport(
                     provider,
                     model,
                     metadata && metadata.mtp === true,
+                    metadata && metadata.speculative_type,
                 );
             } catch (metadataError) {
                 renderMoreParamsMoeSign((payload && payload.moe) || 0);
-                renderMoreParamsMtpSign(payload && payload.mtp === true);
+                renderMoreParamsMtpSign(
+                    payload && payload.mtp === true,
+                    payload && payload.speculative_type,
+                );
             }
             setMoreParamsLoading(false);
             setMoreParamsDeleteVisible(true);

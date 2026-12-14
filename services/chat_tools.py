@@ -806,6 +806,11 @@ class ChatToolService:
                 usage[key] += int(round_usage.get(key, 0) or 0)
             if round_usage.get("mtp_used"):
                 usage["mtp_used"] = True
+                usage["speculative_type"] = (
+                    round_usage.get("speculative_type")
+                    or usage.get("speculative_type")
+                    or "mtp"
+                )
                 usage["mtp_draft_tokens"] = (
                     usage.get("mtp_draft_tokens", 0)
                     + int(round_usage.get("mtp_draft_tokens", 0) or 0)
