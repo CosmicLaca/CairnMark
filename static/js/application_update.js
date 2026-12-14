@@ -14,6 +14,12 @@
 
     const currentButton = () => document.querySelector("[data-application-update]");
     const updateCheckKey = "cairnmark-update-check-date";
+    const manualUpdateInstruction =
+        "Open a terminal in the CairnMark application folder and run: git pull";
+
+    const alertUpdateFailure = (message) => {
+        window.alert(`${message}\n\n${manualUpdateInstruction}`);
+    };
 
     const localDateKey = (value = new Date()) => {
         const year = value.getFullYear();
@@ -120,7 +126,9 @@
                 }
             } catch (error) {
                 if (error instanceof TypeError) continue;
-                window.alert(`CairnMark update failed: ${error.message || error}`);
+                alertUpdateFailure(
+                    `CairnMark update failed: ${error.message || error}`
+                );
                 if (button) {
                     button.disabled = false;
                     button.classList.remove("is-updating");
@@ -129,7 +137,7 @@
                 return;
             }
         }
-        window.alert(
+        alertUpdateFailure(
             "The update did not finish within fifteen minutes. Check instance/application-update.log."
         );
         if (button) {
@@ -163,7 +171,9 @@
             await readJson(response);
             await waitForRestart(statusUrl, button, label);
         } catch (error) {
-            window.alert(`CairnMark update could not start: ${error.message || error}`);
+            alertUpdateFailure(
+                `CairnMark update could not start: ${error.message || error}`
+            );
             button.disabled = false;
             button.classList.remove("is-updating");
             if (label) label.textContent = "Update";

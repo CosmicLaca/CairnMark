@@ -59,7 +59,17 @@ class ApplicationUpdateService:
             return self._perform_check(checked_at)
 
     def _is_fresh(self, status):
-        return status.get("last_checked_date") == self.today().isoformat()
+        if status.get("last_checked_date") != self.today().isoformat():
+            return False
+
+        cached_commit = str(status.get("local_commit") or "").strip()
+        if not COMMIT_PATTERN.fullmatch(cached_commit):
+            return True
+        try:
+            current_commit = self._git("rev-parse", "HEAD").strip()
+        except (ApplicationUpdateError, OSError, subprocess.SubprocessError):
+            return True
+        return current_commit == cached_commit
 
     def _perform_check(self, checked_at):
         """Perform the network comparison while the refresh lock is held."""
