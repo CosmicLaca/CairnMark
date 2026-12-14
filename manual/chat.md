@@ -21,6 +21,7 @@ The Home page combines model selection, system prompt, generation controls, atta
 | --- | --- |
 | Find a model by capability, speed, or quality | [1.2](#12-model-list-filters) |
 | Use a LoRA adapter | [1.4](#14-lora-adapters-llamacpp) |
+| Use or verify MTP speculative decoding | [1.5](#15-mtp-speculative-decoding-llamacpp) |
 | Keep a context small | [2.3](#23-context-and-compaction), [3.5](#35-history-feedback) |
 | Use different settings per chat | [3.2](#32-per-tab-setup) |
 | Compare models on one prompt | [3.4](#34-response-tabs), [4.4](#44-speed), [4.5](#45-model-quality) |
@@ -50,7 +51,7 @@ Provider buttons above the selector show one provider at a time. The icon row be
 
 | Filter | Levels | Logic |
 | --- | --- | --- |
-| Capability | image, video, audio, tools, reasoning | **AND**: image + reasoning lists only models with both |
+| Capability | image, video, audio, tools, reasoning, MTP | **AND**: image + MTP lists only models with both |
 | Speed | five levels (4.4) | **OR**: no selection or all five turns the filter off |
 | Quality | happy face above 4, neutral face 3 to 4, sad face below 3 (4.5) | **OR**: models without a quality value are hidden while any icon is on. All three icons list every model with a quality value. No selection turns the filter off |
 
@@ -79,6 +80,14 @@ Provider, capability, speed, quality, and name search combine with **AND**. An e
 Each chat request checks the runtime `--lora` state on `/v1/models`. The request body gets a `lora` key only when LoRA is confirmed and saved settings exist. Enabled adapters send their saved scale, disabled ones send `0`.
 
 A reply shows a LoRA icon next to the request-body icon when any used scale is above `0`. The tooltip lists names and scales. The LoRA setup frame shows the same icon when saved settings exist.
+
+### 1.5 MTP speculative decoding (llama.cpp)
+
+MTP (multi-token prediction) can accelerate generation by drafting several tokens and accepting the valid ones. CairnMark detects MTP when you open **Set more parameters** for a local llama.cpp model. The MTP capability icon then appears in model lists and in the **Additional model parameters** header. Select the MTP icon below the chat model selector to list only detected MTP models.
+
+The capability icon means that the model is configured for MTP. It does not mean that every reply used drafted tokens. When a particular reply uses MTP, its assistant bubble shows the MTP icon. Hover over it to see the drafted-token count, accepted-token count, and acceptance percentage reported for that reply.
+
+llama.cpp's router may automatically discover an `mtp-*.gguf` sidecar stored beside the main model, even when the active preset does not explicitly name it. To keep separate MTP and non-MTP launch configurations, store the MTP sidecar outside the main model directory and reference it only from the MTP preset. MTP cannot currently be switched off for one chat request; use a llama.cpp configuration started without the draft model when you need a guaranteed non-MTP run.
 
 ---
 
@@ -245,6 +254,7 @@ Each icon opens the standard save dialog, or a browser download when the dialog 
 
 - A failed request adds a red error bubble with the same details as a successful reply (provider, model, system prompt, request body, time).
 - A tool icon next to **Show API request body** appears when a reply used MCP tools. Hover to list the tools called, in `provider::tool` form.
+- An MTP icon appears when that reply generated speculative draft tokens. Hover to see drafted tokens, accepted tokens, and their acceptance percentage.
 
 Two thin lines in the bubble header show:
 
@@ -482,6 +492,7 @@ Tags are normalized keywords separated by a semicolon and a space, for example `
 | Problem | Cause and fix |
 | --- | --- |
 | Context meter has no maximum | The context size is unknown. Open the local model's parameter modal once to read it. Hosted models may not report one. |
+| MTP appears after starting a non-MTP llama.cpp preset | The llama.cpp router can automatically discover an `mtp-*.gguf` sidecar beside the main model. Move the sidecar to a separate directory, reference it only from the MTP preset, and restart llama.cpp. |
 | Media conversion fails | Check that `ffmpeg` is available in the terminal that started CairnMark. Retry with a smaller file or a lower video FPS. |
 | Imported chat is rejected | Import a JSON file exported by CairnMark. Invalid or oversized content is rejected and the current conversation stays unchanged. |
 | **Semantic search** switch is disabled | The active chat has no tag embeddings. Enable embeddings (7.2) and generate tags (7.3). |
