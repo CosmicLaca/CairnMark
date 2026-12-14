@@ -1484,6 +1484,8 @@ class ModelProviderService:
             moe = self._display_moe(saved)
             if moe > 0:
                 entry["moe"] = moe
+            if self._display_mtp(saved):
+                entry["mtp"] = True
         return entry
 
     def active_models(self):
@@ -2016,6 +2018,7 @@ class ModelProviderService:
                 "ctx_mode": ctx_mode,
                 "tier": tier,
                 "moe": 0,
+                "mtp": False,
                 "source": "database",
             }
         ctx_mode = (
@@ -2038,6 +2041,7 @@ class ModelProviderService:
                         saved_params, "chat_template_caps"
                     ),
                     "moe": ModelProviderService._display_moe(saved_params),
+                    "mtp": ModelProviderService._display_mtp(saved_params),
                     "n_ctx": saved_n_ctx,
                     "ctx_mode": ctx_mode,
                     "source": "database",
@@ -2052,6 +2056,7 @@ class ModelProviderService:
                     saved_params, "chat_template_caps"
                 ),
                 "moe": ModelProviderService._display_moe(saved_params),
+                "mtp": ModelProviderService._display_mtp(saved_params),
                 "n_ctx": ModelProviderService._display_n_ctx(saved_params),
                 "ctx_mode": None,
                 "source": "database",
@@ -2082,6 +2087,7 @@ class ModelProviderService:
                         saved_params, "chat_template_caps"
                     ),
                     "moe": ModelProviderService._display_moe(saved_params),
+                    "mtp": ModelProviderService._display_mtp(saved_params),
                     "n_ctx": ModelProviderService._display_n_ctx(
                         saved_params, ctx_mode
                     ),
@@ -2139,6 +2145,7 @@ class ModelProviderService:
                     merged, "chat_template_caps"
                 ),
                 "moe": ModelProviderService._display_moe(merged),
+                "mtp": ModelProviderService._display_mtp(merged),
                 "n_ctx": n_ctx,
                 "ctx_mode": ctx_mode,
                 "source": "provider",
@@ -2156,6 +2163,8 @@ class ModelProviderService:
             full["model_path"] = str(model_path)
         if isinstance(saved_params, dict) and "moe" in saved_params:
             full["moe"] = self._display_moe(saved_params)
+        if isinstance(saved_params, dict) and "mtp" in saved_params:
+            full["mtp"] = self._display_mtp(saved_params)
         if ctx_mode is not None and n_ctx is not None:
             modes = {}
             if isinstance(saved_params, dict):
@@ -2180,23 +2189,188 @@ class ModelProviderService:
                 chat_template_caps if isinstance(chat_template_caps, dict) else {}
             ),
             "moe": self._display_moe(full),
+            "mtp": self._display_mtp(full),
             "n_ctx": n_ctx,
             "ctx_mode": ctx_mode,
             "source": "provider",
         }
 
+    @staticmethod
+    def _runtime_argument(args, *names):
+        """Return the value following the first matching runtime argument."""
+        if not isinstance(args, list):
+            return None
+        for index, item in enumerate(args[:-1]):
+            if str(item) in names:
+                value = str(args[index + 1]).strip()
+                return value or None
+        return None
+
+    def _detect_llama_mtp(self, model, timeout=10):
+        """Return live MTP support, or ``None`` when discovery is unavailable."""
+        configuration = self.saved_connection("llama.cpp")
+        if not configuration:
+            return None
+        models_url = self.catalog_client.models_url(
+            configuration["ip"], configuration["port"]
+        )
+        parsed = urllib.parse.urlsplit(models_url)
+        headers = {"Accept": "application/json"}
+        api_key = configuration.get("api_key")
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+        request = urllib.request.Request(models_url, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                payload = json.load(response)
+        except (OSError, TimeoutError, urllib.error.URLError, ValueError):
+            return None
+
+        entries = payload.get("data") if isinstance(payload, dict) else None
+        if not isinstance(entries, list):
+            entries = payload.get("models") if isinstance(payload, dict) else None
+        if not isinstance(entries, list):
+            return False
+        entry = next(
+            (
+                item
+                for item in entries
+                if isinstance(item, dict)
+                and str(
+                    item.get("id")
+                    or item.get("model")
+                    or item.get("name")
+                    or ""
+                ) == str(model)
+            ),
+            None,
+        )
+        status = entry.get("status") if isinstance(entry, dict) else None
+        args = status.get("args") if isinstance(status, dict) else None
+        draft_path = self._runtime_argument(args, "--model-draft", "-md")
+        if not draft_path or "mtp" not in Path(
+            draft_path.replace("\\", "/")
+        ).name.casefold():
+            return False
+        spec_types = []
+        if isinstance(args, list):
+            spec_types = [
+                str(args[index + 1]).casefold().strip()
+                for index, item in enumerate(args[:-1])
+                if str(item) == "--spec-type"
+            ]
+        has_mtp_type = any(
+            "draft-mtp" in {item.strip() for item in value.split(",")}
+            for value in spec_types
+        )
+        if spec_types and not has_mtp_type:
+            return False
+
+        worker_port = self._runtime_argument(args, "--port")
+        try:
+            worker_port_number = int(worker_port) if worker_port else None
+        except (TypeError, ValueError):
+            worker_port_number = None
+        if worker_port_number and not 1 <= worker_port_number <= 65535:
+            worker_port_number = None
+        if worker_port_number and parsed.hostname:
+            hostname = parsed.hostname
+            if ":" in hostname:
+                hostname = f"[{hostname}]"
+            slots_url = urllib.parse.urlunsplit(
+                (
+                    parsed.scheme,
+                    f"{hostname}:{worker_port_number}",
+                    "/slots",
+                    "",
+                    "",
+                )
+            )
+            try:
+                slots_request = urllib.request.Request(slots_url, headers=headers)
+                with urllib.request.urlopen(
+                    slots_request, timeout=timeout
+                ) as response:
+                    slots = json.load(response)
+                if isinstance(slots, list):
+                    for slot in slots:
+                        if (
+                            not isinstance(slot, dict)
+                            or slot.get("speculative") is not True
+                        ):
+                            continue
+                        params = slot.get("params")
+                        types = (
+                            params.get("speculative.types")
+                            if isinstance(params, dict)
+                            else ""
+                        )
+                        active_types = {
+                            value.strip()
+                            for value in str(types).casefold().split(",")
+                        }
+                        if "draft-mtp" in active_types:
+                            return True
+            except (OSError, TimeoutError, urllib.error.URLError, ValueError):
+                pass
+
+        probe_path = parsed.path[: -len("/models")] + "/chat/completions"
+        probe_url = urllib.parse.urlunsplit(
+            (parsed.scheme, parsed.netloc, probe_path, "", "")
+        )
+        probe_body = json.dumps(
+            {
+                "model": str(model),
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": "Continue briefly: 1, 2, 3, 4, 5,",
+                    }
+                ],
+                "max_tokens": 32,
+                "temperature": 0,
+                "stream": False,
+            }
+        ).encode("utf-8")
+        probe_headers = {**headers, "Content-Type": "application/json"}
+        probe_request = urllib.request.Request(
+            probe_url,
+            data=probe_body,
+            headers=probe_headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(
+                probe_request, timeout=max(timeout, 30)
+            ) as response:
+                probe = json.load(response)
+        except (OSError, TimeoutError, urllib.error.URLError, ValueError):
+            return False
+        timings = probe.get("timings") if isinstance(probe, dict) else None
+        drafted = timings.get("draft_n") if isinstance(timings, dict) else 0
+        return isinstance(drafted, (int, float)) and not isinstance(
+            drafted, bool
+        ) and drafted > 0
+
     def fetch_model_metadata(self, provider, model):
-        """Return GGUF MoE metadata for a local model, caching the result."""
+        """Return local MoE and MTP metadata, caching the result."""
         if provider not in ("llama.cpp", "vllm"):
             self.spec(provider)
-            return {"moe": 0, "source": "database"}
+            return {"moe": 0, "mtp": False, "source": "database"}
 
         parameter_key = f"{provider}::{model}"
         saved_params = self.parameters.value(parameter_key)
+        mtp = self._detect_llama_mtp(model) if provider == "llama.cpp" else False
+        if mtp is None:
+            mtp = self._display_mtp(saved_params)
         if isinstance(saved_params, dict) and "moe" in saved_params:
+            merged = dict(saved_params)
+            merged["mtp"] = bool(mtp)
+            self.parameters.value(parameter_key, merged)
             return {
                 "moe": self._display_moe(saved_params),
-                "source": "database",
+                "mtp": bool(mtp),
+                "source": "provider" if provider == "llama.cpp" else "database",
             }
 
         model_path = None
@@ -2234,8 +2408,13 @@ class ModelProviderService:
         if model_path:
             merged["model_path"] = str(model_path)
         merged["moe"] = int(moe_expert_count)
+        merged["mtp"] = bool(mtp)
         self.parameters.value(parameter_key, merged)
-        return {"moe": int(moe_expert_count), "source": "provider"}
+        return {
+            "moe": int(moe_expert_count),
+            "mtp": bool(mtp),
+            "source": "provider",
+        }
 
     def model_params_status(self, provider, model):
         """Return saved parameter/context state without reading ``/props``."""
@@ -2273,6 +2452,7 @@ class ModelProviderService:
             "modalities": self._display_field(saved, "modalities"),
             "chat_template_caps": self._display_field(saved, "chat_template_caps"),
             "moe": self._display_moe(saved),
+            "mtp": self._display_mtp(saved),
             "ctx_mode": ctx_mode,
             "n_ctx": n_ctx,
             "tier": tier,
@@ -2393,6 +2573,7 @@ class ModelProviderService:
             "n_ctx_modes",
             "n_ctx",
             "moe",
+            "mtp",
             "model_path",
         }
         return any(key not in metadata_keys for key in saved_params)
@@ -2415,6 +2596,11 @@ class ModelProviderService:
         if isinstance(value, (int, float)):
             return max(0, int(value))
         return 0
+
+    @staticmethod
+    def _display_mtp(saved_params):
+        """Return whether live MTP support was verified for the model."""
+        return bool(isinstance(saved_params, dict) and saved_params.get("mtp") is True)
 
     @staticmethod
     def _display_n_ctx(saved_params, mode=None):
@@ -2475,6 +2661,8 @@ class ModelProviderService:
                 )
                 if caps:
                     entry["chat_template_caps"] = caps
+                if ModelProviderService._display_mtp(saved):
+                    entry["mtp"] = True
             updated.append(entry)
         return updated
 
@@ -2494,7 +2682,13 @@ class ModelProviderService:
         parameter_key = f"{provider}::{model}"
         existing = self.parameters.value(parameter_key)
         full = existing if isinstance(existing, dict) else {}
-        capability_keys = {"n_ctx", "modalities", "chat_template_caps", "tier"}
+        capability_keys = {
+            "n_ctx",
+            "modalities",
+            "chat_template_caps",
+            "tier",
+            "mtp",
+        }
         capability_data = {
             key: params[key] for key in capability_keys if key in params
         }
@@ -2548,6 +2742,8 @@ class ModelProviderService:
             full["chat_template_caps"] = saved_caps
         if "tier" in capability_data:
             full["tier"] = capability_data["tier"] or "Free"
+        if "mtp" in capability_data:
+            full["mtp"] = capability_data["mtp"] is True
         self.parameters.value(parameter_key, full)
         return full
 

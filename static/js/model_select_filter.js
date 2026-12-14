@@ -112,6 +112,15 @@
         return createSupportIcon("model-feature-icon model-feature-icon--reasoning", "Reasoning support", "support-reasoning.svg");
     };
 
+    const createMtpSupportIcon = (option) => {
+        if (!option || option.dataset.modelFeatureMtp !== "true") return null;
+        return createSupportIcon(
+            "model-feature-icon model-feature-icon--mtp",
+            "MTP speculative decoding",
+            "support-mtp.svg",
+        );
+    };
+
     const createMoeIcon = (option) => {
         const count = Number(option?.dataset.moe);
         if (!Number.isFinite(count) || count <= 0) return null;
@@ -137,6 +146,8 @@
         if (tool) target.appendChild(tool);
         const reasoning = createReasoningSupportIcon(option);
         if (reasoning) target.appendChild(reasoning);
+        const mtp = createMtpSupportIcon(option);
+        if (mtp) target.appendChild(mtp);
         const moe = createMoeIcon(option);
         if (moe) target.appendChild(moe);
         const speedometer = createSpeedometer(option);

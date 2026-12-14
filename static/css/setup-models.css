@@ -1339,6 +1339,12 @@ body.modal-open {
     stroke-linejoin: round;
 }
 
+.model-modal-content .model-list .model-mtp-icon img {
+    display: block;
+    width: 14px;
+    height: 14px;
+}
+
 .model-modal-content .model-list .single-model-state {
     width: auto;
     padding: 5px 8px;

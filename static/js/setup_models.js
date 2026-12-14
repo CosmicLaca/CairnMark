@@ -94,6 +94,20 @@
         return icon;
     }
 
+    function createMtpIcon() {
+        const icon = document.createElement('span');
+        icon.className = 'model-modality-icon model-mtp-icon';
+        icon.title = 'MTP speculative decoding';
+        icon.setAttribute('aria-label', 'MTP speculative decoding');
+        const image = document.createElement('img');
+        image.src = '/static/icons/support-mtp.svg';
+        image.alt = '';
+        image.setAttribute('aria-hidden', 'true');
+        image.draggable = false;
+        icon.appendChild(image);
+        return icon;
+    }
+
     setupButtons.forEach((setupButton) => {
         const provider = setupButton.dataset.provider;
         const modal = document.getElementById(setupButton.dataset.modalTarget);
@@ -354,6 +368,9 @@
                 if (caps && typeof caps === 'object'
                     && caps.supports_reasoning_effort === true) {
                     nameShell.appendChild(createReasoningIcon());
+                }
+                if (model.mtp === true) {
+                    nameShell.appendChild(createMtpIcon());
                 }
 
                 item.appendChild(nameShell);

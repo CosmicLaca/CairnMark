@@ -4076,6 +4076,10 @@
     display: none;
 }
 
+.more-params-mtp-sign[hidden] {
+    display: none !important;
+}
+
 .more-params-capability-sign {
     position: relative;
     display: inline-flex;

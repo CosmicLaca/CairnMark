@@ -182,6 +182,7 @@
                 data-model-feature-audio="{{ 'true' if model.modalities and model.modalities.audio else 'false' }}"
                 data-model-feature-tools="{{ 'true' if model.chat_template_caps and model.chat_template_caps.supports_tool_calls else 'false' }}"
                 data-model-feature-reasoning="{{ 'true' if model.chat_template_caps and model.chat_template_caps.supports_reasoning_effort else 'false' }}"
+                data-model-feature-mtp="{{ 'true' if model.mtp is defined and model.mtp else 'false' }}"
                 {% if model.moe is defined and model.moe %} data-moe="{{ model.moe }}"{% endif %}{% if saved_model == model.provider ~ '::' ~ model.model %} selected{% endif %}>{{ model.label }}</option>
             {% endfor %}
           </select>

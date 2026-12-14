@@ -747,6 +747,7 @@
                 data-model-feature-audio="{{ 'true' if model.modalities and model.modalities.audio else 'false' }}"
                 data-model-feature-tools="{{ 'true' if model.chat_template_caps and model.chat_template_caps.supports_tool_calls else 'false' }}"
                 data-model-feature-reasoning="{{ 'true' if model.chat_template_caps and model.chat_template_caps.supports_reasoning_effort else 'false' }}"
+                data-model-feature-mtp="{{ 'true' if model.mtp is defined and model.mtp else 'false' }}"
                 data-model-feature-moe="{{ 'true' if model.moe is defined and model.moe else 'false' }}"
                 {% if model.moe is defined and model.moe %} data-moe="{{ model.moe }}"{% endif %}
                 {% if chat_settings.model_name|trim == (model.provider ~ "::" ~ model.model)|trim %}selected{% endif %}>
@@ -763,6 +764,7 @@
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="tools" aria-label="Filter models with tool support" aria-pressed="false" title="Tool support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-tool.svg') }}" alt="" draggable="false"></span></button>
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="reasoning" aria-label="Filter models with reasoning support" aria-pressed="false" title="Reasoning support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-reasoning.svg') }}" alt="" draggable="false"></span></button>
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="moe" aria-label="Filter Mixture-of-Experts models" aria-pressed="false" title="MoE support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-moe.svg') }}" alt="" draggable="false"></span></button>
+            <button type="button" class="chat-model-subfilter" data-model-feature-filter="mtp" aria-label="Filter models with MTP support" aria-pressed="false" title="MTP support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="" draggable="false"></span></button>
           </div>
           <div class="chat-model-subfilter-group" aria-label="Model speed filters">
             <button type="button" class="chat-model-subfilter" data-model-speed-filter="very-fast" aria-label="Filter very fast models" aria-pressed="false" title="Very fast models"></button>
@@ -1532,6 +1534,9 @@
       <div class="more-params-title-row">
         <h2 data-more-params-title>Additional model parameters</h2>
         <span class="more-params-capability-signs" data-more-params-capability-signs></span>
+        <span class="more-params-capability-sign more-params-mtp-sign" data-more-params-mtp-sign data-tooltip="MTP speculative decoding" aria-label="MTP speculative decoding" hidden>
+          <img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="" aria-hidden="true" draggable="false">
+        </span>
         <span class="more-params-moe-sign" data-more-params-moe-sign hidden title="Mixture-of-Experts model" aria-label="Mixture-of-Experts model">
           <img class="more-params-moe-icon" src="{{ url_for('static', filename='icons/moe-expert.svg') }}" alt="" aria-hidden="true">
           <span>MoE</span>

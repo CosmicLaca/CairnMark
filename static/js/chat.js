@@ -268,6 +268,7 @@
     const moreParamsBtn = document.querySelector("[data-chat-more-params]");
     const moreParamsModal = document.querySelector("[data-more-params-modal]");
     const moreParamsTitle = document.querySelector("[data-more-params-title]");
+    const moreParamsMtpSign = document.querySelector("[data-more-params-mtp-sign]");
     const moreParamsMoeSign = document.querySelector("[data-more-params-moe-sign]");
     const moreParamsCapabilitySigns = document.querySelector("[data-more-params-capability-signs]");
     const moreParamsCloseBtns = document.querySelectorAll("[data-more-params-close]");
@@ -5156,6 +5157,29 @@
         }
     };
 
+    const renderMoreParamsMtpSign = (supported) => {
+        if (moreParamsMtpSign) moreParamsMtpSign.hidden = supported !== true;
+    };
+
+    const updateSelectedModelMtpSupport = (provider, model, supported) => {
+        if (!modelSelect) return;
+        const modelValue = `${provider}::${model}`;
+        const option = Array.from(modelSelect.options).find(
+            (item) => item.value === modelValue,
+        );
+        if (!option) return;
+        option.dataset.modelFeatureMtp = supported === true ? "true" : "false";
+        const instances = Array.isArray(window.CairnmarkModelSelects)
+            ? window.CairnmarkModelSelects
+            : [];
+        instances
+            .filter((instance) => instance.select === modelSelect)
+            .forEach((instance) => {
+                instance.sync();
+                instance.render(instance.search?.value || "");
+            });
+    };
+
     const renderMoreParams = (params) => {
         if (!moreParamsContent) return;
         const grid = document.createElement("div");
@@ -5435,8 +5459,15 @@
                     `/setup_models/model_metadata?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`
                 );
                 renderMoreParamsMoeSign(metadata && metadata.moe);
+                renderMoreParamsMtpSign(metadata && metadata.mtp === true);
+                updateSelectedModelMtpSupport(
+                    provider,
+                    model,
+                    metadata && metadata.mtp === true,
+                );
             } catch (metadataError) {
                 renderMoreParamsMoeSign((payload && payload.moe) || 0);
+                renderMoreParamsMtpSign(payload && payload.mtp === true);
             }
             setMoreParamsLoading(false);
             setMoreParamsDeleteVisible(true);
@@ -5447,6 +5478,7 @@
             setMoreParamsDeleteVisible(false);
             renderMoreParamsCapabilitySigns(null, null);
             renderMoreParamsMoeSign(0);
+            renderMoreParamsMtpSign(false);
             showMoreParamsNote(`Failed to load parameters: ${error}`);
             updateMoreParamsSign();
         }
@@ -8504,6 +8536,7 @@
         moreParamsModelKey = "";
         renderMoreParamsCapabilitySigns(null, null);
         renderMoreParamsMoeSign(0);
+        renderMoreParamsMtpSign(false);
         updateMoreParamsSign();
     };
 
