@@ -23,7 +23,7 @@ CairnMark puts local and hosted model providers in one browser interface. Reques
 
 ---
 
-<img src="./manual/homepage.jpg" width="85%" alt="Dashboard">
+<img src="./manual/homepage.jpg" width="98%" alt="Dashboard">
 
 ---
 
