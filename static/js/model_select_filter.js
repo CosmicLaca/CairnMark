@@ -115,11 +115,7 @@
     const createMtpSupportIcon = (option) => {
         if (!option || option.dataset.modelFeatureMtp !== "true") return null;
         const mechanism = String(option.dataset.modelSpeculativeType || "mtp").toLowerCase();
-        const label = mechanism === "dflash2"
-            ? "DFlash2 speculative decoding"
-            : mechanism === "dflash"
-                ? "DFlash speculative decoding"
-                : "MTP speculative decoding";
+        const label = window.CairnmarkSpeculative.supportLabel(mechanism);
         return createSupportIcon(
             "model-feature-icon model-feature-icon--mtp",
             label,

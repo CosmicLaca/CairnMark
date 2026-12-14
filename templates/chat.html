@@ -387,7 +387,8 @@
               {% set mtp_accepted = message.mtp_accepted_tokens|int %}
               {% set mtp_rate = ((mtp_accepted * 100 / mtp_drafted)|round(1)) if mtp_drafted else 0 %}
               {% set speculative_type = message.speculative_type|default('mtp', true)|lower %}
-              {% set speculative_label = 'DFlash2' if speculative_type == 'dflash2' else ('DFlash' if speculative_type == 'dflash' else 'MTP') %}
+              {% set speculative_labels = {'mtp': 'MTP', 'dflash': 'DFlash', 'dflash2': 'DFlash2', 'eagle3': 'EAGLE-3', 'dspark': 'DSpark', 'lilicorr': 'LiliCorr', 'ngram-simple': 'N-gram Simple', 'ngram-map-k': 'N-gram Map K', 'ngram-map-k4v': 'N-gram Map K4V', 'ngram-mod': 'N-gram Mod', 'ngram-cache': 'N-gram Cache'} %}
+              {% set speculative_label = speculative_labels.get(speculative_type, 'Speculative decoding') %}
               {% set mtp_details = '%s used · Drafted: %s · Accepted: %s · Acceptance: %s%%'|format(speculative_label, mtp_drafted, mtp_accepted, mtp_rate) %}
               <span class="chat-mtp-used-icon" title="{{ mtp_details }}" aria-label="{{ mtp_details }}">
                 <img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="" aria-hidden="true" draggable="false">
@@ -776,7 +777,7 @@
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="tools" aria-label="Filter models with tool support" aria-pressed="false" title="Tool support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-tool.svg') }}" alt="" draggable="false"></span></button>
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="reasoning" aria-label="Filter models with reasoning support" aria-pressed="false" title="Reasoning support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-reasoning.svg') }}" alt="" draggable="false"></span></button>
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="moe" aria-label="Filter Mixture-of-Experts models" aria-pressed="false" title="MoE support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-moe.svg') }}" alt="" draggable="false"></span></button>
-            <button type="button" class="chat-model-subfilter" data-model-feature-filter="mtp" aria-label="Filter models with speculative decoding support" aria-pressed="false" title="MTP or DFlash speculative decoding"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="" draggable="false"></span></button>
+            <button type="button" class="chat-model-subfilter" data-model-feature-filter="mtp" aria-label="Filter models with speculative decoding support" aria-pressed="false" title="Filter models with speculative decoding support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="" draggable="false"></span></button>
           </div>
           <div class="chat-model-subfilter-group" aria-label="Model speed filters">
             <button type="button" class="chat-model-subfilter" data-model-speed-filter="very-fast" aria-label="Filter very fast models" aria-pressed="false" title="Very fast models"></button>

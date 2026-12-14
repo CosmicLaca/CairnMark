@@ -96,11 +96,7 @@
 
     function createMtpIcon(speculativeType = 'mtp') {
         const mechanism = String(speculativeType || 'mtp').toLowerCase();
-        const label = mechanism === 'dflash2'
-            ? 'DFlash2 speculative decoding'
-            : mechanism === 'dflash'
-                ? 'DFlash speculative decoding'
-                : 'MTP speculative decoding';
+        const label = window.CairnmarkSpeculative.supportLabel(mechanism);
         const icon = document.createElement('span');
         icon.className = 'model-modality-icon model-mtp-icon';
         icon.title = label;

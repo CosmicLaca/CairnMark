@@ -1204,6 +1204,24 @@ class ProviderCatalogClient:
 class ModelProviderService:
     """Coordinate provider rules, catalog access, and SQLite persistence."""
 
+    SPECULATIVE_RUNTIME_TYPES = {
+        "draft-mtp": "mtp",
+        "draft-dflash": "dflash",
+        "draft-dflash2": "dflash2",
+        "draft-eagle3": "eagle3",
+        "draft-dspark": "dspark",
+        "draft-lilicorr": "lilicorr",
+        "ngram-simple": "ngram-simple",
+        "ngram-map-k": "ngram-map-k",
+        "ngram-map-k4v": "ngram-map-k4v",
+        "ngram-mod": "ngram-mod",
+        "ngram-cache": "ngram-cache",
+    }
+    SPECULATIVE_TYPES = frozenset(SPECULATIVE_RUNTIME_TYPES.values())
+    NGRAM_SPECULATIVE_TYPES = frozenset(
+        value for value in SPECULATIVE_TYPES if value.startswith("ngram-")
+    )
+
     def __init__(
         self,
         catalog_client=None,
@@ -2298,11 +2316,7 @@ class ModelProviderService:
                 for index, item in enumerate(args[:-1])
                 if str(item) == "--spec-type"
             ]
-        supported_types = {
-            "draft-mtp": "mtp",
-            "draft-dflash": "dflash",
-            "draft-dflash2": "dflash2",
-        }
+        supported_types = self.SPECULATIVE_RUNTIME_TYPES
         detected_type = ""
         for value in spec_types:
             for item in (part.strip() for part in value.split(",")):
@@ -2327,7 +2341,13 @@ class ModelProviderService:
                 filename = Path(
                     str(candidate).replace("\\", "/")
                 ).name.casefold()
-                if "dflash2" in filename:
+                if "lilicorr" in filename:
+                    detected_type = "lilicorr"
+                elif "dspark" in filename:
+                    detected_type = "dspark"
+                elif "eagle3" in filename or "eagle-3" in filename:
+                    detected_type = "eagle3"
+                elif "dflash2" in filename:
                     detected_type = "dflash2"
                 elif "dflash" in filename:
                     detected_type = "dflash"
@@ -2377,10 +2397,10 @@ class ModelProviderService:
                             if isinstance(params, dict)
                             else ""
                         )
-                        active_types = {
+                        active_types = [
                             value.strip()
                             for value in str(types).casefold().split(",")
-                        }
+                        ]
                         active_decoder = next(
                             (
                                 supported_types[value]
@@ -2393,6 +2413,12 @@ class ModelProviderService:
                             return active_decoder
             except (OSError, TimeoutError, urllib.error.URLError, ValueError):
                 pass
+
+        # N-gram speculation does not require a draft model and may produce no
+        # draft for a short probe whose token history has no reusable pattern.
+        # An explicit active startup argument is therefore the reliable signal.
+        if detected_type in self.NGRAM_SPECULATIVE_TYPES:
+            return detected_type
 
         probe_path = parsed.path[: -len("/models")] + "/chat/completions"
         probe_url = urllib.parse.urlunsplit(
@@ -2728,7 +2754,7 @@ class ModelProviderService:
         if not isinstance(saved_params, dict):
             return ""
         value = str(saved_params.get("speculative_type") or "").casefold().strip()
-        if value in {"mtp", "dflash", "dflash2"}:
+        if value in ModelProviderService.SPECULATIVE_TYPES:
             return value
         return "mtp" if saved_params.get("mtp") is True else ""
 

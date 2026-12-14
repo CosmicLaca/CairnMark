@@ -3152,9 +3152,7 @@
                     ? `${Math.round((accepted / drafted) * 1000) / 10}%`
                     : "0%";
                 const mechanism = String(meta.speculative_type || "mtp").toLowerCase();
-                const mechanismLabel = mechanism === "dflash2"
-                    ? "DFlash2"
-                    : mechanism === "dflash" ? "DFlash" : "MTP";
+                const mechanismLabel = window.CairnmarkSpeculative.shortLabel(mechanism);
                 const mtpDetails = `${mechanismLabel} used · Drafted: ${drafted} · Accepted: ${accepted} · Acceptance: ${acceptance}`;
                 const mtpIcon = document.createElement("span");
                 mtpIcon.className = "chat-mtp-used-icon";
@@ -5197,11 +5195,7 @@
         moreParamsMtpSign.hidden = supported !== true;
         if (supported === true) {
             const mechanism = String(speculativeType || "mtp").toLowerCase();
-            const label = mechanism === "dflash2"
-                ? "DFlash2 speculative decoding"
-                : mechanism === "dflash"
-                    ? "DFlash speculative decoding"
-                    : "MTP speculative decoding";
+            const label = window.CairnmarkSpeculative.supportLabel(mechanism);
             moreParamsMtpSign.title = label;
             moreParamsMtpSign.dataset.tooltip = label;
             moreParamsMtpSign.setAttribute("aria-label", label);
