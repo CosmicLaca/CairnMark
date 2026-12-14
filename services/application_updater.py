@@ -11,10 +11,7 @@ from pathlib import Path
 from sqlite3 import Error as DatabaseError
 
 from models.update_storage import UpdateStorage
-
-
-UPDATE_REPOSITORY = "https://github.com/CosmicLaca/CairnMark.git"
-UPDATE_BRANCH = "main"
+from services.command_policy import UPDATE_BRANCH, UPDATE_REPOSITORY
 
 
 def parse_arguments():

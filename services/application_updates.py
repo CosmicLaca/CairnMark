@@ -11,10 +11,9 @@ from pathlib import Path
 
 from config import PROJECT_ROOT
 from models.update_storage import UPDATE_STORAGE
+from services.command_policy import UPDATE_BRANCH, UPDATE_REPOSITORY
 
 
-UPDATE_REPOSITORY = "https://github.com/CosmicLaca/CairnMark.git"
-UPDATE_BRANCH = "main"
 COMMIT_PATTERN = re.compile(r"^[0-9a-fA-F]{40,64}$")
 
 

@@ -24,6 +24,9 @@ REGISTERED_MCP_SERVICES = {
     "calculator",
 }
 
+UPDATE_REPOSITORY = "https://github.com/CosmicLaca/CairnMark.git"
+UPDATE_BRANCH = "main"
+
 
 def is_registered_mcp_tool(source, service, tool, *, enabled_sources=None):
     """Return True only for known, enabled in-app MCP tool bindings."""
@@ -62,9 +65,18 @@ def is_internal_update_command(command, *, project_root=None):
         if args in allowed:
             return True
 
-        if len(args) == 4 and args[0] == "ls-remote":
+        if args == (
+            "ls-remote",
+            UPDATE_REPOSITORY,
+            f"refs/heads/{UPDATE_BRANCH}",
+        ):
             return True
-        if len(args) == 4 and args[:2] == ("pull", "--ff-only"):
+        if args == (
+            "pull",
+            "--ff-only",
+            UPDATE_REPOSITORY,
+            UPDATE_BRANCH,
+        ):
             return True
         return False
     if exe_name in {"python", "python.exe", "python3", "python3.exe"}:
