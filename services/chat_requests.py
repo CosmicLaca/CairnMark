@@ -584,6 +584,16 @@ class ChatRequestWorkflow:
             key: primary_usage.get(key, 0) + audio_usage.get(key, 0)
             for key in ("prompt_tokens", "completion_tokens")
         }
+        if primary_usage.get("mtp_used") or audio_usage.get("mtp_used"):
+            usage["mtp_used"] = True
+            usage["mtp_draft_tokens"] = sum(
+                int(item.get("mtp_draft_tokens", 0) or 0)
+                for item in (primary_usage, audio_usage)
+            )
+            usage["mtp_accepted_tokens"] = sum(
+                int(item.get("mtp_accepted_tokens", 0) or 0)
+                for item in (primary_usage, audio_usage)
+            )
         return response_text, usage
 
     def complete_with_tools(
@@ -627,6 +637,16 @@ class ChatRequestWorkflow:
             key: primary_usage.get(key, 0) + audio_usage.get(key, 0)
             for key in ("prompt_tokens", "completion_tokens")
         }
+        if primary_usage.get("mtp_used") or audio_usage.get("mtp_used"):
+            usage["mtp_used"] = True
+            usage["mtp_draft_tokens"] = sum(
+                int(item.get("mtp_draft_tokens", 0) or 0)
+                for item in (primary_usage, audio_usage)
+            )
+            usage["mtp_accepted_tokens"] = sum(
+                int(item.get("mtp_accepted_tokens", 0) or 0)
+                for item in (primary_usage, audio_usage)
+            )
         return response_text, usage, transcript
 
     def iter_complete_with_tools(
@@ -678,6 +698,19 @@ class ChatRequestWorkflow:
             key: completed["usage"].get(key, 0) + audio_usage.get(key, 0)
             for key in ("prompt_tokens", "completion_tokens")
         }
+        if (
+            completed["usage"].get("mtp_used")
+            or audio_usage.get("mtp_used")
+        ):
+            usage["mtp_used"] = True
+            usage["mtp_draft_tokens"] = sum(
+                int(item.get("mtp_draft_tokens", 0) or 0)
+                for item in (completed["usage"], audio_usage)
+            )
+            usage["mtp_accepted_tokens"] = sum(
+                int(item.get("mtp_accepted_tokens", 0) or 0)
+                for item in (completed["usage"], audio_usage)
+            )
         yield {
             "type": "complete",
             "response": response_text,
@@ -703,6 +736,9 @@ class ChatRequestWorkflow:
             "time": elapsed,
             "input_tokens": usage.get("prompt_tokens", 0),
             "output_tokens": usage.get("completion_tokens", 0),
+            "mtp_used": bool(usage.get("mtp_used")),
+            "mtp_draft_tokens": usage.get("mtp_draft_tokens", 0),
+            "mtp_accepted_tokens": usage.get("mtp_accepted_tokens", 0),
             "provider": provider,
             "model": model,
             "saved_system_prompt_name": chat_request.saved_prompt_name,

@@ -1093,7 +1093,8 @@
     border-top: 1px solid var(--line);
 }
 
-.chat-reasoning-used-icon {
+.chat-reasoning-used-icon,
+.chat-mtp-used-icon {
     display: inline-flex;
     align-items: center;
     color: #91a8b5;
@@ -1101,7 +1102,8 @@
     cursor: help;
 }
 
-.chat-reasoning-used-icon img {
+.chat-reasoning-used-icon img,
+.chat-mtp-used-icon img {
     width: 20px;
     height: 20px;
     display: block;

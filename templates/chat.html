@@ -382,6 +382,15 @@
                 <img src="{{ url_for('static', filename='icons/support-reasoning.svg') }}" alt="" aria-hidden="true" draggable="false">
               </span>
               {% endif %}
+              {% if message.mtp_used %}
+              {% set mtp_drafted = message.mtp_draft_tokens|int %}
+              {% set mtp_accepted = message.mtp_accepted_tokens|int %}
+              {% set mtp_rate = ((mtp_accepted * 100 / mtp_drafted)|round(1)) if mtp_drafted else 0 %}
+              {% set mtp_details = 'MTP used · Drafted: %s · Accepted: %s · Acceptance: %s%%'|format(mtp_drafted, mtp_accepted, mtp_rate) %}
+              <span class="chat-mtp-used-icon" title="{{ mtp_details }}" aria-label="{{ mtp_details }}">
+                <img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="" aria-hidden="true" draggable="false">
+              </span>
+              {% endif %}
               {% set has_tool_key = message.request_body and ('"tools"' in message.request_body) %}
               {% if message.used_tools or has_tool_key %}
               <span class="chat-used-tools-icon" data-tooltip="{{ message.used_tools|join(', ') if message.used_tools else 'Tool call used' }}" aria-label="{{ message.used_tools|join(', ') if message.used_tools else 'Tool call used' }}">

@@ -88,6 +88,9 @@ MESSAGE_COLUMNS = (
     "compacted",
     "is_error",
     "used_tools",
+    "mtp_used",
+    "mtp_draft_tokens",
+    "mtp_accepted_tokens",
     "generated_documents",
     "tab_uuid",
     "created_at",
@@ -122,6 +125,9 @@ MESSAGE_DEFAULTS = {
     "compacted": False,
     "is_error": False,
     "used_tools": [],
+    "mtp_used": False,
+    "mtp_draft_tokens": 0,
+    "mtp_accepted_tokens": 0,
     "generated_documents": [],
     "tab_uuid": "",
     "parent": 0,
@@ -153,6 +159,9 @@ LATER_MESSAGE_COLUMNS = {
     "compacted": "INTEGER NOT NULL DEFAULT 0",
     "is_error": "INTEGER NOT NULL DEFAULT 0",
     "used_tools": "TEXT NOT NULL DEFAULT ''",
+    "mtp_used": "INTEGER NOT NULL DEFAULT 0",
+    "mtp_draft_tokens": "INTEGER NOT NULL DEFAULT 0",
+    "mtp_accepted_tokens": "INTEGER NOT NULL DEFAULT 0",
     "generated_documents": "TEXT NOT NULL DEFAULT ''",
     "tab_uuid": "TEXT NOT NULL DEFAULT ''",
     "parent": "INTEGER NOT NULL DEFAULT 0",
@@ -322,6 +331,7 @@ class ChatRepository:
             )
             message["compacted"] = bool(message["compacted"])
             message["is_error"] = bool(message["is_error"])
+            message["mtp_used"] = bool(message["mtp_used"])
             message["reply_speed_cold_start"] = bool(
                 message["reply_speed_cold_start"]
             )
@@ -720,6 +730,7 @@ class ChatRepository:
         )
         values["compacted"] = int(bool(values["compacted"]))
         values["is_error"] = int(bool(values["is_error"]))
+        values["mtp_used"] = int(bool(values["mtp_used"]))
         values["reply_speed_cold_start"] = int(
             bool(values["reply_speed_cold_start"])
         )

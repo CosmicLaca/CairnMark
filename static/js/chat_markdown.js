@@ -256,6 +256,7 @@
                     embeddedVideos,
                 }))
             ))
+            .replace(/&lt;br\s*\/?&gt;/gi, () => protect("<br>"))
             .replace(/\bhttps?:\/\/[^\s<]+/g, (match, offset, input) => {
                 let { href, suffix } = splitLinkSuffix(match);
                 const prefix = input.slice(Math.max(0, offset - 48), offset);

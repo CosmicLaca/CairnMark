@@ -324,6 +324,36 @@ class ProviderSdkClient:
             return container.get(key)
         return getattr(container, key, None)
 
+    @classmethod
+    def response_mtp_stats(cls, response):
+        """Return llama.cpp draft-token statistics for one response."""
+        timings = cls._field_value(response, "timings")
+        if timings is None:
+            model_extra = cls._field_value(response, "model_extra")
+            timings = cls._field_value(model_extra, "timings")
+        drafted = cls._field_value(timings, "draft_n")
+        accepted = cls._field_value(timings, "draft_n_accepted")
+        try:
+            drafted = 0 if isinstance(drafted, bool) else int(drafted)
+        except (TypeError, ValueError):
+            drafted = 0
+        try:
+            accepted = 0 if isinstance(accepted, bool) else int(accepted)
+        except (TypeError, ValueError):
+            accepted = 0
+        if drafted <= 0:
+            return None
+        return {
+            "mtp_used": True,
+            "mtp_draft_tokens": drafted,
+            "mtp_accepted_tokens": max(0, accepted),
+        }
+
+    @classmethod
+    def response_mtp_used(cls, response):
+        """Return whether llama.cpp drafted tokens for this response."""
+        return cls.response_mtp_stats(response) is not None
+
     @staticmethod
     def _split_gguf_total_bytes(path):
         """Return total bytes for all shards of a split GGUF, if applicable."""
@@ -863,12 +893,16 @@ class ProviderSdkClient:
             )
         content = self._message_text(response.choices[0].message.content)
         usage = response.usage
-        return content, {
+        result_usage = {
             "prompt_tokens": getattr(usage, "prompt_tokens", 0) if usage else 0,
             "completion_tokens": (
                 getattr(usage, "completion_tokens", 0) if usage else 0
             ),
         }
+        mtp_stats = self.response_mtp_stats(response)
+        if mtp_stats:
+            result_usage.update(mtp_stats)
+        return content, result_usage
 
     def _mistral_completion(
         self, api_key, model, messages, parameters, timeout, attachments=None
@@ -3619,16 +3653,20 @@ class ModelProviderService:
                 normalized_calls.append(recovered_call)
                 message_text = ""
         usage = response.usage
-        return {
-            "role": "assistant",
-            "content": message_text,
-            "tool_calls": normalized_calls,
-        }, {
+        result_usage = {
             "prompt_tokens": getattr(usage, "prompt_tokens", 0) if usage else 0,
             "completion_tokens": (
                 getattr(usage, "completion_tokens", 0) if usage else 0
             ),
         }
+        mtp_stats = sdk.response_mtp_stats(response)
+        if mtp_stats:
+            result_usage.update(mtp_stats)
+        return {
+            "role": "assistant",
+            "content": message_text,
+            "tool_calls": normalized_calls,
+        }, result_usage
 
     def chat_completion_with_params_stream(
         self, provider, model, messages, temperature, top_p, top_k, max_tokens=None,
@@ -3685,6 +3723,11 @@ class ModelProviderService:
                 usage = {
                     "prompt_tokens": usage.get("prompt_tokens", 0),
                     "completion_tokens": max(1, len(accumulated) // 4),
+                    "mtp_used": bool(usage.get("mtp_used")),
+                    "mtp_draft_tokens": usage.get("mtp_draft_tokens", 0),
+                    "mtp_accepted_tokens": usage.get(
+                        "mtp_accepted_tokens", 0
+                    ),
                 }
             return usage
 
@@ -3748,6 +3791,13 @@ class ModelProviderService:
                             **kwargs,
                         )
                     for chunk in stream:
+                        mtp_stats = (
+                            self.catalog_client.sdk_client.response_mtp_stats(
+                                chunk
+                            )
+                        )
+                        if mtp_stats:
+                            usage.update(mtp_stats)
                         choices = getattr(chunk, "choices", None) or []
                         if choices:
                             delta = getattr(
@@ -3764,6 +3814,13 @@ class ModelProviderService:
                                 ),
                                 "completion_tokens": getattr(
                                     chunk_usage, "completion_tokens", 0
+                                ),
+                                "mtp_used": bool(usage.get("mtp_used")),
+                                "mtp_draft_tokens": usage.get(
+                                    "mtp_draft_tokens", 0
+                                ),
+                                "mtp_accepted_tokens": usage.get(
+                                    "mtp_accepted_tokens", 0
                                 ),
                             }
                     yield {"type": "done", "usage": finish(usage)}

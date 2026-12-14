@@ -802,8 +802,18 @@ class ChatToolService:
                     documents=documents,
                 )
             )
-            for key in usage:
+            for key in ("prompt_tokens", "completion_tokens"):
                 usage[key] += int(round_usage.get(key, 0) or 0)
+            if round_usage.get("mtp_used"):
+                usage["mtp_used"] = True
+                usage["mtp_draft_tokens"] = (
+                    usage.get("mtp_draft_tokens", 0)
+                    + int(round_usage.get("mtp_draft_tokens", 0) or 0)
+                )
+                usage["mtp_accepted_tokens"] = (
+                    usage.get("mtp_accepted_tokens", 0)
+                    + int(round_usage.get("mtp_accepted_tokens", 0) or 0)
+                )
             tool_calls = assistant.get("tool_calls") or []
             if not tool_calls:
                 yield {

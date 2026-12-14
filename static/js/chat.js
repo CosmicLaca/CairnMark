@@ -3145,6 +3145,25 @@
                 reasoningIcon.appendChild(reasoningImg);
                 metaRow.appendChild(reasoningIcon);
             }
+            if (meta.mtp_used === true) {
+                const drafted = Math.max(0, Number(meta.mtp_draft_tokens) || 0);
+                const accepted = Math.max(0, Number(meta.mtp_accepted_tokens) || 0);
+                const acceptance = drafted > 0
+                    ? `${Math.round((accepted / drafted) * 1000) / 10}%`
+                    : "0%";
+                const mtpDetails = `MTP used · Drafted: ${drafted} · Accepted: ${accepted} · Acceptance: ${acceptance}`;
+                const mtpIcon = document.createElement("span");
+                mtpIcon.className = "chat-mtp-used-icon";
+                mtpIcon.title = mtpDetails;
+                mtpIcon.setAttribute("aria-label", mtpDetails);
+                const mtpImg = document.createElement("img");
+                mtpImg.src = "/static/icons/support-mtp.svg";
+                mtpImg.alt = "";
+                mtpImg.draggable = false;
+                mtpImg.setAttribute("aria-hidden", "true");
+                mtpIcon.appendChild(mtpImg);
+                metaRow.appendChild(mtpIcon);
+            }
             const usedTools = Array.isArray(meta.used_tools)
                 ? [...new Set(meta.used_tools.map(String).filter(Boolean))]
                 : [];
@@ -3404,6 +3423,9 @@
         request_body: m.request_body,
         weighted_history_used: Boolean(m.weighted_history_used),
         used_tools: m.used_tools || [],
+        mtp_used: Boolean(m.mtp_used),
+        mtp_draft_tokens: m.mtp_draft_tokens || 0,
+        mtp_accepted_tokens: m.mtp_accepted_tokens || 0,
         generated_documents: m.generated_documents || [],
         message_id: m.id,
         parent: m.parent || 0,
@@ -3606,6 +3628,9 @@
             request_body: payload.request_body,
             weighted_history_used: payload.weighted_history_used === true,
             used_tools: payload.used_tools || [],
+            mtp_used: payload.mtp_used === true,
+            mtp_draft_tokens: payload.mtp_draft_tokens || 0,
+            mtp_accepted_tokens: payload.mtp_accepted_tokens || 0,
             generated_documents: generatedDocuments,
             local_attachments: payload.local_attachments || [],
             message_id: payload.message_id,
@@ -4387,6 +4412,9 @@
                      request_body: finalPayload.request_body,
                      weighted_history_used: finalPayload.weighted_history_used === true,
                      used_tools: finalPayload.used_tools || [],
+                     mtp_used: finalPayload.mtp_used === true,
+                     mtp_draft_tokens: finalPayload.mtp_draft_tokens || 0,
+                     mtp_accepted_tokens: finalPayload.mtp_accepted_tokens || 0,
                      generated_documents: generatedDocuments,
                      local_attachments: finalPayload.local_attachments || [],
                      message_id: finalPayload.message_id,
