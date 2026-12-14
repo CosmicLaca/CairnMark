@@ -2290,8 +2290,7 @@ class ModelProviderService:
         status = entry.get("status") if isinstance(entry, dict) else None
         args = status.get("args") if isinstance(status, dict) else None
         draft_path = self._runtime_argument(args, "--model-draft", "-md")
-        if not draft_path:
-            return ""
+        model_path = self._runtime_argument(args, "--model", "-m")
         spec_types = []
         if isinstance(args, list):
             spec_types = [
@@ -2315,14 +2314,28 @@ class ModelProviderService:
         if spec_types and not detected_type:
             return ""
         if not detected_type:
-            draft_name = Path(draft_path.replace("\\", "/")).name.casefold()
-            if "dflash2" in draft_name:
-                detected_type = "dflash2"
-            elif "dflash" in draft_name:
-                detected_type = "dflash"
-            elif "mtp" in draft_name:
-                detected_type = "mtp"
-            else:
+            entry_name = (
+                entry.get("id")
+                or entry.get("model")
+                or entry.get("name")
+                or ""
+            )
+            candidate_names = (draft_path, model_path, entry_name)
+            for candidate in candidate_names:
+                if not candidate:
+                    continue
+                filename = Path(
+                    str(candidate).replace("\\", "/")
+                ).name.casefold()
+                if "dflash2" in filename:
+                    detected_type = "dflash2"
+                elif "dflash" in filename:
+                    detected_type = "dflash"
+                elif "mtp" in filename:
+                    detected_type = "mtp"
+                if detected_type:
+                    break
+            if not detected_type:
                 return ""
 
         worker_port = self._runtime_argument(args, "--port")
@@ -2443,15 +2456,28 @@ class ModelProviderService:
 
         parameter_key = f"{provider}::{model}"
         saved_params = self.parameters.value(parameter_key)
-        speculative_type = (
-            self._detect_llama_speculative_type(model)
-            if provider == "llama.cpp"
-            else ""
+        speculative_saved = isinstance(saved_params, dict) and (
+            "mtp" in saved_params or "speculative_type" in saved_params
         )
-        if speculative_type is None:
+        if speculative_saved:
             speculative_type = self._display_speculative_type(saved_params)
+        else:
+            speculative_type = (
+                self._detect_llama_speculative_type(model)
+                if provider == "llama.cpp"
+                else ""
+            )
+            if speculative_type is None:
+                speculative_type = self._display_speculative_type(saved_params)
         mtp = bool(speculative_type)
         if isinstance(saved_params, dict) and "moe" in saved_params:
+            if speculative_saved:
+                return {
+                    "moe": self._display_moe(saved_params),
+                    "mtp": self._display_mtp(saved_params),
+                    "speculative_type": speculative_type,
+                    "source": "database",
+                }
             merged = dict(saved_params)
             merged["mtp"] = bool(mtp)
             merged["speculative_type"] = speculative_type
