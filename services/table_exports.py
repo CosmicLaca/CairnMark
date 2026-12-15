@@ -217,11 +217,21 @@ class TableExportService:
             return "".join(output)
 
         column_count = max(len(headers), 1)
-        total_width = 11906 - 2880
-        cell_rights = [
-            int(total_width / column_count) * (index + 1)
-            for index in range(column_count)
-        ]
+        landscape = style is not None
+        page_width = 16838 if landscape else 11906
+        page_height = 11906 if landscape else 16838
+        margin = 720 if landscape else 1440
+        total_width = page_width - (margin * 2)
+        column_weights = (
+            [4 / 3] + [1] * (column_count - 1)
+            if style else [1] * column_count
+        )
+        weight_total = sum(column_weights)
+        running_weight = 0
+        cell_rights = []
+        for weight in column_weights:
+            running_weight += weight
+            cell_rights.append(int(total_width * running_weight / weight_total))
         cell_rights[-1] = total_width
         alignment_commands = [
             {"right": r"\qr", "center": r"\qc"}.get(align, r"\ql")
@@ -235,24 +245,55 @@ class TableExportService:
             f"\\red{red}\\green{green}\\blue{blue};"
             for red, green, blue in TableExportService.FANCY_TONES.values()
         )
+        border_red, border_green, border_blue = (
+            (91, 111, 107) if style else (180, 195, 210)
+        )
         color_table = (
             r"{\colortbl;"
             r"\red232\green240\blue248;"
             r"\red34\green52\blue68;"
             r"\red252\green253\blue255;"
-            r"\red180\green195\blue210;"
+            f"\\red{border_red}\\green{border_green}\\blue{border_blue};"
             r"\red255\green255\blue255;"
             + fancy_colors
             + "}"
         )
 
+        def fancy_cell_content(value, tone, header):
+            lines = str(value or "").splitlines() or [""]
+            if header:
+                return r"\fs18\b\cf5 " + escape("\n".join(lines)) + r"\b0"
+            if tone == "task":
+                content = r"\fs16\b\cf0 " + escape(lines[0]) + r"\b0"
+                if len(lines) > 1:
+                    content += r"\line \fs13\cf2 " + escape(" ".join(lines[1:]))
+                return content
+            if tone in {"excellent", "good", "mid", "poor", "empty"}:
+                content = r"\fs22\b\cf0 " + escape(lines[0]) + r"\b0"
+                if len(lines) > 1:
+                    content += r"\line \fs15 " + escape(lines[1])
+                if len(lines) > 2:
+                    content += r"\line \fs12\cf2 " + escape(" · ".join(lines[2:]))
+                return content
+            if tone in {"summary", "winner"}:
+                content = r"\fs19\b\cf0 " + escape(lines[0]) + r"\b0"
+                if len(lines) > 1:
+                    content += r"\line \fs12\b " + escape(" · ".join(lines[1:])) + r"\b0"
+                return content
+            return r"\fs16\cf0 " + escape("\n".join(lines))
+
         def render_row(cells, header=False, alternate=False, tones=None):
-            definitions = [r"\trowd\trgaph120\trleft0"]
+            definitions = [
+                r"\trowd\trgaph90\trleft0"
+                r"\trpaddl80\trpaddr80\trpaddfl3\trpaddfr3"
+            ]
+            if header:
+                definitions.append(r"\trhdr")
             border = (
-                r"\clbrdrt\brdrs\brdrw10\brdrcf4"
-                r"\clbrdrl\brdrs\brdrw10\brdrcf4"
-                r"\clbrdrb\brdrs\brdrw10\brdrcf4"
-                r"\clbrdrr\brdrs\brdrw10\brdrcf4"
+                r"\clbrdrt\brdrs\brdrw8\brdrcf4"
+                r"\clbrdrl\brdrs\brdrw8\brdrcf4"
+                r"\clbrdrb\brdrs\brdrw8\brdrcf4"
+                r"\clbrdrr\brdrs\brdrw8\brdrcf4"
             )
             for index, right in enumerate(cell_rights):
                 tone = tones[index] if tones and index < len(tones) else ""
@@ -264,19 +305,22 @@ class TableExportService:
                         r"\clcbpat3" if alternate else ""
                     ))
                 )
-                definitions.append(f"{border}{fill}\\cellx{right}")
+                definitions.append(f"{border}\\clvertalc{fill}\\cellx{right}")
             content = ["".join(definitions)]
             for index, cell in enumerate(cells):
                 alignment = alignment_commands[index]
                 tone = tones[index] if tones and index < len(tones) else ""
-                if header:
-                    properties = r"\fs20\b\cf5" if style else r"\fs20\b\cf2"
-                elif tone in {"summary", "winner"}:
-                    properties = r"\fs20\b\cf0"
+                if style:
+                    cell_content = fancy_cell_content(cell, tone, header)
+                    properties = ""
+                elif header:
+                    properties = r"\fs20\b\cf2"
+                    cell_content = escape(cell)
                 else:
                     properties = r"\fs20\cf0"
+                    cell_content = escape(cell)
                 content.append(
-                    r"\intbl" + alignment + properties + " " + escape(cell) + r"\cell"
+                    r"\intbl" + alignment + properties + " " + cell_content + r"\cell"
                 )
             content.append(r"\row")
             return "".join(content)
@@ -295,13 +339,17 @@ class TableExportService:
             for index, row in enumerate(rows)
         )
         return (
-            r"{\rtf1\ansi\deff0"
-            r"\paperw11906\paperh16838"
-            r"\margl1440\margr1440\margt1440\margb1440"
-            r"{\fonttbl{\f0 Helvetica;}}"
+            r"{\rtf1\ansi\deff0\viewkind4\uc1"
+            + (r"\landscape" if landscape else "")
+            + f"\\paperw{page_width}\\paperh{page_height}"
+            + f"\\margl{margin}\\margr{margin}\\margt{margin}\\margb{margin}"
+            + (
+                r"{\fonttbl{\f0 Segoe UI;}{\f1 Arial;}}"
+                if style else r"{\fonttbl{\f0 Helvetica;}}"
+            )
             + color_table
             + "\n"
-            + r"\f0\fs20"
+            + (r"\f0\fs16" if style else r"\f0\fs20")
             + "\n"
             + "\n".join(body)
             + "\n}"
@@ -322,8 +370,9 @@ class TableExportService:
             unit="mm",
             format="A4",
         )
-        pdf.set_auto_page_break(auto=True, margin=15)
-        pdf.set_margins(15, 15, 15)
+        page_margin = 10 if style else 15
+        pdf.set_auto_page_break(auto=True, margin=page_margin)
+        pdf.set_margins(page_margin, page_margin, page_margin)
         pdf.add_page()
         font_name, unicode_font = TableExportService._pdf_font(pdf)
 
@@ -335,7 +384,10 @@ class TableExportService:
 
         alignment_map = {"left": "LEFT", "center": "CENTER", "right": "RIGHT"}
         column_aligns = [alignment_map.get(value, "LEFT") for value in aligns]
-        pdf.set_font(font_name, size=10)
+        pdf.set_font(font_name, size=8 if style else 10)
+        if style:
+            pdf.set_draw_color(91, 111, 107)
+            pdf.set_line_width(0.2)
         try:
             header_fill = TableExportService.FANCY_TONES["header"] if style else (
                 232,
@@ -344,17 +396,21 @@ class TableExportService:
             )
             heading_style = FontFace(
                 emphasis="BOLD",
+                size_pt=9 if style else 10,
                 fill_color=header_fill,
                 color=(255, 255, 255) if style else (34, 52, 68),
             )
             with pdf.table(
-                borders_layout="SINGLE_TOP_LINE",
-                cell_fill_color=(252, 253, 255),
+                borders_layout="ALL" if style else "SINGLE_TOP_LINE",
+                cell_fill_color=(248, 250, 247) if style else (252, 253, 255),
                 cell_fill_mode="ROWS",
-                col_widths=[1] * len(headers),
+                col_widths=(
+                    [4 / 3] + [1] * (len(headers) - 1)
+                    if style else [1] * len(headers)
+                ),
                 headings_style=heading_style,
-                line_height=6,
-                padding=2,
+                line_height=4.5 if style else 6,
+                padding=1.6 if style else 2,
                 text_align=column_aligns,
                 repeat_headings=1,
             ) as table:
@@ -373,8 +429,12 @@ class TableExportService:
                             cell_style = FontFace(
                                 emphasis=(
                                     "BOLD"
-                                    if tone in {"winner", "summary"}
+                                    if tone in {"task", "winner", "summary"}
                                     else None
+                                ),
+                                size_pt=(
+                                    8.5 if tone in {"task", "winner", "summary"}
+                                    else 8
                                 ),
                                 fill_color=fill_color,
                                 color=(23, 35, 42),

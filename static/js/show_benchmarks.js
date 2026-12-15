@@ -1363,7 +1363,7 @@
                 )).filter(Boolean).join(" · ");
                 cell.dataset.exportText = [
                     score.textContent,
-                    answer.textContent,
+                    fullAnswer.trim() ? fullAnswer : "No answer text",
                     exportMeta,
                 ].filter(Boolean).join("\n");
                 cell.append(score, answer, meta);

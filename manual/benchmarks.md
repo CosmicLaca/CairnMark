@@ -380,9 +380,13 @@ An answer that already has a `score` is skipped, even if the score is empty. Thi
 
 ### 7.1 Controls
 
+<img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Run benchmark page">
+
 | Control | What it does |
 | --- | --- |
-| **Chart view** | Column, line, area, scatter, bubble, radar, doughnut, mixed, or stacked. |
+| **Chart type** | Column, horizontal bar, line, scatter, bubble, radar, doughnut, mixed, stacked, standard table, or Fancy table. |
+| **Table** | A compact model summary using the same active scope, metrics, aggregation, and filters as the charts. |
+| **Fancy table** | A task-by-model comparison matrix. Cells use score colors and include the score, an answer preview, response time or speed, evaluation status, and scoring method. Average or median results appear above and below the task rows. |
 | **Results scope** | Category summary, one or more topics, or both. Summary values stay visually distinct from topic values. |
 | **Answer types** | Include only `exact`, `numeric`, `open`, or `code` items. Types missing from the file are greyed out. |
 | **Method** | Filter by the recorded scoring method. Model-based methods use compact labels such as **LLM**, **Embedding**, and **AST + LLM** (the Python syntax check plus the language model). Hover to see the model name. Only methods present in the file are shown. |
@@ -391,11 +395,18 @@ An answer that already has a `score` is skipped, even if the score is empty. Thi
 | **Quality / Speed** | Quality shows scores. Speed converts response time to a relative percentage, where the fastest displayed result is `100%`. Show either or both. |
 | **Average / Median** | Choose the aggregation. The table uses the same scope, metrics, and aggregation as the charts. |
 
+
+---
+
+| Normal table view                                                          | Fancy table view                                                         | Chart view                                                         |
+|----------------------------------------------------------------------------|--------------------------------------------------------------------------|--------------------------------------------------------------------|
+| <img src="./benchmark/table-normal.jpg" height="200px" alt="Table normal"> | <img src="./benchmark/table-fancy.jpg" height="200px" alt="Table fancy"> | <img src="./benchmark/table-chart.jpg" height="200px" alt="Chart"> |
+ 
+---
+
 **Clicking filters.** A normal click toggles values in **Results scope**, **Answer types**, **Method**, and **Evaluation status**. **Ctrl+click** makes the clicked value the only active one in its group. Each group keeps at least one value selected. The filters apply to charts, tables, exports, and both quality and speed data.
 
-<img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Run benchmark page">
-
-**Reading the table.** Quality winners are bold dark red and speed winners are bold dark blue. Best values in the summary column are underlined.
+**Reading the tables.** In the standard table, quality winners are bold dark red and speed winners are bold dark blue. Best values in the summary column are underlined. In the **Fancy table**, each row is one benchmark task and each model has its own column. Hover over a task or answer preview to read its complete content. The preview is shortened only on screen; exports always contain the full original question and model answer.
 
 ### 7.2 Export
 
@@ -405,11 +416,11 @@ Exports use your current topics, summary, metrics, and aggregation.
 | --- | --- |
 | **SVG** | The chart as vector graphics with editable text, in the displayed size and layout |
 | **JPG** | A 2048-pixel-wide image at the chart's aspect ratio |
-| **PDF**, **DOC**, **XLS**, **MD** | The chart's data as a table. You do not need to switch to the table view first. DOC uses the widely compatible RTF format. |
+| **PDF**, **DOC**, **XLS**, **MD** | The chart's data as a table. You do not need to switch to a table view first. Fancy-table PDF and DOC exports preserve its score colors and visual hierarchy on landscape A4 pages. DOC uses the widely compatible RTF format. |
 
 <img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Run benchmark page">
 
-Chart exports are named after the selected file. Exports from the visible table keep their table-specific name.
+Chart exports are named after the selected file. Exports from the visible table keep their table-specific name. Table exports contain complete question and answer text even when the browser view shows a shorter preview.
 
 ---
 
