@@ -24,6 +24,9 @@
     const chartExportFooter = document.querySelector("[data-chart-export-footer]");
     const tableContainer = document.querySelector("[data-benchmark-table-container]");
     const tableContent = document.querySelector("[data-benchmark-table]");
+    const fancyTableContainer = document.querySelector(
+        "[data-benchmark-fancy-table-container]"
+    );
     const chartScope = document.querySelector("[data-chart-scope]");
     const chartScopeOptions = document.querySelector("[data-chart-scope-options]");
     const answerTypeFilter = document.querySelector("[data-answer-type-filter]");
@@ -140,6 +143,7 @@
         activeChart = null;
         activeChartConfig = null;
         if (chartExportFooter) chartExportFooter.hidden = true;
+        if (fancyTableContainer) fancyTableContainer.hidden = true;
         resultsBody?.classList.remove("is-horizontal-chart-layout");
         chartContainer?.classList.remove("is-horizontal-chart");
         chartCanvas?.removeAttribute("width");
@@ -167,6 +171,7 @@
         if (chartContainer) chartContainer.hidden = true;
         if (chartExportFooter) chartExportFooter.hidden = true;
         if (tableContainer) tableContainer.hidden = true;
+        if (fancyTableContainer) fancyTableContainer.hidden = true;
         if (modelLegend) modelLegend.hidden = true;
         modelLegendItems?.replaceChildren();
     };
@@ -1044,6 +1049,320 @@
         }
     };
 
+    const summarizeFancyValues = (values) => {
+        const numeric = values.filter(Number.isFinite);
+        if (!numeric.length) return null;
+        if (selectedAggregation === "median") {
+            const ordered = [...numeric].sort((left, right) => left - right);
+            const middle = Math.floor(ordered.length / 2);
+            return ordered.length % 2
+                ? ordered[middle]
+                : (ordered[middle - 1] + ordered[middle]) / 2;
+        }
+        return numeric.reduce((total, value) => total + value, 0) / numeric.length;
+    };
+
+    const fancyScoreTone = (value) => {
+        if (!Number.isFinite(value)) return "empty";
+        if (value >= 85) return "excellent";
+        if (value >= 70) return "good";
+        if (value >= 50) return "mid";
+        return "poor";
+    };
+
+    const shortenFancyText = (value, limit = 150) => {
+        const normalized = String(value || "").replace(/\s+/g, " ").trim();
+        if (normalized.length <= limit) return normalized;
+        return `${normalized.slice(0, Math.max(0, limit - 1)).trimEnd()}…`;
+    };
+
+    const fancyAnswerAllowed = (item, answer) => {
+        if (!answer || typeof answer !== "object") return false;
+        const answerType = String(item?.answer_type || "").trim().toLowerCase();
+        const answerTypeFilterActive = (
+            selectedAnswerTypes.size < availableAnswerTypes.size
+        );
+        if (answerTypeFilterActive && !selectedAnswerTypes.has(answerType)) {
+            return false;
+        }
+        const statusFilterActive = (
+            selectedEvaluationStatuses.size < availableEvaluationStatuses.size
+        );
+        const status = String(answer.evaluation_status || "").trim().toLowerCase();
+        if (statusFilterActive && !selectedEvaluationStatuses.has(status)) {
+            return false;
+        }
+        const methodFilterActive = (
+            selectedScoringMethods.size < availableScoringMethods.size
+        );
+        const method = describeScoringMethod(answer.scoring_method)?.key || "";
+        if (methodFilterActive && !selectedScoringMethods.has(method)) {
+            return false;
+        }
+        const hasScore = Number.isFinite(answer.score);
+        const hasTime = Number.isFinite(answer.response_time)
+            && answer.response_time >= 0;
+        return hasScore || hasTime;
+    };
+
+    const collectFancyTableRows = (content, modelNames) => {
+        const rows = [];
+        if (!Array.isArray(content)) return rows;
+        const allTopics = selectedScopes.has(summaryScope);
+        content.forEach((section) => {
+            if (!section || typeof section !== "object") return;
+            Object.entries(section).forEach(([topicName, topic]) => {
+                if (!allTopics && !selectedScopes.has(topicName)) return;
+                const items = Array.isArray(topic?.benchmarks) ? topic.benchmarks : [];
+                items.forEach((item, itemIndex) => {
+                    const grouped = new Map(modelNames.map((model) => [model, []]));
+                    const answers = Array.isArray(item?.answers) ? item.answers : [];
+                    answers.forEach((answer) => {
+                        if (!fancyAnswerAllowed(item, answer)) return;
+                        const model = String(answer.model_name || "Unknown model").trim();
+                        if (!grouped.has(model)) return;
+                        grouped.get(model).push(answer);
+                    });
+                    if (![...grouped.values()].some((answersForModel) => answersForModel.length)) {
+                        return;
+                    }
+                    rows.push({
+                        topic: topicName,
+                        itemIndex,
+                        request: String(item?.request || "Untitled benchmark task"),
+                        answerType: String(item?.answer_type || "unknown"),
+                        grouped,
+                    });
+                });
+            });
+        });
+        return rows;
+    };
+
+    const addFancyExportFooter = (wrap) => {
+        const footer = document.createElement("div");
+        footer.className = "chat-table-export-footer benchmark-fancy-export-footer";
+        footer.setAttribute("aria-label", "Export detailed benchmark table");
+        const label = document.createElement("span");
+        label.className = "chat-table-export-label";
+        label.textContent = "Export detailed table";
+        footer.append(label);
+        [
+            ["pdf", "PDF"],
+            ["docx", "DOC"],
+            ["xls", "XLS"],
+            ["md", "MD"],
+        ].forEach(([format, text]) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "chat-table-export-btn benchmark-fancy-export-button";
+            button.dataset.tableExport = format;
+            button.title = `Export detailed table as ${text}`;
+            button.textContent = text;
+            footer.append(button);
+        });
+        wrap.append(footer);
+    };
+
+    const renderFancyTable = ({
+        modelNames,
+        qualitySelected,
+        speedSelected,
+        speedPercent,
+        visible,
+    }) => {
+        if (!fancyTableContainer) return;
+        fancyTableContainer.replaceChildren();
+        fancyTableContainer.hidden = !visible;
+        if (!visible) return;
+
+        const rows = collectFancyTableRows(currentContent, modelNames);
+        if (!rows.length) {
+            const empty = document.createElement("p");
+            empty.className = "benchmark-chart-status";
+            empty.textContent = "No detailed results match the selected filters.";
+            fancyTableContainer.append(empty);
+            return;
+        }
+
+        const heading = document.createElement("div");
+        heading.className = "benchmark-fancy-table-heading";
+        const title = document.createElement("h3");
+        title.textContent = `${currentCategory || "Benchmark"} detailed results`;
+        const description = document.createElement("p");
+        description.textContent = (
+            `${rows.length} benchmark ${rows.length === 1 ? "task" : "tasks"} · `
+            + `${modelNames.length} ${modelNames.length === 1 ? "model" : "models"} · `
+            + `${selectedAggregation === "median" ? "Median" : "Average"} summary`
+        );
+        heading.append(title, description);
+
+        const wrap = document.createElement("div");
+        wrap.className = "markdown-table-wrap benchmark-fancy-table-wrap";
+        const table = document.createElement("table");
+        table.className = "benchmark-fancy-table";
+        table.dataset.exportVariant = "fancy";
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        const taskHeader = document.createElement("th");
+        taskHeader.textContent = "Benchmark task";
+        taskHeader.dataset.exportTone = "header";
+        taskHeader.dataset.exportText = "Benchmark task";
+        headerRow.append(taskHeader);
+        modelNames.forEach((model) => {
+            const header = document.createElement("th");
+            header.dataset.exportTone = "header";
+            header.dataset.exportText = model;
+            const name = document.createElement("strong");
+            name.textContent = model;
+            const detail = document.createElement("span");
+            detail.textContent = "Measured model";
+            header.append(name, detail);
+            headerRow.append(header);
+        });
+        thead.append(headerRow);
+
+        const body = document.createElement("tbody");
+        const modelSummaries = new Map(modelNames.map((model) => [model, []]));
+        rows.forEach((row, rowIndex) => {
+            const tableRow = document.createElement("tr");
+            const task = document.createElement("th");
+            task.scope = "row";
+            task.dataset.exportTone = "task";
+            task.dataset.exportText = (
+                `${rowIndex + 1}. ${row.request}\n${row.topic} · ${row.answerType}`
+            );
+            const taskNumber = document.createElement("span");
+            taskNumber.className = "benchmark-fancy-task-number";
+            taskNumber.textContent = String(rowIndex + 1).padStart(2, "0");
+            const taskCopy = document.createElement("span");
+            taskCopy.className = "benchmark-fancy-task-copy";
+            const taskName = document.createElement("strong");
+            taskName.textContent = shortenFancyText(row.request, 180);
+            const taskMeta = document.createElement("small");
+            taskMeta.textContent = `${row.topic} · ${row.answerType || "unknown"}`;
+            taskCopy.append(taskName, taskMeta);
+            task.append(taskNumber, taskCopy);
+            tableRow.append(task);
+
+            const rowCellData = modelNames.map((model) => {
+                const answers = row.grouped.get(model) || [];
+                const scores = answers.map((answer) => Number(answer.score))
+                    .filter(Number.isFinite);
+                const times = answers.map((answer) => Number(answer.response_time))
+                    .filter((value) => Number.isFinite(value) && value >= 0);
+                const quality = summarizeFancyValues(scores);
+                const responseTime = summarizeFancyValues(times);
+                const displayQuality = quality === null ? null : applyScoreBand(quality);
+                const displaySpeed = responseTime === null ? null : speedPercent(responseTime);
+                const primary = qualitySelected ? displayQuality : displaySpeed;
+                if (Number.isFinite(primary)) modelSummaries.get(model).push(primary);
+                return { answers, displayQuality, displaySpeed, primary, responseTime };
+            });
+            const rowBest = Math.max(
+                ...rowCellData.map((entry) => entry.primary).filter(Number.isFinite)
+            );
+            rowCellData.forEach((entry) => {
+                const cell = document.createElement("td");
+                const tone = fancyScoreTone(entry.primary);
+                cell.className = `benchmark-fancy-score is-${tone}`;
+                cell.dataset.exportTone = tone;
+                if (Number.isFinite(entry.primary) && entry.primary === rowBest) {
+                    cell.classList.add("is-best");
+                }
+                if (!entry.answers.length) {
+                    cell.textContent = "—";
+                    cell.dataset.exportText = "—";
+                    tableRow.append(cell);
+                    return;
+                }
+                const score = document.createElement("strong");
+                score.className = "benchmark-fancy-score-value";
+                score.textContent = Number.isFinite(entry.primary)
+                    ? `${formatTableNumber(entry.primary)}%`
+                    : "—";
+                const answer = document.createElement("p");
+                answer.textContent = shortenFancyText(
+                    entry.answers.find((candidate) => candidate.model_answer)?.model_answer,
+                    150
+                ) || "No answer text";
+                const meta = document.createElement("div");
+                meta.className = "benchmark-fancy-cell-meta";
+                if (qualitySelected && speedSelected && Number.isFinite(entry.displaySpeed)) {
+                    const speed = document.createElement("span");
+                    speed.textContent = `Speed ${formatTableNumber(entry.displaySpeed)}%`;
+                    meta.append(speed);
+                } else if (entry.responseTime !== null) {
+                    const time = document.createElement("span");
+                    time.textContent = `${formatTableNumber(entry.responseTime)}s`;
+                    meta.append(time);
+                }
+                const statuses = [...new Set(entry.answers.map((candidate) => (
+                    describeEvaluationStatus(candidate.evaluation_status)?.label
+                )).filter(Boolean))];
+                if (statuses.length) {
+                    const status = document.createElement("span");
+                    status.textContent = statuses.join(", ");
+                    meta.append(status);
+                }
+                const methods = [...new Set(entry.answers.map((candidate) => (
+                    describeScoringMethod(candidate.scoring_method)?.label
+                )).filter(Boolean))];
+                if (methods.length) {
+                    const method = document.createElement("span");
+                    method.textContent = methods.join(", ");
+                    meta.append(method);
+                }
+                const exportMeta = Array.from(meta.children).map((item) => (
+                    item.textContent
+                )).filter(Boolean).join(" · ");
+                cell.dataset.exportText = [
+                    score.textContent,
+                    answer.textContent,
+                    exportMeta,
+                ].filter(Boolean).join("\n");
+                cell.append(score, answer, meta);
+                tableRow.append(cell);
+            });
+            body.append(tableRow);
+        });
+
+        const foot = document.createElement("tfoot");
+        const summaryRow = document.createElement("tr");
+        const summaryLabel = document.createElement("th");
+        summaryLabel.textContent = selectedAggregation === "median" ? "Median" : "Average";
+        summaryLabel.dataset.exportTone = "summary";
+        summaryLabel.dataset.exportText = summaryLabel.textContent;
+        summaryRow.append(summaryLabel);
+        const summaryValues = modelNames.map((model) => (
+            summarizeFancyValues(modelSummaries.get(model))
+        ));
+        const bestSummary = Math.max(...summaryValues.filter(Number.isFinite));
+        summaryValues.forEach((value) => {
+            const cell = document.createElement("td");
+            const winner = Number.isFinite(value) && value === bestSummary;
+            cell.dataset.exportTone = winner ? "winner" : "summary";
+            if (winner) cell.classList.add("is-winner");
+            const score = document.createElement("strong");
+            score.textContent = Number.isFinite(value)
+                ? `${formatTableNumber(value)}%`
+                : "—";
+            const label = document.createElement("span");
+            label.textContent = winner ? "best result" : "summary result";
+            cell.dataset.exportText = `${score.textContent}\n${label.textContent}`;
+            cell.append(score, label);
+            summaryRow.append(cell);
+        });
+        foot.append(summaryRow);
+        table.append(thead, body, foot);
+        wrap.append(table);
+        addFancyExportFooter(wrap);
+        fancyTableContainer.append(heading, wrap);
+        window.requestAnimationFrame(() => {
+            window.CairnmarkTableTools?.balance(fancyTableContainer);
+        });
+    };
+
     const exportDimensions = (format) => {
         const sourceWidth = Math.max(1, activeChart?.width || chartCanvas?.width || 1);
         const sourceHeight = Math.max(1, activeChart?.height || chartCanvas?.height || 1);
@@ -1206,6 +1525,10 @@
         destroyChart();
         if (tableContainer) tableContainer.hidden = true;
         tableContent?.replaceChildren();
+        if (fancyTableContainer) {
+            fancyTableContainer.hidden = true;
+            fancyTableContainer.replaceChildren();
+        }
         const qualitySelected = selectedMetrics.has("quality");
         const speedSelected = selectedMetrics.has("speed");
         const circular = selectedChartType === "doughnut";
@@ -1217,6 +1540,7 @@
         const scatter = selectedChartType === "scatter";
         const bubble = selectedChartType === "bubble";
         const table = selectedChartType === "table";
+        const fancyTable = selectedChartType === "fancy-table";
         const pointChart = scatter || bubble;
         const columnChart = selectedChartType === "bar" || horizontal || stacked || mixed;
         const chartJsType = horizontal || stacked || mixed ? "bar" : selectedChartType;
@@ -1299,6 +1623,21 @@
             "aria-label",
             `${aggregationLabel} benchmark ${metricLabel} by model for ${scopeLabel}`
         );
+        renderFancyTable({
+            modelNames,
+            qualitySelected,
+            speedSelected,
+            speedPercent,
+            visible: fancyTable,
+        });
+        if (fancyTable) {
+            if (chartStatus) chartStatus.hidden = true;
+            if (chartContainer) chartContainer.hidden = true;
+            if (tableContainer) tableContainer.hidden = true;
+            if (modelLegend) modelLegend.hidden = true;
+            modelLegendItems?.replaceChildren();
+            return;
+        }
         const datasetStyle = (metric, modelColors, emphasizeSummary) => {
             const representativeColor = modelColors.find(Boolean) || "#64748b";
             const lineLike = line || (mixed && metric === "speed");
@@ -1867,7 +2206,20 @@
     closeButton?.addEventListener("click", () => closeResults(true));
     results?.addEventListener("click", (event) => {
         const exportButton = event.target.closest(".chat-table-export-btn");
-        if (exportButton) void window.CairnmarkTableTools?.exportFromButton(exportButton);
+        if (exportButton) {
+            if (exportButton.closest("[data-benchmark-fancy-table-container]")) {
+                const format = exportButton.dataset.tableExport;
+                const extension = {
+                    pdf: "pdf", docx: "rtf", xls: "xls", md: "md",
+                }[format];
+                void window.CairnmarkTableTools?.exportFromButton(
+                    exportButton,
+                    exportFilename(extension || "txt")
+                );
+            } else {
+                void window.CairnmarkTableTools?.exportFromButton(exportButton);
+            }
+        }
         const chartExportButton = event.target.closest("[data-chart-export]");
         if (chartExportButton) void exportChart(chartExportButton);
         const chartTableExportButton = event.target.closest("[data-chart-table-export]");

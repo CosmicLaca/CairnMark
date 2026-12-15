@@ -10,6 +10,18 @@ class TableExportError(RuntimeError):
 class TableExportService:
     """Normalize table input and render Markdown, XLS, RTF, or PDF bytes."""
 
+    FANCY_TONES = {
+        "header": (36, 69, 111),
+        "task": (238, 241, 239),
+        "excellent": (199, 223, 181),
+        "good": (222, 236, 212),
+        "mid": (255, 240, 193),
+        "poor": (245, 197, 165),
+        "empty": (236, 239, 237),
+        "summary": (219, 228, 244),
+        "winner": (247, 214, 106),
+    }
+
     FORMATS = {
         "md": ("table.md", "text/markdown; charset=utf-8"),
         "xls": ("table.xls", "application/vnd.ms-excel"),
@@ -17,7 +29,7 @@ class TableExportService:
         "pdf": ("table.pdf", "application/pdf"),
     }
 
-    def render(self, format_name, headers, rows, aligns=None):
+    def render(self, format_name, headers, rows, aligns=None, style=None):
         """Validate table values and return filename, MIME type, and bytes."""
         format_name = str(format_name or "").strip().lower()
         if format_name not in self.FORMATS:
@@ -47,20 +59,58 @@ class TableExportService:
             "left"
             for _index in range(len(normalized_headers) - len(normalized_aligns))
         )
+        normalized_style = self._normalize_style(
+            style,
+            len(normalized_headers),
+            len(normalized_rows),
+        )
 
         renderer = getattr(self, f"_{format_name}")
         content = renderer(
             normalized_headers,
             normalized_rows,
             normalized_aligns,
+            normalized_style,
         )
         if isinstance(content, str):
             content = content.encode("utf-8")
         filename, mime_type = self.FORMATS[format_name]
         return filename, mime_type, content
 
+    @classmethod
+    def _normalize_style(cls, style, column_count, row_count):
+        if not isinstance(style, dict) or style.get("variant") != "fancy":
+            return None
+        allowed = set(cls.FANCY_TONES)
+        header_tones = style.get("header_tones")
+        row_tones = style.get("row_tones")
+        if not isinstance(header_tones, list):
+            header_tones = []
+        if not isinstance(row_tones, list):
+            row_tones = []
+        return {
+            "variant": "fancy",
+            "header_tones": [
+                tone if tone in allowed else "header"
+                for tone in header_tones[:column_count]
+            ] + ["header"] * max(0, column_count - len(header_tones)),
+            "row_tones": [
+                [
+                    tone if tone in allowed else ""
+                    for tone in (row if isinstance(row, list) else [])[:column_count]
+                ] + [""] * max(
+                    0,
+                    column_count - len(row if isinstance(row, list) else []),
+                )
+                for row in row_tones[:row_count]
+            ] + [
+                [""] * column_count
+                for _index in range(max(0, row_count - len(row_tones)))
+            ],
+        }
+
     @staticmethod
-    def _md(headers, rows, aligns):
+    def _md(headers, rows, aligns, _style):
         def escape(value):
             return str(value or "").replace("|", "\\|").replace("\n", " ")
 
@@ -82,7 +132,7 @@ class TableExportService:
         return "\n".join(lines)
 
     @staticmethod
-    def _xls(headers, rows, _aligns):
+    def _xls(headers, rows, _aligns, style):
         def escape(value):
             return (
                 str(value or "")
@@ -93,14 +143,36 @@ class TableExportService:
                 .replace("'", "&apos;")
             )
 
-        def row_xml(cells, style=None):
-            style_attribute = f' ss:StyleID="{style}"' if style else ""
-            content = "".join(
-                f'<Cell{style_attribute}><Data ss:Type="String">'
-                f"{escape(cell)}</Data></Cell>"
-                for cell in cells
-            )
+        def row_xml(cells, row_style=None, tones=None):
+            content = ""
+            for index, cell in enumerate(cells):
+                cell_style = row_style
+                if tones and index < len(tones) and tones[index]:
+                    cell_style = "Fancy" + tones[index].title()
+                style_attribute = (
+                    f' ss:StyleID="{cell_style}"' if cell_style else ""
+                )
+                content += (
+                    f'<Cell{style_attribute}><Data ss:Type="String">'
+                    f"{escape(cell)}</Data></Cell>"
+                )
             return f"<Row>{content}</Row>"
+
+        fancy_styles = ""
+        for tone, color in TableExportService.FANCY_TONES.items():
+            red, green, blue = color
+            text_color = "#FFFFFF" if tone == "header" else "#17232A"
+            weight = ' ss:Bold="1"' if tone in {
+                "header",
+                "summary",
+                "winner",
+            } else ""
+            font = f'<Font{weight} ss:Color="{text_color}"/>'
+            fancy_styles += (
+                f'<Style ss:ID="Fancy{tone.title()}">{font}'
+                f'<Interior ss:Color="#{red:02X}{green:02X}{blue:02X}" '
+                'ss:Pattern="Solid"/></Style>'
+            )
 
         lines = [
             '<?xml version="1.0" encoding="UTF-8"?>',
@@ -109,16 +181,27 @@ class TableExportService:
             ' xmlns:o="urn:schemas-microsoft-com:office:office"',
             ' xmlns:x="urn:schemas-microsoft-com:office:excel"',
             ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">',
-            '<Styles><Style ss:ID="Header"><Font ss:Bold="1"/></Style></Styles>',
+            '<Styles><Style ss:ID="Header"><Font ss:Bold="1"/></Style>'
+            + fancy_styles + '</Styles>',
             '<Worksheet ss:Name="Table"><Table>',
-            row_xml(headers, "Header"),
+            row_xml(
+                headers,
+                "Header",
+                style.get("header_tones") if style else None,
+            ),
         ]
-        lines.extend(row_xml(row) for row in rows)
+        lines.extend(
+            row_xml(
+                row,
+                tones=(style.get("row_tones", [])[index] if style else None),
+            )
+            for index, row in enumerate(rows)
+        )
         lines.extend(["</Table></Worksheet></Workbook>"])
         return "\n".join(lines)
 
     @staticmethod
-    def _docx(headers, rows, aligns):
+    def _docx(headers, rows, aligns, style):
         def escape(value):
             output = []
             for character in str(value or ""):
@@ -144,15 +227,26 @@ class TableExportService:
             {"right": r"\qr", "center": r"\qc"}.get(align, r"\ql")
             for align in aligns
         ]
+        tone_color_indexes = {
+            tone: index + 6
+            for index, tone in enumerate(TableExportService.FANCY_TONES)
+        }
+        fancy_colors = "".join(
+            f"\\red{red}\\green{green}\\blue{blue};"
+            for red, green, blue in TableExportService.FANCY_TONES.values()
+        )
         color_table = (
             r"{\colortbl;"
             r"\red232\green240\blue248;"
             r"\red34\green52\blue68;"
             r"\red252\green253\blue255;"
-            r"\red180\green195\blue210;}"
+            r"\red180\green195\blue210;"
+            r"\red255\green255\blue255;"
+            + fancy_colors
+            + "}"
         )
 
-        def render_row(cells, header=False, alternate=False):
+        def render_row(cells, header=False, alternate=False, tones=None):
             definitions = [r"\trowd\trgaph120\trleft0"]
             border = (
                 r"\clbrdrt\brdrs\brdrw10\brdrcf4"
@@ -160,22 +254,44 @@ class TableExportService:
                 r"\clbrdrb\brdrs\brdrw10\brdrcf4"
                 r"\clbrdrr\brdrs\brdrw10\brdrcf4"
             )
-            for right in cell_rights:
-                fill = r"\clcbpat1" if header else (r"\clcbpat3" if alternate else "")
+            for index, right in enumerate(cell_rights):
+                tone = tones[index] if tones and index < len(tones) else ""
+                fill_index = tone_color_indexes.get(tone)
+                fill = (
+                    f"\\clcbpat{fill_index}"
+                    if fill_index
+                    else (r"\clcbpat1" if header else (
+                        r"\clcbpat3" if alternate else ""
+                    ))
+                )
                 definitions.append(f"{border}{fill}\\cellx{right}")
             content = ["".join(definitions)]
             for index, cell in enumerate(cells):
                 alignment = alignment_commands[index]
-                properties = r"\fs20\b\cf2" if header else r"\fs20\cf0"
+                tone = tones[index] if tones and index < len(tones) else ""
+                if header:
+                    properties = r"\fs20\b\cf5" if style else r"\fs20\b\cf2"
+                elif tone in {"summary", "winner"}:
+                    properties = r"\fs20\b\cf0"
+                else:
+                    properties = r"\fs20\cf0"
                 content.append(
                     r"\intbl" + alignment + properties + " " + escape(cell) + r"\cell"
                 )
             content.append(r"\row")
             return "".join(content)
 
-        body = [render_row(headers, header=True)]
+        body = [render_row(
+            headers,
+            header=True,
+            tones=style.get("header_tones") if style else None,
+        )]
         body.extend(
-            render_row(row, alternate=index % 2 == 1)
+            render_row(
+                row,
+                alternate=index % 2 == 1,
+                tones=(style.get("row_tones", [])[index] if style else None),
+            )
             for index, row in enumerate(rows)
         )
         return (
@@ -192,7 +308,7 @@ class TableExportService:
         )
 
     @staticmethod
-    def _pdf(headers, rows, aligns):
+    def _pdf(headers, rows, aligns, style):
         try:
             from fpdf import FPDF
             from fpdf.fonts import FontFace
@@ -201,7 +317,11 @@ class TableExportService:
                 "PDF export requires the fpdf2 package. Install requirements.txt."
             ) from error
 
-        pdf = FPDF(orientation="P", unit="mm", format="A4")
+        pdf = FPDF(
+            orientation="L" if style else "P",
+            unit="mm",
+            format="A4",
+        )
         pdf.set_auto_page_break(auto=True, margin=15)
         pdf.set_margins(15, 15, 15)
         pdf.add_page()
@@ -217,10 +337,15 @@ class TableExportService:
         column_aligns = [alignment_map.get(value, "LEFT") for value in aligns]
         pdf.set_font(font_name, size=10)
         try:
+            header_fill = TableExportService.FANCY_TONES["header"] if style else (
+                232,
+                240,
+                248,
+            )
             heading_style = FontFace(
                 emphasis="BOLD",
-                fill_color=(232, 240, 248),
-                color=(34, 52, 68),
+                fill_color=header_fill,
+                color=(255, 255, 255) if style else (34, 52, 68),
             )
             with pdf.table(
                 borders_layout="SINGLE_TOP_LINE",
@@ -236,10 +361,29 @@ class TableExportService:
                 header_row = table.row()
                 for index, header in enumerate(headers):
                     header_row.cell(cell_text(header), align=column_aligns[index])
-                for row in rows:
+                for row_index, row in enumerate(rows):
                     body_row = table.row()
                     for index, value in enumerate(row):
-                        body_row.cell(cell_text(value), align=column_aligns[index])
+                        tone = ""
+                        if style:
+                            tone = style["row_tones"][row_index][index]
+                        fill_color = TableExportService.FANCY_TONES.get(tone)
+                        cell_style = None
+                        if fill_color:
+                            cell_style = FontFace(
+                                emphasis=(
+                                    "BOLD"
+                                    if tone in {"winner", "summary"}
+                                    else None
+                                ),
+                                fill_color=fill_color,
+                                color=(23, 35, 42),
+                            )
+                        body_row.cell(
+                            cell_text(value),
+                            align=column_aligns[index],
+                            style=cell_style,
+                        )
         except Exception:
             TableExportService._legacy_pdf_table(
                 pdf,

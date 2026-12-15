@@ -2342,6 +2342,7 @@ class ChatController:
                 data.get("headers"),
                 data.get("rows"),
                 data.get("aligns"),
+                data.get("style"),
             )
         except ValueError as error:
             return jsonify({"error": str(error)}), 400

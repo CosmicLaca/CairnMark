@@ -186,6 +186,10 @@
           <img src="{{ url_for('static', filename='icons/chart-table.svg') }}" alt="" aria-hidden="true">
           <span>Table</span>
         </button>
+        <button class="benchmark-chart-type" type="button" data-chart-type="fancy-table" aria-pressed="false">
+          <img src="{{ url_for('static', filename='icons/chart-fancy-table.svg') }}" alt="" aria-hidden="true">
+          <span>Fancy table</span>
+        </button>
       </div>
     </div>
     <div class="benchmark-chart-scope" data-chart-scope hidden>
@@ -242,6 +246,7 @@
     <div class="benchmark-table-view chat-message--assistant" data-benchmark-table-container hidden>
       <div class="chat-content markdown-content" data-benchmark-table></div>
     </div>
+    <div class="benchmark-fancy-table-view" data-benchmark-fancy-table-container hidden></div>
   </div>
 </section>
 {% endblock %}

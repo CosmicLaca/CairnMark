@@ -99,19 +99,32 @@
     };
 
     const extract = (table) => {
+        const cellText = (cell) => (
+            cell.dataset.exportText || cell.textContent || ""
+        ).trim();
         const headerCells = Array.from(table.querySelectorAll("thead th"));
-        const headers = headerCells.map((cell) => (cell.textContent || "").trim());
+        const headers = headerCells.map(cellText);
         const aligns = headerCells.map((cell) => {
             if (cell.classList.contains("markdown-table-align-right")) return "right";
             if (cell.classList.contains("markdown-table-align-center")) return "center";
             return "left";
         });
-        const rows = Array.from(table.querySelectorAll("tbody tr")).map((row) => (
-            Array.from(row.querySelectorAll("td")).map((cell) => (
-                cell.textContent || ""
-            ).trim())
+        const bodyRows = Array.from(table.querySelectorAll("tbody tr, tfoot tr"));
+        const rows = bodyRows.map((row) => (
+            Array.from(row.querySelectorAll("td")).map(cellText)
         ));
-        return { headers, rows, aligns };
+        bodyRows.forEach((row, index) => {
+            const rowHeader = row.querySelector("th");
+            if (rowHeader) rows[index].unshift(cellText(rowHeader));
+        });
+        const style = table.dataset.exportVariant === "fancy" ? {
+            variant: "fancy",
+            header_tones: headerCells.map((cell) => cell.dataset.exportTone || "header"),
+            row_tones: bodyRows.map((row) => Array.from(
+                row.querySelectorAll("th, td")
+            ).map((cell) => cell.dataset.exportTone || "")),
+        } : null;
+        return { headers, rows, aligns, style };
     };
 
     const toMarkdown = ({ headers, rows, aligns }) => {
