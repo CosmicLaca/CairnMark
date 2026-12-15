@@ -2,6 +2,10 @@
 
 CairnMark keeps benchmark question sets as plain JSON files that you own. This manual covers the whole process: creating a set, browsing and editing it, running it against models, scoring the recorded answers, and comparing the results.
 
+<img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark browser and preview">
+
+<hr>
+
 ## Contents
 
 1. [Overview](#1-overview)
@@ -100,11 +104,15 @@ CairnMark keeps benchmark question sets as plain JSON files that you own. This m
 7. Adjust the **Benchmark setup** sidebar if needed ([2.2](#22-settings)).
 8. Generate the file.
 
+<img src="./benchmark/benchmark-setup01.jpg" width="82%" alt="Create benchmark page">
+
 Progress follows the topics while the model writes. **Abort** in the progress notice stops the creation. The new file is saved in `Benchmark-prompts/` together with its category, difficulty, generation prompt, and model.
 
 ### 2.2 Settings
 
 The right-hand **Benchmark setup** sidebar affects only benchmark creation, not Chat or Run benchmark.
+
+<img src="./benchmark/benchmark-setup02.jpg" width="40%" alt="Create benchmark page">
 
 | Setting | Effect |
 | --- | --- |
@@ -124,6 +132,8 @@ The selected model, tools, and LoRA choice are remembered when you create a benc
 #### Random parameter ranges
 
 The setup wheel next to **More variants** opens the range editor.
+
+<img src="./benchmark/benchmark-setup03.jpg" width="40%" alt="Create benchmark page">
 
 - Defaults: Temperature `0.55–1.30`, Top P `0.75–1.00`, Top K `20–90`, Min P `0.00–0.12`.
 - Limits: Temperature `0–2`, Top P and Min P `0–1`, Top K `0–200`. Each minimum must not exceed its maximum.
@@ -206,6 +216,8 @@ The page has two setup areas: **Create benchmark setup** (left) holds the model 
 
 ## 5. Auto review (optional)
 
+<img src="./benchmark/auto-review.jpg" width="82%" alt="Run benchmark page">
+
 Auto review checks benchmark questions and reference data before evaluation. Open **View benchmark**, expand a topic, then use either:
 
 - **Auto review** in an item's header to check one question-answer pair; or
@@ -216,6 +228,8 @@ Items that already contain a model-answer `score` are locked. Items that have pa
 ### 5.1 Settings
 
 The wheel button opens **Auto review settings**.
+
+<img src="./benchmark/auto-review-set.jpg" width="50%" alt="Run benchmark page">
 
 | Setting | Effect |
 | --- | --- |
@@ -270,6 +284,8 @@ Topic review never saves proposed reference fields automatically. It records onl
 ## 6. Evaluate a benchmark
 
 The **Evaluate benchmark** page adds scores to the recorded answers.
+
+<img src="./benchmark/evaluate.jpg" width="96%" alt="Run benchmark page">
 
 ### 6.1 Steps
 
@@ -358,6 +374,8 @@ An answer that already has a `score` is skipped, even if the score is empty. Thi
 
 ## 7. Show results
 
+<img src="./benchmark/benchmark-chart01.jpg" width="96%" alt="Run benchmark page">
+
 **Show benchmarks** lists the files that contain evaluated answers. Select a file to compare models by score and response time.
 
 ### 7.1 Controls
@@ -375,6 +393,8 @@ An answer that already has a `score` is skipped, even if the score is empty. Thi
 
 **Clicking filters.** A normal click toggles values in **Results scope**, **Answer types**, **Method**, and **Evaluation status**. **Ctrl+click** makes the clicked value the only active one in its group. Each group keeps at least one value selected. The filters apply to charts, tables, exports, and both quality and speed data.
 
+<img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Run benchmark page">
+
 **Reading the table.** Quality winners are bold dark red and speed winners are bold dark blue. Best values in the summary column are underlined.
 
 ### 7.2 Export
@@ -386,6 +406,8 @@ Exports use your current topics, summary, metrics, and aggregation.
 | **SVG** | The chart as vector graphics with editable text, in the displayed size and layout |
 | **JPG** | A 2048-pixel-wide image at the chart's aspect ratio |
 | **PDF**, **DOC**, **XLS**, **MD** | The chart's data as a table. You do not need to switch to the table view first. DOC uses the widely compatible RTF format. |
+
+<img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Run benchmark page">
 
 Chart exports are named after the selected file. Exports from the visible table keep their table-specific name.
 

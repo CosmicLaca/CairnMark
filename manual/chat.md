@@ -55,9 +55,9 @@ Provider buttons above the selector show one provider at a time. The icon row be
 | Speed | five levels (4.4) | **OR**: no selection or all five turns the filter off |
 | Quality | happy face above 4, neutral face 3 to 4, sad face below 3 (4.5) | **OR**: models without a quality value are hidden while any icon is on. All three icons list every model with a quality value. No selection turns the filter off |
 
-Provider, capability, speed, quality, and name search combine with **AND**. An empty result is possible.
-
 <img src="./chat/model-filter-01.jpg" width="50%" alt="Model list filtered by provider, capability, speed, and quality icons">
+
+Provider, capability, speed, quality, and name search combine with **AND**. An empty result is possible.
 
 ### 1.3 Saved setup
 
@@ -68,6 +68,8 @@ Provider, capability, speed, quality, and name search combine with **AND**. An e
 ### 1.4 LoRA adapters (llama.cpp)
 
 **LoRA setup** below the model selector manages LoRA adapters of the selected llama.cpp model.
+
+<img src="./chat/chat-lora.jpg" width="40%" alt="Chat controls: streaming, reasoning, context, and compaction options">
 
 | Action | Behavior |
 | --- | --- |
@@ -86,6 +88,8 @@ A reply shows a LoRA icon next to the request-body icon when any used scale is a
 Speculative decoding can accelerate generation by drafting several tokens and keeping the ones accepted by the main model. CairnMark recognizes configured **MTP** (including integrated MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr**, and **n-gram** speculation. These mechanisms share one capability icon; its tooltip identifies the detected mechanism.
 
 Open **Set more parameters** once for a local llama.cpp model to detect and save its speculative-decoding support. The saved result is reused on later opens, including a saved unsupported result, so CairnMark does not repeatedly probe the server. If the llama.cpp launch configuration changes, use **Delete from local DB**, then reopen the modal to detect the model again.
+
+<img src="./chat/model-params.jpg" width="80%" alt="Chat controls: streaming, reasoning, context, and compaction options">
 
 The shared icon appears beside supported models, in the **Additional model parameters** header, and as a filter below the chat model selector. Select the filter to list only models with detected speculative-decoding support. The icon indicates that the loaded model is configured for speculation; it does not guarantee that a particular reply accepted draft tokens.
 
@@ -149,6 +153,8 @@ Search (7), the attachments accordion (5.2), the context values, and the saved-c
 ### 3.2 Per-tab setup
 
 The gear icon at the left of a tab header opens **[tab name] tab related settings**.
+
+<img src="./chat/per-tab-setup.jpg" width="40%" alt="User message with Copy, Re-use, and Answer again icons">
 
 - **Enable tab setup:** on = the tab uses its own setup, off = it uses the global **Chat setup** in the right sidebar.
 - The tab setup holds model, LoRA (on/off and scale, from the saved LoRA settings of the model), system prompt, generation parameters, and additional model parameters.

@@ -85,6 +85,8 @@ shows **CLI installed** when it can be used; otherwise it remains disabled and
 shows **CLI not installed**. CLI availability also determines whether a saved
 CLI provider can report as online and be enabled.
 
+<img src="./setup/provider-cli.jpg" width="600px" alt="Model setup workspace">
+
 While **Via CLI** is on:
 
 - CairnMark ignores its API-key input and uses the CLI's own authentication and
