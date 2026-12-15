@@ -37,7 +37,7 @@
       </div>
     </header>
 
-    <form class="contact-form" data-contact-form novalidate>
+    <form class="contact-form" data-contact-form novalidate{% if not contact_dependencies_available %} hidden{% endif %}>
       <div class="contact-field-grid">
         <label class="contact-field">
           <span>Full name</span>
@@ -73,7 +73,7 @@
         <button class="contact-button contact-button--send" type="submit"><span>Send message</span><b aria-hidden="true">→</b></button>
       </div>
     </form>
-    <p class="contact-form-notice" data-contact-notice role="status" hidden></p>
+    <p class="contact-form-notice" data-contact-notice role="status"{% if contact_dependencies_available %} hidden{% else %} data-state="error"{% endif %}>{% if not contact_dependencies_available %}Install missing required Python library manually.{% endif %}</p>
   </section>
 </main>
 <section class="contact-success" data-contact-success role="status" tabindex="-1" hidden>

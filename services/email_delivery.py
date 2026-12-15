@@ -32,6 +32,15 @@ class EmailDeliveryService:
     def __init__(self, resolver=None):
         self.resolver = resolver or self._resolve_mx
 
+    @staticmethod
+    def dependency_available():
+        """Return whether MX validation support can be imported."""
+        try:
+            import dns.resolver
+        except ImportError:
+            return False
+        return dns.resolver is not None
+
     def require_mx(self, email_address):
         """Return the normalized domain when it has a usable MX record."""
         domain = self._email_domain(email_address)

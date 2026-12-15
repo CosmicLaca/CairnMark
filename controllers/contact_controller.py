@@ -48,7 +48,12 @@ class ContactController:
         if not csrf_token:
             csrf_token = secrets.token_urlsafe(32)
             session[CONTACT_CSRF_SESSION_KEY] = csrf_token
-        return {"contact_csrf_token": csrf_token}
+        return {
+            "contact_csrf_token": csrf_token,
+            "contact_dependencies_available": (
+                self.email_delivery.dependency_available()
+            ),
+        }
 
     def access_key(self):
         """Decrypt the Web3Forms key for one same-origin browser request."""
@@ -57,6 +62,14 @@ class ContactController:
             return authorization_error
         if not self.availability.is_available():
             return jsonify({"error": "Contact delivery is unavailable."}), 404
+        if not self.email_delivery.dependency_available():
+            return jsonify(
+                {
+                    "error": (
+                        "Install missing required Python library manually."
+                    )
+                }
+            ), 503
         data = request.get_json(silent=True) or {}
         try:
             form_values = self.form_service.validate(data)
