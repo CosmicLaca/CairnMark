@@ -7,23 +7,11 @@ registered in-app MCP tool bindings and fixed internal maintenance commands
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 
-
-REGISTERED_MCP_SERVICES = {
-    "mineru",
-    "searxng",
-    "context7",
-    "openmemory",
-    "comfyui",
-    "playwright",
-    "libreoffice",
-    "files",
-    "git",
-    "calculator",
-}
-
+MCP_SERVICE_NAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+$")
 UPDATE_REPOSITORY = "https://github.com/CosmicLaca/CairnMark.git"
 UPDATE_BRANCH = "main"
 
@@ -39,10 +27,10 @@ def is_registered_mcp_tool(source, service, tool, *, enabled_sources=None):
         return False
     if enabled_sources is not None and source_name not in set(enabled_sources):
         return False
-    if source_name == "custom" and service_name not in REGISTERED_MCP_SERVICES:
+    if source_name == "custom" and not MCP_SERVICE_NAME_PATTERN.fullmatch(
+        service_name
+    ):
         return False
-
-
     if source_name == "openrouter" and not service_name:
         return False
     return True

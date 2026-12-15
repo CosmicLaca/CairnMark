@@ -1,0 +1,33 @@
+{
+  "endpoint": {
+    "name": "LanguageTool API base URL",
+    "type": "text",
+    "default": "http://127.0.0.1:8081/v2",
+    "required": true,
+    "runtime_env": "LANGUAGETOOL_URL"
+  },
+  "character_limit": {
+    "name": "Maximum text length",
+    "type": "integer",
+    "default": 40000,
+    "required": true,
+    "runtime_env": "LANGUAGETOOL_CHAR_LIMIT"
+  },
+  "dependency_start_command": {
+    "name": "API start command",
+    "type": "text",
+    "default": "d:/Software/Production/LanguageTool/start-languagetool.bat",
+    "required": false
+  },
+  "dependency_stop_command": {
+    "name": "API stop command",
+    "type": "text",
+    "default": "",
+    "required": false
+  },
+  "test": {
+    "name": "Test access",
+    "type": "Button",
+    "access_key": "endpoint"
+  }
+}

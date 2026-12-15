@@ -37,6 +37,10 @@ MCP_DEFAULT_ENDPOINTS = {
     "postgres": "postgresql://127.0.0.1:5432",
 }
 MCP_HTTP_DEPENDENCIES = {
+    "languagetool-mcp-server": {
+        "endpoint_key": "endpoint",
+        "health_path": "/languages",
+    },
     "mineru-selfhosted-mcp": {
         "endpoint_key": "env:MINERU_BASE_URL",
         "health_path": "/v1/health",
@@ -52,6 +56,27 @@ MCP_HTTP_DEPENDENCIES = {
 }
 MCP_NAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+$")
 LOGGER = logging.getLogger(__name__)
+
+
+def apply_mcp_schema_runtime_settings(settings, definitions):
+    """Map saved schema fields to MCP process environment settings."""
+    configured = dict(settings) if isinstance(settings, dict) else {}
+    if not isinstance(definitions, dict):
+        return configured
+    for field_name, definition in definitions.items():
+        if not isinstance(definition, dict):
+            continue
+        variable = str(definition.get("runtime_env") or "").strip()
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", variable):
+            continue
+        if field_name in configured:
+            value = configured[field_name]
+        elif "default" in definition:
+            value = definition["default"]
+        else:
+            continue
+        configured[f"env:{variable}"] = value
+    return configured
 
 
 class _PersistentStdioClient:
@@ -812,7 +837,7 @@ class McpServiceRegistry:
         password="",
         managed=False,
     ):
-        """Test a schema-declared MCP endpoint without service-name rules."""
+        """Test a schema-declared MCP endpoint."""
         name = str(name or "").strip()
         endpoint = str(endpoint or "").strip().rstrip("/")
         details = {}
@@ -831,7 +856,13 @@ class McpServiceRegistry:
                     f"{user}:{password}".encode("utf-8")
                 ).decode("ascii")
                 headers["Authorization"] = f"Basic {credentials}"
-            endpoint_request = urllib.request.Request(endpoint, headers=headers)
+            health_url = endpoint
+            specification = MCP_HTTP_DEPENDENCIES.get(name)
+            if specification is not None:
+                health_path = str(specification.get("health_path") or "")
+                if health_path and not endpoint.endswith(health_path):
+                    health_url = f"{endpoint}{health_path}"
+            endpoint_request = urllib.request.Request(health_url, headers=headers)
             try:
                 with self.opener(
                     endpoint_request,

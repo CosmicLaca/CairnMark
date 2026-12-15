@@ -213,6 +213,10 @@ including PowerShell installation, schema-controlled defaults, test prompts,
 and upgrade instructions, follow
 **[Wikipedia and Yahoo Finance MCP examples](./mcp-tools-examples-2.md)**.
 
+For local spelling, grammar, punctuation, and style checks through an existing
+LanguageTool server, follow **[LanguageTool MCP installation and
+setup](./mcp-tools-examples-languagetool.md)**.
+
 ---
 
 

@@ -1,5 +1,11 @@
 # CairnMark
 
+---
+
+<!-- <img src="static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"> <img src="static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"> <img src="static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="static/icons/flags/pt.svg" alt="Português" title="Português" width="32">
+
+--- -->
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python 3.14](https://img.shields.io/badge/python-3.14-blue)](https://www.python.org/)
 [![Status: preview](https://img.shields.io/badge/status-preview-orange)](#version-and-updates)
@@ -86,6 +92,7 @@ Global, service, and subtool switches limit what the model can call. Execution l
 - **[ComfyUI MCP settings and usage](manual/mcp-tools-examples-comfyui.md)**
 - **[OS info MCP settings and usage](manual/mcp-tools-examples-os.md)**
 - **[ffmpeg MCP settings and usage](manual/mcp-tools-example-ffmpeg.md)**
+- **[LanguageTool MCP installation and setup](manual/mcp-tools-examples-languagetool.md)**
 
 ### Benchmark creation and checking (work in progress)
 

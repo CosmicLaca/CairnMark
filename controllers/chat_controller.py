@@ -54,7 +54,11 @@ from services.html_code_previews import (
     HtmlCodePreviewService,
     extract_html_code_blocks,
 )
-from services.mcp_services import MCP_NAME_PATTERN, McpServiceRegistry
+from services.mcp_services import (
+    MCP_NAME_PATTERN,
+    McpServiceRegistry,
+    apply_mcp_schema_runtime_settings,
+)
 from services.model_providers import (
     ModelProviderService,
     ProviderOfflineError,
@@ -2542,6 +2546,12 @@ class ChatController:
         }
 
     @classmethod
+    def _mcp_runtime_settings(cls, name, settings):
+        """Apply schema-declared runtime mappings to saved setup values."""
+        definitions = cls._mcp_setup_definitions(name) or {}
+        return apply_mcp_schema_runtime_settings(settings, definitions)
+
+    @classmethod
     def _mcp_endpoint_test_setup(cls, name, *, allow_default=True):
         definitions = cls._mcp_setup_definitions(
             name,
@@ -2612,6 +2622,7 @@ class ChatController:
             return jsonify({"error": "MCP settings must be an object."}), 400
         try:
             service_name = str(data.get("name") or "").strip()
+            settings = self._mcp_runtime_settings(service_name, settings)
             registry = self._mcp_registry()
             availability = registry.probe_local_server(
                 service_name,
@@ -2921,7 +2932,7 @@ class ChatController:
                 return jsonify({"error": "A managed MCP tool name is required."}), 400
             if not isinstance(settings, dict):
                 return jsonify({"error": "MCP settings must be an object."}), 400
-            settings = dict(settings)
+            settings = self._mcp_runtime_settings(service_name, settings)
             secret_fields = self._mcp_secret_fields(service_name) | {"password"}
             for field_name in secret_fields:
                 saved_secret = saved_secrets.get(

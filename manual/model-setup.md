@@ -7,7 +7,6 @@ OpenAI-compatible custom endpoints. A model becomes available to chat and
 benchmark pages only when its provider is reachable and both the provider and
 model are enabled.
 
-<!-- Screenshot placeholder: replace manual/setup-models.jpg when the setup UI changes. -->
 <img src="./setup/setup-models.jpg" width="82%" alt="Model provider setup page">
 
 ---

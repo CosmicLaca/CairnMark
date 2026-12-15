@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 24" role="img" aria-label="Spanish flag">
+  <rect width="36" height="24" rx="1" fill="#aa151b"/>
+  <path fill="#f1bf00" d="M0 6h36v12H0z"/>
+  <g transform="translate(10 12)">
+    <rect x="-1.7" y="-3" width="3.4" height="5.4" rx=".4" fill="#aa151b"/>
+    <path fill="#fff" d="M-1.1-2.3h2.2v1.5h-2.2z"/>
+    <path fill="#f1bf00" d="M-2.4 2.2h4.8v.8h-4.8z"/>
+  </g>
+  <rect x=".25" y=".25" width="35.5" height="23.5" rx=".8" fill="none" stroke="#17232a" stroke-opacity=".25" stroke-width=".5"/>
+</svg>
