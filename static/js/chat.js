@@ -345,6 +345,10 @@
     const mcpSettingsCloseBtns = document.querySelectorAll("[data-mcp-settings-close]");
     const attachmentsEl = document.querySelector("[data-chat-attachments]");
     const audioAttachmentsEl = document.querySelector("[data-chat-audio-attachments]");
+    const languageToolControls = Array.from(document.querySelectorAll("[data-chat-language-tool-control]"));
+    const languageToolSelect = document.querySelector("[data-chat-language-tool-select]");
+    const languageToolLevelSwitch = document.querySelector("[data-chat-lt-level]");
+    const languageToolSettingsOpen = document.querySelector("[data-chat-lt-settings-open]");
     const saveOriginalSwitch = document.querySelector("[data-chat-save-original]");
     const attachAudioSwitch = document.querySelector("[data-chat-attach-audio]");
     const streamResponsesSwitch = document.querySelector("[data-chat-stream-responses]");
@@ -3871,6 +3875,49 @@
             controller.abort();
         }, { streamContent: streamResponseContent });
 
+        const selectedGrammarLanguage = String(languageToolSelect?.value || "").trim();
+        const grammarDocuments = pendingAttachments.filter(
+            (attachment) => isTextDocumentAttachment(attachment)
+                && attachment.documentPayload
+                && typeof attachment.documentPayload.content === "string"
+                && attachment.documentPayload.content.trim()
+        );
+        const grammarGeneratedDocuments = [];
+        if (selectedGrammarLanguage && grammarDocuments.length > 0) {
+            if (loadingEl && loadingEl.loadingText) {
+                loadingEl.loadingText.textContent = "Grammar check…";
+            }
+            for (const attachment of grammarDocuments) {
+                try {
+                    const payload = await api.json("/chat/grammar_check_document", {
+                        method: "POST",
+                        body: {
+                            filename: attachment.documentPayload.filename || attachment.name,
+                            content: attachment.documentPayload.content,
+                            language: selectedGrammarLanguage,
+                            level: languageToolLevelSwitch?.getAttribute("aria-checked") === "true" ? "picky" : "default",
+                            tab_uuid: window.getActiveTabUuid?.() || "",
+                        },
+                    });
+                    attachment.documentPayload.content = (
+                        payload.content || attachment.documentPayload.content
+                    );
+                    if (payload.generated_name) {
+                        grammarGeneratedDocuments.push({ name: payload.generated_name });
+                    }
+                } catch (error) {
+                    if (loadingEl && loadingEl.element) loadingEl.element.remove();
+                    window.alert(`Grammar check failed: ${error}`);
+                    processCoordinator?.releaseLocalProvider(providerReservation);
+                    providerReservation = null;
+                    return;
+                }
+            }
+            if (loadingEl && loadingEl.loadingText) {
+                loadingEl.loadingText.textContent = "thinking…";
+            }
+        }
+
         const binaryDocuments = pendingAttachments.filter(
             (attachment) => attachment.type === "document" && !attachment.documentPayload
         );
@@ -3973,6 +4020,9 @@
             }));
         if (documents.length > 0) {
             requestBody.documents = documents;
+        }
+        if (grammarGeneratedDocuments.length > 0) {
+            requestBody.grammar_generated_documents = grammarGeneratedDocuments;
         }
         requestBody.tab_uuid = window.getActiveTabUuid?.() || "";
 
@@ -8335,6 +8385,232 @@
         };
     };
 
+    const isTextDocumentAttachment = (attachment) => {
+        if (!attachment || attachment.type !== "document") return false;
+        const name = String(attachment.name || "").toLowerCase();
+        return name.endsWith(".txt") || name.endsWith(".md");
+    };
+
+    let languageToolLanguagesRequest = 0;
+
+    const setLanguageToolControlsHidden = (hidden) => {
+        languageToolControls.forEach((control) => {
+            control.hidden = hidden;
+        });
+    };
+
+    const resetLanguageToolSelect = () => {
+        if (!languageToolSelect) return;
+        const previousValue = languageToolSelect.value;
+        languageToolSelect.replaceChildren();
+        [
+            { value: "", label: "None" },
+            { value: "auto", label: "Auto" },
+        ].forEach((item) => {
+            const option = document.createElement("option");
+            option.value = item.value;
+            option.textContent = item.label;
+            languageToolSelect.appendChild(option);
+        });
+        languageToolSelect.value = previousValue === "auto" ? "auto" : "";
+        return previousValue;
+    };
+
+    const refreshLanguageToolControl = async () => {
+        if (!languageToolSelect || languageToolControls.length === 0) return;
+        const hasTextDocument = pendingAttachments.some(isTextDocumentAttachment);
+        const requestId = ++languageToolLanguagesRequest;
+        if (!hasTextDocument) {
+            setLanguageToolControlsHidden(true);
+            resetLanguageToolSelect();
+            return;
+        }
+        try {
+            const response = await api.json("/chat/languagetool_languages");
+            if (requestId !== languageToolLanguagesRequest) return;
+            if (!pendingAttachments.some(isTextDocumentAttachment)) {
+                setLanguageToolControlsHidden(true);
+                resetLanguageToolSelect();
+                return;
+            }
+            const languages = Array.isArray(response && response.languages)
+                ? response.languages
+                : [];
+            if (!response || !response.online || languages.length === 0) {
+                setLanguageToolControlsHidden(true);
+                resetLanguageToolSelect();
+                return;
+            }
+            const previousValue = languageToolSelect.value;
+            resetLanguageToolSelect();
+            languages.forEach((language) => {
+                const code = String((language && language.code) || "").trim();
+                if (!code) return;
+                const option = document.createElement("option");
+                option.value = code;
+                const name = String((language && language.name) || code).trim();
+                option.textContent = name === code ? code : `${name} (${code})`;
+                languageToolSelect.appendChild(option);
+            });
+            if (
+                previousValue
+                && Array.from(languageToolSelect.options).some(
+                    (option) => option.value === previousValue
+                )
+            ) {
+                languageToolSelect.value = previousValue;
+            } else {
+                languageToolSelect.value = "";
+            }
+            setLanguageToolControlsHidden(false);
+        } catch (error) {
+            if (requestId !== languageToolLanguagesRequest) return;
+            setLanguageToolControlsHidden(true);
+            resetLanguageToolSelect();
+        }
+    };
+
+
+    const ltSettingsModal = document.querySelector("[data-lt-settings-modal]");
+    const ltSettingsSaveBtn = document.querySelector("[data-lt-settings-save]");
+    const ltSettingsCloseBtns = Array.from(document.querySelectorAll("[data-lt-settings-close]"));
+    const ltDictsBrowseBtn = document.querySelector("[data-lt-dicts-browse]");
+    const ltDictsFileInput = document.querySelector("[data-lt-dicts-file]");
+    const ltSettingInputs = Array.from(document.querySelectorAll("[data-lt-setting]"));
+    const ltMotherTongue = document.querySelector('[data-lt-setting="mother_tongue"]');
+
+    const ltDefaultSettings = () => ({
+        mother_tongue: "",
+        preferred_variants: "",
+        enabled_rules: "",
+        disabled_rules: "",
+        enabled_categories: "",
+        disabled_categories: "TYPOS",
+        enabled_only: "",
+        dicts: "",
+        level: "default",
+    });
+
+    let ltSettingsCache = ltDefaultSettings();
+
+    const setLtLevelSwitch = (level) => {
+        if (!languageToolLevelSwitch) return;
+        languageToolLevelSwitch.setAttribute(
+            "aria-checked",
+            level === "picky" ? "true" : "false"
+        );
+    };
+
+    const fillLtSettingsModal = (settings) => {
+        const merged = { ...ltDefaultSettings(), ...(settings || {}) };
+        ltSettingInputs.forEach((input) => {
+            const key = input.getAttribute("data-lt-setting");
+            if (!key) return;
+            input.value = merged[key] ?? "";
+        });
+        setLtLevelSwitch(merged.level);
+    };
+
+    const readLtSettingsModal = () => {
+        const settings = { ...ltDefaultSettings() };
+        ltSettingInputs.forEach((input) => {
+            const key = input.getAttribute("data-lt-setting");
+            if (!key) return;
+            settings[key] = input.value.trim();
+        });
+        settings.level = languageToolLevelSwitch?.getAttribute("aria-checked") === "true"
+            ? "picky"
+            : "default";
+        return settings;
+    };
+
+    const syncLtMotherTongueOptions = () => {
+        if (!ltMotherTongue || !languageToolSelect) return;
+        const current = ltMotherTongue.value;
+        const options = Array.from(languageToolSelect.options)
+            .map((option) => ({ value: option.value, label: option.textContent || option.value }))
+            .filter((option) => option.value && option.value !== "auto");
+        ltMotherTongue.replaceChildren();
+        const none = document.createElement("option");
+        none.value = "";
+        none.textContent = "(none)";
+        ltMotherTongue.appendChild(none);
+        options.forEach((optionData) => {
+            const option = document.createElement("option");
+            option.value = optionData.value;
+            option.textContent = optionData.label;
+            ltMotherTongue.appendChild(option);
+        });
+        ltMotherTongue.value = options.some((option) => option.value === current) ? current : "";
+    };
+
+    const loadLtSettings = async () => {
+        try {
+            const response = await api.json("/chat/languagetool_settings");
+            ltSettingsCache = { ...ltDefaultSettings(), ...(response || {}) };
+        } catch (error) {
+            ltSettingsCache = ltDefaultSettings();
+        }
+        fillLtSettingsModal(ltSettingsCache);
+        return ltSettingsCache;
+    };
+
+    const saveLtSettings = async () => {
+        const settings = readLtSettingsModal();
+        const response = await api.json("/chat/languagetool_settings", {
+            method: "POST",
+            body: settings,
+        });
+        ltSettingsCache = { ...ltDefaultSettings(), ...(response || settings) };
+        fillLtSettingsModal(ltSettingsCache);
+        return ltSettingsCache;
+    };
+
+    const openLtSettingsModal = async () => {
+        if (!ltSettingsModal) return;
+        await loadLtSettings();
+        syncLtMotherTongueOptions();
+        fillLtSettingsModal(ltSettingsCache);
+        ltSettingsModal.hidden = false;
+    };
+
+    const closeLtSettingsModal = () => {
+        if (ltSettingsModal) ltSettingsModal.hidden = true;
+    };
+
+    languageToolLevelSwitch?.addEventListener("click", () => {
+        const checked = languageToolLevelSwitch.getAttribute("aria-checked") === "true";
+        languageToolLevelSwitch.setAttribute("aria-checked", checked ? "false" : "true");
+    });
+
+    languageToolSettingsOpen?.addEventListener("click", () => {
+        void openLtSettingsModal();
+    });
+    ltSettingsCloseBtns.forEach((button) => {
+        button.addEventListener("click", closeLtSettingsModal);
+    });
+    ltSettingsModal?.addEventListener("click", (event) => {
+        if (event.target === ltSettingsModal) closeLtSettingsModal();
+    });
+    ltSettingsSaveBtn?.addEventListener("click", () => {
+        void saveLtSettings().then(closeLtSettingsModal).catch((error) => {
+            window.alert(`Could not save LanguageTool settings: ${error}`);
+        });
+    });
+    ltDictsBrowseBtn?.addEventListener("click", () => {
+        ltDictsFileInput?.click();
+    });
+    ltDictsFileInput?.addEventListener("change", () => {
+        const file = ltDictsFileInput.files && ltDictsFileInput.files[0];
+        const dictsInput = document.querySelector('[data-lt-setting="dicts"]');
+        if (file && dictsInput) {
+            // Browser file inputs do not expose absolute paths; store the selected filename.
+            dictsInput.value = file.name;
+        }
+        ltDictsFileInput.value = "";
+    });
+
+    void loadLtSettings();
     const renderAttachments = () => {
         if (attachmentsEl) attachmentsEl.replaceChildren();
         if (audioAttachmentsEl) audioAttachmentsEl.replaceChildren();
@@ -8353,6 +8629,7 @@
         if (fpsControl) {
             fpsControl.hidden = !hasVideo;
         }
+        void refreshLanguageToolControl();
         if (pendingAttachments.length === 0) {
             if (attachmentsEl) attachmentsEl.hidden = true;
             if (audioAttachmentsEl) audioAttachmentsEl.hidden = true;

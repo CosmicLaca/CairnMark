@@ -7,8 +7,11 @@ import math
 import re
 import sqlite3
 import threading
-import uuid
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
 from dataclasses import replace
 from functools import partialmethod
 from pathlib import Path
@@ -53,6 +56,11 @@ from services.external_images import ExternalImageError, ExternalImageService
 from services.html_code_previews import (
     HtmlCodePreviewService,
     extract_html_code_blocks,
+)
+from services.languagetool_service import (
+    LanguageToolServiceError,
+    apply_corrections,
+    check_text,
 )
 from services.mcp_services import (
     MCP_NAME_PATTERN,
@@ -1023,7 +1031,10 @@ class ChatController:
                 payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self._public_messages()
                 return jsonify(payload), 422
-            generated_documents = self.media.generated_documents(transcript)
+            generated_documents = self._merge_generated_documents(
+                self._requested_generated_documents(request.get_json(silent=True) or {}),
+                self.media.generated_documents(transcript),
+            )
             tool_preview_records = self.media.local_preview_records(response_text)
             tool_preview_images = [
                 record["locator"] for record in tool_preview_records
@@ -1179,7 +1190,10 @@ class ChatController:
                             usage = event.get("usage", usage) or usage
                             yield f"data: {json.dumps(event)}\n\n"
                 elapsed = round(time.monotonic() - started, 2)
-                generated_documents = self.media.generated_documents(transcript)
+                generated_documents = self._merge_generated_documents(
+                self._requested_generated_documents(request.get_json(silent=True) or {}),
+                self.media.generated_documents(transcript),
+            )
                 tool_preview_records = self.media.local_preview_records(
                     response_text
                 )
@@ -2567,6 +2581,84 @@ class ChatController:
             test_definition = None
         return definitions, test_definition
 
+    def languagetool_settings(self):
+        """Get or save LanguageTool request settings."""
+        defaults = {
+            "mother_tongue": "",
+            "preferred_variants": "",
+            "enabled_rules": "",
+            "disabled_rules": "",
+            "enabled_categories": "",
+            "disabled_categories": "TYPOS",
+            "enabled_only": "",
+            "dicts": "",
+            "level": "default",
+        }
+        if request.method == "GET":
+            return jsonify(CHAT_SETTINGS.group("languagetool", defaults))
+
+        data = request.get_json(silent=True) or {}
+        updates = {}
+        for key in defaults:
+            value = data.get(key, defaults[key])
+            if key == "level":
+                value = "picky" if str(value).strip().lower() == "picky" else "default"
+            elif key == "enabledOnly":
+                normalized = str(value).strip().lower()
+                value = normalized if normalized in {"", "true", "false"} else ""
+            else:
+                value = str(value or "").strip()
+            updates[key] = value
+        saved = CHAT_SETTINGS.group("languagetool", updates)
+        return jsonify(saved)
+
+    def languagetool_languages(self):
+        """Return LanguageTool languages when the configured API is online."""
+        settings = {}
+        for record in self.mcp_settings.all():
+            if (
+                record.get("source") == "external"
+                and record.get("service") == "languagetool-mcp-server"
+            ):
+                candidate = record.get("settings")
+                if isinstance(candidate, dict):
+                    settings = candidate
+                break
+        endpoint = str(
+            settings.get("endpoint") or "http://127.0.0.1:8081/v2"
+        ).strip().rstrip("/")
+        parsed = urllib.parse.urlsplit(endpoint)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            return jsonify({"online": False, "languages": []})
+        try:
+            timeout_ms = max(250, min(int(settings.get("timeout_ms", 3000)), 5000))
+        except (TypeError, ValueError):
+            timeout_ms = 3000
+        request_obj = urllib.request.Request(
+            f"{endpoint}/languages",
+            headers={"Accept": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(
+                request_obj,
+                timeout=timeout_ms / 1000,
+            ) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except (OSError, TimeoutError, urllib.error.URLError, ValueError, json.JSONDecodeError):
+            return jsonify({"online": False, "languages": []})
+        languages = []
+        if isinstance(payload, list):
+            for item in payload:
+                if not isinstance(item, dict):
+                    continue
+                code = str(
+                    item.get("longCode") or item.get("code") or ""
+                ).strip()
+                name = str(item.get("name") or code).strip()
+                if code:
+                    languages.append({"code": code, "name": name})
+        return jsonify({"online": True, "languages": languages})
+
     def llama_managed_tools(self):
         """Return live MCP discovery state from the configured llama.cpp server."""
         return jsonify(self.service.llama_managed_tools())
@@ -3147,6 +3239,141 @@ class ChatController:
             {"endpoint": endpoint, "api_key": api_key, "timeout": timeout}
         )
         return jsonify({"message": "MinerU settings saved.", **saved})
+
+    def _requested_generated_documents(self, request_body):
+        raw = (request_body or {}).get("grammar_generated_documents")
+        if not isinstance(raw, list):
+            return []
+        directory = Path(current_app.config["GENERATED_DOCUMENT_DIRECTORY"]).resolve()
+        documents = []
+        for item in raw:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("name") or "").strip()
+            safe_path = Path(name)
+            if not name or safe_path.is_absolute() or ".." in safe_path.parts:
+                continue
+            file_path = (directory / safe_path).resolve()
+            try:
+                file_path.relative_to(directory)
+            except ValueError:
+                continue
+            if not file_path.is_file():
+                continue
+            locator = safe_path.as_posix()
+            if locator not in {doc["name"] for doc in documents}:
+                documents.append({"name": locator})
+        return documents
+
+    @staticmethod
+    def _merge_generated_documents(*groups):
+        merged = []
+        seen = set()
+        for group in groups:
+            for item in group or []:
+                if not isinstance(item, dict):
+                    continue
+                name = str(item.get("name") or "").strip()
+                if not name or name in seen:
+                    continue
+                seen.add(name)
+                merged.append({"name": name})
+        return merged
+
+    def grammar_check_document(self):
+        """Grammar-check an uploaded text document via local LanguageTool."""
+        self._bind_request_tab()
+        self.media.ensure_backfilled(self.history)
+        data = request.get_json(silent=True) or {}
+        filename = str(data.get("filename") or "document.txt").strip() or "document.txt"
+        language = str(data.get("language") or "").strip()
+        content = data.get("content")
+        if not language:
+            return jsonify({"error": "Grammar check language is required."}), 400
+        if not isinstance(content, str) or not content.strip():
+            return jsonify({"error": "Document content is required."}), 400
+
+        extension = Path(filename).suffix.lower()
+        if extension not in {".txt", ".md"}:
+            return jsonify({"error": "Only .txt and .md files are supported."}), 400
+
+        settings = {}
+        for record in self.mcp_settings.all():
+            if (
+                record.get("source") == "external"
+                and record.get("service") == "languagetool-mcp-server"
+            ):
+                candidate = record.get("settings")
+                if isinstance(candidate, dict):
+                    settings = candidate
+                break
+        endpoint = str(
+            settings.get("endpoint") or "http://127.0.0.1:8081/v2"
+        ).strip().rstrip("/")
+        try:
+            timeout_ms = max(1000, min(int(settings.get("timeout_ms", 30000)), 120000))
+        except (TypeError, ValueError):
+            timeout_ms = 30000
+
+        lt_settings = CHAT_SETTINGS.group(
+            "languagetool",
+            {
+                "mother_tongue": "",
+                "preferred_variants": "",
+                "enabled_rules": "",
+                "disabled_rules": "",
+                "enabled_categories": "",
+                "disabled_categories": "TYPOS",
+                "enabled_only": "",
+                "dicts": "",
+                "level": "default",
+            },
+        )
+        requested_level = str(data.get("level") or "").strip().lower()
+        if requested_level in {"default", "picky"}:
+            lt_settings["level"] = requested_level
+        use_annotation = extension != ".txt"
+        try:
+            result = check_text(
+                endpoint,
+                language,
+                content,
+                timeout_ms=timeout_ms,
+                use_annotation=use_annotation,
+                settings=lt_settings,
+            )
+        except LanguageToolServiceError as error:
+            return jsonify({"error": str(error)}), 502
+
+        corrected = apply_corrections(
+            content,
+            result.get("matches") or [],
+            markup_ranges=result.get("_markup_ranges"),
+        )
+        output_dir = Path(current_app.config["GENERATED_DOCUMENT_DIRECTORY"])
+        output_dir.mkdir(parents=True, exist_ok=True)
+        safe_stem = re.sub(
+            r"[^A-Za-z0-9._-]+",
+            "_",
+            Path(filename).stem,
+        ).strip("._") or "document"
+        output_name = (
+            f"{safe_stem}__grammar_corrected__{uuid.uuid4().hex[:8]}{extension}"
+        )
+        (output_dir / output_name).write_text(
+            corrected,
+            encoding="utf-8",
+            newline="",
+        )
+
+        return jsonify(
+            {
+                "content": corrected,
+                "filename": filename,
+                "generated_name": output_name,
+                "language": language,
+            }
+        )
 
     def process_document(self):
         """Process a binary document through the configured MinerU service."""

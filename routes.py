@@ -591,6 +591,24 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/languagetool_languages",
+        "chat_languagetool_languages",
+        chat_controller.languagetool_languages,
+        ("GET",),
+    ),
+    (
+        "/chat/grammar_check_document",
+        "chat_grammar_check_document",
+        chat_controller.grammar_check_document,
+        ("POST",),
+    ),
+    (
+        "/chat/languagetool_settings",
+        "chat_languagetool_settings",
+        chat_controller.languagetool_settings,
+        ("GET", "POST"),
+    ),
+    (
         "/chat/llama_managed_tools",
         "chat_llama_managed_tools",
         chat_controller.llama_managed_tools,

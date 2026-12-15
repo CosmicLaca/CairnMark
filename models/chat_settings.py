@@ -122,6 +122,20 @@ CREATE TABLE IF NOT EXISTS mineru_settings (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS languagetool_settings (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    mother_tongue TEXT NOT NULL DEFAULT '',
+    preferred_variants TEXT NOT NULL DEFAULT '',
+    enabled_rules TEXT NOT NULL DEFAULT '',
+    disabled_rules TEXT NOT NULL DEFAULT '',
+    enabled_categories TEXT NOT NULL DEFAULT '',
+    disabled_categories TEXT NOT NULL DEFAULT 'TYPOS',
+    enabled_only TEXT NOT NULL DEFAULT '',
+    dicts TEXT NOT NULL DEFAULT '',
+    level TEXT NOT NULL DEFAULT 'default',
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS chat_tag_search_settings (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     tag_mode TEXT NOT NULL DEFAULT 'manual',
@@ -295,6 +309,42 @@ _SETTING_GROUPS = {
             "timeout": (MINERU_TIMEOUT_MIN, MINERU_TIMEOUT_MAX),
         },
         "reports_configured": True,
+    },
+    "languagetool": {
+        "table": "languagetool_settings",
+        "columns": (
+            "mother_tongue",
+            "preferred_variants",
+            "enabled_rules",
+            "disabled_rules",
+            "enabled_categories",
+            "disabled_categories",
+            "enabled_only",
+            "dicts",
+            "level",
+        ),
+        "defaults": {
+            "mother_tongue": "",
+            "preferred_variants": "",
+            "enabled_rules": "",
+            "disabled_rules": "",
+            "enabled_categories": "",
+            "disabled_categories": "TYPOS",
+            "enabled_only": "",
+            "dicts": "",
+            "level": "default",
+        },
+        "text": {
+            "mother_tongue",
+            "preferred_variants",
+            "enabled_rules",
+            "disabled_rules",
+            "enabled_categories",
+            "disabled_categories",
+            "enabled_only",
+            "dicts",
+            "level",
+        },
     },
     "tag_search": {
         "table": "chat_tag_search_settings",

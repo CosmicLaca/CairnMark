@@ -2029,6 +2029,39 @@
     flex-wrap: nowrap;
 }
 
+.chat-language-tool-stack[hidden] {
+    display: none;
+}
+
+.chat-language-tool-select {
+    min-width: 72px;
+    max-width: 150px;
+    height: 24px;
+    padding: 0 4px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--ink);
+    font-size: 0.68rem;
+    line-height: 1.2;
+}
+
+.chat-lt-settings-open {
+    width: 28px;
+    height: 24px;
+    padding: 0;
+}
+
+.chat-lt-dicts-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.chat-lt-dicts-row input[type="text"] {
+    flex: 1 1 auto;
+}
+
 .chat-audio-player {
     display: flex;
     align-items: center;
