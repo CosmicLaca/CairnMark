@@ -2595,7 +2595,7 @@ class ChatController:
             "level": "default",
         }
         if request.method == "GET":
-            return jsonify(CHAT_SETTINGS.group("languagetool", defaults))
+            return jsonify(CHAT_SETTINGS.group("languagetool"))
 
         data = request.get_json(silent=True) or {}
         updates = {}

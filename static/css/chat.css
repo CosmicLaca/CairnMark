@@ -2044,6 +2044,7 @@
     color: var(--ink);
     font-size: 0.68rem;
     line-height: 1.2;
+    margin-bottom: 5px;
 }
 
 .chat-lt-settings-open {
@@ -2131,19 +2132,25 @@
     display: block;
 }
 
+#lt-settings-modal select[multiple].chat-search-select {
+    height: 100px;
+    min-height: 100px;
+    padding: 4px;
+}
+
 .chat-lt-settings-open {
     border: 0;
     background: transparent;
     box-shadow: none;
     width: 28px;
-    height: 28px;
+    height: 34px;
     padding: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     color: #4f5957;
     cursor: pointer;
-    font-size: 18px;
+    font-size: 28px;
     line-height: 1;
 }
 
@@ -6196,12 +6203,14 @@
     flex-direction: column;
     gap: 16px;
     padding-top: 4px;
+    overflow-y: auto;
 }
 .chat-tag-card {
     border: 1px solid var(--line, #d7e0db);
     border-radius: 10px;
     background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(246,250,248,0.55));
     box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    max-height: 600px;
 }
 .chat-tag-card-header {
     padding: 14px 16px 12px;

@@ -8506,7 +8506,14 @@
         ltSettingInputs.forEach((input) => {
             const key = input.getAttribute("data-lt-setting");
             if (!key) return;
-            input.value = merged[key] ?? "";
+            if (input.multiple) {
+                const selected = new Set(String(merged[key] || "").split(",").map((v) => v.trim()).filter(Boolean));
+                Array.from(input.options).forEach((option) => {
+                    option.selected = selected.has(option.value);
+                });
+            } else {
+                input.value = merged[key] ?? "";
+            }
         });
         setLtLevelSwitch(merged.level);
     };
@@ -8516,7 +8523,11 @@
         ltSettingInputs.forEach((input) => {
             const key = input.getAttribute("data-lt-setting");
             if (!key) return;
-            settings[key] = input.value.trim();
+            if (input.multiple) {
+                settings[key] = Array.from(input.selectedOptions).map((o) => o.value).filter(Boolean).join(",");
+            } else {
+                settings[key] = input.value.trim();
+            }
         });
         settings.level = languageToolLevelSwitch?.getAttribute("aria-checked") === "true"
             ? "picky"
@@ -8525,23 +8536,41 @@
     };
 
     const syncLtMotherTongueOptions = () => {
-        if (!ltMotherTongue || !languageToolSelect) return;
-        const current = ltMotherTongue.value;
+        if (!languageToolSelect) return;
         const options = Array.from(languageToolSelect.options)
             .map((option) => ({ value: option.value, label: option.textContent || option.value }))
             .filter((option) => option.value && option.value !== "auto");
-        ltMotherTongue.replaceChildren();
-        const none = document.createElement("option");
-        none.value = "";
-        none.textContent = "(none)";
-        ltMotherTongue.appendChild(none);
-        options.forEach((optionData) => {
-            const option = document.createElement("option");
-            option.value = optionData.value;
-            option.textContent = optionData.label;
-            ltMotherTongue.appendChild(option);
-        });
-        ltMotherTongue.value = options.some((option) => option.value === current) ? current : "";
+
+        if (ltMotherTongue) {
+            const current = ltMotherTongue.value || ltSettingsCache.mother_tongue || "";
+            ltMotherTongue.replaceChildren();
+            const none = document.createElement("option");
+            none.value = "";
+            none.textContent = "(none)";
+            ltMotherTongue.appendChild(none);
+            options.forEach((optionData) => {
+                const option = document.createElement("option");
+                option.value = optionData.value;
+                option.textContent = optionData.label;
+                ltMotherTongue.appendChild(option);
+            });
+            ltMotherTongue.value = options.some((option) => option.value === current) ? current : "";
+        }
+
+        const preferred = document.querySelector('[data-lt-setting="preferred_variants"]');
+        if (preferred && preferred.multiple) {
+            const currentSelected = Array.from(preferred.selectedOptions).map((o) => o.value).filter(Boolean);
+            const saved = String(ltSettingsCache.preferred_variants || "").split(",").map((v) => v.trim()).filter(Boolean);
+            const selected = new Set(currentSelected.length > 0 ? currentSelected : saved);
+            preferred.replaceChildren();
+            options.forEach((optionData) => {
+                const option = document.createElement("option");
+                option.value = optionData.value;
+                option.textContent = optionData.label;
+                option.selected = selected.has(optionData.value);
+                preferred.appendChild(option);
+            });
+        }
     };
 
     const loadLtSettings = async () => {
@@ -8569,6 +8598,30 @@
     const openLtSettingsModal = async () => {
         if (!ltSettingsModal) return;
         await loadLtSettings();
+        if (languageToolSelect && languageToolSelect.options.length <= 2) {
+            try {
+                const response = await api.json("/chat/languagetool_languages");
+                const languages = Array.isArray(response && response.languages) ? response.languages : [];
+                if (response && response.online && languages.length > 0) {
+                    const previousValue = languageToolSelect.value;
+                    resetLanguageToolSelect();
+                    languages.forEach((language) => {
+                        const code = String((language && language.code) || "").trim();
+                        if (!code) return;
+                        const option = document.createElement("option");
+                        option.value = code;
+                        const name = String((language && language.name) || code).trim();
+                        option.textContent = name === code ? code : `${name} (${code})`;
+                        languageToolSelect.appendChild(option);
+                    });
+                    if (previousValue && Array.from(languageToolSelect.options).some((o) => o.value === previousValue)) {
+                        languageToolSelect.value = previousValue;
+                    }
+                }
+            } catch (error) {
+                // Leave default options when endpoint is unavailable.
+            }
+        }
         syncLtMotherTongueOptions();
         fillLtSettingsModal(ltSettingsCache);
         ltSettingsModal.hidden = false;
@@ -8580,7 +8633,18 @@
 
     languageToolLevelSwitch?.addEventListener("click", () => {
         const checked = languageToolLevelSwitch.getAttribute("aria-checked") === "true";
-        languageToolLevelSwitch.setAttribute("aria-checked", checked ? "false" : "true");
+        const level = checked ? "default" : "picky";
+        languageToolLevelSwitch.setAttribute("aria-checked", level === "picky" ? "true" : "false");
+        ltSettingsCache = { ...ltSettingsCache, level };
+        void api.json("/chat/languagetool_settings", {
+            method: "POST",
+            body: { ...ltSettingsCache, level },
+        }).then((saved) => {
+            ltSettingsCache = { ...ltDefaultSettings(), ...(saved || ltSettingsCache) };
+            setLtLevelSwitch(ltSettingsCache.level);
+        }).catch(() => {
+            // Keep UI state; next save/load can retry.
+        });
     });
 
     languageToolSettingsOpen?.addEventListener("click", () => {
