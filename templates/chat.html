@@ -525,7 +525,7 @@
                 <span class="chat-control-label" aria-hidden="true">Setup</span>
                 <button
                   type="button"
-                  class="chat-search-nav chat-lt-settings-open"
+                  class="chat-lt-settings-open"
                   data-chat-lt-settings-open
                   aria-label="LanguageTool settings"
                   title="LanguageTool settings"
@@ -1624,73 +1624,113 @@
 
 <div class="modal chat-tag-modal" id="lt-settings-modal" data-lt-settings-modal hidden aria-modal="true" role="dialog" aria-labelledby="lt-settings-title">
   <div class="modal-content chat-tag-modal-content">
-    <div class="modal-header">
-      <div class="chat-tag-modal-heading">
+    <header class="modal-header chat-tag-modal-header">
+      <div class="chat-tag-modal-title-wrap">
+        <span class="modal-eyebrow">Grammar check</span>
         <h2 id="lt-settings-title">LanguageTool settings</h2>
-        <p class="modal-hint chat-tag-modal-hint">Optional request parameters for local LanguageTool grammar checks. Saved values override defaults.</p>
+        <p class="chat-tag-modal-subtitle">Optional request parameters for local LanguageTool grammar checks. Saved values override defaults.</p>
       </div>
-      <button type="button" class="modal-cancel" data-lt-settings-close aria-label="Close">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-      </button>
-    </div>
-    <div class="chat-tag-modal-body">
-      <section class="chat-tag-modal-section">
-        <div class="chat-tag-modal-section-head">
-          <h3 class="chat-tag-modal-section-title">Request parameters</h3>
+      <button type="button" class="close-modal-button" data-lt-settings-close aria-label="Close">&times;</button>
+    </header>
+
+    <div class="modal-body chat-tag-modal-body">
+      <section class="chat-tag-card">
+        <div class="chat-tag-card-header">
+          <div>
+            <h3 class="chat-tag-card-title">Request parameters</h3>
+            <p class="chat-tag-card-desc">Defaults are optimized for technical Markdown/text.</p>
+          </div>
         </div>
-        <div class="field-group">
-          <label for="lt-mother-tongue">Mother tongue</label>
-          <select id="lt-mother-tongue" data-lt-setting="mother_tongue">
-            <option value="">(none)</option>
-          </select>
-          <span class="field-hint">Optional. Helps false-friend checks.</span>
-        </div>
-        <div class="field-group">
-          <label for="lt-preferred-variants">Preferred variants</label>
-          <input id="lt-preferred-variants" type="text" data-lt-setting="preferred_variants" placeholder="e.g. en-GB,de-AT">
-          <span class="field-hint">Comma-separated variants for auto/generic language.</span>
-        </div>
-        <div class="field-group">
-          <label for="lt-disabled-categories">Disabled categories</label>
-          <input id="lt-disabled-categories" type="text" data-lt-setting="disabled_categories" placeholder="TYPOS">
-          <span class="field-hint">Comma-separated category IDs. Default for technical text: TYPOS.</span>
-        </div>
-        <div class="field-group">
-          <label for="lt-enabled-categories">Enabled categories</label>
-          <input id="lt-enabled-categories" type="text" data-lt-setting="enabled_categories" placeholder="(optional)">
-        </div>
-        <div class="field-group">
-          <label for="lt-disabled-rules">Disabled rules</label>
-          <textarea id="lt-disabled-rules" rows="2" data-lt-setting="disabled_rules" placeholder="RULE_ID_ONE,RULE_ID_TWO"></textarea>
-        </div>
-        <div class="field-group">
-          <label for="lt-enabled-rules">Enabled rules</label>
-          <textarea id="lt-enabled-rules" rows="2" data-lt-setting="enabled_rules" placeholder="RULE_ID_ONE,RULE_ID_TWO"></textarea>
-        </div>
-        <div class="field-group">
-          <label for="lt-enabled-only">Enabled only</label>
-          <select id="lt-enabled-only" data-lt-setting="enabled_only">
-            <option value="">Default (false)</option>
-            <option value="true">true</option>
-            <option value="false">false</option>
-          </select>
-          <span class="field-hint">If true, only enabledRules are applied.</span>
-        </div>
-        <div class="field-group">
-          <label for="lt-dicts">Dictionary file (dicts)</label>
-          <div class="chat-lt-dicts-row">
-            <input id="lt-dicts" type="text" data-lt-setting="dicts" placeholder="Optional dictionary name/path">
-            <button type="button" class="model-params-browse" data-lt-dicts-browse aria-label="Select dictionary file" title="Select dictionary file"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l1.2 1.5H19.5A1.5 1.5 0 0 1 21 9v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
-            <input type="file" data-lt-dicts-file hidden>
+        <div class="chat-tag-card-body">
+          <div class="field-group">
+            <label for="lt-mother-tongue">Mother tongue</label>
+            <select id="lt-mother-tongue" class="chat-tag-select" data-lt-setting="mother_tongue">
+              <option value="">(none)</option>
+            </select>
+            <span class="field-hint">Optional. Helps false-friend checks.</span>
+          </div>
+
+          <div class="field-group">
+            <label for="lt-preferred-variants">Preferred variants
+              <span class="chat-lt-info" tabindex="0" aria-label="Preferred variants info">i
+                <span class="chat-lt-info-tooltip">Comma-separated variants used with auto/generic language. Example: <code>en-GB,en-US</code> or <code>de-AT,de-DE</code>.</span>
+              </span>
+            </label>
+            <input id="lt-preferred-variants" type="text" data-lt-setting="preferred_variants" placeholder="e.g. en-GB,de-AT">
+          </div>
+
+          <div class="field-group">
+            <label for="lt-disabled-categories">Disabled categories
+              <span class="chat-lt-info" tabindex="0" aria-label="Disabled categories info">i
+                <span class="chat-lt-info-tooltip">Comma-separated category IDs to disable. Default for technical text: <code>TYPOS</code>. Examples: <code>TYPOS,STYLE</code>.</span>
+              </span>
+            </label>
+            <input id="lt-disabled-categories" type="text" data-lt-setting="disabled_categories" placeholder="TYPOS">
+          </div>
+
+          <div class="field-group">
+            <label for="lt-enabled-categories">Enabled categories
+              <span class="chat-lt-info" tabindex="0" aria-label="Enabled categories info">i
+                <span class="chat-lt-info-tooltip">Comma-separated category IDs to enable. Leave empty to use normal categories. Example: <code>GRAMMAR,STYLE</code>.</span>
+              </span>
+            </label>
+            <input id="lt-enabled-categories" type="text" data-lt-setting="enabled_categories" placeholder="(optional)">
+          </div>
+
+          <div class="field-group">
+            <label for="lt-disabled-rules">Disabled rules
+              <span class="chat-lt-info" tabindex="0" aria-label="Disabled rules info">i
+                <span class="chat-lt-info-tooltip">Comma-separated rule IDs to disable. Example: <code>WHITESPACE_RULE,UPPERCASE_SENTENCE_START</code>. Use for noisy rules in technical docs.</span>
+              </span>
+            </label>
+            <textarea id="lt-disabled-rules" rows="2" data-lt-setting="disabled_rules" placeholder="RULE_ID_ONE,RULE_ID_TWO"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="lt-enabled-rules">Enabled rules
+              <span class="chat-lt-info" tabindex="0" aria-label="Enabled rules info">i
+                <span class="chat-lt-info-tooltip">Comma-separated rule IDs to enable explicitly. Usually left empty. Example: <code>RULE_ID_ONE,RULE_ID_TWO</code>.</span>
+              </span>
+            </label>
+            <textarea id="lt-enabled-rules" rows="2" data-lt-setting="enabled_rules" placeholder="RULE_ID_ONE,RULE_ID_TWO"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="lt-enabled-only">Enabled only</label>
+            <select id="lt-enabled-only" class="chat-tag-select" data-lt-setting="enabled_only">
+              <option value="">Default (false)</option>
+              <option value="true">true</option>
+              <option value="false">false</option>
+            </select>
+            <span class="field-hint">If true, only enabledRules are applied.</span>
+          </div>
+
+          <div class="field-group">
+            <label for="lt-dicts">Dictionary file (dicts)
+              <span class="chat-lt-info" tabindex="0" aria-label="Dictionary info">i
+                <span class="chat-lt-info-tooltip">Optional custom dictionary name/path recognized by your LanguageTool server. Select a file or type the path/name.</span>
+              </span>
+            </label>
+            <div class="chat-lt-dicts-row">
+              <input id="lt-dicts" type="text" data-lt-setting="dicts" placeholder="Optional dictionary name/path">
+              <button type="button" class="model-params-browse" data-lt-dicts-browse aria-label="Select dictionary file" title="Select dictionary file"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l1.2 1.5H19.5A1.5 1.5 0 0 1 21 9v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+              <input type="file" data-lt-dicts-file hidden>
+            </div>
           </div>
         </div>
       </section>
     </div>
-    <div class="modal-footer">
-      <button type="button" class="modal-cancel-button" data-lt-settings-close>Cancel</button>
-      <button type="button" class="modal-save-button" data-lt-settings-save>Save</button>
-    </div>
+
+    <footer class="modal-footer chat-tag-modal-footer">
+      <span class="chat-tag-modal-status" aria-live="polite"></span>
+      <div class="chat-tag-modal-actions">
+        <button type="button" class="modal-cancel-button" data-lt-settings-close>Cancel</button>
+        <button type="button" class="modal-save-button" data-lt-settings-save>Save</button>
+      </div>
+    </footer>
   </div>
+</div>
+
 </div>
 
 <div class="modal more-params-modal" id="mineru-settings-modal" data-mineru-settings-modal hidden aria-modal="true" role="dialog">

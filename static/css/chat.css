@@ -2062,6 +2062,96 @@
     flex: 1 1 auto;
 }
 
+.model-params-browse {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #f7f8f8;
+    color: #4f5957;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.model-params-browse:hover {
+    background: #eef1f1;
+    color: var(--ink);
+}
+
+.model-params-browse svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+.chat-lt-info {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 6px;
+    border: 1px solid #98a5a1;
+    border-radius: 999px;
+    color: #5f6d6a;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: help;
+    vertical-align: middle;
+}
+
+.chat-lt-info-tooltip {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 8px);
+    transform: translateX(-50%);
+    width: min(320px, 70vw);
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fbfcfc;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+    z-index: 30;
+}
+
+.chat-lt-info:hover .chat-lt-info-tooltip,
+.chat-lt-info:focus .chat-lt-info-tooltip,
+.chat-lt-info:focus-within .chat-lt-info-tooltip {
+    display: block;
+}
+
+.chat-lt-settings-open {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #4f5957;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.chat-lt-settings-open:hover {
+    color: var(--ink);
+    background: transparent;
+}
+
 .chat-audio-player {
     display: flex;
     align-items: center;
