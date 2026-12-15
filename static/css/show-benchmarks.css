@@ -583,11 +583,17 @@
 
 .benchmark-fancy-table th,
 .benchmark-fancy-table td {
-    min-width: 320px;
+    min-width: 256px;
+    max-width: 420px;
     padding: 13px 12px;
     border: 1px solid rgba(91, 111, 107, 0.62);
     overflow-wrap: anywhere;
     vertical-align: top;
+}
+
+.benchmark-fancy-table tr > :first-child {
+    min-width: 256px;
+    max-width: 560px;
 }
 
 .benchmark-fancy-table thead th {
@@ -637,31 +643,14 @@
 .benchmark-fancy-task-number {
     margin-bottom: 6px;
     color: #c47731;
-    font: 700 0.68rem/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    font: 700 1rem/1 ui-monospace, SFMono-Regular, Consolas, monospace;
     letter-spacing: 0.12em;
 }
 
-.benchmark-fancy-task-copy strong,
-.benchmark-fancy-task-copy small {
-    display: block;
-}
-
 .benchmark-fancy-task-copy strong {
+    display: block;
     font-size: 0.82rem;
     line-height: 1.35;
-}
-
-.benchmark-fancy-task-copy small {
-    width: fit-content;
-    margin: 0 0 8px;
-    padding: 3px 7px;
-    border: 1px solid rgba(56, 111, 101, 0.28);
-    border-radius: 999px;
-    color: #2f6f64;
-    background: rgba(105, 194, 177, 0.16);
-    font-size: 0.67rem;
-    font-weight: 700;
-    text-transform: capitalize;
 }
 
 .benchmark-fancy-score {

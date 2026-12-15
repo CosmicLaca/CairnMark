@@ -1273,14 +1273,15 @@
             task.tabIndex = 0;
             const taskNumber = document.createElement("span");
             taskNumber.className = "benchmark-fancy-task-number";
-            taskNumber.textContent = String(rowIndex + 1).padStart(2, "0");
+            taskNumber.textContent = (
+                `${String(rowIndex + 1).padStart(2, "0")} - `
+                + `${row.topic} · ${row.answerType || "unknown"}`
+            );
             const taskCopy = document.createElement("span");
             taskCopy.className = "benchmark-fancy-task-copy";
             const taskName = document.createElement("strong");
             taskName.textContent = shortenFancyText(row.request, 180);
-            const taskMeta = document.createElement("small");
-            taskMeta.textContent = `${row.topic} · ${row.answerType || "unknown"}`;
-            taskCopy.append(taskMeta, taskName);
+            taskCopy.append(taskName);
             task.append(taskNumber, taskCopy);
             tableRow.append(task);
 
