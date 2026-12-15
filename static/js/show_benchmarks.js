@@ -43,6 +43,11 @@
     const scoreBandButtons = [...document.querySelectorAll("[data-score-band]")];
     const modelLegend = document.querySelector("[data-model-legend]");
     const modelLegendItems = document.querySelector("[data-model-legend-items]");
+    const fancyTooltip = document.createElement("div");
+    fancyTooltip.className = "benchmark-fancy-tooltip";
+    fancyTooltip.setAttribute("role", "tooltip");
+    fancyTooltip.hidden = true;
+    document.body.append(fancyTooltip);
     const summaryScope = "__summary__";
     const answerTypes = Object.freeze(["exact", "numeric", "open", "code"]);
     let activeButton = null;
@@ -1076,6 +1081,38 @@
         return `${normalized.slice(0, Math.max(0, limit - 1)).trimEnd()}…`;
     };
 
+    const positionFancyTooltip = (target, pointer = null) => {
+        if (fancyTooltip.hidden) return;
+        const targetBox = target.getBoundingClientRect();
+        const gap = 12;
+        const preferredLeft = pointer?.x ?? targetBox.left;
+        const preferredTop = pointer?.y ?? targetBox.bottom;
+        const tooltipBox = fancyTooltip.getBoundingClientRect();
+        let left = preferredLeft + gap;
+        let top = preferredTop + gap;
+        if (left + tooltipBox.width > window.innerWidth - gap) {
+            left = Math.max(gap, window.innerWidth - tooltipBox.width - gap);
+        }
+        if (top + tooltipBox.height > window.innerHeight - gap) {
+            top = Math.max(gap, (pointer?.y ?? targetBox.top) - tooltipBox.height - gap);
+        }
+        fancyTooltip.style.left = `${Math.round(left)}px`;
+        fancyTooltip.style.top = `${Math.round(top)}px`;
+    };
+
+    const showFancyTooltip = (target, pointer = null) => {
+        const content = String(target?.dataset.fancyTooltip || "").trim();
+        if (!content) return;
+        fancyTooltip.textContent = content;
+        fancyTooltip.hidden = false;
+        positionFancyTooltip(target, pointer);
+    };
+
+    const hideFancyTooltip = () => {
+        fancyTooltip.hidden = true;
+        fancyTooltip.textContent = "";
+    };
+
     const fancyAnswerAllowed = (item, answer) => {
         if (!answer || typeof answer !== "object") return false;
         const answerType = String(item?.answer_type || "").trim().toLowerCase();
@@ -1232,6 +1269,8 @@
             task.dataset.exportText = (
                 `${rowIndex + 1}. ${row.request}\n${row.topic} · ${row.answerType}`
             );
+            task.dataset.fancyTooltip = row.request;
+            task.tabIndex = 0;
             const taskNumber = document.createElement("span");
             taskNumber.className = "benchmark-fancy-task-number";
             taskNumber.textContent = String(rowIndex + 1).padStart(2, "0");
@@ -1241,7 +1280,7 @@
             taskName.textContent = shortenFancyText(row.request, 180);
             const taskMeta = document.createElement("small");
             taskMeta.textContent = `${row.topic} · ${row.answerType || "unknown"}`;
-            taskCopy.append(taskName, taskMeta);
+            taskCopy.append(taskMeta, taskName);
             task.append(taskNumber, taskCopy);
             tableRow.append(task);
 
@@ -1282,10 +1321,15 @@
                     ? `${formatTableNumber(entry.primary)}%`
                     : "—";
                 const answer = document.createElement("p");
-                answer.textContent = shortenFancyText(
-                    entry.answers.find((candidate) => candidate.model_answer)?.model_answer,
-                    150
-                ) || "No answer text";
+                const fullAnswer = String(
+                    entry.answers.find((candidate) => candidate.model_answer)
+                        ?.model_answer || ""
+                );
+                answer.textContent = shortenFancyText(fullAnswer, 78) || "No answer text";
+                if (fullAnswer.trim()) {
+                    answer.dataset.fancyTooltip = fullAnswer;
+                    answer.tabIndex = 0;
+                }
                 const meta = document.createElement("div");
                 meta.className = "benchmark-fancy-cell-meta";
                 if (qualitySelected && speedSelected && Number.isFinite(entry.displaySpeed)) {
@@ -1329,6 +1373,7 @@
 
         const foot = document.createElement("tfoot");
         const summaryRow = document.createElement("tr");
+        summaryRow.className = "benchmark-fancy-summary-row";
         const summaryLabel = document.createElement("th");
         summaryLabel.textContent = selectedAggregation === "median" ? "Median" : "Average";
         summaryLabel.dataset.exportTone = "summary";
@@ -1353,14 +1398,12 @@
             cell.append(score, label);
             summaryRow.append(cell);
         });
+        thead.append(summaryRow.cloneNode(true));
         foot.append(summaryRow);
         table.append(thead, body, foot);
         wrap.append(table);
         addFancyExportFooter(wrap);
         fancyTableContainer.append(heading, wrap);
-        window.requestAnimationFrame(() => {
-            window.CairnmarkTableTools?.balance(fancyTableContainer);
-        });
     };
 
     const exportDimensions = (format) => {
@@ -2225,9 +2268,32 @@
         const chartTableExportButton = event.target.closest("[data-chart-table-export]");
         if (chartTableExportButton) void exportChartTable(chartTableExportButton);
     });
+    results?.addEventListener("pointerover", (event) => {
+        const target = event.target.closest("[data-fancy-tooltip]");
+        if (!target || !results.contains(target)) return;
+        showFancyTooltip(target, { x: event.clientX, y: event.clientY });
+    });
+    results?.addEventListener("pointermove", (event) => {
+        const target = event.target.closest("[data-fancy-tooltip]");
+        if (!target || fancyTooltip.hidden) return;
+        positionFancyTooltip(target, { x: event.clientX, y: event.clientY });
+    });
+    results?.addEventListener("pointerout", (event) => {
+        const target = event.target.closest("[data-fancy-tooltip]");
+        if (!target || target.contains(event.relatedTarget)) return;
+        hideFancyTooltip();
+    });
+    results?.addEventListener("focusin", (event) => {
+        const target = event.target.closest("[data-fancy-tooltip]");
+        if (target) showFancyTooltip(target);
+    });
+    results?.addEventListener("focusout", (event) => {
+        if (event.target.closest("[data-fancy-tooltip]")) hideFancyTooltip();
+    });
     document.addEventListener("cairnmark:navigation-before", () => {
         activeRequest?.abort();
         destroyChart();
+        fancyTooltip.remove();
     }, { once: true });
     syncAggregationButtons();
     syncMetricButtons();

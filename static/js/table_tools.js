@@ -102,7 +102,9 @@
         const cellText = (cell) => (
             cell.dataset.exportText || cell.textContent || ""
         ).trim();
-        const headerCells = Array.from(table.querySelectorAll("thead th"));
+        const headerCells = Array.from(
+            table.querySelectorAll("thead tr:first-child th")
+        );
         const headers = headerCells.map(cellText);
         const aligns = headerCells.map((cell) => {
             if (cell.classList.contains("markdown-table-align-right")) return "right";
