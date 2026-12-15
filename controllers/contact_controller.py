@@ -68,11 +68,9 @@ class ContactController:
             return jsonify({"error": str(error)}), 422
         except EmailLookupUnavailable:
             current_app.logger.warning(
-                "Contact email MX validation is temporarily unavailable"
+                "Contact email MX validation is temporarily unavailable; "
+                "allowing the local submission"
             )
-            return jsonify(
-                {"error": "The email provider could not be checked. Try again."}
-            ), 503
         try:
             access_key = self.repository.access_token()
         except ContactCredentialError:

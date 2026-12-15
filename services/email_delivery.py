@@ -12,6 +12,7 @@ DOMAIN_PATTERN = re.compile(
     r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z",
     re.IGNORECASE,
 )
+FALLBACK_NAMESERVERS = ("1.1.1.1", "8.8.8.8")
 
 
 class EmailDomainInvalid(ValueError):
@@ -69,30 +70,37 @@ class EmailDeliveryService:
             raise EmailLookupUnavailable(
                 "MX validation support is not installed."
             ) from error
-        try:
-            answers = dns.resolver.resolve(
-                domain,
-                "MX",
-                lifetime=3.0,
-                search=False,
-            )
-        except (
-            dns.resolver.NXDOMAIN,
-            dns.resolver.NoAnswer,
-            dns.resolver.YXDOMAIN,
-        ) as error:
-            raise EmailDomainInvalid(
-                "The email domain has no usable MX record."
-            ) from error
-        except (
-            dns.exception.Timeout,
-            dns.resolver.LifetimeTimeout,
-            dns.resolver.NoNameservers,
-        ) as error:
-            raise EmailLookupUnavailable(
-                "The email domain could not be checked."
-            ) from error
-        return tuple(answer.exchange.to_text() for answer in answers)
+        last_temporary_error = None
+        for nameservers in (None, FALLBACK_NAMESERVERS):
+            resolver = dns.resolver.Resolver(configure=nameservers is None)
+            if nameservers is not None:
+                resolver.nameservers = list(nameservers)
+            try:
+                answers = resolver.resolve(
+                    domain,
+                    "MX",
+                    lifetime=3.0,
+                    search=False,
+                )
+            except (
+                dns.resolver.NXDOMAIN,
+                dns.resolver.NoAnswer,
+                dns.resolver.YXDOMAIN,
+            ) as error:
+                raise EmailDomainInvalid(
+                    "The email domain has no usable MX record."
+                ) from error
+            except (
+                dns.exception.Timeout,
+                dns.resolver.LifetimeTimeout,
+                dns.resolver.NoNameservers,
+            ) as error:
+                last_temporary_error = error
+                continue
+            return tuple(answer.exchange.to_text() for answer in answers)
+        raise EmailLookupUnavailable(
+            "The email domain could not be checked."
+        ) from last_temporary_error
 
 
 EMAIL_DELIVERY = EmailDeliveryService()
