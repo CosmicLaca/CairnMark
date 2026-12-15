@@ -28,6 +28,7 @@ The Home page combines model selection, system prompt, generation controls, atta
 | Turn response threat detection on or off | [2.1](#21-streaming-cache-threat-detection-and-abort) |
 | Find an old message | [7](#7-search-and-tags) |
 | Back up or move a chat | [3.6](#36-save-load-import-and-export) |
+| Check grammar in a text/Markdown attachment | [5.2](#52-grammar-check-languagetool) |
 | Limit the tools a model sees | [6](#6-mcp-tools) |
 
 ---
@@ -344,7 +345,7 @@ Right-click the chat tool icon to switch **Capture webpage preview** on or off a
 
 When an MCP tool creates a document in `Generated-documents/`, the reply shows a card with the filename and a download action. Content and cards appear above a separator, **Raw** and **Copy** below it.
 
-Hovering over a card, or a document in the attachments accordion (5.2), opens a floating preview up to 480 × 600 pixels. Move the pointer into the panel to scroll. It closes when the pointer leaves both the name and the panel.
+Hovering over a card, or a document in the attachments accordion (5.3), opens a floating preview up to 480 × 600 pixels. Move the pointer into the panel to scroll. It closes when the pointer leaves both the name and the panel.
 
 - **PDF** displays directly.
 - **DOCX, ODT, text, Markdown, JSON, and CSV** display as a simple HTML view with headings, text formatting, lists, and tables.
@@ -387,7 +388,29 @@ Media preference switches are saved separately. Cancelling the parameter modal d
 <img src="./chat/media-03.jpg" width="70%" alt="Audio file attached to a chat message">
 <img src="./chat/media-03a.jpg" width="70%" alt="Model's analysis of the attached audio">
 
-### 5.2 Chat attachments accordion
+### 5.2 Grammar check (LanguageTool)
+
+Use this when you want to correct a `.txt` or `.md` attachment with LanguageTool before the model processes it.
+
+1. Attach a `.txt` or `.md` file.
+2. When the local LanguageTool server is available, the **Grammar check** controls appear next to the attachment icons.
+3. Choose a language in **Grammar check** (`Auto` or a specific language), or leave it on `None` to skip grammar checking.
+4. Optional: use the **Level** switch. Off is the default and is better for technical text. On uses picky checking.
+5. Optional: click the **Setup** gear to open LanguageTool settings. You can set mother tongue, preferred variants, disabled/enabled categories, disabled/enabled rules, "enabled only", and a dictionary value. Click **Save** to keep the settings for next time, or **Cancel** to close without changes.
+6. Send your message.
+
+What happens when grammar check is enabled:
+
+- The attached document is checked by LanguageTool.
+- A corrected copy is saved and attached to the reply as a downloadable document.
+- The model receives the corrected document content and answers based on that corrected version.
+
+If **Grammar check** is `None`, the original attachment is sent to the model as usual.
+
+> [!NOTE]
+> Grammar check controls are shown only for `.txt` / `.md` attachments and only when the local LanguageTool server is reachable. The LanguageTool MCP tools are separate: use them when you want the model to call LanguageTool during a normal chat.
+
+### 5.3 Chat attachments accordion
 
 When the active tab contains files or links, a collapsed **Chat attachments** row appears above the conversation. It lists **Images**, **Audios**, **Videos**, **Documents**, and **External links**.
 
