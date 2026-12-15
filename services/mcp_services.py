@@ -35,6 +35,7 @@ MCP_DEFAULT_ENDPOINTS = {
     "searxng": "http://127.0.0.1:8888",
     "comfyui": "http://127.0.0.1:8188",
     "postgres": "postgresql://127.0.0.1:5432",
+    "languagetool-mcp-server": "http://127.0.0.1:8081/v2",
 }
 MCP_HTTP_DEPENDENCIES = {
     "languagetool-mcp-server": {
@@ -228,7 +229,9 @@ class McpServiceRegistry:
         if specification is None:
             return {"required": False, "online": True, "status_code": None}
         endpoint = str(
-            settings.get(specification["endpoint_key"]) or ""
+            settings.get(specification["endpoint_key"])
+            or MCP_DEFAULT_ENDPOINTS.get(normalized_name)
+            or ""
         ).strip().rstrip("/")
         parsed = urllib.parse.urlsplit(endpoint)
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
