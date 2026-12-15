@@ -1,6 +1,7 @@
 """Validate that a contact address has a usable mail exchanger."""
 
 import re
+import time
 
 LOCAL_PART_PATTERN = re.compile(
     r"[a-z0-9!#$%&'*+/=?^_`{|}~-]+"
@@ -13,6 +14,8 @@ DOMAIN_PATTERN = re.compile(
     re.IGNORECASE,
 )
 FALLBACK_NAMESERVERS = ("1.1.1.1", "8.8.8.8")
+MX_LOOKUP_TIMEOUT_SECONDS = 5.0
+SYSTEM_RESOLVER_TIMEOUT_SECONDS = 2.0
 
 
 class EmailDomainInvalid(ValueError):
@@ -71,15 +74,25 @@ class EmailDeliveryService:
                 "MX validation support is not installed."
             ) from error
         last_temporary_error = None
+        deadline = time.monotonic() + MX_LOOKUP_TIMEOUT_SECONDS
         for nameservers in (None, FALLBACK_NAMESERVERS):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
             resolver = dns.resolver.Resolver(configure=nameservers is None)
             if nameservers is not None:
                 resolver.nameservers = list(nameservers)
+            lifetime = remaining
+            if nameservers is None:
+                lifetime = min(
+                    SYSTEM_RESOLVER_TIMEOUT_SECONDS,
+                    remaining,
+                )
             try:
                 answers = resolver.resolve(
                     domain,
                     "MX",
-                    lifetime=3.0,
+                    lifetime=lifetime,
                     search=False,
                 )
             except (
