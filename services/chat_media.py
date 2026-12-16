@@ -271,6 +271,24 @@ class ChatMediaService:
                 transcript = []
             records.extend(self.generated_records(transcript))
             records.extend(self.raw_generated_records(message.get("content")))
+            for doc in message.get("generated_documents") or []:
+                if not isinstance(doc, dict):
+                    continue
+                locator = Path(str(doc.get("name") or "")).name if not str(doc.get("name") or "").strip().startswith("/") else None
+                # keep safe relative path (allow subpaths but not absolute/traversal)
+                raw = str(doc.get("name") or "").strip()
+                safe_path = Path(raw)
+                if not raw or safe_path.is_absolute() or ".." in safe_path.parts:
+                    continue
+                locator = safe_path.as_posix()
+                if not locator:
+                    continue
+                records.append({
+                    "source": "generated",
+                    "locator": locator,
+                    "name": safe_path.name,
+                    "category": self.category(safe_path.name),
+                })
         return records
 
     def enrich_generated_documents(self, messages):

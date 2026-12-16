@@ -3333,6 +3333,17 @@ class ChatController:
             encoding="utf-8",
             newline="",
         )
+        self.media.add_active(
+            [
+                {
+                    "source": "generated",
+                    "locator": output_name,
+                    "name": output_name,
+                    "category": "document",
+                }
+            ],
+            tab_uuid=self._active_tab_uuid(),
+        )
 
         return jsonify(
             {
@@ -3340,6 +3351,7 @@ class ChatController:
                 "filename": filename,
                 "generated_name": output_name,
                 "language": language,
+                "local_attachments": self._active_attachments(),
             }
         )
 

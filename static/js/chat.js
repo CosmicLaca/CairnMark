@@ -3905,6 +3905,9 @@
                     if (payload.generated_name) {
                         grammarGeneratedDocuments.push({ name: payload.generated_name });
                     }
+                    if (Array.isArray(payload.local_attachments)) {
+                        addChatLocalFiles(payload.local_attachments);
+                    }
                 } catch (error) {
                     if (loadingEl && loadingEl.element) loadingEl.element.remove();
                     window.alert(`Grammar check failed: ${error}`);
