@@ -1,21 +1,21 @@
-# MCP-Tool und lokale SearXNG-Einrichtung
+# Einrichtung von MCP-Tools und lokalem SearXNG
 
-In dieser Anleitung wird erläutert, wie Sie eine lokale SearXNG-Instanz konfigurieren und diese entweder über ein von llama.cpp verwaltetes oder über ein benutzerdefiniertes MCP-Tool mit CairnMark verbinden. Beide Seiten müssen
-korrekt konfiguriert sein: SearXNG steuert, welche Suchmaschinen tatsächlich ausgeführt werden,
-während CairnMark steuert, welche Dienste, Untertools und Standardwerte für Anfragen das Modell
+Diese Anleitung erklärt, wie Sie eine lokale SearXNG-Instanz konfigurieren und sie entweder über ein von llama.cpp verwaltetes oder über ein benutzerdefiniertes MCP-Tool mit CairnMark verbinden. Beide Seiten müssen
+korrekt konfiguriert sein: SearXNG legt fest, welche Suchmaschinen tatsächlich ausgeführt werden,
+während CairnMark festlegt, welche Dienste, Untertools und Standardwerte für Anfragen das Modell
 verwenden darf.
 
-Alle Dienste sollten an „localhost“ gebunden bleiben. Diese Konfiguration ist für die
-lokale Einzelbenutzerinstallation von CairnMark vorgesehen, nicht für eine öffentliche SearXNG-Bereitstellung.
+Alle Dienste sollten an localhost gebunden bleiben. Diese Konfiguration ist für die
+lokale Einzelbenutzerinstallation von CairnMark gedacht, nicht für eine öffentlich erreichbare SearXNG-Instanz.
 
 ## 1. Lokales SearXNG konfigurieren
 
 Bearbeiten Sie die Datei `settings.yml`, die vom laufenden SearXNG-Prozess verwendet wird. Dies ist nicht immer
-die Datei im heruntergeladenen Quell- oder Installationsverzeichnis. Überprüfen Sie den Launcher oder
+die Datei im heruntergeladenen Quell- oder Installationsverzeichnis. Überprüfen Sie das Startskript oder
 die Umgebungsvariable `SEARXNG_SETTINGS_PATH`, um die aktive Datei zu finden, und
 starten Sie SearXNG nach jeder Änderung neu.
 
-Im Folgenden finden Sie eine praktikable Ausgangskonfiguration:
+Im Folgenden finden Sie eine brauchbare Ausgangskonfiguration:
 
 ```yaml
 use_default_settings:
@@ -71,19 +71,19 @@ engines:
     disabled: false
 ```
 
-Generieren Sie einen eindeutigen Schlüssel, anstatt den Platzhalter zu kopieren. Beispiel:
+Erzeugen Sie einen eigenen, zufälligen Schlüssel, statt den Platzhalter zu übernehmen. Beispiel:
 
 ```powershell
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Die Suchmaschinenliste ist ein vorsichtiger Ausgangspunkt, keine dauerhaft gültige oder universell einsetzbare
+Die Suchmaschinenliste ist ein konservativer Ausgangspunkt, keine dauerhaft gültige oder universell einsetzbare
 Liste. Öffentliche Suchmaschinen können ihr Verhalten ändern, automatisierte Anfragen ablehnen,
 regionale Einschränkungen anwenden oder den Zugriff vorübergehend aussetzen. Aktivieren Sie nicht blindlings jede
 Suchmaschine. Beginnen Sie mit einer kleinen Auswahl und passen Sie diese nach dem Testen an.
 
 `safe_search: 0` bedeutet „uneingeschränkt/aus“, `1` bedeutet „moderat“ und `2` bedeutet
-„streng“. Das Deaktivieren der Beschränkung ist nur für eine private Instanz auf dem lokalen Rechner sinnvoll.
+„streng“. Den Filter abzuschalten ist nur für eine private Instanz auf dem lokalen Rechner sinnvoll.
 
 ## 2. SearXNG vor der Konfiguration von CairnMark überprüfen
 
@@ -97,20 +97,20 @@ Invoke-RestMethod "http://127.0.0.1:8888/search?q=$query&format=json&categories=
 ```
 
 Die Suchantwort sollte eine nicht leere `results`-Liste enthalten. Überprüfen Sie außerdem
-`unresponsive_engines`: Eine dort aufgeführte Suchmaschine ist möglicherweise blockiert, der Zugriff darauf ist begrenzt oder
-sie wurde vorübergehend gesperrt. Korrigieren Sie die lokale SearXNG-Konfiguration, bevor Sie die Fehler im
-Chat oder Modell suchen, wenn auch die direkte API-Anfrage keine Ergebnisse liefert.
+`unresponsive_engines`: Eine dort aufgeführte Suchmaschine ist möglicherweise blockiert, durch Ratenbegrenzung eingeschränkt oder
+vorübergehend gesperrt. Liefert auch die direkte API-Anfrage keine Ergebnisse, korrigieren Sie zuerst die lokale SearXNG-Konfiguration, bevor Sie die Ursache im
+Chat oder im Modell suchen.
 
 ## 3. Bildersuche konfigurieren und testen
 
-Die SearXNG-Bildersuche ist eine **textbasierte Bildersuche**. Das MCP-Tool empfängt eine
-Suchanfrage wie `Axel Rudi Pell Konzert` und gibt anschließend passende Quellseiten,
-URLs von Vorschaubildern und direkte Bild-URLs zurück. Es empfängt nicht die Bytes des hochgeladenen Bildes
+Die SearXNG-Bildersuche ist eine **textbasierte Bildersuche**. Das MCP-Tool erhält eine
+Suchanfrage wie `Axel Rudi Pell Konzert` und gibt passende Quellseiten,
+URLs von Vorschaubildern und direkte Bild-URLs zurück. Es erhält nicht die Bytes eines hochgeladenen Bildes
 und kann keinen pixelbasierten Bildabgleich durchführen.
 
 Die aktive Datei `settings.yml` muss das JSON-Antwortformat beibehalten und mindestens eine
-funktionierende Bild-Engine enthalten. Wenn `keep_only` verwendet wird, fügen Sie Bildersuchmaschinen zusätzlich zu
-den allgemeinen Engines hinzu, die Sie benötigen. Ein Minimalbeispiel lautet:
+funktionierende Bildersuchmaschine enthalten. Wenn `keep_only` verwendet wird, ergänzen Sie Bildersuchmaschinen zusätzlich zu
+den benötigten allgemeinen Suchmaschinen. Ein Minimalbeispiel:
 
 ```yaml
 use_default_settings:
@@ -132,7 +132,7 @@ Die Namen der Suchmaschinen und deren Verfügbarkeit hängen von der installiert
 Versionen stellen möglicherweise Suchmaschinen wie `duckduckgo images` oder `openverse` bereit.
 Überprüfen Sie `http://127.0.0.1:8888/config` und verwenden Sie nur Namen, die vom laufenden
 Server gemeldet werden. Eine Suchmaschine kann weiterhin blockiert, durch Ratenbegrenzungen eingeschränkt oder vorübergehend gesperrt sein,
-sodass das Hinzufügen weiterer Namen keine Garantie für mehr Ergebnisse darstellt.
+sodass das Hinzufügen weiterer Namen nicht zwangsläufig zu mehr Ergebnissen führt.
 
 Starten Sie SearXNG nach dem Ändern von `settings.yml` neu und testen Sie anschließend die Bildersuche direkt:
 
@@ -148,21 +148,20 @@ gemeldete `unresponsive_engines` in SearXNG, bevor Sie CairnMark testen.
 
 Aktivieren Sie in den **MCP-Einstellungen** den SearXNG-Hauptdienst und das zugehörige
 Untertool für die Bildersuche. Lassen Sie die Suchmaschinenauswahl für den ersten Test leer, damit der Server
-alle in seiner aktiven Konfiguration aktivierten Bildersuchmaschinen verwenden kann. Eine Beispiel-Chat-
-Anfrage lautet:
+alle in seiner aktiven Konfiguration aktivierten Bildersuchmaschinen verwenden kann. Eine Beispiel-Anfrage im Chat lautet:
 
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
 > 
 > <img src="./tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
 
-Die Chatblase des Assistenten muss den Status „SearXNG-Toolaufruf“ anzeigen. Wenn das Modell
+Die Nachrichtenblase des Assistenten muss den Status „SearXNG-Toolaufruf“ anzeigen. Wenn das Modell
 mit Formulierungen wie „simulierte Ergebnisse“ antwortet oder Beispiel-URLs ausgibt, ohne das Tool aufzurufen, hat es das verfügbare Tool nicht verwendet; diese Ergebnisse sind
 kein Nachweis für eine erfolgreiche Suche.
 
-Um eine echte Bildersuche durchzuführen, bewegen Sie den Mauszeiger über die Miniaturansicht eines hochgeladenen Bildes in einer Benutzer-Chatblase und wählen Sie das Suchsymbol aus. CairnMark speichert eine lokale Kopie und öffnet
+Um eine echte Bild-zu-Bild-Suche (Rückwärts-Bildersuche) durchzuführen, bewegen Sie den Mauszeiger über die Miniaturansicht eines hochgeladenen Bildes in einer Nachrichtenblase des Benutzers und wählen Sie das Suchsymbol aus. CairnMark speichert eine lokale Kopie und öffnet
 Google Lens, TinEye oder Yandex Images in einem neuen Tab. Das Hochladen der gespeicherten Kopie auf einer dieser Seiten ist eine ausdrückliche Aktion des Benutzers und übermittelt das Bild an den jeweiligen Drittanbieter.
-CairnMark übermittelt sie nicht automatisch. Dieser Browser-Workflow ist
+CairnMark übermittelt das Bild nicht automatisch. Dieser Browser-Workflow ist
 unabhängig von SearXNG und erfordert keine Änderung an der Datei `settings.yml`.
 
 ## 4. Audio- und Videosuche konfigurieren und testen
@@ -172,8 +171,8 @@ die Kategorie `videos` ab, während Musik- und Radiotools normalerweise die Kate
 Eine aktivierte allgemeine Websuchmaschine liefert nicht automatisch Ergebnisse
 in einer dieser beiden Medienkategorien.
 
-Wenn `keep_only` aktiviert ist, fügen Sie die Medien-Engines, die Sie verwenden möchten, zur
-aktiven `settings.yml` hinzu. Die folgende Konfiguration ist ein praktikabler Ausgangspunkt. Behalten Sie alle
+Wenn `keep_only` verwendet wird, fügen Sie die Mediensuchmaschinen, die Sie verwenden möchten, zur
+aktiven `settings.yml` hinzu. Die folgende Konfiguration ist ein brauchbarer Ausgangspunkt. Behalten Sie alle
 allgemeinen und Bildersuchmaschinen bei, die Sie bereits verwenden:
 
 ```yaml
@@ -244,7 +243,7 @@ $music.unresponsive_engines
 Eine nicht leere Antwort bestätigt lediglich, dass SearXNG Medienergebnisse geliefert hat. Eine
 Ergebnis-URL kann dennoch eine Webseite sein und nicht unbedingt einen direkt abspielbaren Stream oder
 eine Mediendatei. Radio Browser ist nützlich für die Suche nach Sendern, aber das Modell muss möglicherweise
-eine zurückgegebene Playlist-Seite weiter durchsuchen oder ein anderes verfügbares SearXNG-Subtool verwenden,
+eine zurückgegebene Playlist-Seite weiter durchsuchen oder ein anderes verfügbares SearXNG-Untertool verwenden,
 um die direkte Stream-URL des Senders zu erhalten.
 
 Gehen Sie in den **MCP-Einstellungen** von CairnMark wie folgt vor:
@@ -256,8 +255,8 @@ Gehen Sie in den **MCP-Einstellungen** von CairnMark wie folgt vor:
    alle für die angeforderte Kategorie aktivierten Suchmaschinen verwenden.
 4. Wählen Sie nach einem erfolgreichen Test optional mehrere konkrete Suchmaschinennamen aus. Das
    Feld unterstützt mehrere Werte und sendet die ausgewählten Werte als Liste.
-5. Behalten Sie **Antwortformat** für die Tool-Nutzung auf JSON bei, wählen Sie die gewünschte SafeSearch-Stufe
-   aus, speichern Sie das Modalfenster und stellen Sie sicher, dass die globale Tool-Nutzung aktiviert ist.
+5. Lassen Sie **Antwortformat** für die Tool-Nutzung auf JSON eingestellt, wählen Sie die gewünschte SafeSearch-Stufe
+   aus, speichern Sie den Dialog und stellen Sie sicher, dass die globale Tool-Nutzung aktiviert ist.
 
 Beispiel für eine Videoanfrage:
 
@@ -276,7 +275,7 @@ Beispiel für eine Musiksuchanfrage:
 > 
 > <img src="./tools/tool-example-07.jpg" width="600px" alt="MCP tool example">
 
-Beispiel für eine Radioanfrage:
+Beispiel für eine Radiosuche:
 
 > Use SearXNG and Radio Browser to find five working hard-rock radio stations.
 > Return station name, codec, bitrate, source page, and the direct stream URL in
@@ -284,11 +283,11 @@ Beispiel für eine Radioanfrage:
 > 
 > <img src="./tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
 
-CairnMark wandelt erkannte Direkt-Stream-Links in Audio-Steuerelemente mit verzögertem Laden um. Ein
-einfacher Direktlink wird anhand einer gängigen Audio-Dateiendung oder anhand einer expliziten
+CairnMark wandelt erkannte direkte Stream-Links in Audio-Player mit verzögertem Laden (Lazy Loading) um. Ein
+einfacher Direktlink wird anhand einer gängigen Audio-Dateiendung oder anhand einer ausdrücklichen
 Bezeichnung wie **Stream-URL** erkannt; Playlist-Seiten und gewöhnliche Website-Links bleiben
-Links. URLs von YouTube- und Vimeo-Videoseiten werden zu eingebetteten Playern. Andere Videoanbieter
-bleiben externe Links, sofern sie keine unterstützte Direkt-Medien-URL
+normale Links. URLs von YouTube- und Vimeo-Videoseiten werden zu eingebetteten Playern. Andere Videoanbieter
+bleiben externe Links, sofern sie keine unterstützte direkte Medien-URL
 zurückgeben.
 
 ## 5. Die beiden CairnMark-Verbindungstypen verstehen
@@ -301,10 +300,10 @@ CairnMark kann denselben MCP-Dienst über zwei unabhängige Anbieter anzeigen:
 - **Benutzerdefinierte** Tools werden in `services/mcp.json` deklariert und von CairnMark gestartet oder
   verwaltet.
 
-Beide Einträge können parallel vorhanden sein und haben jeweils eigene gespeicherte Einstellungen. Der Tooltip auf der Hauptseite
+Beide Einträge können parallel vorhanden sein und haben jeweils eigene gespeicherte Einstellungen. Der Tooltip auf der Startseite
 kennzeichnet sie als `[Anbieter]::[Dienst]`, zum Beispiel
-`llama.cpp::searxng` und `custom::searxng`. Ändern Sie den Eintrag, der dem
-Anbieter entspricht, den Sie verwenden möchten.
+`llama.cpp::searxng` und `custom::searxng`. Bearbeiten Sie den Eintrag des
+Anbieters, den Sie verwenden möchten.
 
 ## 6. Empfohlene CairnMark-SearXNG-Einstellungen
 
@@ -313,31 +312,31 @@ in den **MCP-Einstellungen**:
 
 1. Stellen Sie **Endpunktadresse und Port** auf `http://127.0.0.1:8888` ein.
 2. Wählen Sie **Zugang testen** und vergewissern Sie sich, dass der Endpunkt online ist.
-3. Verwenden Sie für normale Suchanfragen Seite `1`.
+3. Verwenden Sie für normale Suchanfragen die Ergebnisseite `1`.
 4. Wählen Sie **Jederzeit**, sofern für die Anfrage kein Datumsbereich erforderlich ist.
 5. Setzen Sie SafeSearch auf `0` (uneingeschränkt/aus), sofern dies für Ihren Anwendungsfall angemessen ist.
 6. Lassen Sie die Suchmaschinenauswahl zunächst leer. Eine leere Auswahl ermöglicht es SearXNG,
    die in der aktiven Konfiguration aktivierten Suchmaschinen zu verwenden. Wählen Sie Suchmaschinen erst aus,
    nachdem Sie deren genaue Namen und Verfügbarkeit überprüft haben.
 7. Aktivieren Sie den Schalter für den Hauptdienst und nur die Untertools, die das Modell benötigt, wie
-   beispielsweise `search`. Speichern Sie die Einstellungen im Dialogfenster.
-8. Klicken Sie mit der rechten Maustaste auf das Tool-Symbol auf der Hauptseite und aktivieren Sie die globale Tool-Nutzung. Das Symbol
+   beispielsweise `search`. Speichern Sie die Einstellungen im Dialog.
+8. Klicken Sie mit der rechten Maustaste auf das Tool-Symbol auf der Startseite und aktivieren Sie die globale Tool-Nutzung. Das Symbol
    bleibt auch dann anklickbar, wenn die Tool-Ausführung global deaktiviert ist.
 
 Wenn ein Einstellungsfeld mehrere Werte unterstützt, sendet CairnMark die ausgewählten
-Werte als Liste. Durch die Auswahl mehrerer Suchmaschinen werden diese nicht in SearXNG installiert oder aktiviert. Sie beschränkt lediglich eine Anfrage auf Suchmaschinen, die auf dem Server bereits verfügbar sind.
+Werte als Liste. Durch die Auswahl mehrerer Suchmaschinen werden diese nicht in SearXNG installiert oder aktiviert. Die Auswahl beschränkt lediglich eine Anfrage auf Suchmaschinen, die auf dem Server bereits verfügbar sind.
 
 Verwenden Sie **Statusprüfung**, um Endpunktprüfungen zu wiederholen, ohne alle MCP-Tools erneut erkennen zu müssen. Verwenden Sie **Aktualisieren**, wenn Dienste oder Untertools hinzugefügt, entfernt oder
 umbenannt wurden; dadurch werden die zwischengespeicherten Metadaten der benutzerdefinierten Tools in `instance/tools.db` aktualisiert.
 
-## 7. Verwendung des Testtools im Chat
+## 7. Test im Chat
 
 Versuchen Sie nach dem Speichern der Konfiguration Folgendes:
 
 > Verwenden Sie das SearXNG-Suchtool, um den aktuellen Sänger von Axel Rudi Pell zu finden.
-> Fügen Sie die Ergebnis-URLs ein.
+> Geben Sie die Ergebnis-URLs an.
 
-Während der Ausführung zeigt die Chatblase des Assistenten den Anbieter, das Tool und
+Während der Ausführung zeigt die Nachrichtenblase des Assistenten den Anbieter, das Tool und
 den jeweiligen Tool-Aufruf an. Die in der endgültigen Antwort ausgegebenen URLs werden als Links dargestellt.
 
 ## Fehlerbehebung
@@ -352,17 +351,17 @@ erfolgreichen Anfrage gesperrt werden.
 ### Die allgemeine Suche funktioniert, aber die Bildersuche liefert keine Ergebnisse
 
 - Fragen Sie die Kategorie `images` direkt ab, wie oben gezeigt.
-- Vergewissern Sie sich, dass die aktive `settings.yml` mindestens eine Bildsuchmaschine enthält, nicht
+- Vergewissern Sie sich, dass die aktive `settings.yml` mindestens eine Bildersuchmaschine enthält, nicht
   nur die gleichnamige Suchmaschine für die allgemeine Suche.
 - Überprüfen Sie `unresponsive_engines` auf Fehler wie „Zugriff verweigert“, „Sperrung“, „Zeitüberschreitung“ oder
   „Ratenbegrenzung“.
 - Lassen Sie die Suchmaschinenauswahl in CairnMark leer, bis die standardmäßige Bildsuche
   des Servers funktioniert. Schränken Sie die Auswahl dann ausschließlich auf exakte Namen ein, die über `/config` verfügbar sind.
-- Probieren Sie mehr als eine funktionierende Bild-Engine aus. Öffentliche Engines können automatisierte
+- Probieren Sie mehr als eine funktionierende Bildersuchmaschine aus. Öffentliche Suchmaschinen können automatisierte
   Anfragen unabhängig voneinander ablehnen.
 
 Eine Bild-URL, die durch ein CAPTCHA, ein ablaufendes Token, eine Hotlink-Sperre oder
-eine Anmeldepflicht geschützt ist, kann zwar in den Suchergebnissen erscheinen, sich aber dennoch nicht in der Chatblase laden lassen. Dies
+eine Anmeldepflicht geschützt ist, kann zwar in den Suchergebnissen erscheinen, sich aber dennoch nicht in der Nachrichtenblase laden lassen. Dies
 ist eine Einschränkung der Quellseite und kein MCP-Verbindungsfehler.
 
 ### Die allgemeine Suche funktioniert, aber die Audio- oder Videosuche liefert keine Ergebnisse
@@ -372,25 +371,25 @@ ist eine Einschränkung der Quellseite und kein MCP-Verbindungsfehler.
   Kategorie bedienen; eine ähnlich benannte allgemeine Suchmaschine ist nicht gleichwertig.
 - Überprüfen Sie `unresponsive_engines` und entfernen oder ersetzen Sie Suchmaschinen, die blockiert,
   gesperrt, durch Ratenbegrenzungen eingeschränkt oder von der installierten Version nicht unterstützt werden.
-- Lassen Sie die Suchmaschinenauswahl von CairnMark leer, bis die entsprechende direkte
+- Lassen Sie die Suchmaschinenauswahl in CairnMark leer, bis die entsprechende direkte
   SearXNG-Kategorie funktioniert. Wählen Sie dann nur die genauen Namen aus, die über `/config` verfügbar sind.
 - Vergewissern Sie sich, dass das passende MCP-Untertool für die Musik- oder Videosuche, dessen übergeordneter
   Dienst und die globale Tool-Nutzung alle aktiviert sind.
 
 Wenn Ergebnisse angezeigt werden, aber kein Player erscheint, prüfen Sie die zurückgegebene URL. Suchseiten,
 Playlist-Übersichtsseiten und nicht unterstützte Video-Hosts bleiben normale Links.
-Fordern Sie vom Modell eine direkte Stream-URL oder eine direkte YouTube-/Vimeo-Wiedergabe-URL an und
-verlangen Sie, dass es keine nicht verfügbaren Medienlinks erfindet.
+Bitten Sie das Modell um eine direkte Stream-URL oder eine direkte YouTube-/Vimeo-Wiedergabe-URL und
+weisen Sie es an, keine nicht vorhandenen Medienlinks zu erfinden.
 
 ### Direkte Anfragen funktionieren, aber CairnMark liefert keine Ergebnisse
 
 - Vergewissern Sie sich, dass der richtige Anbieter-Eintrag aktiviert ist: `llama.cpp::searxng` und
   `custom::searxng` verfügen über unabhängige Einstellungen.
-- Löschen Sie die Liste der ausgewählten Suchmaschinen und speichern Sie die Einstellungen, damit der Server die aktivierten
-  Standardeinstellungen verwenden kann.
-- Vergewissern Sie sich, dass das Untertool `search` und der zugehörige Service-Schalter aktiviert sind.
+- Löschen Sie die Liste der ausgewählten Suchmaschinen und speichern Sie die Einstellungen, damit der Server seine standardmäßig aktivierten
+  Suchmaschinen verwenden kann.
+- Vergewissern Sie sich, dass das Untertool `search` und der zugehörige Dienstschalter aktiviert sind.
 - Vergewissern Sie sich, dass die globale Tool-Nutzung über das Kontextmenü des Tool-Symbols aktiviert ist.
-- Führen Sie **Statusprüfung** durch und verwenden Sie anschließend **Aktualisieren**, falls sich die Service-Definition oder die
+- Führen Sie **Statusprüfung** durch und verwenden Sie anschließend **Aktualisieren**, falls sich die Dienstdefinition oder die
   verfügbaren Tools geändert haben.
 
 ### Eine Suchmaschine erscheint in der Einrichtungsliste, funktioniert aber nicht
@@ -400,7 +399,7 @@ derzeit nicht bereitstellt oder zulässt. Maßgeblich ist die Konfiguration des 
 `/config`-Antwort oder das Tool zur Auflistung der Suchmaschinen des MCP-Dienstes und aktualisieren Sie anschließend die
 Auswahl oder die SearXNG-Konfiguration.
 
-### Formatvorgaben
+### Hinweise zu Antwortformaten
 
 SearXNG stellt üblicherweise `json`, `csv` und `rss` als maschinenlesbare Antwortformate
 zur Verfügung, zusätzlich zur HTML-Oberfläche. Ein MCP-Server kann ein
