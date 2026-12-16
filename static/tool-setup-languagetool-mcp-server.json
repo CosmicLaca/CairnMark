@@ -6,6 +6,20 @@
     "required": true,
     "runtime_env": "LANGUAGETOOL_URL"
   },
+  "username": {
+    "name": "Username (optional, for official API)",
+    "type": "text",
+    "default": "",
+    "required": false,
+    "runtime_env": "LT_USERNAME"
+  },
+  "api_key": {
+    "name": "API key (optional, for official API)",
+    "type": "password",
+    "default": "",
+    "required": false,
+    "runtime_env": "LT_API_KEY"
+  },
   "character_limit": {
     "name": "Maximum text length",
     "type": "integer",

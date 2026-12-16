@@ -8480,6 +8480,9 @@
     const ltMotherTongue = document.querySelector('[data-lt-setting="mother_tongue"]');
 
     const ltDefaultSettings = () => ({
+        endpoint_url: "http://127.0.0.1:8081/v2",
+        username: "",
+        access_token: "",
         mother_tongue: "",
         preferred_variants: "",
         enabled_rules: "",
@@ -8586,6 +8589,9 @@
 
     const saveLtSettings = async () => {
         const settings = readLtSettingsModal();
+        if (!String(settings.endpoint_url || "").trim()) {
+            throw new Error("Endpoint URL is required.");
+        }
         const response = await api.json("/chat/languagetool_settings", {
             method: "POST",
             body: settings,

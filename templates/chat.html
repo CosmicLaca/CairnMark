@@ -1637,6 +1637,34 @@
       <section class="chat-tag-card">
         <div class="chat-tag-card-header">
           <div>
+            <h3 class="chat-tag-card-title">API access</h3>
+            <p class="chat-tag-card-desc">Connection used by the app for grammar checks. Independent from MCP tool settings.</p>
+          </div>
+        </div>
+        <div class="chat-tag-card-body">
+          <div class="field-group">
+            <label for="lt-endpoint-url">Endpoint URL <span class="chat-lt-required">*</span></label>
+            <input type="url" id="lt-endpoint-url" class="chat-search-input chat-tag-full" data-lt-setting="endpoint_url" placeholder="http://127.0.0.1:8081/v2" required>
+            <span class="field-hint">LanguageTool API base URL (for example local server or official API endpoint).</span>
+          </div>
+
+          <div class="field-group">
+            <label for="lt-username">Username (optional)</label>
+            <input type="text" id="lt-username" class="chat-search-input chat-tag-full" data-lt-setting="username" placeholder="" autocomplete="off">
+            <span class="field-hint">Only for official LanguageTool API account access. Leave empty for local/self-hosted.</span>
+          </div>
+
+          <div class="field-group">
+            <label for="lt-access-token">Access token (optional)</label>
+            <input type="password" id="lt-access-token" class="chat-search-input chat-tag-full" data-lt-setting="access_token" placeholder="" autocomplete="off">
+            <span class="field-hint">Only for official LanguageTool API. Leave empty for local/self-hosted.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="chat-tag-card">
+        <div class="chat-tag-card-header">
+          <div>
             <h3 class="chat-tag-card-title">Request parameters</h3>
             <p class="chat-tag-card-desc">Defaults are optimized for technical Markdown/text.</p>
           </div>

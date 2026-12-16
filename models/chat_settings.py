@@ -124,6 +124,9 @@ CREATE TABLE IF NOT EXISTS mineru_settings (
 
 CREATE TABLE IF NOT EXISTS languagetool_settings (
     id INTEGER PRIMARY KEY CHECK (id = 1),
+    endpoint_url TEXT NOT NULL DEFAULT 'http://127.0.0.1:8081/v2',
+    username TEXT NOT NULL DEFAULT '',
+    access_token TEXT NOT NULL DEFAULT '',
     mother_tongue TEXT NOT NULL DEFAULT '',
     preferred_variants TEXT NOT NULL DEFAULT '',
     enabled_rules TEXT NOT NULL DEFAULT '',
@@ -313,6 +316,9 @@ _SETTING_GROUPS = {
     "languagetool": {
         "table": "languagetool_settings",
         "columns": (
+            "endpoint_url",
+            "username",
+            "access_token",
             "mother_tongue",
             "preferred_variants",
             "enabled_rules",
@@ -324,6 +330,9 @@ _SETTING_GROUPS = {
             "level",
         ),
         "defaults": {
+            "endpoint_url": "http://127.0.0.1:8081/v2",
+            "username": "",
+            "access_token": "",
             "mother_tongue": "",
             "preferred_variants": "",
             "enabled_rules": "",
@@ -335,6 +344,9 @@ _SETTING_GROUPS = {
             "level": "default",
         },
         "text": {
+            "endpoint_url",
+            "username",
+            "access_token",
             "mother_tongue",
             "preferred_variants",
             "enabled_rules",
@@ -495,6 +507,29 @@ class ChatSettingsRepository:
         )
         return saved
 
+    def _ensure_group_columns(self, spec):
+        """Add missing columns declared by a settings group spec."""
+        table = spec["table"]
+        if not self.store.path().exists():
+            return
+        rows = self.store.fetch(f"PRAGMA table_info({table})")
+        existing = {row[1] for row in rows}
+        if not existing:
+            return
+        for column in spec["columns"]:
+            if column in existing:
+                continue
+            default = spec["defaults"].get(column, "")
+            if isinstance(default, bool):
+                default_sql = "1" if default else "0"
+            elif isinstance(default, (int, float)):
+                default_sql = str(default)
+            else:
+                default_sql = "'" + str(default).replace("'", "''") + "'"
+            self.store.execute(
+                f"ALTER TABLE {table} ADD COLUMN {column} DEFAULT {default_sql}"
+            )
+
     def group(self, name, updates=_UNSET):
         """Read or partially update a declared singleton settings group."""
         try:
@@ -502,6 +537,7 @@ class ChatSettingsRepository:
         except KeyError as error:
             raise KeyError(f"Unsupported chat settings group: {name}") from error
 
+        self._ensure_group_columns(spec)
         columns = spec["columns"]
         row = None
         if self.store.path().exists():

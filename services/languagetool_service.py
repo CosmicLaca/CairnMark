@@ -155,6 +155,9 @@ def check_text(endpoint, language, text, timeout_ms=30000, *, use_annotation=Tru
         "enabled_only": "enabledOnly",
         "level": "level",
         "dicts": "dicts",
+        "username": "username",
+        "access_token": "apiKey",
+        "api_key": "apiKey",
     }
     for source_key, param_name in allowed.items():
         value = settings.get(source_key)

@@ -2584,6 +2584,9 @@ class ChatController:
     def languagetool_settings(self):
         """Get or save LanguageTool request settings."""
         defaults = {
+            "endpoint_url": "http://127.0.0.1:8081/v2",
+            "username": "",
+            "access_token": "",
             "mother_tongue": "",
             "preferred_variants": "",
             "enabled_rules": "",
@@ -2601,9 +2604,11 @@ class ChatController:
         updates = {}
         for key in defaults:
             value = data.get(key, defaults[key])
-            if key == "level":
+            if key == "endpoint_url":
+                value = str(value or "").strip().rstrip("/") or defaults["endpoint_url"]
+            elif key == "level":
                 value = "picky" if str(value).strip().lower() == "picky" else "default"
-            elif key == "enabledOnly":
+            elif key == "enabled_only":
                 normalized = str(value).strip().lower()
                 value = normalized if normalized in {"", "true", "false"} else ""
             else:
@@ -2614,35 +2619,26 @@ class ChatController:
 
     def languagetool_languages(self):
         """Return LanguageTool languages when the configured API is online."""
-        settings = {}
-        for record in self.mcp_settings.all():
-            if (
-                record.get("source") == "external"
-                and record.get("service") == "languagetool-mcp-server"
-            ):
-                candidate = record.get("settings")
-                if isinstance(candidate, dict):
-                    settings = candidate
-                break
+        lt_settings = CHAT_SETTINGS.group("languagetool")
         endpoint = str(
-            settings.get("endpoint") or "http://127.0.0.1:8081/v2"
+            lt_settings.get("endpoint_url") or "http://127.0.0.1:8081/v2"
         ).strip().rstrip("/")
         parsed = urllib.parse.urlsplit(endpoint)
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             return jsonify({"online": False, "languages": []})
+        params = {}
+        username = str(lt_settings.get("username") or "").strip()
+        access_token = str(lt_settings.get("access_token") or "").strip()
+        if username:
+            params["username"] = username
+        if access_token:
+            params["apiKey"] = access_token
+        url = f"{endpoint}/languages"
+        if params:
+            url = f"{url}?{urllib.parse.urlencode(params)}"
+        request_obj = urllib.request.Request(url, headers={"Accept": "application/json"})
         try:
-            timeout_ms = max(250, min(int(settings.get("timeout_ms", 3000)), 5000))
-        except (TypeError, ValueError):
-            timeout_ms = 3000
-        request_obj = urllib.request.Request(
-            f"{endpoint}/languages",
-            headers={"Accept": "application/json"},
-        )
-        try:
-            with urllib.request.urlopen(
-                request_obj,
-                timeout=timeout_ms / 1000,
-            ) as response:
+            with urllib.request.urlopen(request_obj, timeout=3) as response:
                 payload = json.loads(response.read().decode("utf-8"))
         except (OSError, TimeoutError, urllib.error.URLError, ValueError, json.JSONDecodeError):
             return jsonify({"online": False, "languages": []})
@@ -2651,9 +2647,7 @@ class ChatController:
             for item in payload:
                 if not isinstance(item, dict):
                     continue
-                code = str(
-                    item.get("longCode") or item.get("code") or ""
-                ).strip()
+                code = str(item.get("longCode") or item.get("code") or "").strip()
                 name = str(item.get("name") or code).strip()
                 if code:
                     languages.append({"code": code, "name": name})
@@ -3297,38 +3291,12 @@ class ChatController:
         if extension not in {".txt", ".md"}:
             return jsonify({"error": "Only .txt and .md files are supported."}), 400
 
-        settings = {}
-        for record in self.mcp_settings.all():
-            if (
-                record.get("source") == "external"
-                and record.get("service") == "languagetool-mcp-server"
-            ):
-                candidate = record.get("settings")
-                if isinstance(candidate, dict):
-                    settings = candidate
-                break
+        lt_settings = CHAT_SETTINGS.group("languagetool")
         endpoint = str(
-            settings.get("endpoint") or "http://127.0.0.1:8081/v2"
+            lt_settings.get("endpoint_url") or "http://127.0.0.1:8081/v2"
         ).strip().rstrip("/")
-        try:
-            timeout_ms = max(1000, min(int(settings.get("timeout_ms", 30000)), 120000))
-        except (TypeError, ValueError):
-            timeout_ms = 30000
+        timeout_ms = 30000
 
-        lt_settings = CHAT_SETTINGS.group(
-            "languagetool",
-            {
-                "mother_tongue": "",
-                "preferred_variants": "",
-                "enabled_rules": "",
-                "disabled_rules": "",
-                "enabled_categories": "",
-                "disabled_categories": "TYPOS",
-                "enabled_only": "",
-                "dicts": "",
-                "level": "default",
-            },
-        )
         requested_level = str(data.get("level") or "").strip().lower()
         if requested_level in {"default", "picky"}:
             lt_settings["level"] = requested_level

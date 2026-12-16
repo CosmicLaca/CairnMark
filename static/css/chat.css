@@ -6453,3 +6453,9 @@
     border-color: #b04a39;
     background: #b04a39;
 }
+
+
+.chat-lt-required {
+  color: #c0392b;
+  font-weight: 700;
+}
