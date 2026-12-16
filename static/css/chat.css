@@ -6476,8 +6476,36 @@
 }
 .chat-translation-langs {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 10px 14px;
+  align-items: end;
+}
+.chat-translation-swap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 2px;
+}
+.chat-translation-swap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--border-color, #cfcfcf);
+  border-radius: 8px;
+  background: var(--panel-bg, #fff);
+  color: inherit;
+  cursor: pointer;
+}
+.chat-translation-swap-btn:hover {
+  background: var(--hover-bg, rgba(0,0,0,0.05));
+}
+.chat-translation-swap-btn img {
+  width: 20px;
+  height: 20px;
+  display: block;
 }
 .chat-translation-lang label {
   display: block;
@@ -6490,6 +6518,7 @@
 }
 @media (max-width: 700px) {
   .chat-translation-langs { grid-template-columns: 1fr; }
+  .chat-translation-swap { justify-content: flex-start; padding-bottom: 0; }
 }
 
 

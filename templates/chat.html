@@ -492,6 +492,11 @@
             <label for="chat-translation-source">Source language</label>
             <select id="chat-translation-source" class="chat-search-select" data-chat-translation-source></select>
           </div>
+          <div class="chat-translation-swap">
+            <button type="button" class="chat-translation-swap-btn" data-chat-translation-swap title="Swap source and target languages" aria-label="Swap source and target languages">
+              <img src="{{ url_for('static', filename='icons/swap-horizontal.svg') }}" alt="" aria-hidden="true" draggable="false">
+            </button>
+          </div>
           <div class="chat-translation-lang">
             <label for="chat-translation-target">Target language</label>
             <select id="chat-translation-target" class="chat-search-select" data-chat-translation-target></select>

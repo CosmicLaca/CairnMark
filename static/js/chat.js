@@ -9855,6 +9855,7 @@
     const translationPanel = document.querySelector("[data-chat-translation-panel]");
     const translationSource = document.querySelector("[data-chat-translation-source]");
     const translationTarget = document.querySelector("[data-chat-translation-target]");
+    const translationSwapBtn = document.querySelector("[data-chat-translation-swap]");
     const translationLangCache = new Map();
     const TRANSLATION_LANGS_STORAGE_KEY = "cairnmark.chat.translationLangs";
 
@@ -9940,6 +9941,13 @@
         populateTranslationSelect(translationSource, languages, [savedLangs.source_lang_code, "en", "en-US", "en-GB"]);
         populateTranslationSelect(translationTarget, languages, [savedLangs.target_lang_code, "de-DE", "de", "en"]);
     };
+
+    translationSwapBtn?.addEventListener("click", () => {
+        if (!translationSource || !translationTarget) return;
+        const sourceValue = translationSource.value;
+        translationSource.value = translationTarget.value;
+        translationTarget.value = sourceValue;
+    });
 
     modelSelect?.addEventListener("change", () => { void syncTranslationPanel(); });
     void syncTranslationPanel();
