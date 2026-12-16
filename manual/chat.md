@@ -396,7 +396,28 @@ Media preference switches are saved separately. Cancelling the parameter modal d
 <img src="./chat/media-03.jpg" width="70%" alt="Audio file attached to a chat message">
 <img src="./chat/media-03a.jpg" width="70%" alt="Model's analysis of the attached audio">
 
-### 5.2 Chat attachments accordion
+### 5.2 Grammar check (LanguageTool)
+
+When a `.txt` or `.md` file is attached and the configured LanguageTool endpoint is reachable, a **Grammar check** selector appears near the attachment controls.
+
+- **None** (default): no grammar check.
+- **Auto**: detect the language automatically.
+- **Language code**: check using the selected language.
+
+<img src="./chat/language-tool01.jpg" width="40%" alt="Language tool">
+
+Use the **Level** switch for stricter checking (`picky`). Leave it off for normal checking, which is usually better for technical text.
+
+Click the gear button to open **LanguageTool settings**:
+
+- **API access**: set the **Endpoint URL** (required). **Username** and **Access token** are optional and only needed for an official LanguageTool API account. Saved settings are used the next time you open or run a grammar check.
+- **Request parameters**: optional checks such as **Mother tongue**, **Preferred variants**, **Disabled/Enabled categories**, **Disabled/Enabled rules**, **Enabled only**, and **Dictionary**. For technical manuals, keeping `TYPOS` disabled can reduce false positives on product names and code-like terms.
+
+<img src="./chat/language-tool02.jpg" width="50%" alt="Language tool">
+
+When a language other than **None** is selected, the attached text/Markdown file is checked before sending. The corrected text is used for the request, and the corrected file is saved and offered as a downloadable document in the answer.
+
+### 5.3 Chat attachments accordion
 
 When the active tab contains files or links, a collapsed **Chat attachments** row appears above the conversation. It lists **Images**, **Audios**, **Videos**, **Documents**, and **External links**.
 
