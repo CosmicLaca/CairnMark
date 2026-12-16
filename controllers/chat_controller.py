@@ -690,6 +690,9 @@ class ChatController:
     def send(self):
         self._bind_request_tab()
         self.media.ensure_backfilled(self.history)
+        translation_mode = False
+        translation_source = ""
+        translation_target = ""
         try:
             chat_request = self._parse_request()
         except ValueError as error:
@@ -912,6 +915,11 @@ class ChatController:
             )
             payload["local_attachments"] = self._active_attachments()
             payload["messages"] = self._public_messages()
+            if translation_mode:
+                payload["translation"] = {
+                    "source_lang_code": translation_source,
+                    "target_lang_code": translation_target,
+                }
             return jsonify(payload), 502
 
         allows_tools = getattr(tool_service, "request_allows_tools", None)
@@ -1025,6 +1033,11 @@ class ChatController:
                 )
                 payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self._public_messages()
+                if translation_mode:
+                    payload["translation"] = {
+                        "source_lang_code": translation_source,
+                        "target_lang_code": translation_target,
+                    }
                 return jsonify(payload), 422
             except Exception as error:
                 current_app.logger.exception(
@@ -1046,6 +1059,11 @@ class ChatController:
                 )
                 payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self._public_messages()
+                if translation_mode:
+                    payload["translation"] = {
+                        "source_lang_code": translation_source,
+                        "target_lang_code": translation_target,
+                    }
                 return jsonify(payload), 502
             elapsed = round(time.monotonic() - started, 2)
             response_guard = inspect_model_response(
@@ -1072,6 +1090,11 @@ class ChatController:
                 payload["response_guard"] = response_guard
                 payload["local_attachments"] = self._active_attachments()
                 payload["messages"] = self._public_messages()
+                if translation_mode:
+                    payload["translation"] = {
+                        "source_lang_code": translation_source,
+                        "target_lang_code": translation_target,
+                    }
                 return jsonify(payload), 422
             generated_documents = self._merge_generated_documents(
                 self._requested_generated_documents(request.get_json(silent=True) or {}),
@@ -1144,6 +1167,11 @@ class ChatController:
             payload["message_id"] = assistant_id
             payload["user_message_id"] = user_message_id
             payload["messages"] = self._public_messages()
+            if translation_mode:
+                payload["translation"] = {
+                    "source_lang_code": translation_source,
+                    "target_lang_code": translation_target,
+                }
             if speed:
                 payload.update(speed)
             payload.update(self._model_quality_stats(provider, model))
@@ -1154,98 +1182,127 @@ class ChatController:
             started = time.monotonic()
             usage = {"prompt_tokens": 0, "completion_tokens": 0}
             response_text = ""
-            request_body = {"model": model, "messages": messages}
+            req_messages = messages
+            if translation_mode:
+                req_messages = [
+                    {
+                        "role": "user",
+                        "content": [
+                            {
+                                "type": "text",
+                                "source_lang_code": translation_source,
+                                "target_lang_code": translation_target,
+                                "text": chat_request.user_message,
+                            }
+                        ],
+                    }
+                ]
+            request_body = {"model": model, "messages": req_messages}
             used_tools = []
             transcript = []
             try:
-                if needs_conversion:
-                    status = {
-                        "type": "status",
-                        "text": "Converting attachment…",
-                    }
-                    yield f"data: {json.dumps(status)}\n\n"
                 if translation_mode:
-                    messages = [
-                        {
-                            "role": "user",
-                            "content": [
-                                {
-                                    "type": "text",
-                                    "source_lang_code": translation_source,
-                                    "target_lang_code": translation_target,
-                                    "text": chat_request.user_message,
-                                }
-                            ],
-                        }
-                    ]
-                    request_body = {"model": model, "messages": messages}
-                plan = self.requests.attachment_plan(
-                    chat_request.attachments,
-                    messages,
-                    fps=chat_request.video_fps,
-                )
-                if needs_conversion:
-                    status = {"type": "status", "text": "thinking…"}
-                    yield f"data: {json.dumps(status)}\n\n"
-                request_body = self.requests.request_body(
-                    provider,
-                    model,
-                    plan,
-                    request_parameters,
-                    chat_request.extra_parameters,
-                    documents=chat_request.documents,
-                )
-                if tool_bindings:
-                    transcript = []
-                    for tool_event in self.requests.iter_complete_with_tools(
-                        tool_service,
-                        tool_bindings,
-                        provider,
-                        model,
-                        plan,
-                        request_parameters,
-                        chat_request.extra_parameters,
-                        documents=chat_request.documents,
-                    ):
-                        if tool_event.get("type") == "status":
-                            yield f"data: {json.dumps(tool_event)}\n\n"
-                            continue
-                        response_text = tool_event["response"]
-                        usage = tool_event["usage"]
-                        transcript = tool_event["transcript"]
-                    used_tools = ChatToolService.transcript_metadata(
-                        tool_bindings,
-                        transcript,
-                        request_body,
-                    )
-                    if response_text:
-                        yield f"data: {json.dumps({'type': 'chunk', 'text': response_text})}\n\n"
-                    yield f"data: {json.dumps({'type': 'done', 'usage': usage})}\n\n"
-                elif plan.split:
-                    response_text, usage = self.requests.complete(
-                        provider,
-                        model,
-                        plan,
-                        request_parameters,
-                        chat_request.extra_parameters,
-                        documents=chat_request.documents,
-                    )
-                else:
                     for event in self.service.chat_completion_with_params_stream(
                         provider,
                         model,
-                        plan.primary_messages,
+                        req_messages,
                         **request_parameters,
                         extra_parameters=chat_request.extra_parameters,
-                        attachments=plan.primary_attachments,
-                        documents=chat_request.documents,
+                        attachments=None,
+                        documents=None,
                     ):
                         if event.get("type") == "chunk":
                             response_text += event.get("text", "")
                             yield f"data: {json.dumps(event)}\n\n"
                         elif event.get("type") == "done":
                             usage = event.get("usage", usage) or usage
+                            event["translation"] = {
+                                "source_lang_code": translation_source,
+                                "target_lang_code": translation_target,
+                            }
                             yield f"data: {json.dumps(event)}\n\n"
+                    plan = None
+                else:
+                    if needs_conversion:
+                        status = {
+                            "type": "status",
+                            "text": "Converting attachment…",
+                        }
+                        yield f"data: {json.dumps(status)}\n\n"
+                    plan = self.requests.attachment_plan(
+                        chat_request.attachments,
+                        req_messages,
+                        fps=chat_request.video_fps,
+                    )
+                    if needs_conversion:
+                        status = {"type": "status", "text": "thinking…"}
+                        yield f"data: {json.dumps(status)}\n\n"
+                    request_body = self.requests.request_body(
+                        provider,
+                        model,
+                        plan,
+                        request_parameters,
+                        chat_request.extra_parameters,
+                        documents=chat_request.documents,
+                    )
+                if not translation_mode:
+                    if tool_bindings:
+                        transcript = []
+                        for tool_event in self.requests.iter_complete_with_tools(
+                            tool_service,
+                            tool_bindings,
+                            provider,
+                            model,
+                            plan,
+                            request_parameters,
+                            chat_request.extra_parameters,
+                            documents=chat_request.documents,
+                        ):
+                            if tool_event.get("type") == "status":
+                                yield f"data: {json.dumps(tool_event)}\n\n"
+                                continue
+                            response_text = tool_event["response"]
+                            usage = tool_event["usage"]
+                            transcript = tool_event["transcript"]
+                        used_tools = ChatToolService.transcript_metadata(
+                            tool_bindings,
+                            transcript,
+                            request_body,
+                        )
+                        if response_text:
+                            yield f"data: {json.dumps({'type': 'chunk', 'text': response_text})}\n\n"
+                        done_payload = {'type': 'done', 'usage': usage}
+                        yield f"data: {json.dumps(done_payload)}\n\n"
+                    elif plan and plan.split:
+                        response_text, usage = self.requests.complete(
+                            provider,
+                            model,
+                            plan,
+                            request_parameters,
+                            chat_request.extra_parameters,
+                            documents=chat_request.documents,
+                        )
+                    elif plan is not None:
+                        for event in self.service.chat_completion_with_params_stream(
+                            provider,
+                            model,
+                            plan.primary_messages,
+                            **request_parameters,
+                            extra_parameters=chat_request.extra_parameters,
+                            attachments=plan.primary_attachments,
+                            documents=chat_request.documents,
+                        ):
+                            if event.get("type") == "chunk":
+                                response_text += event.get("text", "")
+                                yield f"data: {json.dumps(event)}\n\n"
+                            elif event.get("type") == "done":
+                                usage = event.get("usage", usage) or usage
+                                if translation_mode:
+                                    event["translation"] = {
+                                        "source_lang_code": translation_source,
+                                        "target_lang_code": translation_target,
+                                    }
+                                yield f"data: {json.dumps(event)}\n\n"
                 elapsed = round(time.monotonic() - started, 2)
                 generated_documents = self._merge_generated_documents(
                 self._requested_generated_documents(request.get_json(silent=True) or {}),
@@ -1295,6 +1352,11 @@ class ChatController:
                     payload["response_guard"] = response_guard
                     payload["local_attachments"] = self._active_attachments()
                     payload["messages"] = self._public_messages()
+                    if translation_mode:
+                        payload["translation"] = {
+                            "source_lang_code": translation_source,
+                            "target_lang_code": translation_target,
+                        }
                     yield f"data: {json.dumps(payload)}\n\n"
                     return
                 assistant_id = self.history.add(

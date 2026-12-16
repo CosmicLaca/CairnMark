@@ -3086,6 +3086,21 @@
                 metaSpan.textContent = `${time} sec, ${inTok}/${outTok}`;
                 metaRow.appendChild(metaSpan);
             }
+            if (meta.translation && meta.translation.source_lang_code && meta.translation.target_lang_code) {
+                const trBadge = document.createElement("span");
+                trBadge.className = "chat-translation-badge";
+                const trTitle = `Translation: ${meta.translation.source_lang_code} → ${meta.translation.target_lang_code}`;
+                trBadge.title = trTitle;
+                trBadge.dataset.tooltip = trTitle;
+                trBadge.setAttribute("aria-label", trTitle);
+                const trImg = document.createElement("img");
+                trImg.src = "/static/icons/support-translation.svg";
+                trImg.alt = "";
+                trImg.draggable = false;
+                trImg.setAttribute("aria-hidden", "true");
+                trBadge.appendChild(trImg);
+                metaRow.appendChild(trBadge);
+            }
             if (meta.saved_system_prompt_name) {
                 const nameSpan = document.createElement("span");
                 nameSpan.className = "chat-saved-prompt-name";
@@ -3458,6 +3473,7 @@
         reply_speed_tier: m.reply_speed_tier,
         reply_speed_fill: m.reply_speed_fill,
         reply_speed_tooltip: m.reply_speed_tooltip,
+        translation: m.translation || null,
         tags: m.tags || "",
         tag_status: m.tag_status || { state: m.tag_state || "no_tags", tags: m.tags || "" },
     });
