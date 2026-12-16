@@ -261,8 +261,8 @@ def apply_corrections(text, matches, *, markup_ranges=None):
         rule = match.get("rule") or {}
         category = str((rule.get("category") or {}).get("id") or "")
         rule_id = str(rule.get("id") or "")
-        # Preserve proper nouns / technical names in mixed-language docs.
-        if category == "TYPOS" and re.search(r"[A-Z]", source_chunk):
+        # Preserve technical identifiers/camelCase tokens.
+        if TECHNICAL_TOKEN_PATTERN.search(source_chunk):
             continue
         replacement = None
         if isinstance(options, list):
