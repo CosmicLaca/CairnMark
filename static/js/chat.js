@@ -3086,21 +3086,6 @@
                 metaSpan.textContent = `${time} sec, ${inTok}/${outTok}`;
                 metaRow.appendChild(metaSpan);
             }
-            if (meta.translation && meta.translation.source_lang_code && meta.translation.target_lang_code) {
-                const trBadge = document.createElement("span");
-                trBadge.className = "chat-translation-badge";
-                const trTitle = `Translation: ${meta.translation.source_lang_code} → ${meta.translation.target_lang_code}`;
-                trBadge.title = trTitle;
-                trBadge.dataset.tooltip = trTitle;
-                trBadge.setAttribute("aria-label", trTitle);
-                const trImg = document.createElement("img");
-                trImg.src = "/static/icons/support-translation.svg";
-                trImg.alt = "";
-                trImg.draggable = false;
-                trImg.setAttribute("aria-hidden", "true");
-                trBadge.appendChild(trImg);
-                metaRow.appendChild(trBadge);
-            }
             if (meta.saved_system_prompt_name) {
                 const nameSpan = document.createElement("span");
                 nameSpan.className = "chat-saved-prompt-name";
@@ -3132,6 +3117,37 @@
                 bodyImg.setAttribute("aria-hidden", "true");
                 bodyIcon.appendChild(bodyImg);
                 metaRow.appendChild(bodyIcon);
+
+                let translationMeta = meta.translation && meta.translation.source_lang_code && meta.translation.target_lang_code
+                    ? meta.translation
+                    : null;
+                if (!translationMeta) {
+                    try {
+                        const bodyObj = typeof meta.request_body === "string" ? JSON.parse(meta.request_body) : meta.request_body;
+                        const c0 = bodyObj?.messages?.[0]?.content?.[0];
+                        if (c0 && typeof c0 === "object" && c0.source_lang_code && c0.target_lang_code) {
+                            translationMeta = { source_lang_code: c0.source_lang_code, target_lang_code: c0.target_lang_code };
+                        }
+                    } catch (_error) {
+                        translationMeta = null;
+                    }
+                }
+                if (translationMeta) {
+                    const trBadge = document.createElement("span");
+                    trBadge.className = "chat-translation-badge";
+                    const trTitle = `Translation: ${translationMeta.source_lang_code} → ${translationMeta.target_lang_code}`;
+                    trBadge.title = trTitle;
+                    trBadge.dataset.tooltip = trTitle;
+                    trBadge.setAttribute("aria-label", trTitle);
+                    const trImg = document.createElement("img");
+                    trImg.src = "/static/icons/support-translation.svg";
+                    trImg.alt = "";
+                    trImg.draggable = false;
+                    trImg.setAttribute("aria-hidden", "true");
+                    trBadge.appendChild(trImg);
+                    metaRow.appendChild(trBadge);
+                }
+
                 appendLoraUsageIcon(metaRow, meta.request_body, bodyIcon);
             }
             if (meta.weighted_history_used === true) {
@@ -3814,6 +3830,7 @@
     const hasChatMessages = () => Boolean(activeChatHistory?.querySelector(".chat-message"));
 
     const handleSend = async () => {
+        saveTranslationLangs();
         const message = inputEl?.value?.trim() || "";
         if (!message) {
             window.alert("Enter request to the message input");
@@ -9839,6 +9856,29 @@
     const translationSource = document.querySelector("[data-chat-translation-source]");
     const translationTarget = document.querySelector("[data-chat-translation-target]");
     const translationLangCache = new Map();
+    const TRANSLATION_LANGS_STORAGE_KEY = "cairnmark.chat.translationLangs";
+
+    const readSavedTranslationLangs = () => {
+        try {
+            const raw = localStorage.getItem(TRANSLATION_LANGS_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : null;
+            return (parsed && typeof parsed === "object") ? parsed : {};
+        } catch (_error) {
+            return {};
+        }
+    };
+
+    const saveTranslationLangs = () => {
+        if (!selectedModelIsTranslation()) return;
+        try {
+            localStorage.setItem(TRANSLATION_LANGS_STORAGE_KEY, JSON.stringify({
+                source_lang_code: translationSource?.value || "",
+                target_lang_code: translationTarget?.value || "",
+            }));
+        } catch (_error) {
+            // Ignore storage errors.
+        }
+    };
 
     const getSelectedModelInfo = () => {
         const modelValue = modelSelect?.value || "";
@@ -9896,8 +9936,9 @@
                 languages = {};
             }
         }
-        populateTranslationSelect(translationSource, languages, ["en", "en-US", "en-GB"]);
-        populateTranslationSelect(translationTarget, languages, ["de-DE", "de", "en"]);
+        const savedLangs = readSavedTranslationLangs();
+        populateTranslationSelect(translationSource, languages, [savedLangs.source_lang_code, "en", "en-US", "en-GB"]);
+        populateTranslationSelect(translationTarget, languages, [savedLangs.target_lang_code, "de-DE", "de", "en"]);
     };
 
     modelSelect?.addEventListener("change", () => { void syncTranslationPanel(); });

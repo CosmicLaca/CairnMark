@@ -371,6 +371,13 @@
               <span class="chat-prompt-icon" data-action="request-body" data-request-body="{{ message.request_body|e }}" title="Show API request body">
                 <img src="{{ url_for('static', filename='icons/bubble-request-body.svg') }}" alt="" aria-hidden="true" draggable="false">
               </span>
+              {% set _rb = message.request_body|string %}
+              {% if message.translation or ('"source_lang_code"' in _rb and '"target_lang_code"' in _rb) %}
+              {% set _tr = message.translation if message.translation else none %}
+              <span class="chat-translation-badge" title="Translation{% if _tr %}: {{ _tr.source_lang_code }} → {{ _tr.target_lang_code }}{% endif %}" data-tooltip="Translation{% if _tr %}: {{ _tr.source_lang_code }} → {{ _tr.target_lang_code }}{% endif %}" aria-label="Translation{% if _tr %}: {{ _tr.source_lang_code }} → {{ _tr.target_lang_code }}{% endif %}">
+                <img src="{{ url_for('static', filename='icons/support-translation.svg') }}" alt="" aria-hidden="true" draggable="false">
+              </span>
+              {% endif %}
               {% endif %}
               {% if message.weighted_history_used %}
               <span class="chat-weighted-history-icon" title="Weighted history used" aria-label="Weighted history used">

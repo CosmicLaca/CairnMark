@@ -232,6 +232,9 @@ class ChatController:
                     entry["tag_status"] = message.get("tag_status") or self._tag_status(
                         message, tag_search_settings
                     )
+                    translation = self._translation_from_request_body(message)
+                    if translation:
+                        entry["translation"] = translation
                 messages.append(entry)
             chat_tabs.append({
                 **tab,
@@ -1967,6 +1970,30 @@ class ChatController:
             return {"tags": "", "has_tags": False, "has_embedding": False, "embedding_stale": False, "state": "no_tags"}
         return self._tag_status(message)
 
+    @staticmethod
+    def _translation_from_request_body(message):
+        raw = message.get("request_body")
+        if not raw:
+            return None
+        try:
+            body = json.loads(raw) if isinstance(raw, str) else raw
+        except Exception:
+            return None
+        messages = body.get("messages") if isinstance(body, dict) else None
+        if not isinstance(messages, list) or not messages:
+            return None
+        content = messages[0].get("content") if isinstance(messages[0], dict) else None
+        if not isinstance(content, list) or not content:
+            return None
+        first = content[0] if isinstance(content[0], dict) else None
+        if not isinstance(first, dict):
+            return None
+        source = str(first.get("source_lang_code") or "").strip()
+        target = str(first.get("target_lang_code") or "").strip()
+        if source and target:
+            return {"source_lang_code": source, "target_lang_code": target}
+        return None
+
     def _public_message(self, message, tag_settings=None):
         data = dict(message)
         raw_embedding = data.pop("tags_embedding", None)
@@ -1976,6 +2003,9 @@ class ChatController:
             else:
                 data["tag_status"] = self._tag_status(message, tag_settings)
             data["tags"] = str(message.get("tags") or "")
+            translation = self._translation_from_request_body(message)
+            if translation:
+                data["translation"] = translation
         return data
 
     def _public_messages(self, messages=None, tab_uuid=None, tag_settings=None):
