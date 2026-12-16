@@ -1,5 +1,14 @@
 # Custom MCP tool example: ffmpeg-mcp
 
+---
+
+<a href="mcp-tools-example-ffmpeg.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/mcp-tools-example-ffmpeg.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+
+---
+
 This guide installs and configures [ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp)
 as a **Custom** CairnMark MCP service. It exposes local FFmpeg operations through
 MCP tools so a capable chat model can search, inspect, clip, concatenate, scale,

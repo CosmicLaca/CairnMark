@@ -1,5 +1,14 @@
 # ComfyUI MCP settings and usage
 
+---
+
+<a href="../mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+
+<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+
+---
+
 This guide connects CairnMark to an existing ComfyUI installation through the
 `comfyui-mcp` service. It does not cover installing ComfyUI, models, custom
 nodes, or the MCP package. Complete those steps before configuring CairnMark.
@@ -110,7 +119,7 @@ SD 1.x test with an exact checkpoint:
 > scheduler, and seed 12345. Prompt: “a small stone lighthouse on a moonlit
 > coast, cinematic photograph.” Wait for completion and display the resulting image.
 > 
-> <img src="./tools/tool-comfy-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 Different-seed test:
 
@@ -120,7 +129,7 @@ Different-seed test:
 > coast at sunset, cinematic photograph.” Wait for completion and display the
 > resulting image.
 > 
-> <img src="./tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 SDXL test, replacing the placeholder with an exact installed filename:
 
@@ -130,7 +139,7 @@ SDXL test, replacing the placeholder with an exact installed filename:
 > cinematic architectural photograph.” Wait for completion and display the
 > resulting image.
 > 
-> <img src="./tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 An explicit seed makes a generation reproducible. Submitting the same graph,
 prompt, checkpoint, and seed again allows ComfyUI to reuse its cached nodes. A
@@ -148,14 +157,14 @@ SDXL candidates:
 > sorted alphabetically. Do not list LoRAs, VAEs, embeddings, or other model
 > types. Do not generate an image.
 > 
-> <img src="./tools/tool-comfy-04.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-04.jpg" width="90%" alt="CairnMark chat workspace">
 
 SD 1.x candidates:
 
 > List at most 5 installed ComfyUI checkpoints that appear to use the Stable Diffusion 1.5 architecture from the Photo folder. 
 > Small ~2 GB files only. Return exact checkpoint filenames only. Do not generate anything.
 > 
-> <img src="./tools/tool-comfy-05.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-05.jpg" width="90%" alt="CairnMark chat workspace">
 
 Grouped candidates:
 
@@ -164,7 +173,7 @@ Grouped candidates:
 > filenames per group. Do not include LoRAs or other model types and do not
 > generate anything.
 > 
-> <img src="./tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat workspace">
 
 `list_local_models` primarily returns filenames and model categories. An
 architecture inferred from a filename is only a likely classification. For a
@@ -179,11 +188,11 @@ Temporarily enable `get_defaults` to save a frequently used checkpoint:
 > width 768, height 512, 25 steps, CFG 6, Euler sampler, and normal scheduler. 
 > Show the saved values and do not generate an image.
 > 
-> <img src="./tools/tool-comfy-07.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-07.jpg" width="90%" alt="CairnMark chat workspace">
 >
 > ---
 > 
-> <img src="./tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat workspace">
 
 
 Explicit values in a later `generate_image` call override saved defaults.

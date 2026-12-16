@@ -1,5 +1,14 @@
 # MCP tool and local SearXNG setup
 
+---
+
+<a href="tool-setup.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/tool-setup.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+
+---
+
 This guide explains how to configure a local SearXNG instance and connect it to
 CairnMark through either llama.cpp-managed or Custom MCP tools. Both sides must
 be configured correctly: SearXNG controls which search engines actually run,

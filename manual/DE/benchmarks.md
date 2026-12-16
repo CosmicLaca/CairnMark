@@ -1,8 +1,17 @@
 # Benchmark workflow
 
+---
+
+<a href="../benchmarks.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="benchmarks.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+
+<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+
+---
+
 CairnMark keeps benchmark question sets as plain JSON files that you own. This manual covers the whole process: creating a set, browsing and editing it, running it against models, scoring the recorded answers, and comparing the results.
 
-<img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark browser and preview">
+<img src="../benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark browser and preview">
 
 <hr>
 
@@ -91,7 +100,7 @@ CairnMark keeps benchmark question sets as plain JSON files that you own. This m
 
 ## 2. Create a benchmark
 
-<img src="./benchmark/create-benchmark.jpg" width="82%" alt="Create benchmark page">
+<img src="../benchmark/create-benchmark.jpg" width="82%" alt="Create benchmark page">
 
 ### 2.1 Steps
 
@@ -104,7 +113,7 @@ CairnMark keeps benchmark question sets as plain JSON files that you own. This m
 7. Adjust the **Benchmark setup** sidebar if needed ([2.2](#22-settings)).
 8. Generate the file.
 
-<img src="./benchmark/benchmark-setup01.jpg" width="82%" alt="Create benchmark page">
+<img src="../benchmark/benchmark-setup01.jpg" width="82%" alt="Create benchmark page">
 
 Progress follows the topics while the model writes. **Abort** in the progress notice stops the creation. The new file is saved in `Benchmark-prompts/` together with its category, difficulty, generation prompt, and model.
 
@@ -112,7 +121,7 @@ Progress follows the topics while the model writes. **Abort** in the progress no
 
 The right-hand **Benchmark setup** sidebar affects only benchmark creation, not Chat or Run benchmark.
 
-<img src="./benchmark/benchmark-setup02.jpg" width="40%" alt="Create benchmark page">
+<img src="../benchmark/benchmark-setup02.jpg" width="40%" alt="Create benchmark page">
 
 | Setting | Effect |
 | --- | --- |
@@ -133,7 +142,7 @@ The selected model, tools, and LoRA choice are remembered when you create a benc
 
 The setup wheel next to **More variants** opens the range editor.
 
-<img src="./benchmark/benchmark-setup03.jpg" width="40%" alt="Create benchmark page">
+<img src="../benchmark/benchmark-setup03.jpg" width="40%" alt="Create benchmark page">
 
 - Defaults: Temperature `0.55–1.30`, Top P `0.75–1.00`, Top K `20–90`, Min P `0.00–0.12`.
 - Limits: Temperature `0–2`, Top P and Min P `0–1`, Top K `0–200`. Each minimum must not exceed its maximum.
@@ -150,7 +159,7 @@ The setup wheel next to **More variants** opens the range editor.
 
 ## 3. Browse and edit files
 
-<img src="./benchmark/view-benchmark.jpg" width="82%" alt="Benchmark browser and preview">
+<img src="../benchmark/view-benchmark.jpg" width="82%" alt="Benchmark browser and preview">
 
 ### 3.1 Browse and preview
 
@@ -184,7 +193,7 @@ In the preview, each item shows editable fields below its question and reference
 
 ## 4. Run a benchmark
 
-<img src="./benchmark/run-benchmark.jpg" width="82%" alt="Run benchmark page">
+<img src="../benchmark/run-benchmark.jpg" width="82%" alt="Run benchmark page">
 
 ### 4.1 Steps
 
@@ -216,7 +225,7 @@ The page has two setup areas: **Create benchmark setup** (left) holds the model 
 
 ## 5. Auto review (optional)
 
-<img src="./benchmark/auto-review.jpg" width="82%" alt="Run benchmark page">
+<img src="../benchmark/auto-review.jpg" width="82%" alt="Run benchmark page">
 
 Auto review checks benchmark questions and reference data before evaluation. Open **View benchmark**, expand a topic, then use either:
 
@@ -229,7 +238,7 @@ Items that already contain a model-answer `score` are locked. Items that have pa
 
 The wheel button opens **Auto review settings**.
 
-<img src="./benchmark/auto-review-set.jpg" width="50%" alt="Run benchmark page">
+<img src="../benchmark/auto-review-set.jpg" width="50%" alt="Run benchmark page">
 
 | Setting | Effect |
 | --- | --- |
@@ -285,7 +294,7 @@ Topic review never saves proposed reference fields automatically. It records onl
 
 The **Evaluate benchmark** page adds scores to the recorded answers.
 
-<img src="./benchmark/evaluate.jpg" width="96%" alt="Run benchmark page">
+<img src="../benchmark/evaluate.jpg" width="96%" alt="Run benchmark page">
 
 ### 6.1 Steps
 
@@ -374,13 +383,13 @@ An answer that already has a `score` is skipped, even if the score is empty. Thi
 
 ## 7. Show results
 
-<img src="./benchmark/benchmark-chart01.jpg" width="96%" alt="Run benchmark page">
+<img src="../benchmark/benchmark-chart01.jpg" width="96%" alt="Run benchmark page">
 
 **Show benchmarks** lists the files that contain evaluated answers. Select a file to compare models by score and response time.
 
 ### 7.1 Controls
 
-<img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Run benchmark page">
+<img src="../benchmark/benchmark-chart-header.jpg" width="96%" alt="Run benchmark page">
 
 | Control | What it does |
 | --- | --- |
@@ -400,7 +409,7 @@ An answer that already has a `score` is skipped, even if the score is empty. Thi
 
 | Normal table view                                                          | Fancy table view                                                         | Chart view                                                         |
 |----------------------------------------------------------------------------|--------------------------------------------------------------------------|--------------------------------------------------------------------|
-| <img src="./benchmark/table-normal.jpg" height="200px" alt="Table normal"> | <img src="./benchmark/table-fancy.jpg" height="200px" alt="Table fancy"> | <img src="./benchmark/table-chart.jpg" height="200px" alt="Chart"> |
+| <img src="../benchmark/table-normal.jpg" height="200px" alt="Table normal"> | <img src="../benchmark/table-fancy.jpg" height="200px" alt="Table fancy"> | <img src="../benchmark/table-chart.jpg" height="200px" alt="Chart"> |
  
 ---
 
@@ -418,7 +427,7 @@ Exports use your current topics, summary, metrics, and aggregation.
 | **JPG** | A 2048-pixel-wide image at the chart's aspect ratio |
 | **PDF**, **DOC**, **XLS**, **MD** | The chart's data as a table. You do not need to switch to a table view first. Fancy-table PDF and DOC exports preserve its score colors and visual hierarchy on landscape A4 pages. DOC uses the widely compatible RTF format. |
 
-<img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Run benchmark page">
+<img src="../benchmark/benchmark-chart-export.jpg" width="96%" alt="Run benchmark page">
 
 Chart exports are named after the selected file. Exports from the visible table keep their table-specific name. Table exports contain complete question and answer text even when the browser view shows a shorter preview.
 

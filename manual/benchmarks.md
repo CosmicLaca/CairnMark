@@ -1,5 +1,14 @@
 # Benchmark workflow
 
+---
+
+<a href="benchmarks.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/benchmarks.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+
+---
+
 CairnMark keeps benchmark question sets as plain JSON files that you own. This manual covers the whole process: creating a set, browsing and editing it, running it against models, scoring the recorded answers, and comparing the results.
 
 <img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark browser and preview">

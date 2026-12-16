@@ -1,5 +1,14 @@
 # Umgang mit MCP-Tools
 
+---
+
+<a href="../mcp-tools.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="mcp-tools.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+
+<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+
+---
+
 CairnMark kann aktivierte MCP-Tools für kompatible Chat-Modelle bereitstellen. Der Zugriff auf die Tools ist
 beim ersten Start deaktiviert und wird auf drei Ebenen gesteuert: über den globalen Schalter, den Schalter des
 Hauptdienstes und die Schalter der einzelnen Untertools.
@@ -8,7 +17,7 @@ Hauptdienstes und die Schalter der einzelnen Untertools.
 
 | Grundlegende Tool-Einrichtung                                                                             | Tool-Einrichtung                                                                                | Endpunktkonfiguration                                                                          |
 |---------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| <img src="./tools/tool-setting-01.jpg" height="300px" alt="MCP tool setting"> | <img src="./tools/tool-setting-02.jpg" height="300px" alt="MCP tool setting"> | <img src="./tools/tool-setting-03.jpg" height="300px" alt="MCP tool setting"> |
+| <img src="../tools/tool-setting-01.jpg" height="300px" alt="MCP tool setting"> | <img src="../tools/tool-setting-02.jpg" height="300px" alt="MCP tool setting"> | <img src="../tools/tool-setting-03.jpg" height="300px" alt="MCP tool setting"> |
  
 ---
 
@@ -36,7 +45,7 @@ nicht miteinander kollidieren.
 6. Wählen Sie **Speichern**.
 7. Klicken Sie mit der rechten Maustaste auf die Tool-Schaltfläche, aktivieren Sie die globale Tool-Nutzung und speichern Sie erneut.
 
-<img src="./tools/first-mcp.jpg" height="400px" alt="MCP-Werkzeugeinstellung">
+<img src="../tools/first-mcp.jpg" height="400px" alt="MCP-Werkzeugeinstellung">
 
 Der Import aus OpenCode wird nur bei der Ersteinrichtung angeboten und erfolgt niemals automatisch.
 Private Verbindungsdeklarationen verbleiben in `services/mcp.json` und nicht in der
@@ -67,7 +76,7 @@ Backend-Dienstaufrufe entschlüsselt und nicht an das JavaScript des Browsers zu
   Definitionen dieses Dienstes in `instance/tools.db`.
 - **Abbrechen** schließt den Dialog, ohne bearbeitete Felder zu speichern.
 
-<img src="./tools/tool-setup.jpg" height="400px" alt="Globale MCP-Tool-Einstellung">
+<img src="../tools/tool-setup.jpg" height="400px" alt="Globale MCP-Tool-Einstellung">
 
 Verwenden Sie **Statusprüfung** bei Verfügbarkeitsproblemen. Verwenden Sie **Aktualisieren** nur, nachdem ein
 Dienst Tools hinzugefügt, entfernt oder umbenannt hat.
@@ -94,7 +103,7 @@ Einstellungen gelten für alle MCP-Quellen und werden in `instance/tools.db` ges
 | Vorschau der Webseite erfassen | Ein | Erstellt Screenshots, die beim Darüberfahren mit der Maus angezeigt werden, für gewöhnliche öffentliche Seitenlinks in den Antworten des Assistenten |
 | Zeitlimit für die Webseitenvorschau | 2 Sekunden | Begrenzt die Erfassung jeder Seite; Bereich 1–30 Sekunden |
 
-<img src="./tools/tool-global.jpg" height="550px" alt="MCP-Tool – Globale Einstellung">
+<img src="../tools/tool-global.jpg" height="550px" alt="MCP-Tool – Globale Einstellung">
 
 Der globale Schalter überschreibt die Auswahl von Diensten oder Untertools nicht. Wenn Sie ihn ausschalten,
 werden diese vorübergehend angehalten; wenn Sie ihn einschalten, wird die zuvor ausgewählte Konfiguration wiederhergestellt.
@@ -117,7 +126,7 @@ um die Auswahl aufzuheben. Bei Diensten mit vier oder weniger Untertoolen entfä
 
 Die Schnellauswahl ist eine anfragebezogene Positivliste (Whitelist), die auf den **MCP-Einstellungen** aufbaut:
 
-<img src="./tools/tool-autoscope.jpg" width="95%" alt="Globale MCP-Einstellung">
+<img src="../tools/tool-autoscope.jpg" width="95%" alt="Globale MCP-Einstellung">
 
 - Es aktiviert niemals einen Dienst oder ein Untertool, das in den MCP-Einstellungen deaktiviert ist.
 - Ein Hauptdienst wird automatisch ausgegraut, wenn alle seine Untertools deaktiviert sind.
@@ -142,7 +151,7 @@ die Tool-Bindungen sichtbar, deren `Service: tool`-Namen mit der erzeugten Liste
 wird nicht darauf geprüft, welche Tools gewählt werden. Dadurch bleiben die für das Modell sichtbaren Schemata
 und die Hinweise im System-Prompt mit dem Akkordeon synchron.
 
-<img src="./tools/auto-scope.jpg" width="95%" alt="MCP-Tool-Globaleinstellung">
+<img src="../tools/auto-scope.jpg" width="95%" alt="MCP-Tool-Globaleinstellung">
 
 Deaktivieren Sie **Automatischer Tool-Gültigkeitsbereich**, um das Akkordeon auszublenden und den vollständigen
 Satz aktivierter Tools beizubehalten. In diesem Modus behält `{tools}` die zuvor verwendeten qualifizierten Identitäten bei,
@@ -215,12 +224,12 @@ und Upgrade-Anweisungen, finden Sie in
 
 | Radiosender suchen (Player im Suchergebnis)                             | Aktuelle Informationen suchen                                               |
 |-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| <img src="./tools/tool-example-01.jpg" height="400px" alt="MCP tool example"> | <img src="./tools/tool-example-02.jpg" height="400px" alt="MCP tool example"> |
+| <img src="../tools/tool-example-01.jpg" height="400px" alt="MCP tool example"> | <img src="../tools/tool-example-02.jpg" height="400px" alt="MCP tool example"> |
 
 
 | Inhalte aus lokalen Quellen und aus dem Internet lesen                                    | Informationen anhand von Websuchen zusammenfassen                                            |
 |-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| <img src="./tools/tool-example-03.jpg" height="400px" alt="MCP tool example"> | <img src="./tools/tool-example-04.jpg" height="400px" alt="MCP tool example"> |
+| <img src="../tools/tool-example-03.jpg" height="400px" alt="MCP tool example"> | <img src="../tools/tool-example-04.jpg" height="400px" alt="MCP tool example"> |
 
 ---
 

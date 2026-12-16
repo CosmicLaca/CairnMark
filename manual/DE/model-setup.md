@@ -2,12 +2,21 @@
 
 ---
 
+<a href="../model-setup.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="model-setup.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+
+<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+
+---
+
+---
+
 CairnMark nutzt einen einzigen Anbieter-Arbeitsbereich für lokale Server, gehostete APIs und
 OpenAI-kompatible benutzerdefinierte Endpunkte. Ein Modell steht auf den Chat- und
 Benchmark-Seiten erst dann zur Verfügung, wenn der entsprechende Anbieter erreichbar ist und sowohl der Anbieter als auch
 das Modell aktiviert sind.
 
-<img src="./setup/setup-models.jpg" width="82%" alt="Seite zur Einrichtung der Modellanbieter">
+<img src="../setup/setup-models.jpg" width="82%" alt="Seite zur Einrichtung der Modellanbieter">
 
 ---
 
@@ -30,7 +39,7 @@ den Filter zu ändern.
 Der nummerierte Kreis in jedem Anbieterfilter zeigt den Status kompakt an,
 ohne dass sich die Schaltfläche des Filters selbst ändert:
 
-<img src="./setup/setup-models-top.jpg" width="95%" alt="Statusanzeige der Anbieterfilter">
+<img src="../setup/setup-models-top.jpg" width="95%" alt="Statusanzeige der Anbieterfilter">
 
 | Status des Anbieters | Nummerierter Kreis |
 | --- | --- |
@@ -45,7 +54,7 @@ bleiben unabhängig davon und werden in den Anbietereinstellungen verwaltet.
 
 | Einrichtung eines bekannten Anbieters | Benutzerdefinierte Einrichtung | Benutzerdefinierter Anbieter |
 |---|---|---|
-| <img src="./setup/setup-models-01.jpg" height="300px" alt="Einrichtung eines bekannten Anbieters"> | <img src="./setup/setup-models-02.jpg" height="300px" alt="Benutzerdefinierte Einrichtung"> | <img src="./setup/setup-models-03.jpg" height="300px" alt="Benutzerdefinierter Anbieter"> |
+| <img src="../setup/setup-models-01.jpg" height="300px" alt="Einrichtung eines bekannten Anbieters"> | <img src="../setup/setup-models-02.jpg" height="300px" alt="Benutzerdefinierte Einrichtung"> | <img src="../setup/setup-models-03.jpg" height="300px" alt="Benutzerdefinierter Anbieter"> |
 
 ---
 
@@ -63,7 +72,7 @@ Neue Anbieterkonfigurationen sind zunächst deaktiviert. Wenn ein aktivierter An
 nicht mehr erreichbar ist, schaltet CairnMark ihn aus, damit ein nicht verfügbares Modell nicht versehentlich
 aktiv bleibt.
 
-<img src="./setup/setup-models-04.jpg" width="600px" alt="Anbieterkonfiguration">
+<img src="../setup/setup-models-04.jpg" width="600px" alt="Anbieterkonfiguration">
 
 ### Verwendung einer installierten Anbieter-CLI
 
@@ -84,7 +93,7 @@ zeigt **CLI installiert** an, wenn sie verwendet werden kann; andernfalls bleibt
 zeigt **CLI nicht installiert** an. Die Verfügbarkeit der CLI bestimmt auch, ob ein gespeicherter
 CLI-Anbieter als online gemeldet und aktiviert werden kann.
 
-<img src="./setup/provider-cli.jpg" width="600px" alt="Anbieterkonfiguration mit aktivierter Option „Über CLI“">
+<img src="../setup/provider-cli.jpg" width="600px" alt="Anbieterkonfiguration mit aktivierter Option „Über CLI“">
 
 Wenn **Über CLI** aktiviert ist, gilt Folgendes:
 
@@ -166,7 +175,7 @@ Jede Modellzeile in einer Anbieterkonfiguration verfügt über eine Schaltfläch
 Dialog **Modelleinstellungen**, in dem die Kontextgröße und die Fähigkeitskennzeichen festgelegt werden können,
 sofern der Anbieter sie nicht über eine API bereitstellt (gehostete Anbieter).
 
-<img src="./setup/model-setup.jpg" width="400px" alt="Arbeitsbereich für die Modelleinrichtung">
+<img src="../setup/model-setup.jpg" width="400px" alt="Arbeitsbereich für die Modelleinrichtung">
 
 - **n_ctx** – Kontextgröße in Tokens. Bei llama.cpp richtet sich dieser Wert nach dem erkannten
   Startmodus (`n_ctx`, `fit_off` oder `fit_on`); bei gehosteten Anbietern wird er
@@ -190,7 +199,7 @@ der Einrichtungsliste und in den Dropdown-Menüs der Modellauswahl in der gesamt
 Die Dropdown-Menüs zur Modellauswahl auf den Seiten „Chat“, „Benchmark-JSON erstellen“ und „Benchmark ausführen“
 enthalten oberhalb der Liste einen kompakten Anbieterfilter.
 
-<img src="./chat/model-filter.jpg" width="400px" alt="Modellauswahl mit Anbieterfilter">
+<img src="../chat/model-filter.jpg" width="400px" alt="Modellauswahl mit Anbieterfilter">
 
 - „**Alle**“ ist immer verfügbar und zeigt alle aktiven Modelle an.
 - Zusätzliche Schaltflächen werden nur für Anbieter angezeigt, die online und aktiviert sind.

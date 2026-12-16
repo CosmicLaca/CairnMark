@@ -2,33 +2,10 @@
 
 ---
 
-<img src="static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"> 
-<img src="static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"> 
+<a href="README.md"><img src="static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="manual/DE/README.md"><img src="static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="static/icons/flags/pt.svg" alt="Português" title="Português" width="32">
-
---- -->
-
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Python 3.14](https://img.shields.io/badge/python-3.14-blue)](https://www.python.org/)
-[![Status: preview](https://img.shields.io/badge/status-preview-orange)](#version-and-updates)
-[![Platform: Windows 11 | Linux](https://img.shields.io/badge/platform-Windows%2011%20%7C%20Linux-lightgrey)](#quick-start)
-[![Local first](https://img.shields.io/badge/data-local%20only-informational)](#main-features)
-[![MCP tools](https://img.shields.io/badge/MCP-supported-8A2BE2)](manual/mcp-tools.md)
-[![Last commit](https://img.shields.io/github/last-commit/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/commits/main)
-[![GitHub stars](https://img.shields.io/github/stars/CosmicLaca/CairnMark?style=flat)](https://github.com/CosmicLaca/CairnMark/stargazers)
-[![Repository size](https://img.shields.io/github/repo-size/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark)
-[![Top language](https://img.shields.io/github/languages/top/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/search?l=python)
-[![Open issues](https://img.shields.io/github/issues/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/issues)
-[![Commit activity](https://img.shields.io/github/commit-activity/m/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/graphs/commit-activity)
-
-A private, localhost chat workspace for local and hosted AI models, with MCP tool support.
-
-**Preview release · single user · local data**
-
-Created by **Primere Development** · [GitHub repository](https://github.com/CosmicLaca/CairnMark) · [MIT License](LICENSE)
-
-CairnMark puts local and hosted model providers in one browser interface. Request bodies, chat context, settings, and chat history stay on your computer and remain inspectable.
+<!-- <img src="static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 

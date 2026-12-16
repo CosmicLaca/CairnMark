@@ -1,5 +1,14 @@
 # ComfyUI MCP settings and usage
 
+---
+
+<a href="mcp-tools-examples-comfyui.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/mcp-tools-examples-comfyui.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+
+---
+
 This guide connects CairnMark to an existing ComfyUI installation through the
 `comfyui-mcp` service. It does not cover installing ComfyUI, models, custom
 nodes, or the MCP package. Complete those steps before configuring CairnMark.

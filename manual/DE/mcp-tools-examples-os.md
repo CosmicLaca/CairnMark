@@ -1,5 +1,14 @@
 # Custom MCP tool examples: Windows OS diagnostics
 
+---
+
+<a href="../mcp-tools-examples-os.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="mcp-tools-examples-os.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+
+<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+
+---
+
 This guide installs and configures two read-only Windows diagnostics MCP
 servers directly in CairnMark:
 
@@ -135,7 +144,7 @@ Equivalent `services/mcp.json` declaration:
 > Call `get_capabilities` and summarize the platform, elevation status, and the
 > tools I can use.
 > 
-> <img src="./tools/tool-osdoctor-01.jpg" width="90%" alt="Os Doctor MCP">
+> <img src="../tools/tool-osdoctor-01.jpg" width="90%" alt="Os Doctor MCP">
 
 > Show me a quick system health snapshot: operating system, hostname, uptime,
 > top 5 processes by memory, and any recent Critical or Error system log
@@ -153,7 +162,7 @@ Equivalent `services/mcp.json` declaration:
 > temperature, and utilization. If not present, report that clearly. Also
 > summarize DirectX/display adapter information if available.
 > 
-> <img src="./tools/tool-osdoctor-02.jpg" width="90%" alt="Os Doctor MCP">
+> <img src="../tools/tool-osdoctor-02.jpg" width="90%" alt="Os Doctor MCP">
 
 ### mcp-os-doctor troubleshooting
 
@@ -269,7 +278,7 @@ Adjust the command and directory to your local absolute paths.
 > Give me a compact Windows system snapshot: OS version, hostname, uptime, CPU, GPU,
 > total/used RAM, and all drive letters. List the exact MCP tools you called.
 > 
-> <img src="./tools/tool-wmcp-01.jpg" width="90%" alt="Windows MCP">
+> <img src="../tools/tool-wmcp-01.jpg" width="90%" alt="Windows MCP">
 
 > Check drive C: free space, memory usage, and the top 5 processes by memory.
 > Present the result as a short Markdown report.
@@ -281,7 +290,7 @@ Adjust the command and directory to your local absolute paths.
 > Show GPU information and drive status for all drives reported by the drives
 > tool. If any drive cannot be queried, report it without guessing.
 > 
-> <img src="./tools/tool-wmcp-02.jpg" width="90%" alt="Windows MCP">
+> <img src="../tools/tool-wmcp-02.jpg" width="90%" alt="Windows MCP">
 
 ### windows-mcp-server troubleshooting
 

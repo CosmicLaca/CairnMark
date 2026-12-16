@@ -2,10 +2,10 @@
 
 ---
 
-<img src="static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"> 
-<img src="static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"> 
+<a href="../../README.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="README.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
@@ -32,7 +32,7 @@ CairnMark vereint Anbieter lokaler und gehosteter Modelle in einer einzigen Brow
 
 ---
 
-<img src="./manual/homepage.jpg" width="98%" alt="Dashboard">
+<img src="../homepage.jpg" width="98%" alt="Dashboard">
 
 ---
 
@@ -56,7 +56,7 @@ CairnMark vereint Anbieter lokaler und gehosteter Modelle in einer einzigen Brow
 
 ### Modelleinrichtung
 
-<img src="manual/setup/setup-models.jpg" width="50%" alt="Arbeitsbereich für die Modelleinrichtung">
+<img src="../setup/setup-models.jpg" width="50%" alt="Arbeitsbereich für die Modelleinrichtung">
 
 Verbinden Sie llama.cpp, vLLM, gängige gehostete APIs oder einen benutzerdefinierten OpenAI-kompatiblen Endpunkt. Rufen Sie Modellkataloge ab, schalten Sie Modelle einzeln ein und aus, prüfen Sie die Erreichbarkeit in Echtzeit und speichern Sie gehostete API-Schlüssel verschlüsselt.
 
@@ -64,7 +64,7 @@ Verbinden Sie llama.cpp, vLLM, gängige gehostete APIs oder einen benutzerdefini
 
 ### Chat-Arbeitsbereich
 
-<img src="./manual/chat/chat-main.jpg" width="50%" alt="Chat-Arbeitsbereich">
+<img src="../chat/chat-main.jpg" width="50%" alt="Chat-Arbeitsbereich">
 
 Chatten Sie mit jedem aktivierten Modell – mit gespeicherten System-Prompts, Generierungssteuerung, Markdown-Streaming, Dateianhängen und Kontextmessung. Speichern, importieren und exportieren Sie Unterhaltungen. Fehlgeschlagene Anfragen bleiben als Diagnoseantworten mit vollständigem Request-Body sichtbar.
 
@@ -82,7 +82,7 @@ Alle Vorlagen verwenden dieselben Seiten, Steuerelemente sowie denselben HTML- u
 
 ### MCP-Tools
 
-<img src="manual/tools/tool-setting.jpg" width="50%" alt="MCP-Tool-Einstellungen">
+<img src="../tools/tool-setting.jpg" width="50%" alt="MCP-Tool-Einstellungen">
 
 Globale, dienstbezogene und Subtool-Schalter schränken ein, welche Tools das Modell aufrufen kann. Ausführungsbeschränkungen, Richtlinien zur Tool-Nutzung und Einstellungen für die Webseiten-Vorschau werden lokal gespeichert. In jeder Antwort wird angezeigt, welche Tools verwendet wurden.
 
@@ -98,7 +98,7 @@ Globale, dienstbezogene und Subtool-Schalter schränken ein, welche Tools das Mo
 
 ### Erstellung und Überprüfung von Benchmarks (in Arbeit)
 
-<img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark-Ersteller">
+<img src="../benchmark/create-benchmark.jpg" width="50%" alt="Benchmark-Ersteller">
 
 Generieren Sie Benchmark-JSON aus Themen und benutzerdefinierten Prompts, ordnen Sie Dateien nach Kategorie und Schwierigkeitsgrad, bearbeiten Sie Metadaten und führen Sie jede Anfrage mit einem aktivierten Modell aus.
 

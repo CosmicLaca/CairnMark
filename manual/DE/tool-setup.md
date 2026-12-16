@@ -1,5 +1,14 @@
 # Einrichtung von MCP-Tools und lokalem SearXNG
 
+---
+
+<a href="../tool-setup.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="tool-setup.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+
+<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+
+---
+
 Diese Anleitung erklärt, wie Sie eine lokale SearXNG-Instanz konfigurieren und sie entweder über ein von llama.cpp verwaltetes oder über ein benutzerdefiniertes MCP-Tool mit CairnMark verbinden. Beide Seiten müssen
 korrekt konfiguriert sein: SearXNG legt fest, welche Suchmaschinen tatsächlich ausgeführt werden,
 während CairnMark festlegt, welche Dienste, Untertools und Standardwerte für Anfragen das Modell
@@ -153,7 +162,7 @@ alle in seiner aktiven Konfiguration aktivierten Bildersuchmaschinen verwenden k
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
 > 
-> <img src="./tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
+> <img src="../tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
 
 Die Nachrichtenblase des Assistenten muss den Status „SearXNG-Toolaufruf“ anzeigen. Wenn das Modell
 mit Formulierungen wie „simulierte Ergebnisse“ antwortet oder Beispiel-URLs ausgibt, ohne das Tool aufzurufen, hat es das verfügbare Tool nicht verwendet; diese Ergebnisse sind
@@ -265,7 +274,7 @@ Beispiel für eine Videoanfrage:
 > title, publication date, channel name, and direct YouTube watch URL. Do not
 > invent or simulate results.
 > 
-> <img src="./tools/tool-example-06.jpg" width="600px" alt="MCP tool example">
+> <img src="../tools/tool-example-06.jpg" width="600px" alt="MCP tool example">
 
 Beispiel für eine Musiksuchanfrage:
 
@@ -273,7 +282,7 @@ Beispiel für eine Musiksuchanfrage:
 > Return the track title, provider, source-page URL, and direct playable URL when the search result supplies one. 
 > Do not replace missing URLs with examples.
 > 
-> <img src="./tools/tool-example-07.jpg" width="600px" alt="MCP tool example">
+> <img src="../tools/tool-example-07.jpg" width="600px" alt="MCP tool example">
 
 Beispiel für eine Radiosuche:
 
@@ -281,7 +290,7 @@ Beispiel für eine Radiosuche:
 > Return station name, codec, bitrate, source page, and the direct stream URL in
 > a table whose final column is named Stream URL.
 > 
-> <img src="./tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
+> <img src="../tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
 
 CairnMark wandelt erkannte direkte Stream-Links in Audio-Player mit verzögertem Laden (Lazy Loading) um. Ein
 einfacher Direktlink wird anhand einer gängigen Audio-Dateiendung oder anhand einer ausdrücklichen
