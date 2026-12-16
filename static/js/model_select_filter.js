@@ -112,6 +112,11 @@
         return createSupportIcon("model-feature-icon model-feature-icon--reasoning", "Reasoning support", "support-reasoning.svg");
     };
 
+    const createTranslationSupportIcon = (option) => {
+        if (!option || option.dataset.modelFeatureTranslation !== "true") return null;
+        return createSupportIcon("model-feature-icon model-feature-icon--translation", "Translation support", "support-translation.svg");
+    };
+
     const createMtpSupportIcon = (option) => {
         if (!option || option.dataset.modelFeatureMtp !== "true") return null;
         const mechanism = String(option.dataset.modelSpeculativeType || "mtp").toLowerCase();
@@ -148,6 +153,8 @@
         if (tool) target.appendChild(tool);
         const reasoning = createReasoningSupportIcon(option);
         if (reasoning) target.appendChild(reasoning);
+        const translation = createTranslationSupportIcon(option);
+        if (translation) target.appendChild(translation);
         const mtp = createMtpSupportIcon(option);
         if (mtp) target.appendChild(mtp);
         const moe = createMoeIcon(option);

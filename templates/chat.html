@@ -478,6 +478,20 @@
         </div>
         <span>Enter send · Shift+Enter new line · ↑ edit last</span>
       </div>
+      <div class="chat-translation-panel" data-chat-translation-panel hidden>
+        <div class="chat-translation-title">Translation only</div>
+        <div class="chat-translation-langs">
+          <div class="chat-translation-lang">
+            <label for="chat-translation-source">Source language</label>
+            <select id="chat-translation-source" class="chat-search-select" data-chat-translation-source></select>
+          </div>
+          <div class="chat-translation-lang">
+            <label for="chat-translation-target">Target language</label>
+            <select id="chat-translation-target" class="chat-search-select" data-chat-translation-target></select>
+          </div>
+        </div>
+      </div>
+
       <div class="chat-composer-body">
         <div class="chat-composer-media" data-chat-composer-media>
           <div class="chat-attachments" data-chat-attachments hidden aria-label="Attached files"></div>
@@ -796,6 +810,7 @@
                 data-model-feature-audio="{{ 'true' if model.modalities and model.modalities.audio else 'false' }}"
                 data-model-feature-tools="{{ 'true' if model.chat_template_caps and model.chat_template_caps.supports_tool_calls else 'false' }}"
                 data-model-feature-reasoning="{{ 'true' if model.chat_template_caps and model.chat_template_caps.supports_reasoning_effort else 'false' }}"
+                data-model-feature-translation="{{ 'true' if model.languages else 'false' }}"
                 data-model-feature-mtp="{{ 'true' if model.mtp is defined and model.mtp else 'false' }}"
                 data-model-speculative-type="{{ model.speculative_type|default('mtp' if model.mtp is defined and model.mtp else '') }}"
                 data-model-feature-moe="{{ 'true' if model.moe is defined and model.moe else 'false' }}"
@@ -813,6 +828,7 @@
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="audio" aria-label="Filter models with audio support" aria-pressed="false" title="Audio support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-audio.svg') }}" alt="" draggable="false"></span></button>
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="tools" aria-label="Filter models with tool support" aria-pressed="false" title="Tool support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-tool.svg') }}" alt="" draggable="false"></span></button>
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="reasoning" aria-label="Filter models with reasoning support" aria-pressed="false" title="Reasoning support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-reasoning.svg') }}" alt="" draggable="false"></span></button>
+            <button type="button" class="chat-model-subfilter" data-model-feature-filter="translation" aria-label="Filter models with translation support" aria-pressed="false" title="Translation support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-translation.svg') }}" alt="" draggable="false"></span></button>
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="moe" aria-label="Filter Mixture-of-Experts models" aria-pressed="false" title="MoE support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-moe.svg') }}" alt="" draggable="false"></span></button>
             <button type="button" class="chat-model-subfilter" data-model-feature-filter="mtp" aria-label="Filter models with speculative decoding support" aria-pressed="false" title="Filter models with speculative decoding support"><span class="chat-model-subfilter-icon" aria-hidden="true"><img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="" draggable="false"></span></button>
           </div>

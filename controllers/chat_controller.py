@@ -839,12 +839,40 @@ class ChatController:
         send_all_previous = self.requests.history_switch(chat_request.raw)
         if send_all_previous:
             history_limit = None
-        messages = self.requests.messages(
-            chat_request.system_prompt,
-            history,
-            history_limit,
-            weighted_history=weighted_history,
-        )
+        translation_payload = chat_request.raw.get("translation") if isinstance(chat_request.raw, dict) else None
+        translation_mode = False
+        translation_source = ""
+        translation_target = ""
+        if isinstance(translation_payload, dict):
+            translation_source = str(translation_payload.get("source_lang_code") or "").strip()
+            translation_target = str(translation_payload.get("target_lang_code") or "").strip()
+            if translation_source and translation_target:
+                from models.parameter_storage import MODEL_PARAMETERS
+                saved = MODEL_PARAMETERS.value(f"{provider}::{model}")
+                langs = saved.get("languages") if isinstance(saved, dict) else None
+                if isinstance(langs, dict) and langs:
+                    translation_mode = True
+        if translation_mode:
+            messages = [
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "text",
+                            "source_lang_code": translation_source,
+                            "target_lang_code": translation_target,
+                            "text": chat_request.user_message,
+                        }
+                    ],
+                }
+            ]
+        else:
+            messages = self.requests.messages(
+                chat_request.system_prompt,
+                history,
+                history_limit,
+                weighted_history=weighted_history,
+            )
 
         request_parameters = {
             key: chat_request.parameters.get(key)
@@ -864,7 +892,7 @@ class ChatController:
         )
         binding_started = time.monotonic()
         try:
-            tool_bindings = tool_service.bindings(provider)
+            tool_bindings = [] if translation_mode else tool_service.bindings(provider)
         except (OSError, ValueError, json.JSONDecodeError) as error:
             current_app.logger.exception(
                 "Could not load enabled MCP tools for provider=%s", provider
@@ -916,6 +944,20 @@ class ChatController:
                 history_limit,
                 weighted_history=weighted_history,
             )
+            if translation_mode:
+                messages = [
+                    {
+                        "role": "user",
+                        "content": [
+                            {
+                                "type": "text",
+                                "source_lang_code": translation_source,
+                                "target_lang_code": translation_target,
+                                "text": chat_request.user_message,
+                            }
+                        ],
+                    }
+                ]
 
         needs_conversion = any(
             isinstance(item, dict) and item.get("type") in ("video", "audio")
@@ -1122,6 +1164,21 @@ class ChatController:
                         "text": "Converting attachment…",
                     }
                     yield f"data: {json.dumps(status)}\n\n"
+                if translation_mode:
+                    messages = [
+                        {
+                            "role": "user",
+                            "content": [
+                                {
+                                    "type": "text",
+                                    "source_lang_code": translation_source,
+                                    "target_lang_code": translation_target,
+                                    "text": chat_request.user_message,
+                                }
+                            ],
+                        }
+                    ]
+                    request_body = {"model": model, "messages": messages}
                 plan = self.requests.attachment_plan(
                     chat_request.attachments,
                     messages,

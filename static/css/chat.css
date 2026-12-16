@@ -6459,3 +6459,35 @@
   color: #c0392b;
   font-weight: 700;
 }
+
+
+/* Translation-only panel (TranslateGemma-style models) */
+.chat-translation-panel {
+  margin: 0 0 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, #d8d8d8);
+  border-radius: 8px;
+  background: var(--panel-bg, rgba(0,0,0,0.02));
+}
+.chat-translation-title {
+  font-weight: 700;
+  font-size: 0.98rem;
+  margin: 0 0 8px 0;
+}
+.chat-translation-langs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px 14px;
+}
+.chat-translation-lang label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+.chat-translation-lang select {
+  width: 100%;
+}
+@media (max-width: 700px) {
+  .chat-translation-langs { grid-template-columns: 1fr; }
+}

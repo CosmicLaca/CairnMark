@@ -75,6 +75,10 @@ SPLIT_GGUF_SHARD = re.compile(
     r"^(?P<prefix>.*)-(?P<index>\d{5})-of-(?P<total>\d{5})\.gguf$",
     re.IGNORECASE,
 )
+TRANSLATION_LANGUAGES_PATTERN = re.compile(
+    r"set\s+languages\s*=\s*(\{.*?\})\s*-?%\}",
+    re.IGNORECASE | re.DOTALL,
+)
 
 
 def rounded_size_gb(size_bytes):
@@ -1533,6 +1537,9 @@ class ModelProviderService:
             )
             if caps:
                 entry["chat_template_caps"] = caps
+            languages = ModelProviderService._display_languages(saved)
+            if languages:
+                entry["languages"] = languages
             moe = self._display_moe(saved)
             if moe > 0:
                 entry["moe"] = moe
@@ -2085,7 +2092,12 @@ class ModelProviderService:
             saved_params = None
         if saved_params is not None and ctx_mode is not None:
             saved_n_ctx = ModelProviderService._display_n_ctx(saved_params, ctx_mode)
-            if saved_n_ctx is not None:
+            caps = ModelProviderService._display_field(saved_params, "chat_template_caps")
+            needs_languages = (
+                ModelProviderService._translation_caps_match(caps)
+                and not ModelProviderService._display_languages(saved_params)
+            )
+            if saved_n_ctx is not None and not needs_languages:
                 return {
                     "params": ModelProviderService._display_params(saved_params),
                     "modalities": ModelProviderService._display_field(
@@ -2094,6 +2106,7 @@ class ModelProviderService:
                     "chat_template_caps": ModelProviderService._display_field(
                         saved_params, "chat_template_caps"
                     ),
+                    "languages": ModelProviderService._display_languages(saved_params),
                     "moe": ModelProviderService._display_moe(saved_params),
                     "mtp": ModelProviderService._display_mtp(saved_params),
                     "speculative_type": ModelProviderService._display_speculative_type(saved_params),
@@ -2110,6 +2123,7 @@ class ModelProviderService:
                 "chat_template_caps": ModelProviderService._display_field(
                     saved_params, "chat_template_caps"
                 ),
+                "languages": ModelProviderService._display_languages(saved_params),
                 "moe": ModelProviderService._display_moe(saved_params),
                 "mtp": ModelProviderService._display_mtp(saved_params),
                 "speculative_type": ModelProviderService._display_speculative_type(saved_params),
@@ -2142,6 +2156,7 @@ class ModelProviderService:
                     "chat_template_caps": ModelProviderService._display_field(
                         saved_params, "chat_template_caps"
                     ),
+                    "languages": ModelProviderService._display_languages(saved_params),
                     "moe": ModelProviderService._display_moe(saved_params),
                     "mtp": ModelProviderService._display_mtp(saved_params),
                     "speculative_type": ModelProviderService._display_speculative_type(saved_params),
@@ -2167,6 +2182,11 @@ class ModelProviderService:
 
         modalities = payload.get("modalities") if isinstance(payload, dict) else None
         chat_template_caps = payload.get("chat_template_caps") if isinstance(payload, dict) else None
+        chat_template = payload.get("chat_template") if isinstance(payload, dict) else None
+        languages = ModelProviderService._extract_languages(
+            chat_template,
+            chat_template_caps,
+        )
         n_ctx = None
         if isinstance(settings, dict):
             n_ctx = settings.get("n_ctx")
@@ -2194,6 +2214,8 @@ class ModelProviderService:
                 merged["n_ctx_modes"] = modes
             if model_path:
                 merged["model_path"] = str(model_path)
+            if languages:
+                merged["languages"] = languages
             self.parameters.value(parameter_key, merged)
             return {
                 "params": ModelProviderService._display_params(merged),
@@ -2201,6 +2223,7 @@ class ModelProviderService:
                 "chat_template_caps": ModelProviderService._display_field(
                     merged, "chat_template_caps"
                 ),
+                "languages": ModelProviderService._display_languages(merged),
                 "moe": ModelProviderService._display_moe(merged),
                 "mtp": ModelProviderService._display_mtp(merged),
                 "speculative_type": ModelProviderService._display_speculative_type(merged),
@@ -2217,6 +2240,10 @@ class ModelProviderService:
             full["modalities"] = modalities
         if chat_template_caps is not None:
             full["chat_template_caps"] = chat_template_caps
+        if languages:
+            full["languages"] = languages
+        elif isinstance(saved_params, dict) and isinstance(saved_params.get("languages"), dict):
+            full["languages"] = dict(saved_params["languages"])
         if model_path:
             full["model_path"] = str(model_path)
         if isinstance(saved_params, dict) and "moe" in saved_params:
@@ -2247,6 +2274,7 @@ class ModelProviderService:
             "chat_template_caps": (
                 chat_template_caps if isinstance(chat_template_caps, dict) else {}
             ),
+            "languages": ModelProviderService._display_languages(full),
             "moe": self._display_moe(full),
             "mtp": self._display_mtp(full),
             "speculative_type": self._display_speculative_type(full),
@@ -2721,8 +2749,54 @@ class ModelProviderService:
             "mtp",
             "speculative_type",
             "model_path",
+            "languages",
         }
         return any(key not in metadata_keys for key in saved_params)
+
+    @staticmethod
+    def _translation_caps_match(chat_template_caps):
+        """Return True for templates that declare the TranslateGemma-style schema."""
+        if not isinstance(chat_template_caps, dict):
+            return False
+        return (
+            chat_template_caps.get("supports_string_content") is False
+            and chat_template_caps.get("supports_system_role") is False
+        )
+
+    @staticmethod
+    def _extract_languages(chat_template, chat_template_caps):
+        """Extract language map from a TranslateGemma-style chat template."""
+        if not ModelProviderService._translation_caps_match(chat_template_caps):
+            return {}
+        if not isinstance(chat_template, str) or "source_lang_code" not in chat_template:
+            return {}
+        match = TRANSLATION_LANGUAGES_PATTERN.search(chat_template)
+        if not match:
+            return {}
+        raw = match.group(1)
+        try:
+            import ast
+
+            parsed = ast.literal_eval(raw)
+        except Exception:
+            return {}
+        if not isinstance(parsed, dict):
+            return {}
+        languages = {}
+        for code, name in parsed.items():
+            code_text = str(code or "").strip()
+            name_text = str(name or "").strip()
+            if not code_text or not name_text:
+                continue
+            languages[code_text] = name_text
+        return languages
+
+    @staticmethod
+    def _display_languages(saved_params):
+        """Return saved translation language map when present."""
+        if isinstance(saved_params, dict) and isinstance(saved_params.get("languages"), dict):
+            return dict(saved_params["languages"])
+        return {}
 
     @staticmethod
     def _display_field(saved_params, field):

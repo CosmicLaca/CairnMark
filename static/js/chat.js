@@ -4028,6 +4028,12 @@
             requestBody.grammar_generated_documents = grammarGeneratedDocuments;
         }
         requestBody.tab_uuid = window.getActiveTabUuid?.() || "";
+        if (selectedModelIsTranslation()) {
+            requestBody.translation = {
+                source_lang_code: translationSource?.value || "",
+                target_lang_code: translationTarget?.value || "",
+            };
+        }
 
         const modelParams = collectMoreParams();
         Object.assign(modelParams, selectedReasoningParameters());
@@ -4296,6 +4302,12 @@
          }
          if (parentUserId) requestBody.parent_user_id = parentUserId;
          requestBody.tab_uuid = window.getActiveTabUuid?.() || "";
+        if (selectedModelIsTranslation()) {
+            requestBody.translation = {
+                source_lang_code: translationSource?.value || "",
+                target_lang_code: translationTarget?.value || "",
+            };
+        }
          const modelParams = collectMoreParams();
          Object.assign(modelParams, selectedReasoningParameters());
          if (Object.keys(modelParams).length > 0) {
@@ -5197,7 +5209,7 @@
         moreParamsContent.appendChild(note);
     };
 
-    const renderMoreParamsCapabilitySigns = (modalities, capabilities) => {
+    const renderMoreParamsCapabilitySigns = (modalities, capabilities, languages) => {
         if (!moreParamsCapabilitySigns) return;
         moreParamsCapabilitySigns.replaceChildren();
         const items = [];
@@ -5215,6 +5227,15 @@
         }
         if (capabilities && capabilities.supports_reasoning_effort === true) {
             items.push({ icon: "support-reasoning.svg", label: "Reasoning support" });
+        }
+        const languageCount = languages && typeof languages === "object"
+            ? Object.keys(languages).length
+            : 0;
+        if (languageCount > 0) {
+            items.push({
+                icon: "support-translation.svg",
+                label: `Translation support (${languageCount} languages)`,
+            });
         }
         items.forEach((item) => {
             const badge = document.createElement("span");
@@ -5549,7 +5570,7 @@
                 `/setup_models/model_params?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`
             );
             renderMoreParams((payload && payload.params) || {});
-            renderMoreParamsCapabilitySigns(payload?.modalities, payload?.chat_template_caps);
+            renderMoreParamsCapabilitySigns(payload?.modalities, payload?.chat_template_caps, payload?.languages);
             setMoreParamsLoading(true, "Getting metadata...");
             try {
                 const metadata = await api.request(
@@ -5580,7 +5601,7 @@
         } catch (error) {
             setMoreParamsLoading(false);
             setMoreParamsDeleteVisible(false);
-            renderMoreParamsCapabilitySigns(null, null);
+            renderMoreParamsCapabilitySigns(null, null, null);
             renderMoreParamsMoeSign(0);
             renderMoreParamsMtpSign(false);
             showMoreParamsNote(`Failed to load parameters: ${error}`);
@@ -8935,7 +8956,7 @@
         setMoreParamsLoading(false);
         setMoreParamsDeleteVisible(false);
         moreParamsModelKey = "";
-        renderMoreParamsCapabilitySigns(null, null);
+        renderMoreParamsCapabilitySigns(null, null, null);
         renderMoreParamsMoeSign(0);
         renderMoreParamsMtpSign(false);
         updateMoreParamsSign();
@@ -9797,6 +9818,74 @@
         if (!button || button.contains(event.relatedTarget)) return;
         clearForkContextPreview(button);
     });
+
+    const translationPanel = document.querySelector("[data-chat-translation-panel]");
+    const translationSource = document.querySelector("[data-chat-translation-source]");
+    const translationTarget = document.querySelector("[data-chat-translation-target]");
+    const translationLangCache = new Map();
+
+    const getSelectedModelInfo = () => {
+        const modelValue = modelSelect?.value || "";
+        const parts = modelValue.split("::");
+        const provider = (parts[0] || "").trim();
+        const model = parts.slice(1).join("::").trim() || ((modelSelect?.selectedOptions?.[0]?.textContent || "").trim());
+        return { provider, model, modelValue };
+    };
+
+    const selectedModelIsTranslation = () => {
+        const opt = modelSelect?.selectedOptions?.[0];
+        return opt?.dataset?.modelFeatureTranslation === "true";
+    };
+
+    const populateTranslationSelect = (select, languages, preferredCodes) => {
+        if (!select) return;
+        const current = select.value;
+        select.replaceChildren();
+        const entries = Object.entries(languages || {}).sort((a, b) => {
+            const an = String(a[1] || a[0]).toLocaleLowerCase();
+            const bn = String(b[1] || b[0]).toLocaleLowerCase();
+            if (an !== bn) return an.localeCompare(bn);
+            return String(a[0]).localeCompare(String(b[0]));
+        });
+        entries.forEach(([code, name]) => {
+            const option = document.createElement("option");
+            option.value = code;
+            const label = String(name || code).trim();
+            option.textContent = label === code ? code : `${label} (${code})`;
+            select.appendChild(option);
+        });
+        const preferred = [current, ...(preferredCodes || [])].filter(Boolean);
+        const found = preferred.find((code) => entries.some(([value]) => value === code));
+        if (found) select.value = found;
+    };
+
+    const syncTranslationPanel = async () => {
+        if (!translationPanel) return;
+        const isTranslation = selectedModelIsTranslation();
+        translationPanel.hidden = !isTranslation;
+        if (!isTranslation) return;
+        const { provider, model, modelValue } = getSelectedModelInfo();
+        if (!provider || !model) return;
+        let languages = translationLangCache.get(modelValue);
+        if (!languages) {
+            try {
+                const payload = await api.request(
+                    `/setup_models/model_params?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`
+                );
+                languages = (payload && payload.languages && typeof payload.languages === "object")
+                    ? payload.languages
+                    : {};
+                translationLangCache.set(modelValue, languages);
+            } catch (error) {
+                languages = {};
+            }
+        }
+        populateTranslationSelect(translationSource, languages, ["en", "en-US", "en-GB"]);
+        populateTranslationSelect(translationTarget, languages, ["de-DE", "de", "en"]);
+    };
+
+    modelSelect?.addEventListener("change", () => { void syncTranslationPanel(); });
+    void syncTranslationPanel();
 
     modelSelect?.addEventListener("change", updateForkButtonTooltips);
     modelSelect?.addEventListener("change", updateMoreParamsButtonState);
