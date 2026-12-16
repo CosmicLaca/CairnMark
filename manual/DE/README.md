@@ -14,7 +14,7 @@
 [![Status: Vorschau](https://img.shields.io/badge/status-preview-orange)](#version-and-updates)
 [![Plattform: Windows 11 | Linux](https://img.shields.io/badge/platform-Windows%2011%20%7C%20Linux-lightgrey)](#quick-start)
 [![Nur lokale Daten](https://img.shields.io/badge/data-local%20only-informational)](#main-features)
-[![MCP-Unterstützung](https://img.shields.io/badge/MCP-supported-8A2BE2)](manual/mcp-tools.md)
+[![MCP-Unterstützung](https://img.shields.io/badge/MCP-supported-8A2BE2)](mcp-tools.md)
 [![Letzter Commit](https://img.shields.io/github/last-commit/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/commits/main)
 [![GitHub-Sterne](https://img.shields.io/github/stars/CosmicLaca/CairnMark?style=flat)](https://github.com/CosmicLaca/CairnMark/stargazers)
 [![Repository-Größe](https://img.shields.io/github/repo-size/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark)
@@ -48,7 +48,7 @@ CairnMark vereint Anbieter lokaler und gehosteter Modelle in einer einzigen Brow
 - **Suche im Chat:** Automatische oder manuelle #Tags für Antworten, Stichwortsuche und optionale semantische Suche mit lokalen oder Remote-Embeddings.
 - **LoRA-Unterstützung:** Konfigurieren Sie LoRA-Adapter über llama.cpp und aktivieren oder deaktivieren Sie diese in der Anwendung.
 - **Vorlagen für die Benutzeroberfläche:** Wechseln Sie sofort zwischen den Designs „Standard“, „Minimalistisch“ und „Modern“, ohne die Funktionalität der Seiten zu verändern.
-- **Sicherheitsüberwachung für Antworten:** Erkennt verdächtige Befehls-/Tag-Muster in Modellantworten, blockiert markierte Antworten und lässt registrierte MCP-Tools sowie den Update-Ablauf innerhalb der App weiterhin zu. Der rote **Thr. Det.**-Schalter auf der Startseite ist standardmäßig aktiviert und wird bei jeder gesendeten Anfrage modellspezifisch gespeichert. Sein Status gilt global für jeden Antwort-Workflow, der dieses Modell verwendet, einschließlich Chat, Benchmark-Erstellung, Benchmark-Läufe und anderer Funktionen; Seiten ohne den Schalter zeigen den Status über ein Schild-Symbol an. Siehe das [Chat-Handbuch](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Sicherheitsüberwachung für Antworten:** Erkennt verdächtige Befehls-/Tag-Muster in Modellantworten, blockiert markierte Antworten und lässt registrierte MCP-Tools sowie den Update-Ablauf innerhalb der App weiterhin zu. Der rote **Thr. Det.**-Schalter auf der Startseite ist standardmäßig aktiviert und wird bei jeder gesendeten Anfrage modellspezifisch gespeichert. Sein Status gilt global für jeden Antwort-Workflow, der dieses Modell verwendet, einschließlich Chat, Benchmark-Erstellung, Benchmark-Läufe und anderer Funktionen; Seiten ohne den Schalter zeigen den Status über ein Schild-Symbol an. Siehe das [Chat-Handbuch](chat.md#21-streaming-cache-threat-detection-and-abort).
 
 ---
 
@@ -60,7 +60,7 @@ CairnMark vereint Anbieter lokaler und gehosteter Modelle in einer einzigen Brow
 
 Verbinden Sie llama.cpp, vLLM, gängige gehostete APIs oder einen benutzerdefinierten OpenAI-kompatiblen Endpunkt. Rufen Sie Modellkataloge ab, schalten Sie Modelle einzeln ein und aus, prüfen Sie die Erreichbarkeit in Echtzeit und speichern Sie gehostete API-Schlüssel verschlüsselt.
 
-**[Einrichtung und Fehlerbehebung für Modellanbieter →](manual/model-setup.md)**
+**[Einrichtung und Fehlerbehebung für Modellanbieter →](model-setup.md)**
 
 ### Chat-Arbeitsbereich
 
@@ -68,7 +68,7 @@ Verbinden Sie llama.cpp, vLLM, gängige gehostete APIs oder einen benutzerdefini
 
 Chatten Sie mit jedem aktivierten Modell – mit gespeicherten System-Prompts, Generierungssteuerung, Markdown-Streaming, Dateianhängen und Kontextmessung. Speichern, importieren und exportieren Sie Unterhaltungen. Fehlgeschlagene Anfragen bleiben als Diagnoseantworten mit vollständigem Request-Body sichtbar.
 
-**[Chat, Anhänge, Kontext und gespeicherte Unterhaltungen →](manual/chat.md)**
+**[Chat, Anhänge, Kontext und gespeicherte Unterhaltungen →](chat.md)**
 
 ### Vorlagen für die Benutzeroberfläche
 
@@ -86,15 +86,15 @@ Alle Vorlagen verwenden dieselben Seiten, Steuerelemente sowie denselben HTML- u
 
 Globale, dienstbezogene und Subtool-Schalter schränken ein, welche Tools das Modell aufrufen kann. Ausführungsbeschränkungen, Richtlinien zur Tool-Nutzung und Einstellungen für die Webseiten-Vorschau werden lokal gespeichert. In jeder Antwort wird angezeigt, welche Tools verwendet wurden.
 
-- **[Umgang mit MCP-Tools](manual/mcp-tools.md)**
-- **[Lokale SearXNG-Einrichtung und direkte Tests](manual/tool-setup.md)**
-- **[Wetter, Aktien, AntV-Diagramm, LibreOffice](manual/mcp-tools-examples.md)**
-- **[Beispiele zu Wikipedia und Yahoo Finance](manual/mcp-tools-examples-2.md)**
-- **[Beispiel zum offiziellen Time-MCP](manual/mcp-tools-examples-3.md)**
-- **[MinerU-MCP: Installation und Tests](manual/mcp-tools-examples-mineru.md)**
-- **[ComfyUI-MCP: Einstellungen und Verwendung](manual/mcp-tools-examples-comfyui.md)**
-- **[OS-Info-MCP: Einstellungen und Verwendung](manual/mcp-tools-examples-os.md)**
-- **[ffmpeg-MCP: Einstellungen und Verwendung](manual/mcp-tools-example-ffmpeg.md)**
+- **[Umgang mit MCP-Tools](mcp-tools.md)**
+- **[Lokale SearXNG-Einrichtung und direkte Tests](tool-setup.md)**
+- **[Wetter, Aktien, AntV-Diagramm, LibreOffice](mcp-tools-examples.md)**
+- **[Beispiele zu Wikipedia und Yahoo Finance](mcp-tools-examples-2.md)**
+- **[Beispiel zum offiziellen Time-MCP](mcp-tools-examples-3.md)**
+- **[MinerU-MCP: Installation und Tests](mcp-tools-examples-mineru.md)**
+- **[ComfyUI-MCP: Einstellungen und Verwendung](mcp-tools-examples-comfyui.md)**
+- **[OS-Info-MCP: Einstellungen und Verwendung](mcp-tools-examples-os.md)**
+- **[ffmpeg-MCP: Einstellungen und Verwendung](mcp-tools-example-ffmpeg.md)**
 
 ### Erstellung und Überprüfung von Benchmarks (in Arbeit)
 
@@ -102,7 +102,7 @@ Globale, dienstbezogene und Subtool-Schalter schränken ein, welche Tools das Mo
 
 Generieren Sie Benchmark-JSON aus Themen und benutzerdefinierten Prompts, ordnen Sie Dateien nach Kategorie und Schwierigkeitsgrad, bearbeiten Sie Metadaten und führen Sie jede Anfrage mit einem aktivierten Modell aus.
 
-**[Benchmarks erstellen, durchsuchen und ausführen →](manual/benchmarks.md)**
+**[Benchmarks erstellen, durchsuchen und ausführen →](benchmarks.md)**
 
 Bewertung, Verlauf und Export von Benchmark-Ergebnissen, Konten sowie Mehrbenutzer-Hosting sind in dieser Vorschau noch nicht implementiert.
 
@@ -136,7 +136,7 @@ python -m pip install -r requirements.txt
 
 Öffnen Sie [http://127.0.0.1:5000](http://127.0.0.1:5000). CairnMark ist ausschließlich an `127.0.0.1` gebunden.
 
-**[Installation, Backups, Fehlerbehebung und Entwicklung →](manual/getting-started.md)**
+**[Installation, Backups, Fehlerbehebung und Entwicklung →](getting-started.md)**
 
 ### Erster Arbeitsablauf
 
@@ -160,17 +160,17 @@ Aktualisierungen werden blockiert, wenn sich die Installation nicht auf dem `mai
 
 ## Handbuch
 
-- [Installation, lokale Daten, Sicherungen und Entwicklung](manual/getting-started.md)
-- [Einrichtung der Modellanbieter](manual/model-setup.md)
-- [Chat-Arbeitsbereich](manual/chat.md)
-- [Umgang mit MCP-Tools](manual/mcp-tools.md)
-- [Einrichtung von MCP-Tools und lokalem SearXNG](manual/tool-setup.md)
-- [Beispiele für Wetter, Aktien, AntV-Diagramme und LibreOffice](manual/mcp-tools-examples.md)
-- [MCP-Beispiele für Wikipedia und Yahoo Finance](manual/mcp-tools-examples-2.md)
-- [Beispiel zum offiziellen Time-MCP](manual/mcp-tools-examples-3.md)
-- [MinerU-MCP: Installation und Tests](manual/mcp-tools-examples-mineru.md)
-- [ComfyUI-MCP: Einstellungen und Verwendung](manual/mcp-tools-examples-comfyui.md)
-- [Benchmark-Workflow](manual/benchmarks.md)
+- [Installation, lokale Daten, Sicherungen und Entwicklung](getting-started.md)
+- [Einrichtung der Modellanbieter](model-setup.md)
+- [Chat-Arbeitsbereich](chat.md)
+- [Umgang mit MCP-Tools](mcp-tools.md)
+- [Einrichtung von MCP-Tools und lokalem SearXNG](tool-setup.md)
+- [Beispiele für Wetter, Aktien, AntV-Diagramme und LibreOffice](mcp-tools-examples.md)
+- [MCP-Beispiele für Wikipedia und Yahoo Finance](mcp-tools-examples-2.md)
+- [Beispiel zum offiziellen Time-MCP](mcp-tools-examples-3.md)
+- [MinerU-MCP: Installation und Tests](mcp-tools-examples-mineru.md)
+- [ComfyUI-MCP: Einstellungen und Verwendung](mcp-tools-examples-comfyui.md)
+- [Benchmark-Workflow](benchmarks.md)
 
 ---
 
