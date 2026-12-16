@@ -399,25 +399,24 @@ Media preference switches are saved separately. Cancelling the parameter modal d
 
 ### 5.2 Grammar check (LanguageTool)
 
-Use this when you want to correct a `.txt` or `.md` attachment with LanguageTool before the model processes it.
+When a `.txt` or `.md` file is attached and the configured LanguageTool endpoint is reachable, a **Grammar check** selector appears near the attachment controls.
 
-1. Attach a `.txt` or `.md` file.
-2. When the local LanguageTool server is available, the **Grammar check** controls appear next to the attachment icons.
-3. Choose a language in **Grammar check** (`Auto` or a specific language), or leave it on `None` to skip grammar checking.
-4. Optional: use the **Level** switch. Off is the default and is better for technical text. On uses picky checking.
-5. Optional: click the **Setup** gear to open LanguageTool settings. You can set mother tongue, preferred variants, disabled/enabled categories, disabled/enabled rules, "enabled only", and a dictionary value. Click **Save** to keep the settings for next time, or **Cancel** to close without changes.
-6. Send your message.
+- **None** (default): no grammar check.
+- **Auto**: detect the language automatically.
+- **Language code**: check using the selected language.
 
-What happens when grammar check is enabled:
+<img src="../chat/language-tool01.jpg" width="40%" alt="Language tool">
 
-- The attached document is checked by LanguageTool.
-- A corrected copy is saved and attached to the reply as a downloadable document.
-- The model receives the corrected document content and answers based on that corrected version.
+Use the **Level** switch for stricter checking (`picky`). Leave it off for normal checking, which is usually better for technical text.
 
-If **Grammar check** is `None`, the original attachment is sent to the model as usual.
+Click the gear button to open **LanguageTool settings**:
 
-> [!NOTE]
-> Grammar check controls are shown only for `.txt` / `.md` attachments and only when the local LanguageTool server is reachable. The LanguageTool MCP tools are separate: use them when you want the model to call LanguageTool during a normal chat.
+- **API access**: set the **Endpoint URL** (required). **Username** and **Access token** are optional and only needed for an official LanguageTool API account. Saved settings are used the next time you open or run a grammar check.
+- **Request parameters**: optional checks such as **Mother tongue**, **Preferred variants**, **Disabled/Enabled categories**, **Disabled/Enabled rules**, **Enabled only**, and **Dictionary**. For technical manuals, keeping `TYPOS` disabled can reduce false positives on product names and code-like terms.
+
+<img src="../chat/language-tool02.jpg" width="50%" alt="Language tool">
+
+When a language other than **None** is selected, the attached text/Markdown file is checked before sending. The corrected text is used for the request, and the corrected file is saved and offered as a downloadable document in the answer.
 
 ### 5.3 Chat attachments accordion
 
@@ -437,7 +436,7 @@ Deleting or clearing a tab removes only the preview copies that no other tab or 
 
 The tool button appears for models that support tool calls. With **Automatic tool scope** on, a quick bar next to it lists each enabled service. Select a service to open its tools, then switch single tools on (red LED) or off (grey LED) for the next request. Only the selected tools are sent to the model, which keeps tool definitions small.
 
-<img src="../tools/tool-connect.jpg" width="35%" alt="Chat tool button for connecting MCP tools">
+<img src="./tools/tool-connect.jpg" width="35%" alt="Chat tool button for connecting MCP tools">
 
 <img src="../chat/mcp-quick.jpg" width="70%" alt="Quick tool bar under the message box with service LEDs and a tool dropdown">
 

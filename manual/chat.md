@@ -37,6 +37,7 @@ The Home page combines model selection, system prompt, generation controls, atta
 | Turn response threat detection on or off | [2.1](#21-streaming-cache-threat-detection-and-abort) |
 | Find an old message | [7](#7-search-and-tags) |
 | Back up or move a chat | [3.6](#36-save-load-import-and-export) |
+| Check grammar in a text/Markdown attachment | [5.2](#52-grammar-check-languagetool) |
 | Limit the tools a model sees | [6](#6-mcp-tools) |
 
 ---
