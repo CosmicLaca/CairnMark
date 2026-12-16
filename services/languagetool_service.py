@@ -44,6 +44,38 @@ def _merge_ranges(ranges):
     return [(start, end) for start, end in merged]
 
 
+def _text_offset_to_source(text_map, offset):
+    """Map an offset in annotation text-only space to source offset."""
+    if not text_map:
+        return offset
+    for text_start, source_start, length in text_map:
+        if text_start <= offset <= text_start + length:
+            return source_start + (offset - text_start)
+    # Past end: map relative to last segment.
+    last_text, last_source, last_len = text_map[-1]
+    if offset >= last_text + last_len:
+        return last_source + last_len + (offset - (last_text + last_len))
+    return offset
+
+
+def _map_match_to_source(match, text_map):
+    """Return a copy of match with source-space offset/length when possible."""
+    if not isinstance(match, dict):
+        return None
+    offset = match.get("offset")
+    length = match.get("length")
+    if not isinstance(offset, int) or not isinstance(length, int):
+        return None
+    source_offset = _text_offset_to_source(text_map, offset)
+    source_end = _text_offset_to_source(text_map, offset + length)
+    if source_end < source_offset:
+        return None
+    mapped = dict(match)
+    mapped["offset"] = source_offset
+    mapped["length"] = source_end - source_offset
+    return mapped
+
+
 def _protected_ranges(text):
     ranges = []
     for pattern in (
@@ -69,17 +101,26 @@ def build_markup_annotations(text):
     source = str(text or "")
     ranges = _protected_ranges(source)
     annotations = []
+    text_map = []  # list of (text_start, source_start, length)
     position = 0
+    text_pos = 0
     for start, end in ranges:
         if start > position:
-            annotations.append({"text": source[position:start]})
+            chunk = source[position:start]
+            annotations.append({"text": chunk})
+            text_map.append((text_pos, position, len(chunk)))
+            text_pos += len(chunk)
         annotations.append({"markup": source[start:end]})
         position = end
     if position < len(source):
-        annotations.append({"text": source[position:]})
+        chunk = source[position:]
+        annotations.append({"text": chunk})
+        text_map.append((text_pos, position, len(chunk)))
+        text_pos += len(chunk)
     if not annotations:
         annotations.append({"text": source})
-    return annotations, ranges
+        text_map.append((0, 0, len(source)))
+    return annotations, ranges, text_map
 
 
 def _match_overlaps_ranges(offset, length, ranges):
@@ -138,12 +179,10 @@ def check_text(endpoint, language, text, timeout_ms=30000, *, use_annotation=Tru
     params = {
         "language": str(language or "").strip(),
     }
-    markup_ranges = []
-    if use_annotation:
-        annotations, markup_ranges = build_markup_annotations(source)
-        params["data"] = json.dumps({"annotation": annotations}, ensure_ascii=False)
-    else:
-        params["text"] = source
+    # Always send full text to preserve structure/offsets. Use markup ranges only
+    # to prevent applying corrections inside protected markup.
+    _, markup_ranges, _text_map = build_markup_annotations(source)
+    params["text"] = source
 
     allowed = {
         "mother_tongue": "motherTongue",
@@ -221,6 +260,7 @@ def apply_corrections(text, matches, *, markup_ranges=None):
             continue
         rule = match.get("rule") or {}
         category = str((rule.get("category") or {}).get("id") or "")
+        rule_id = str(rule.get("id") or "")
         # Preserve proper nouns / technical names in mixed-language docs.
         if category == "TYPOS" and re.search(r"[A-Z]", source_chunk):
             continue
@@ -234,6 +274,14 @@ def apply_corrections(text, matches, *, markup_ranges=None):
             continue
         if "\n" in replacement or "\r" in replacement:
             continue
+        # Guard against broken LT case-rule suggestions around markup/punctuation.
+        if category == "CASING" or rule_id.endswith("_CASE"):
+            if source_chunk.lower() != replacement.lower():
+                continue
+        # Guard against malformed symbol replacements (e.g. broken copyright match).
+        if rule_id == "COPYRIGHT":
+            if source_chunk.strip().lower() not in {"(c)", "c"}:
+                continue
         replacements.append((offset, length, replacement))
 
     selected = []
