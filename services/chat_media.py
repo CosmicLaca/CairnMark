@@ -79,7 +79,10 @@ class ChatMediaService:
         seen = set()
         for match in URL_PATTERN.findall(str(content or "")):
             url = ChatMediaService.normalize_external_url(match)
-            parsed = urlsplit(url)
+            try:
+                parsed = urlsplit(url)
+            except ValueError:
+                continue
             if parsed.scheme not in {"http", "https"} or not parsed.netloc:
                 continue
             if url in seen:
