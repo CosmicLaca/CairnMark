@@ -33,7 +33,7 @@ The Home page combines model selection, system prompt, generation controls, atta
 | Use or verify speculative decoding | [1.5](#15-speculative-decoding-llamacpp) |
 | Keep a context small | [2.3](#23-context-and-compaction), [3.5](#35-history-feedback) |
 | Use different settings per chat | [3.2](#32-per-tab-setup) |
-| Compare models on one prompt | [3.4](#34-response-tabs), [4.4](#44-speed), [4.5](#45-model-quality) |
+| Compare models on one prompt | [3.4](#34-response-tabs), [4.5](#45-speed), [4.6](#46-model-quality) |
 | Turn response threat detection on or off | [2.1](#21-streaming-cache-threat-detection-and-abort) |
 | Find an old message | [7](#7-search-and-tags) |
 | Back up or move a chat | [3.6](#36-save-load-import-and-export) |
@@ -62,8 +62,8 @@ Provider buttons above the selector show one provider at a time. The icon row be
 | Filter | Levels | Logic |
 | --- | --- | --- |
 | Capability | image, video, audio, tools, reasoning, speculative decoding | **AND**: image + speculative decoding lists only models with both |
-| Speed | five levels (4.4) | **OR**: no selection or all five turns the filter off |
-| Quality | happy face above 4, neutral face 3 to 4, sad face below 3 (4.5) | **OR**: models without a quality value are hidden while any icon is on. All three icons list every model with a quality value. No selection turns the filter off |
+| Speed | five levels (4.5) | **OR**: no selection or all five turns the filter off |
+| Quality | happy face above 4, neutral face 3 to 4, sad face below 3 (4.6) | **OR**: models without a quality value are hidden while any icon is on. All three icons list every model with a quality value. No selection turns the filter off |
 
 <img src="./chat/model-filter-01.jpg" width="50%" alt="Model list filtered by provider, capability, speed, and quality icons">
 
@@ -224,7 +224,7 @@ All actions apply to the active tab.
 | **Export** | Writes an import-ready JSON file to `Exported-chat/`. |
 | **Import** | Validates an exported file, then replaces the tab's history. |
 
-Error bubbles, link screenshots (4.7), and document cards (4.8) persist across reload, load, export, and import.
+Error bubbles, link screenshots (4.8), and document cards (4.9) persist across reload, load, export, and import.
 
 To try an example, select **Import** and open `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json`.
 
@@ -272,7 +272,20 @@ Rendered Markdown tables have an export footer. It exports only that table:
 
 Each icon opens the standard save dialog, or a browser download when the dialog is not available. PDF export requires the `fpdf2` Python package.
 
-### 4.3 Response details
+### 4.3 Response export
+
+The assistant response footer also has four export icons (left of **Use history** / **Exclude history**):
+
+| Icon | Output |
+| --- | --- |
+| **TXT** | Plain readable text (`.txt`, markup removed) |
+| **MD** | Original Markdown (`.md`) |
+| **PDF** | A4 portrait PDF (`.pdf`) |
+| **RTF** | Word-compatible RTF (`.rtf`) |
+
+Each icon opens the standard save dialog, or a browser download when the dialog is not available. The file name uses the active chat tab name. PDF/RTF exports keep readable structure (headings, lists, quotes, code blocks) without Markdown/HTML tags. PDF export requires the `fpdf2` Python package.
+
+### 4.4 Response details
 
 - A failed request adds a red error bubble with the same details as a successful reply (provider, model, system prompt, request body, time).
 - A tool icon next to **Show API request body** appears when a reply used MCP tools. Hover to list the tools called, in `provider::tool` form.
@@ -281,13 +294,13 @@ Each icon opens the standard save dialog, or a browser download when the dialog 
 Two thin lines in the bubble header show:
 
 - **Upper line:** input + output tokens of this exchange against the model's maximum context size. It runs from green through blue and orange to red as it fills.
-- **Lower line:** speed of this reply compared with the usual speed of its model (4.4).
+- **Lower line:** speed of this reply compared with the usual speed of its model (4.5).
 
 <img src="./chat/assistant-icons.jpg" width="85%" alt="Assistant bubble header with context and speed meter lines and tool icon">
 
 Hover over a line for exact values. The context line is grey when the context size is unknown. Open **Set more parameters** once to read it from a local model.
 
-### 4.4 Speed
+### 4.5 Speed
 
 Speed is output tokens per second. Failed replies, replies under 30 output tokens, and replies that used MCP tools are not counted.
 
@@ -321,7 +334,7 @@ The tooltip shows tokens/s, the ratio to the median, and the reply count. Levels
 
 If the model has fewer than 1,000 output tokens left without the reply, the median of the eligible models is the reference. The tooltip shows tokens/s, the ratio, the reference, and the tokens and time of the reply. After a model switch it may add "Includes model load."
 
-### 4.5 Model quality
+### 4.6 Model quality
 
 Every assistant reply except a failed one has a five-star rating in the bottom row. **Raw** and **Copy** are on the left, the history thumbs and **#** tag icon on the right.
 
@@ -334,7 +347,7 @@ A quality ring appears next to the speedometer once a model has at least 3 ratin
 - **Filter:** the model list uses three smiley faces: above 4, 3 to 4, below 3 (1.2).
 - **Totals:** ratings stay in the model totals after a chat is deleted. Importing a chat does not add its ratings again.
 
-### 4.6 Images, audio, and video in answers
+### 4.7 Images, audio, and video in answers
 
 - **Images:** direct public image URLs show as previews and keep their link (25 MB download limit). Private-network targets and sites that need a login, CAPTCHA, hotlink permission, or an expiring token stay ordinary links.
 - **Audio and video:** direct audio URLs become compact players. Supported YouTube and Vimeo watch URLs become video players. Search pages and unsupported hosts stay links.
@@ -342,7 +355,7 @@ A quality ring appears next to the speedometer once a model has at least 3 ratin
 
 <img src="./chat/embedd-images.jpg" width="80%" alt="Image preview in a response with download and reverse-search buttons">
 
-### 4.7 Webpage link screenshots
+### 4.8 Webpage link screenshots
 
 Hovering over a public HTTP/HTTPS link can show a 320-pixel-high screenshot. CairnMark captures up to five distinct pages per response and skips pages that do not return HTTP 200, are not safe public destinations, or load too slowly.
 
@@ -350,7 +363,7 @@ Hovering over a public HTTP/HTTPS link can show a 320-pixel-high screenshot. Cai
 
 Right-click the chat tool icon to switch **Capture webpage preview** on or off and set its timeout (1–30 seconds, default on and 2 seconds). The other options of that dialog are in **[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)**.
 
-### 4.8 Generated documents
+### 4.9 Generated documents
 
 When an MCP tool creates a document in `Generated-documents/`, the reply shows a card with the filename and a download action. Content and cards appear above a separator, **Raw** and **Copy** below it.
 

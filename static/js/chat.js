@@ -2576,6 +2576,77 @@
     }
     initChatSearchControls();
 
+    const saveResponseBlob = async (blob, filename, types) => {
+        if (window.showSaveFilePicker) {
+            try {
+                const handle = await window.showSaveFilePicker({
+                    suggestedName: filename,
+                    types,
+                });
+                const writable = await handle.createWritable();
+                await writable.write(blob);
+                await writable.close();
+                return "saved";
+            } catch (error) {
+                if (error?.name === "AbortError") return "cancelled";
+            }
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        return "saved";
+    };
+
+    const exportResponseContent = async (format, content, button) => {
+        const fmt = String(format || "").toLowerCase();
+        const map = {
+            txt: { ext: "txt", mime: "text/plain;charset=utf-8", label: "TXT" },
+            md: { ext: "md", mime: "text/markdown;charset=utf-8", label: "Markdown" },
+            pdf: { ext: "pdf", mime: "application/pdf", label: "PDF" },
+            rtf: { ext: "rtf", mime: "application/rtf", label: "RTF" },
+        };
+        const spec = map[fmt];
+        if (!spec) return;
+        const oldTitle = button.title;
+        button.disabled = true;
+        try {
+            let blob;
+            if (fmt === "md") {
+                const text = String(content || "").replace(/\r?\n/g, "\n");
+                blob = new Blob([text], { type: spec.mime });
+            } else {
+                const response = await fetch("/chat/export_response", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ format: fmt, content: String(content || "") }),
+                });
+                if (!response.ok) {
+                    const payload = await response.json().catch(() => ({}));
+                    throw new Error(payload.error || "Export failed");
+                }
+                blob = await response.blob();
+            }
+            const tabLabel = (document.querySelector("[data-chat-tab].is-active .chat-tab-label")?.textContent || "").trim();
+            const safeName = (tabLabel || "response").replace(/[\/:*?"<>|]+/g, "_").replace(/\s+/g, " ").trim() || "response";
+            await saveResponseBlob(blob, `${safeName}.${spec.ext}`, [{
+                description: spec.label,
+                accept: { [spec.mime]: [`.${spec.ext}`] },
+            }]);
+        } catch (error) {
+            if (error?.name !== "AbortError") {
+                button.title = "Export failed";
+                window.setTimeout(() => { button.title = oldTitle; }, 1500);
+            }
+        } finally {
+            button.disabled = false;
+        }
+    };
+
     const attachAssistantActions = (contentEl, raw) => {
         rawSource.set(contentEl, raw);
         contentEl.innerHTML = renderMarkdown(raw);
@@ -2644,6 +2715,38 @@
             downBtn.setAttribute("aria-label", "Exclude from history");
             downBtn.textContent = "👎";
             feedbackWrap.append(upBtn, downBtn);
+
+            const exportWrap = document.createElement("div");
+            exportWrap.className = "chat-response-export";
+            [
+                { fmt: "txt", icon: "export-txt.svg", label: "Save as TXT" },
+                { fmt: "md", icon: "export-md.svg", label: "Save as Markdown" },
+                { fmt: "pdf", icon: "export-pdf.svg", label: "Save as PDF" },
+                { fmt: "rtf", icon: "export-rtf.svg", label: "Save as RTF" },
+            ].forEach(({ fmt, icon, label }) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "chat-response-export-btn";
+                btn.dataset.responseExport = fmt;
+                btn.title = label;
+                btn.setAttribute("aria-label", label);
+                const img = document.createElement("img");
+                img.src = `/static/icons/${icon}`;
+                img.alt = "";
+                img.draggable = false;
+                img.setAttribute("aria-hidden", "true");
+                btn.appendChild(img);
+                btn.addEventListener("click", () => {
+                    void exportResponseContent(fmt, rawSource.get(contentEl) || "", btn);
+                });
+                exportWrap.appendChild(btn);
+            });
+            const exportSep = document.createElement("span");
+            exportSep.className = "chat-tag-separator chat-response-export-separator";
+            exportSep.setAttribute("aria-hidden", "true");
+
+            actions.appendChild(exportWrap);
+            actions.appendChild(exportSep);
             actions.appendChild(feedbackWrap);
             if (!message.classList.contains("chat-message--error")) {
                 const tagSep = document.createElement("span");

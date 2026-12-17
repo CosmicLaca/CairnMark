@@ -47,8 +47,10 @@ CairnMark puts local and hosted model providers in one browser interface. Reques
 - **Opional weights:** Helps the model prioritize the current request and newer conversation context over older turns.
 - **Search on chat:** Auto or manual response #tags, keyword search and optional semantic search using local or remote embedding
 - **LoRA support** Setup LoRA adapters via llama.cpp and use or disable on the application
+- **Speculative decoding support:** **MTP** (including integrated MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr**, and **n-gram**
 - **Interface templates:** switch instantly between the Default, Minimalist, and Modern designs without changing page functionality.
 - **Response safety guard:** detects suspicious command/tag patterns in model responses, blocks flagged replies, and keeps registered in-app MCP tools/update flow allowed. The red **Thr. Det.** switch on the Home page is on by default and saved per model when a request is sent. Its state applies globally to every response workflow using that model, including chat, benchmark creation, benchmark runs, and other features; pages without the switch show its state with a shield badge. See the [chat manual](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Save/Export:** **.txt** plain text, **.md** markdown formatted, **.rtf** and **.pdf** export for the whole reponse
 
 ---
 
@@ -97,7 +99,7 @@ Global, service, and subtool switches limit what the model can call. Execution l
 - **[ffmpeg MCP settings and usage](manual/mcp-tools-example-ffmpeg.md)**
 - **[LanguageTool MCP installation and setup](manual/mcp-tools-examples-languagetool.md)**
 
-### Benchmark creation and checking (work in progress)
+### Benchmark creation and checking
 
 <img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark creator">
 

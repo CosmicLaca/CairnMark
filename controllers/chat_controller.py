@@ -74,6 +74,7 @@ from services.model_providers import (
 )
 from services.response_guard import inspect_model_response
 from services.table_exports import TABLE_EXPORTS, TableExportError
+from services.response_exports import RESPONSE_EXPORTS, ResponseExportError
 from services.webpage_previews import WebpagePreviewService
 
 
@@ -2514,6 +2515,25 @@ class ChatController:
         except ValueError as error:
             return jsonify({"error": str(error)}), 400
         except TableExportError as error:
+            return jsonify({"error": str(error)}), 500
+        return send_file(
+            io.BytesIO(content),
+            mimetype=mime_type,
+            as_attachment=True,
+            download_name=filename,
+        )
+
+    def export_response(self):
+        """Export one assistant response as TXT, Markdown, PDF, or RTF."""
+        data = request.get_json(silent=True) or {}
+        try:
+            filename, mime_type, content = RESPONSE_EXPORTS.render(
+                data.get("format"),
+                data.get("content"),
+            )
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+        except ResponseExportError as error:
             return jsonify({"error": str(error)}), 500
         return send_file(
             io.BytesIO(content),
