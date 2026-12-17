@@ -1,470 +1,557 @@
-# Chat-Arbeitsbereich
+# Chat munkaterület
 
 ---
 
-<a href="../chat.md"><img src="../../static/icons/flags/us.svg" alt="Englisch (US)" title="Englisch (US)" width="32"></a> 
-<a href="chat.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="chat.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/chat.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Französisch" title="Französisch" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italienisch" title="Italienisch" width="32"> <img src="../../static/icons/flags/es.svg" alt="Spanisch" title="Spanisch" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Portugiesisch" title="Portugiesisch" width="32"> -->
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
-Die Startseite kombiniert die Auswahl von Modellen, Systemprompts, Generationseinstellungen, Anhänge, Chat-Tabs, gespeicherte Gespräche, Suche und MCP-Tools.
+A Kezdőlap (Home) oldal egyesíti a modellkiválasztást, a rendszerpromptot, a generálásvezérlőket, a csatolmányokat, a chat lapokat, a mentett beszélgetéseket, a keresést és az MCP eszközöket.
 
-<img src="../chat/chat-main.jpg" width="82%" alt="CairnMark-Startseite mit Chat-Arbeitsbereich, Modellauswahl und Komponist">
+<img src="./chat/chat-main.jpg" width="82%" alt="A CairnMark Kezdőlap oldala a chat munkaterülettel, modellválasztóval és szerkesztővel">
 
-## Inhalt
+## Tartalom
 
-1. [Erste Schritte](#1-erste-schritte)
-2. [Generationseinstellungen](#2-generationseinstellungen)
-3. [Gespräche](#3-gespräche)
-4. [Antworten](#4-antworten)
-5. [Anhänge](#5-anhänge)
-6. [MCP-Tools](#6-mcp-tools)
-7. [Suche und Tags](#7-suche-und-tags)
-8. [Fehlerbehebung](#8-fehlerbehebung)
+1. [Első lépések](#1-els%C5%91-l%C3%A9p%C3%A9sek)
+2. [Generálásvezérlők](#2-gener%C3%A1l%C3%A1svez%C3%A9rl%C5%91k)
+3. [Beszélgetések](#3-besz%C3%A9lget%C3%A9sek)
+4. [Válaszok](#4-v%C3%A1laszok)
+5. [Csatolmányok](#5-csatolm%C3%A1nyok)
+6. [MCP eszközök](#6-mcp-eszk%C3%B6z%C3%B6k)
+7. [Keresés és címkék](#7-keres%C3%A9s-%C3%A9s-c%C3%ADmk%C3%A9k)
+8. [Hibaelhárítás](#8-hibaelh%C3%A1r%C3%ADt%C3%A1s)
 
-**Schnellsuche**
+**Gyors kereső**
 
-| Ich möchte | Gehe zu |
+| Aki akar | Ugrás ide |
 | --- | --- |
-| Ein Modell nach Leistung, Geschwindigkeit oder Qualität finden | [1.2](#12-modelllisten-filter) |
-| Ein LoRA-Adapter verwenden | [1.4](#14-lora-adapters-llamacpp) |
-| Spekulative Dekodierung verwenden oder überprüfen | [1.5](#15-spekulative-dekodierung-llamacpp) |
-| Einen Kontext klein halten | [2.3](#23-kontext-und-kompaktierung), [3.5](#35-historie-rückmeldung) |
-| Verschiedene Einstellungen pro Chat verwenden | [3.2](#32-per-tab-setup) |
-| Modelle bei einem Prompt vergleichen | [3.4](#34-antwort-tabs), [4.4](#44-geschwindigkeit), [4.5](#45-modellqualität) |
-| Bedrohungserkennung in Antworten ein- oder ausschalten | [2.1](#21-streaming-cache-bedrohungserkennung-und-abbruch) |
-| Eine alte Nachricht finden | [7](#7-suche-und-tags) |
-| Einen Chat sichern oder verschieben | [3.6](#36-speichern-laden-importieren-und-exportieren) |
-| Grammatik in einem Text/Markdown-Anhang prüfen | [5.2](#52-grammatikpruefung-languagetool) |
-| Die Tools, die ein Modell sieht, begrenzen | [6](#6-mcp-tools) |
+| Modell keresése képesség, sebesség vagy minőség szerint | [1.2](#12-modelllista-sz%C5%B1r%C5%91k) |
+| LoRA adapter használata | [1.4](#14-lora-adapterek-llamacpp) |
+| Spekulatív dekódolás használata vagy ellenőrzése | [1.5](#15-spekulat%C3%ADv-dek%C3%B3dol%C3%A1s-llamacpp) |
+| A kontextus kis méretben tartása | [2.3](#23-kontextus-%C3%A9s-t%C3%B6m%C3%B6r%C3%ADt%C3%A9s), [3.5](#35-el%C5%91zm%C3%A9ny-visszajelz%C3%A9s) |
+| Különböző beállítások használata chatenként | [3.2](#32-laponk%C3%A9nti-be%C3%A1ll%C3%ADt%C3%A1s) |
+| Modellek összehasonlítása egyetlen prompton | [3.4](#34-v%C3%A1lasz-lapok), [4.5](#45-sebess%C3%A9g), [4.6](#46-modell-min%C5%91s%C3%ADt%C3%A9s) |
+| A válaszmegyeztetés (threat detection) be- vagy kikapcsolása | [2.1](#21-streaming-gyors%C3%ADt%C3%B3t%C3%A1r-s%C3%BAlyok-vesz%C3%A9lyfelismer%C3%A9s-%C3%A9s-megszak%C3%ADt%C3%A1s) |
+| Régi üzenet megtalálása | [7](#7-keres%C3%A9s-%C3%A9s-c%C3%ADmk%C3%A9k) |
+| Chat mentése vagy áthelyezése | [3.6](#36-ment%C3%A9s-bet%C3%B6lt%C3%A9s-import%C3%A1l%C3%A9s-%C3%A9s-export%C3%A1l%C3%A1s) |
+| Nyelvhelyesség ellenőrzése szövegben/Markdown csatolmányban | [5.2](#52-nyelvhelyess%C3%A9g-ellen%C5%91rz%C3%A9se-languagetool) |
+| Az eszközök korlátozása, amit a modell lát | [6](#6-mcp-eszk%C3%B6z%C3%B6k) |
 
 ---
 
-## 1. Erste Schritte
+## 1. Első lépések
 
-### 1.1 Erste Nachricht
+### 1.1 Első üzenet
 
-1. Aktivieren Sie Anbieter und Modelle unter **[Modelle einrichten](model-setup.md)**.
-2. Wählen Sie ein Modell unter **Aktives Modell für den Chat** aus.
-3. Geben Sie optional einen Systemprompt und Generationseinstellungen ein.
-4. Tippen Sie eine Nachricht und wählen Sie **Senden**.
+1. Engedélyezze a szolgáltatókat és modelleket a **[Setup models](model-setup.md)** oldalon.
+2. Válasszon modellt a **Active model for the chat** (Aktív modell a chathez) alatt.
+3. Adjon meg opcionális rendszerpromptot és generálási beállításokat.
+4. Írjon be egy üzenetet, és válassza a **Send** (Küldés) gombot.
 
-Jedes Assistenten-Blasen zeigt den Anbieter, das Modell, die Antwortzeit, Token-Anzahlen und den Anfragekörper (**API-Anfragekörper anzeigen**). **Dieses Modell verwenden** wählt das Modell der Blase erneut aus, falls es noch verfügbar ist.
+Minden asszisztens buborék megjeleníti a szolgáltatót, a modellt, a válaszidőt, a tokenszámokat és a kérés törzsét (**Show API request body**). A **Use this model** (Ennek a modellnek a használata) újra kiválasztja a buborék modelljét, ha az még elérhető.
 
-<img src="../chat/dialog-01.jpg" width="82%" alt="Chat-Gespräch mit Details zu Assistenten-Antworten">
+<img src="./chat/dialog-01.jpg" width="82%" alt="Chat beszélgetés asszisztens válaszrészletekkel">
 
-### 1.2 Modelllisten-Filter
+### 1.2 Modelllista szűrők
 
-Anbieter-Buttons über dem Auswahlfeld zeigen jeweils einen Anbieter an. Die Icon-Reihe darunter filtert nach Leistung, Geschwindigkeit und Qualität. Wählen Sie ein Icon aus, um den Filter einzuschalten (grün), und erneut, um ihn auszuschalten.
+A választó feletti szolgáltató gombok egyszerre egy szolgáltatót mutatnak. A alatti ikonok sor képesség, sebesség és minőség szerint szűr. Válasszon ki egy ikont a szűrő bekapcsolásához (zöld), és válassza újra kikapcsolásához.
 
-| Filter | Stufen | Logik |
+| Szűrő | Szintek | Logika |
 | --- | --- | --- |
-| Leistung | Bild, Video, Audio, Tools, Schlussfolgern, spekulative Dekodierung | **UND**: Bild + spekulative Dekodierung listet nur Modelle mit beidem auf |
-| Geschwindigkeit | fünf Stufen (4.4) | **ODER**: Keine Auswahl oder alle fünf Stufen schalten den Filter aus |
-| Qualität | fröhliches Gesicht über 4, neutrales Gesicht 3–4, trauriges Gesicht unter 3 (4.5) | **ODER**: Modelle ohne Qualitätswert werden ausgeblendet, solange ein Icon aktiv ist. Alle drei Icons listen jedes Modell mit Qualitätswert auf. Keine Auswahl schaltet den Filter aus |
+| Képesség | image, video, audio, tools, reasoning, speculative decoding | **AND**: image + speculative decoding csak azokat a modelleket listázza, amelyek mindkettővel rendelkeznek |
+| Sebesség | öt szint (4.5) | **OR**: nincs kiválasztás vagy az mind az öt szűrő kikapcsolja a szűrőt |
+| Minőség | boldog arc 4 felett, semleges arc 3 és 4 között, szomorú arc 3 alatt (4.6) | **OR**: a minőségértékkel nem rendelkező modellek rejtve vannak, amíg bármelyik ikon be van kapcsolva. Mindhárom ikon minden, minőségértékkel rendelkező modellt listáz. A kiválasztás hiánya kikapcsolja a szűrőt |
 
-<img src="../chat/model-filter-01.jpg" width="50%" alt="Modellliste gefiltert nach Anbieter, Leistung, Geschwindigkeit und Qualitäts-Icons">
+<img src="./chat/model-filter-01.jpg" width="50%" alt="Modelllista szolgáltató, képesség, sebesség és minőség ikonok szerinti szűréssel">
 
-Anbieter, Leistung, Geschwindigkeit, Qualität und Namenssuche werden mit **UND** kombiniert. Ein leeres Ergebnis ist möglich.
+A szolgáltató, képesség, sebesség, minőség és név keresés **AND** feltétellel kombinálódik. Üres eredmény lehetséges.
 
-### 1.3 Gespeichertes Setup
+### 1.3 Mentett beállítás
 
-**Setup speichern** speichert das ausgewählte Modell, den Systemprompt, die Temperatur, Top p, Top k, Min p, den Seed und das Limit für letzte Nachrichten. Das zusätzliche Parameter-Modal gehört nicht dazu.
+A **Save setup** (Beállítás mentése) elmenti a kiválasztott modellt, a rendszerpromptot, a temperature, top p, top k, min p, seed értékeket, valamint az üzenetkorlátot. A további paraméterek modál nem tartozik bele.
 
-<img src="../chat/chat-setup.jpg" width="30%" alt="Schaltfläche „Setup speichern“ und gespeicherte Formularwerte">
+<img src="./chat/chat-setup.jpg" width="30%" alt="Save setup gomb és mentett űrlapértékek">
 
-### 1.4 LoRA-Adapter (llama.cpp)
+### 1.4 LoRA adapterek (llama.cpp)
 
-**LoRA-Einrichtung** unter der Modellauswahl verwaltet LoRA-Adapter des ausgewählten llama.cpp-Modells.
+A **LoRA setup** (LoRA beállítás) a modellválasztó alatt a kiválasztott llama.cpp modell LoRA adaptereit kezeli.
 
-<img src="../chat/chat-lora.jpg" width="40%" alt="Chat-Steuerungen: Streaming, Schlussfolgern, Kontext und Kompaktierungsoptionen">
+<img src="./chat/chat-lora.jpg" width="40%" alt="Chat vezérlők: streaming, reasoning, context és compaction beállítások">
 
-| Aktion | Verhalten |
+| Művelet | Viselkedés |
 | --- | --- |
-| Öffnen | Überprüft das Modell auf dem llama.cpp-Server (`/v1/models`) auf LoRA-Daten. Ohne LoRA-Daten zeigt das Modal eine Meldung an und sendet keine Anfrage an den langsameren Adapter-Endpunkt. |
-| Laden | Verwendet die gespeicherten LoRA-Einstellungen des Modells. Ohne gespeicherte Einstellungen liest es die geladenen Adapter von llama.cpp (`/lora-adapters?model=...`). |
-| LoRA-Liste neu laden | Lädt die Adapterliste erneut von llama.cpp und ersetzt die Liste im Modal. |
-| Adapterzeile | Ein-/Aus-Schalter und `scale` (Schritt `0.1`). Aus schaltet `scale` auf `0` und deaktiviert das Eingabefeld. An schaltet das Eingabefeld mit `scale` `1` standardmäßig ein. |
-| LoRA-Einstellung speichern | Speichert die Schalter und Skalen pro Modell. |
+| Open (Megnyitás) | Ellenőrzi a modellt a llama.cpp szerveren (`/v1/models`) LoRA adatok szempontjából. LoRA adatok nélkül a modál üzenetet mutat, és nem küld kérést a lassabb adapter végpontra. |
+| Load (Betöltés) | A modell mentett LoRA beállításait használja. Mentett beállítások nélkül beolvassa a betöltött adaptereket a llama.cpp-től (`/lora-adapters?model=...`). |
+| Reload LoRA list (LoRA lista újratöltése) | Újra beolvassa az adapterlistát a llama.cpp-től, és kicseréli a modálban lévő listát. |
+| Adapter sor | Be/Ki kapcsoló és `scale` (lépés `0.1`). A Ki a scale-t `0`-ra állítja és letiltja a mezőt. A Be alapértelmezetten scale `1`-gyel engedélyezi a mezőt. |
+| Save LoRA setting (LoRA beállítás mentése) | Elmenti a kapcsolókat és skálákat modellenként. |
 
-Jede Chat-Anfrage überprüft den Laufzeit-`--lora`-Zustand unter `/v1/models`. Der Anfragekörper erhält nur dann einen `lora`-Schlüssel, wenn LoRA bestätigt und gespeicherte Einstellungen vorhanden sind. Aktivierte Adapter senden ihre gespeicherte Skala, deaktivierte senden `0`.
+Minden chat kérés ellenőrzi a `--lora` állapotot a `/v1/models` végponton. A kérés törzse csak akkor kap `lora` kulcsot, ha a LoRA megerősítést nyert és léteznek mentett beállítások. Az engedélyezett adapterek a mentett skálájukat küldik, a letiltottak `0`-t.
 
-Eine Antwort zeigt ein LoRA-Icon neben dem Anfragekörper-Icon, wenn mindestens eine verwendete Skala über `0` liegt. Der Tooltip listet Namen und Skalen auf. Der LoRA-Einrichtungsrahmen zeigt dasselbe Icon, wenn gespeicherte Einstellungen vorhanden sind.
+A válasz egy LoRA ikont mutat a kérstörzs ikon mellett, ha valamelyik használt scale `0` felett van. Az emoji súgó a neveket és skálákat sorolja fel. A LoRA setup keret ugyanazt az ikont mutatja, ha léteznek mentett beállítások.
 
-### 1.5 Spekulative Dekodierung (llama.cpp)
+### 1.5 Spekulatív dekódolás (llama.cpp)
 
-Spekulative Dekodierung kann die Generierung beschleunigen, indem mehrere Token entworfen und diejenigen beibehalten werden, die vom Hauptmodell akzeptiert werden. CairnMark erkennt konfigurierte **MTP** (einschließlich integrierter MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** und **n-gram**-Spekulation. Diese Mechanismen teilen sich ein Leistungs-Icon; dessen Tooltip identifiziert den erkannten Mechanismus.
+A spekulatív dekódolás felgyorsíthatja a generálást úgy, hogy több tokent piszkoz meg, és csak a fő modell által elfogadottakat tartja meg. A CairnMark felismeri a konfigurált **MTP**-t (az integrált MTP-t is beleértve), a **DFlash/DFlash2**-t, az **EAGLE-3**-at, a **DSpark**-ot, a **LiLiCorr**-t, és az **n-gram** spekulációt. Ezek a mechanizmusok egyetlen képességikon alatt osztoznak; az emoji súgó azonosítja az észlelt mechanizmust.
 
-Öffnen Sie **Weitere Parameter festlegen** einmal für ein lokales llama.cpp-Modell, um dessen Unterstützung für spekulative Dekodierung zu erkennen und zu speichern. Das gespeicherte Ergebnis wird bei späteren Öffnungen wiederverwendet, einschließlich eines gespeicherten nicht unterstützten Ergebnisses, sodass CairnMark den Server nicht wiederholt abfragt. Wenn sich die Startkonfiguration von llama.cpp ändert, verwenden Sie **Aus lokaler Datenbank löschen** und öffnen Sie das Modal erneut, um das Modell erneut zu erkennen.
+Nyissa meg egyszer a **Set more parameters** (További paraméterek beállítása) lehetőséget egy helyi llama.cpp modellnél a spekulatív dekódolás támogatásának észleléséhez és mentéséhez. A mentett eredmény újra felhasználásra kerül a későbbi megnyitásoknál, beleértve a mentett nem támogatott eredményt is, így a CairnMark nem vizsgálja ismételten a szervert. Ha a llama.cpp indítási konfigurációja megváltozik, használja a **Delete from local DB** (Törlés a helyi DB-ből) lehetőséget, majd nyissa meg újra a modált a modell újbóli észleléséhez.
 
-<img src="../chat/model-params.jpg" width="80%" alt="Chat-Steuerungen: Streaming, Schlussfolgern, Kontext und Kompaktierungsoptionen">
+<img src="./chat/model-params.jpg" width="80%" alt="Chat vezérlők: streaming, reasoning, context és compaction beállítások">
 
-Das gemeinsame Icon erscheint neben unterstützten Modellen, im Header **Zusätzliche Modellparameter** und als Filter unter der Chat-Modellauswahl. Wählen Sie den Filter aus, um nur Modelle mit erkannter Unterstützung für spekulative Dekodierung anzuzeigen. Das Icon zeigt an, dass das geladene Modell für Spekulation konfiguriert ist; es garantiert nicht, dass eine bestimmte Antwort Entwurfs-Token akzeptiert hat.
+A megosztott ikon megjelenik a támogatott modellek mellett, a **Additional model parameters** (További modellparaméterek) fejlécben, valamint szűrőként a chat modellválasztó alatt. Válassza a szűrőt, hogy csak a észlelt spekulatív dekódolás támogatással rendelkező modelleket listázza. Az ikon azt jelzi, hogy a betöltött modell spekulációra van konfigurálva; nem garantálja, hogy egy adott válasz elfogadott piszkoz tokeneket.
 
-Wenn eine Antwort tatsächlich Spekulation verwendet, zeigt ihre Assistenten-Blase dasselbe Icon. Bewegen Sie den Cursor darüber, um den Mechanismusnamen und die verfügbaren details pro Anfrage zu sehen, wie z. B. Anzahl der entworfenen Token, Anzahl der akzeptierten Token und Akzeptanzprozent, die von llama.cpp gemeldet werden.
+Amikor a válasz valóban spekulációt használ, az asszisztens buboréka ugyanazt az ikont mutatja. Vigye az egeret fölé a mechanizmus nevének és a kérésenként elérhető részletek megtekintéséhez, mint a piszkozott tokenek száma, elfogadott tokenek száma, és az elfogadási arány, amit a llama.cpp jelent.
 
-Einige Entwurfsmodelle sind für ein bestimmtes Basismodell oder einen LoRA-Adapter konzipiert. Verwenden Sie nur eine dokumentierte kompatible Kombination; für ein gepaartes LoRA und MTP laden Sie beide im selben llama.cpp-Preset mit der empfohlenen LoRA-Skala. Das Entwurfsmodell wird beim Start der Modellinstanz festgelegt, obwohl LoRA-Skalen pro Anfrage geändert werden können.
+Néhány piszkoz modell egy adott alapmodellhez vagy LoRA-hoz van tervezve. Csak dokumentált, kompatibilis kombinációt használjon; párosított LoRA és MTP esetén mindkettőt töltsse be ugyanabba a llama.cpp presetbe a javasolt LoRA skálával. A piszkoz modell rögzítődik, amikor a modellpéldány elindul, noha a LoRA skálák kérésenként módosíthatók.
 
-Der Router von llama.cpp kann automatisch einen `mtp-*.gguf`-Sidecar finden, der neben dem Hauptmodell gespeichert ist, selbst wenn das aktive Preset ihn nicht explizit nennt. Um separate spekulative und nicht-spekulative Startkonfigurationen beizubehalten, speichern Sie Sidecars außerhalb des Hauptmodellverzeichnisses und beziehen Sie sich nur auf sie aus dem spektralen Preset. Spekulation kann derzeit nicht zuverlässig für eine einzelne Chat-Anfrage deaktiviert werden; verwenden Sie eine llama.cpp-Konfiguration, die ohne den Entwurfsmechanismus gestartet wird, wenn Sie eine garantierte nicht-spekulative Ausführung benötigen.
+A llama.cpp router automatikusan felfedezhet egy `mtp-*.gguf` sidecar fájlt a fő modell mellett, akkor is, ha az aktív preset nem nevezi meg egyértelműen. A külön spekulatív és nem spekulatív indítási konfigurációk megtartásához tárolja a sidecar fájlokat a fő modell könyvtáron kívül, és hivatkozzon rájuk csak a spekulatív presetből. A spekulációt jelenleg nem lehet megbízhatóan kikapcsolni egyetlen chat kérésre; használjon piszkoz mechanizmus nélkül indított llama.cpp konfigurációt, ha garantáltan nem spekulatív futtatásra van szüksége.
 
 ---
 
-## 2. Generationseinstellungen
+## 2. Generálásvezérlők
 
-<img src="../chat/chat-controls.jpg" width="80%" alt="Chat-Steuerungen: Streaming, Schlussfolgern, Kontext und Kompaktierungsoptionen">
+<img src="./chat/chat-controls.jpg" width="80%" alt="Chat vezérlők: streaming, reasoning, context és compaction beállítások">
 
-### 2.1 Streaming, Cache, Gewichte, Bedrohungserkennung und Abbruch
+### 2.1 Streaming, gyorsítótár, súlyok, veszélyfelismerés és megszakítás
 
-| Steuerung | Wirkung |
+| Vezérlő | Hatás |
 | --- | --- |
-| **Antworten streamen** | Rendert die Antwort als Markdown, während sie generiert wird. Aus: Eine Ladeblase zeigt den Zeichenfortschritt an. Wird beim Senden einer Anfrage gespeichert. |
-| **Cache** | Prompt-Caching. An: Der Server verwendet den unveränderten Anfang des Gesprächs wieder, sodass Folgeanfragen normalerweise schneller starten. Aus: Jede Anfrage wird von Grund auf verarbeitet, was faire Zeiten liefert. |
-| **Gewichte** | Hilft dem Modell, die aktuelle Anfrage und den neueren Gesprächskontext gegenüber älteren Zügen zu priorisieren. Beeinflusst Chats mit mehreren Benutzeranfragen. Aus (Standard): Sendet den Gesprächsverlauf ohne Gewichtung. Die globale Einstellung wird beim Senden einer Anfrage gespeichert. |
-| **Bedr. Erk.** | Bedrohungs- und versteckte Malware-Erkennung für Modellantworten. Standardmäßig an. Schalten Sie es nur ein, wenn Sie absichtlich eine ungefilterte Antwort für Sicherheitsforschung benötigen. |
-| **Abbruch** | Stoppet die laufende Anfrage und entfernt Ihre unbeantwortete letzte Nachricht. Abgeschlossene Assistenten-Nachrichten bleiben erhalten. |
+| **Stream responses** (Válaszok streamelése) | A választ Markdownként jeleníti meg, miközben az generálódik. Ki: egy töltési buborék mutatja a karakterek haladását. Elmentődik, amikor kérést küld. |
+| **Cache** (Gyorsítótár) | Prompt gyorsítótárazás. Be: a szerver újra felhasználja a beszélgetés változatlan kezdetét, így a folytatások általában gyorsabban indulnak. Ki: minden kérés az elejétől feldolgozásra kerül, ami tisztességes időmérést ad. |
+| **Weights** (Súlyok) | Segít a modellnek a jelenlegi kérést és az újabb beszélgetési kontextust előnyben részesíteni a régebbi fordulatokhoz képest. A több felhasználói kéréssel rendelkező csevegésekre van hatással. Ki (alapértelmezett): a beszélgetési előzményeket súlyozás nélkül küldi. A globális beállítás elmentődik, amikor kérést küld. |
+| **Thr. Det.** (Vesz. Fel.) | Veszély- és rejtett kártyaszoftver felismerés a modell válaszaihoz. Alapértelmezetten be van kapcsolva. Csak akkor kapcsolja ki, ha szándékosan szűretlen válaszra van szüksége biztonsági kutatáshoz. |
+| **Abort** (Megszakítás) | Leállítja az aktív kérést, és eltávolítja a váratlanul maradt utolsó üzenetét. A befejezett asszisztens üzenetek megmaradnak. |
 
-Der rote Schalter **Bedr. Erk.** befindet sich neben **Cache** und ist durch eine vertikale Linie von den anderen Steuerungen getrennt. Seine Einstellung wird nur für das ausgewählte Modell gespeichert, wenn Sie **Senden** auswählen; das Ändern des Schalters ohne Senden speichert sie nicht. Das Wählen eines anderen Modells lädt die gespeicherte Einstellung dieses Modells oder verwendet den Standardzustand **An**.
+A piros **Thr. Det.** kapcsoló a **Cache** mellett található, a többi vezérlőtől egy függőleges vonal választja el. A beállítása csak a kiválasztott modell számára mentődik el, amikor a **Send** (Küldés) gombot választja; a kapcsoló megváltoztatása küldés nélkül nem mentődik el. Egy másik modell kiválasztása annak modelljének mentett beállítását tölti be, vagy alapértelmezett **Be** állapotát használja, ha az még nem mentődött el.
 
-Die gespeicherte Einstellung gilt für dieses Modell in ganz CairnMark, einschließlich Chat, Benchmark-Erstellung, Benchmark-Läufen und anderen Modellantwort-Workflows. Seiten ohne den Schalter zeigen ein Schild-Icon neben ihrer Modellauswahl: Das geprüfte Schild bedeutet, dass die Erkennung an ist, und das durchgestrichene Schild bedeutet, dass sie aus ist. Die Erkennung reduziert das Risiko durch verdächtige Antwortinhalte, ist aber keine Garantie dafür, dass jede bösartige Antwort erkannt wird.
+A mentett beállítás a modellre vonatkozik a CairnMarkban, beleértve a chatet, benchmark létrehozását, benchmark futtatásokat és egyéb modellválasz munkafolyamatokat. A kapcsoló nélküli oldalak egy pajzs jelvényt mutatnak a modellválasztójuk közelében: a bejelölt pajzs azt jelenti, hogy a felismerés be van kapcsolva, az áthúzott pajzs pedig azt, hogy ki van kapcsolva. A felismerés csökkenti a gyanús tartalommal járó kockázatot, de nem garancia arra, hogy minden kártékony válasz azonosítva lesz.
 
-### 2.2 Schlussfolgern
+### 2.2 Reasoning
 
-Für llama.cpp-Modelle, die Schlussfolgerungsaufwand unterstützen, erscheint ein Schalter **Schlussfolgern** neben **Antworten streamen**. An: Wählen Sie eine vom Modell angebotene Stufe (z. B. **niedrig**, **mittel**, **sehr hoch**). Aus: Das Denken wird für die Anfrage deaktiviert. Der Schalter ist nach jedem Seiten-Reload aus.
+A llama.cpp modellek, amelyek támogatják a reasoning effort (gondolkodási erőfeszítés) beállítást, egy **Reasoning** (Gondolkodás) kapcsolót jelenítenek meg a **Stream responses** mellett. Be: válasszon egy szintet, amit a modell kínál (például **low**, **medium**, **xhigh**). Ki: a gondolkodás letiltva van a kérésre. A kapcsoló minden oldal újratöltése után ki van kapcsolva.
 
-Der Schlussfolgerungsaufwand steuert das verborgene Denken. Begrenzen Sie die Antwortlänge mit einem maximalen Token-Parameter.
+A reasoning effort a rejtett gondolkodást irányítja. Korlátozza a válasz hosszát egy maximum-token paraméterrel.
 
-### 2.3 Kontext und Kompaktierung
+### 2.3 Kontextus és tömörítés
 
-Der Kontext-Meter schätzt die Eingabe- und Ausgabetoken im Verhältnis zur Kontextgröße des Modells.
+A kontextus mérő a bemeneti és kimeneti tokeneket becsüli a modell kontextusméretéhez képest.
 
-- **Vorherige Nachrichten** behält diese Anzahl an jüngsten Benutzer/Assistent-Paaren. **Alle vorherigen senden** entfernt das Limit.
-- **Kompaktieren** fasst das Gespräch mit dem Modell zusammen. Die Zusammenfassung wird zum neuen Ausgangspunkt. Automatische Kompaktierung läuft bei einem gewählten Prozentsatz, wenn die Kontextgröße bekannt ist. Bearbeiten Sie die Prompts in `System-prompts/compress_system.md` und `compress_user.md`.
-- Das Papierkorb-Icon auf einer Zusammenfassungsblase löscht die Zusammenfassung. Die früheren Nachrichten werden wieder zum aktiven Kontext, und beide Zähler werden mit dem aktuellen **Vorherige Nachrichten**-Wert neu berechnet.
+- **Prev. messages** (Előző üzenetek) ennyi közeli felhasználó/asszisztens párt tart meg. **Send all previous** (Összes előző küldése) eltávolítja a korlátot.
+- **Compact** (Tömörítés) a modelllel összefoglalja a beszélgetést. Az összefoglaló lesz az új kezdőpont. Automatikus tömörítés egy kiválasztott százaléknál fut, ha a kontextusméret ismert. Szerkessze a promptokat a `System-prompts/compress_system.md` és `compress_user.md` fájlokban.
+- A szem Ikona az összefoglaló buborékon törli az összefoglalót. A korábbi üzenetek újra aktív kontextussá válnak, és mindkét mérő újra kiszámításra kerül az aktuális **Prev. messages** értékkel.
 
 ---
 
-## 3. Gespräche
+## 3. Beszélgetések
 
-### 3.1 Chat-Tabs
+### 3.1 Chat lapok
 
-Jeder Tab ist ein unabhängiges Gespräch mit eigenen Nachrichten, einem Kontext-Meter und einer Anhangsliste.
+Minden lap egy független beszélgetés a saját üzeneteivel, kontextusmérőjével és csatolmánylistájával.
 
-<img src="../chat/chat-tabs.jpg" width="90%" alt="Chat-Tabs über dem Gespräch mit der Schaltfläche „Tab hinzufügen“">
+<img src="./chat/chat-tabs.jpg" width="90%" alt="Chat lapok a beszélgetés felett a lap hozzáadása gombbal">
 
-- **+** erstellt einen leeren Tab (`Chat 1`, `Chat 2`, …). Bis zu 10 Tabs können geöffnet sein.
-- Doppelklicken Sie auf einen Titel, um ihn umzubenennen. `Enter` oder ein Klick anderswo speichert.
-- Tabs und ihre Gespräche überstehen einen Reload. Ein leerer Tab wird nicht beibehalten. Ein leerer Tab wird angezeigt, wenn kein Tab Nachrichten hat.
-- Der erste Tab kann nicht geschlossen werden. **×** auf anderen Tabs löscht den Tab und seine Nachrichten. **Chat leeren** macht dasselbe für den aktiven Tab.
+- **+** egy üres lapot hoz létre (`Chat 1`, `Chat 2`, …). Legfeljebb 10 lap lehet megnyitva.
+- Kattintson duplán egy címre az átnevezéshez. Az `Enter` vagy egy kattintás máshová menti.
+- A lapok és beszélgetéseik túlélnek egy újratöltést. Egy üzenet nélküli lap nem marad meg. Egy üres lap jelenik meg, ha egyik lapon sincsenek üzenetek.
+- Az első lapot nem lehet bezárni. A **×** a többi lapon törli a lapot és az üzeneteit. A **Clear chat** (Chat törlése) ugyanezt teszi az aktív lappal.
 
-Suche (7), die Anhangs-Akkordeon (5.2), die Kontextwerte und die Aktionen für gespeicherte Chats (3.6) folgen dem aktiven Tab.
+A keresés (7), a csatolmányok harmonika (5.2), a kontextusértékek és a mentett-chat műveletek (3.6) a aktív laphoz igazodnak.
 
-### 3.2 Einstellungen pro Tab
+### 3.2 Laponkénti beállítás
 
-Das Zahnrad-Icon links im Tab-Header öffnet **[Tabname]-Tab-Einstellungen**.
+A lapterjede bal oldalán lévő fogaskerék ikon megnyitja a **[tab name] tab related settings** ([lap neve] lappal kapcsolatos beállítások) lehetőséget.
 
-<img src="../chat/per-tab-setup.jpg" width="40%" alt="Benachrichtigungsnachricht mit Schaltflächen „Kopieren“, „Wiederverwenden“ und „Nochmals antworten“">
+<img src="./chat/per-tab-setup.jpg" width="40%" alt="Felhasználói üzenet Copy, Re-use és Answer again ikonokkal">
 
-- **Tab-Einstellungen aktivieren**: An = der Tab verwendet seine eigenen Einstellungen, aus = er verwendet die globalen **Chat-Einstellungen** in der rechten Seitenleiste.
-- Die Tab-Einstellungen enthalten Modell, LoRA (Ein/Aus und Skala, aus den gespeicherten LoRA-Einstellungen des Modells), Systemprompt, Generationseinstellungen und zusätzliche Modellparameter.
-- **Vorherige Nachrichten** / **Alle vorherigen senden** überschreiben die globale Historieneinstellung für den Tab. Die globalen Historie-Steuerungen sind gesperrt, während eine Tab-Einstellung aktiv ist, und der Kontextzähler verwendet den Tab-Wert.
-- **Gewichte** unter **Generationseinstellungen** überschreibt den globalen **Gewichte**-Schalter, während die Tab-Einstellung aktiv ist.
-- **Weitere Parameter festlegen** startet mit den global gespeicherten Modellparametern. **Festlegen** speichert tablokale Werte, **Aufheben** löscht sie. Globale Parameter bleiben unverändert.
-- **Setup speichern** speichert das Setup mit dem Tab. Das Löschen des Tabs löscht auch sein Setup.
+- **Enable tab setup** (Lapbeállítás engedélyezése): be = a lap a saját beállítását használja, ki = a globális **Chat setup** (Chat beállítás) használata a jobb oldalsávban.
+- A lapbeállítás tartalmazza a modellt, a LoRA-t (be/ki és scale, a modell mentett LoRA beállításaiból), a rendszerpromptot, a generálási paramétereket, és a további modellparamétereket.
+- **Prev. messages** / **Send all previous messages** (Összes előző üzenet küldése) felülírja a globális előzménybeállítást a lapon. A globális előzményvezérlők zárolva vannak, amíg a lapbeállítás be van kapcsolva, és a kontextus számláló a lap értékét használja.
+- **Weights** (Súlyok) a **Generation parameters** (Generálási paraméterek) alatt felülírja a globális **Weights** kapcsolót, amíg a lapbeállítás engedélyezve van.
+- **Set more parameters** (További paraméterek beállítása) a globálisan mentett modellparaméterekből indul. A **Set** (Beállítás) lapon belüli értékeket ment, az **Unset** (Beállítás törlése) törli őket. A globális paraméterek változatlanok maradnak.
+- **Save setup** (Beállítás mentése) elmenti a beállítást a lappal együtt. A lap törlése törli a beállítását is.
 
-### 3.3 Nachrichtenaktionen
+### 3.3 Üzenetműveletek
 
-Ihre Nachrichten haben drei Schaltflächen:
+Az üzenetei három ikonnal rendelkeznek:
 
-- **Kopieren** kopiert den Text in die Zwischenablage.
-- **Wiederverwenden** platziert die Nachricht zurück in das Nachrichtenfeld, um sie zu bearbeiten und erneut zu senden.
-- **Nochmals antworten** sendet die Nachricht erneut mit dem aktuellen Modell und den aktuellen Einstellungen und fügt die Antwort als Antwort-Tab hinzu (3.4).
+- **Copy** (Másolás) a szöveget a vágólapra helyezi.
+- **Re-use** (Újrahasznosítás) az üzenetet vissza helyezi az üzenetdobozba szerkesztés és újraküldés céljából.
+- **Answer again** (Válasz újra) újraküldi az üzenetet az aktuális modellel és beállításokkal, és a választ válaszlapként adja hozzá (3.4).
 
-<img src="../chat/chat-icons.jpg" width="90%" alt="Benachrichtigungsnachricht mit Schaltflächen „Kopieren“, „Wiederverwenden“ und „Nochmals antworten“">
+<img src="./chat/chat-icons.jpg" width="90%" alt="Felhasználói üzenet Copy, Re-use és Answer again ikonokkal">
 
-Beim Bewegen des Cursors über **Nochmals antworten** wird eine Vorschau des Kontexts angezeigt: Beide Zähler zeigen die Werte der Anfrage, die gesendet würde (Historie vor dieser Nachricht, neueste Kompaktierungszusammenfassung, **Vorherige Nachrichten** (2.3), keine nicht ausgewählten Antwort-Tabs (3.5), keine nicht ausgewählten Antwort-Tabs). Bewegen Sie den Cursor weg, um die aktuellen Werte wiederherzustellen.
+Az **Answer again** fölé vigve az egeret a kontextus előnézete jelenik meg: mindkét mérő azt a kérést mutatja, amit küldeni kellene (az adott üzenet előtti előzmény, legfrissebb tömörítés-összefoglaló, **Prev. messages** (2.3), nincs 👎 pár (3.5), nincsenek ki nem választott válaszlapok). Ha elmozdítja a mutatót, visszaállnak az aktuális értékek.
 
-Assistenten-Blasen haben **Roh** (ungeformatierte Antwort) und **Kopieren**.
+Az asszisztens buborékokon **Raw** (Nyers) (formázatlan válasz) és **Copy** (Másolás) található.
 
-Tastenkombinationen, die über dem Nachrichtenfeld aufgelistet sind: `Enter` sendet, `Shift+Enter` fügt eine neue Zeile hinzu, `↑` bearbeitet die letzte Nachricht.
+Gyorsbillentyűk, az üzenetdoboz felett felsorolva: `Enter` küld, `Shift+Enter` új sort ad, `↑` az utolsó üzenetet szerkeszti.
 
-### 3.4 Antwort-Tabs
+### 3.4 Válasz lapok
 
-Jedes **Nochmals antworten** fügt einen **Antwort n**-Tab unter der Nachricht hinzu, bis zu 10 pro Anfrage.
+Minden **Answer again** (Válasz újra) egy **Response n** (Válasz n) lapot ad hozzá az üzenet alá, kérésenként legfeljebb 10-et.
 
-<img src="../chat/chat-responses.jpg" width="90%" alt="Antwort-Tabs unter einer Benachrichtigungsnachricht">
+<img src="./chat/chat-responses.jpg" width="90%" alt="Válasz lapok egy felhasználói üzenet alatt">
 
-- Klicken Sie auf einen Tab, um zwischen Antworten zu wechseln. Der Tooltip nennt das Modell.
-- Der zuletzt angeklickte Tab ist der Standard für die Anfrage und bleibt nach einem Reload aktiv.
-- Eine spätere Anfrage sendet für jede frühere Nachricht nur die Standardantwort (die erste, falls keine ausgewählt wurde), innerhalb des **Vorherige Nachrichten**-Limits (2.3).
-- **Nochmals antworten** verwendet die ursprünglichen Anhänge und lässt die Typen weg, die das ausgewählte Modell nicht verarbeiten kann (Bild, Audio, Video).
+- Kattintson egy lapra a válaszok közti váltáshoz. Az emoji súgó a modellt nevezi meg.
+- Az utolsóként kattintott lap a kérés alapértelmezettje, és újratöltés után is aktív marad.
+- Egy későbbi kérés csak az alapértelmezett választ küldi (az elsőt, ha nem választottak) minden korábbi üzenethez, a **Prev. messages** (Előző üzenetek) korláton belül (2.3).
+- Az **Answer again** (Válasz újra) újra felhasználja az eredeti csatolmányokat, és eldobja azokat a típusokat, amelyeket a kiválasztott modell nem kezel (image, audio, video).
 
-### 3.5 Historie-Rückmeldung
+### 3.5 Előzmény-visszajelzés
 
-Jede Assistenten-Antwort hat zwei Daumen am rechten Ende der unteren Reihe, neben dem **#**-Tag-Icon (7.3):
+Minden asszisztens válasznak két hüvelykujj ikona van az alsó sor jobb végén, a **#** tag ikon mellett (7.3):
 
-- **👍 In Historie verwenden** (Standard) behält die Antwort in der Historie und in der Kontextberechnung.
-- **👎 Aus Historie ausschließen** entfernt die Antwort und ihre Benachrichtigungsnachricht aus der an das Modell gesendeten Historie und aus den Kontextzählern.
+- **👍 Use in history** (Használat az előzményben) (alapértelmezett) a választ az előzményben és a kontextus számításban tartja.
+- **👎 Exclude from history** (Kizárás az előzményből) eltávolítja a választ és a felhasználói üzenetét a modellnek küldött előzményből, és a kontextusmérőkből.
 
-<img src="../chat/chat-history.jpg" width="90%" alt="Zeile unter einer Antwort mit Schaltflächen „Roh“, „Kopieren“, Bewertungssterne und Historie-Daumen">
+<img src="./chat/chat-history.jpg" width="90%" alt="Sor egy válasz alatt Raw, Copy, értékelő csillagokkal és előzmény hüvelykujjakkal">
 
-Ein Daumen kann jederzeit geändert werden. Der aktive Daumen ist blau, der inaktive grau, und die Zähler werden sofort aktualisiert.
+A hüvelykujj bármikor megváltoztatható. Az aktív hüvelykujj kék, az inaktív szürke, és a mérők azonnal frissülnek.
 
-### 3.6 Speichern, Laden, Importieren und Exportieren
+### 3.6 Mentés, betöltés, importálás és exportálás
 
-Alle Aktionen gelten für den aktiven Tab.
+Minden művelet az aktív laphoz tartozik.
 
-| Aktion | Wirkung |
+| Művelet | Hatás |
 | --- | --- |
-| **Chat speichern** | Speichert eine benannte Kopie. Der Tab-Titel ist der Standardname. |
-| **Laden** | Lädt den ausgewählten gespeicherten Chat in den Tab und benennt den Tab um. |
-| **Ersetzen** | Überschreibt den ausgewählten gespeicherten Chat mit dem Inhalt des Tabs. |
-| **Löschen** | Entfernt den ausgewählten gespeicherten Chat und leert den Tab. |
-| **Exportieren** | Schreibt eine importierbare JSON-Datei nach `Exported-chat/`. |
-| **Importieren** | Validiert eine exportierte Datei und ersetzt dann die Historie des Tabs. |
+| **Save chat** (Chat mentése) | Elment egy elnevezett másolatot. A lap címe az alapértelmezett név. |
+| **Load** (Betöltés) | A kiválasztott mentett chatet helyezi a lapba, és átnevezi a lapot. |
+| **Replace** (Csere) | Felülírja a kiválasztott mentett chatet a lap beszélgetésével. |
+| **Delete** (Törlés) | Eltávolítja a kiválasztott mentett chatet, és törli a lapot. |
+| **Export** (Exportálás) | Importálásra kész JSON fájlt ír az `Exported-chat/` mappába. |
+| **Import** (Importálás) | Ellenőrzi az exportált fájlt, majd kicseréli a lap előzményét. |
 
-Fehlerblasen, Link-Screenshots (4.7) und Dokumentenkarten (4.8) bleiben nach einem Reload, Laden, Exportieren und Importieren erhalten.
+Hibabuborékok, link képernyőkép (4.8), és dokumentum kártyák (4.9) megmaradnak újratöltéskor, betöltéskor, exportáláskor és importáláskor.
 
-Um ein Beispiel auszuprobieren, wählen Sie **Importieren** und öffnen Sie `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json`.
+Egy példa kipróbálásához válassza az **Import** (Importálás) lehetőséget, és nyissa meg az `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json` fájlt.
 
-<img src="../chat/chat-controls.jpg" width="70%" alt="Schaltflächen „Chat speichern“, „Laden“, „Ersetzen“, „Löschen“, „Exportieren“ und „Importieren“">
-<img src="../chat/chat-controls-02.jpg" width="70%" alt="Auswahl gespeicherter Chats und Dialog zum Importieren oder Exportieren">
+<img src="./chat/chat-controls.jpg" width="70%" alt="Save chat, Load, Replace, Delete, Export és Import gombok">
+<img src="./chat/chat-controls-02.jpg" width="70%" alt="Mentett chat kiválasztás és import vagy export párbeszédpanel">
 
 ---
 
-## 4. Antworten
+## 4. Válaszok
 
-### 4.1 Code, HTML und SVG
+### 4.1 Code, HTML és SVG
 
-Antworten werden als Markdown mit syntaxhervorgehobenen Codeblöcken gerendert.
+A válaszok Markdownként jelennek meg szintaxissal kiemelt kódblokkokkal.
 
-<img src="../chat/codeblock-header.jpg" width="90%" alt="Codeblock-Header mit Sprachbezeichnung, Schaltflächen „Kopieren“, „Speichern“ und Akkordeon-Pfeil">
+<img src="./chat/codeblock-header.jpg" width="90%" alt="Kódblokk fejléc nyelvi címkével, Copy, Save és harmonika nyíllal">
 
-| Block | Steuerung | Wirkung |
+| Blokk | Vezérlő | Hatás |
 | --- | --- | --- |
-| Alle Codeblöcke | **Kopieren** | Kopiert den Code. |
-| Alle Codeblöcke | **Speichern** | Öffnet den System-Speicherdialog und speichert nur den Code mit einer Erweiterung, die der Sprache entspricht. |
-| Alle Codeblöcke | Akkordeon-Pfeil | Klafft den Quellcode ein oder aus. Blöcke beginnen eingeklappt mit 400 px und einem vertikalen Scrollbalken. |
-| HTML | **Anzeigen** / **Code** | Rendert eine bereinigte Vorschau in einem abgesicherten Frame oder kehrt zum Quellcode zurück. |
-| HTML | Globus-Icon | Öffnet den rohen HTML-Code in einem neuen Browser-Tab. |
-| HTML | Bild-Icon (**HTML-Vorschau**) | Zeigt die gesamte Seite als schwebende Vorschau beim Darüberfahren an. Ein Klick öffnet den Speicherdialog für eine JPEG-Version davon. |
-| SVG (` ```svg `) | **Anzeigen** / **Code** | Rendert das SVG als Vektorgrafik oder kehrt zum Quellcode zurück. |
+| Összes kód | **Copy** (Másolás) | A kódot másolja. |
+| Összes kód | **Save** (Mentés) | Megnyitja a rendszer mentési párbeszédpaneljét, és csak a kódot tárolja, a nyelvnek megfelelő kiterjesztéssel. |
+| Összes kód | Harmonika nyíl | Össze nem nyitja a forrást. A blokkok 400 px-nél kezdődnek összecsukva, függőleges görgetősávval. |
+| HTML | **Show** (Megjelenítés) / **Code** (Kód) | Szanitált előnézetet jelenít meg egy sandboxolt keretben, vagy visszatér a forráshoz. |
+| HTML | Földgömb ikon | A nyers HTML-t egy új böngészőlapon nyitja meg. |
+| HTML | Kép ikon (**Preview HTML** - HTML előnézet) | Az egész oldalt lebegő előnézetként mutatja. Egy kattintás megnyitja a mentési párbeszédpaneljét egy JPEG mentéséhez. |
+| SVG (` ```svg `) | **Show** (Megjelenítés) / **Code** (Kód) | Az SVG-t vektoros képként jeleníti meg, vagy visszatér a forráshoz. |
 
-Eine gerenderte HTML- oder SVG-Vorschau behält ihre volle Höhe bei. Der Akkordeon-Pfeil ist deaktiviert, bis Sie zu **Code** zurückkehren.
+Egy megjelenített HTML vagy SVG előnézet megőrzi a teljes magasságát. A harmonika nyíl letiltott, amíg vissza nem tér a **Code** (Kód) nézetre.
 
-<img src="../chat/html-preview.jpg" width="90%" alt="HTML-Codeblock mit Schaltflächen „Anzeigen“, „Speichern“, „Kopieren“, „In neuem Tab öffnen“ und „HTML-Vorschau“ sowie einer schwebenden Seiten-Vorschau">
+<img src="./chat/html-preview.jpg" width="90%" alt="HTML kódblokk Show, Save, Copy, új lapon megnyitás és Preview HTML vezérlőkkel, és egy lebegő oldal-előnézettel">
 
-<img src="../chat/chat-code02.jpg" width="90%" alt="HTML-Antwort als gerenderte Vorschau in der Chat-Blase">
+<img src="./chat/chat-code02.jpg" width="90%" alt="HTML válasz megjelenített előnézetként a chat buborékban">
 
-<img src="../chat/chat-code01.jpg" width="90%" alt="HTML-Antwort als hervorgehobener Quellcode in der Chat-Blase">
+<img src="./chat/chat-code01.jpg" width="90%" alt="HTML válasz kiemelt forráskódként a chat buborékban">
 
-### 4.2 Tabellenexport
+### 4.2 Táblázat export
 
-Gerenderte Markdown-Tabellen haben einen Export-Fußzeilenbereich. Dieser exportiert nur diese Tabelle:
+Megjelenített Markdown táblázatoknak van egy export lábrész. Csak azt a táblázatot exportálja:
 
-| Icon | Ausgabe |
+| Ikon | Kimenet |
 | --- | --- |
-| **PDF** | A4-Hochformat-PDF |
-| **DOC** | Word-kompatibles RTF (`.rtf`) |
-| **XLS** | Excel-SpreadsheetML (`.xls`) |
-| **MD** | Markdown-Tabelle (`.md`) |
+| **PDF** | A4 álló PDF |
+| **DOC** | Word-kompatibilis RTF (`.rtf`) |
+| **XLS** | Excel SpreadsheetML (`.xls`) |
+| **MD** | Markdown táblázat (`.md`) |
 
-Jedes Icon öffnet den Standard-Speicherdialog oder einen Browser-Download, wenn der Dialog nicht verfügbar ist. Der PDF-Export erfordert das Python-Paket `fpdf2`.
+Minden ikon megnyitja a szabványos mentési párbeszédpaneljét, vagy egy böngészős letöltést, ha a párbeszédpanel nem érhető el. A PDF exporthoz az `fpdf2` Python csomag szükséges.
 
-### 4.3 Antwortdetails
+### 4.3 Válasz export
 
-- Eine fehlgeschlagene Anfrage fügt eine rote Fehlerblase mit denselben Details wie eine erfolgreiche Antwort hinzu (Anbieter, Modell, Systemprompt, Anfragekörper, Zeit).
-- Ein Tool-Icon neben **API-Anfragekörper anzeigen** erscheint, wenn eine Antwort MCP-Tools verwendet hat. Bewegen Sie den Cursor darüber, um die aufgerufenen Tools in der Form `provider::tool` anzuzeigen.
-- Ein Icon für spekulative Dekodierung erscheint, wenn diese Antwort einen unterstützten Entwurfsmechanismus verwendet hat. Bewegen Sie den Cursor darüber, um den Typ und die verfügbaren Details zu Entwurfs-Token, akzeptierten Token und Akzeptanzprozentsatz zu sehen, die von llama.cpp gemeldet werden.
+Az asszisztens válasz lábrészének szintén négy export ikonja van (a **Use history** (Előzmény használata) / **Exclude history** (Előzmény kizárása) bal oldalán):
 
-Zwei dünne Linien im Blasen-Header zeigen:
-
-- **Obere Linie**: Eingabe- + Ausgabetoken dieser Interaktion im Verhältnis zur maximalen Kontextgröße des Modells. Sie verläuft von Grün über Blau und Orange bis Rot, je mehr sie sich füllt.
-- **Untere Linie**: Geschwindigkeit dieser Antwort im Vergleich zur üblichen Geschwindigkeit ihres Modells (4.4).
-
-<img src="../chat/assistant-icons.jpg" width="85%" alt="Kopfzeile der Assistenten-Blase mit Kontext- und Geschwindigkeitslinien sowie Tool-Icon">
-
-Bewegen Sie den Cursor über eine Linie, um genaue Werte anzuzeigen. Die Kontextlinie ist grau, wenn die Kontextgröße unbekannt ist. Öffnen Sie **Weitere Parameter festlegen** einmal, um sie von einem lokalen Modell zu lesen.
-
-### 4.4 Geschwindigkeit
-
-Geschwindigkeit ist die Anzahl der Ausgabetoken pro Sekunde. Fehlgeschlagene Antworten, Antworten mit weniger als 30 Ausgabetoken und Antworten, die MCP-Tools verwendet haben, werden nicht gezählt.
-
-**Modell-Geschwindigkeitsmesser**. Ein Geschwindigkeitsmesser erscheint neben dem Modellnamen in Assistenten-Blasen und Modell-Dropdowns.
-
-- Modellgeschwindigkeit = Gesamtzahl der Ausgabetoken / Gesamtantwortzeit.
-- Ein Modell ist qualifiziert, sobald es mindestens 1.000 Ausgabetoken insgesamt hat. Stufen erscheinen, sobald mindestens drei Modelle qualifiziert sind. Davor zeigt der Tooltip nur Token/s an.
-- Die Stufe vergleicht das Modell mit der medianen Geschwindigkeit der qualifizierten Modelle:
-
-| Stufe | Geschwindigkeit im Vergleich zum Median |
+| Ikon | Kimenet |
 | --- | --- |
-| Sehr schnell | 2,0× oder mehr |
-| Schnell | 1,3× bis unter 2,0× |
-| Durchschnittlich | 0,77× bis unter 1,3× |
-| Langsam | 0,5× bis unter 0,77× |
-| Sehr langsam | unter 0,5× |
+| **TXT** | Egyszerű, olvasható szöveg (`.txt`, a jelölést törölve) |
+| **MD** | Eredeti Markdown (`.md`) |
+| **PDF** | A4 álló PDF (`.pdf`) |
+| **RTF** | Word-kompatibilis RTF (`.rtf`) |
 
-Der Tooltip zeigt Token/s, das Verhältnis zum Median, die Referenz sowie die Token- und Zeitwerte der Antwort an. Stufen verschieben sich, bis mehr Antworten gemessen werden. Der Modelllisten-Geschwindigkeitsfilter (1.2) verwendet diese Stufen.
+Minden ikon megnyitja a szabványos mentési párbeszédpaneljét, vagy egy böngészős letöltést, ha a párbeszédpanel nem érhető el. A fájlnév az aktív chat lap nevét használja. A PDF/RTF exportok olvasható struktúrát tartanak meg (fejezetek, listák, idézetek, kódblokkok) Markdown/HTML jelölések nélkül. A PDF exporthoz az `fpdf2` Python csomag szükséges.
 
-<img src="../chat/speedomaters.jpg" width="50%" alt="Geschwindigkeitsmesser-Icons, die relative Modellgeschwindigkeitsstufen anzeigen">
+### 4.4 Válasz részletek
 
-**Antwortgeschwindigkeitslinie**. Die untere Header-Linie vergleicht eine Antwort mit der üblichen Geschwindigkeit ihres Modells (die Gesamtwerte des Modells ohne diese Antwort):
+- Egy sikertelen kérés piros hibabuborékot ad hozzá, ugyanazokkal a részletekkel, mint egy sikeres válasznál (szolgáltató, modell, rendszerprompt, kérstörzs, idő).
+- Egy eszköz ikon jelenik meg a **Show API request body** (API kérés törzsének megjelenítése) mellett, ha a válasz MCP eszközöket használt. Vigye fölé az egeret a hívott eszközök listázásához, `provider::tool` alakban.
+- Egy spekulatív dekódolás ikon jelenik meg, ha az adott válasz támogatott piszkoz mechanizmust használt. Vigye fölé az egeret a típus és a elérhető piszkozott token, elfogadott token, és elfogadási részletek megtekintéséhez.
 
-| Antwortgeschwindigkeit vs. üblich | Linienfüllung |
+Két vékony vonal a buborék fejlécében mutatja:
+
+- **Felső vonal:** a bemeneti + kimeneti tokenek ebből a cseréből a modell maximális kontextusméretéhez képest. Zöldtől kéken és narancson át pirosig halad, ahogy telik.
+- **Alsó vonal:** a válasz sebessége a modell szokásos sebességéhez képest (4.5).
+
+<img src="./chat/assistant-icons.jpg" width="85%" alt="Asszisztens buborék fejléce kontextus és sebességmérő vonalakkal, és eszköz ikonnal">
+
+Vigye az egeret egy vonal fölé a pontos értékekhez. A kontextus vonal szürke, ha a kontextusméret ismeretlen. Nyissa meg egyszer a **Set more parameters** (További paraméterek beállítása) lehetőséget, hogy beolvassa egy helyi modellből.
+
+### 4.5 Sebesség
+
+A sebesség másodpercenkénti kimeneti token. A sikertelen válaszok, a 30 kimeneti token alatti válaszok, és az MCP eszközöket használó válaszok nem számítanak bele.
+
+**Modell sebességmérő.** Egy sebességmérő jelenik meg a modell neve mellett az asszisztens buborékokban és modell legördülő listákban.
+
+- Modell sebesség = teljes kimeneti token / teljes válaszidő.
+- Egy modell jogosult, ha legalább 1 000 teljes kimeneti tokennel rendelkezik. Szintek akkor jelennek meg, ha legalább három modell jogosult. Előtte az emoji súgó csak tokens/s-t mutat.
+- A szint a modellt a jogosult modellek medián sebességéhez képest hasonlítja össze:
+
+| Szint | Sebesség a mediánhoz képest |
 | --- | --- |
-| 0,25× | leer |
-| 0,5× | 25 % |
-| 1× | 50 % |
-| 2× | 75 % |
-| 4× oder mehr | 100 % |
+| Nagyon gyors | 2.0× vagy annál több |
+| Gyors | 1.3× és 2.0× alatt |
+| Átlagos | 0.77× és 1.3× alatt |
+| Lassú | 0.5× és 0.77× alatt |
+| Nagyon lassú | 0.5× alatt |
 
-Wenn das Modell weniger als 1.000 Ausgabetoken übrig hat, ohne die Antwort, dient der Median der qualifizierten Modelle als Referenz. Der Tooltip zeigt Token/s, das Verhältnis, die Referenz sowie die Token- und Zeitwerte der Antwort an. Nach einem Modellwechsel kann „Beinhaltet Modellladen“ hinzugefügt werden.
+Az emoji súgó a tokens/s-t, a mediánhoz viszonyított arányt, és a válaszok számát mutatja. A szintek változnak, amíg több válasz meg nem mérésre kerül. A modelllista sebesség szűrője (1.2) ezeket a szinteket használja.
 
-### 4.5 Modellqualität
+<img src="./chat/speedomaters.jpg" width="50%" alt="Sebességmérő ikonok a relatív modellsebességi szintek megjelenítésére">
 
-Jede Assistenten-Antwort außer einer fehlgeschlagenen hat eine Fünf-Sterne-Bewertung in der unteren Reihe. **Roh** und **Kopieren** sind links, die Historie-Daumen und das **#**-Tag-Icon rechts.
+**Válasz sebesség vonal.** Az alsó fejlécvonal egy választ hasonlít össze a modell szokásos sebességével (a modell összesítéseiből azt a választ kivéve):
 
-- Sterne sind grau und werden beim Darüberfahren blau. Werte reichen von 0,5 bis 5 in Schritten von 0,5.
-- Ein Klick speichert die Bewertung. Ein Klick auf dieselbe Bewertung löscht sie.
+| Válasz sebessége a szokásoshoz képest | Vonal kitöltöttsége |
+| --- | --- |
+| 0.25× | üres |
+| 0.5× | 25% |
+| 1× | 50% |
+| 2× | 75% |
+| 4× vagy több | 100% |
 
-Ein Qualitätsring erscheint neben dem Geschwindigkeitsmesser, sobald ein Modell mindestens 3 Bewertungen hat. Er füllt sich proportional zur Punktzahl und zeigt die gerundete Punktzahl in der Mitte an.
+Ha a modellnek 1 000 kimeneti tokenje maradna a válasz nélkül, a jogosult modellek mediánja a referenciapont. Az emoji súgó a tokens/s-t, az arányt, a referenciát, és a válasz tokenjeit és idejét mutatja. Modellváltás után hozzáadhatja, hogy "Includes model load." (Tartalmazza a modell betöltését.)
 
-- **Punktzahl**: gewichteter Durchschnitt. Jedes Modell zählt so, als hätte es drei zusätzliche Bewertungen mit 3,5, sodass eine einzelne Bewertung ein Modell nicht zum besten oder schlechtesten machen kann. Reale Bewertungen wiegen schwerer, wenn sie sich ansammeln.
-- **Filter**: Die Modellliste verwendet drei Smiley-Gesichter: über 4, 3 bis 4, unter 3 (1.2).
-- **Gesamtzahlen**: Bewertungen bleiben nach dem Löschen eines Chats in den Modellgesamtwerten erhalten. Das Importieren eines Chats fügt dessen Bewertungen nicht erneut hinzu.
+### 4.6 Modell minősítés
 
-### 4.6 Bilder, Audio und Video in Antworten
+Minden asszisztens válasznak, kivéve a sikertelen egyet, öt csillagos értékelése van az alsó sorban. A **Raw** (Nyers) és **Copy** (Másolás) bal oldalon, az előzmény hüvelykujjai és a **#** tag ikon jobb oldalon vannak.
 
-- **Bilder**: Direkte öffentliche Bild-URLs werden als Vorschauen angezeigt und behalten ihren Link (25-MB-Download-Limit). Ziele aus privaten Netzwerken und Websites, die einen Login, CAPTCHA, Hotlink-Berechtigung oder einen ablaufenden Token erfordern, bleiben normale Links.
-- **Audio und Video**: Direkte Audio-URLs werden zu kompakten Playern. Unterstützte YouTube- und Vimeo-Watch-URLs werden zu Videoplayern. Suchergebnisseiten und nicht unterstützte Hosts bleiben Links.
-- **Umgekehrte Suche**: Hochgeladene Bildvorschauen bieten **Google Lens**, **TinEye** und **Yandex** an. CairnMark öffnet die Upload-Seite des Anbieters, und Sie senden das Bild. Bei öffentlichen externen Bildern leitet CairnMark die Bild-URL an den Anbieter weiter.
+- A csillagok szürkék, és kékké válnak, ha föléjük viszi az egeret. Az értékek 0.5-től 5-ig 0.5 lépésekben haladnak.
+- Egy kattintás elmenti az értékelést. Ugyanazon az értékelésen egy kattintás törli azt.
 
-<img src="../chat/embedd-images.jpg" width="80%" alt="Bildvorschau in einer Antwort mit Schaltflächen zum Herunterladen und für die umgekehrte Suche">
+Egy minőséggyűrű jelenik meg a sebességmérő mellett, ha egy modellnek legalább 3 értékelése van. A score-val arányosan töltődik ki, és a középen kerekített pontszámot mutatja.
 
-### 4.7 Screenshots von Webseiten-Links
+- **Score** (Pontszám): súlyozott átlag. Minden modell úgy számít, mintha három extra 3.5-ös értékelése lenne, így egyetlen értékelés sem teheti egy modellt a legjobbinak vagy legrosszabbnak. A valódi értékelések felülírják őket, ahogy gyűlnek.
+- **Szűrő:** a modelllista három mosolygó arcot használ: 4 felett, 3 és 4 között, 3 alatt (1.2).
+- **Összesítések:** az értékelések a modell összesítéseiben megmaradnak, miután egy chatet törölnek. Egy chat importálása nem adja hozzá újra az értékeléseit.
 
-Beim Darüberfahren über einen öffentlichen HTTP/HTTPS-Link kann ein 320 Pixel hoher Screenshot angezeigt werden. CairnMark erfasst bis zu fünf verschiedene Seiten pro Antwort und überspringt Seiten, die keinen HTTP 200 zurückgeben, keine sicheren öffentlichen Ziele sind oder zu langsam laden.
+### 4.7 Képek, audio és video a válaszokban
 
-<img src="../chat/link-screenshot.jpg" width="80%" alt="Vorschau eines Screenshots, die beim Darüberfahren über einen Webseiten-Link angezeigt wird">
+- **Képek:** közvetlen nyilvános kép URL-ek előnézetként jelennek meg, és megtartják a linkjüket (25 MB letöltési korlát). Privát hálózati célpontok és oldalak, amelyek bejelentkezést, CAPTCHA-t, hotlink engedélyt vagy lejáró tokent igényelnek, egyszerű linkek maradnak.
+- **Audio és video:** közvetlen audio URL-ek kompakt lejátszókká válnak. Támogatott YouTube és Vimeo megtekintési URL-ek videolejátszókká válnak. A keresési oldalak és a nem támogatott hosztok linkek maradnak.
+- **Fordított keresés:** a feltöltött kép előnézetek **Google Lens**, **TinEye**, és **Yandex** lehetőségeket kínálnak. A CairnMark megnyitja a szolgáltató feltöltési oldalát, és Ön küldi el a képet. Nyilvános külső képek esetén a CairnMark átadja a kép URL-jét a szolgáltató számára.
 
-Rechtsklicken Sie auf das Chat-Tool-Icon, um **Webseiten-Vorschau erfassen** ein- oder auszuschalten und deren Timeout (1–30 Sekunden, standardmäßig an und 2 Sekunden) festzulegen. Die anderen Optionen dieses Dialogs finden Sie unter **[Globaler Tool-Status und Ausführungsrichtlinie](mcp-tools.md#globaler-tool-status-und-ausfuehrungsrichtlinie)**.
+<img src="./chat/embedd-images.jpg" width="80%" alt="Kép előnézet egy válaszban letöltési és fordított keresési gombokkal">
 
-### 4.8 Generierte Dokumente
+### 4.8 Weboldal link képernyőképek
 
-Wenn ein MCP-Tool ein Dokument in `Generated-documents/` erstellt, zeigt die Antwort eine Karte mit dem Dateinamen und einer Download-Schaltfläche an. Inhalt und Karten erscheinen über einem Trennstrich, **Roh** und **Kopieren** darunter.
+Ha egy nyilvános HTTP/HTTPS link fölé viszi az egeret, egy 320 pixel magas képernyőkép jelenhet meg. A CairnMark válaszoronként legfeljebb öt különböző oldalt rögzít, és kihagyja azokat az oldalakat, amelyek nem HTTP 200-mal térnek vissza, nem biztonságos nyilvános célpontok, vagy túl lassan töltődnek be.
 
-Beim Darüberfahren über eine Karte oder ein Dokument im Anhangs-Akkordeon (5.3) wird eine schwebende Vorschau von bis zu 480 × 600 Pixeln angezeigt. Bewegen Sie den Cursor hinein, um zu scrollen. Sie schließt sich, wenn der Cursor sowohl den Namen als auch das Panel verlässt.
+<img src="./chat/link-screenshot.jpg" width="80%" alt="Képernyőkép előnézet, amely egy weboldal link fölé vive jelenik meg">
 
-- **PDF** wird direkt angezeigt.
-- **DOCX, ODT, Text, Markdown, JSON und CSV** werden als einfache HTML-Ansicht mit Überschriften, Textformatierung, Listen und Tabellen angezeigt.
+Jobb kattintással válthatja a **Capture webpage preview** (Weboldal előnézetének rögzítése) be- vagy ki kapcsolását, és beállíthatja az időtúllépését (1–30 másodperc, alapértelmezetten be, 2 másodperc). A párbeszédpanel egyéb lehetőségei a **[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)** szekcióban találhatók.
 
-Vorschauen benötigen kein LibreOffice. Laden Sie das Original herunter, um genaue Seitenzahlen, eingebettete Medien, fortgeschrittene Stile oder ältere Formate wie `.doc` zu erhalten.
+### 4.9 Generált dokumentumok
+
+Amikor egy MCP eszköz dokumentumot hoz létre a `Generated-documents/` mappában, a válasz egy kártyát mutat a fájlnévvel és egy letöltési művelettel. A tartalom és a kártyák egy elválasztó vonal felett jelennek meg, a **Raw** (Nyers) és **Copy** (Másolás) alatta.
+
+Ha egy kártya, vagy egy dokumentum a csatolmányok harmonikában (5.2) fölé viszi az egeret, egy lebegő előnézet nyílik meg, maximum 480 × 600 pixel méretben. Vigye a mutatót a panelbe a görgetéshez. Bezáródik, amikor a mutató elhagyja mind a nevet, mind a panelt.
+
+- **PDF** közvetlenül megjelenik.
+- **DOCX, ODT, text, Markdown, JSON, és CSV** egyszerű HTML nézetként jelenik meg, fejezetekkel, szövegformázással, listákkal és táblázatokkal.
+
+Az előnézetekhez nem szükséges LibreOffice. Töltse le az eredeti fájlt a pontos lapozáshoz, beágyazott médiumokhoz, haladó stílusokhoz, vagy régi formátumokhoz, mint a `.doc`.
 
 ---
 
-## 5. Anhänge
+## 5. Csatolmányok
 
-### 5.1 Anhänge von Dateien
+### 5.1 Fájlok csatolása
 
-<img src="../chat/chat-attachments-01.jpg" width="70%" alt="Anhangsschaltfläche im Chat-Komponist">
+<img src="./chat/chat-attachments-01.jpg" width="70%" alt="Csatolmány gomb a chat szerkesztőben">
 
-Unterstützte Dateien werden geprüft, bevor sie an einen Anbieter gesendet werden.
+A támogatott fájlokat ellenőrzik, mielőtt elküldené őket egy szolgáltatóhoz.
 
-| Typ | Handhabung |
+| Típus | Kezelés |
 | --- | --- |
-| Bilder | Werden für die Anfrage skaliert. Eine lokale Vorschau kann beibehalten werden. |
-| Video | Wird mit der von Ihnen gewählten FPS umgewandelt. Optionale Audioanalyse wird als zweite Anfrage gesendet. |
-| Audio | Wird in ein für den Anbieter kompatibles Format umgewandelt. |
-| Dokumente | Werden als extrahierter Text gesendet. MinerU liest unterstützte Binärdokumente, wenn sein Endpunkt konfiguriert ist. |
+| Képek | Átméretezésre kerülnek a kéréshez. Egy helyi előnézet megtartható. |
+| Video | Átalakítás a kiválasztott FPS-mel. Opcionális audio elemzés másodlagos kérésként kerül küldésre. |
+| Audio | Szolgáltató-kompatibilis formátummá alakítva. |
+| Dokumentumok | Kivont szövegként kerülnek küldésre. A MinerU támogatott bináris dokumentumokat olvas, ha a végpontja konfigurálva van. |
 
-`ffmpeg` muss im `PATH` des Terminals, das CairnMark gestartet hat, verfügbar sein, um Audio und Video umzuwandeln.
+Az `ffmpeg`-nek a `PATH`-on kell lennie az audio és video átalakításhoz.
 
-### 5.2 Anhangs-Akkordeon des Chats
+A média preferencia kapcsolók külön mentődnek. A paraméter modál megszakítása eldobja az ideiglenes mezőit. A mentés megőrzi őket, amíg az oldal újratöltődik.
 
-Wenn der aktive Tab Dateien oder Links enthält, erscheint eine eingeklappte Zeile **Chat-Anhänge** über dem Gespräch. Sie listet **Bilder**, **Audios**, **Videos**, **Dokumente** und **Externe Links** auf.
+**Kép**
 
-- Lokale Elemente zeigen den Dateinamen und eine Download-Schaltfläche an.
-- Beim Darüberfahren über einen Dateinamen eines Bildes wird eine schwebende Vorschau angezeigt.
-- Eine verschobene oder gelöschte Datei behält ihren Namen mit einer Meldung **Fehlt**.
+<img src="./chat/media-01.jpg" width="70%" alt="Kép egy chat üzenethez csatolva">
+<img src="./chat/media-01a.jpg" width="70%" alt="A modell elemzése a csatolt képről">
 
-<img src="../chat/chat-attachments.jpg" width="70%" alt="Anhangs-Akkordeon, das Bilder, Dokumente und Links auflistet">
+**Video**
 
-Das Löschen oder Leeren eines Tabs entfernt nur die Vorschau-Kopien, die von keinem anderen Tab oder gespeicherten Chat verwendet werden. Dateien in `Generated-documents/` werden niemals mit einem Chat gelöscht. Verwalten Sie diesen Ordner selbst.
+<img src="./chat/media-02.jpg" width="70%" alt="Video FPS beállítással csatolva">
+<img src="./chat/media-02a.jpg" width="70%" alt="A modell elemzése a csatolt videóról">
+
+**Audio**
+
+<img src="./chat/media-03.jpg" width="70%" alt="Audio fájl egy chat üzenethez csatolva">
+<img src="./chat/media-03a.jpg" width="70%" alt="A modell elemzése a csatolt audio fájlról">
+
+### 5.2 Nyelvhelyesség ellenőrzése (LanguageTool)
+
+Amikor egy `.txt` vagy `.md` fájl van csatolva, és a konfigurált LanguageTool végpont elérhető, egy **Grammar check** (Nyelvhelyesség ellenőrzése) választó jelenik meg a csatolmány vezérlők közelében.
+
+- **None** (Nincs) (alapértelmezett): nincs nyelvhelyesség-ellenőrzés.
+- **Auto** (Automatikus): a nyelv automatikus felismerése.
+- **Language code** (Nyelvkód): ellenőrzés a kiválasztott nyelvvel.
+
+<img src="./chat/language-tool01.jpg" width="40%" alt="Language tool">
+
+Használja a **Level** (Szint) kapcsolót a szigorúbb ellenőrzéshez (`picky`). Hagyja kikapcsolva a normál ellenőrzéshez, ami általában jobb a technikai szövegekhez.
+
+Kattintson a fogaskerék gombra a **LanguageTool settings** (LanguageTool beállítások) megnyitásához:
+
+- **API access** (API hozzáférés): állítsa be az **Endpoint URL** (végpont URL) (kötelező). A **Username** (Felhasználónév) és **Access token** (Hozzáférési token) opcionális, és csak hivatalos LanguageTool API fiókhoz szükséges. A mentett beállításokat használjuk, amikor legközelebb megnyit vagy futtat egy nyelvhelyesség-ellenőrzést.
+- **Request parameters** (Kérés paraméterek): opcionális ellenőrzések, mint a **Mother tongue** (Anyanyelv), **Preferred variants** (Preferált változatok), **Disabled/Enabled categories** (Tiltott/Engedélyezett kategóriák), **Disabled/Enabled rules** (Tiltott/Engedélyezett szabályok), **Enabled only** (Csak engedélyezettek), és **Dictionary** (Szótár). A technikai kézikönyveknél a `TYPOS` kikapcsolása csökkentheti a terméknév és kódszerű kifejezések hamis pozitív találatát.
+
+<img src="./chat/language-tool02.jpg" width="50%" alt="Language tool">
+
+Amikor a **None** (Nincs) melletti egy másik nyelv van kiválasztva, a csatolt szöveg/Markdown fájl ellenőrzésre kerül küldés előtt. A javított szöveget használjuk a kéréshez, és a javított fájlt elmentjük, sertalettként ajánljuk fel letölthető dokumentumként a válaszban.
+
+### 5.3 Chat csatolmányok harmonika
+
+Amikor az aktív lap fájlokat vagy linkeket tartalmaz, egy összecsukott **Chat attachments** (Chat csatolmányok) sor jelenik meg a beszélgetés felett. Felsorolja a **Images** (Képek), **Audios** (Audiók), **Videos** (Videók), **Documents** (Dokumentumok), és **External links** (Külső linkek) elemeket.
+
+- A helyi elemek a fájlnévvel és egy letöltési művelettel jelennek meg.
+- Ha egy kép fájlnév fölé viszi az egeret, egy lebegő előnézet jelenik meg.
+- Egy áthelyezett vagy törölt fájl megőrzi a nevét egy **Missing** (Hiányzó) jelzéssel.
+
+<img src="./chat/chat-attachments.jpg" width="70%" alt="Chat csatolmányok harmonika képek, dokumentumok és linkek listázásával">
+
+Egy lap törlése vagy ürítése csak az előnézeti másolatokat távolítja el, amelyeket más lap vagy mentett chat nem használ. A `Generated-documents/` mappában lévő fájlokat soha nem töröljük chat-tel együtt. A mappát maga kezelje.
 
 ---
 
-## 6. MCP-Tools
+## 6. MCP eszközök
 
-Die Tool-Schaltfläche erscheint für Modelle, die Tool-Aufrufe unterstützen. Mit **Automatischer Tool-Umfang** an zeigt eine Schnellleiste daneben jeden aktivierten Dienst an. Wählen Sie einen Dienst aus, um dessen Tools zu öffnen, und schalten Sie dann einzelne Tools ein (rotes LED) oder aus (graues LED) für die nächste Anfrage. Nur die ausgewählten Tools werden an das Modell gesendet, wodurch die Tool-Definitionen klein bleiben.
+Az eszköz gomb azokon a modelleken jelenik meg, amelyek támogatják az eszköz hívásokat. Ha az **Automatic tool scope** (Automatikus eszközhatókör) be van kapcsolva, egy gyors sáv sorakozik mellette minden engedélyezett szolgáltatással. Válasszon ki egy szolgáltatást a eszközeinek megnyitásához, majd kapcsolja be (piros LED) vagy ki (szürke LED) az egyes eszközöket a következő kéréshez. Csak a kiválasztott eszközök kerülnek küldésre a modellnek, ami kicsiben tartja az eszköz definíciókat.
 
-<img src="./tools/tool-connect.jpg" width="35%" alt="Chat-Tool-Schaltfläche zum Verbinden von MCP-Tools">
+<img src="./tools/tool-connect.jpg" width="35%" alt="Chat eszköz gomb MCP eszközök csatlakoztatásához">
 
-<img src="../chat/mcp-quick.jpg" width="70%" alt="Schnellleiste für Tools unter dem Nachrichtenfeld mit Dienst-LEDs und einem Tool-Dropdown">
+<img src="./chat/mcp-quick.jpg" width="70%" alt="Gyors eszköz sáv az üzenetdoboz alatt szolgáltatás LED-ekkel és egy eszköz legördítővel">
 
-- **[MCP-Tool-Handhabung](mcp-tools.md)**: Schalter, Status und globale Richtlinie
-- **[Automatischer Tool-Umfang](mcp-tools.md#automatic-tool-scope)**: Die Schnellleiste im Detail
-- **[Lokale SearXNG-Einrichtung](tool-setup.md)**
-- **[Beispiele für Wetter, Aktien, AntV-Diagramm und LibreOffice](mcp-tools-examples.md)**
+- **[MCP tool handling](mcp-tools.md)**: kapcsolók, állapot, és globális irányelv
+- **[Automatic tool scope](mcp-tools.md#automatic-tool-scope)**: a gyors sáv részletesen
+- **[Local SearXNG setup](tool-setup.md)**
+- **[Weather, Stock, AntV Chart, and LibreOffice examples](mcp-tools-examples.md)**
 
 ---
 
-## 7. Suche und Tags
+## 7. Keresés és címkék
 
-Die Suchleiste über den Chat-Tabs sucht im aktiven Tab. **Wortsuche** findet Übereinstimmungen mit dem von Ihnen eingegebenen Text. **Semantische Suche** findet Übereinstimmungen mit der Bedeutung von Antwort-Tags.
+A chat lapok feletti keresősáv az aktív lapot keresi. A **Word search** (Szavas keresés) a begépelt szövegre illeszkedik. A **Semantic search** (Szemantikus keresés) a válaszcímkék jelentésére illeszkedik.
 
-<img src="../chat/searchbar.jpg" width="90%" alt="Suchleiste mit Schaltern für semantische Suche, Body, Tags, Groß-/Kleinschreibung und Übereinstimmung sowie Ergebnis-Anzeiger">
+<img src="./chat/searchbar.jpg" width="90%" alt="Keresősáv szemantikus keresés kapcsolóval, Body, tags, user, case, és match kapcsolókkal, és találat számlálóval">
 
-### 7.1 Suche in einem Chat
+### 7.1 Chat keresése
 
-1. Geben Sie eine Suchanfrage ein und wählen Sie **Suchen** oder drücken Sie `Enter`. Die Suche wird während des Tippens nicht ausgeführt.
-2. Bewegen Sie sich mit **▲** und **▼** (sie zeigen die Position an, z. B. 3/5) oder mit `Enter` und `Shift+Enter` zwischen Übereinstimmungen.
-3. Drücken Sie `Escape` oder leeren Sie das Eingabefeld, um das vollständige Gespräch wiederherzustellen. Während eine Suche aktiv ist, werden Benutzer/Assistent-Paare ohne Übereinstimmung ausgeblendet.
+1. Írjon be egy lekérdezést, és válassza a **Search** (Keresés) gombot, vagy nyomja meg az `Enter`-t. A keresés nem fut begépelés közben.
+2. Mozogjon a találatok között a **▲** és **▼** gombokkal (megmutatják a pozíciót, például 3/5), vagy az `Enter` és `Shift+Enter` billentyűkkel.
+3. Nyomja meg az `Escape`-t, vagy törölje a mezőt a teljes chat visszaállításához. Amíg a keresés aktív, a találat nélküli felhasználó/asszisztens párok rejtve vannak.
 
-Syntax der Wortsuche: Einfache Begriffe müssen alle übereinstimmen (UND), `-Begriff` schließt aus, `"Phrase"` findet exakte Übereinstimmungen. Übereinstimmungen werden hervorgehoben. Die Suche ist nicht verfügbar, wenn die Anfrage leer ist oder wenn **Body**, **#Tags** und **Benutzer** alle deaktiviert sind.
+Szavas keresés szintaxis: az egyszerű kifejezéseknek mind meg kell egyezniük (AND), a `-kifejezés` kizár, a `"kifejezés"` pontos egyezést jelent. A találatok ki vannak emelve. A keresés nem érhető el, ha a lekérdezés üres, vagy ha a **Body** (Törzs), **#Tags** (#Címkék), és **User** (Felhasználó) kapcsolók mindegyike ki van kapcsolva.
 
-| Steuerung | Wirkung |
+| Vezérlő | Hatás |
 | --- | --- |
-| Schalter **Semantische Suche** | An: Findet Antworten anhand der Bedeutung ihrer Tags. Aus: Wortsuche. Deaktiviert, wenn der aktive Chat keine Tag-Embeddings hat. Wenn Embeddings vorhanden sind, wird der letzte Zustand wiederhergestellt. |
-| **Body** | Sucht im Text der Assistenten-Antworten. |
-| **#Tags** | Sucht in gespeicherten Antwort-Tags. Deaktiviert, wenn der aktive Chat keine gespeicherten Tags hat. Wenn Tags vorhanden sind, wird der letzte Zustand wiederhergestellt. |
-| **Benutzer** | Bezieht Ihre eigenen Nachrichten ein (nur Wörter und Phrasen). |
-| **Groß/Klein** | Groß-/Kleinschreibungssensitive Suche. |
-| **Übereinstimmung** | Ganzwortübereinstimmung. |
-| **▲ ▼** und Zähler | Vorherige oder nächste Übereinstimmung sowie die Position unter allen Übereinstimmungen. |
-| Zahnrad-Schaltfläche | Öffnet **Tag- und Sucheinstellungen** (7.2). |
+| **Semantic search** (Szemantikus keresés) kapcsoló | Be: a címkék jelentése szerint talál válaszhelyeket. Ki: szavas keresés. Letiltva, ha az aktív chatnek nincs tag embedding-je. Ha léteznek embedding-ek, az utolsó állapot visszaáll. |
+| **Body** (Törzs) | Az asszisztens válaszok szövegét keresi. |
+| **#Tags** (#Címkék) | A mentett válaszcímkéket keresi. Letiltva, ha az aktív chatnek nincs mentett címkéje. Ha léteznek címkék, az utolsó állapot visszaáll. |
+| **User** (Felhasználó) | A saját üzeneteit is beleérti (csak szavakat és kifejezéseket). |
+| **C. Sens.** (Nagy/kis) | Kis-/nagyérzékeny egyezés. |
+| **Match** (Egyezés) | Szóhatárolt egyezés. |
+| **▲ ▼** és számláló | Előző vagy következő találat, és a pozíció az összes találaton belül. |
+| Fogaskerék gomb | Megnyitja a **Tag and search settings** (Címke és keresési beállítások) panelt (7.2). |
 
-Die semantische Suche vergleicht die Anfrage mit den Tags jeder Assistenten-Antwort, sodass eine Antwort mit anderen Worten übereinstimmen kann. Sie sucht nur in Tags. Antworten ohne nutzbare Embedding werden übersprungen und stattdessen nach Body-Wörtern durchsucht, wobei eine Meldung angezeigt wird (z. B. „Semantisch teilweise: 1 Assistenten-Antworten mit fehlenden/veralteten Embeddings; Body-Wort-Fallback verwendet“).
+A szemantikus keresés a lekérdezést hasonlítja össze minden asszisztens válasz címkéivel, így egy válasz eltérő szavakkal is egyezhet. Csak a címkéket keresi. A használható embedding nélküli válaszok figyelmeztetést váltanak ki (például "Semantic partial: 1 assistant responses missing/stale embeddings; body word fallback used") és a szavas kereséssel kerülnek keresésre. Generáljon címkéket, vagy regenerálja az embedding-et (7.3), hogy azokat beleértse.
 
-### 7.2 Tag- und Sucheinstellungen
+<img src="./chat/search-results.jpg" width="90%" alt="Keresési találatok nem egyező üzenetpárok elrejtésével és találat számlálóval">
 
-Die Zahnrad-Schaltfläche rechts der Suchleiste öffnet **Tag- und Sucheinstellungen**. **Einstellungen speichern** speichert und schließt den Dialog.
+### 7.2 Címke és keresési beállítások
 
-<img src="../chat/search-global-setup.jpg" width="70%" alt="Dialog für globale Tag- und Sucheinstellungen mit Optionen zur Tag-Generierung und Embedding">
+A keresősáv jobb oldalán lévő fogaskerék gomb megnyitja a **Tag and search settings** (Címke és keresési beállítások) panelt. A **Save settings** (Beállítások mentése) elmenti, és bezárja a párbeszédpanelt.
 
-Um die semantische Suche einzurichten:
+<img src="./chat/search-global-setup.jpg" width="70%" alt="Címke és keresési beállítások párbeszédpanel címke generálási és embedding opciókkal">
 
-1. Schalten Sie **Tags automatisch generieren** ein und wählen Sie ein **Tag-Modell**.
-2. Schalten Sie **Embeddings aktivieren** ein und wählen Sie ein **Embedding-Modell**.
-3. Wählen Sie **Einstellungen speichern**.
+A szemantikus keresés beállításához:
 
-Neue Antworten erhalten automatisch Tags und Embeddings. Bestehende Antworten erhalten sie durch das Tag-Icon (7.3).
+1. Kapcsolja be az **Auto-generate tags** (Címkék automatikus generálása) lehetőséget, és válasszon egy **Tag model** (Címke modellt).
+2. Kapcsolja be az **Enable embeddings** (Embedding-ek engedélyezése) lehetőséget, és válasszon egy **Embedding model** (Embedding modellt).
+3. Válassza a **Save settings** (Beállítások mentése) gombot.
 
-### 7.3 Antwort-Tags
+Az új válaszok automatikusan kapnak címkéket és embedding-eket. A meglévő válaszok a címke ikonnál kapják meg őket (7.3).
 
-Jede Assistenten-Antwort hat ein **#**-Tag-Icon am rechten Ende der unteren Reihe, neben den Historie-Daumen (7.5):
+**Címke generálás**
 
-- **Linksklick** generiert Tags für die Antwort. Ein Ladeanimation zeigt den Fortschritt an.
-- **Rechtsklick** öffnet **Antwort-Tags**:
-
-| Aktion | Wirkung |
+| Beállítás | Hatás |
 | --- | --- |
-| Tag-Liste | Bearbeiten Sie die Tags manuell. |
-| **Tags generieren** | Zeigt neue Tags nur als Vorschau an. |
-| **Tags speichern** | Speichert sie, schließt den Dialog und erstellt das Embedding, wenn Embeddings aktiviert sind. |
-| **Embedding regenerieren** | Erstellt das Embedding erneut aus den gespeicherten Tags mit den aktuellen Embedding-Einstellungen. Erfordert gespeicherte Tags. |
-| **Tags löschen** | Entfernt die Tags und das Embedding. |
+| **Auto-generate tags** (Címkék automatikus generálása) | Címkéket hoz létre minden új asszisztens válasz után. Címke modellt igényel. Ki: a címkék csak igény szerint jönnek létre (7.3). |
+| **Tag model** (Címke modell) | A modell, amely a címkéket írja. A listán szereplő bármely chat modell működik, és egy kicsi, gyors is elegendő. |
+| **Set tag generation parameters** (Címke generálási paraméterek beállítása) | Paraméterek csak a címke generáláshoz. A llama.cpp az összes paramétert listázza, amit a szerver jelent, más szolgáltatók a temperature, top p, top k, min p, és max tokens értékeket mutatják. A címke generálás reasoning, streaming, vagy MCP eszközök nélkül fut, és prompt gyorsítótárazással. |
+| **Tag generation prompt** (Címke generálási prompt) | Utasítások, amelyeket a címke modellnek küldünk. Az alapértelmezett 3 és 30 között, tömör, normalizált kulcsszót kér `kulcsszó1; kulcsszó2; kulcsszó3;` formátumban. |
 
-<img src="../chat/search-assistant-tags.jpg" width="90%" alt="Dialog für Antwort-Tags mit Tag-Liste und Schaltflächen „Tags generieren“, „Embedding regenerieren“, „Tags speichern“ und „Tags löschen“">
+**Embedding-ek és szemantikus keresés**
 
-Tags sind normalisierte Schlüsselwörter, die durch ein Semikolon und ein Leerzeichen getrennt sind, z. B. `python; async-io; error-handling;`. Gespeicherte Tags dienen beiden Suchen: Ihre Embeddings treiben die semantische Suche an, und der Tag-Text wird bei aktiviertem **#Tags** (7.1) durchsucht.
+| Beállítás | Hatás |
+| --- | --- |
+| **Enable embeddings** (Embedding-ek engedélyezése) | Embedding-eket generál és tárol a válaszcímkékhez. Kikapcsolva marad, amíg egy embedding modellt ki nem választ. |
+| **Embedding model** (Embedding modell) | Az `embedding/` mappában lévő modelleket listázza. A mappát maga kezeli. Egy kis modell, mint a Qwen3-Embedding-0.6B jól működik. |
+| **Similarity threshold** (Hasonlósági küszöb) | Minimális pontszám (0 és 1 között) egy szemantikus egyezéshez. Magasabb értékek kevesebb, de közelebbi találatot adnak. |
+| **Max semantic results** (Max. szemantikus találatok) | Szemantikus egyezések korlátja (1 és 100 között). |
+| **Normalize embeddings** (Embedding-ek normalizálása) | Vektorokat normalizálja az összehasonlítás előtt. |
+
+### 7.3 Válaszcímkék
+
+Az asszisztens válaszok egy **#** tag ikont mutatnak az előzmény hüvelykujjai mellett. Az ikon a válasz címkéinek és embedding-jének állapotával változik.
+
+- **Bal kattintás** címkéket generál a válaszhoz. Egy pörgettyű jelenik meg, amíg dolgozik.
+- **Jobb kattintás** megnyitja a **Response tags** (Válaszcímkék) panelt:
+
+| Művelet | Hatás |
+| --- | --- |
+| Címkelista | A címkék kézi szerkesztése. |
+| **Generate tags** (Címkék generálása) | Csak előnézetként mutat új címkéket. |
+| **Save tags** (Címkék mentése) | Elmenti őket, bezárja a párbeszédpanelt, és ha az embedding-ek engedélyezve vannak, létrehozza az embedding-et. |
+| **Regenerate embedding** (Embedding regenerálása) | Az embeddinget újraépíti a mentett címkékből a jelenlegi embedding beállításokkal. Mentett címkéket igényel. |
+| **Delete tags** (Címkék törlése) | Eltávolítja a címkéket és az embedding-et. |
+
+<img src="./chat/search-assistant-tags.jpg" width="90%" alt="Válaszcímkék párbeszédpanel címkelistával, és Generate tags, Regenerate embedding, Save tags, Delete tags gombokkal">
+
+A címkék normalizált kulcsszavak, pontosvesszővel és szóközzel elválasztva, például `python; async-io; error-handling;`. A mentett címkék mindkét keresést szolgálják: az embedding-jeik a szemantikus keresést hajtják, a címke szövege pedig kulcsszavas kereséssel kereshető, ha a **#Tags** be van kapcsolva (7.1).
+
+---
+
+## 8. Hibaelhárítás
+
+| Probléma | Ok és megoldás |
+| --- | --- |
+| A kontextusmérőnek nincs maximuma | A kontextusméret ismeretlen. Nyissa meg egyszer a helyi modell paraméter modálját a beolvasásához. A hosztolt modellek nem jelenthetnek ilyet. |
+| MTP jelenik meg egy nem-MTP llama.cpp preset indítása után | A llama.cpp router automatikusan felfedezhet egy `mtp-*.gguf` sidecar fájlt a fő modell mellett. Vigye a sidecar fájlt egy külön könyvtárba, hivatkozzon rá csak az MTP presetből, és indítsa újra a llama.cpp-t. A CairnMarkban törölje a modell mentett helyi paraméteradatait, és nyissa meg újra a **Set more parameters** (További paraméterek beállítása) lehetőséget az észlelés frissítéséhez. |
+| A spekulatív támogatás hiányzik, vagy régi típust mutat | Az észlelés gyorsítótárazva van az első ellenőrzés után, beleértve a nem támogatott eredményt is. Használja a **Delete from local DB** (Törlés a helyi DB-ből) lehetőséget a **Set more parameters** (További paraméterek beállítása) panelon, majd nyissa meg újra, amíg a szándékos llama.cpp preset aktív. |
+| A média átalakítás sikertelen | Ellenőrizze, hogy az `ffmpeg` elérhető-e a terminálban, amely elindította a CairnMarkot. Próbálja újra kisebb fájllal vagy alacsonyabb video FPS-sel. |
+| Az importált chat elutasításra kerül | Importáljon egy CairnMark által exportált JSON fájlt. Az érvénytelen vagy túl nagy tartalmat elutasítja, és a jelenlegi beszélgetés változatlan marad. |
+| A **Semantic search** (Szemantikus keresés) kapcsoló letiltva | Az aktív chatnek nincs tag embedding-je. Engedélyezze az embedding-eket (7.2), és generáljon címkéket (7.3). |
+| A **#Tags** (#Címkék) kapcsoló letiltva | Az aktív chatnek nincs mentett címkéje. Generáljon és menten címkéket (7.3). |
+| A szemantikus keresés kihagy egyes válaszokat | Ezeknek a válaszoknak nincs használható embedding-jük, és a szavas kereséssel kerülnek keresésre. Generáljon címkéket, vagy regenerálja az embedding-et (7.3). |
