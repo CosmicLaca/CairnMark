@@ -11,7 +11,7 @@
 
 A Kezdőlap (Home) oldal egyesíti a modellkiválasztást, a rendszerpromptot, a generálásvezérlőket, a csatolmányokat, a chat lapokat, a mentett beszélgetéseket, a keresést és az MCP eszközöket.
 
-<img src="./chat/chat-main.jpg" width="82%" alt="A CairnMark Kezdőlap oldala a chat munkaterülettel, modellválasztóval és szerkesztővel">
+<img src="./chat/chat-main.jpg" width="82%" alt="A CairnMark Kezdőlap oldala a chat munkaterülettel, modell-listával és szerkesztővel">
 
 ## Tartalom
 
@@ -57,7 +57,7 @@ Minden asszisztens buborék megjeleníti a szolgáltatót, a modellt, a válaszi
 
 ### 1.2 Modelllista szűrők
 
-A választó feletti szolgáltató gombok egyszerre egy szolgáltatót mutatnak. Az alatti ikonok sorépesség, sebesség és minőség szerint szűrnek. Válasszon ki egy ikont a szűrő bekapcsolásához (zöld), és válassza újra kikapcsolásához.
+A lista feletti szolgáltató gombok egyszerre egy szolgáltatót mutatnak. A model-lista alatti ikonok képesség, sebesség és minőség szerint szűrnek. Válasszon ki egy ikont a szűrő bekapcsolásához (zöld), és válassza újra kikapcsolásához.
 
 | Szűrő | Szintek | Logika |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ A **Save setup** (Beállítás mentése) elmenti a kiválasztott modellt, a rend
 
 ### 1.4 LoRA adapterek (llama.cpp)
 
-A **LoRA setup** (LoRA beállítás) a modellválasztó alatt a kiválasztott llama.cpp modell LoRA adaptereit kezeli.
+A **LoRA setup** (LoRA beállítás) a modell-lista alatt a kiválasztott llama.cpp modell LoRA adaptereit kezeli.
 
 <img src="./chat/chat-lora.jpg" width="40%" alt="Chat vezérlők: streaming, reasoning, context és compaction beállítások">
 
@@ -412,7 +412,7 @@ A média preferencia kapcsolók külön mentődnek. A paraméter modál megszak�
 
 ### 5.2 Nyelvhelyesség ellenőrzése (LanguageTool)
 
-Amikor egy `.txt` vagy `.md` fájl van csatolva, és a konfigurált LanguageTool végpont elérhető, egy **Grammar check** (Nyelvhelyesség ellenőrzése) választó jelenik meg a csatolmány vezérlők közelében.
+Amikor egy `.txt` vagy `.md` fájl van csatolva, és a konfigurált LanguageTool végpont elérhető, egy **Grammar check** (Nyelvhelyesség ellenőrzése) lehulló lista jelenik meg a csatolmány vezérlők közelében.
 
 - **None** (Nincs) (alapértelmezett): nincs nyelvhelyesség-ellenőrzés.
 - **Auto** (Automatikus): a nyelv automatikus felismerése.
