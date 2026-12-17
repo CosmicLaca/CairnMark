@@ -57,7 +57,7 @@ Minden asszisztens buborék megjeleníti a szolgáltatót, a modellt, a válaszi
 
 ### 1.2 Modelllista szűrők
 
-A választó feletti szolgáltató gombok egyszerre egy szolgáltatót mutatnak. A alatti ikonok sor képesség, sebesség és minőség szerint szűr. Válasszon ki egy ikont a szűrő bekapcsolásához (zöld), és válassza újra kikapcsolásához.
+A választó feletti szolgáltató gombok egyszerre egy szolgáltatót mutatnak. Az alatti ikonok sorépesség, sebesség és minőség szerint szűrnek. Válasszon ki egy ikont a szűrő bekapcsolásához (zöld), és válassza újra kikapcsolásához.
 
 | Szűrő | Szintek | Logika |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ A **LoRA setup** (LoRA beállítás) a modellválasztó alatt a kiválasztott ll
 
 Minden chat kérés ellenőrzi a `--lora` állapotot a `/v1/models` végponton. A kérés törzse csak akkor kap `lora` kulcsot, ha a LoRA megerősítést nyert és léteznek mentett beállítások. Az engedélyezett adapterek a mentett skálájukat küldik, a letiltottak `0`-t.
 
-A válasz egy LoRA ikont mutat a kérstörzs ikon mellett, ha valamelyik használt scale `0` felett van. Az emoji súgó a neveket és skálákat sorolja fel. A LoRA setup keret ugyanazt az ikont mutatja, ha léteznek mentett beállítások.
+A válasz egy LoRA ikont mutat a kéréstörzs ikon mellett, ha valamelyik használt scale `0` felett van. Az emoji súgó a neveket és skálákat sorolja fel. A LoRA setup keret ugyanazt az ikont mutatja, ha léteznek mentett beállítások.
 
 ### 1.5 Spekulatív dekódolás (llama.cpp)
 
@@ -101,11 +101,11 @@ Nyissa meg egyszer a **Set more parameters** (További paraméterek beállítás
 
 <img src="./chat/model-params.jpg" width="80%" alt="Chat vezérlők: streaming, reasoning, context és compaction beállítások">
 
-A megosztott ikon megjelenik a támogatott modellek mellett, a **Additional model parameters** (További modellparaméterek) fejlécben, valamint szűrőként a chat modellválasztó alatt. Válassza a szűrőt, hogy csak a észlelt spekulatív dekódolás támogatással rendelkező modelleket listázza. Az ikon azt jelzi, hogy a betöltött modell spekulációra van konfigurálva; nem garantálja, hogy egy adott válasz elfogadott piszkoz tokeneket.
+A megosztott ikon megjelenik a támogatott modellek mellett, a **Additional model parameters** (További modellparaméterek) fejlécben, valamint szűrőként a chat modellválasztó alatt. Válassza a szűrőt, hogy csak az észlelt spekulatív dekódolás támogatással rendelkező modelleket listázza. Az ikon azt jelzi, hogy a betöltött modell spekulációra van konfigurálva; nem garantálja, hogy egy adott válasz elfogadott piszkoz tokeneket.
 
 Amikor a válasz valóban spekulációt használ, az asszisztens buboréka ugyanazt az ikont mutatja. Vigye az egeret fölé a mechanizmus nevének és a kérésenként elérhető részletek megtekintéséhez, mint a piszkozott tokenek száma, elfogadott tokenek száma, és az elfogadási arány, amit a llama.cpp jelent.
 
-Néhány piszkoz modell egy adott alapmodellhez vagy LoRA-hoz van tervezve. Csak dokumentált, kompatibilis kombinációt használjon; párosított LoRA és MTP esetén mindkettőt töltsse be ugyanabba a llama.cpp presetbe a javasolt LoRA skálával. A piszkoz modell rögzítődik, amikor a modellpéldány elindul, noha a LoRA skálák kérésenként módosíthatók.
+Néhány piszkoz modell egy adott alapmodellhez vagy LoRA-hoz van tervezve. Csak dokumentált, kompatibilis kombinációt használjon; párosított LoRA és MTP esetén mindkettőt töltse be ugyanabba a llama.cpp presetbe a javasolt LoRA skálával. A piszkoz modell rögzítődik, amikor a modellpéldány elindul, noha a LoRA skálák kérésenként módosíthatók.
 
 A llama.cpp router automatikusan felfedezhet egy `mtp-*.gguf` sidecar fájlt a fő modell mellett, akkor is, ha az aktív preset nem nevezi meg egyértelműen. A külön spekulatív és nem spekulatív indítási konfigurációk megtartásához tárolja a sidecar fájlokat a fő modell könyvtáron kívül, és hivatkozzon rájuk csak a spekulatív presetből. A spekulációt jelenleg nem lehet megbízhatóan kikapcsolni egyetlen chat kérésre; használjon piszkoz mechanizmus nélkül indított llama.cpp konfigurációt, ha garantáltan nem spekulatív futtatásra van szüksége.
 
@@ -141,7 +141,7 @@ A kontextus mérő a bemeneti és kimeneti tokeneket becsüli a modell kontextus
 
 - **Prev. messages** (Előző üzenetek) ennyi közeli felhasználó/asszisztens párt tart meg. **Send all previous** (Összes előző küldése) eltávolítja a korlátot.
 - **Compact** (Tömörítés) a modelllel összefoglalja a beszélgetést. Az összefoglaló lesz az új kezdőpont. Automatikus tömörítés egy kiválasztott százaléknál fut, ha a kontextusméret ismert. Szerkessze a promptokat a `System-prompts/compress_system.md` és `compress_user.md` fájlokban.
-- A szem Ikona az összefoglaló buborékon törli az összefoglalót. A korábbi üzenetek újra aktív kontextussá válnak, és mindkét mérő újra kiszámításra kerül az aktuális **Prev. messages** értékkel.
+- A szem ikon az összefoglaló buborékon törli az összefoglalót. A korábbi üzenetek újra aktív kontextussá válnak, és mindkét mérő újra kiszámításra kerül az aktuális **Prev. messages** értékkel.
 
 ---
 
@@ -158,7 +158,7 @@ Minden lap egy független beszélgetés a saját üzeneteivel, kontextusmérőj�
 - A lapok és beszélgetéseik túlélnek egy újratöltést. Egy üzenet nélküli lap nem marad meg. Egy üres lap jelenik meg, ha egyik lapon sincsenek üzenetek.
 - Az első lapot nem lehet bezárni. A **×** a többi lapon törli a lapot és az üzeneteit. A **Clear chat** (Chat törlése) ugyanezt teszi az aktív lappal.
 
-A keresés (7), a csatolmányok harmonika (5.2), a kontextusértékek és a mentett-chat műveletek (3.6) a aktív laphoz igazodnak.
+A keresés (7), a csatolmányok accordion (5.2), a kontextusértékek és a mentett-chat műveletek (3.6) az aktív laphoz igazodnak.
 
 ### 3.2 Laponkénti beállítás
 
@@ -178,7 +178,7 @@ A lapterjede bal oldalán lévő fogaskerék ikon megnyitja a **[tab name] tab r
 Az üzenetei három ikonnal rendelkeznek:
 
 - **Copy** (Másolás) a szöveget a vágólapra helyezi.
-- **Re-use** (Újrahasznosítás) az üzenetet vissza helyezi az üzenetdobozba szerkesztés és újraküldés céljából.
+- **Re-use** (Újrahasznosítás) az üzenetet visszahelyezi az üzenetdobozba szerkesztés és újraküldés céljából.
 - **Answer again** (Válasz újra) újraküldi az üzenetet az aktuális modellel és beállításokkal, és a választ válaszlapként adja hozzá (3.4).
 
 <img src="./chat/chat-icons.jpg" width="90%" alt="Felhasználói üzenet Copy, Re-use és Answer again ikonokkal">
@@ -239,19 +239,19 @@ Egy példa kipróbálásához válassza az **Import** (Importálás) lehetőség
 
 A válaszok Markdownként jelennek meg szintaxissal kiemelt kódblokkokkal.
 
-<img src="./chat/codeblock-header.jpg" width="90%" alt="Kódblokk fejléc nyelvi címkével, Copy, Save és harmonika nyíllal">
+<img src="./chat/codeblock-header.jpg" width="90%" alt="Kódblokk fejléc nyelvi címkével, Copy, Save és accordion nyíllal">
 
-| Blokk | Vezérlő | Hatás |
-| --- | --- | --- |
-| Összes kód | **Copy** (Másolás) | A kódot másolja. |
-| Összes kód | **Save** (Mentés) | Megnyitja a rendszer mentési párbeszédpaneljét, és csak a kódot tárolja, a nyelvnek megfelelő kiterjesztéssel. |
-| Összes kód | Harmonika nyíl | Össze nem nyitja a forrást. A blokkok 400 px-nél kezdődnek összecsukva, függőleges görgetősávval. |
-| HTML | **Show** (Megjelenítés) / **Code** (Kód) | Szanitált előnézetet jelenít meg egy sandboxolt keretben, vagy visszatér a forráshoz. |
-| HTML | Földgömb ikon | A nyers HTML-t egy új böngészőlapon nyitja meg. |
+| Blokk | Vezérlő | Hatás                                                                                                                 |
+| --- | --- |-----------------------------------------------------------------------------------------------------------------------|
+| Összes kód | **Copy** (Másolás) | A kódot másolja.                                                                                                      |
+| Összes kód | **Save** (Mentés) | Megnyitja a rendszer mentési párbeszédpaneljét, és csak a kódot tárolja, a nyelvnek megfelelő kiterjesztéssel.        |
+| Összes kód | accordion nyíl | Kinyitja a forráskód boxot. A blokkok 400 px-nél kezdődnek összecsukva, függőleges görgetősávval.                     |
+| HTML | **Show** (Megjelenítés) / **Code** (Kód) | Szanitált előnézetet jelenít meg egy sandboxolt keretben, vagy visszatér a forráshoz.                                 |
+| HTML | Földgömb ikon | A nyers HTML-t egy új böngészőlapon nyitja meg.                                                                       |
 | HTML | Kép ikon (**Preview HTML** - HTML előnézet) | Az egész oldalt lebegő előnézetként mutatja. Egy kattintás megnyitja a mentési párbeszédpaneljét egy JPEG mentéséhez. |
-| SVG (` ```svg `) | **Show** (Megjelenítés) / **Code** (Kód) | Az SVG-t vektoros képként jeleníti meg, vagy visszatér a forráshoz. |
+| SVG (` ```svg `) | **Show** (Megjelenítés) / **Code** (Kód) | Az SVG-t vektoros képként jeleníti meg, vagy visszatér a forráshoz.                                                   |
 
-Egy megjelenített HTML vagy SVG előnézet megőrzi a teljes magasságát. A harmonika nyíl letiltott, amíg vissza nem tér a **Code** (Kód) nézetre.
+Egy megjelenített HTML vagy SVG előnézet megőrzi a teljes magasságát. A accordion nyíl letiltott, amíg vissza nem tér a **Code** (Kód) nézetre.
 
 <img src="./chat/html-preview.jpg" width="90%" alt="HTML kódblokk Show, Save, Copy, új lapon megnyitás és Preview HTML vezérlőkkel, és egy lebegő oldal-előnézettel">
 
@@ -287,7 +287,7 @@ Minden ikon megnyitja a szabványos mentési párbeszédpaneljét, vagy egy bön
 
 ### 4.4 Válasz részletek
 
-- Egy sikertelen kérés piros hibabuborékot ad hozzá, ugyanazokkal a részletekkel, mint egy sikeres válasznál (szolgáltató, modell, rendszerprompt, kérstörzs, idő).
+- Egy sikertelen kérés piros hibabuborékot ad hozzá, ugyanazokkal a részletekkel, mint egy sikeres válasznál (szolgáltató, modell, rendszerprompt, kéréstörzs, idő).
 - Egy eszköz ikon jelenik meg a **Show API request body** (API kérés törzsének megjelenítése) mellett, ha a válasz MCP eszközöket használt. Vigye fölé az egeret a hívott eszközök listázásához, `provider::tool` alakban.
 - Egy spekulatív dekódolás ikon jelenik meg, ha az adott válasz támogatott piszkoz mechanizmust használt. Vigye fölé az egeret a típus és a elérhető piszkozott token, elfogadott token, és elfogadási részletek megtekintéséhez.
 
@@ -429,9 +429,9 @@ Kattintson a fogaskerék gombra a **LanguageTool settings** (LanguageTool beáll
 
 <img src="./chat/language-tool02.jpg" width="50%" alt="Language tool">
 
-Amikor a **None** (Nincs) melletti egy másik nyelv van kiválasztva, a csatolt szöveg/Markdown fájl ellenőrzésre kerül küldés előtt. A javított szöveget használjuk a kéréshez, és a javított fájlt elmentjük, sertalettként ajánljuk fel letölthető dokumentumként a válaszban.
+Amikor a **None** (Nincs) helyett egy másik nyelv van kiválasztva, a csatolt szöveg/Markdown fájl ellenőrzésre kerül küldés előtt. A javított szöveget használjuk a kéréshez, és a javított fájlt elmentjük, sertalettként ajánljuk fel letölthető dokumentumként a válaszban.
 
-### 5.3 Chat csatolmányok harmonika
+### 5.3 Chat csatolmányok accordion
 
 Amikor az aktív lap fájlokat vagy linkeket tartalmaz, egy összecsukott **Chat attachments** (Chat csatolmányok) sor jelenik meg a beszélgetés felett. Felsorolja a **Images** (Képek), **Audios** (Audiók), **Videos** (Videók), **Documents** (Dokumentumok), és **External links** (Külső linkek) elemeket.
 
@@ -439,7 +439,7 @@ Amikor az aktív lap fájlokat vagy linkeket tartalmaz, egy összecsukott **Chat
 - Ha egy kép fájlnév fölé viszi az egeret, egy lebegő előnézet jelenik meg.
 - Egy áthelyezett vagy törölt fájl megőrzi a nevét egy **Missing** (Hiányzó) jelzéssel.
 
-<img src="./chat/chat-attachments.jpg" width="70%" alt="Chat csatolmányok harmonika képek, dokumentumok és linkek listázásával">
+<img src="./chat/chat-attachments.jpg" width="70%" alt="Chat csatolmányok accordion képek, dokumentumok és linkek listázásával">
 
 Egy lap törlése vagy ürítése csak az előnézeti másolatokat távolítja el, amelyeket más lap vagy mentett chat nem használ. A `Generated-documents/` mappában lévő fájlokat soha nem töröljük chat-tel együtt. A mappát maga kezelje.
 
@@ -553,5 +553,5 @@ A címkék normalizált kulcsszavak, pontosvesszővel és szóközzel elválaszt
 | A média átalakítás sikertelen | Ellenőrizze, hogy az `ffmpeg` elérhető-e a terminálban, amely elindította a CairnMarkot. Próbálja újra kisebb fájllal vagy alacsonyabb video FPS-sel. |
 | Az importált chat elutasításra kerül | Importáljon egy CairnMark által exportált JSON fájlt. Az érvénytelen vagy túl nagy tartalmat elutasítja, és a jelenlegi beszélgetés változatlan marad. |
 | A **Semantic search** (Szemantikus keresés) kapcsoló letiltva | Az aktív chatnek nincs tag embedding-je. Engedélyezze az embedding-eket (7.2), és generáljon címkéket (7.3). |
-| A **#Tags** (#Címkék) kapcsoló letiltva | Az aktív chatnek nincs mentett címkéje. Generáljon és menten címkéket (7.3). |
+| A **#Tags** (#Címkék) kapcsoló letiltva | Az aktív chatnek nincs mentett címkéje. Generáljon és mentse címkéket (7.3). |
 | A szemantikus keresés kihagy egyes válaszokat | Ezeknek a válaszoknak nincs használható embedding-jük, és a szavas kereséssel kerülnek keresésre. Generáljon címkéket, vagy regenerálja az embedding-et (7.3). |
