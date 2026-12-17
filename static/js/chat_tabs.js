@@ -807,6 +807,18 @@ ${items.map((item, index) => {
                 const state = tabSettingsState.get(tabId);
                 if (!state || !state.enabled) return null;
                 return state;
+            },
+            applyFromServer(tabId, result) {
+                const id = tabId || activeTab()?.dataset?.chatTabIndex || "";
+                if (!id) return;
+                const tab = tabs().find((item) => item.dataset.chatTabIndex === id);
+                const saved = (result?.settings && typeof result.settings === "object") ? result.settings : {};
+                const state = { enabled: !!result?.enabled, ...saved };
+                if (!state.setup) state.setup = getSystemSetup();
+                tabSettingsState.set(id, state);
+                setGearState(tab, !!state.enabled);
+                syncTabDataset(tab, state);
+                window.dispatchEvent(new CustomEvent("cairnmark:tab-setup-changed", { detail: { tabId: id, enabled: !!state.enabled } }));
             }
         };
 

@@ -51,7 +51,7 @@ class ChatExportRepository:
             return self._directory
         return Path(current_app.config["CHAT_EXPORT_DIRECTORY"])
 
-    def export(self, messages, *, saved_chat_name=None, now=None):
+    def export(self, messages, *, saved_chat_name=None, now=None, tab_setup=None):
         """Atomically export one complete active or saved conversation."""
         moment = now or datetime.now(timezone.utc)
         source_type = "saved" if saved_chat_name else "active"
@@ -74,12 +74,14 @@ class ChatExportRepository:
             else:
                 item["tags_embedding"] = ""
             safe_messages.append(item)
+        setup_payload = tab_setup if isinstance(tab_setup, dict) else {}
         payload = {
             "format": EXPORT_FORMAT,
             "version": EXPORT_VERSION,
             "exported_at": moment.strftime(SQL_TIMESTAMP_FORMAT),
             "source": {"type": source_type, "name": source_name},
             "messages": safe_messages,
+            "tab_setup": setup_payload,
         }
         self._atomic_write(
             self.directory / filename,
@@ -90,6 +92,11 @@ class ChatExportRepository:
     @staticmethod
     def import_messages(document):
         """Validate an exported document and return its complete message list."""
+        return ChatExportRepository.import_payload(document)["messages"]
+
+    @staticmethod
+    def import_payload(document):
+        """Validate an exported document and return messages and tab setup."""
         if not isinstance(document, dict):
             raise ValueError("Invalid chat export document.")
         if document.get("format") != EXPORT_FORMAT:
@@ -127,7 +134,10 @@ class ChatExportRepository:
             validated_message.setdefault("is_error", False)
             validated_message.setdefault("used_tools", [])
             validated.append(validated_message)
-        return validated
+        tab_setup = document.get("tab_setup")
+        if not isinstance(tab_setup, dict):
+            tab_setup = {}
+        return {"messages": validated, "tab_setup": tab_setup}
 
     @staticmethod
     def _atomic_write(target, content):

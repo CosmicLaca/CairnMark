@@ -4859,13 +4859,17 @@
         }
     };
 
-    const applyImportedHistory = (messages, attachments) => {
+    const applyImportedHistory = (messages, attachments, tabSetup) => {
         renderHistory(messages);
         replaceChatLocalFiles(attachments || []);
         if (typeof rebuildChatContextFromDom === "function") {
             rebuildChatContextFromDom();
         }
         if (savedSelect) savedSelect.value = "";
+        const tabId = currentTabUuid();
+        if (tabSetup && tabId && window.CairnmarkChatTabSetup?.applyFromServer) {
+            window.CairnmarkChatTabSetup.applyFromServer(tabId, tabSetup);
+        }
         updateTokenUsage();
     };
 
@@ -4890,7 +4894,8 @@
                 });
                 applyImportedHistory(
                     payload.messages || [],
-                    payload.attachments || []
+                    payload.attachments || [],
+                    payload.tab_setup || null
                 );
             } catch (error) {
                 window.alert(`Import chat failed: ${error}`);
@@ -4976,6 +4981,10 @@
             replaceChatLocalFiles(payload.attachments || []);
             if (typeof rebuildChatContextFromDom === "function") {
                 rebuildChatContextFromDom();
+            }
+            const tabId = currentTabUuid();
+            if (payload.tab_setup && tabId && window.CairnmarkChatTabSetup?.applyFromServer) {
+                window.CairnmarkChatTabSetup.applyFromServer(tabId, payload.tab_setup);
             }
             updateTokenUsage();
         } catch (error) {

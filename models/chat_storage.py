@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS chat_messages (
 CREATE TABLE IF NOT EXISTS saved_chats (
     name TEXT PRIMARY KEY,
     messages TEXT NOT NULL,
+    tab_setup_json TEXT NOT NULL DEFAULT '{}',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -275,6 +276,9 @@ CHAT_STORE = SQLiteStore(
             "setup_enabled": "INTEGER NOT NULL DEFAULT 0",
             "setup_json": "TEXT NOT NULL DEFAULT '{}'",
             "updated_at": "TEXT NOT NULL DEFAULT ''",
+        },
+        "saved_chats": {
+            "tab_setup_json": "TEXT NOT NULL DEFAULT '{}'",
         },
     },
 )
@@ -893,6 +897,36 @@ class ChatRepository:
                     (tab_uuid, "", position, setup_enabled, setup_json, _sql_timestamp()),
                 )
         return True
+
+    def save_chat_record(self, name, messages, tab_setup=None):
+        """Save a named chat with its messages and optional per-tab setup."""
+        self.saved("save", "chat", name, messages)
+        setup_payload = tab_setup if isinstance(tab_setup, dict) else {}
+        self.store.execute(
+            "UPDATE saved_chats SET tab_setup_json = ?, updated_at = CURRENT_TIMESTAMP WHERE name = ?",
+            (json.dumps(setup_payload, ensure_ascii=False), name),
+        )
+
+    def saved_chat_record(self, name):
+        """Return saved chat messages and per-tab setup, or None."""
+        row = self.store.fetch(
+            "SELECT messages, tab_setup_json FROM saved_chats WHERE name = ?",
+            (name,),
+            one=True,
+        )
+        if not row:
+            return None
+        try:
+            messages = json.loads(row[0])
+        except (ValueError, TypeError):
+            messages = None
+        try:
+            tab_setup = json.loads(row[1] or "{}") or {}
+        except (ValueError, TypeError):
+            tab_setup = {}
+        if not isinstance(tab_setup, dict):
+            tab_setup = {}
+        return {"messages": messages, "tab_setup": tab_setup}
 
     def active_tab(self):
         """Return the UUID marked as active, when one exists."""

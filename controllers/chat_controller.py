@@ -2479,19 +2479,25 @@ class ChatController:
         self._bind_request_tab()
         data = request.get_json(silent=True) or {}
         name = str(data.get("name") or "").strip()
-        messages = (
-            self.history.saved("get", "chat", name)
-            if name
-            else self.history.messages()
-        )
-        if name and messages is None:
-            return jsonify({"error": "Saved chat not found."}), 404
+        tab_setup = {}
+        if name:
+            record = self.history.saved_chat_record(name)
+            if record is None or record.get("messages") is None:
+                return jsonify({"error": "Saved chat not found."}), 404
+            messages = record["messages"]
+            tab_setup = record.get("tab_setup") or {}
+        else:
+            messages = self.history.messages()
+            active_tab = self.history.active_tab_uuid or self._active_tab_uuid() or ""
+            if active_tab:
+                tab_setup = self.history.get_tab_setup(active_tab)
         if not messages:
             return jsonify({"error": "No chat to export."}), 400
         try:
             filename = self.exports.export(
                 messages,
                 saved_chat_name=name or None,
+                tab_setup=tab_setup,
             )
         except OSError:
             current_app.logger.exception("Could not export chat")
@@ -2544,9 +2550,11 @@ class ChatController:
         self._bind_request_tab()
         data = request.get_json(silent=True) or {}
         try:
-            messages = self.exports.import_messages(data.get("document"))
+            payload = self.exports.import_payload(data.get("document"))
         except ValueError as error:
             return jsonify({"error": str(error)}), 400
+        messages = payload["messages"]
+        tab_setup = payload.get("tab_setup") or {}
 
         self.media.ensure_backfilled(self.history)
         messages, _changed = self.media.enrich_generated_documents(messages)
@@ -2556,14 +2564,25 @@ class ChatController:
             current_app.logger.exception("Could not import chat")
             return jsonify({"error": "Chat import failed."}), 500
 
+        active_tab = self.history.active_tab_uuid or self._active_tab_uuid() or ""
+        if active_tab and isinstance(tab_setup, dict) and tab_setup:
+            enabled = bool(tab_setup.get("enabled"))
+            settings = tab_setup.get("settings")
+            if not isinstance(settings, dict):
+                settings = {}
+            if settings or "enabled" in tab_setup:
+                self.history.save_tab_setup(active_tab, enabled, settings)
+
         restored = self.history.messages()
         self.media.replace_active_from_messages(
             restored, tab_uuid=self._active_tab_uuid()
         )
+        restored_setup = self.history.get_tab_setup(active_tab) if active_tab else {"enabled": False, "settings": {}, "exists": False}
         return jsonify({
             "message": "Chat imported.",
             "messages": self._messages_with_context_windows(restored),
             "attachments": self._active_attachments(),
+            "tab_setup": restored_setup,
         })
 
     def _mineru_check(
@@ -3654,39 +3673,54 @@ class ChatController:
         name = (data.get("name") or "").strip()
         if not name:
             return jsonify({"error": "Chat name is required."}), 400
+        active_tab = self.history.active_tab_uuid or self._active_tab_uuid() or ""
         if action == "save":
-            self.history.saved("save", "chat", name, self.history.messages())
+            tab_setup = self.history.get_tab_setup(active_tab) if active_tab else {"enabled": False, "settings": {}, "exists": False}
+            self.history.save_chat_record(name, self.history.messages(), tab_setup)
             self.media.copy_active_to_saved(
                 name, tab_uuid=self._active_tab_uuid()
             )
             return jsonify({"message": "Chat saved.", "name": name})
         if action == "load":
-            saved_messages = self.history.saved("get", "chat", name)
-            if saved_messages is None:
+            record = self.history.saved_chat_record(name)
+            if record is None or record.get("messages") is None:
                 return jsonify({"error": "Saved chat not found."}), 404
+            saved_messages = record["messages"]
+            tab_setup = record.get("tab_setup") or {}
             self.history.messages(
                 saved_messages,
                 tab_uuid=self.history.active_tab_uuid or "",
             )
+            if active_tab and isinstance(tab_setup, dict) and tab_setup.get("exists", True):
+                enabled = bool(tab_setup.get("enabled"))
+                settings = tab_setup.get("settings")
+                if not isinstance(settings, dict):
+                    settings = {}
+                has_setup = bool(settings) or enabled
+                if has_setup or "enabled" in tab_setup:
+                    self.history.save_tab_setup(active_tab, enabled, settings)
             self.media.copy_saved_to_active(
                 name, tab_uuid=self._active_tab_uuid()
             )
             messages = self._public_messages(
                 self._messages_with_context_windows(self.history.messages())
             )
+            restored_setup = self.history.get_tab_setup(active_tab) if active_tab else {"enabled": False, "settings": {}, "exists": False}
             return jsonify(
                 {
                     "message": "Chat loaded.",
                     "name": name,
                     "messages": messages,
                     "attachments": self._active_attachments(),
+                    "tab_setup": restored_setup,
                 }
             )
         if action == "replace":
             if self.history.saved("get", "chat", name) is None:
                 return jsonify({"error": "Saved chat not found."}), 404
             current_messages = self.history.messages()
-            self.history.saved("save", "chat", name, current_messages)
+            tab_setup = self.history.get_tab_setup(active_tab) if active_tab else {"enabled": False, "settings": {}, "exists": False}
+            self.history.save_chat_record(name, current_messages, tab_setup)
             self.media.copy_active_to_saved(
                 name, tab_uuid=self._active_tab_uuid()
             )
