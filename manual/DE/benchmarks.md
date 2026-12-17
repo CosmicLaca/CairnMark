@@ -39,7 +39,7 @@ CairnMark speichert Benchmark-Fragensätze als einfache JSON-Dateien, die Ihnen 
 | Ein Modell ein Element prüfen lassen | [5](#5-auto-review-optional) |
 | Die aufgezeichneten Antworten bewerten | [6.1](#61-schritte) |
 | Wissen, wie eine Antwort bewertet wird | [6.2](#62-wie-jede-antwort-bewertet-wird) |
-| Eine Markierung „Prüfung erforderlich" verstehen | [6.3](#63-bewertungen-und-prüfmarkierungen) |
+| Eine Markierung „Prüfung erforderlich“ verstehen | [6.3](#63-bewertungen-und-prüfmarkierungen) |
 | Modelle in Diagrammen oder Tabellen vergleichen | [7](#7-ergebnisse-anzeigen) |
 | Wissen, was passiert, wenn ich etwas erneut ausführe | [1.5](#15-erneute-durchläufe-und-sperren) |
 | Eine fehlende Datei beheben | [10](#10-fehlerbehebung) |
@@ -72,9 +72,9 @@ CairnMark speichert Benchmark-Fragensätze als einfache JSON-Dateien, die Ihnen 
 | **Referenzantwort** | Die validierte korrekte Antwort (das Feld `response`). Sie wird niemals an das zu benchmarkende Modell gesendet. |
 | **Akzeptierte Antworten** | Andere korrekte Schreibweisen derselben Antwort, z. B. `x = 10` für `10`. |
 | **Antworttyp** | `exact`: ein korrekter Wert oder Name. `numeric`: eine Zahl, die innerhalb einer Toleranz gerundet sein kann. `open`: eine Erläuterung mit vielen gültigen Formulierungen. `code`: eine Quellcode-Implementierung, deren Syntax und Verhalten geprüft werden. |
-| **Numerische Toleranz** | Die erlaubte Abweichung einer numerischen Antwort, als Bruchteil (`0.01` bedeutet 1%). Leer bedeutet keine Toleranz. |
-| **Kernpunkte** | Kurze Aussagen, die eine gute `open`-Antwort enthalten sollte. Sie helfen zu messen, wie viel des erwarteten Inhalts eine Antwort abdeckt. |
-| **Bewertung (Score)** | Eine ganze Zahl von `0` bis `100`, die der Modellantwort durch die Bewertung hinzugefügt wird. |
+| **Numerische Toleranz** | Die erlaubte Abweichung einer numerischen Antwort, als Bruchteil (`0.01` bedeutet 1 %). Leer bedeutet keine Toleranz. |
+| **Kernpunkte** | Kurze Aussagen, die in einer guten `open`-Antwort enthalten sein sollten. Sie helfen zu messen, wie viel des erwarteten Inhalts eine Antwort abdeckt. |
+| **Bewertung (Score)** | Eine ganze Zahl von `0` bis `100`, die der Modellantwort bei der Bewertung hinzugefügt wird. |
 | **Prüfung erforderlich** | Eine unsichere Bewertung. Sie bleibt verwendbar und wird markiert, damit Sie sie ansehen können (siehe [6.3](#63-bewertungen-und-prüfmarkierungen)). |
 
 ### 1.4 Wo Dateien gespeichert werden
@@ -125,7 +125,7 @@ Die rechte Seitenleiste **Benchmark-Setup** wirkt sich nur auf die Benchmark-Ers
 
 | Einstellung | Wirkung |
 | --- | --- |
-| **Gewünschter Antworttyp** | Jede Kombination aus `open`, `exact`, `numeric` und `code`, mit mindestens einer Auswahl. Die gewählten Typen werden gleichmäßig über die Datei gemischt. Eine Referenz, die Quellcode ist, wird immer als `code` gespeichert, auch wenn `code` nicht ausgewählt wurde. Alle vier sind beim Betreten aktiviert. |
+| **Gewünschter Antworttyp** | Jede Kombination aus `open`, `exact`, `numeric` und `code`, mit mindestens einer Auswahl. Die gewählten Typen werden gleichmäßig über die Datei gemischt. Eine Referenz, die Quellcode ist, wird immer als `code` gespeichert, auch wenn `code` nicht ausgewählt wurde. Alle vier sind standardmäßig aktiviert. |
 | **Detaillierte, lange Antworten zulassen** | Verfügbar bei `open`. Ein: open-Elemente dürfen Kernpunkte enthalten. Aus: open-Elemente haben keine Kernpunkte. Standardmäßig ein. |
 | **Generierungsparameter** | Temperature, Top P, Top K und Min P. Für jeden Versuch wird ein neuer Zufall-Seed verwendet. |
 | **Mehr Varianten** | Ein: Jeder Versuch zieht Temperature, Top P, Top K und Min P zufällig aus Bereichen ([siehe unten](#zufällige-parameterbereiche)). Aus: Ihre eingegebenen Werte werden exakt verwendet. |
@@ -151,8 +151,8 @@ Das Setup-Zahnrad neben **Mehr Varianten** öffnet den Bereichs-Editor.
 ### 2.3 Wie die Generierung funktioniert
 
 - Jedes Element ist eine unabhängige Modell-Anfrage. Es werden nur die Prompts gesendet, ohne Chat-Verlauf.
-- Jedes generierte Element wird geprüft, bevor es gespeichert wird. Es benötigt eine Frage und eine Referenzantwort, Listenfelder müssen Text enthalten, numerische Elemente müssen eine Toleranz von `0.001` bis `0.05` haben, und andere Elemente dürfen keine haben. Ungültige Elemente werden erneut versucht (bis zu vier Versuche) und ersetzt, sodass die Anzahl der gewünschten Paare beibehalten wird.
-| Doppelte und leere akzeptierte Antworten werden entfernt. Code-Referenzen werden als reiner Quellcode ohne Markdown-Zäune gespeichert, und numerische Code-Aufgaben müssen einen echten Eingabewert enthalten.
+- Jedes generierte Element wird geprüft, bevor es gespeichert wird. Es benötigt eine Frage und eine Referenzantwort; Listenfelder müssen Text enthalten; numerische Elemente müssen eine Toleranz von `0.001` bis `0.05` haben, andere Elemente dürfen keine haben. Ungültige Elemente werden erneut generiert (bis zu vier Versuche) und ersetzt, sodass die Anzahl der gewünschten Paare beibehalten wird.
+- Doppelte und leere akzeptierte Antworten werden entfernt. Code-Referenzen werden als reiner Quellcode ohne Markdown-Zäune gespeichert, und numerische Code-Aufgaben müssen einen echten Eingabewert enthalten.
 - Tools werden nur verwendet, wenn Sie sie in **Schnelle Tool-Einstellung** ausgewählt haben und die globale Tool-Richtlinie sie erlaubt.
 
 ---
@@ -230,9 +230,9 @@ Die Seite hat zwei Setup-Bereiche: **Benchmark-Setup erstellen** (links) enthäl
 Auto-Review prüft Benchmark-Fragen und Referenzdaten vor der Bewertung. Öffnen Sie **Benchmark anzeigen**, expandieren Sie ein Thema und verwenden Sie dann entweder:
 
 - **Auto-Review** im Header eines Elements, um ein Frage-Antwort-Paar zu prüfen; oder
-- **Thema automatisch prüfen** im Themen-Header, um jedes in Frage kommende Element in diesem Thema zu prüfen.
+- **Thema automatisch prüfen** im Themen-Header, um jedes infrage kommende Element in diesem Thema zu prüfen.
 
-Elemente, die bereits eine Modellantwort-`score` enthalten, sind gesperrt. Elemente, die das Review bestanden haben, werden ebenfalls übersprungen, sodass eine spätere Themenprüfung nur ungeprüfte Elemente und Elemente prüft, bei denen Änderungen noch empfohlen werden.
+Elemente, deren Modellantworten bereits einen `score` enthalten, sind gesperrt. Elemente, die das Review bestanden haben, werden ebenfalls übersprungen, sodass eine spätere Themenprüfung nur ungeprüfte Elemente und Elemente erfasst, bei denen Änderungen noch empfohlen werden.
 
 ### 5.1 Einstellungen
 
@@ -244,7 +244,7 @@ Die Zahnrad-Schaltfläche öffnet **Auto-Review-Einstellungen**.
 | --- | --- |
 | **Review-Modell** | Das Modell, das die Prüfung durchführt. |
 | **Auto-Review-System-Prompt** | Bearbeitbar. **Auf Standard zurücksetzen** stellt den ursprünglichen Prompt wieder her. |
-| **Auto-Review-Benutzer-Prompt** | Eine Vorschau, die Sie vor einem Durchlauf bearbeiten können. Sie wird mit dem Element (Frage, andere Felder, Kategorie, Thema, Schwierigkeit) gefüllt und nicht gespeichert. |
+| **Auto-Review-Benutzer-Prompt** | Eine Vorschau, die Sie vor einem Durchlauf bearbeiten können. Sie wird mit dem Element (Frage, andere Felder, Kategorie, Thema, Schwierigkeit) gefüllt, selbst aber nicht gespeichert. |
 | **Review-Generierungsparameter festlegen** | Parameter, die nur für Reviews verwendet werden. |
 | **LoRA verwenden** | Wird nur angezeigt, wenn das Review-Modell gespeicherte LoRA-Einstellungen hat (siehe [chat.md, Abschnitt 1.4](chat.md#14-lora-adapters-llamacpp)). Standardmäßig aus. Der Icon-Tooltip listet die gespeicherten Namen und Skalierungen auf. LoRA wird nur verwendet, wenn das laufende llama.cpp-Modell es unterstützt. |
 
@@ -286,7 +286,7 @@ Themen-Reviews speichern niemals automatisch vorgeschlagene Referenzfelder. Es w
 | --- | --- | --- |
 | Grau | Das Element hat noch keinen Review-Status. | Führen Sie ein Element- oder Themen-Review durch. |
 | Rot | Der Prüfer empfiehlt eine Änderung. | Sehen Sie sich den sichtbaren Vorschlag an und dann **Save** oder **Reset** für das Element. |
-| Grün | Das Review bestanden, oder Sie haben die empfohlene Korrektur gespeichert. | Kein weiteres Review erforderlich. |
+| Grün | Das Review ist bestanden, oder Sie haben die empfohlene Korrektur gespeichert. | Kein weiteres Review erforderlich. |
 
 ---
 
@@ -310,7 +310,7 @@ Bewertungseinstellungen sind getrennt von den Chat-, Benchmark-Erstellen- und Be
 
 ### 6.2 Wie jede Antwort bewertet wird
 
-Jede Antwort wird mit einer Methode bewertet, die aus dem Typ des Elements, seinen Kernpunkten und seiner Toleranz, seinem Inhalt und der Länge der Antwort gewählt wird. Antworten im selben Element können daher verschiedene Methoden verwenden.
+Jede Antwort wird mit einer Methode bewertet, die aus dem Typ des Elements, seinen Kernpunkten und seiner Toleranz sowie seinem Inhalt und der Länge der Antwort gewählt wird. Antworten im selben Element können daher verschiedene Methoden verwenden.
 
 | Element | Bewertungsmethode |
 | --- | --- |
@@ -357,10 +357,10 @@ Eine Antwort, die eine Prüfung erfordert, **behält ihre numerische Bewertung**
 | Prüfungsgrund | Bedeutung |
 | --- | --- |
 | `reference_conflict` | Die Referenzantwort, akzeptierten Antworten oder Kernpunkte scheinen einander oder den Fakten zu widersprechen. Die Antwort wird trotzdem bewertet, und eine defekte Referenz allein kann keine korrekte Antwort in eine Null verwandeln. |
-| `invalid_evidence_quote` | Ein Zitat, das das Sprachmodell zur Stützung seiner Bewertung angeben hat, konnte in der Antwort nicht gefunden werden. Die Bewertung bleibt erhalten. |
+| `invalid_evidence_quote` | Ein Zitat, das das Sprachmodell zur Stützung seiner Bewertung angegeben hat, konnte in der Antwort nicht gefunden werden. Die Bewertung bleibt erhalten. |
 | `expanded_exact_answer` | Eine lange Erläuterung enthält die kurze exakte Antwort. |
 | `unmatched_key_point_coverage` | Die Embedding-Bewertung fand eine schwache oder unklare Kernpunkt-Abdeckung. |
-| `semantic_lexical_disagreement` | Bei der Embedding-Bewertung zeigen Bedeutungsimilarity und Wortüberlappung in verschiedene Richtungen. |
+| `semantic_lexical_disagreement` | Bei der Embedding-Bewertung zeigen Bedeutungsähnlichkeit und Wortüberlappung in verschiedene Richtungen. |
 
 **Was gesendet wird**
 
@@ -400,10 +400,9 @@ Eine Antwort, die bereits einen `score` hat, wird übersprungen, auch wenn die B
 | **Antworttypen** | Nur `exact`, `numeric`, `open`- oder `code`-Elemente einschließen. In der Datei fehlende Typen werden ausgegraut. |
 | **Methode** | Nach der aufgezeichneten Bewertungsmethode filtern. Modellbasierte Methoden verwenden kompakte Bezeichnungen wie **LLM**, **Embedding** und **AST + LLM** (die Python-Syntaxprüfung plus das Sprachmodell). Fahren Sie mit der Maus darüber, um den Modellnamen zu sehen. Nur Methoden, die in der Datei vorhanden sind, werden angezeigt. |
 | **Bewertungsstatus** | Antworten mit einem oder mehreren Bewertungsstatus anzeigen, z. B. **Bewertet** oder **Prüfung erforderlich**. Nur Status, die in der ausgewählten Datei vorhanden sind, werden angezeigt. |
-| **Bewertungsbänderung** | Zeigt angezeigte Prozentwerte in Bändern an: **Keine** (exakte Werte), **Zehner**, **15-Punkte** (0, 15, 30, 45, 60, 75, 90, 100), **Fünftel**, **Viertel**, **Drittel** oder **Hälften**. Ein Modus ist aktiv. Die Bandung ändert nur die Anzeige. Sie ändert niemals Bewertungen in der Datei. |
+| **Bewertungsbänderung** | Zeigt angezeigte Prozentwerte in Bändern an: **Keine** (exakte Werte), **Zehner**, **15-Punkte** (0, 15, 30, 45, 60, 75, 90, 100), **Fünftel**, **Viertel**, **Drittel** oder **Hälften**. Ein Modus ist aktiv. Die Einteilung ändert nur die Anzeige. Sie ändert niemals Bewertungen in der Datei. |
 | **Qualität / Geschwindigkeit** | Qualität zeigt Bewertungen an. Geschwindigkeit rechnet die Antwortzeit in einen relativen Prozentsatz um, wobei das schnellste angezeigte Ergebnis `100%` ist. Zeigen Sie eines oder beides an. |
 | **Durchschnitt / Median** | Wählen Sie die Aggregation. Die Tabelle verwendet denselben Bereich, dieselben Metriken und dieselbe Aggregation wie die Diagramme. |
-
 
 ---
 
@@ -425,7 +424,7 @@ Exporte verwenden Ihre aktuellen Themen, Zusammenfassung, Metriken und Aggregati
 | --- | --- |
 | **SVG** | Das Diagramm als Vektorgrafik mit bearbeitbarem Text, in der angezeigten Größe und Anordnung |
 | **JPG** | Ein Bild mit 2048 Pixel Breite im Seitenverhältnis des Diagramms |
-| **PDF**, **DOC**, **XLS**, **MD** | Die Daten des Diagramms als Tabelle. Sie müssen nicht zuerst zur Tabellenansicht wechseln. Fancy-Tabellen-PDF- und DOC-Exporte bewahren ihre Bewertungsfarben und visuelle Hierarchie auf Querformat-A4-Seiten. DOC verwendet das weit verbreitete RTF-Format. |
+| **PDF**, **DOC**, **XLS**, **MD** | Die Daten des Diagramms als Tabelle. Sie müssen nicht zuerst zur Tabellenansicht wechseln. Fancy-Tabellen-PDF- und DOC-Exporte bewahren ihre Bewertungsfarben und visuelle Hierarchie auf Querformat-A4-Seiten auf. DOC verwendet das weit verbreitete RTF-Format. |
 
 <img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Seite Benchmark ausführen">
 
@@ -441,10 +440,10 @@ Eine Benchmark-Datei ist eine `.json`-Datei, die direkt in `Benchmark-prompts/` 
 | --- | --- | --- |
 | `request` | ja | Die Frage, die dem zu benchmarkenden Modell angezeigt wird |
 | `response` | ja | Die validierte Referenzantwort |
-| `accepted_answers` | nein | Equivalent korrekte Antworten |
+| `accepted_answers` | nein | Entsprechend korrekte Antworten |
 | `answer_type` | empfohlen | `open`, `exact`, `numeric` oder `code` |
 | `numeric_tolerance` | numerische Elemente | Erlaubte Abweichung oder leer |
-| `key_points` | detaillierte `open`-Elemente | Aussagen, die die Antwort abdecken sollte, oder leer |
+| `key_points` | detaillierte `open`-Elemente | Aussagen, die in der Antwort enthalten sein sollten, oder leer |
 | `answers` | von Run hinzugefügt | Die aufgezeichneten Antworten (siehe unten) |
 
 Felder, die für ein Element nicht zutreffen, bleiben leer und werden nicht entfernt.
@@ -475,7 +474,7 @@ Inhalte aus Dateien und Modellen werden als Klartext angezeigt, sodass sie in Ih
 | **LoRA verwenden** fehlt | Das ausgewählte Modell hat keine gespeicherten LoRA-Einstellungen. Richten Sie sie im Chat ein (siehe chat.md, Abschnitt 1.4). |
 | Die Bewertung überspringt eine Antwort | Jeder vorhandene `score` gilt als bereits verarbeitet, auch ein leerer. |
 | Ein Element bleibt unbewertet | Die Kombination aus Antworttyp, Kernpunkten und Toleranz wird nicht unterstützt ([6.2](#62-wie-jede-antwort-bewertet-wird)). Prüfen Sie sie in [3.3](#33-ein-element-bearbeiten). |
-| Die Kernpunkt-Bewertung meldet ein unkallibriertes Modell | Wählen Sie `Qwen3-Embedding-0.6B`. Kalibrierung kann nicht zwischen Embedding-Modellen geteilt werden. |
+| Die Kernpunkt-Bewertung meldet ein unkalibriertes Modell | Wählen Sie `Qwen3-Embedding-0.6B`. Kalibrierung kann nicht zwischen Embedding-Modellen geteilt werden. |
 | Die Bewertung stoppt nach **Abort** | Das ist erwartet. Bereits geschriebene Bewertungen bleiben in der Datei, und eine spätere Bewertung setzt mit dem Rest fort. |
 | Eine Datei fehlt in **Benchmarks anzeigen** | Nur Dateien, die bewertete Antworten enthalten, werden gelistet. Führen Sie zuerst eine Bewertung durch. |
 | Eine Filterschaltfläche ist ausgegraut | Dieser Antworttyp kommt in der ausgewählten Datei nicht vor. Status- und Methodenschaltflächen werden nur angezeigt, wenn ihre Werte in der Datei vorkommen. |

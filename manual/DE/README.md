@@ -167,7 +167,7 @@ Updates werden blockiert, wenn die Installation nicht auf `main` ist, verfolgte 
 - [Modellanbieter-Setup](manual/model-setup.md)
 - [Chat-Arbeitsbereich](manual/chat.md)
 - [MCP-Tool-Handhabung](manual/mcp-tools.md)
-- [MCP-Tool- und lokales SearXNG-Setup](manual/tool-setup.md)
+- [MCP-Tool-Setup und lokales SearXNG-Setup](manual/tool-setup.md)
 - [Beispiele für Weather, Stock, AntV Chart, LibreOffice](manual/mcp-tools-examples.md)
 - [Wikipedia- und Yahoo-Finance-MCP-Beispiele](manual/mcp-tools-examples-2.md)
 - [Offizielles Time-MCP-Beispiel](manual/mcp-tools-examples-3.md)
