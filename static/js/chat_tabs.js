@@ -439,10 +439,17 @@ ${items.map((item, index) => {
                 const result = await fetch(`/chat/lora_settings?model=${encodeURIComponent(modelName)}`).then(r => r.json());
                 const dbLoras = Array.isArray(result?.loras) ? result.loras : [];
                 const local = Array.isArray(state.loras) ? state.loras : [];
-                const byId = new Map(local.map(item => [String(item?.id ?? item?.name ?? ""), item]));
+                const byKey = new Map();
+                local.forEach((item, localIndex) => {
+                    const name = String(item?.name ?? "").trim();
+                    const id = String(item?.id ?? localIndex);
+                    if (name) byKey.set(`name:${name}`, item);
+                    byKey.set(`id:${id}`, item);
+                });
                 state.loras = dbLoras.map((item, index) => {
-                    const key = String(item?.id ?? item?.name ?? index);
-                    const override = byId.get(key);
+                    const name = String(item?.name ?? "").trim();
+                    const id = String(item?.id ?? index);
+                    const override = (name && byKey.get(`name:${name}`)) || byKey.get(`id:${id}`);
                     return {
                         id: item?.id ?? index,
                         name: item?.name || item?.path || `LoRA ${item?.id ?? index}`,
@@ -501,7 +508,7 @@ ${items.map((item, index) => {
         tabLoraModal?.querySelectorAll("[data-tab-lora-close]").forEach((btn) => btn.addEventListener("click", closeTabLoraModal));
         tabLoraModal?.addEventListener("click", (event) => { if (event.target === tabLoraModal) closeTabLoraModal(); });
         settingsModal?.querySelector("[data-tab-lora-setup]")?.addEventListener("click", () => { void openTabLoraModal(); });
-        tabLoraModal?.querySelector("[data-tab-lora-save]")?.addEventListener("click", () => {
+        tabLoraModal?.querySelector("[data-tab-lora-save]")?.addEventListener("click", async () => {
             const state = getTabState();
             state.loras = [...(tabLoraList?.querySelectorAll(".chat-lora-row") || [])].map((row) => ({
                 id: Number(row.dataset.loraId),
@@ -511,6 +518,7 @@ ${items.map((item, index) => {
             }));
             tabSettingsState.set(currentTabId(), state);
             renderTabLoraIndicator(state.loras);
+            await persistTabSetup(currentTabId());
             closeTabLoraModal();
         });
         settingsModal?.querySelector("[data-tab-chat-model]")?.addEventListener("change", () => { void loadTabLoraSettings(); void refreshTabMoreParamsAvailability(); });
@@ -802,8 +810,7 @@ ${items.map((item, index) => {
             }
         };
 
-        settingsSave?.addEventListener("click", async () => {
-            const tabId = settingsModal?.dataset?.tabId || "";
+        const persistTabSetup = async (tabId, { close = false } = {}) => {
             const enabled = settingsEnabled?.getAttribute("aria-checked") === "true";
             const state = getTabState();
             state.enabled = enabled;
@@ -821,7 +828,12 @@ ${items.map((item, index) => {
             setGearState(tab, enabled);
             syncTabDataset(tab, state);
             window.dispatchEvent(new CustomEvent("cairnmark:tab-setup-changed", { detail: { tabId, enabled } }));
-            closeTabSettings();
+            if (close) closeTabSettings();
+        };
+
+        settingsSave?.addEventListener("click", async () => {
+            const tabId = settingsModal?.dataset?.tabId || "";
+            await persistTabSetup(tabId, { close: true });
         });
 
         addButton.addEventListener("click", createTab);

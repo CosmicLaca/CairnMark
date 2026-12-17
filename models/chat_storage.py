@@ -875,10 +875,24 @@ class ChatRepository:
 
     def save_tab_setup(self, tab_uuid, enabled, settings):
         payload = settings if isinstance(settings, dict) else {}
-        return self.store.execute(
-            "UPDATE chat_tabs SET setup_enabled = ?, setup_json = ?, updated_at = ? WHERE uuid = ?",
-            (1 if enabled else 0, json.dumps(payload, ensure_ascii=False), _sql_timestamp(), tab_uuid),
-        )
+        setup_json = json.dumps(payload, ensure_ascii=False)
+        setup_enabled = 1 if enabled else 0
+        with self.store.transaction() as connection:
+            cursor = connection.execute(
+                "UPDATE chat_tabs SET setup_enabled = ?, setup_json = ?, updated_at = ? WHERE uuid = ?",
+                (setup_enabled, setup_json, _sql_timestamp(), tab_uuid),
+            )
+            if cursor.rowcount == 0:
+                row = connection.execute(
+                    "SELECT COALESCE(MAX(position), -1) + 1 FROM chat_tabs"
+                ).fetchone()
+                position = int(row[0] or 0) if row else 0
+                connection.execute(
+                    "INSERT INTO chat_tabs (uuid, name, position, setup_enabled, setup_json, updated_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?)",
+                    (tab_uuid, "", position, setup_enabled, setup_json, _sql_timestamp()),
+                )
+        return True
 
     def active_tab(self):
         """Return the UUID marked as active, when one exists."""
@@ -986,14 +1000,28 @@ class ChatRepository:
                     (tab["uuid"],),
                 ).fetchone()
                 if not row:
-                    connection.execute(
-                        "DELETE FROM chat_tabs WHERE uuid = ?",
+                    setup_row = connection.execute(
+                        "SELECT setup_enabled, setup_json FROM chat_tabs WHERE uuid = ?",
                         (tab["uuid"],),
-                    )
+                    ).fetchone()
+                    has_setup = False
+                    if setup_row:
+                        setup_enabled = bool(setup_row[0])
+                        setup_json = str(setup_row[1] or "{}").strip()
+                        has_setup = setup_enabled or setup_json not in ("", "{}", "null")
+                    if not has_setup:
+                        connection.execute(
+                            "DELETE FROM chat_tabs WHERE uuid = ?",
+                            (tab["uuid"],),
+                        )
+        def _has_setup(tab_row):
+            setup_json = str(tab_row.get("setup_json") or "{}").strip()
+            return bool(tab_row.get("setup_enabled")) or setup_json not in ("", "{}", "null")
+
         content_tabs = [
             tab
             for tab in self.tabs()
-            if self.messages(tab_uuid=tab["uuid"])
+            if self.messages(tab_uuid=tab["uuid"]) or _has_setup(tab)
         ]
         active_uuid = self.active_tab()
         if content_tabs and active_uuid not in {
@@ -1004,7 +1032,7 @@ class ChatRepository:
         return [
             tab
             for tab in content_tabs
-            if self.messages(tab_uuid=tab["uuid"])
+            if self.messages(tab_uuid=tab["uuid"]) or _has_setup(tab)
         ]
 
     def create_tab(self, name="", tab_uuid=None):

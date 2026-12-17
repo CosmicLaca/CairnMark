@@ -2469,12 +2469,9 @@ class ChatController:
     def clear(self):
         self._bind_request_tab()
         self.media.ensure_backfilled(self.history)
-        self.history.messages([])
-        if self.history.active_tab_uuid:
-            self.history.delete_tab(self.history.active_tab_uuid)
-        self.media.delete_scope(
-            "active", tab_uuid=self._active_tab_uuid() or None
-        )
+        tab_uuid = self.history.active_tab_uuid or self._active_tab_uuid() or None
+        self.history.messages([], tab_uuid=tab_uuid)
+        self.media.delete_scope("active", tab_uuid=tab_uuid)
         return jsonify({"message": "Chat cleared."})
 
     def export_chat(self):

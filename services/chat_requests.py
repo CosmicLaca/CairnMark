@@ -512,7 +512,11 @@ class ChatRequestWorkflow:
         lora_extra = {}
         lora_builder = getattr(self.service, "_llama_lora_extra_body", None)
         if callable(lora_builder):
-            lora_extra = lora_builder(provider, model)
+            tab_lora = extra_parameters.get("_tab_lora_settings") if isinstance(extra_parameters, dict) else None
+            if isinstance(tab_lora, dict) and isinstance(tab_lora.get("loras"), list):
+                lora_extra = lora_builder(provider, model, use_saved_lora=tab_lora)
+            else:
+                lora_extra = lora_builder(provider, model)
 
         def one(messages, attachments):
             body = {"model": model, "messages": messages}
