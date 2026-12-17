@@ -93,8 +93,8 @@ automatizált forgalmat, regionális korlátozásokat alkalmazhatnak, vagy
 átmenetileg felfüggeszthetik a kéréseket. Ne engedjen minden motort vakon.
 Kezdjen egy kis, működő halmazzal, és állítsa be testing után.
 
-A `safe_search: 0` meaning korlátozás nélküli/ki, a `1` meaning mérsékelt, a `2`
-meaning szigorú. A limiter letiltása csak privát localhost-példány esetén
+A `safe_search: 0` korlátozás nélküli/ki, az `1` mérsékelt, a `2`
+szigorú. A limiter letiltása csak privát localhost-példány esetén
 megfelelő.
 
 ## 2. A SearXNG ellenőrzése a CairnMark konfigurálása előtt
@@ -116,8 +116,8 @@ beszélgetést vagy a modellt hibakeresné.
 
 ## 3. Képkeresés konfigurálása és tesztelése
 
-A SearXNG képkeresése **szövegkéréses képkeresés**. Az MCP eszköz egy such as
-`Axel Rudi Pell concert` lekérdezést kap, majd a hozzáillő forrásoldalakat,
+A SearXNG képkeresése **szövegkéréses képkeresés**. Az MCP eszköz egy `Axel Rudi Pell concert`
+lekérdezést kap, majd a hozzáillő forrásoldalakat,
 bélyegkép-URL-eket és közvetlen képk-URL-eket adja vissza. Nem kapja meg a
 feltöltött kép bájtoljait, és nem tud pixelalapú, fordított képalapú
 párpárosítást végezni.
@@ -165,8 +165,8 @@ előtt javítsa meg a SearXNG-ben az üres közvetlen válaszokat vagy a jelente
 
 Az **MCP beállításokban** engedje meg a SearXNG szülő szolgáltatást és a
 képkereső alműveletét (subtool). Az első teszthez hagyja üresen a motor
-kiválasztását, hogy a szerver a aktív konfigurációjában engedélyezett összes
-képmotort felhasználhassa. Egy példálgató beszélgetési kérés:
+kiválasztását, hogy a szerver az aktív konfigurációjában engedélyezett összes
+képmotort felhasználhassa. Egy példa-gyakorlati beszélgetési kérés:
 
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
@@ -175,7 +175,7 @@ képmotort felhasználhassa. Egy példálgató beszélgetési kérés:
 
 A asszisztens buboréknak SearXNG eszközhiívás (tool-call) állapotot kell
 mutatnia. Ha a modell olyan kifejezésekkel válaszol, mint hogy „szimulált
-találatok”, vagy példaképzett URL-eket hoz létre eszközhiívás nélkül, akkor
+találatok”, vagy példa URL-eket hoz létre eszközhiívás nélkül, akkor
 döntött úgy, hogy nem hívja meg a rendelkezésre álló eszközt; ezek a találatok
 nem bizonyíték sikeres keresésre.
 
@@ -283,8 +283,8 @@ A CairnMark **MCP beállításaiban**:
 4. Sikeres teszt után opcionálisan válasszon ki néhány pontos motornevet. A mező
    több értéket is támogat, és a kiválasztott értékeket listaként küldi el.
 5. Az eszközhasználathoz tartsa a **Response Format** beállítást JSON-on,
-   válassza ki a szükséges SafeSearch szintet, mentse a modált, és győződjön meg
-   róla, hogy az globális eszközhasználat engedélyezve van.
+   válassza ki a szükséges SafeSearch szintet, mentse a modellt, és győződjön meg
+   róla, hogy a globális eszközhasználat engedélyezve van.
 
 Példa videókeresési kérésre:
 
@@ -320,14 +320,14 @@ hacsak nem adnak vissza támogatott közvetlen média URL-t.
 
 ## 5. A két CairnMark-csatlakozási típus megértése
 
-A CairnMark ugyanazt az MCP szolgáltatást két független szolgáltatókon (provider)
+A CairnMark ugyanazt az MCP szolgáltatást két független szolgáltató (provider)
 kereszt is megjelenítheti:
 
 - A **llama.cpp** eszközöket az aktív llama.cpp szolgáltatóból fedezze fel. A
   llama.cpp szerver már el kell legyen indítva az MCP konfigurációjával, mint
   például `--mcp-servers-config <path-to-mcp.json>`.
-- Az **Egyedi (Custom)** eszközöket a `services/mcp.json` fájban declaration
-  van, és a CairnMark indítja el vagy veszi fel velük a kapcsolatot.
+- Az **Egyedi (Custom)** eszközöket a `services/mcp.json` fájlban deklarálja,
+  és a CairnMark indítja el vagy veszi fel velük a kapcsolatot.
 
 A két bejegyzés egymás mellett létezhet, és külön mentett beállításai vannak.
 A főoldali tooltip azonosítja őket `[provider]::[service]` alakban, például
@@ -351,7 +351,7 @@ releváns SearXNG szolgáltatást az **MCP settings** menüben:
    motorokat használja. Csak a pontos nevek és elérhetőségük megerősítése után
    válasszon motorokat.
 7. Engedélyezze a fő szolgáltatás kapcsolóját, és csak azokat az alműveleteket,
-   amelyekre a modellnek szüksége van, mint például a `search`. Mentse a modált.
+   amelyekre a modellnek szüksége van, mint például a `search`. Mentse a modellt.
 8. Kattintson jobb gombbal a főoldali eszköz ikonjára, és engedélyezze a
    globális eszközhasználatot. Az ikon akkor is kattintható marad, ha az
    eszközhasználat globálisan letiltva van.
@@ -407,7 +407,7 @@ kapcsolathiba.
 
 ### Az általános keresés működik, de a hang- vagy videókeresés nem ad találatokat
 
-- Kérdezze meg közvetlenül a `music` vagy `videos` kategóriát a fenti
+- Kérdezze le közvetlenül a `music` vagy `videos` kategóriát a fenti
   PowerShell-példákkal.
 - Győződjön meg róla, hogy az aktív `settings.yml` olyan motorokat tart fenn,
   amelyek valóban kiszolgálják azt a kategóriát; a hasonló nevű általános
