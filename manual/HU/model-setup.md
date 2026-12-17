@@ -26,7 +26,7 @@ elérhető, és mind a szolgáltató, mind a modell engedélyezve van.
 | --- | --- | --- |
 | Helyi, több modell | llama.cpp | Elolvassa az aktuális katalógust, és elmenti az egyes modellkapcsolókat |
 | Helyi, egy modell | vLLM | Elmenti a végpontot, és az aktuálisan betöltött modellt valós időben olvassa |
-| Hostolt API-k | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | API-kulccsal elolvassa a szolgáltató katalógusát, és elmenti a modellkapcsolókat; a kiválasztott szolgáltatók alternatívként telepített CLI-t is használhatnak |
+| Hostolt API-k | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | API-kulccsal elolvassa a szolgáltató katalógusát, és elmenti a modellkapcsolókat; a kiválasztott szolgáltatók alternatívaként telepített CLI-t is használhatnak |
 | Egyedi | Bármely kompatibilis helyi végpont | Egy OpenAI-kompatibilis `/v1/models` katalógust olvas be |
 
 A **Model providers** (modell-szolgáltatók) választó a beállítási kártyákat
@@ -81,8 +81,8 @@ nem elérhető modell ne maradhasson véletlenül aktív.
 
 Az OpenAI, az Anthropic, a Google Gemini, az OpenCode és a Grok futtatható a
 helyileg telepített parancssori klienseiken keresztül is, ahelyett, hogy a
-CairnMark közvetlen API-kéréseket küldene. A támogatott parancsok
-felelősen a `codex`, `claude`, `gemini`, `opencode` és `grok` parancsok.
+CairnMark közvetlen API-kéréseket küldene. A támogatott szolgáltatók a
+`codex`, `claude`, `gemini`, `opencode` és a `grok`.
 
 1. Telepítsd, hitelesítsd és konfiguráld a szolgáltató CLI-ját a CairnMarkon
    kívül.
@@ -143,7 +143,7 @@ Tipikus helyi értékek:
   gyakran `http://127.0.0.1:1234`.
 
 Használd a futó kiszolgáló által jelentett értékeket. A CairnMark a localhosthoz
-kötött, akkor is, ha másik helyi végpontot ér el el.
+kötött, akkor is, ha másik helyi végpontot ér el.
 
 ---
 
@@ -181,10 +181,10 @@ szolgáltatóanként `provider::model` kulccsal gyorsítótáazza az
 `instance/parameters.db` fájlban. A paraméter párbeszédpanel későbbi
 megnyitása a gyorsítótárból olvas.
 
-Ha kitörolsz egy gyorsítótárazott helyi sort, a következő megnyitáskor a párbeszédpanel
-friss alapértelmezéseket tölt be. A párbeszédpanel extra paraméterei csak a
-munkamenetre érvényesek; a **Save setup** (Beállítás mentése) csak a
-**[chat guide](chat.md)** (chat útmutató)ban dokumentált fő chat mezőket
+Ha kitörölsz egy gyorsítótárazott helyi sort, a következő megnyitáskor a
+párbeszédpanel friss alapértelmezéseket tölt be. A párbeszédpanel extra
+paraméterei csak a munkamenetre érvényesek; a **Save setup** (Beállítás mentése)
+csak a **[chat guide](chat.md)** (chat útmutató)ban dokumentált fő chat mezőket
 menti.
 
 ---
@@ -193,9 +193,9 @@ menti.
 
 A szolgáltató beállításánkénti minden modell sorhoz tartozik egy **Model setup**
 (Modell beállítása) gomb. Ez egy **Model settings** (Modellbeállítások)
-párbeszédpanelt nyit meg, ahol a kontextusméret és a képességet jelző
-kapcsolók meghatározhatók, ha a szolgáltató nem teszi őket API-n keresztül
-elérhetővé (hostolt szolgáltatók).
+párbeszédpanelt nyit meg, ahol a kontextusméret és a képességet jelző kapcsolók
+meghatározhatók, ha a szolgáltató nem teszi őket API-n keresztül elérhetővé
+(hostolt szolgáltatók).
 
 <img src="./setup/model-setup.jpg" width="400px" alt="Modell beállítási munkaterület">
 
@@ -215,7 +215,7 @@ elérhetővé (hostolt szolgáltatók).
 Az alapértelmezések: `4096` token az `n_ctx` esetén, minden
 modalitás/eszközkapcsoló kikapcsolva, valamint a `Free` szint. A mentett
 képességi adatok ikonként is megjelennek a modellnevek mellett a beállítási
-listában, valamint az alkalmazás throughout modellválasztó-legördülőlistáiban.
+listában, valamint az alkalmazás modellválasztó-legördülőlistáiban.
 
 ---
 
@@ -270,7 +270,7 @@ használati jogosultságokat a szolgáltató irányítópultján.
 - Nyisd meg újra a szolgáltató beállítását, válaszd a **Read Models** (Modellek
   beolvasása) lehetőséget, és mentsd a frissített CLI-katalógust.
 - Ha a CairnMark a **Client-configured default** (Kliens által konfigurált
-  alapértelmezett) értéket mutatja, váltotasd meg a modellt a szolgáltató-CLI
+  alapértelmezett) értéket mutatja, váloztasd meg a modellt a szolgáltató-CLI
   konfigurációjában, ha másik modell szükséges.
 - Kapcsold ki a **Via CLI** (CLI-n keresztül) kapcsolót, és mentsd API-kulcs
   konfigurációt, ha közvetlen API-hozzáférés preferable.

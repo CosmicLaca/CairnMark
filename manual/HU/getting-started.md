@@ -58,7 +58,7 @@ többfelhasználós szolgáltatás.
 ## Első munkamenet
 
 1. Állítsd be és engedélyezz egy providert a **Setup models** lapon.
-2. Válassz egy engedélyezett modellt a **Home** lapon, és küldj egy tesztüzenetet.
+2. Válassz egy engedélyezett modellt a **Home** lapon, és küldj el egy tesztüzenetet.
 3. Készíts egy kis benchmark JSON-t.
 4. Nézd meg előnézetben a **Run benchmark** lapon.
 5. Futtasd egy engedélyezett modellen, ha a tartalom helyes.
@@ -105,7 +105,7 @@ Fejlesztésre szánt helyőrző oldalak megjelenítése:
 .\venv\Scripts\python.exe app.py --dev
 ```
 
-Futtasd a elkülönített automatikus tesztcsomagot:
+Futtasd az elkülönített automatikus tesztcsomagot:
 
 ```powershell
 .\venv\Scripts\python.exe -m pytest -q
