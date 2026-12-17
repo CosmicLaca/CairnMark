@@ -1,74 +1,79 @@
-# Custom MCP tool examples: Wikipedia and Yahoo Finance
+# Egyedi MCP eszköz példák: Wikipedia és Yahoo Finance
 
 ---
 
-<a href="../mcp-tools-examples-2.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="mcp-tools-examples-2.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="mcp-tools-examples-2.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/mcp-tools-examples-2.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
-
----
-
-This guide installs and configures three key-free MCP services directly in
-CairnMark:
-
-- Wikipedia MCP for article search, summaries, sections, links, key facts, and
-  related topics;
-- `yfmcp`, the feature-rich Yahoo Finance server; and
-- `yahoo-finance-mcp-server`, a smaller alternative Yahoo Finance server.
-
-These are **Custom** CairnMark services. The instructions do not add them to
-OpenCode or llama.cpp. Their setup schemas are committed to the repository,
-but their installed packages, uv caches, private `services/mcp.json`, and
-`instance/tools.db` records are local data and must be recreated after a fresh
-clone.
-
-Wikipedia does not require an API key. Both finance servers use unofficial
-Yahoo Finance endpoints through `yfinance`; Yahoo's terms, availability, data
-delay, and request limits apply. Their output is informational and is not
-financial advice.
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
-## 1. Prepare CairnMark
+Ez az útmutató három, kulcs nélkül használható MCP szolgáltatást telepít és
+konfigurál közvetlenül a CairnMarkban:
 
-Complete the normal CairnMark installation first. Open PowerShell in the
-repository root and keep the absolute project path for the commands below:
+- Wikipedia MCP cikkkereséshez, összefoglalókhoz, szekciókhoz, hivatkozásokhoz,
+  fő tényekhez és kapcsolt témákhoz;
+- `yfmcp`, a sok funkcióval rendelkező Yahoo Finance szerver; és
+- `yahoo-finance-mcp-server`, egy kisebb, alternatív Yahoo Finance szerver.
+
+Ezek **Custom** (egyedi) CairnMark szolgáltatások. A beállítások nem adják
+hozzá őket az OpenCode-hoz vagy a llama.cpp-hoz. A beállítási sémáik a
+repóumba vannak elkötelezve (commitolva), de a telepített csomagjaik, az uv
+gyorsítótárak, a privát `services/mcp.json` és az `instance/tools.db`
+bejegyzések helyi adatok, amelyeket friss klónozást követően újra kell hozni.
+
+A Wikipédiához nem szükséges API kulcs. Mindkét pénzügyi szerver nem hivatalos
+Yahoo Finance végpontokat használ a `yfinance` keresztül; a Yahoo feltételei,
+elérhetősége, adatkezelési késleltetése és kérelmi korlátai érvényesek. A kimenet
+tájékoztató jellegű, és nem minősül pénzügyi tanácsadásnak.
+
+---
+
+## 1. A CairnMark előkészítése
+
+Először fejezze be a szokásos CairnMark telepítést. Nyisson meg egy PowerShell
+ablakot a repó gyökerében, és jegyezze fel a projekt abszolút útvonalát a lenti
+parancsokhoz:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Open **Home**, select the tool icon below the chat input, and use **Add new
-custom MCP service** for each server. After a service is accepted:
+Nyissa meg a **Home** (Kezdőlap) felületet, válassza a chat beviteli mező alatti
+eszköz ikont, és minden szerverhez használja a **Add new custom MCP service**
+(Új egyedi MCP szolgáltatás hozzáadása) lehetőséget. Miután a szolgáltatást
+elfogadta:
 
-1. enable its Custom parent switch;
-2. expand it and enable the required subtools;
-3. select **Save** in MCP settings;
-4. right-click the tool icon, enable global tool use, and save; and
-5. use **Refresh** only after installing a version that changes its tool list.
+1. engedélyezze a hozzá tartozó Custom (Egyedi) főkapcsolót;
+2. bontsa ki, és engedélyezze a szükséges alműveleteket (subtools);
+3. válassza a **Save** (Mentés) lehetőséget a MCP beállításokban;
+4. kattintson jobb gombbal az eszköz ikonjára, engedélyezze a globális eszköz
+   használatot, és mentse; valamint
+5. a **Refresh** (Frissítés) gombot csak akkor használja, miután olyan verziót
+   telepített, amely megváltoztatja az eszközlistát.
 
-The first discovery may take longer because pipx or uv creates an isolated
-Python environment. Always use an absolute executable path and a valid JSON
-array in **Args**.
+Az első felfedezés (discovery) tovább tarthat, mert a pipx vagy az uv elkülönített
+Python környezetet hoz létre. Mindig használjon abszolút futtathatófájl-útvonalat
+és érvényes JSON tömböt a **Args** (Argumentumok) mezőben.
 
 ---
 
 ## 2. Wikipedia MCP
 
-### Features and source
+### Funkciók és forrás
 
-[Wikipedia MCP](https://github.com/Rudra-ravi/wikipedia-mcp) exposes Wikipedia
-search, full articles, summaries, sections, links, coordinates, key facts, and
-related topics. The server supports multiple Wikipedia languages and optional
-response caching.
+A [Wikipedia MCP](https://github.com/Rudra-ravi/wikipedia-mcp) elérhetővé teszi
+a Wikipédia keresését, teljes cikkeket, összefoglalókat, szekciókat,
+hivatkozásokat, koordinátákat, fő tényeket és kapcsolt témákat. A szerver
+több Wikipédia nyelvet és opcionális válasz-gyorsítótárazást támogat.
 
-### Install Python and pipx
+### Python és pipx telepítése
 
-Wikipedia MCP is installed into `mcp_tools/wikipedia-mcp`, not into CairnMark's
-main virtual environment. Python 3.11 or newer and pipx are required. If `pipx`
-is not already installed, run:
+A Wikipedia MCP a `mcp_tools/wikipedia-mcp` mappába települ, nem pedig a
+CairnMark fő virtuális környezetébe. Szükség van Python 3.11 vagy újabb
+verzióra, valamint a pipx-re. Ha a `pipx` még nincs telepítve, futtassa:
 
 ```powershell
 py -m pip --version
@@ -76,10 +81,12 @@ py -m pip install --user pipx
 py -m pipx ensurepath
 ```
 
-`ensurepath` may ask you to restart PowerShell. The commands below use
-`py -m pipx`, so they also work before the restarted shell finds `pipx.exe`.
+Az `ensurepath` parancs kérheti a PowerShell újraindítását. A lenti parancsok a
+`py -m pipx` szintaxist használják, így akkor is működnek, mielőtt az
+újraindított shell megtalálná a `pipx.exe` fájlt.
 
-Create an application-local pipx home and install the server:
+Hozzon létre egy alkalmazáshelyi (application-local) pipx otthoni könyvtárat,
+és telepítse a szervert:
 
 ```powershell
 $WikipediaRoot = Join-Path $ProjectRoot "mcp_tools\wikipedia-mcp"
@@ -97,10 +104,11 @@ $WikipediaCommand
 Test-Path $WikipediaCommand
 ```
 
-The final check must return `True`. Keep the four `PIPX_*` variables set when
-running `py -m pipx upgrade wikipedia-mcp` or uninstalling this local copy.
+Az utolsó ellenőrzésnek `True` értéket kell visszaadnia. Tartsa be
+(azaz állítsa be) a négy `PIPX_*` változót a `py -m pipx upgrade wikipedia-mcp`
+futtatása vagy a helyi másol eltávolítása során is.
 
-### Add the Custom service
+### Az egyedi szolgáltatás hozzáadása
 
 Use these values:
 
@@ -111,89 +119,99 @@ Use these values:
 | Command | Value printed as `$WikipediaCommand` |
 | Args | `[]` |
 
-Leave endpoint, username, and password empty. Do not hard-code `--language` or
-`--enable-cache` in **Args**. The committed
-`static/tool-setup-wikipedia.json` schema provides:
+Hagyja üresen a végpont (endpoint), a felhasználónév és a jelszó mezőket. Ne
+adjon hardcode-olt `--language` vagy `--enable-cache` értéket a **Args**
+mezőbe. Az elkötelezett `static/tool-setup-wikipedia.json` séma biztosítja:
 
-- a language selector with English as the default; and
-- an **Enable response cache** switch, on by default.
+- egy nyelvválasztót az angol nyelv alapértelmezésként; és
+- egy **Enable response cache** (Válasz-gyorsítótár engedélyezése) kapcsolót,
+  amely alapértelmezetten be van kapcsolva.
 
-CairnMark converts those two saved fields into the server's `--language` and
-`--enable-cache` command arguments. Changing the language therefore requires
-only **Set up** → choose the language → **Save**.
+A CairnMark a mentett két mezőt a szerver `--language` és `--enable-cache`
+parancsargumentumaivá alakítja át. A nyelv megváltoztatása ezért csak a **Set
+up** (Beállítás) → válassza ki a nyelvet → **Save** (Mentés) műveletet
+igényli.
 
-The upstream server publishes each operation under a short name and a second
-`wikipedia_`-prefixed alias. They are equivalent public MCP tools, not leaked
-internal functions. Enable one set only. The shorter names are normally easier
-for a model to select, so leave the prefixed aliases disabled.
+A felső streamű (upstream) szerver minden műveletet egy rövid név alatt, valamint
+egy `wikipedia_` előtaggal ellátott második alias néven is közzétesz. Ezek
+ekvivalens nyilvános MCP eszközök, nem szivárgott belső funkciók. Csak az
+egyik halmazt engedélyezze. A rövidebb nevek általában könnyebben kaphatók ki a
+modellek által, így hagyja tiltott állapotban az előtaggal ellátott aliasokat.
 
-### Wikipedia test prompts
+### Wikipedia teszt üzenetek (prompts)
 
 > Search for “Budapest”, retrieve its summary, extract five key facts, and
 > suggest three related Wikipedia topics. Answer in English and list the exact
 > tools you called.
 > 
-> <img src="../tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
 
 <!-- Add the Wikipedia result screenshot here. -->
 
-Change the setup language to Hungarian, save it, and try:
+Változtassa meg a beállítási nyelvet magyarra, mentse, és próbálja ki:
 
 > Search for “Béla Bartók,” summarize the article in Hungarian, list five important facts, 
 > and then list three related topics. At the end, list the tools you used.
 > 
-> <img src="../tools/tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
 
-### Wikipedia troubleshooting
+### Wikipedia hibaelhárítás
 
-- `spawn ... ENOENT` or an offline service usually means **Command** is not the
-  absolute path to `mcp_tools/wikipedia-mcp/bin/wikipedia-mcp.exe`.
-- An empty or invalid **Args** value must be corrected to the JSON array `[]`.
-- If the response comes from the wrong Wikipedia edition, reopen **Set up**,
-  confirm the language, and save the service settings.
-- Article titles can be ambiguous. Search first, then pass an exact returned
-  title to summary or article tools.
-- Keep only one of each short/prefixed alias pair enabled.
+- A `spawn ... ENOENT` hiba vagy az offline állapot általában azt jelenti, hogy
+  a **Command** (Parancs) nem az abszolút útvonal a
+  `mcp_tools/wikipedia-mcp/bin/wikipedia-mcp.exe` fájhoz.
+- Az üres vagy érvénytelen **Args** (Argumentumok) értéket a `[]` JSON tömbré
+  kell javítani.
+- Ha a válasz rossz Wikipédia kiadásból származik, nyissa meg újra a **Set up**
+  (Beállítás) ablakot, ellenőrizze a nyelvet, és mentse a szolgáltatás
+  beállításait.
+- A cikkcímek lehetnek homályosak. Keresés első lépésként, majd adjon át egy
+  pontosan visszatérett címet az összefoglaló vagy cikk eszközöknek.
+- Az adott rövid/előtaggal ellátott alias párból csak egyet engedélyezzen.
 
 ---
 
-## 3. Install uv for the Yahoo Finance servers
+## 3. Az uv telepítése a Yahoo Finance szerverekhez
 
-Both Yahoo Finance servers use `uvx`. Check the existing installation:
+Mindkét Yahoo Finance szerver az `uvx`-et használja. Ellenőrizze a meglévő
+telepítést:
 
 ```powershell
 uv --version
 uvx --version
 ```
 
-If either command is missing, install uv with Windows Package Manager:
+Ha valamelyik parancs hiányzik, telepítse az uv-ot a Windows Package Manager
+segítségével:
 
 ```powershell
 winget install --id=astral-sh.uv -e
 ```
 
-Close and reopen PowerShell after installation, return to the repository root,
-and recreate `$ProjectRoot`. Then locate the absolute runner path:
+A telepítés után zárja be és nyissa meg újra a PowerShellt, ugorjon vissza a
+repó gyökerébe, és hozza létre újra a `$ProjectRoot` változót. Majd keresse
+meg az abszolút futtató (runner) útvonalat:
 
 ```powershell
 $Uvx = (Get-Command uvx).Source
 $Uvx
 ```
 
-The following sections place each package cache in its own `mcp_tools`
-subfolder. These caches are intentionally not committed.
+A következő fejezetek minden csomag gyorsítótárát a saját `mcp_tools` almappájában
+helyezik el. Ezeket a gyorsítótárakat szándékosan nem commitoljuk.
 
 ---
 
 ## 4. yfmcp
 
-### Features and local installation
+### Funkciók és helyi telepítés
 
-[`yfmcp`](https://github.com/narumiruna/yfinance-mcp) exposes ticker search,
-company information, price history, news, financial statements, fund data,
-holders, options, analyst data, sector leaders, and screeners.
+A [`yfmcp`](https://github.com/narumiruna/yfinance-mcp) elérhetővé teszi a
+ticker (partjegy) keresését, vállalati információkat, ártörténetet, híreket,
+pénzügyi kimutatásokat, alapadatot, részvényeseket (holders), opciókat,
+elemzői adatokat, szektorvezetőket és szűrőket (screeners).
 
-Create the local cache and pre-download the current release:
+Hozza létre a helyi gyorsítótárat, és töltse le előre a jelenlegi kiadást:
 
 ```powershell
 $YfmcpCache = Join-Path $ProjectRoot "mcp_tools\yfmcp\cache"
@@ -202,11 +220,11 @@ New-Item -ItemType Directory -Path $YfmcpCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $YfmcpCache "yfmcp@latest"
 ```
 
-The last command starts the stdio MCP server and waits for a client. After the
-download finishes and the server starts, press `Ctrl+C`. This is expected and
-does not remove the cached installation.
+Az utolsó parancs elindítja a stdio MCP szervert, és várja a klienst. Miután a
+letöltés befejeződik és a szerver elindul, nyomja meg a `Ctrl+C` billentyűket.
+Ez elvárt viselkedés, és nem távolítja el a gyorsítótárazott telepítést.
 
-Generate the exact JSON argument array for CairnMark:
+Készítse el a CairnMark számára pontos JSON argumentumtömböt:
 
 ```powershell
 $YfmcpArgs = @(
@@ -219,7 +237,7 @@ $YfmcpArgs = @(
 ConvertTo-Json -InputObject $YfmcpArgs -Compress
 ```
 
-### Add the Custom service
+### Az egyedi szolgáltatás hozzáadása
 
 | Field | Value |
 | --- | --- |
@@ -228,31 +246,34 @@ ConvertTo-Json -InputObject $YfmcpArgs -Compress
 | Command | Value printed as `$Uvx` |
 | Args | JSON printed from `$YfmcpArgs` |
 
-Leave endpoint, username, and password empty. The `--offline` argument makes
-normal CairnMark launches use the local cache instead of checking PyPI every
-time.
+Hagyja üresen a végpont, a felhasználónév és a jelszó mezőket. A `--offline`
+argumentum azt eredményezi, hogy a normális CairnMark indítások a helyi
+gyorsítótárat használják helyett, és minden alkalommal nem ellenőrzik a PyPI-t.
 
-The committed `static/tool-setup-yfmcp.json` schema provides defaults for:
+Az elkötelezett `static/tool-setup-yfmcp.json` séma alapértelmezéseket biztosít
+a következőkhez:
 
-- history period and price interval;
-- inclusion of pre-market and post-market data;
-- annual, quarterly, or trailing-12-month financials;
-- calls, puts, or both option types;
-- quote/news search type;
-- sector top-result count; and
-- screener region.
+- történeti időszak és árintervallum;
+- pre-market (tőzsde előtti) és post-market (tőzsde utáni) adatok inclusion;
+- éves, negyedéves vagy az elmúlt 12 hónapra (trailing-12-month) vonatkozó
+  pénzügyi adatok;
+- calls ( vételi opciók), puts (eladási opciók) vagy mindkét opciótípus;
+- quote/news (árfolyam/hír) keresési típus;
+- szektor top találatok száma; és
+- szűrő (screener) régió.
 
-These are tool-call defaults, not uvx launch arguments. CairnMark supplies a
-saved value only to tools whose MCP input schema supports that field. An
-argument explicitly chosen by the model for the current request takes priority.
+Ezek eszköz-hívási (tool-call) alapértelmezések, nem uvx indítási argumentumok.
+A CairnMark csak azoknak az eszközöknek adja át a mentett értéket, amelyek MCP
+input sémája támogatja az adott mezőt. Az a paraméter, amelyet a modell
+kifejezetten a jelenlegi kérésre választ, elsőbbséget élvez.
 
-### yfmcp test prompts
+### yfmcp teszt üzenetek (prompts)
 
 > Find Toyota's US ticker, retrieve its company
 > information, latest news, and five-day daily price history. Present the
 > prices in a Markdown table and list every tool called.
 > 
-> <img src="../tools/tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 <!-- Add the yfmcp search and history result screenshot here. -->
 
@@ -260,39 +281,43 @@ argument explicitly chosen by the model for the current request takes priority.
 > available date, and summarize both calls and puts for that date. Clearly show
 > the expiration date and identify the tools used.
 > 
-> <img src="../tools/tool-yfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-yfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Show the ten largest Technology-sector companies and then
 > retrieve detailed ticker information for the first company. State that the
 > Yahoo Finance source is unofficial.
 > 
-> <img src="../tools/tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
-### yfmcp troubleshooting
+### yfmcp hibaelhárítás
 
-- If **Add tool** times out during the first start, verify that the pre-download
-  completed and keep the timeout at `120000`.
-- An offline uv error means the cache is incomplete. Remove `--offline`
-  temporarily, start once successfully, then restore it.
-- Intraday intervals require short compatible periods. For example, a
-  one-minute interval cannot retrieve many months of history.
-- Ticker search can return different regional listings. Include the exchange or
-  country when the company has several symbols.
-- Enable only the tools needed for the workflow when the model struggles to
-  choose among all available finance operations.
+- Ha az **Add tool** (Eszköz hozzáadása) művelet időtúllépésbe (timeout) fut
+  az első indításkor, ellenőrizze, hogy a letöltás befejeződött-e, és tartsa a
+  timeout értéket `120000`-on.
+- Egy offline uv hiba azt jelenti, hogy a gyorsítótár Hiányos. Ideiglenesen
+  távolítsa el a `--offline` paramétert, indítsa el egyszer sikeresen, majd
+  állítsa vissza.
+- A napközbeni (intraday) intervallumok rövid, kompatibilis időszakokat
+  igényelnek. Például az egy perces intervallummal nem lehet több hónap
+  történetét letölteni.
+- A ticker keresés különböző regionális jegyzéseket adhat vissza. Adja meg a
+  tőzsdét vagy az országot, ha a vállalatnak több szimbóluma van.
+- Ha a modellnek nehezen megy a választás az összes elérhető pénzügyi művelet
+  közül, engedélyezze csak a munkafolyamathoz szükséges eszközöket.
 
 ---
 
 ## 5. yahoo-finance-mcp-server
 
-### Features and local installation
+### Funkciók és helyi telepítés
 
-[`yahoo-finance-mcp-server`](https://github.com/laxmimerit/yahoo-finance-mcp-server)
-is a smaller alternative exposing stock information, historical prices, news,
-corporate actions, statements, holders, option dates and chains, and analyst
-recommendations.
+A [`yahoo-finance-mcp-server`](https://github.com/laxmimerit/yahoo-finance-mcp-server)
+egy kisebb alternatíva, amely részvényinformációkat, történeti árakat, híreket,
+vállalati eseményeket (corporate actions), kimutatásokat, részvényeseket,
+opciós dátumokat és láncokat (option chains), valamint elemzői
+ajánlásokat biztosít.
 
-Create and warm its separate cache:
+Hozza létre és "melegítse fel" a külön gyorsítótárát:
 
 ```powershell
 $YahooServerCache = Join-Path $ProjectRoot "mcp_tools\yahoo-finance-mcp-server\cache"
@@ -301,8 +326,8 @@ New-Item -ItemType Directory -Path $YahooServerCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $YahooServerCache "yahoo-finance-mcp-server"
 ```
 
-After the server reports that it has started, press `Ctrl+C`. Generate the form
-arguments:
+Miután a szerver jelenti, hogy elindult, nyomja meg a `Ctrl+C` billentyűket.
+Készítse el az URL form argumentumait:
 
 ```powershell
 $YahooServerArgs = @(
@@ -315,7 +340,7 @@ $YahooServerArgs = @(
 ConvertTo-Json -InputObject $YahooServerArgs -Compress
 ```
 
-### Add the Custom service
+### Az egyedi szolgáltatás hozzáadása
 
 | Field | Value |
 | --- | --- |
@@ -324,26 +349,28 @@ ConvertTo-Json -InputObject $YahooServerArgs -Compress
 | Command | Value printed as `$Uvx` |
 | Args | JSON printed from `$YahooServerArgs` |
 
-Leave endpoint, username, and password empty. The committed
-`static/tool-setup-yahoo-finance-mcp-server.json` schema provides defaults for:
+Hagyja üresen a végpont, a felhasználónév és a jelszó mezőket. Az elkötelezett
+`static/tool-setup-yahoo-finance-mcp-server.json` séma alapértelmezéseket
+biztosít a következőkhez:
 
-- history period and interval;
-- annual or quarterly income, balance-sheet, and cash-flow statements;
-- holder information type;
-- call or put options;
-- recommendations or upgrades/downgrades; and
-- recommendation history in months.
+- történeti időszak és intervallum;
+- éves vagy negyedéves jövedelemkimutatás, mérleg és pénzügyi kimutatás
+  (cash-flow);
+- részvényes (holder) információ típusa;
+- call vagy put opciók;
+- ajánlások vagy minősítés-váltások (upgrades/downgrades); és
+- ajánlási történet hónapokban megadva.
 
-As with `yfmcp`, these defaults are added only when a called tool supports the
-field and the model did not already provide a value.
+A `yfmcp`-hez hasonlóan ezek az alapértelmezések csak akkor adódnak hozzá, ha a
+hívott eszköz támogatja a mezőt, és a modell még nem adott meg értéket.
 
-### Alternative-server test prompts
+### Alternatív szerver teszt üzenetek (prompts)
 
 > For MSFT, retrieve stock information,
 > one-month daily history, recent news, corporate actions, and analyst
 > recommendations from the last six months. List every tool called.
 > 
-> <img src="../tools/tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 <!-- Add the alternative Yahoo Finance result screenshot here. -->
 
@@ -351,57 +378,61 @@ field and the model did not already provide a value.
 > statement and institutional holders. Summarize the important values without
 > presenting them as investment advice.
 > 
-> <img src="../tools/tool-jfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-jfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Find the available SPY option expiration
 > dates, select the nearest date, and retrieve its call option chain. State the
 > selected expiration date and the exact tools used.
 > 
-> <img src="../tools/tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
-### Alternative-server troubleshooting
+### Alternatív szerver hibaelhárítás
 
-- Use the exact service name so CairnMark loads the matching setup schema.
-- When an option-chain request fails, retrieve valid expiration dates first.
-- Some statements, holder categories, recommendations, or options are not
-  available for every ticker.
-- Intraday Yahoo history is limited and may be delayed or rate-limited.
+- Használja a pontos szolgáltatásnevet, hogy a CairnMark betöltse a hozzá
+  tartó beállítási sémát.
+- Ha egy opció-lánc (option-chain) kérés sikertelen, először kérdezze le az
+  érvényes lejárati dátumokat.
+- Bizonyos kimutatások, részvényes kategóriák, ajánlások vagy opciók nem
+  érhetők el minden tickerre.
+- A napközbeni (intraday) Yahoo történeti adatok korlátozottak, lehetnek
+  késleltetve vagy kérelmi korláthoz (rate-limit) kötve.
 
 ---
 
-## 6. Compare the two Yahoo Finance servers
+## 6. A két Yahoo Finance szerver összehasonlítása
 
-The services overlap because both use `yfinance`, but their MCP interfaces are
-different. `yfmcp` is broader and includes ticker search, funds, screeners, and
-more detailed analyst operations. `yahoo-finance-mcp-server` is smaller and can
-be easier for a model to navigate.
+A szolgáltatások átfedik egymást, mivel mindkettő a `yfinance`-t használja, de
+az MCP felületük eltérő. A `yfmcp` szélesebb körű, és tartalmaz ticker
+keresést, alapokat, szűrőket, valamint részletesebb elemzői műveleteket. A
+`yahoo-finance-mcp-server` kisebb, és egy modell számára könnyebben átlátható.
 
-For normal chat, enable only one finance service to reduce tool ambiguity. Keep
-both enabled when comparing schemas, checking whether one server handles a
-ticker better, or demonstrating equivalent sources.
+A normális chathez engedélyezzen csak egy pénzügyi szolgáltatást az eszközök
+ambiguitásának csökkentése érdekében. Hagyja mindkettőt engedélyezve a sémák
+összehasonlításakor, annak ellenőrzésekor, hogy melyik szerver kezel jobban egy
+adott tickert, vagy ekvivalens források demonstrálásakor.
 
-Comparison prompt:
+Összehasonlító üzenet (prompt):
 
 > Query both Custom Yahoo Finance MCP services for AAPL company information
 > and one-month daily price history. Compare their returned values, clearly
 > label which service supplied each result, report any differences, and list
 > every tool called. Do not provide investment advice.
 > 
-> <img src="../tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
 
 <!-- Add the side-by-side Yahoo Finance result screenshot here. -->
 
-The two responses can differ because they may select different `yfinance`
-fields, formatting, dependency versions, or request times. Agreement between
-the two wrappers is not independent confirmation because both ultimately use
-Yahoo Finance.
+A két válasz eltérhet, mivel más-más `yfinance` mezőket, formázást,
+függőségverziót vagy kérésidőpontot választhatnak. A két wrapper megegyezése
+nem jelent független megerősítést, mivel mindkettő végül a Yahoo Finance-t
+használja.
 
 ---
 
-## 7. Updating the local installations
+## 7. A helyi telepítések frissítése
 
-Upgrade Wikipedia with the same application-local pipx variables used during
-installation:
+Frissítse a Wikipédiát ugyanazokkal az alkalmazáshelyi pipx változókkal,
+melyeket a telepítés során használt:
 
 ```powershell
 $WikipediaRoot = Join-Path $ProjectRoot "mcp_tools\wikipedia-mcp"
@@ -412,30 +443,33 @@ $env:PIPX_SHARED_LIBS = Join-Path $WikipediaRoot "shared"
 py -m pipx upgrade wikipedia-mcp
 ```
 
-Refresh either uv cache by rerunning its online warm-up command with
-`--refresh`, then pressing `Ctrl+C` after startup:
+Frissítsen bármelyik uv gyorsítótárat úgy, hogy újra lefuttatja a online
+"melegítési" parancsot a `--refresh` paraméterrel, majd az indulás után
+megnyomja a `Ctrl+C`-t:
 
 ```powershell
 & $Uvx --refresh --isolated --cache-dir $YfmcpCache "yfmcp@latest"
 & $Uvx --refresh --isolated --cache-dir $YahooServerCache "yahoo-finance-mcp-server"
 ```
 
-After any upgrade, open MCP settings and select **Refresh**. Review newly added
-or renamed tools before enabling them. A schema committed with CairnMark may
-also need updating if an upstream server changes accepted argument values.
+Minden frissítés után nyissa meg a MCP beállításokat, és válassza a **Refresh**
+(Frissítés) lehetőséget. Tekintse át az újonnan hozzáadott vagy átnevezett
+eszközöket, mielőtt engedélyezné őket. A CairnMarkkal együtt commitolt séma is
+frissítést igényelhet, ha a felső streamű szerver megváltoztatja az elfogadott
+argumentumértékeket.
 
 ---
 
-## 8. Files to commit and files to keep local
+## 8. Commitolandó fájlok és helyben tartandó fájlok
 
-Commit the reusable integration files:
+Commitolja az újrahasznosítható integrációs fájlokat:
 
 - `static/tool-setup-wikipedia.json`;
 - `static/tool-setup-yfmcp.json`;
-- `static/tool-setup-yahoo-finance-mcp-server.json`; and
-- this manual page and its navigation links.
+- `static/tool-setup-yahoo-finance-mcp-server.json`; és
+- a jelen kézikönyvoldalt és a navigációs hivatkozásait.
 
-Do not commit the recreated runtime data:
+Ne commitolja az újrateremített futásidejű (runtime) adatokat:
 
 | Location | Reason |
 | --- | --- |
@@ -445,7 +479,9 @@ Do not commit the recreated runtime data:
 | `services/mcp.json` | machine-specific absolute commands and arguments |
 | `instance/tools.db` | local switches, cached definitions, and settings |
 
-For global switches, execution limits, service status, refresh behavior, and
-general troubleshooting, return to **[MCP tool handling](./mcp-tools.md)**.
-The first group of local examples remains in
-**[Custom MCP tool examples](./mcp-tools-examples.md)**.
+A globális kapcsolók, futtatási korlátok, szolgáltatásállapot, frissítési
+viselkedés és az általános hibaelhárítás tekintetében tekintse meg az
+**[MCP tool handling](./mcp-tools.md)** (MCP eszközkezelés) útmutatót.
+Az első helyi példák csoportja a
+**[Custom MCP tool examples](./mcp-tools-examples.md)** (Egyedi MCP eszköz
+példák) című fejezetben található.

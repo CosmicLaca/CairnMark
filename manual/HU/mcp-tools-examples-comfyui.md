@@ -1,127 +1,132 @@
-# ComfyUI MCP settings and usage
+# ComfyUI MCP beállítások és használat
 
 ---
 
-<a href="../mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="mcp-tools-examples-comfyui.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/mcp-tools-examples-comfyui.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
-This guide connects CairnMark to an existing ComfyUI installation through the
-`comfyui-mcp` service. It does not cover installing ComfyUI, models, custom
-nodes, or the MCP package. Complete those steps before configuring CairnMark.
+Ez az útmutató a CairnMarkot kapcsolja össze egy meglévő ComfyUI-telepítéssel a
+`comfyui-mcp` szolgáltatáson keresztül. Nem tárgyalja a ComfyUI, a modellek, az
+egyedi csomópontok (custom nodes) vagy az MCP csomag telepítését. Végezze el
+ezeket a lépéseket a CairnMark konfigurálása előtt.
 
-ComfyUI should expose its local API, normally at
-`http://127.0.0.1:8188`. CairnMark uses that endpoint for health checks,
-generation tracking, and image retrieval.
+A ComfyUI adja ki a helyi API-t, általában a
+`http://127.0.0.1:8188` címen. A CairnMark ezt a végpontot használja
+állapotellenőrzéshez, generálás-követéshez és képkinyeréshez.
 
-> **Local access:** Keep a local ComfyUI endpoint bound to localhost unless you
-> intentionally configured authentication and secure remote access. A remote
-> endpoint receives prompts, workflows, uploaded inputs, and generated media.
+> **Helyi hozzáférés:** Tartsa a helyi ComfyUI végpontot a localhosthoz kötve,
+> hacsak nem konfigurálta szándékosan a hitelesítést és a biztonságos távoli
+> hozzáférést. Egy távoli végpont promptokat, munkafolyamatokat, feltöltött
+> bemeneteket és generált médiafájlokat kap.
 
-## Application-level service settings
+## Alkalmazásszintű szolgáltatásbeállítások
 
-Open **Home → MCP settings**, select the `comfyui` service, and verify its
-application-level values:
+Nyissa meg a **Home → MCP settings** menüpontot, válassza ki a `comfyui`
+szolgáltatást, és ellenőrizze az alkalmazásszintű értékeit:
 
-| Field | Value |
+| Mező | Érték |
 | --- | --- |
 | Name | `comfyui` |
 | Type | Local MCP service |
-| Command | The existing command that starts `comfyui-mcp`, commonly `npx` |
-| Args | The existing arguments for `comfyui-mcp`, commonly `["-y","comfyui-mcp"]` |
-| Timeout (ms) | `10000` is sufficient for ordinary MCP calls |
+| Command | A meglévő parancs, amely elindítja a `comfyui-mcp`-t, általában `npx` |
+| Args | A meglévő argumentumok a `comfyui-mcp` számára, általában `["-y","comfyui-mcp"]` |
+| Timeout (ms) | `10000` elegendő a szokásos MCP hívásokhoz |
 
-The ComfyUI setup panel contains these fields:
+A ComfyUI beállítási panel a következő mezőket tartalmazza:
 
-| Setup field | Example | Purpose |
+| Beállítási mező | Példa | Cél |
 | --- | --- | --- |
-| ComfyUI API endpoint | `http://127.0.0.1:8188` | API used for health, queue, history, and media requests |
-| API start command | `H:/Comfy_P313_CU130/start.bat` | Optional command used when the API is offline at tool-call time |
-| API stop command | Empty | Optional stop script; an empty field is valid |
-| Test access | Select the button | Checks `<endpoint>/system_stats` without generating media |
+| ComfyUI API endpoint | `http://127.0.0.1:8188` | API az állapot, a sor (queue), az előzmények (history) és a média kéréseihez |
+| API start command | `H:/Comfy_P313_CU130/start.bat` | Opcionális parancs, amelyet akkor használ, amikor az API offline az eszközhívás időpontjában |
+| API stop command | Üres | Opcionális leállító szkript; az üres mező érvényes |
+| Test access | Válassza ki a gombot | A `<endpoint>/system_stats` ellenőrzése média generálása nélkül |
 
-Use an absolute path for a start or stop command. Forward slashes and Windows
-backslashes are both accepted in the saved setup field.
+Használjon abszolút útvonalat elindító vagy leállító parancsnál. A perjelek és a
+Windows-i fordított perjelek egyaránt elfogadottak a mentett beállítási mezőben.
 
-The MCP timeout and image-generation wait are separate. `comfyui-mcp` normally
-returns a prompt ID quickly, so a 10-second MCP timeout is sufficient.
-CairnMark then waits for the submitted ComfyUI prompt for up to 300 seconds,
-reads its output from `/history`, and downloads the image through `/view`.
+Az MCP időkorlátja és a képgenerálás várakozása külön dolog. A `comfyui-mcp`
+általában gyorsan visszatér egy prompt ID-val, így egy 10 másodperces MCP
+időkorlát elegendő. A CairnMark ezután legfeljebb 300 másodpercen keresztül vár
+a beküldött ComfyUI promptra, beolvassa annak kimenetét a `/history` végpontból,
+és letölti a képet a `/view` végponton keresztül.
 
-## Automatic start and stop
+## Automatikus indítás és leállítás
 
-The start and stop commands are optional. CairnMark checks the endpoint when an
-enabled ComfyUI tool is actually called:
+Az indító és leállító parancsok opcionálisak. A CairnMark akkor ellenőrzi a
+végpontot, amikor egy engedélyezett ComfyUI eszköz ténylegesen le van hívva:
 
-1. If the endpoint is already online, CairnMark assumes ComfyUI was started
-   externally. It does not run the start command, does not claim ownership of
-   that process, and does not stop it later.
-2. If the endpoint is offline and an API start command is saved, CairnMark
-   starts it without opening another terminal window and displays
-   **Starting ComfyUI...** in the assistant activity label.
-3. CairnMark waits for `/system_stats` before making the MCP tool call.
-4. A dependency started for the request remains available across all tool-call
-   rounds in that request, then stops after the assistant response or after an
-   error.
-5. Only a process launched by CairnMark for that request is eligible for this
-   automatic shutdown. A service that was already online remains untouched.
-6. If an API stop command is saved, CairnMark runs it before terminating its
-   owned process tree. If the stop field is empty, it sends a Ctrl+C-style
-   interrupt to the process group and uses forced termination only as fallback.
+1. Ha a végpont már online, a CairnMark feltételezi, hogy a ComfyUI-t kívülről
+   indították. Nem futtatja el az indító parancsot, nem vállalta át annak
+   folyamatát, és később sem állítja le.
+2. Ha a végpont offline, és van mentett API start command, a CairnMark azt
+   indítja el egy másik terminálablak megnyitása nélkül, és a **Starting
+   ComfyUI...** felirat jelenik meg a asszisztens aktivitás-jelzőjében.
+3. A CairnMark megvárja a `/system_stats` választ, mielőtt az MCP eszközhívást
+   végrehajtja.
+4. A kéréshez indított függőség elérhető marad minden eszközhívési körben abba a
+   kérésben, majd leáll az asszisztens válaszát követően, vagy egy hiba esetén.
+5. Csak a CairnMark által adott kéréshez indított folyamat jelölhető ki erre az
+   automatikus leállításra. Egy már online szolgáltatást érintetlenül hagy.
+6. Ha van mentett API stop command, a CairnMark lefuttatja azt, mielőtt
+   megszünteti a saját folyamatfáját. Ha a stop mező üres, Ctrl+C-szerű
+   megszakítást küld a folyamatcsoportnak, és a kényszerű befejezést csak
+   tartalék megoldásként használja.
 
-In the automatic-tool-scope quick menu, an offline service with a configured
-start command remains selectable and uses the auto-start visual state. An
-offline service without a start command is unavailable until its endpoint is
-reachable.
+Az automatikus-eszközhatókör (Automatic tool scope) gyorstervében egy offline
+szolgáltatás, amelyhez indító parancs van rendelve, kiválasztható marad, és az
+auto-start vizuális állapotot használja. Egy indító parancs nélküli offline
+szolgáltatás nem érhető el, amíg a végpontja el nem érhető.
 
-## Choosing ComfyUI subtools
+## ComfyUI aleszközök kiválasztása
 
-`comfyui-mcp` exposes many tools. Do not enable all of them for ordinary image
-generation. Every enabled schema consumes model context and gives the model
-more possible actions to choose from.
+A `comfyui-mcp` számos eszközt nyújt. Ne engedélyezze az összeset szokásos
+képgeneráláshoz. Minden engedélyezett sémát consumptiont jelent a modell
+kontextusból, és több lehetséges műveletet ad a modell választási lehetőségeihez.
 
-Recommended small profiles:
+Ajánlott kis profilok:
 
-| Goal | Enable these subtools | Notes |
+| Cél | Ezeket az aleszközöket engedélyezze | Megjegyzések |
 | --- | --- | --- |
-| Generate with a known checkpoint | `generate_image` | Smallest and recommended profile; CairnMark waits and attaches the result automatically |
-| Discover installed checkpoints | `list_local_models` | Enable temporarily, then disable after copying the exact filename |
-| Manually inspect a job or older image | `queue`, `get_image` | Not required for normal CairnMark-managed generation |
-| Save generation defaults | `get_defaults` | Enable temporarily to read or persist checkpoint and sampling defaults |
-| Build and run an API workflow | `create_workflow`, `enqueue_workflow` | Advanced graph control instead of the high-level generator |
-| Use an existing workflow | `get_workflow`, `enqueue_workflow` | Loads a workflow and submits its API-format graph |
-| Store a generated workflow | `save_workflow` | Writes to the ComfyUI user workflow library and may overwrite the same filename |
-| Image-to-image or reference input | `upload_image`, `generate_image` | Upload the input first, then reference its ComfyUI filename |
-| Inspect installed model files | `list_local_models`, `model_metadata` | Metadata inspection is more expensive; keep the candidate list small |
+| Generálás ismert checkpointtal | `generate_image` | Legkisebb és ajánlott profil; a CairnMark vár, és automatikusan csatolja az eredményt |
+| Telepített checkpointok felfedezése | `list_local_models` | Engedélyezze ideiglenesen, majd tiltsa le a pontos fájlnév átmásolása után |
+| Feladat vagy régebbi kép kézi ellenőrzése | `queue`, `get_image` | Nem szükséges a normális, CairnMark által kezelt generáláshoz |
+| Generálási alapértékek mentése | `get_defaults` | Engedélyezze ideiglenesen a checkpoint és a mintavételi alapértékek olvasásához vagy mentéséhez |
+| API munkafolyamat építése és futtatása | `create_workflow`, `enqueue_workflow` | Fejlett gráfszintű vezérlés a magas szintű generátor helyett |
+| Meglévő munkafolyamat használata | `get_workflow`, `enqueue_workflow` | Betölt egy munkafolyamatot, és beküldi az API-formátumú gráfját |
+| Generált munkafolyamat tárolása | `save_workflow` | A ComfyUI felhasználói munkafolyamat-tárába ír, és felülírhatja azonos fájlnévű elemet |
+| Image-to-image vagy hivatkozási bemenet | `upload_image`, `generate_image` | Töltse fel előbb a bemenetet, majd hivatkozzon a ComfyUI-fájlnévre |
+| Telepített modellfájlok ellenőrzése | `list_local_models`, `model_metadata` | A metaadatok ellenőrzése drágább; tartsa kicsinek a jelöltlistát |
 
-Enable destructive or administrative tools such as model removal, queue
-clearing, restart, custom-node installation, and manifest application only for
-the request that needs them. Review the exact arguments before allowing the
-call.
+A pusztító vagy adminisztratív eszközöket, például a modell eltávolítását, a sor
+ürítését, az újraindítást, az egyedi csomópontok telepítését és a manifest
+alkalmazását csak arra a kérésre engedélyezze, amelyben szükség van rájuk. Nézze
+át a pontos argumentumokat a hívás engedélyezése előtt.
 
-When **Automatic tool scope** is enabled, use the quick accordion under the
-chat input to select only the current profile. The red LED means a subtool is
-included; the grey LED means it is excluded. The current quick selection is
-saved to `instance/tools.db` when the message is sent, not when an LED is
-clicked, and is restored after reloading the page.
+Amikor az **Automatic tool scope** engedélyezve van, használja a chatbevitel
+alatti gyorstollót (quick accordion), és csak az aktuális profilt válassza ki.
+A piros LED azt jelenti, hogy egy aleszköz be van kapcsolva; a szürke LED azt,
+hogy ki van kapcsolva. Az aktuális gyors kiválasztás az üzenet elküldésekor
+mentődik a `instance/tools.db` fájlba, nem pedig egy LED megnyomásakor, és az
+oldal újratöltése után visszaáll.
 
-## Basic text-to-image tests
+## Alapvető szövegből képbe generálási tesztek
 
-For these prompts, enable only `generate_image`.
+Ezekhez a promptokhoz csak a `generate_image` eszközt engedélyezze.
 
-SD 1.x test with an exact checkpoint:
+SD 1.x teszt pontos checkpointtal:
 
 > Generate one 512×512 image using ComfyUI. Use checkpoint
 > `BestAll\photoart_V30.safetensors`, 15 steps, CFG 6, Euler sampler, normal
 > scheduler, and seed 12345. Prompt: “a small stone lighthouse on a moonlit
 > coast, cinematic photograph.” Wait for completion and display the resulting image.
 > 
-> <img src="../tools/tool-comfy-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-comfy-01.jpg" width="90%" alt="CairnMark chat workspace">
 
-Different-seed test:
+Különböző seeddel végzett teszt:
 
 > Generate one 512×512 image using ComfyUI. Use checkpoint
 > `BestAll\photoart_V30.safetensors`, 15 steps, CFG 6, Euler sampler, normal
@@ -129,9 +134,10 @@ Different-seed test:
 > coast at sunset, cinematic photograph.” Wait for completion and display the
 > resulting image.
 > 
-> <img src="../tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat workspace">
 
-SDXL test, replacing the placeholder with an exact installed filename:
+SDXL teszt, ahol a helyőrzőt (placeholder) pontosan telepített fájlnévvel
+helyettesíti:
 
 > Generate one 1024×1024 image using ComfyUI. Use SDXL checkpoint
 > `[EXACT_SDXL_CHECKPOINT]`, 20 steps, CFG 6, Euler sampler, normal scheduler,
@@ -139,65 +145,69 @@ SDXL test, replacing the placeholder with an exact installed filename:
 > cinematic architectural photograph.” Wait for completion and display the
 > resulting image.
 > 
-> <img src="../tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat workspace">
 
-An explicit seed makes a generation reproducible. Submitting the same graph,
-prompt, checkpoint, and seed again allows ComfyUI to reuse its cached nodes. A
-terminal execution time near `0.01 seconds` can therefore be a successful
-cached result rather than an error. Change the seed when testing a fresh run.
+A explicit seed ismétlődővé (reprodukálhatóvá) teszi a generálást. Ha ugyanazt a
+gráfot, promptot, checkpointot és seedet küldi be újra, a ComfyUI újra tudja
+használni a gyorsítótárazott csomópontjait. Ezért a `0.01 seconds` körüli
+futásidő lehet sikeres, gyorsítótárazott eredmény is, nem hiba. Friss futás
+tesztelésekor változtassa meg a seedet.
 
-## Listing models without flooding the response
+## Modellek listázása a válasz elárasztása nélkül
 
-Temporarily enable only `list_local_models`.
+Ideiglenesen csak a `list_local_models` eszközt engedélyezze.
 
-SDXL candidates:
+SDXL jelöltek:
 
 > Use ComfyUI `list_local_models` to inspect checkpoints only. Find filenames
 > that appear to be SDXL models. Return at most 10 exact checkpoint filenames,
 > sorted alphabetically. Do not list LoRAs, VAEs, embeddings, or other model
 > types. Do not generate an image.
 > 
-> <img src="../tools/tool-comfy-04.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-comfy-04.jpg" width="90%" alt="CairnMark chat workspace">
 
-SD 1.x candidates:
+SD 1.x jelöltek:
 
 > List at most 5 installed ComfyUI checkpoints that appear to use the Stable Diffusion 1.5 architecture from the Photo folder. 
 > Small ~2 GB files only. Return exact checkpoint filenames only. Do not generate anything.
 > 
-> <img src="../tools/tool-comfy-05.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-comfy-05.jpg" width="90%" alt="CairnMark chat workspace">
 
-Grouped candidates:
+Csoportosított jelöltek:
 
 > Inspect my installed ComfyUI checkpoints and group likely models into SD 1.x,
 > SD 2.x, SDXL, Pony/Illustrious, Flux, and Unknown. Return at most 5 exact
 > filenames per group. Do not include LoRAs or other model types and do not
 > generate anything.
 > 
-> <img src="../tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat workspace">
 
-`list_local_models` primarily returns filenames and model categories. An
-architecture inferred from a filename is only a likely classification. For a
-small candidate set, temporarily enable `model_metadata` and ask the assistant
-to verify no more than five exact filenames.
+A `list_local_models` elsősorban fájneveket és modellkategóriákat ad vissza. Egy
+fájlnévből következtetett architektúra csak valószínű besorolás. Kicsi
+jelöltkészlet esetén engedélyezze ideiglenesen a `model_metadata` eszközt, és
+kérje meg az asszisztenst, hogy legfeljebb öt pontos fájnevet ellenőrizzen.
 
-## Defaults and reusable workflows
+## Alapértékek és újrahasznosítható munkafolyamatok
 
-Temporarily enable `get_defaults` to save a frequently used checkpoint:
+Engedélyezze ideiglenesen a `get_defaults` eszközt, hogy mentse egy gyakran
+használt checkpointot:
 
 > Set the persistent ComfyUI generation defaults to checkpoint BestAll\photoart_V30.safetensors, 
 > width 768, height 512, 25 steps, CFG 6, Euler sampler, and normal scheduler. 
 > Show the saved values and do not generate an image.
 > 
-> <img src="../tools/tool-comfy-07.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-comfy-07.jpg" width="90%" alt="CairnMark chat workspace">
 >
 > ---
 > 
-> <img src="../tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat workspace">
 
 
-Explicit values in a later `generate_image` call override saved defaults.
+A későbbi `generate_image` hívásban megadott explicit értékek felülírják a
+mentett alapértékeket.
 
-For a generated API workflow, enable `create_workflow` and `enqueue_workflow`:
+Generált API munkafolyamathoz engedélyezze a `create_workflow` és
+`enqueue_workflow` eszközt:
 
 > Create a `txt2img` API workflow using checkpoint
 > `BestAll\photoart_V30.safetensors`, 512×512, 15 steps, CFG 6, Euler sampler,
@@ -205,60 +215,70 @@ For a generated API workflow, enable `create_workflow` and `enqueue_workflow`:
 > moonlit coast.” Validate the workflow, enqueue it once, and report its prompt
 > ID. Do not submit it more than once.
 
-For a saved workflow, enable `get_workflow` and `enqueue_workflow`:
+Mentett munkafolyamathoz engedélyezze a `get_workflow` és `enqueue_workflow`
+eszközt:
 
 > Load the saved ComfyUI workflow `[WORKFLOW_FILENAME.json]` in API format,
 > summarize its checkpoint and output nodes, then enqueue it once. Do not alter
 > the workflow and do not submit it more than once.
 
-Use workflow tools when node-level control is required. For ordinary
-text-to-image requests, `generate_image` has a smaller and more reliable call
-sequence.
+Használjon munkafolyamat-eszközöket, ha csomópont szintű vezérlés szükséges.
+Szokásos szövegből képbe kéréseknél a `generate_image` kisebb és
+megbízhatóbb hívási sorrenddel dolgozik.
 
-## Result display and local files
+## Eredmény megjelenítése és helyi fájlok
 
-After `generate_image` returns its prompt ID, CairnMark handles the remaining
-steps without asking the model to poll or guess a filename:
+Miután a `generate_image` visszatér a prompt ID-val, a CairnMark a további
+lépéseket anélkül intézi, hogy a modellt kérné arra, hogy ellenőrizzen vagy
+tippeljen egy fájlnévet:
 
-1. wait for the matching `/history/<prompt_id>` record;
-2. read the first generated image reference;
-3. fetch the original bytes through ComfyUI's `/view` endpoint; and
-4. copy those bytes without resizing or re-encoding into CairnMark's
-   `instance/preview` directory.
+1. megvárja a hozzá tartozó `/history/<prompt_id>` bejegyzést;
+2. beolvassa az első generált kép hivatkozását;
+3. lekéri az eredeti bájtokat a ComfyUI `/view` végpontján keresztül; és
+4. átmásolja ezeket a bájtokat átméretezés vagy újramérnökdölés nélkül a
+   CairnMark `instance/preview` könyvtárába.
 
-The assistant bubble displays the preview with the existing larger-preview,
-reverse-image-search, and download controls. The original ComfyUI output stays
-in its own output directory. CairnMark's preview copy is referenced by the chat
-so saved and imported conversations can retain their local media association.
+Az asszisztens buborék a meglévő nagyobb előnézet, fordított képkeresés és
+letöltés vezérlőkkel együtt jeleníti meg az előnézetet. Az eredeti ComfyUI
+kimenet a saját kimeneti könyvtárában marad. A CairnMark előnézeti másolatát a
+chat hivatkozza, így a mentett és importált beszélgetések megőrizhetik a helyi
+médiakapcsolatukat.
 
-## Troubleshooting
+## Hibaelhárítás
 
-- **Service is grey and unavailable:** no start command is saved and the
-  configured endpoint is offline. Start ComfyUI manually or save an absolute
-  start-command path.
-- **Starting ComfyUI... remains visible:** ComfyUI did not expose
-  `/system_stats` within the startup window. Check its terminal for startup or
-  custom-node errors and verify the endpoint and port.
-- **Prompt executed in 0.01 seconds:** inspect history before treating this as
-  a failure. With the same fixed seed and workflow, all nodes may be cached and
-  the previous output can be returned immediately.
-- **The assistant submits the same generation repeatedly:** enable only
-  `generate_image` for basic generation and restart CairnMark so the automatic
-  history-and-image retrieval logic is active.
-- **Checkpoint not found:** copy the exact relative filename reported by
-  `list_local_models`, including subfolders and the `.safetensors` extension.
-- **No image appears:** confirm that ComfyUI history contains an image output,
-  that `/view` can retrieve it, and that the output is PNG, JPEG, WebP, or GIF.
-- **Large tool context:** turn off discovery, queue, workflow, model-management,
-  and diagnostic tools after use. The quick automatic-scope selection should
-  contain only the tools required by the next prompt.
-- **Guidance mentions another service:** edit **Tool guidance template** so it
-  uses generic wording and retains `{tools}`, for example:
+- **A szolgáltatás szürke és nem érhető el:** nincs mentett indító parancs, és a
+  konfigurált végpont offline. Indítsa el a ComfyUI-t kézzel, vagy mentsen egy
+  abszolút útvonalat az indító parancshoz.
+- **A „Starting ComfyUI...” felirat marad látható:** a ComfyUI nem adta ki a
+  `/system_stats` végpontot az indítási időablakon belül. Ellenőrizze a
+  terminálját indítási vagy egyedi csomópont-hibák esetén, és ellenőrizze a
+  végpontot és a portot.
+- **A prompt 0.01 másodperc alatt futott le:** vizsgálja meg az előzményeket,
+  mielőtt hibának tekintené. Ugyanazzal a rögzített seeddel és
+  munkafolyamattal minden csomópont gyorsítótárazott lehet, és az előző
+  kimenet azonnal visszaadható.
+- **Az asszisztens ugyanazt a generálást ismételi:** az alapvető generáláshoz
+  csak a `generate_image` eszközt engedélyezze, és indítsa újra a CairnMarkot,
+  hogy az automatikus előzmény- és képkinyerési logika aktív legyen.
+- **A checkpoint nem található:** másolja be a `list_local_models` által
+  megadott pontos relatív fájnevet, a almappákkal és a `.safetensors`
+  kiterjesztéssel együtt.
+- **Nem jelenik meg kép:** győződjön meg róla, hogy a ComfyUI history
+  tartalma tartalmaz képkimenetet, hogy a `/view` le tudja kérni azt, és hogy a
+  kimenet PNG, JPEG, WebP vagy GIF.
+- **Nagy eszközkontextus:** kapcsolja ki használat után a felfedező, sorkezelési
+  (queue), munkafolyamat-, modellkezelési és diagnosztikai eszközöket. A gyors
+  automatikus-hatókör kiválasztásának csak a következő prompthoz szükséges
+  eszközöket kell tartalmaznia.
+- **Az útmutató másik szolgáltatást említ:** szerkessze a **Tool guidance
+  template**-et, hogy általános megfogalmazást használjon, és megtartsa a
+  `{tools}` beillesztést, például:
 
   ```text
   MCP tool access is enabled. Use only the tools listed below:
   {tools}
   ```
 
-For global tool switches, execution limits, and automatic-scope behavior, see
-**[MCP tool handling](./mcp-tools.md)**.
+Az globális eszközkapcsolókról, a futtatási korlátról és az
+automatikus-hatókör viselkedéséről a **[MCP tool handling](./mcp-tools.md)**
+oldalon talál further information.

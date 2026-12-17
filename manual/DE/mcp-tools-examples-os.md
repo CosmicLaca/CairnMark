@@ -1,95 +1,74 @@
-# Custom MCP tool examples: Windows OS diagnostics
+# Beispiele für benutzerdefinierte MCP-Tools: Windows-Betriebssystemdiagnose
 
 ---
 
-<a href="../mcp-tools-examples-os.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="mcp-tools-examples-os.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="mcp-tools-examples-os.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/mcp-tools-examples-os.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
-
----
-
-This guide installs and configures two read-only Windows diagnostics MCP
-servers directly in CairnMark:
-
-- **mcp-os-doctor** for Windows event logs, services, processes, boot history,
-  GPU/DirectX information, and optional hardware sensor monitoring; and
-- **windows-mcp-server** for system, uptime, drive, memory, CPU, GPU, network,
-  and top-process information.
-
-Both are **Custom** CairnMark services. The instructions do not add them to
-OpenCode or llama.cpp. Their setup schemas are committed to the repository, but
-their installed files, private `services/mcp.json` declarations, and
-`instance/tools.db` records are local data and must be recreated after a fresh
-clone.
-
-> **Security and scope:** both tools are intended for local, read-only
-> diagnostics. Do not expose CairnMark or these MCP servers on untrusted
-> interfaces. Review each tool's source and license before enabling it.
-
-> **License note:** both upstream projects currently ship a GPL-3.0 license
-> file. CairnMark prefers permissive dependencies; confirm the GPL-3.0 license
-> is acceptable for your use before keeping these tools in your local
-> installation. `windows-mcp-server` also contains an MIT footer text in its
-> README, but its `LICENSE.md` is GPL-3.0; treat it as GPL-3.0 unless the
-> upstream author clarifies otherwise.
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
-## 1. Prepare CairnMark
+Dieser Leitfaden installiert und konfiguriert zwei schreibgeschützte Windows-Diagnose-MCP-Server direkt in CairnMark:
 
-Complete the normal CairnMark installation first. Open PowerShell in the
-repository root and keep the absolute project path:
+- **mcp-os-doctor** für Windows-Ereignisprotokolle, Dienste, Prozesse, Boot-Verlauf, GPU-/DirectX-Informationen und optionale Hardware-Sensorüberwachung; und
+- **windows-mcp-server** für System-, Uptime-, Laufwerks-, Speicher-, CPU-, GPU-, Netzwerk- und Top-Prozessinformationen.
+
+Beide sind **Custom**-CairnMark-Dienste. Die Anweisungen fügen sie nicht zu OpenCode oder llama.cpp hinzu. Ihre Setup-Schemata sind im Repository eingecheckt, aber ihre installierten Dateien, privaten `services/mcp.json`-Deklarationen und `instance/tools.db`-Einträge sind lokale Daten und müssen nach einem frischen Clone neu erstellt werden.
+
+> **Sicherheit und Umfang:** Beide Tools sind für lokale, schreibgeschützte Diagnosen bestimmt. Machen Sie CairnMark oder diese MCP-Server nicht über unsicheren Schnittstellen verfügbar. Prüfen Sie die Quelle und Lizenz jedes Tools, bevor Sie es aktivieren.
+
+> **Hinweis zur Lizenz:** Beide Upstream-Projekte liefern derzeit eine GPL-3.0-Lizenzdatei mit aus. CairnMark bevorzugt liberale Abhängigkeiten; vergewissern Sie sich, dass die GPL-3.0-Lizenz für Ihre Verwendung akzeptabel ist, bevor Sie diese Tools in Ihrer lokalen Installation behalten. `windows-mcp-server` enthält zudem einen MIT-Footer-Text in seiner README, aber seine `LICENSE.md` ist GPL-3.0; behandeln Sie sie als GPL-3.0, sofern der Upstream-Autor nicht etwas anderes klarstellt.
+
+---
+
+## 1. CairnMark vorbereiten
+
+Schließen Sie zuerst die normale CairnMark-Installation ab. Öffnen Sie PowerShell im Repository-Stammverzeichnis und behalten Sie den absoluten Projektpfad bei:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Open **Home**, select the tool icon below the chat input, and use **Add new
-custom MCP service** (or the equivalent manual setup you use). After a service
-is accepted:
+Öffnen Sie **Home**, wählen Sie das Tool-Symbol unterhalb der Chat-Eingabe und verwenden Sie **Add new custom MCP service** (oder das manuelle Setup, das Sie verwenden). Nachdem ein Dienst angenommen wurde:
 
-1. enable its Custom parent switch;
-2. expand it and enable the required subtools;
-3. select **Save** in MCP settings;
-4. right-click the tool icon, enable global tool use, and save; and
-5. use **Refresh** only after installing a version that changes its tool list.
+1. aktivieren Sie seinen Custom-Eltern-Schalter;
+2. klappen Sie ihn aus und aktivieren Sie die erforderlichen Subtools;
+3. wählen Sie **Save** in den MCP-Einstellungen;
+4. klicken Sie mit der rechten Maustaste auf das Tool-Symbol, aktivieren Sie die globale Tool-Nutzung und speichern Sie; und
+5. verwenden Sie **Refresh** erst nach der Installation einer Version, die seine Tool-Liste ändert.
 
-Use absolute executable/script paths and a valid JSON array in **Args**.
+Verwenden Sie absolute Executable-/Skriptpfade und ein gültiges JSON-Array in **Args**.
 
 ---
 
 ## 2. mcp-os-doctor
 
-### Features and source
+### Funktionen und Quelle
 
-[mcp-os-doctor](https://github.com/brenordv/mcp-os-doctor) is a read-only .NET
-MCP server for Windows diagnostics. It exposes tools such as:
+[mcp-os-doctor](https://github.com/brenordv/mcp-os-doctor) ist ein schreibgeschützter .NET-MCP-Server für Windows-Diagnosen. Er stellt Tools wie diese bereit:
 
-| Tool | Purpose |
+| Tool | Zweck |
 | --- | --- |
-| `get_capabilities` | Reports available tools, platform, elevation status, and parameter hints |
-| `query_system_log` | Searches Windows Event Log entries by time, severity, source, and keywords |
-| `list_log_sources` | Lists available event log sources |
-| `get_service_status` | Queries Windows services by name, pattern, or status |
-| `list_top_processes` | Lists top processes by CPU or memory usage |
-| `get_system_info` | Returns hardware and OS snapshot information |
-| `get_boot_history` | Reports boot, shutdown, crash, and sleep/wake events |
-| `get_gpu_info` | Reports NVIDIA GPU info via `nvidia-smi` when available |
-| `get_directx_info` | Reports DirectX/display/sound info via `dxdiag` when available |
-| `start_sensor_monitoring` | Starts background hardware sensor polling |
-| `stop_sensor_monitoring` | Stops sensor monitoring; collected data remains available |
-| `get_sensor_data` | Retrieves collected sensor statistics |
+| `get_capabilities` | Meldet verfügbare Tools, Plattform, Elevation-Status und Parameterhinweise |
+| `query_system_log` | Durchsucht Windows-Ereignisprotokoll-Einträge nach Zeit, Schweregrad, Quelle und Schlagwörtern |
+| `list_log_sources` | Listet verfügbare Ereignisprotokoll-Quellen auf |
+| `get_service_status` | Fragt Windows-Dienste nach Name, Muster oder Status ab |
+| `list_top_processes` | Listet Top-Prozesse nach CPU- oder Speichernutzung auf |
+| `get_system_info` | Gibt Hardware- und OS-Snapshot-Informationen zurück |
+| `get_boot_history` | Meldet Boot-, Shutdown-, Crash- und Sleep/Wake-Ereignisse |
+| `get_gpu_info` | Meldet NVIDIA-GPU-Informationen über `nvidia-smi`, sofern verfügbar |
+| `get_directx_info` | Meldet DirectX-/Anzeige-/Sound-Informationen über `dxdiag`, sofern verfügbar |
+| `start_sensor_monitoring` | Startet die Hintergrund-Abfrage von Hardware-Sensoren |
+| `stop_sensor_monitoring` | Stoppt die Sensorüberwachung; gesammelte Daten bleiben verfügbar |
+| `get_sensor_data` | Ruft gesammelte Sensorstatistiken ab |
 
-Optional dependencies: `nvidia-smi` for GPU details, `dxdiag` for DirectX
-details, and Administrator privileges for full sensor/event-log coverage. The
-server is Windows-only and runs over stdio.
+Optionale Abhängigkeiten: `nvidia-smi` für GPU-Details, `dxdiag` für DirectX-Details und Administratorrechte für vollständige Sensor-/Ereignisprotokoll-Abdeckung. Der Server ist nur für Windows und läuft über stdio.
 
-### Install the release binary
+### Die Release-Binary installieren
 
-Download the official Windows x64 release and extract it into the in-app MCP
-folder:
+Laden Sie das offizielle Windows-x64-Release herunter und entpacken Sie es in den MCP-Ordner in der App:
 
 ```powershell
 $OsDoctorRoot = Join-Path $ProjectRoot "mcp_tools\mcp-os-doctor"
@@ -108,26 +87,24 @@ $OsDoctorCommand
 Test-Path $OsDoctorCommand
 ```
 
-The final check must return `True`. No .NET SDK is required for the prebuilt
-self-contained release.
+Die abschließende Prüfung muss `True` zurückgeben. Für das vorgefertigte self-contained Release ist kein .NET-SDK erforderlich.
 
-### Setup schema
+### Setup-Schema
 
-The committed schema is `static/tool-setup-mcp-os-doctor.json`. It is empty
-(`{}`) because the server has no configurable setup fields.
+Das eingecheckte Schema ist `static/tool-setup-mcp-os-doctor.json`. Es ist leer (`{}`), da der Server keine konfigurierbaren Setup-Felder hat.
 
-### Add the Custom service
+### Den Custom-Dienst hinzufügen
 
-| Field | Value |
+| Feld | Wert |
 | --- | --- |
 | Name | `mcp-os-doctor` |
 | Timeout (ms) | `30000` |
-| Command | Value printed as `$OsDoctorCommand` |
+| Command | Als `$OsDoctorCommand` ausgegebener Wert |
 | Args | `[]` |
 
-Leave endpoint, username, and password empty.
+Lassen Sie Endpunkt, Benutzername und Passwort leer.
 
-Equivalent `services/mcp.json` declaration:
+Entsprechende Deklaration in `services/mcp.json`:
 
 ```json
 "mcp-os-doctor": {
@@ -138,76 +115,60 @@ Equivalent `services/mcp.json` declaration:
 }
 ```
 
-### mcp-os-doctor test prompts
+### Test-Prompts für mcp-os-doctor
 
-> What diagnostic capabilities does the OS doctor MCP have available right now?
-> Call `get_capabilities` and summarize the platform, elevation status, and the
-> tools I can use.
+> Was für Diagnosefähigkeiten hat der OS-Doctor-MCP gerade zur Verfügung?
+> Rufe `get_capabilities` auf und fasse Plattform, Elevation-Status und die
+> Tools zusammen, die ich verwenden kann.
 > 
-> <img src="../tools/tool-osdoctor-01.jpg" width="90%" alt="Os Doctor MCP">
+> <img src="./tools/tool-osdoctor-01.jpg" width="90%" alt="Os Doctor MCP">
 
-> Show me a quick system health snapshot: operating system, hostname, uptime,
-> top 5 processes by memory, and any recent Critical or Error system log
-> entries from the last 24 hours. List every tool you called.
+> Zeige mir einen kurzen System-Health-Snapshot: Betriebssystem, Hostname, Uptime, die Top-5-Prozesse nach Speicher und alle aktuellen Critical- oder Error-Einträge im Systemprotokoll der letzten 24 Stunden. Liste jedes Tool auf, das du aufgerufen hast.
 
-> Check the Windows Update service and the Windows Time service. Report whether
-> they are running, their startup type if available, and any recent related log
-> entries.
+> Prüfe den Windows Update-Dienst und den Windows Time-Dienst. Melde, ob sie laufen, ihren Starttyp, falls verfügbar, und alle aktuelle damit verbundenen Protokolleinträge.
 
-> Has my computer had unexpected shutdowns, crashes, or recent boot problems?
-> Inspect boot history and relevant system event logs, then summarize the
-> findings with timestamps.
+> Hatte mein Computer unerwartete Shutdowns, Abstürze oder aktuelle Boot-Probleme? Untersuche den Boot-Verlauf und die relevanten System-Ereignisprotokolle und fasse die Ergebnisse dann mit Zeitstempeln zusammen.
 
-> If an NVIDIA GPU is present, report GPU model, driver, VRAM usage,
-> temperature, and utilization. If not present, report that clearly. Also
-> summarize DirectX/display adapter information if available.
+> Wenn eine NVIDIA-GPU vorhanden ist, melde GPU-Modell, Treiber, VRAM-Nutzung, Temperatur und Auslastung. Wenn sie nicht vorhanden ist, melde das deutlich. Fasse außerdem DirectX-/Anzeigeadapter-Informationen zusammen, sofern verfügbar.
 > 
-> <img src="../tools/tool-osdoctor-02.jpg" width="90%" alt="Os Doctor MCP">
+> <img src="./tools/tool-osdoctor-02.jpg" width="90%" alt="Os Doctor MCP">
 
-### mcp-os-doctor troubleshooting
+### Fehlerbehebung bei mcp-os-doctor
 
-- If the service is offline, verify **Command** points to the absolute path of
-  `McpOsDoctor.Server.exe`.
-- Some event log sources and full sensor data may require Administrator
-  privileges. If needed, run the server elevated (for example via `gsudo`) and
-  update the Custom command accordingly.
-- `get_gpu_info` depends on `nvidia-smi`; `get_directx_info` depends on
-  `dxdiag`. Missing tools are expected on systems without those components.
-- Sensor monitoring is stateful during server runtime; collected data is
-  persisted by the server under `%TEMP%/mcp-os-doctor/`.
-- If the tool list changes after upgrading, use **Refresh** in MCP settings.
+- Wenn der Dienst offline ist, überprüfen Sie, ob **Command** auf den absoluten Pfad von `McpOsDoctor.Server.exe` zeigt.
+- Manche Ereignisprotokoll-Quellen und vollständige Sensordaten erfordern möglicherweise Administratorrechte. Führen Sie den Server ggf. mit erhöhten Rechten aus (zum Beispiel über `gsudo`) und aktualisieren Sie den Custom-Befehl entsprechend.
+- `get_gpu_info` hängt von `nvidia-smi` ab; `get_directx_info` hängt von `dxdiag` ab. Fehlende Tools sind auf Systemen ohne diese Komponenten zu erwarten.
+- Die Sensorüberwachung ist während der Server-Laufzeit zustandsbehaftet; gesammelte Daten werden vom Server unter `%TEMP%/mcp-os-doctor/` persistiert.
+- Wenn sich die Tool-Liste nach einem Upgrade ändert, verwenden Sie **Refresh** in den MCP-Einstellungen.
 
 ---
 
 ## 3. windows-mcp-server
 
-### Features and source
+### Funktionen und Quelle
 
-[windows-mcp-server](https://github.com/carlosedp/windows-mcp-server) is a
-small Python MCP server exposing Windows system information tools:
+[windows-mcp-server](https://github.com/carlosedp/windows-mcp-server) ist ein kleiner Python-MCP-Server, der Tools für Windows-Systeminformationen bereitstellt:
 
-| Tool | Purpose |
+| Tool | Zweck |
 | --- | --- |
-| `Windows-system-info` | OS, release, version, architecture, hostname |
-| `Windows-last-boot-time` | Last boot timestamp |
-| `Windows-uptime` | Uptime since last boot |
-| `Windows-drives` | Available drive letters |
-| `Windows-drive-status` | Used/free space for one drive |
-| `Windows-drives-status-simple` | Used/free space for comma-separated drives |
-| `Windows-memory-info` | Total, available, and used RAM |
-| `Windows-network-info` | IPv4 addresses per interface |
-| `Windows-cpu-info` | CPU model, logical count, frequency |
-| `Windows-gpu-info` | GPU names and driver versions |
-| `Windows-top-processes-by-memory` | Top processes by memory usage |
-| `Windows-top-processes-by-cpu` | Top processes by CPU usage |
+| `Windows-system-info` | OS, Release, Version, Architektur, Hostname |
+| `Windows-last-boot-time` | Zeitstempel des letzten Boots |
+| `Windows-uptime` | Uptime seit dem letzten Boot |
+| `Windows-drives` | Verfügbare Laufwerksbuchstaben |
+| `Windows-drive-status` | Belegter/free Speicher für ein Laufwerk |
+| `Windows-drives-status-simple` | Belegter/free Speicher für kommagetrennte Laufwerke |
+| `Windows-memory-info` | Gesamter, verfügbarer und verwendeter RAM |
+| `Windows-network-info` | IPv4-Adressen pro Schnittstelle |
+| `Windows-cpu-info` | CPU-Modell, logische Anzahl, Taktfrequenz |
+| `Windows-gpu-info` | GPU-Namen und Treiberversionen |
+| `Windows-top-processes-by-memory` | Top-Prozesse nach Speichernutzung |
+| `Windows-top-processes-by-cpu` | Top-Prozesse nach CPU-Nutzung |
 
-It is lightweight and useful for quick machine snapshots, but it does not
-provide event logs, service control/status queries, boot-crash history, or
-sensor monitoring like mcp-os-doctor.
+Er ist leichtgewichtig und nützlich für schnelle Maschinen-Snapshots, bietet aber keine Ereignisprotokolle, Dienststeuerungs-/Statusabfragen, Boot-/Crash-Verlauf oder Sensorüberwachung wie mcp-os-doctor.
 
-### Install the source
+### Den Quellcode installieren
 
-Clone or copy the source into the in-app MCP folder:
+Klonen Sie den Quellcode oder kopieren Sie ihn in den MCP-Ordner in der App:
 
 ```powershell
 $WindowsMcpRoot = Join-Path $ProjectRoot "mcp_tools\windows-mcp-server"
@@ -216,44 +177,39 @@ if (-not (Test-Path $WindowsMcpRoot)) {
 }
 ```
 
-The project requires Python 3.13+ and declares dependencies in
-`pyproject.toml` (`mcp[cli]`, `psutil`, `pydantic`). The simplest way to run it
-from CairnMark is with `uv`, which can resolve dependencies on first run.
+Das Projekt erfordert Python 3.13+ und deklariert Abhängigkeiten in `pyproject.toml` (`mcp[cli]`, `psutil`, `pydantic`). Die einfachste Methode, es aus CairnMark heraus zu betreiben, ist mit `uv`, das Abhängigkeiten beim ersten Lauf auflösen kann.
 
-Check uv:
+Prüfen Sie uv:
 
 ```powershell
 $Uv = (Get-Command uv).Source
 $Uv
 ```
 
-If `uv` is missing, install it and reopen PowerShell:
+Wenn `uv` fehlt, installieren Sie es und öffnen Sie PowerShell neu:
 
 ```powershell
 winget install --id=astral-sh.uv -e
 ```
 
-> The first start may download Python packages. If your environment has no
-> Internet access, preinstall dependencies into the project environment before
-> adding the service.
+> Der erste Start kann Python-Pakete herunterladen. Wenn Ihre environment keinen Internetzugang hat, installieren Sie die Abhängigkeiten vor dem Hinzufügen des Dienstes in der Projektumgebung vor.
 
-### Setup schema
+### Setup-Schema
 
-The committed schema is `static/tool-setup-windows-mcp-server.json`. It is
-empty (`{}`) because the server has no configurable setup fields.
+Das eingecheckte Schema ist `static/tool-setup-windows-mcp-server.json`. Es ist leer (`{}`), da der Server keine konfigurierbaren Setup-Felder hat.
 
-### Add the Custom service
+### Den Custom-Dienst hinzufügen
 
-| Field | Value |
+| Feld | Wert |
 | --- | --- |
 | Name | `windows-mcp-server` |
 | Timeout (ms) | `60000` |
-| Command | Value printed as `$Uv` (for example `C:\Users\<you>\.local\bin\uv.exe`) |
-| Args | JSON array: `["--directory","E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\windows-mcp-server","run","mcp","run","main.py"]` |
+| Command | Als `$Uv` ausgegebener Wert (zum Beispiel `C:\Users\<you>\.local\bin\uv.exe`) |
+| Args | JSON-Array: `["--directory","E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\windows-mcp-server","run","mcp","run","main.py"]` |
 
-Leave endpoint, username, and password empty.
+Lassen Sie Endpunkt, Benutzername und Passwort leer.
 
-Equivalent `services/mcp.json` declaration:
+Entsprechende Deklaration in `services/mcp.json`:
 
 ```json
 "windows-mcp-server": {
@@ -271,143 +227,107 @@ Equivalent `services/mcp.json` declaration:
 }
 ```
 
-Adjust the command and directory to your local absolute paths.
+Passen Sie den Befehl und das Verzeichnis an Ihre lokalen absoluten Pfade an.
 
-### windows-mcp-server test prompts
+### Test-Prompts für windows-mcp-server
 
-> Give me a compact Windows system snapshot: OS version, hostname, uptime, CPU, GPU,
-> total/used RAM, and all drive letters. List the exact MCP tools you called.
+> Gib mir einen kompakten Windows-System-Snapshot: OS-Version, Hostname, Uptime, CPU, GPU, RAM gesamt/belegt und alle Laufwerksbuchstaben. Liste die exakten MCP-Tools auf, die du aufgerufen hast.
 > 
-> <img src="../tools/tool-wmcp-01.jpg" width="90%" alt="Windows MCP">
+> <img src="./tools/tool-wmcp-01.jpg" width="90%" alt="Windows MCP">
 
-> Check drive C: free space, memory usage, and the top 5 processes by memory.
-> Present the result as a short Markdown report.
+> Prüfe den freien Speicher auf Laufwerk C:, die Speichernutzung und die Top-5-Prozesse nach Speicher. Stelle das Ergebnis als kurzen Markdown-Bericht dar.
 
-> Which interfaces have IPv4 addresses on this machine, and what are the top 3
-> CPU-consuming processes right now? If a tool returns structured data, summarize
-> it clearly.
+> Welche Schnittstellen haben auf diesem Rechner IPv4-Adressen, und was sind die Top-3-CPU-verbrauchenden Prozesse gerade jetzt? Wenn ein Tool strukturierte Daten zurückgibt, fasse sie deutlich zusammen.
 
-> Show GPU information and drive status for all drives reported by the drives
-> tool. If any drive cannot be queried, report it without guessing.
+> Zeige GPU-Informationen und Laufwerksstatus für alle Laufwerke, die das drives-Tool meldet. Wenn ein Laufwerk nicht abgefragt werden kann, melde das, ohne zu raten.
 > 
-> <img src="../tools/tool-wmcp-02.jpg" width="90%" alt="Windows MCP">
+> <img src="./tools/tool-wmcp-02.jpg" width="90%" alt="Windows MCP">
 
-### windows-mcp-server troubleshooting
+### Fehlerbehebung bei windows-mcp-server
 
-- `ENOENT` or offline status usually means **Command** is not the absolute path
-  to `uv.exe`, or the `--directory` path is wrong.
-- First startup can be slow while `uv` resolves dependencies. Increase timeout
-  to `120000` ms if needed.
-- If dependency download fails, run the command manually in PowerShell to see
-  the full error:
+- `ENOENT` oder ein Offline-Status bedeuten in der Regel, dass **Command** nicht der absolute Pfad zu `uv.exe` ist oder der `--directory`-Pfad falsch ist.
+- Der erste Start kann langsam sein, während `uv` Abhängigkeiten auflöst. Erhöhen Sie das Timeout bei Bedarf auf `120000` ms.
+- Wenn der Abhängigkeitsdownload fehlschlägt, führen Sie den Befehl manuell in PowerShell aus, um den vollständigen Fehler zu sehen:
 
   ```powershell
   uv --directory "$ProjectRoot\mcp_tools\windows-mcp-server" run mcp run main.py
   ```
 
-  Press `Ctrl+C` after it starts.
-- The server reports local system information; do not expose it to untrusted
-  clients.
-- If the upstream tool names change after an update, use **Refresh** in MCP
-  settings and re-enable only the needed subtools.
+  Drücken Sie `Ctrl+C`, sobald er gestartet ist.
+- Der Server meldet lokale Systeminformationen; machen Sie ihn nicht nicht vertrauenswürdigen Clients verfügbar.
+- Wenn sich die Upstream-Tool-Namen nach einem Update ändern, verwenden Sie **Refresh** in den MCP-Einstellungen und aktivieren Sie nur die benötigten Subtools erneut.
 
 ---
 
-## 4. Choosing between the two tools
+## 4. Wahl zwischen den beiden Tools
 
-| Need | mcp-os-doctor | windows-mcp-server |
+| Bedarf | mcp-os-doctor | windows-mcp-server |
 | --- | --- | --- |
-| Quick system/drive/memory/CPU snapshot | Yes | Yes |
-| Windows Event Log queries | Yes | No |
-| Windows service status | Yes | No |
-| Boot/shutdown/crash history | Yes | No |
-| GPU/DirectX diagnostics | Yes (nvidia-smi/dxdiag dependent) | GPU names/drivers only |
-| Hardware sensor monitoring | Yes | No |
-| Simple Python/uv deployment | No (.NET binary) | Yes |
-| Best for deep troubleshooting | Yes | Basic snapshot only |
+| Schneller System-/Laufwerks-/Speicher-/CPU-Snapshot | Ja | Ja |
+| Windows-Ereignisprotokoll-Abfragen | Ja | Nein |
+| Windows-Dienststatus | Ja | Nein |
+| Boot-/Shutdown-/Crash-Verlauf | Ja | Nein |
+| GPU-/DirectX-Diagnose | Ja (abhängig von nvidia-smi/dxdiag) | Nur GPU-Namen/Treiber |
+| Hardware-Sensorüberwachung | Ja | Nein |
+| Einfaches Python/uv-Deployment | Nein (.NET-Binary) | Ja |
+| Am besten für tiefgehende Fehlerbehebung | Ja | Nur grundlegender Snapshot |
 
-For normal chat, enable only the tool you need. Enable both when comparing
-coverage or when you want a quick snapshot plus deep Windows diagnostics.
-
----
-
-## 5. Test examples for both tools
-
-Use these after both Custom services are enabled and their required subtools are
-selected. In CairnMark, prefer asking the model to name the exact tools it
-called.
-
-### A. Capability and snapshot comparison
-
-> Use both `mcp-os-doctor` and `windows-mcp-server` to produce a Windows
-> diagnostics snapshot. From mcp-os-doctor, call `get_capabilities` and
-> `get_system_info`. From windows-mcp-server, call `Windows-system-info`,
-> `Windows-uptime`, `Windows-memory-info`, and `Windows-cpu-info`. Compare the
-> overlapping fields, label which service provided each value, and list every
-> tool called.
-
-**Expected result:** the model clearly separates `custom::mcp-os-doctor::*`
-and `custom::windows-mcp-server::*` calls, reports overlapping system facts,
-and notes any differences in format or detail.
-
-### B. Process and resource pressure check
-
-> I want to know what is using system resources right now. Use mcp-os-doctor to
-> list top processes by memory and CPU. Use windows-mcp-server to get memory
-> info and top processes by CPU. Summarize the top offenders, include PIDs where
-> available, and state which tool produced each list.
-
-**Expected result:** two independent process snapshots with clear attribution.
-Small differences are normal because CPU sampling is time-sensitive.
-
-### C. Deep Windows troubleshooting (mcp-os-doctor focused)
-
-> Diagnose possible recent Windows instability. Use mcp-os-doctor to inspect
-> boot history, query recent Critical/Error system events, check the status of
-> Windows Update and Event Log services, and summarize anything that looks
-> abnormal. Do not make destructive recommendations.
-
-**Expected result:** mcp-os-doctor tool calls only; timestamps, service
-states, and log-derived evidence. The model should avoid guessing when a log
-source or permission is unavailable.
-
-### D. Quick local inventory (windows-mcp-server focused)
-
-> Create a short local machine inventory. Use windows-mcp-server to report OS,
-> hostname, uptime, drives and C: free space, network IPv4 addresses, GPU info,
-> and top 5 memory-consuming processes. Format it as Markdown.
-
-**Expected result:** windows-mcp-server tool calls only; a compact report with
-drive, memory, network, and process details.
-
-### E. Safe negative/edge-case test
-
-> Check GPU temperature and sensor readings. If the required tools or
-> privileges are unavailable, explain what is missing and do not fabricate
-> values.
-
-**Expected result:** mcp-os-doctor should report unavailable dependencies
-(`nvidia-smi`, elevation, sensor support) clearly; windows-mcp-server should
-not be used to invent sensor readings.
+Für den normalen Chat aktivieren Sie nur das Tool, das Sie benötigen. Aktivieren Sie beide, wenn Sie die Abdeckung vergleichen oder wenn Sie einen schnellen Snapshot plus tiefgehende Windows-Diagnose möchten.
 
 ---
 
-## 6. Files to commit and files to keep local
+## 5. Testbeispiele für beide Tools
 
-Commit reusable integration files:
+Verwenden Sie diese, nachdem beide Custom-Dienste aktiviert und ihre erforderlichen Subtools ausgewählt wurden. Bitten Sie in CairnMark das Modell am besten, die exakten Tools zu nennen, die es aufgerufen hat.
+
+### A. Vergleich von Fähigkeiten und Snapshot
+
+> Verwende sowohl `mcp-os-doctor` als auch `windows-mcp-server`, um einen Windows-Diagnose-Snapshot zu erstellen. Rufe aus mcp-os-doctor `get_capabilities` und `get_system_info` auf. Rufe aus windows-mcp-server `Windows-system-info`, `Windows-uptime`, `Windows-memory-info` und `Windows-cpu-info` auf. Vergleiche die überlappenden Felder, kennzeichne, welcher Dienst jeden Wert geliefert hat, und liste jedes aufgerufene Tool auf.
+
+**Erwartetes Ergebnis:** Das Modell trennt `custom::mcp-os-doctor::*`- und `custom::windows-mcp-server::*`-Aufrufe deutlich, meldet überlappende Systemfakten und weist auf Unterschiede im Format oder in den Details hin.
+
+### B. Prüfung von Prozess- und Ressourcenbelastung
+
+> Ich wissen, was gerade Systemressourcen nutzt. Verwende mcp-os-doctor, um Top-Prozesse nach Speicher und CPU zu listen. Verwende windows-mcp-server, um Speicherinformationen und Top-Prozesse nach CPU abzurufen. Fasse die größten Übeltäter zusammen, gib PIDs an, wo verfügbar, und gib an, welches Tool welche Liste erzeugt hat.
+
+**Erwartetes Ergebnis:** Zwei unabhängige Prozess-Snapshots mit klarer Zuordnung. Kleine Unterschiede sind normal, weil CPU-Sampling zeitabhängig ist.
+
+### C. Tiefgehende Windows-Fehlerbehebung (Fokus auf mcp-os-doctor)
+
+> Diagnostiziere mögliche aktuelle Windows-Instabilität. Verwende mcp-os-doctor, um den Boot-Verlauf zu untersuchen, aktuelle Critical-/Error-Systemereignisse abzufragen, den Status der Dienste Windows Update und Event Log zu prüfen und alles zusammenzufassen, was abnormal aussieht. Gib keine destruktiven Empfehlungen.
+
+**Erwartetes Ergebnis:** Nur mcp-os-doctor-Toolaufrufe; Zeitstempel, Dienstzustände und aus Protokollen abgeleitete Belege. Das Modell sollte kein Raten liefern, wenn eine Protokollquelle oder Berechtigung nicht verfügbar ist.
+
+### D. Schnelles lokales Inventar (Fokus auf windows-mcp-server)
+
+> Erstelle ein kurzes Inventar des lokalen Rechners. Verwende windows-mcp-server, um OS, Hostname, Uptime, Laufwerke und freien Speicher auf C:, Netzwerk-IPv4-Adressen, GPU-Informationen und die Top-5-speicherintensivsten Prozesse zu melden. Formatiere es als Markdown.
+
+**Erwartetes Ergebnis:** Nur windows-mcp-server-Toolaufrufe; ein kompakter Bericht mit Laufwerks-, Speicher-, Netzwerk- und Prozessdetails.
+
+### E. Sicherer Negativ-/Grenzfall-Test
+
+> Prüfe die GPU-Temperatur und Sensorwerte. Wenn die erforderlichen Tools oder Rechte nicht verfügbar sind, erkläre, was fehlt, und erfinde keine Werte.
+
+**Erwartetes Ergebnis:** mcp-os-doctor sollte nicht verfügbare Abhängigkeiten (`nvidia-smi`, Elevation, Sensorunterstützung) deutlich melden; windows-mcp-server sollte nicht verwendet werden, um Sensorwerte zu erfinden.
+
+---
+
+## 6. Dateien, die eingecheckt werden, und Dateien, die lokal bleiben
+
+Checken Sie wiederverwendbare Integrationsdateien ein:
 
 - `static/tool-setup-mcp-os-doctor.json`
 - `static/tool-setup-windows-mcp-server.json`
 - `manual/mcp-tool-os.md`
-- any navigation/index links you add for this manual
+- alle Navigations-/Index-Links, die Sie für dieses Handbuch hinzufügen
 
-Keep local/runtime data out of Git unless intentionally vendoring:
+Halten Sie lokale/Laufzeitdaten von Git fern, außer Sie vendoren sie absichtlich:
 
-| Location | Reason |
+| Speicherort | Grund |
 | --- | --- |
-| `mcp_tools/mcp-os-doctor/` | downloaded release binaries or local build output |
-| `mcp_tools/windows-mcp-server/` | cloned source and any local uv/venv artifacts |
-| `services/mcp.json` | machine-specific absolute commands and arguments |
-| `instance/tools.db` | local switches, cached tool definitions, and settings |
+| `mcp_tools/mcp-os-doctor/` | heruntergeladene Release-Binaries oder lokale Build-Ausgabe |
+| `mcp_tools/windows-mcp-server/` | geklonter Quellcode und alle lokalen uv-/venv-Artefakte |
+| `services/mcp.json` | rechnerbezogene absolute Befehle und Argumente |
+| `instance/tools.db` | lokale Schalter, zwischengespeicherte Tool-Definitionen und Einstellungen |
 
-For global MCP behavior, return to **[MCP tool handling](./mcp-tools.md)**.
+Für das globale MCP-Verhalten kehren Sie zu **[MCP-Tool-Handhabung](./mcp-tools.md)** zurück.

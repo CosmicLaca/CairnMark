@@ -1,4 +1,4 @@
-# LanguageTool MCP installation and setup
+# LanguageTool MCP telepítése és beállítása
 
 ---
 
@@ -9,33 +9,34 @@
 
 ---
 
-This guide connects CairnMark to an already-running local LanguageTool server
-through the unofficial
+Ez az útmutató a CairnMarkot egy már futó helyi LanguageTool szerverhez
+kapcsolja az unofficial
 [`languagetool-mcp-server`](https://github.com/BaconDroid/languagetool-mcp-server)
-wrapper. The wrapper uses MCP over stdio and forwards checks to the local
-LanguageTool HTTP API.
+wrapper segítségével. A wrapper MCP-t használ stdio felett, és továbbítja az
+ellenőrzéseket a helyi LanguageTool HTTP API-hoz.
 
-The instructions assume LanguageTool is already available at
-`http://127.0.0.1:8081`. They do not install or configure LanguageTool itself.
+Az utasítások feltételezik, hogy a LanguageTool már elérhető a
+`http://127.0.0.1:8081` címen. Nem telepítik és nem konfigurálják a
+LanguageTool itself.
 
-> **Local-processing requirement:** always set `LANGUAGETOOL_URL` explicitly to
-> `http://127.0.0.1:8081/v2`. Do not rely on the MCP package's default endpoint.
-> With the local URL, checked text remains on the machine and no API key is
-> required.
+> **Helyi feldolgozási követelmény:** mindig állítsa be explicit módon a
+> `LANGUAGETOOL_URL` értékét a `http://127.0.0.1:8081/v2` címre. Ne támaszkodjon
+> az MCP csomag alapértelmezett végpontjára. A helyi URL használatával az
+> ellenőrzött szöveg a gépen marad, és nincs szükség API key-re.
 
-LanguageTool checks spelling, grammar, punctuation, and style. It does not
-translate text.
+A LanguageTool helyesírást, nyelvtant, központozást és stílust ellenőriz.
+Nem fordít szöveget.
 
 ---
 
-## 1. Requirements
+## 1. Követelmények
 
-- the local LanguageTool server is running on port `8081`;
-- Git is available;
-- Node.js 18 or newer and npm are available; and
-- CairnMark can start local Custom MCP services.
+- a helyi LanguageTool szerver fusson a `8081` porton;
+- a Git elérhető;
+- Node.js 18 vagy újabb, valamint npm elérhető; és
+- a CairnMark el tud indítani helyi Custom MCP services-t.
 
-Check Node.js and the local LanguageTool API in PowerShell:
+Ellenőrizze a Node.js-t és a helyi LanguageTool API-t PowerShellben:
 
 ```powershell
 node --version
@@ -48,15 +49,16 @@ $Body = @{
 Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8081/v2/check" -Body $Body
 ```
 
-The API test should return a JSON response containing a `matches` collection.
-A browser request to `http://127.0.0.1:8081/` returning “Missing arguments” is
-also normal: the root address is not an API operation.
+Az API tesztnek olyan JSON választ kell adnia vissza, amely `matches`
+gyűjteményt tartalmaz. Egy böngészős kérés a `http://127.0.0.1:8081/` címre,
+amely „Missing arguments” választ ad, szintén normális: a gyökércím nem API
+művelet.
 
 ---
 
-## 2. Install the MCP wrapper
+## 2. Az MCP wrapper telepítése
 
-Open PowerShell in the CairnMark repository root:
+Nyisson meg PowerShellt a CairnMark repó gyökerében:
 
 ```powershell
 $ProjectRoot = (Get-Location).Path
@@ -69,11 +71,11 @@ npm audit fix
 npm run build
 ```
 
-`npm audit fix` applies compatible dependency security updates. Do not run
-`npm audit fix --force` without reviewing and testing its breaking dependency
-changes.
+Az `npm audit fix` kompatibilis függőség-biztonsági frissítéseket hajt végre.
+Ne futtassa az `npm audit fix --force` parancsot anélkül, hogy áttekintené és
+tesztelné a függőségekben bekövetkező breaking változásokat.
 
-Confirm that the compiled stdio server and Node.js exist:
+Erősítse meg, hogy a lefordított stdio szerver és a Node.js is létezik:
 
 ```powershell
 $Node = (Get-Command node).Source
@@ -84,127 +86,137 @@ $Server
 Test-Path -LiteralPath $Server
 ```
 
-`Test-Path` must return `True`. Keep the printed absolute paths for the
-CairnMark setup.
+A `Test-Path` `True` értéket kell adjon vissza. Jegyezze fel a kiíratott
+abszolút útvonalakat a CairnMark beállításához.
 
 ---
 
-## 3. Add the Custom MCP service to CairnMark
+## 3. A Custom MCP service hozzáadása a CairnMarkhoz
 
-Open **Home → MCP settings → Add new custom MCP service** and enter:
+Nyissa meg a **Home → MCP settings → Add new custom MCP service** menüpontot,
+és adja meg a következőket:
 
-| Field | Value |
+| Mező | Érték |
 | --- | --- |
 | Name | `languagetool-mcp-server` |
 | Timeout (ms) | `60000` |
-| Command | Absolute path printed as `$Node` |
-| Args | JSON array containing the absolute `dist\index.js` path |
+| Command | A `$Node`ként kiíratott abszolút útvonal |
+| Args | JSON tömb, amely tartalmazza az abszolút `dist\index.js` útvonalat |
 
-Use the Name exactly as shown. CairnMark matches it to the committed
-`static/tool-setup-languagetool-mcp-server.json` setup schema.
+A Nevet pontosan úgy adja meg, ahogy szerepel. A CairnMark ezt
+illeszti hozzá a commitolt `static/tool-setup-languagetool-mcp-server.json`
+setup schema-hoz.
 
-Generate the Args value instead of typing escaped Windows backslashes:
+Állítsa elő az Args értéket, hogy ne kelljen tojásos Windows
+visszaperjeket gépelnie:
 
 ```powershell
 ConvertTo-Json -InputObject @($Server) -Compress
 ```
 
-Example only:
+Csak példa:
 
 ```json
 ["D:\\path\\to\\CairnMark\\mcp_tools\\languagetool-mcp-server\\dist\\index.js"]
 ```
 
-Leave endpoint, username, and password empty. The service communicates with
-CairnMark through stdio.
+Hagyja üresen a endpoint, username és password mezőket. A service a
+CairnMarkkal stdio felett kommunikál.
 
-Select **Add tool**. Tool discovery does not submit text to LanguageTool.
+Válassza a **Add tool** gombot. A tool felfedezése nem küld szöveget a
+LanguageTool-hoz.
 
 ---
 
-## 4. Save the local LanguageTool setup
+## 4. A helyi LanguageTool setup mentése
 
-After the Custom service appears, open its setup form and enter:
+Miután a Custom service megjelenik, nyissa meg a setup formját, és adja meg a
+következőket:
 
-| Setup field | Local value | Purpose |
+| Setup field | Helyi érték | Cél |
 | --- | --- | --- |
-| LanguageTool API base URL | `http://127.0.0.1:8081/v2` | Routes checks to the local LanguageTool API |
-| Maximum text length | `40000` | Limits the size of one check request |
+| LanguageTool API base URL | `http://127.0.0.1:8081/v2` | Az ellenőrzéseket a helyi LanguageTool API-hoz irányítja |
+| Maximum text length | `40000` | Korlátozza egy ellenőrzési kérés méretét |
 
-Select **Save** in the setup form. CairnMark stores these values for this MCP
-service. The schema maps `endpoint` and `character_limit` to
-`LANGUAGETOOL_URL` and `LANGUAGETOOL_CHAR_LIMIT` only when CairnMark launches
-the MCP process. No Windows user or system environment variables are required.
+Válassza a **Save** gombot a setup formban. A CairnMark elmenti ezeket az
+értékeket ehhez az MCP service-hez. A schema az `endpoint` és
+`character_limit` mezőket csak akkor képezi le a `LANGUAGETOOL_URL` és
+`LANGUAGETOOL_CHAR_LIMIT` értékekre, amikor a CairnMark elindítja az MCP
+folyamatot. Nem szükséges Windows user vagy rendszer environment variable.
 
-The local URL must include `/v2`. Without the saved local URL, the third-party
-wrapper defaults to an external LanguageTool endpoint.
+A helyi URL-nek tartalmaznia kell a `/v2` tagot. A mentett helyi URL nélkül a
+harmadik fél wrappere külső LanguageTool endpointot használ alapértelmezésként.
 
-After saving the service setup:
+A service setup mentése után:
 
-1. enable the Custom parent service;
-2. expand `languagetool-mcp-server`;
-3. enable the required LanguageTool subtools;
-4. select **Save**; and
-5. right-click the chat tool button, enable global tool use, and save again.
+1. engedélyezze a Custom parent service-t;
+2. bontsa ki a `languagetool-mcp-server` elemet;
+3. engedélyezze a szükséges LanguageTool subtools-t;
+4. válassza a **Save** gombot; és
+5. jobb kattintással kattintson a chat tool gombra, engedélyezze a global tool
+   use-t, majd mentse újra.
 
-Use **Status check** after starting or stopping the local LanguageTool server.
-Use **Refresh** only when the MCP wrapper adds, removes, or renames tools.
+Használja a **Status check** gombot a helyi LanguageTool szerver elindítása
+vagy leállítása után. A **Refresh** gombot csak akkor használja, amikor az MCP
+wrapper toolokat ad hozzá, távol el, vagy nevez át.
 
-The wrapper currently exposes these tools:
+A wrapper jelenleg a következő toolokat biztosítja:
 
-| Tool | Purpose |
+| Tool | Cél |
 | --- | --- |
-| `lt_check_text` | Full spelling, grammar, punctuation, and style matches |
-| `lt_check_text_summary` | Compact issue summary for longer text |
-| `lt_list_languages` | Languages supported by the connected server |
+| `lt_check_text` | Teljes helyesírási, nyelvtani, központozási és stílusbeli találatok |
+| `lt_check_text_summary` | Tömör hibafelsorolás hosszabb szöveghez |
+| `lt_list_languages` | A csatlakoztatott szerver által támogatott nyelvek |
 
 ---
 
-## 5. Test from chat
+## 5. Teszt chatből
 
-First verify discovery without sending a document:
+Először ellenőrizze a felfedezést dokumentum küldése nélkül:
 
 > Call `lt_list_languages`. Confirm whether `en-US`, `de-DE`, and `hu-HU` are
 > available from my local LanguageTool server.
 > 
 > <img src="./tools/langtool01.jpg" width="90%" alt="CairnMark chat workspace">
 
-Then test a short correction:
+Aztán teszteljen egy rövid javítást:
 
 > Use `lt_check_text` with language `en-US` to check: “This are a local test.”
 > Explain each issue and provide the corrected sentence.
 > 
 > <img src="./tools/langtool02.jpg" width="90%" alt="CairnMark chat workspace">
 
-German example:
+Német példa:
 
 > Use `lt_check_text` with language `de-DE` to check: “Das ist ein Tesst.”
 > Return the original sentence, the suggested changes, and a corrected version.
 > 
 > <img src="./tools/langtool03.jpg" width="90%" alt="CairnMark chat workspace">
 
-Longer document excerpt:
+Hosszabb dokumentumkivonat:
 
 > Use `lt_check_text_summary` with the document text below and language
 > `en-US`. Group the findings by spelling, grammar, punctuation, and style.
 
-Prefer an explicit language code. The local LanguageTool startup warning about
-fastText means automatic language detection is less reliable, but it does not
-affect checks made with a specified language.
+Részesen adjon meg nyelvkódot. A helyi LanguageTool indítási figyelmeztetése a
+fastText miatt az automatikus nyelvfelismerés kevésbé megbízható, de ez nem
+befolyásolja a megadott nyelvvel készített ellenőrzéseket.
 
-For a complete uploaded document, extract its text first and send manageable
-sections to LanguageTool. Review corrections before replacing the source;
-LanguageTool suggestions are diagnostics, not guaranteed edits.
+Teljesen feltöltött dokumentum esetén először nyerte ki a szöveget, majd
+küldjön kezelhető méretű részeket a LanguageTool-hoz. Tekintse át a
+javításokat, mielőtt kicseréli az eredeti szöveget; a LanguageTool
+javaslatai diagnosztikai elemek, nem garantált javítások.
 
-The wrapper preserves document structure by excluding fenced code blocks, GFM
-tables, HTML blocks, and Markdown syntax from prose checks. Check table-cell
-prose separately when it also needs language correction.
+A wrapper megőrzi a dokumentum szerkezetét, mert kizárja a keretezett kódblokkokat,
+a GFM táblázatokat, a HTML blokkokat és a Markdown szintaxist a szöveges
+ellenőrzésekből. A táblázatcellákban lévő szöveget ellenőrizze külön, ha ott
+szintén nyelvészeti javításra van szükség.
 
 ---
 
-## 6. Updating and troubleshooting
+## 6. Frissítés és hibaelhárítás
 
-Update the wrapper from its installation directory:
+Frissítse a wrapvert a telepítési könyvtárából:
 
 ```powershell
 Set-Location $McpRoot
@@ -213,36 +225,41 @@ npm install
 npm run build
 ```
 
-Then use **Refresh** in MCP settings and review the discovered tool names before
-enabling any new tools.
+Ezután használja a **Refresh** gombot az MCP settingsben, és tekintse át a
+felfedezett tool neveket, mielőtt bármely új toolt engedélyezne.
 
-Common failures:
+Gyakori hibák:
 
-- **`node` is not recognized:** install Node.js 18 or newer, reopen PowerShell,
-  and use the absolute path returned by `(Get-Command node).Source`.
-- **`dist\index.js` is missing:** run `npm install` and `npm run build` in the
-  cloned MCP directory.
-- **The MCP service is offline:** verify that Command is the absolute Node.js
-  path and Args is a valid one-line JSON array containing the absolute server
-  path.
-- **LanguageTool connection refused:** start the local LanguageTool server and
-  verify `http://127.0.0.1:8081/v2/check` with the PowerShell test above.
-- **Checks use the wrong server:** confirm the saved **LanguageTool API base
-  URL** includes `/v2`, save the service setup, and run **Status check** again.
-- **Automatic language detection is poor:** pass an explicit code such as
-  `en-US`, `de-DE`, or `hu-HU`.
-- **A language is unavailable:** call `lt_list_languages`; the MCP wrapper can
-  use only languages included in the connected LanguageTool installation.
-- **Large input fails:** split the text into sections below
-  `LANGUAGETOOL_CHAR_LIMIT`.
+- **a `node` parancs nem ismerhető fel:** telepítsen Node.js 18 vagy újabb
+  verziót, nyisson meg újra PowerShellt, és használja a
+  `(Get-Command node).Source` által visszaadott abszolút útvonalat.
+- **a `dist\index.js` hiányzik:** futtassa az `npm install` és `npm run build`
+  parancsokat a klónozott MCP könyvtárban.
+- **az MCP service offline:** ellenőrizze, hogy a Command a Node.js abszolút
+  útvonala-e, és hogy az Args egy érvényes, egy soros JSON tömb-e, amely
+  tartalmazza az abszolút szerverútvonalat.
+- **a LanguageTool connection refused:** indítsa el a helyi LanguageTool
+  szervert, és ellenőrizze a `http://127.0.0.1:8081/v2/check` címet a fenti
+  PowerShell tesztel.
+- **az ellenőrzések rossz szervert használnak:** győződjön meg róla, hogy a
+  mentett **LanguageTool API base URL** tartalmazza a `/v2` tagot, mentse a
+  service setupot, és futtassa újra a **Status check** gombot.
+- **az automatikus nyelvfelismerés gyenge:** adjon meg explicit kódot, például
+  `en-US`, `de-DE` vagy `hu-HU`.
+- **egy nyelv nem érhető el:** hívja meg a `lt_list_languages` toolt; az MCP
+  wrapper csak azokat a nyelveket használhatja, amelyek a csatlakoztatott
+  LanguageTool telepítésben szerepelnek.
+- **a nagy bemenet nem sikerül:** ossza a szöveget a `LANGUAGETOOL_CHAR_LIMIT`
+  alatti részekre.
 
-Do not commit these machine-specific locations:
+Ne commitolja ezeket a gépspecifikus helyeket:
 
-| Location | Reason |
+| Hely | Ok |
 | --- | --- |
-| `mcp_tools/languagetool-mcp-server/` | Downloaded Node package, dependencies, and build output |
-| `services/mcp.json` | Machine-specific absolute commands and arguments |
-| `instance/tools.db` | Local switches and cached MCP discovery data |
+| `mcp_tools/languagetool-mcp-server/` | Letöltött Node csomag, függőségek és build output |
+| `services/mcp.json` | Gépspecifikus abszolút parancsok és argumentumok |
+| `instance/tools.db` | Helyi kapcsolók és gyorsított MCP felfedezési adatok |
 
-For global switches, automatic tool scope, execution limits, and refresh
-behavior, return to **[MCP tool handling](./mcp-tools.md)**.
+A global kapcsolókhoz, az automatikus tool scope-hoz, a futtatási
+korlátozásokhoz és a refresh viselkedéshez térjen vissza ide:
+**[MCP tool handling](./mcp-tools.md)**.

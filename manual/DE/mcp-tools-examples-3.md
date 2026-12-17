@@ -1,53 +1,59 @@
-# Custom MCP tool example: Time
+# Beispiel für ein benutzerdefiniertes MCP-Tool: Time
 
 ---
 
-<a href="../mcp-tools-examples-3.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="mcp-tools-examples-3.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="mcp-tools-examples-3.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/mcp-tools-examples-3.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
-This guide installs and configures the official
+Dieser Leitfaden installiert und konfiguriert den offiziellen
 [Time MCP Server](https://github.com/modelcontextprotocol/servers/tree/main/src/time)
-directly in CairnMark. It provides the current time in an IANA timezone and
-converts a time between two IANA timezones. It requires no API key or external
-account, and its two-tool interface has a small prompt cost.
+direkt in CairnMark. Er liefert die aktuelle Uhrzeit in einer IANA-Zeitzone und
+rechnet eine Zeit zwischen zwei IANA-Zeitonen um. Dafür sind kein API-Key und
+kein externes Konto erforderlich, und seine Zwei-Tool-Schnittstelle verursacht
+nur geringe Prompt-Kosten.
 
-This is a **Custom** CairnMark service. The instructions do not add it to
-OpenCode or llama.cpp. Its setup schema is committed to the repository, but
-the uv cache, private `services/mcp.json`, and `instance/tools.db` records are
-local data and must be recreated after a fresh clone.
+Dies ist ein **benutzerdefinierter** CairnMark-Dienst. Die Anleitung fügt ihn
+nicht OpenCode oder llama.cpp hinzu. Sein Setup-Schema ist im Repository
+eingebunden, aber der uv-Cache, die private `services/mcp.json` und die
+Einträge in `instance/tools.db` sind lokale Daten und müssen nach einem frischen
+Clone neu erstellt werden.
 
 ---
 
-## 1. Prepare CairnMark
+## 1. CairnMark vorbereiten
 
-Complete the normal CairnMark installation first. Open PowerShell in the
-repository root and keep the absolute project path for the commands below:
+Schließen Sie zuerst die reguläre CairnMark-Installation ab. Öffnen Sie
+PowerShell im Repository-Stammverzeichnis und behalten Sie den absoluten
+Projektpfad für die folgenden Befehle bei:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Open **Home**, select the tool icon below the chat input, and use **Add new
-custom MCP service**. After the service is accepted:
+Öffnen Sie **Home**, wählen Sie das Tool-Symbol unterhalb der Chat-Eingabe und
+verwenden Sie **Add new custom MCP service**. Nachdem der Dienst angenommen
+wurde:
 
-1. enable its Custom parent switch;
-2. expand it and enable `get_current_time` and `convert_time`;
-3. select **Save** in MCP settings; and
-4. right-click the tool icon, enable global tool use, and save.
+1. aktivieren Sie dessen Custom-Eltern-Schalter;
+2. klappen Sie ihn aus und aktivieren Sie `get_current_time` und `convert_time`;
+3. wählen Sie **Save** in den MCP-Einstellungen; und
+4. klicken Sie mit der rechten Maustaste auf das Tool-Symbol, aktivieren Sie die
+   globale Tool-Nutzung und speichern Sie.
 
-Always use an absolute executable path and a valid JSON array in **Args**.
+Verwenden Sie in **Args** immer einen absoluten ausführbaren Pfad und ein
+gültiges JSON-Array.
 
 ---
 
-## 2. Install Python and uv
+## 2. Python und uv installieren
 
-The Time server uses Python and the `uvx` runner supplied by uv. Check the
-current installations:
+Der Time-Server verwendet Python und den von uv bereitgestellten `uvx`-Runner.
+Prüfen Sie die vorhandenen Installationen:
 
 ```powershell
 py --version
@@ -55,14 +61,15 @@ uv --version
 uvx --version
 ```
 
-If uv or uvx is missing, install uv with Windows Package Manager:
+Fehlt uv oder uvx, installieren Sie uv mit dem Windows Package Manager:
 
 ```powershell
 winget install --id=astral-sh.uv -e
 ```
 
-Close and reopen PowerShell after installation, return to the repository root,
-and recreate `$ProjectRoot`. Then locate the absolute runner path:
+Schließen Sie PowerShell nach der Installation und öffnen Sie es erneut,
+kehren Sie zum Repository-Stammverzeichnis zurück und erstellen Sie
+`$ProjectRoot` neu. Ermitteln Sie dann den absoluten Pfad des Runners:
 
 ```powershell
 $Uvx = (Get-Command uvx).Source
@@ -71,10 +78,10 @@ $Uvx
 
 ---
 
-## 3. Prepare the application-local Time server
+## 3. Den anwendungslokalen Time-Server vorbereiten
 
-Create the local package cache under `mcp_tools/time` and pre-download the
-server:
+Erstellen Sie den lokalen Paketcache unter `mcp_tools/time` und laden Sie den
+Server vorab herunter:
 
 ```powershell
 $TimeCache = Join-Path $ProjectRoot "mcp_tools\time\cache"
@@ -83,11 +90,13 @@ New-Item -ItemType Directory -Path $TimeCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $TimeCache "mcp-server-time" --local-timezone=Europe/Budapest
 ```
 
-The last command starts the stdio MCP server and waits for a client. After the
-download finishes and the server starts, press `Ctrl+C`. This is expected and
-does not remove the cached installation.
+Der letzte Befehl startet den stdio-MCP-Server und wartet auf einen Client.
+Sobald der Download abgeschlossen ist und der Server startet, drücken Sie
+`Ctrl+C`. Das ist erwartet und entfernt die zwischengespeicherte Installation
+nicht.
 
-Print the exact one-line JSON value required by CairnMark's **Args** field:
+Geben Sie den exakten einzeiligen JSON-Wert aus, den das Feld **Args** von
+CairnMark erfordert:
 
 ```powershell
 ConvertTo-Json -InputObject @(
@@ -99,131 +108,142 @@ ConvertTo-Json -InputObject @(
 ) -Compress
 ```
 
-Copy the complete output line, including the opening and closing square
-brackets. Do not enter `$TimeArgs`, `$TimeCache`, or any other PowerShell
-variable name in CairnMark. The form accepts only a JSON array of strings.
+Kopieren Sie die komplette Ausgabeseile, einschließlich der öffnenden und
+schließenden eckigen Klammern. Geben Sie in CairnMark weder `$TimeArgs`,
+`$TimeCache` noch irgendeinen anderen PowerShell-Variablennamen ein. Das Formular
+akzeptiert nur ein JSON-Array aus Zeichenketten.
 
-For example, if CairnMark is installed at
-`E:\!Works\AI\!Applications\ClairnMark`, paste this into **Args**:
+Wenn CairnMark beispielsweise unter
+`E:\!Works\AI\!Applications\ClairnMark` installiert ist, fügen Sie Folgendes in
+**Args** ein:
 
 ```json
 ["--offline","--isolated","--cache-dir","E:/!Works/AI/!Applications/ClairnMark/mcp_tools/time/cache","mcp-server-time"]
 ```
 
-Forward slashes are intentional in the example and avoid JSON escaping for
-Windows backslashes. The generated PowerShell output may instead contain
-escaped backslashes; that output is also valid JSON.
+Die Schrägstriche sind im Beispiel beabsichtigt und vermeiden das JSON-Escaping
+von Windows-Rückwärtsstrichen. Die generierte PowerShell-Ausgabe kann stattdessen
+geescapte Rückwärtsstriche enthalten; auch diese Ausgabe ist gültiges JSON.
 
-No command in this guide installs the server into CairnMark's main virtual
-environment. The package and its environment remain in `mcp_tools/time/cache`.
+Kein Befehl in diesem Leitfaden installiert den Server in das Hauptvirtuelle
+Environment von CairnMark. Das Paket und sein Environment verbleiben in
+`mcp_tools/time/cache`.
 
 ---
 
-## 4. Add the Custom service
+## 4. Den Custom-Dienst hinzufügen
 
-Use these values:
+Verwenden Sie diese Werte:
 
-| Field | Value |
+| Feld | Wert |
 | --- | --- |
 | Name | `Time` |
 | Timeout (ms) | `30000` |
-| Command | Value printed as `$Uvx` |
-| Args | Complete one-line JSON printed by the command in section 3 |
+| Command | Als `$Uvx` ausgegebener Wert |
+| Args | Vollständiges einzeiliges JSON, das der Befehl in Abschnitt 3 ausgibt |
 
-Leave endpoint, username, and password empty. The `--offline` argument makes
-normal CairnMark launches use the application-local cache instead of checking
-PyPI each time.
+Lassen Sie Endpunkt, Benutzername und Passwort leer. Das Argument `--offline`
+sorgt dafür, dass normale CairnMark-Starts den anwendungslokalen Cache
+verwenden, anstatt jedes Mal PyPI zu prüfen.
 
-Do not add `--local-timezone` to **Args**. After entering the name `Time`, use
-the **Local IANA timezone** dropdown that appears below the connection fields.
+Fügen Sie `--local-timezone` nicht zu **Args** hinzu. Verwenden Sie nach der
+Eingabe des Namens `Time` das Dropdown **Local IANA timezone**, das unterhalb
+der Verbindungsfelder erscheint.
 
-The committed `static/tool-setup-time.json` schema provides the **Local IANA
-timezone** setting and defaults it to `Europe/Budapest`. CairnMark appends the
-saved option and value when starting the server, equivalent to
-`--local-timezone=Europe/Budapest`.
-Use an IANA timezone name such as `Europe/Budapest`, `America/New_York`, or
-`Asia/Tokyo`, not an abbreviation such as `CET` or `EST`.
+Das eingebundene Schema `static/tool-setup-time.json` stellt die Einstellung
+**Local IANA timezone** bereit und legt standardmäßig `Europe/Budapest` fest.
+CairnMark hängt die gespeicherte Option und den Wert beim Starten des Servers
+an, equivalent zu `--local-timezone=Europe/Budapest`.
+Verwenden Sie einen IANA-Zeitonen-Namen wie `Europe/Budapest`,
+`America/New_York` oder `Asia/Tokyo`, keine Abkürzung wie `CET` oder `EST`.
 
-The local timezone defines what an unqualified “now” means. Requests may still
-ask `get_current_time` for any valid IANA timezone.
+Die lokale Zeitzone legt fest, was ein nicht qualifiziertes „now" bedeutet.
+Anfragen können weiterhin `get_current_time` für jede gültige IANA-Zeitzone
+abfragen.
 
 ---
 
-## 5. Test prompts
+## 5. Test-Prompts
 
-Current-time test:
+Test der aktuellen Zeit:
 
 > Get the current time in `Europe/Budapest` and `America/New_York`. Show both ISO timestamps,
 > their UTC offsets, whether daylight saving time is active, and list the exact
 > tools you called.
 > 
-> <img src="../tools/tool-time-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-time-01.jpg" width="90%" alt="CairnMark chat workspace">
 
-Conversion test:
+Test der Umrechnung:
 
 > Convert 09:30 from `Europe/Budapest` to `America/New_York`. Report the source time, converted time, and time
 > difference. List the exact tool called.
 > 
-> <img src="../tools/tool-time-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-time-02.jpg" width="90%" alt="CairnMark chat workspace">
 
-Local-timezone test:
+Test der lokalen Zeitzone:
 
 > What time is it now in the configured local
 > timezone? State the timezone name, ISO timestamp, UTC offset, and whether
 > daylight saving time is active.
 > 
-> <img src="../tools/tool-time-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-time-03.jpg" width="90%" alt="CairnMark chat workspace">
 
-Change **Local IANA timezone** to `America/New_York`, save the service, and run
-the local-timezone test again. The returned local timezone should change
-without editing the base **Args** field.
-
----
-
-## 6. Troubleshooting
-
-- `spawn ... ENOENT` usually means **Command** is not the absolute path printed
-  as `$Uvx`.
-- **Args must be a JSON array of strings** means the field contains a
-  PowerShell variable, command, plain path, or malformed JSON. Paste the full
-  one-line array printed in section 3. Every item must use double quotes.
-- An offline uv error means the cache is incomplete. Remove `--offline`
-  temporarily, start the service once successfully, then restore it. The
-  temporary online **Args** value begins with `"--isolated"` instead.
-- A timezone error usually means the setup value is not a valid IANA timezone
-  name. Use names such as `Europe/Budapest`, not display names or abbreviations.
-- Timezone offsets can change with daylight-saving rules. Use the tool result
-  instead of assuming a fixed difference between two locations.
+Ändern Sie **Local IANA timezone** in `America/New_York`, speichern Sie den
+Dienst und führen Sie den Test der lokalen Zeitzone erneut aus. Die zurückgegebene
+lokale Zeitzone sollte sich ändern, ohne dass das Basisfeld **Args** bearbeitet
+wird.
 
 ---
 
-## 7. Updating or removing the local installation
+## 6. Fehlerbehebung
 
-Refresh the cache by rerunning the online command with `--refresh`, then press
-`Ctrl+C` after startup:
+- `spawn ... ENOENT` bedeutet in der Regel, dass **Command** nicht der absolute
+  Pfad ist, der als `$Uvx` ausgegeben wird.
+- **Args must be a JSON array of strings** bedeutet, dass das Feld eine
+  PowerShell-Variable, einen Befehl, einen reinen Pfad oder fehlerhaftes JSON
+  enthält. Fügen Sie das vollständige einzeilige Array aus Abschnitt 3 ein.
+  Jedes Element muss doppelte Anführungszeichen verwenden.
+- Ein Offline-uv-Fehler bedeutet, dass der Cache unvollständig ist. Entfernen
+  Sie `--offline` vorübergehend, starten Sie den Dienst einmal erfolgreich und
+  stellen Sie ihn dann wieder her. Der vorübergehende Online-Wert für **Args**
+  beginnt stattdessen mit `"--isolated"`.
+- Ein Zeitzonenfehler bedeutet in der Regel, dass der Setup-Wert kein gültiger
+  IANA-Zeitonen-Name ist. Verwenden Sie Namen wie `Europe/Budapest` und keine
+  Anzeigenamen oder Abkürzungen.
+- Zeitzonen-Verschiebungen können sich mit den rules für die Sommerzeit ändern.
+  Verwenden Sie das Tool-Ergebnis, anstatt eine feste Differenz zwischen zwei
+  Orten anzunehmen.
+
+---
+
+## 7. Die lokale Installation aktualisieren oder entfernen
+
+Aktualisieren Sie den Cache, indem Sie den Online-Befehl mit `--refresh` erneut
+ausführen und dann nach dem Start `Ctrl+C` drücken:
 
 ```powershell
 & $Uvx --refresh --isolated --cache-dir $TimeCache "mcp-server-time" --local-timezone=Europe/Budapest
 ```
 
-After an update, open MCP settings and select **Refresh**. Review the tool list
-before enabling newly added or renamed tools.
+Öffnen Sie nach einem Update die MCP-Einstellungen und wählen Sie **Refresh**.
+Prüfen Sie die Tool-Liste, bevor Sie neu hinzugefügte oder umbenannte Tools
+aktivieren.
 
-Commit the reusable integration files:
+Binden Sie die wiederverwendbaren Integrationsdateien ein:
 
 - `static/tool-setup-time.json`;
-- this manual page; and
-- its README links.
+- diese Handbuchseite; und
+- ihre README-Links.
 
-Do not commit the recreated runtime data:
+Binden Sie die neu erstellten Laufzeitdaten nicht ein:
 
-| Location | Reason |
+| Speicherort | Grund |
 | --- | --- |
-| `mcp_tools/time/cache/` | Downloaded uv packages and environments |
-| `services/mcp.json` | Machine-specific absolute commands and arguments |
-| `instance/tools.db` | Local switches, cached definitions, and settings |
+| `mcp_tools/time/cache/` | Geladene uv-Pakete und Environments |
+| `services/mcp.json` | Rechner-spezifische absolute Befehle und Argumente |
+| `instance/tools.db` | Lokale Schalter, zwischengespeicherte Definitionen und Einstellungen |
 
-For global switches, execution limits, service status, refresh behavior, and
-general troubleshooting, return to **[MCP tool handling](./mcp-tools.md)**.
-The Wikipedia and Yahoo Finance examples remain in
+Zu globalen Schaltern, Ausführungslimits, Dienststatus, Aktualisierungsverhalten
+und allgemeiner Fehlerbehebung kehren Sie zu **[MCP tool handling](./mcp-tools.md)**
+zurück. Die Beispiele für Wikipedia und Yahoo Finance finden Sie weiterhin unter
 **[Custom MCP tool examples 2](./mcp-tools-examples-2.md)**.

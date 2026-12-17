@@ -1,81 +1,83 @@
-# MinerU MCP installation and test examples
+# MinerU MCP – Installation und Testszenarien
 
 ---
 
-<a href="../mcp-tools-examples-mineru.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="mcp-tools-examples-mineru.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="mcp-tools-examples-mineru.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
-This guide prepares four MinerU MCP choices for CairnMark:
+Dieser Leitfaden bereitet vier MinerU-MCP-Optionen für CairnMark vor:
 
-1. `mineru-selfhosted-mcp`, a bridge to a MinerU API that you control;
-2. `mineru-mcp`, the older community package with local and cloud modes;
-3. `mineru-open-mcp`, MinerU's official cloud MCP service; and
-4. `mineru-fastmcp-wrapper`, a small local wrapper for a compatible synchronous
-   MinerU endpoint.
+1. `mineru-selfhosted-mcp`, eine Brücke zu einer MinerU-API, die Sie selbst
+   betreiben;
+2. `mineru-mcp`, das ältere Community-Paket mit lokalen und Cloud-Modi;
+3. `mineru-open-mcp`, MinerUs offizieller Cloud-MCP-Dienst; und
+4. `mineru-fastmcp-wrapper`, ein kleiner lokaler Wrapper für einen kompatiblen
+   synchronen MinerU-Endpunkt.
 
-The commands below are instructions only. CairnMark does not install these
-packages automatically, and the repository does not contain downloaded MCP
-packages, private service declarations, tokens, or generated documents.
+Die folgenden Befehle sind reine Anweisungen. CairnMark installiert diese Pakete
+nicht automatisch, und das Repository enthält keine heruntergeladenen MCP-Pakete,
+keine privaten Service-Deklarationen, Token oder generierten Dokumente.
 
-The current package descriptions are available on PyPI for
+Die aktuellen Paketbeschreibungen finden Sie auf PyPI unter
 [`mineru-selfhosted-mcp`](https://pypi.org/project/mineru-selfhosted-mcp/),
-[`mineru-mcp`](https://pypi.org/project/mineru-mcp/), and
-[`mineru-open-mcp`](https://pypi.org/project/mineru-open-mcp/). MinerU's current
-self-hosted API is documented in the
-[official MinerU repository](https://github.com/opendatalab/MinerU).
+[`mineru-mcp`](https://pypi.org/project/mineru-mcp/) und
+[`mineru-open-mcp`](https://pypi.org/project/mineru-open-mcp/). Die aktuelle
+selbst gehostete MinerU-API ist im
+[offiziellen MinerU-Repository](https://github.com/opendatalab/MinerU)
+dokumentiert.
 
-> **Document privacy:** `mineru-open-mcp` sends documents to MinerU's cloud.
-> `mineru-selfhosted-mcp`, `mineru-mcp` in local mode, and the wrapper send
-> documents to the exact API address saved in their CairnMark setup fields.
-> Verify that address before enabling a service.
+> **Dokumentvertraulichkeit:** `mineru-open-mcp` sendet Dokumente an MinerUs
+> Cloud. `mineru-selfhosted-mcp`, `mineru-mcp` im lokalen Modus und der Wrapper
+> senden Dokumente an genau die API-Adresse, die in den CairnMark-Einstellungsfeldern
+> hinterlegt ist. Überprüfen Sie diese Adresse, bevor Sie einen Dienst aktivieren.
 
-## Benefits and quick comparison
+## Vorteile und schneller Vergleich
 
-The four MCP options make MinerU callable by the chat assistant instead of
-requiring a separate manual upload-and-copy workflow:
+Die vier MCP-Optionen ermöglichen es dem Chat-Assistenten, MinerU aufzurufen,
+anstatt einen separaten manuellen Hochladen-und-Kopieren-Ablauf zu benötigen:
 
-- `mineru-selfhosted-mcp` provides the broadest automation for a current
-  self-hosted MinerU API, including health, parsing, staged uploads, libraries,
-  and maintenance tools.
-- `mineru-mcp` provides a small two-tool interface for older compatible MinerU
-  APIs and includes OCR-language discovery.
-- `mineru-open-mcp` provides official cloud parsing without operating a local
-  MinerU server and is convenient for non-confidential test documents.
-- `mineru-fastmcp-wrapper` is minimal and easy to audit or customize when the
-  local API has a simple synchronous parse route.
+- `mineru-selfhosted-mcp` bietet die umfassendste Automatisierung für eine aktuelle
+  selbst gehostete MinerU-API, einschließlich Health-, Parsing-, gestufter
+  Upload-, Bibliotheks- und Wartungstools.
+- `mineru-mcp` bietet eine kleine Zwei-Tool-Schnittstelle für ältere kompatible
+  MinerU-APIs und enthält eine OCR-Spracherkennung.
+- `mineru-open-mcp` bietet offizielles Cloud-Parsing ohne Betrieb eines lokalen
+  MinerU-Servers und ist praktisch für nicht vertrauliche Testdokumente.
+- `mineru-fastmcp-wrapper` ist minimal und leicht zu prüfen oder anzupassen, wenn
+  die lokale API einen einfachen synchronen Parsing-Endpunkt bietet.
 
-| Option | Processing location | Main benefit | Compatible API | Best use | Main limitation |
+| Option | Verarbeitungsort | Hauptvorteil | Kompatible API | Bester Einsatz | Hauptbegrenzung |
 | --- | --- | --- | --- | --- | --- |
-| `mineru-selfhosted-mcp` | Your local or remote self-hosted server | Most complete tool set and best automation | Current task-based MinerU APIs such as `/v1/tasks` | Repeated private-document workflows controlled from chat | More tools and configuration than a simple upload requires |
-| `mineru-mcp` | Local API in local mode; cloud in remote mode | Simple parsing plus OCR-language discovery | Legacy local APIs exposing `/file_parse` | Testing an older compatible MinerU deployment | Version 1.0.0 needs dependency and stdio workarounds and does not parse through MinerU 4.1.7 |
-| `mineru-open-mcp` | MinerU cloud | Official service with no local MinerU server to maintain | MinerU cloud API | Quick tests with public or non-confidential files | Documents leave the machine; Flash mode has file and output limits |
-| `mineru-fastmcp-wrapper` | Your configured MinerU server | Small, auditable code with one focused tool | Synchronous `/file_parse` or `/v1/file_parse` | A custom or legacy API with a known response format | Must be adapted for task-based APIs and different response formats |
-| Local MinerU without MCP | Your local MinerU server | Fewest components, dependencies, and protocol layers | Whatever the local upload client directly supports | One-off uploads when you only need the converted document | The assistant cannot initiate parsing, select tools, check status, or automate follow-up steps |
+| `mineru-selfhosted-mcp` | Ihr lokaler oder remote selbst gehosteter Server | Vollständigstes Tool-Set und beste Automatisierung | Aktuelle task-basierte MinerU-APIs wie `/v1/tasks` | Wiederkehrende Workflows mit privaten Dokumenten, gesteuert aus dem Chat | Mehr Tools und Konfiguration, als ein einfacher Upload erfordert |
+| `mineru-mcp` | Lokale API im lokalen Modus; Cloud im Remote-Modus | Einfaches Parsing plus OCR-Spracherkennung | Legacy-Lokale APIs, die `/file_parse` bereitstellen | Testen einer älteren kompatiblen MinerU-Bereitstellung | Version 1.0.0 benötigt Workarounds für Abhängigkeiten und stdio und parst nicht über MinerU 4.1.7 |
+| `mineru-open-mcp` | MinerU-Cloud | Offizieller Dienst ohne lokalen MinerU-Server, der gewartet werden muss | MinerU-Cloud-API | Schnelle Tests mit öffentlichen oder nicht vertraulichen Dateien | Dokumente verlassen den Rechner; der Flash-Modus hat Datei- und Ausgabegrenzen |
+| `mineru-fastmcp-wrapper` | Ihr konfigurierter MinerU-Server | Kleiner, prüfbarer Code mit einem fokussierten Tool | Synchroner `/file_parse` oder `/v1/file_parse` | Eine benutzerdefinierte oder Legacy-API mit bekanntem Antwortformat | Muss für task-basierte APIs und andere Antwortformate angepasst werden |
+| Lokales MinerU ohne MCP | Ihr lokaler MinerU-Server | Am wenigsten Komponenten, Abhängigkeiten und Protokollebenen | Was der lokale Upload-Client direkt unterstützt | Einmalige Uploads, wenn Sie nur das konvertierte Dokument benötigen | Der Assistent kann kein Parsing starten, keine Tools auswählen, keinen Status prüfen und keine Folgeschritte automatisieren |
 
-For a single uploaded document, direct local MinerU without MCP is usually the
-better choice: it starts faster, has fewer failure points, avoids MCP tool
-selection and context overhead, and exposes API errors more directly. Use MCP
-when the assistant should repeatedly choose documents, launch parsing, inspect
-health, process several files, or continue automatically with the returned
-Markdown. For MinerU 4.1.7, prefer `mineru-selfhosted-mcp` when those automated
-capabilities are needed.
+Für ein einzelnes hochgeladenes Dokument ist direktes lokales MinerU ohne MCP
+meist die bessere Wahl: Es startet schneller, hat weniger Fehlerquellen, vermeidet
+MCP-Toolauswahl und Kontext-Overhead und zeigt API-Fehler direkter an. Verwenden
+Sie MCP, wenn der Assistent wiederholt Dokumente auswählen, Parsing starten, den
+Health-Status prüfen, mehrere Dateien verarbeiten oder automatisch mit dem
+zurückgegebenen Markdown fortfahren soll. Für MinerU 4.1.7 ist `mineru-selfhosted-mcp`
+zu bevorzugen, wenn diese Automatisierungsfunktionen benötigt werden.
 
 ---
 
-## 1. Prepare PowerShell and uv
+## 1. PowerShell und uv vorbereiten
 
-Open PowerShell in the CairnMark repository root:
+Öffnen Sie PowerShell im Stammverzeichnis des CairnMark-Repositorys:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Check Python and uv:
+Prüfen Sie Python und uv:
 
 ```powershell
 py --version
@@ -83,14 +85,15 @@ uv --version
 uvx --version
 ```
 
-If uv is missing, install it, reopen PowerShell, and recreate `$ProjectRoot`:
+Wenn uv fehlt, installieren Sie es, öffnen Sie PowerShell neu und erstellen Sie
+`$ProjectRoot` erneut:
 
 ```powershell
 winget install --id=astral-sh.uv -e
 ```
 
-Record absolute executable paths. CairnMark's **Command** field should always
-use an absolute path:
+Notieren Sie absolute ausführbare Pfade. Das Feld **Command** in CairnMark sollte
+immer einen absoluten Pfad verwenden:
 
 ```powershell
 $Uvx = (Get-Command uvx).Source
@@ -99,20 +102,22 @@ $Uvx
 $Python
 ```
 
-In CairnMark, open **Home → MCP settings → Add new custom MCP service**. Enter
-the service name exactly as shown in this guide. The exact name selects its
-committed `static/tool-setup-*.json` setup panel. After saving a new service,
-refresh its tools, enable the required subtools, and save MCP settings.
+Öffnen Sie in CairnMark **Home → MCP settings → Add new custom MCP service**.
+Geben Sie den Dienstnamen genau wie in diesem Leitfaden angegeben ein. Der
+exakte Name wählt das zugehörige eingecheckte Einstellungsfeld
+`static/tool-setup-*.json` aus. Aktualisieren Sie nach dem Speichern eines neuen
+Diensts die Tools, aktivieren Sie die erforderlichen Subtools und speichern Sie
+die MCP-Einstellungen.
 
 ---
 
-## 2. Self-hosted bridge: `mineru-selfhosted-mcp`
+## 2. Selbst gehostete Brücke: `mineru-selfhosted-mcp`
 
-This is the recommended option when the MinerU API runs on your machine or on
-a server that you control. The current package exposes health, document,
-directory, staged-upload, OCR-language, and cleanup tools.
+Dies ist die empfohlene Option, wenn die MinerU-API auf Ihrem Rechner oder auf
+einem Server läuft, den Sie kontrollieren. Das aktuelle Paket stellt Health-,
+Dokument-, Verzeichnis-, gestufte Upload-, OCR-Sprach- und Cleanup-Tools bereit.
 
-### Prepare the uv cache
+### uv-Cache vorbereiten
 
 ```powershell
 $SelfHostedCache = Join-Path $ProjectRoot "mcp_tools\mineru-selfhosted-mcp\cache"
@@ -121,8 +126,8 @@ New-Item -ItemType Directory -Path $SelfHostedCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $SelfHostedCache "mineru-selfhosted-mcp"
 ```
 
-After the package downloads and the stdio server starts, press `Ctrl+C`. Print
-the offline Args value:
+Nachdem das Paket heruntergeladen wurde und der stdio-Server startet, drücken
+Sie `Ctrl+C`. Geben Sie den Offline-Args-Wert aus:
 
 ```powershell
 ConvertTo-Json -InputObject @(
@@ -134,68 +139,70 @@ ConvertTo-Json -InputObject @(
 ) -Compress
 ```
 
-### CairnMark service values
+### CairnMark-Service-Werte
 
-| Field | Value |
+| Feld | Wert |
 | --- | --- |
 | Name | `mineru-selfhosted-mcp` |
 | Timeout (ms) | `1800000` |
-| Command | Absolute path printed as `$Uvx` |
-| Args | Complete one-line JSON printed above |
+| Command | Absoluter Pfad, ausgegeben als `$Uvx` |
+| Args | Vollständiges einzeiliges JSON, oben ausgegeben |
 
-The setup panel supplies these process environment values:
+Das Einstellungsfeld liefert diese Prozess-Umgebungsvariablen:
 
-| Setup field | Local test value | Remote self-hosted test value |
+| Einstellungsfeld | Lokaler Testwert | Remote-Testwert für selbst gehosteten Betrieb |
 | --- | --- | --- |
 | MinerU API base URL | `http://127.0.0.1:8000` | `http://YOUR-SERVER:8000` |
-| MinerU API key (current releases) | Empty unless required | Server token if required |
-| MinerU API token (legacy releases) | Empty | Only for a release that documents `MINERU_API_TOKEN` |
+| MinerU API key (aktuelle Releases) | Leer, sofern nicht erforderlich | Server-Token, sofern erforderlich |
+| MinerU API token (Legacy-Releases) | Leer | Nur für ein Release, das `MINERU_API_TOKEN` dokumentiert |
 | API timeout (seconds) | `1800` | `1800` |
-| Inherit proxy environment | Off | Off unless the bridge must use a configured proxy |
-| Log directory | Optional local absolute path | Optional local absolute path |
-| Published download directory | Empty for local stdio | Set only for hosted HTTP mode |
-| Published download base URL | Empty for local stdio | Public download URL for hosted HTTP mode |
+| Inherit proxy environment | Aus | Aus, sofern die Brücke keinen konfigurierten Proxy verwenden muss |
+| Log directory | Optionaler lokaler absoluter Pfad | Optionaler lokaler absoluter Pfad |
+| Published download directory | Leer für lokalen stdio | Nur für den gehosteten HTTP-Modus setzen |
+| Published download base URL | Leer für lokalen stdio | Öffentliche Download-URL für den gehosteten HTTP-Modus |
 | Temporary ZIP lifetime | `10800` | `10800` |
-| MCP transport | `stdio` | `stdio` when CairnMark launches the bridge |
-| HTTP bind host / port | Leave defaults | Used only when separately hosting the MCP server |
-| Staged upload directory | Optional | Server-side directory in hosted HTTP mode |
+| MCP transport | `stdio` | `stdio`, wenn CairnMark die Brücke startet |
+| HTTP bind host / port | Standardswerte belassen | Wird nur verwendet, wenn der MCP-Server separat gehostet wird |
+| Staged upload directory | Optional | Serverseitiges Verzeichnis im gehosteten HTTP-Modus |
 
-**Always set MinerU API base URL explicitly.** Some published releases default
-to an external IP address. Never rely on that default: an omitted address can
-send documents to a server you do not control. Current releases document
-`MINERU_API_KEY`; older releases used `MINERU_API_TOKEN`. Set only the field
-supported by the installed release.
+**Setzen Sie MinerU API base URL immer explizit.** Manche veröffentlichten
+Releases verwenden standardmäßig eine externe IP-Adresse. Verlassen Sie sich
+niemals auf diesen Standardwert: Eine weggelassene Adresse kann Dokumente an
+einen Server senden, den Sie nicht kontrollieren. Aktuelle Releases dokumentieren
+`MINERU_API_KEY`; ältere Releases verwendeten `MINERU_API_TOKEN`. Setzen Sie nur
+das Feld, das vom installierten Release unterstützt wird.
 
-For remote testing, first verify the remote API yourself without uploading a
-document:
+Für Remote-Tests überprüfen Sie zunächst selbst die Remote-API, ohne ein Dokument
+hochzuladen:
 
 ```powershell
 Invoke-RestMethod "http://YOUR-SERVER:8000/v1/health"
 ```
 
-Prefer a VPN, SSH tunnel, or HTTPS reverse proxy. Do not expose an unauthenticated
-MinerU API directly to the public internet.
+Bevorzugen Sie ein VPN, einen SSH-Tunnel oder einen HTTPS-Reverse-Proxy. Machen
+Sie eine nicht authentifizierte MinerU-API nicht direkt dem öffentlichen Internet
+zugänglich.
 
-### Test prompts
+### Test-Prompts
 
-Health-only test:
+Nur Health-Test:
 
 > Call `mineru_health`. Report the configured API address, response status, and
 > service version or capabilities. Do not upload or parse a document.
 
-Local parsing test:
+Lokaler Parsing-Test:
 
 > Parse the local document at `C:/absolute/path/test.pdf`. Return Markdown,
 > preserve headings and tables, and report the exact MinerU tool called,
 > elapsed time, completed file count, and failed file count.
 
-Remote bridge test:
+Remote-Brückentest:
 
 > Use the configured self-hosted MinerU service to parse
 > `C:/absolute/path/test.pdf`. Return only the first two headings and the first
 > paragraph, then report whether a ZIP or download URL was created.
 
-Cleanup test:
+Cleanup-Test:
 
 > List what the MinerU log cleanup tool would remove when keeping the last
 > seven days. Do not delete anything unless the tool supports a dry run; if it
@@ -203,15 +210,15 @@ Cleanup test:
 
 ---
 
-## 3. Community package: `mineru-mcp`
+## 3. Community-Paket: `mineru-mcp`
 
-This package provides `parse_documents` and `get_ocr_languages`. Its local
-mode is controlled by `USE_LOCAL_API=true`. PyPI contains similarly named
-packages and forks, so confirm that the installed package is exactly
-[`mineru-mcp`](https://pypi.org/project/mineru-mcp/) and review its maintainer
-and routes before processing private files.
+Dieses Paket stellt `parse_documents` und `get_ocr_languages` bereit. Der lokale
+Modus wird durch `USE_LOCAL_API=true` gesteuert. PyPI enthält Pakete mit ähnlichen
+Namen und Forks, daher sollten Sie bestätigen, dass das installierte Paket genau
+[`mineru-mcp`](https://pypi.org/project/mineru-mcp/) ist, und Maintainer und
+Routen prüfen, bevor Sie private Dateien verarbeiten.
 
-### Install into an isolated application-local environment
+### Installation in eine isolierte, anwendunglokale Umgebung
 
 ```powershell
 $CommunityRoot = Join-Path $ProjectRoot "mcp_tools\mineru-mcp"
@@ -225,53 +232,53 @@ $CommunityPython = Join-Path $CommunityVenv "Scripts\python.exe"
 & $CommunityPython -m mineru.cli --help
 ```
 
-The help output confirms that the package imports successfully without starting
-the server.
+Die Hilfeausgabe bestätigt, dass das Paket erfolgreich importiert wird, ohne den
+Server zu starten.
 
-### CairnMark service values
+### CairnMark-Service-Werte
 
-| Field | Value |
+| Feld | Wert |
 | --- | --- |
 | Name | `mineru-mcp` |
 | Timeout (ms) | `1800000` |
-| Command | Absolute path stored in `$CommunityPython` |
+| Command | Absoluter Pfad, gespeichert in `$CommunityPython` |
 | Args | `["-c","from mineru.server import run_server; run_server('stdio')"]` |
 
-Use these setup values for your local service:
+Verwenden Sie diese Einstellungswerte für Ihren lokalen Dienst:
 
-| Setup field | Value |
+| Einstellungsfeld | Wert |
 | --- | --- |
-| Use local MinerU API | On |
-| Local MinerU API base URL | `http://127.0.0.1:8100` for the local MinerU 4.1.7 example |
-| Remote MinerU API base URL | Leave at the default; ignored in local mode |
+| Use local MinerU API | Ein |
+| Local MinerU API base URL | `http://127.0.0.1:8100` für das lokale MinerU-4.1.7-Beispiel |
+| Remote MinerU API base URL | Beim Standardwert belassen; wird im lokalen Modus ignoriert |
 | MinerU API key or local placeholder | `local` |
 | Output directory | `mcp_tools/mineru-mcp/output` |
 
-The package CLI writes startup banners to standard output, which corrupts the
-stdio MCP protocol. The alternative Args value above starts its server directly
-and keeps standard output reserved for MCP messages. Version 1.0.0 also refuses
-to start without `MINERU_API_KEY`, including in local mode; the non-empty
-`local` placeholder satisfies that startup check and is not sent to the local
-`/file_parse` route.
+Die Paket-CLI schreibt Start-Banner in die Standardausgabe, was das stdio-MCP-Protokoll
+beschädigt. Der alternative Args-Wert oben startet den Server direkt und hält die
+Standardausgabe für MCP-Nachrichten reserviert. Version 1.0.0 verweigert zudem
+den Start ohne `MINERU_API_KEY`, auch im lokalen Modus; der nicht leere Platzhalter
+`local` erfüllt diese Startprüfung und wird nicht an die lokale Route `/file_parse`
+gesendet.
 
-`mineru-mcp==1.0.0` currently installs an older MCP SDK that is incompatible
-with Pydantic 2.14. Pinning Pydantic to 2.13.5 prevents the MCP process from
-failing during import. To repair an existing application-local environment,
-run:
+`mineru-mcp==1.0.0` installiert derzeit ein älteres MCP-SDK, das nicht mit
+Pydantic 2.14 kompatibel ist. Das Pinnen von Pydantic auf 2.13.5 verhindert, dass
+der MCP-Prozess beim Import fehlschlägt. Um eine vorhandene anwendunglokale
+Umgebung zu reparieren, führen Sie aus:
 
 ```powershell
 & $CommunityPython -m pip install --upgrade "pydantic==2.13.5"
 ```
 
-This dependency pin fixes process startup only. The community package posts
-documents to `/file_parse`, while MinerU 4.1.7 exposes its processing workflow
-through `/v1/tasks`. Therefore, the community package cannot parse documents
-with the `http://127.0.0.1:8100` MinerU 4.1.7 API even though
-`/v1/health` reports healthy. Use `mineru-selfhosted-mcp` for this API, or run a
-legacy MinerU API that implements `/file_parse` when testing the community
-package.
+Dieses Abhängigkeits-Pin behebt nur den Prozessstart. Das Community-Paket sendet
+Dokumente an `/file_parse`, während MinerU 4.1.7 seinen Verarbeitungs-Workflow
+über `/v1/tasks` bereitstellt. Daher kann das Community-Paket keine Dokumente mit
+der MinerU-4.1.7-API unter `http://127.0.0.1:8100` parsen, auch wenn `/v1/health`
+einen gesunden Zustand meldet. Verwenden Sie für diese API `mineru-selfhosted-mcp`
+oder betreiben Sie eine Legacy-MinerU-API, die `/file_parse` implementiert, wenn
+Sie das Community-Paket testen.
 
-Test prompts:
+Test-Prompts:
 
 > Call `get_ocr_languages` and show five language codes, including English if
 > available. Do not parse a document.
@@ -282,15 +289,15 @@ Test prompts:
 
 ---
 
-## 4. Official cloud service: `mineru-open-mcp`
+## 4. Offizieller Cloud-Dienst: `mineru-open-mcp`
 
-This is MinerU's official MCP package, but it is not self-hosted. It sends the
-selected document to MinerU's cloud service. Without a token it uses Flash
-mode: Markdown-only output with a maximum of 20 pages and 10 MB. The current
-[MinerU API documentation](https://mineru.net/apiManage/docs) describes those
-Flash limits. Do not use this mode for confidential documents.
+Dies ist MinerUs offizielles MCP-Paket, aber es wird nicht selbst gehostet. Es
+sendet das ausgewählte Dokument an MinerUs Cloud-Dienst. Ohne Token verwendet es
+den Flash-Modus: Markdown-only-Ausgabe mit maximal 20 Seiten und 10 MB. Die
+aktuelle [MinerU-API-Dokumentation](https://mineru.net/apiManage/docs) beschreibt
+diese Flash-Grenzen. Verwenden Sie diesen Modus nicht für vertrauliche Dokumente.
 
-### Prepare the uv cache
+### uv-Cache vorbereiten
 
 ```powershell
 $OpenCache = Join-Path $ProjectRoot "mcp_tools\mineru-open-mcp\cache"
@@ -299,7 +306,7 @@ New-Item -ItemType Directory -Path $OpenCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $OpenCache "mineru-open-mcp"
 ```
 
-Press `Ctrl+C`, then print the offline Args value:
+Drücken Sie `Ctrl+C` und geben Sie dann den Offline-Args-Wert aus:
 
 ```powershell
 ConvertTo-Json -InputObject @(
@@ -311,43 +318,45 @@ ConvertTo-Json -InputObject @(
 ) -Compress
 ```
 
-### CairnMark service values
+### CairnMark-Service-Werte
 
-| Field | Value |
+| Feld | Wert |
 | --- | --- |
 | Name | `mineru-open-mcp` |
 | Timeout (ms) | `1800000` |
-| Command | Absolute path printed as `$Uvx` |
-| Args | Complete one-line JSON printed above |
+| Command | Absoluter Pfad, ausgegeben als `$Uvx` |
+| Args | Vollständiges einzeiliges JSON, oben ausgegeben |
 
-| Setup field | Value |
+| Einstellungsfeld | Wert |
 | --- | --- |
-| MinerU cloud API token | Empty for Flash mode; otherwise your token |
+| MinerU cloud API token | Leer für den Flash-Modus; andernfalls Ihr Token |
 | Output directory | `C:/mineru-out` |
 | MCP transport | `stdio` |
-| HTTP transport port | Ignored in stdio mode |
+| HTTP transport port | Wird im stdio-Modus ignoriert |
 
-Flash-mode test using a non-confidential document:
+Flash-Modus-Test mit einem nicht vertraulichen Dokument:
 
 > Parse pages 1-2 of `C:/absolute/path/public-test.pdf` using MinerU Flash mode.
 > Return the Markdown headings, identify the called tool, and report any cloud
 > URL or locally saved output path.
 
-Remote-URL test:
+Remote-URL-Test:
 
 > Parse the first two pages of this public PDF URL into Markdown. Preserve
 > tables and formulas and list the exact MinerU tool called: `PUBLIC_PDF_URL`.
 
 ---
 
-## 5. Minimal FastMCP wrapper: `mineru-fastmcp-wrapper`
+## 5. Minimaler FastMCP-Wrapper: `mineru-fastmcp-wrapper`
 
-Use this only when your self-hosted API exposes a synchronous multipart route
-compatible with `/file_parse` or `/v1/file_parse`. MinerU 4.x's general
-`/v1/tasks` API uses create, upload, poll, and download steps; for that API,
-prefer `mineru-selfhosted-mcp` instead of expanding this lightweight wrapper.
+Verwenden Sie diesen nur, wenn Ihre selbst gehostete API eine synchrone
+Multipart-Route bereitstellt, die mit `/file_parse` oder `/v1/file_parse`
+kompatibel ist. MinerU 4.x's allgemeine `/v1/tasks`-API verwendet Schritte zum
+Erstellen, Hochladen, Abfragen und Herunterladen; für diese API ist
+`mineru-selfhosted-mcp` zu bevorzugen, anstatt diesen leichtgewichtigen Wrapper
+zu erweitern.
 
-Create an isolated environment:
+Erstellen Sie eine isolierte Umgebung:
 
 ```powershell
 $WrapperRoot = Join-Path $ProjectRoot "mcp_tools\mineru-fastmcp-wrapper"
@@ -360,17 +369,18 @@ $WrapperPython = Join-Path $WrapperVenv "Scripts\python.exe"
 & $WrapperPython -m pip install fastmcp httpx "pydantic==2.13.5"
 ```
 
-If the wrapper environment was already created with Pydantic 2.14, repair it
-before starting the server:
+Wenn die Wrapper-Umgebung bereits mit Pydantic 2.14 erstellt wurde, reparieren
+Sie sie, bevor Sie den Server starten:
 
 ```powershell
 & $WrapperPython -m pip install --upgrade "pydantic==2.13.5"
 ```
 
-FastMCP 2.11.2 installs MCP SDK 1.10.1, which imports a Pydantic internal helper
-removed in Pydantic 2.14. The 2.13.5 pin keeps that SDK importable.
+FastMCP 2.11.2 installiert MCP-SDK 1.10.1, das einen internen Pydantic-Helfer
+importiert, der in Pydantic 2.14 entfernt wurde. Das Pin auf 2.13.5 hält dieses
+SDK importierbar.
 
-Save the following as `mcp_tools/mineru-fastmcp-wrapper/server.py`:
+Speichern Sie das Folgende als `mcp_tools/mineru-fastmcp-wrapper/server.py`:
 
 ```python
 import io
@@ -425,68 +435,73 @@ if __name__ == "__main__":
     mcp.run()
 ```
 
-Start it once and press `Ctrl+C` after it reaches stdio wait state:
+Starten Sie ihn einmal und drücken Sie `Ctrl+C`, nachdem er den stdio-Wartezustand
+erreicht hat:
 
 ```powershell
 $WrapperServer = Join-Path $WrapperRoot "server.py"
 & $WrapperPython $WrapperServer
 ```
 
-### CairnMark service values
+### CairnMark-Service-Werte
 
-| Field | Value |
+| Feld | Wert |
 | --- | --- |
 | Name | `mineru-fastmcp-wrapper` |
 | Timeout (ms) | `1800000` |
-| Command | Absolute path stored in `$WrapperPython` |
-| Args | JSON array containing the absolute `server.py` path |
+| Command | Absoluter Pfad, gespeichert in `$WrapperPython` |
+| Args | JSON-Array mit dem absoluten `server.py`-Pfad |
 
-Generate the Args field rather than typing escaped backslashes:
+Erzeugen Sie das Args-Feld generiert, anstatt maskierte Rückslash-Zeichen einzugeben:
 
 ```powershell
 ConvertTo-Json -InputObject @((Join-Path $WrapperRoot "server.py")) -Compress
 ```
 
-| Setup field | Value |
+| Einstellungsfeld | Wert |
 | --- | --- |
 | MinerU API base URL | `http://127.0.0.1:8000` |
-| MinerU API token | Empty unless your service requires it |
-| Synchronous parse route | Match your API: `/file_parse` or `/v1/file_parse` |
+| MinerU API token | Leer, sofern Ihr Dienst dies nicht erfordert |
+| Synchronous parse route | An Ihre API anpassen: `/file_parse` oder `/v1/file_parse` |
 | Output directory | `C:/mineru-out` |
 | API timeout | `1800` |
 
-Wrapper test:
+Wrapper-Test:
 
 > Use `parse_document` on `C:/absolute/path/test.pdf`. Return the Markdown
 > title, the first paragraph, and the absolute saved Markdown path.
 
 ---
 
-## 6. Updating, secrets, and troubleshooting
+## 6. Aktualisierung, Geheimnisse und Fehlerbehebung
 
-- Setup fields prefixed internally with `env:` are passed only to the launched
-  MCP process. Password-type fields are stored using CairnMark's encrypted
-  secret handling and are not added to Args or displayed after saving.
-- A timeout in CairnMark is measured in milliseconds. `1800000` corresponds to
-  the packages' common 1800-second parsing timeout.
-- `spawn ... ENOENT` means **Command** is not an absolute executable path.
-- **Args must be a JSON array of strings** means the one-line JSON array is
-  malformed or a PowerShell variable name was pasted instead of its output.
-- A successful health check does not prove API compatibility. Check the
-  installed MCP package's expected routes against your MinerU server version.
-- If an offline uv launch fails, run the online cache command again, allow it
-  to start, press `Ctrl+C`, and restore the `--offline` Args.
-- After updating a package, select **Refresh** in MCP settings and review newly
-  discovered tool names before enabling them.
+- Einstellungsfelder, die intern mit `env:` vorangestellt sind, werden nur an den
+  gestarteten MCP-Prozess übergeben. Passwort-Typ-Felder werden mit CairnMarks
+  verschlüsselter Geheimnisbehandlung gespeichert und nicht zu Args hinzugefügt
+  oder nach dem Speichern angezeigt.
+- Ein Timeout in CairnMark wird in Millisekunden gemessen. `1800000` entspricht
+  dem gängigen 1800-Sekunden-Parsing-Timeout der Pakete.
+- `spawn ... ENOENT` bedeutet, dass **Command** kein absoluter ausführbarer Pfad ist.
+- **Args must be a JSON array of strings** bedeutet, dass das einzeilige JSON-Array
+  fehlerhaft ist oder ein PowerShell-Variablename anstelle seiner Ausgabe eingefügt
+  wurde.
+- Ein erfolgreicher Health-Check beweist nicht die API-Kompatibilität. Prüfen Sie
+  die erwarteten Routen des installierten MCP-Pakets gegen Ihre MinerU-Serverversion.
+- Wenn ein Offline-uv-Start fehlschlägt, führen Sie den Online-Cache-Befehl erneut
+  aus, lassen Sie ihn starten, drücken Sie `Ctrl+C` und stellen Sie die `--offline`-Args
+  wieder her.
+- Wählen Sie nach der Aktualisierung eines Pakets **Refresh** in den MCP-Einstellungen
+  und prüfen Sie neu erkannte Tool-Namen, bevor Sie sie aktivieren.
 
-Do not commit these generated locations:
+Checken Sie diese generierten Speicherorte nicht ein:
 
-| Location | Reason |
+| Speicherort | Grund |
 | --- | --- |
-| `mcp_tools/mineru-*/` | Downloaded environments, caches, wrapper, and output |
-| `services/custom_mcp.json` | Machine-specific commands and arguments |
-| `instance/tools.db` | Local switches, encrypted setup values, and cached tools |
-| `C:/mineru-out` | Parsed document content |
+| `mcp_tools/mineru-*/` | Heruntergeladene Umgebungen, Caches, Wrapper und Ausgabe |
+| `services/custom_mcp.json` | Computerspezifische Befehle und Argumente |
+| `instance/tools.db` | Lokale Schalter, verschlüsselte Einstellungswerte und zwischengespeicherte Tools |
+| `C:/mineru-out` | Geparster Dokumentinhalt |
 
-For global tool switches, quick automatic scope, execution limits, and service
-refresh behavior, return to **[MCP tool handling](./mcp-tools.md)**.
+Für globale Toolschalter, schnellen automatischen Geltungsbereich, Ausführungslimits
+und das Aktualisierungsverhalten von Diensten kehren Sie zu
+**[MCP tool handling](./mcp-tools.md)** zurück.
