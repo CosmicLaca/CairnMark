@@ -4,6 +4,8 @@ from functools import partial
 
 from flask import current_app, render_template, request
 
+from config import PROJECT_ROOT
+
 from controllers.benchmark_controller import benchmark_controller
 from controllers.chat_controller import chat_controller
 from controllers.contact_controller import contact_controller
@@ -54,6 +56,12 @@ APPLICATION_ROUTES = (
         "/tool-setup.md",
         "tool_setup_manual",
         partial(index_controller.markdown_manual, TOOL_SETUP_PATH),
+        ("GET",),
+    ),
+    (
+        "/README.md",
+        "root_readme_manual",
+        partial(index_controller.markdown_manual, PROJECT_ROOT / "README.md"),
         ("GET",),
     ),
     (
