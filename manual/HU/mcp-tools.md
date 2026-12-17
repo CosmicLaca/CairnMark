@@ -1,255 +1,532 @@
-# Umgang mit MCP-Tools
+# Egyedi MCP eszköz példák
 
 ---
 
-<a href="../mcp-tools.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="mcp-tools.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="mcp-tools-examples.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/mcp-tools-examples.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
-
----
-
-CairnMark kann aktivierte MCP-Tools für kompatible Chat-Modelle bereitstellen. Der Zugriff auf die Tools ist
-beim ersten Start deaktiviert und wird auf drei Ebenen gesteuert: über den globalen Schalter, den Schalter des
-Hauptdienstes und die Schalter der einzelnen Untertools.
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
-| Grundlegende Tool-Einrichtung                                                                             | Tool-Einrichtung                                                                                | Endpunktkonfiguration                                                                          |
-|---------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| <img src="../tools/tool-setting-01.jpg" height="300px" alt="MCP tool setting"> | <img src="../tools/tool-setting-02.jpg" height="300px" alt="MCP tool setting"> | <img src="../tools/tool-setting-03.jpg" height="300px" alt="MCP tool setting"> |
- 
----
+Ez az útmutató négy MCP szolgáltatást konfigurál közvetlenül a CairnMarkban:
 
-## Verbindungsquellen
+- a mellékelt Python időjárási példa;
+- a mellékelt Python részvénypélda;
+- egy helyben telepített AntV Chart MCP szerver; és
+- egy helyben telepített LibreOffice MCP szerver.
 
-| Quelle | Verwaltet von | Erkennung |
-| --- | --- | --- |
-| llama.cpp | Der aktive llama.cpp-Server | Der Server muss mit seiner eigenen MCP-Konfiguration gestartet werden |
-| Benutzerdefiniert | CairnMark | Deklarationen befinden sich in `services/mcp.json` und verwenden stdio oder Streamable HTTP |
+Ezek **Custom** (egyedi) CairnMark szolgáltatások. Nem igényelnek llama.cpp MCP
+konfigurációt, és ez az útmutató nem konfigurál eszközöket a llama.cpp-n belül.
 
-Derselbe Dienst kann über beide Quellen verfügbar sein. CairnMark zeigt qualifizierte
-Namen wie `llama::searxng` und `custom::searxng` an, damit ihre gespeicherten Einstellungen
-nicht miteinander kollidieren.
-
----
-
-## Erste Einrichtung
-
-1. Klicken Sie auf der Startseite auf die Tool-Schaltfläche, um die **MCP-Einstellungen** zu öffnen.
-2. Falls noch keine benutzerdefinierte Konfiguration vorhanden ist, erstellen Sie eine oder importieren Sie explizit verwendbare
-   MCP-Deklarationen aus OpenCode.
-3. Erweitern Sie einen erreichbaren Dienst.
-4. Aktivieren Sie dessen Hauptschalter und nur die erforderlichen Untertoole.
-5. Füllen Sie alle dienstspezifischen Einstellungsfelder aus.
-6. Wählen Sie **Speichern**.
-7. Klicken Sie mit der rechten Maustaste auf die Tool-Schaltfläche, aktivieren Sie die globale Tool-Nutzung und speichern Sie erneut.
-
-<img src="../tools/first-mcp.jpg" height="400px" alt="MCP-Werkzeugeinstellung">
-
-Der Import aus OpenCode wird nur bei der Ersteinrichtung angeboten und erfolgt niemals automatisch.
-Private Verbindungsdeklarationen verbleiben in `services/mcp.json` und nicht in der
-Hauptanwendungsdatenbank.
+A repozitórium tartalmazhatja a példa forráskódját és csomag-manifestjeit, de
+szándékosan nem tartalmazza a helyi MCP adatbázist, a mentett kapcsolókat, a
+hitelesítő adatokat, a telepített Node csomagokat, vagy a privát
+`services/mcp.json` fájlt. Minden telepítésnek hozzá kell adnia a
+szolgáltatásokat az alkalmazáson keresztül, és el kell mentenie a saját
+beállításait.
 
 ---
 
-## Dienstspezifische Einrichtungsformulare
+## 1. A CairnMark előkészítése
 
-Optionale Schemata mit dem Namen `static/tool-setup-[service].json` definieren Einstellungsoptionen
-für einen Dienst. CairnMark unterstützt Felder vom Typ Text, Passwort, Ganzzahl, Liste, Schalter (boolesch)
-und Endpunkt. Zu den aktuellen Schemata gehören SearXNG, PostgreSQL, ComfyUI,
-Wikipedia, `yfmcp` und `yahoo-finance-mcp-server`.
+Először fejezze be a szokásos CairnMark telepítést. Az alábbi parancsok azt
+feltételezik, hogy egy PowerShell terminál nyílt meg a repozitórium gyökerében:
 
-Jedes als `type: password` deklarierte Feld wird in `instance/tools.db`
-mit dem Fernet-Schlüssel aus `.secret/` verschlüsselt. Passwortwerte werden nur für
-Backend-Dienstaufrufe entschlüsselt und nicht an das JavaScript des Browsers zurückgegeben.
-
----
-
-## Speichern, Statusprüfung und Aktualisieren
-
-- **Speichern** speichert Einstellungen und Schaltzustände für Dienste, die
-  während der aktuellen Dialogsitzung erreichbar waren.
-- **Statusprüfung** wiederholt Erreichbarkeitsprüfungen, ohne zwischengespeicherte Tool-Definitionen
-  oder gespeicherte Schaltzustände zu ändern.
-- **Aktualisieren** ermittelt benutzerdefinierte Untertools erneut und ersetzt die zwischengespeicherten
-  Definitionen dieses Dienstes in `instance/tools.db`.
-- **Abbrechen** schließt den Dialog, ohne bearbeitete Felder zu speichern.
-
-<img src="../tools/tool-setup.jpg" height="400px" alt="Globale MCP-Tool-Einstellung">
-
-Verwenden Sie **Statusprüfung** bei Verfügbarkeitsproblemen. Verwenden Sie **Aktualisieren** nur, nachdem ein
-Dienst Tools hinzugefügt, entfernt oder umbenannt hat.
-
----
-
-## Globaler Tool-Status und Ausführungsrichtlinie
-
-Klicken Sie mit der rechten Maustaste auf das Tool-Symbol unterhalb des Chat-Eingabefelds, um den **Tool-Status** zu öffnen. Diese
-Einstellungen gelten für alle MCP-Quellen und werden in `instance/tools.db` gespeichert, wenn
-**Speichern** ausgewählt wird:
-
-| Einstellung | Standard | Zweck |
-| --- | ---: | --- |
-| Tools aktivieren/deaktivieren | Aus | Pausiert oder erlaubt alle gespeicherten Tool-Dienste, ohne deren individuelle Schalter zu ändern |
-| Automatischer Tool-Gültigkeitsbereich | Aus | Aktiviert den Schnellauswahlbereich auf der Startseite, in dem Sie genau die Tools auswählen, die dem Modell zur Verfügung stehen |
-| Maximale Tool-Aufrufrunden | 15 | Begrenzt die Anzahl der Modell-zu-Tool-Folgeschritte pro Antwort; Bereich 1–20 |
-| Maximale Gesamtzahl der Tool-Aufrufe | 30 | Begrenzt alle Aufrufe in einer Antwort, einschließlich paralleler Aufrufe; Bereich 1–100 |
-| Nach aufeinanderfolgenden Fehlern stoppen | 2 | Beendet die Tool-Ausführung nach wiederholten Fehlern; Bereich 1–10 |
-| Maximale Zeichenanzahl pro Ergebnis | 20.000 | Kürzt jedes Tool-Ergebnis, bevor es an das Modell zurückgegeben wird; Bereich 1.000–500.000 |
-| Richtlinie zur Tool-Nutzung | Automatisch | Legt fest, wann aktivierte Definitionen an das Modell gesendet werden dürfen |
-| Tool-Hinweise zum System-Prompt hinzufügen | Ein | Fügt Anweisungen, die nur zur Laufzeit gelten, sowie die Namen der aktivierten Tools an |
-| Vorlage für Tool-Hinweise | Integriert | Passt die Hinweise zur Laufzeit an; `{tools}` erhält entweder die Liste der Schnellauswahl oder die vollständige Liste der qualifizierten Tools |
-| Vorschau der Webseite erfassen | Ein | Erstellt Screenshots, die beim Darüberfahren mit der Maus angezeigt werden, für gewöhnliche öffentliche Seitenlinks in den Antworten des Assistenten |
-| Zeitlimit für die Webseitenvorschau | 2 Sekunden | Begrenzt die Erfassung jeder Seite; Bereich 1–30 Sekunden |
-
-<img src="../tools/tool-global.jpg" height="550px" alt="MCP-Tool – Globale Einstellung">
-
-Der globale Schalter überschreibt die Auswahl von Diensten oder Untertools nicht. Wenn Sie ihn ausschalten,
-werden diese vorübergehend angehalten; wenn Sie ihn einschalten, wird die zuvor ausgewählte Konfiguration wiederhergestellt.
-
-### Automatischer Tool-Gültigkeitsbereich
-
-Tool-Definitionen verbrauchen Eingabekontext und werden bei jeder Fortsetzungsrunde des Modells erneut gesendet.
-Wenn viele Dienste aktiviert sind, können deren Schemata daher
-deutlich mehr Eingabe-Tokens verbrauchen als der Benutzer-Prompt selbst.
-
-Aktivieren Sie **Automatischer Tool-Gültigkeitsbereich**, um den Pfeil für die Schnellkonfiguration neben dem Tool-Symbol
-auf der Startseite anzuzeigen. Öffnen Sie die horizontale Akkordeonansicht, um alle aktivierten Hauptdienste anzuzeigen.
-Eine rote LED bedeutet, dass mindestens eines der Untertoole ausgewählt ist; eine graue LED bedeutet,
-dass keines ausgewählt ist. Wählen Sie den Namen eines Hauptdienstes aus, um dessen Untertool-Menü zu öffnen,
-und wählen Sie dann einzelne Untertoole aus, um deren Status (rot oder grau) umzuschalten.
-
-Wenn ein Dienst mehr als vier Untertoole enthält, wird in der ersten Dropdown-Zeile ein
-kleiner Schalter **Alle Untertoole** angezeigt. Aktivieren Sie ihn, um alle aufgelisteten Untertoole auszuwählen, oder deaktivieren Sie ihn,
-um die Auswahl aufzuheben. Bei Diensten mit vier oder weniger Untertoolen entfällt diese Sammelsteuerung.
-
-Die Schnellauswahl ist eine anfragebezogene Positivliste (Whitelist), die auf den **MCP-Einstellungen** aufbaut:
-
-<img src="../tools/tool-autoscope.jpg" width="95%" alt="Globale MCP-Einstellung">
-
-- Es aktiviert niemals einen Dienst oder ein Untertool, das in den MCP-Einstellungen deaktiviert ist.
-- Ein Hauptdienst wird automatisch ausgegraut, wenn alle seine Untertools deaktiviert sind.
-- Wenn alle Untertools der Schnellauswahl deaktiviert sind, wird das Haupt-Tool-Symbol inaktiv
-  und es werden keine Tool-Definitionen gesendet.
-- Das Umschalten einer LED wirkt sich nur auf den aktuellen Browserstatus aus.
-- Mit **Senden** wird die aktuelle Schnellauswahl in `instance/tools.db` gespeichert, sodass
-  dieselbe Auswahl wiederhergestellt wird, wenn die Startseite neu geladen wird.
-
-Wenn „Automatischer Tool-Gültigkeitsbereich“ aktiviert ist, erhält `{tools}` in der Vorlage für Tool-Hinweise
-nur die ausgewählten, anbieterunabhängigen Namen:
-
-```text
-Available tools:
-- Time: convert_time
-- Time: get_current_time
-- Time: get_time_ago
+```powershell
+Set-Location "C:\path\to\CairnMark"
+$ProjectRoot = (Get-Location).Path
 ```
 
-CairnMark hängt diese Hinweise an den ausgehenden System-Prompt an und macht nur
-die Tool-Bindungen sichtbar, deren `Service: tool`-Namen mit der erzeugten Liste übereinstimmen. Der Wortlaut des Benutzer-Prompts
-wird nicht darauf geprüft, welche Tools gewählt werden. Dadurch bleiben die für das Modell sichtbaren Schemata
-und die Hinweise im System-Prompt mit dem Akkordeon synchron.
+A fő Python environment már tartalmazza azt MCP Python csomagot, amelyet a
+`weather_server.py` és a `stock_server.py` használ. Ne hozzon létre külön
+virtuális environmentet ezekhez a két ponthoz.
 
-<img src="../tools/auto-scope.jpg" width="95%" alt="MCP-Tool-Globaleinstellung">
+Nyissa meg a **Home** (Kezdőlap) nézetet, válassza a chat beviteli mező alatti
+eszköz ikont, és keresse meg a **Add new custom MCP service** (Új egyedi MCP
+szolgáltatás hozzáadása) lehetőséget. Egy helyi stdio szolgáltatáshoz a következő
+szükséges:
 
-Deaktivieren Sie **Automatischer Tool-Gültigkeitsbereich**, um das Akkordeon auszublenden und den vollständigen
-Satz aktivierter Tools beizubehalten. In diesem Modus behält `{tools}` die zuvor verwendeten qualifizierten Identitäten bei,
-wie beispielsweise `custom::Time::get_current_time`.
+| Mező | Cél |
+| --- | --- |
+| Name (Név) | Egyedi szolgáltatásnév, amely a CairnMarkban jelenik meg |
+| Timeout (ms) (Időtúllépás (ms)) | Indítás, felfedezés és hívás maximális időtartama |
+| Command (Parancs) | Abszolút útvonal a Python-hoz, Node.js-hez vagy egy másik futtathatóhoz |
+| Args (JSON array) (Argumentumok (JSON tömb)) | JSON tömb, amely a szerver szkriptet és argumentumait tartalmazza |
 
-Die Optionen der Richtlinie zur Tool-Nutzung verhalten sich wie folgt:
+Az alapértelmezett endpoint, felhasználónév és jelszó mezők a CairnMark
+fallback (visszaadott) beállítási sémájából származnak. Az endpoint és a
+felhasználónév ezekben a négy stdio szerverben nem kerül használatra. Törölje az
+endpoint mezőt, ha nem szükséges. A részvénypélda a jelszó mezőt használja az API
+kulcsához.
 
-- **Automatisch** lässt das Modell aktivierte Tools auswählen, wenn dies sinnvoll ist.
-- **Vor jeder Antwort fragen** fordert vor dem Senden aktivierter
-  Tools mit dieser Anfrage eine Bestätigung an.
-- **Nur manuell** macht Tools nur dann sichtbar, wenn die Benutzernachricht mit `/tool`
-  oder `/tools` beginnt.
+Egy szolgáltatás megadása után válassza az **Add tool** (Eszköz hozzáadása)
+lehetőséget. A CairnMark elindítja a parancsot, MCP felfedezést hajt végre, és
+csak akkor adja hozzá a szolgáltatást, ha az elérhető. Ezután:
 
-Die Tool-Hinweise werden erst zum Zeitpunkt der Anfrage an den ausgehenden System-Prompt angehängt;
-sie überschreiben weder den sichtbaren noch den gespeicherten System-Prompt. Wenn eine benutzerdefinierte Vorlage
-`{tools}` weglässt, hängt CairnMark die für die Anfrage sichtbare Tool-Liste automatisch an.
+1. engedélyezze a Custom (Egyedi) főszolgáltatást;
+2. bontsa ki, és engedélyezze csak a szükséges alműködőeszközöket;
+3. válassza a **Save** (Mentés) gombot az MCP beállításokban; és
+4. jobb kattintással kattintson az eszköz ikonjára, engedélyezze a globális
+   eszközhasználatot, és mentse a globális beállításokat.
 
----
-
-## Tool-Ausführung
-
-Wenn alle drei Schalterstufen aktiviert sind, sendet CairnMark die aktivierten
-Definitionen an das Modell, optional eingegrenzt durch den **automatischen Tool-Gültigkeitsbereich**. Das
-Modell wählt ein sichtbares Tool aus, CairnMark validiert und führt es aus, fügt das
-Ergebnis dem Gesprächsverlauf des Modells hinzu und fordert das Modell auf, fortzufahren. Gleichnamige
-Tools aus unterschiedlichen Quellen erhalten eindeutige interne Aliase.
-
-Die Ausführung wird gestoppt, sobald eines der konfigurierten Limits (Runden, Gesamtzahl der Aufrufe oder aufeinanderfolgende Fehler)
-erreicht ist. CairnMark entfernt daraufhin die Tool-Definitionen und fordert das Modell zu einer abschließenden
-Antwort auf. Während der Ausführung zeigt die Ladeblase
-`provider::tool call... [n]` an; nach Abschluss der Tool-Ausführung kehrt sie in den normalen Denkzustand
-zurück.
-
-Die Nachrichtenblase des Assistenten zeigt nach Abschluss ein Tool-Symbol neben **API-Anfrage-Body anzeigen**
-an, wenn mindestens ein Tool aufgerufen wurde. Ihr Tooltip listet jede einzelne
-`provider::tool`-Identität auf, die von dieser Antwort verwendet wurde. Diese Markierung wird
-zusammen mit dem aktiven Verlauf, gespeicherten Chats und exportierten Unterhaltungen gespeichert.
-
-Benutzerdefinierte stdio-Dienste bleiben für die gesamte Tool-Schleife des Assistenten verbunden.
-Dadurch können zustandsbehaftete Server wie LibreOffice ein Dokument erstellen, dessen
-Dokument-ID über mehrere Bearbeitungsaufrufe hinweg weiterverwenden sowie das Dokument speichern und schließen, bevor der MCP-Prozess
-endet.
-
-Erfolgreiche LibreOffice-Speicherungen im Ordner „Generated-documents“ erzeugen eine Dokumentenkarte
-und eine Download-Aktion. CairnMark stellt die Karte wieder her, wenn der aktive
-Verlauf geladen, eine gespeicherte Unterhaltung fortgesetzt oder ein Chat importiert wird, vorausgesetzt, die Datei
-ist lokal noch vorhanden. Existiert das bei „Speichern unter“ gewählte Ziel bereits, erhält die Datei einen Zeitstempel im Namen,
-statt überschrieben zu werden.
+Dokumentum-munkafolyamatokhoz hasznos kiindulási konfiguráció 15 eszköshívási
+kör, 30 összes hívás és két egymást követő hiba. A rövid időjárási és
+részvénylekérések általában csak egy-két hívást igényelnek.
 
 ---
 
-## SearXNG
+## 2. Időjárási példa
 
-Die lokale Installation von SearXNG, die Konfiguration der Suchmaschinen, direkte API-Prüfungen, Beispiele für die Bild-,
-Audio- und Videosuche sowie die Fehlerbehebung sind in der vollständigen
-**[Anleitung zur Einrichtung von MCP-Tools und lokalem SearXNG](./tool-setup.md)** beschrieben.
+### Mit használ
 
-## Beispiele für benutzerdefinierte Tools
+A `mcp_tools/weather_server.py` egy helyi Python stdio MCP szerver. HTTPS-en
+keresést indít a nyilvános Open-Meteo geokódolási és előrejelzési API-k felé.
+Internet-hozzáférésre van szüksége, de nem igényel API kulcsot.
 
-Detaillierte Informationen zur Installation auf App-Ebene, zu Formularwerten, Testabfragen, zur Verarbeitung der Ausgabe
-sowie zur Fehlerbehebung für die enthaltenen Beispiele „Wetter“, „Aktien“, „AntV-Diagramm“
-und „LibreOffice“ finden Sie unter **[Beispiele für benutzerdefinierte MCP-Tools](./mcp-tools-examples.md)**.
+A következőket bocsátja available:
 
-Informationen zur Wikipedia-Einrichtung auf App-Ebene und zu zwei Yahoo-Finance-Alternativen ohne API-Schlüssel,
-einschließlich PowerShell-Installation, schemagesteuerter Standardwerte, Testabfragen
-und Upgrade-Anweisungen, finden Sie in
-**[den MCP-Beispielen für Wikipedia und Yahoo Finance](./mcp-tools-examples-2.md)**.
+| Eszköz | Cél |
+| --- | --- |
+| `get_current_weather` | Megadott helyen az aktuális időjárási állapot |
+| `get_weather_forecast` | Egyhét-napos napi előrejelzés |
+
+Az aktuális időjárási lekérdezés Celsius- vagy Fahrenheit-fokot, valamint a `kmh`,
+`mph`, `ms` és `kn` szélsebesség-egységeket támogatja. Az előrejelzési
+lekérdezések egytől hét napig terjedhetnek.
+
+### Fájlok ellenőrzése
+
+```powershell
+Test-Path .\mcp_tools\weather_server.py
+Test-Path .\mcp_tools\http_client.py
+```
+
+Mindkét parancsnak `True` értéket kell adjon. A CairnMark normál
+függőségeinek telepítése után nincs szükség további csomag telepítésre.
+
+### A Custom szolgáltatás hozzáadása
+
+Use these values:
+
+| Mező | Érték |
+| --- | --- |
+| Name (Név) | `Weather` |
+| Timeout (ms) (Időtúllépés (ms)) | `15000` |
+| Command (Parancs) | `<project>/venv/Scripts/python.exe` |
+| Args (Argumentumok) | `["<project>/mcp_tools/weather_server.py"]` |
+
+Hozza létre a pontos helyi értékeket PowerShellben:
+
+```powershell
+$Python = (Resolve-Path .\venv\Scripts\python.exe).Path
+$Weather = (Resolve-Path .\mcp_tools\weather_server.py).Path.Replace('\', '/')
+$Python
+"[`"$Weather`"]"
+```
+
+Az első kimenetet illessze be a **Command** (Parancs) mezőbe, a JSON tömböt pedig
+az **Args** (Argumentumok) mezőbe. Hagyja üresen az endpoint, felhasználónév és
+jelszó mezőket. Válassza az **Add tool** (Eszköz hozzáadása) lehetőséget,
+engedélyezze mindkét időjárási alműködőeszközt, és mentse.
+
+### Teszt promptok
+
+> Use the Weather tool to report the current weather in Budapest, Hungary.
+> Include observation time, temperature, apparent temperature, humidity,
+> precipitation, wind speed, and source.
+> 
+> <img src="./tools/mcp-weather.jpg" width="80%" alt="CairnMark chat workspace">
+
+> Use the Weather forecast tool for a five-day forecast for London, United
+> Kingdom. Return a Markdown table with date, conditions, minimum and maximum
+> temperature, and maximum precipitation probability.
+> 
+> <img src="./tools/mcp-weather-1.jpg" width="80%" alt="CairnMark chat workspace">
 
 ---
 
-| Radiosender suchen (Player im Suchergebnis)                             | Aktuelle Informationen suchen                                               |
-|-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| <img src="../tools/tool-example-01.jpg" height="400px" alt="MCP tool example"> | <img src="../tools/tool-example-02.jpg" height="400px" alt="MCP tool example"> |
+### Időjárási hibaelhárítás
 
+- Egy helységneve homályos lehet. Adja meg az országot vagy régiót a promptban.
+- A `No location was found` (Nem található hely) azt jelenti, hogy az Open-Meteo
+  geokódolása nem talált találatot.
+- Az elérhetőségi hiba általában internet-, DNS-, proxy- vagy tűzfal-problémára
+  utal, nem MCP konfigurációs hibára.
+- Az előrejelzés `days` (napok) értékének 1 és 7 közé kell esnie.
 
-| Inhalte aus lokalen Quellen und aus dem Internet lesen                                    | Informationen anhand von Websuchen zusammenfassen                                            |
-|-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| <img src="../tools/tool-example-03.jpg" height="400px" alt="MCP tool example"> | <img src="../tools/tool-example-04.jpg" height="400px" alt="MCP tool example"> |
+<!-- Screenshot placeholder: Weather Custom service and response. -->
 
 ---
 
-## Fehlerbehebung
+## 3. Részvénypélda
 
-### Die Tool-Schaltfläche fehlt
+### Mit használ
 
-Das aktive Modell gibt in seinen gespeicherten Modellparametern keine Fähigkeit zum Tool-Aufruf an.
-Öffnen Sie den lokalen Parameterdialog erneut, um die Fähigkeiten zu aktualisieren, oder wählen Sie
-ein Modell aus, das diese Fähigkeit unterstützt.
+A `mcp_tools/stock_server.py` egy helyi Python stdio MCP szerver, amely az Alpha
+Vantage API-t használja. Internet-hozzáférésre és Alpha Vantage API kulcsra van
+szüksége. A ebben a példában visszaadott pénzügyi adatok tájékoztató jellegűek,
+és nem befektetési tanácsadás.
 
-### Ein Dienst ist offline
+A következőket bocsátja available:
 
-- Überprüfen Sie den Befehl, die Argumente, die URL und das Zeitlimit in `services/mcp.json`.
-- Überprüfen Sie bei einem Endpunkt-Schema noch nicht gespeicherte Werte mit **Zugriff testen**.
-- Vergewissern Sie sich bei llama.cpp-Tools, dass der Server mit der vorgesehenen MCP-Konfiguration gestartet wurde.
-- Verwenden Sie **Statusprüfung**, nachdem Sie den Endpunkt korrigiert haben.
+| Eszköz | Cél |
+| --- | --- |
+| `search_stock_symbols` | Részvény, ETF vagy befektetési alap ticker szimbólumok keresése |
+| `get_stock_quote` | A legfrissebb elérhető napi záróárfolyam lekérése |
+| `get_daily_stock_prices` | 1-től 100-ig napközeli OHLCV sor lekérése |
 
-### Ein Tool ist sichtbar, wird aber nie aufgerufen
+Az ingyenes API szint késleltetett vagy napi záró adatokat adhat vissza, és
+kikényszerítheti a kéréskorlátozásokat. A CairnMark a szolgáltatói hibákat
+jelenti, helyette nem talál ki csendben értékeket.
 
-Vergewissern Sie sich, dass die Schalter für „global“, „Dienst“ und „Untertool“ alle aktiviert sind. Weisen Sie das Modell
-ausdrücklich an, dieses Tool zu verwenden, und verlangen Sie zurückgegebene Quell-URLs oder vom Tool stammende
-Fakten statt simulierter Beispiele.
+### Fájlok ellenőrzése
+
+```powershell
+Test-Path .\mcp_tools\stock_server.py
+Test-Path .\mcp_tools\http_client.py
+```
+
+### A Custom szolgáltatás hozzáadása
+
+Use these values:
+
+| Mező | Érték |
+| --- | --- |
+| Name (Név) | `Stock` |
+| Timeout (ms) (Időtúllépés (ms)) | `15000` |
+| Command (Parancs) | `<project>/venv/Scripts/python.exe` |
+| Args (Argumentumok) | `["<project>/mcp_tools/stock_server.py"]` |
+| Password (Jelszó) | Az Alpha Vantage API kulcsa |
+
+Hozza létre a parancs és argumentum értékeket:
+
+```powershell
+$Python = (Resolve-Path .\venv\Scripts\python.exe).Path
+$Stock = (Resolve-Path .\mcp_tools\stock_server.py).Path.Replace('\', '/')
+$Python
+"[`"$Stock`"]"
+```
+
+Törölje az endpoint és felhasználónév mezőket. Az API kulcsot csak a **Password**
+(Jelszó) mezőbe írja. A CairnMark titkosítja a jelszó mezőket az
+`instance/tools.db` fájlban, és ezt az értéket `MCP_SERVICE_PASSWORD` néven
+adjátja át a szerver folyamatnak; nem kerül a parancsba, argumentumokba, URL-be
+vagy chat válaszba.
+
+Válassza az **Add tool** (Eszköz hozzáadása) lehetőséget, engedélyezze a fő-
+szolgáltatást és a kívánt részvény alműködőeszközöket, majd mentse.
+
+### Teszt promptok
+
+> Use the Stock tool to search for the ticker symbol of International Business
+> Machines. Return symbol, company name, region, currency, and match score.
+
+> Use the Stock tool to retrieve the latest available IBM quote. Include the
+> trading date, open, high, low, price, previous close, change, change percent,
+> volume, data freshness, and source.
+> 
+> <img src="./tools/mcp-stock.jpg" width="80%" alt="CairnMark chat workspace">
+
+> Use the Stock tool to retrieve the ten most recent daily prices for MSFT and
+> present date, open, high, low, close, and volume in a table.
+
+### Részvénypélda hibaelhárítás
+
+- Az `An Alpha Vantage API key is required` (Alpha Vantage API kulcs szükséges)
+  azt jelenti, hogy a jelszó mező üres, vagy nem lett mentve.
+- A szolgáltató `Information` (Tájékoztatás) vagy `Note` (Megjegyzés) válaszai
+  általában API korlátozásokra utalnak.
+- Amikor a ticker bizonytalan, keressen rá a szimbólumra árfolyam lekérése előtt.
+- Ne írja az API kulcsot sem az endpoint mezőbe, sem a promptba.
+
+<!-- Screenshot placeholder: Stock Custom service and response. -->
+
+---
+
+## 4. AntV Chart MCP
+
+### Helyi telepítés
+
+A repozitórium egy rögzített csomag-manifestet tárol a `mcp_tools/antv-chart`
+könyvtárban. A `node_modules` helyi telepítési adat, és szándékosan ki van
+pezsdve a Gitből. Node.js 18 vagy újabb szükséges.
+
+```powershell
+node --version
+npm --version
+npm install --prefix .\mcp_tools\antv-chart --ignore-scripts
+Test-Path .\mcp_tools\antv-chart\node_modules\@antv\mcp-server-chart\build\index.js
+```
+
+Az utolsó parancsnak `True` értéket kell adjon. A beadott manifest jelenleg az
+`@antv/mcp-server-chart` csomagot a `0.9.10` verzióra rögzíti.
+
+### A Custom szolgáltatás hozzáadása
+
+Use these values:
+
+| Mező | Érték |
+| --- | --- |
+| Name (Név) | `AntV_Chart` |
+| Timeout (ms) (Időtúllépés (ms)) | `60000` |
+| Command (Parancs) | Az abszolút útvonalat adja vissza a `(Get-Command node).Source` |
+| Args (Argumentumok) | A chart szerver útvonala, majd `--transport`, `stdio` |
+
+Hozza létre az űrlaphoz alkalmas értékeket:
+
+```powershell
+$Node = (Get-Command node).Source
+$AntV = (Resolve-Path .\mcp_tools\antv-chart\node_modules\@antv\mcp-server-chart\build\index.js).Path.Replace('\', '/')
+$Node
+"[`"$AntV`",`"--transport`",`"stdio`"]"
+```
+
+Hagyja üresen az endpoint, felhasználónév és jelszó mezőket. Válassza az **Add
+tool** (Eszköz hozzáadása) lehetőséget, engedélyezze a főszolgáltatást, és csak
+azokat a chart generátor alműködőeszközöket, amelyeket használni szándékozik.
+
+### Teszt promptok
+
+> Use AntV Chart to create a line chart of monthly revenue: January 12000,
+> February 14500, March 13200, April 17800, May 19300, June 22100. Title it
+> “First Half Revenue”, label the Y axis “USD”, and return the generated chart.
+> 
+> <img src="./tools/mcp-antv.jpg" width="82%" alt="CairnMark chat workspace">
+
+> Use AntV Chart to create a dual-axis chart. Months: Jan, Feb, Mar, Apr, May.
+> Sales: 120, 150, 135, 180, 210. Profit-margin percentages: 12, 15, 14, 18, 21. 
+> Use columns for sales and a line for profit margin.
+> 
+> <img src="./tools/mcp-antv-1.jpg" width="82%" alt="CairnMark chat workspace">
+
+### Chart válaszok és letöltések
+
+A MCP folyamat helyben fut, de egy chart eredmény external image URL-en is
+tárolható. A CairnMark ellenőrzi a válasz MIME típusát. Ha az URL kép – akkor is,
+ha nincs fájlkiterjesztése – az asszisztens buborék képelőnézetet,
+reverse-image-search (inverz képkkeresési) műveletet és letöltés gombot jelenít
+meg.
+
+Ha a távoli hoszt később lejár, vagy blokkolja az URL-t, egy korábban mentett chat
+megtarthatja a hivatkozást, miközben a távoli kép már nem érhető el. Töltse le a
+fontos chart képeket, amíg azok elérhetők.
+
+### AntV hibaelhárítás
+
+- Ha az **Add tool** (Eszköz hozzáadása) sikertelen, ellenőrizze az abszolút
+  Node és `build/index.js` útvonalakat.
+- Futtassa újra a `npm install --prefix .\mcp_tools\antv-chart --ignore-scripts`
+  parancsot friss klónozások vagy törölt `node_modules` könyvtárak után.
+- Ha egy normál hyperlinkre jelenik meg kép helyett, az általában azt jelenti,
+  hogy az URL nem adott vissza képmIME típust, vagy nem volt elérhető.
+- Csak a promptban szükséges chart alműködőeszközöket engedélyezze a modell
+  választásának csökkentésére.
+
+<!-- Screenshot placeholder: AntV Custom service and chart result. -->
+
+---
+
+## 5. LibreOffice MCP
+
+### Követelmények és helyi fájlok
+
+Először telepítse helyben a LibreOffice-ot. Az integráció a LibreOffice
+csomagolt Pythonját használja, mert ez az interpreter tartalmazza a szükséges UNO
+hidat.
+
+A CairnMark helyi integrációja a következőkből áll:
+
+- `mcp_tools/libreoffice_server.py`, a CairnMark indító;
+- `mcp_tools/libreoffice-mcp/lo_mcp_server.py`, a MCP szerver;
+- `mcp_tools/lo-profile-custom/`, generált helyi profil adat; és
+- `Generated-documents/`, generált dokumentum-kimenet.
+
+A profil és a generált dokumentumok helyi adatok, és ki vannakpezsdve a Gitből.
+A mellékelt LibreOffice MCP szerver Apache-2.0 licenc alatt áll. Nem szükséges
+Docker container, és nem szükséges külön Python csomag telepítése.
+
+Ellenőrizze a telepítést, és keresse meg a LibreOffice csomagolt Pythonját.
+Alábbiakban egy tipikus Windows útvonal látható; módosítsa, ha a LibreOffice
+máshol van telepítve:
+
+```powershell
+$LibreOfficePython = "C:\Program Files\LibreOffice\program\python.exe"
+Test-Path $LibreOfficePython
+Test-Path .\mcp_tools\libreoffice_server.py
+Test-Path .\mcp_tools\libreoffice-mcp\lo_mcp_server.py
+```
+
+Mindhárom ellenőrzésnek `True` értéket kell adjon.
+
+### A Custom szolgáltatás hozzáadása
+
+Use these values:
+
+| Mező | Érték |
+| --- | --- |
+| Name (Név) | `LibreOffice` |
+| Timeout (ms) (Időtúllépés (ms)) | `120000` |
+| Command (Parancs) | Abszolút útvonal a LibreOffice `program/python.exe` fájlhoz |
+| Args (Argumentumok) | `["<project>/mcp_tools/libreoffice_server.py"]` |
+
+Hozza létre az argumentum értékét:
+
+```powershell
+$Launcher = (Resolve-Path .\mcp_tools\libreoffice_server.py).Path.Replace('\', '/')
+"[`"$Launcher`"]"
+```
+
+Hagyja üresen az endpoint, felhasználónév és jelszó mezőket. Válassza az **Add
+tool** (Eszköz hozzáadása) lehetőséget. Writer dokumentum generáláshoz legalább
+azokat engedélyezze:
+
+- `lo_new`;
+- `writer_append`;
+- `writer_insert_table`, ha táblázatok szükségesek;
+- `writer_list_styles` és `writer_set_paragraph`, ha bekezdésstílusok
+  szükségesek;
+- `lo_save`; és
+- `lo_close`.
+
+Calc, Impress, Draw, konverziós, képi vagy dokumentumolvasó alműködőeszközöket
+csak akkor engedélyezzen, ha egy prompt szükségét igényli.
+
+### Állapotmegőrző dokumentum-munkafolyamatok
+
+A LibreOffice dokumentum ID-t ad vissza a `lo_new` vagy `lo_open` parancsból.
+A CairnMark életben tartja a Custom stdio MCP folyamatot a teljes asszisztens
+eszközhurkon keresztül, így ugyanaz a dokumentum ID marad érvényes a
+hozzáfűzési, táblázat, mentési és bezárási hívásokhoz. A munkamenet az
+asszisztens válasz után zárul. Ezért egy promptnak egy válasszon belül kell
+létrehoznia, szerkesztenie, mentenie és be kell zárnia a dokumentumot.
+
+A javasolt 15 kör és 30 összes hívás lehetővé teszi a modell számára egy hosszabb
+Writer munkafolyamat elvégzését. Ha a végrehajtás `lo_save` előtt leáll,
+ellenőrizze a globális korlátozásokat, az egymást követő hibák beállítását, és az
+asszisztens eszköshívási naplóját.
+
+### Kimenet, ütközésbiztos nevek és letöltések
+
+A relatív mentési nevek a `Generated-documents` könyvtáron belül íródnak. Az
+indító a LibreOffice fájlhozzáférését erre a kimeneti könyvtárra korlátozza.
+
+A LibreOffice „mentés másként” soha nem írja felül egy létező célt. Az első
+mentés megtartja a kért nevet. Ha ez a név már létezik, a szerver a helyi dátumot
+és időt másodpercre pontosan fűzi hozzá:
+
+```text
+renewable-energy-outlook-2035-01.docx
+renewable-energy-outlook-2035-01-2026-11-23_16-37-53.docx
+```
+
+Egy második ütközés ugyanabban a másodpercben egy további numerikus utótagot
+kap. Az eszköz eredménye a tényleges útvonalat adja vissza, és a CairnMark ezt a
+fájlnévben jeleníti meg az asszisztens buborékban dokumentumkártyaként letöltési
+nyíllal.
+
+A dokumentumkártyák visszaállításra kerülnek, amikor egy aktív chat újratöltődik,
+egy mentett beszélgetés folytatódik, vagy egy CairnMark chat export importálásra
+kerül, amennyiben a hivatkozott fájl még mindig létezik a `Generated-documents`
+könyvtárban. A chat JSON nem tartalmazza a dokumentum bájtokat. Másolja a
+`Generated-documents` mappát külön, amikor egy beszélgetést egy másik
+telepítésre helyez át.
+
+### Writer teszt prompt
+
+> Use LibreOffice tools to create a professionally formatted Writer document
+> about renewable energy. Add the title “Renewable Energy Outlook 2035” using a
+> title or heading style. Write substantial sections about solar power, wind
+> energy, and energy storage. Insert a table with columns Technology, Typical
+> Efficiency, Main Advantage, Main Challenge, and Outlook. Add a conclusion.
+> Save the document as `renewable-energy-outlook-2035.docx`, then close it.
+> 
+> <img src="./tools/mcp-libre.jpg" width="80%" alt="CairnMark chat workspace">
+
+A jelenlegi szerver támogatja a bekezdésstílusokat és strukturált táblázatokat,
+de a `writer_insert_table` eszköz nem bocsát available granular cell background
+colors (részletes cella háttérszíneket) vagy individual-cell bold formatting
+(egyéni cella vastag formázást). A modellnek jeleznie kell a nem támogatott
+stílusokat, ahelyett, hogy állítaná, hogy azokat alkalmazta.
+
+### LibreOffice hibaelhárítás
+
+- Az `unknown doc_id` (ismeretlen doc_id) azt jelzi, hogy egy régebbi CairnMark
+  folyamat nem tartotta fenn a Custom MCP munkamenetet. Indítsa újra a CairnMarkot
+  frissítés után, és ismételje meg a teljes promptot.
+- Ha nincs dokumentumkártya, az azt jelenti, hogy a `lo_save` nem fejeződött be,
+  a visszatért útvonal a `Generated-documents` könyvtáron kívül van, vagy a
+  fájlt áthelyezték vagy törölték.
+- Időbélyegzett fájlnév akkor várható, ha a kért cél már létezik.
+- Port- vagy profilütközés általában azt jelenti, hogy egy másik integráció
+  ugyanazt a LibreOffice profilt használja. A CairnMark indítója saját
+  named pipe-ot és `lo-profile-custom` könyvtárat használ.
+- Ha a LibreOffice a `C:\Program Files\LibreOffice` könyvtáron kívül van
+  telepítve, használja a tényleges csomagolt `program/python.exe` fájlt a Custom
+  szolgáltatás parancsaként, és frissítse a `LO_MCP_SOFFICE` alapértelmezett
+  értékét a `mcp_tools/libreoffice_server.py` fájlban, ha szükséges.
+
+<!-- Screenshot placeholder: LibreOffice Custom service and document card. -->
+
+---
+
+## 6. Fájlok, amelyek helyiek és privátok
+
+Ne tegye közzé ezeket a futtatói fájlokat példapéldány konfigurációként:
+
+| Hely | Miért marad helyi |
+| --- | --- |
+| `services/mcp.json` | Abszolút parancsok, argumentumok és privát szolgáltatás-deklarációk |
+| `instance/tools.db` | Engedélyezett állapotok, gyorsított séma, beállítások és titkosított jelszavak |
+| `.secret/` | Titkosítási kulcs a mentett hitelesítő adatok visszafejtéséhez |
+| `mcp_tools/*/node_modules/` | Újratelepíthető Node függőségek |
+| `mcp_tools/lo-profile-custom/` | LibreOffice futtatói profil |
+| `Generated-documents/` | Felhasználó által generált dokumentumfájlok |
+
+Az újrahasznosítható példa kód commitolható, ideértve a
+`mcp_tools/weather_server.py`, `mcp_tools/stock_server.py`,
+`mcp_tools/http_client.py` fájlokat, az AntV csomag-manifestet és lock fájlt, a
+LibreOffice indítót, valamint a helyben integrált LibreOffice MCP forrást és
+licencet.
+
+---
+
+## 7. Általános hibaelhárítás
+
+### A szolgáltatást az Add tool (Eszköz hozzáadása) elutasítja
+
+- Használjon abszolút parancsútvonalat.
+- Győződjön meg róla, hogy az **Args** (Argumentumok) érvényes JSON string
+  tömb, nem PowerShell tömb vagy sima parancssor.
+- Használjon perjeleket a JSON útvonalakon belül, vagy escape-elje minden
+  backslash-t.
+- Futtassa a `Test-Path` parancsokat a futtatható fájlhoz és a szerver belépési
+  pontjához.
+- Növelje a szolgáltatás időtúllépését lassú LibreOffice indítás esetén.
+
+### A szolgáltatás online, de a modell nem használja
+
+Erősítse meg mindhárom szintet: globális eszközhasználat, a Custom főkapcsoló, és
+az egyedi alműködőeszköz-kapcsoló. Használja a **Refresh** (Frissítés) gombot egy
+különböző csomagverzió telepítése vagy a bocsátott eszközök módosítása után.
+Kérjen explicit a megadott eszközről a teszt promptban.
+
+### Nyers eszköshívás-szöveg jelenik meg az asszisztens válaszban
+
+Használjon megbízható eszköshívás-támogatással rendelkező modellt. A CairnMark
+helyre tudja állítani a támogatott llama.cpp nyers-hívás sablonjait, beleértve a
+több soros Writer szöveget is, de a végrehajtás továbbra is megáll a
+konfigurált kör-, összeshívás- vagy hibakorlátozásnál.
+
+### Egy mentett vagy importált chatben nincs letöltés
+
+A CairnMark hitelesített LibreOffice mentési eredményekből építi újra a
+dokumentumkártyákat. A hivatkozott fájlnak még léteznie kell a
+`Generated-documents` könyvtárban; a beszélgetés rekord önmagában nem
+dokumentumbiztosítás.
+
+A globális kapcsolóhoz, a végrehajtási policy-hoz, a szolgáltatás-állapotokhoz és
+a frissítési viselkedéshez tekintse át **[MCP tool handling](./mcp-tools.md)**
+(MCP eszközkezelés) útmutatót. A SearXNG-hoz használja a külön
+**[local SearXNG setup guide](./tool-setup.md)** (Helyi SearXNG beállítási
+útmutató) útmutatót.
