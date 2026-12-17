@@ -22,33 +22,35 @@
 [![Open issues](https://img.shields.io/github/issues/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/issues)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/graphs/commit-activity)
 
-Privát, localhost chat munkaterület helyi és hosztolt AI modellekhez, MCP eszköztámogatással.
+Privát, localhost chat munkaterület helyi és távolban futó AI modellekhez, MCP eszköztámogatással.
 
-**Előzetes kiadás · egy felhasználó · helyi adatok**
+**Előzetes kiadás · egyetlen felhasználó · helyi adatok**
 
-Készítette a **Primere Development** · [GitHub tároló](https://github.com/CosmicLaca/CairnMark) · [MIT License](LICENSE)
+Készítette: **Primere Development** · [GitHub tároló](https://github.com/CosmicLaca/CairnMark) · [MIT License](LICENSE)
 
-A CairnMark egyetlen böngészős felületbe egyesíti a helyi és hosztolt modell szolgáltatókat. A kéréstörzsek, a chat kontextus, a beállítások és a chat előzmények a számítógépén maradnak, és mindig ellenőrizhetők.
+A CairnMark egy böngészős felületre egyesíti a helyi és távolban futó modell szolgáltatókat. A kérések törzsei, a chat kontextus, a beállítások és a chat előzmények a számítógépén maradnak, és mindig ellenőrizhetők.
 
 ---
 
-<img src="./manual/homepage.jpg" width="98%" alt="Dashboard">
+<img src="./manual/homepage.jpg" width="98%" alt="Irányítópult">
 
 ---
 
 ## Kiemelések
 
-- **Tabos chatek** és **választabok**: futtasson párhuzamos beszélgetéseket, és ugyanazt a promptot választhatja meg egy másik modellel vagy beállításokkal. Laponkénti egyedi beállítások a generálási paraméterekhez.
-- **Kontextuskezelés:** kézi előzménykorlát kis kontextusú modellekhez (vagy minden üzenet elküldése), kézi és automatikus tömörítés, visszavonható tömörítés, kontextusmérés, valamint 👍/👎 előzményvezérlés válaszonként.
-- **MCP eszközök:** llama.cpp által kezelt és CairnMark által kezelt szerverek egymás mellett, opcionális import az OpenCode-ból, kérésenkénti eszközhöz rendelés, valamint helyi végpontok automatikus indítása és leállítása.
-- **Gazdag válaszok:** szintaxiskiemelt kód mentésgombokkal, HTML és SVG előnézet a buborékban, dokumentumletöltő kártyák, beágyazott kép-, hang- és videóelőnézet, valamint weboldal-link képernyőkép.
-- **Modelllista:** képességjelzők (média, eszközök, érvelés) és relatív sebességértékelés, mindkettő szűrésként használható.
-- **Mellékletek:** képek, dokumentumok, hang- és videómellékletek FPS-vezérléssel és külön hangelemzéssel, helyi vagy távoli MinerU dokumentum-feldolgozás, valamint chat mellékletek accordion nézetben.
-- **Opcionális súlyok:** segít a modellnek a jelenlegi kérést és a újabb beszélgetési kontextust előnyben részesíteni a régebbi fordulókkal szemben.
-- **Keresés a chatben:** automatikus vagy kézi válasz#-címkék, kulcsszavas keresés és opcionális szemantikus keresés helyi vagy távoli embeddinggel
+- **Füles chatek** és **válaszfülek**: futtasson párhuzamos beszélgetéseket, és egy promptra adjon választ egy másik modellel vagy beállításokkal. Fülönként egyedi beállítások a generálási paraméterekhez.
+- **Kontextuskezelés:** kézi előzménykorlát kis kontextusú modellekhez (vagy minden elküldése), kézi és automatikus tömörítés, visszavonható tömörítés, kontextusmérés, valamint 👍/👎 előzménykezelés válaszonként.
+- **MCP eszközök:** llama.cpp által kezelt és CairnMark által kezelt szerverek egym mellett, opcionális import az OpenCode-ból, kérésenkénti eszközhözrendelés, valamint helyi végpontok automatikus indítása és leállítása.
+- **Gazdag válaszok:** szintaxiskiemelt kód mentésgombokkal, HTML és SVG előnézet a buborékban, dokumentumletöltő kártyák, beágyazott kép-, hang- és videóelőnézet, valamint weboldalhivatkozás-képernyőkép.
+- **Modelllista:** képességbélyegek (média, eszközök, érvelés) és relatív sebességértékelés, mindkettő szűrésként használható.
+- **Mellékletek:** képek, dokumentumok, hang- és videó FPS-vezérléssel és külön hangelemzéssel, helyi vagy távoli MinerU dokumentumfeldolgozás, valamint chat mellékletek harmonika.
+- **Opcionális súlyok:** segít a modellnek a jelenlegi kérést és a újabb beszélgetési kontextust előtérbe helyezni a régebbi fordulatokhoz képest.
+- **Keresés a chatben:** automatikus vagy kézi válasz#-cimkék, kulcsszavas keresés és opcionális szemantikus keresés helyi vagy beágyazáson alapuló
 - **LoRA támogatás** LoRA adapterek beállítása a llama.cpp-n keresztül, majd használatuk vagy letiltásuk az alkalmazásban
+- **Spekulatív dekódolás támogatása:** **MTP** (integrált MTP-vel együtt), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr**, és **n-gram**
 - **Felület sablonok:** azonnal válthat a Default, Minimalist és Modern designok között anélkül, hogy az oldal funkciói változnának.
-- **Válaszbiztonsági védelem:** gyanús parancs/címke mintákat érzékel a modellválaszokban, letiltja a megjelölt válaszokat, és engedi a regisztrált alkalmazáson belüli MCP eszközök/frissítési folyamatot. A Kezdőlapon lévő piros **Thr. Det.** kapcsoló alapértelmezetten be van kapcsolva, és modellenként tárolódik, amikor egy kérést elküld. Az állapota globálisan érvényes minden olyan válasz-folyamatra, amely ebben a modellben dolgozik, ideértve a chatet, a benchmark létrehozását, a benchmark futtatását és egyéb funkciókat; a kapcsoló nélküli oldalak pajzs jelvényen mutatják az állapotát. Lásd a [chat kézikönyv](manual/chat.md#21-streaming-cache-threat-detection-and-abort) 2.1 fejezetét.
+- **Válaszbiztonsági védelem:** gyanús parancs/címke mintákat érzékel a modellválaszokban, letiltja a megjelölt válaszokat, és engedi a regisztrált alkalmazáson belüli MCP eszközök/frissítési folyamatot. A Kezdőlap oldal piros **Thr. Det.** kapcsolója alapból be van kapcsolva, és modellenként tárolódik, amikor egy kérést elküld. Állapota globálisan érvényes minden olyan válasz munkafolyamatra, amely ebben a modellben dolgozik, ideértve a chatet, a benchmark létrehozását, a benchmark futtatását és egyéb funkciókat; a kapcsoló nélküli oldalak pajzs jelvénnyel mutatják az állapotát. Lásd a [chat kézikönyv](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Mentés/Export:** **.txt** egyszerű szöveg, **.md** markdown formázással, **.rtf** és **.pdf** export a teljes válaszra
 
 ---
 
@@ -56,42 +58,42 @@ A CairnMark egyetlen böngészős felületbe egyesíti a helyi és hosztolt mode
 
 ### Modellbeállítás
 
-<img src="manual/setup/setup-models.jpg" width="50%" alt="Model setup workspace">
+<img src="manual/setup/setup-models.jpg" width="50%" alt="Modellbeállítási munkaterület">
 
-Csatlakozzon a llama.cpp-hoz, a vLLM-hez, a nagy hosztolt API-khoz, vagy egy egyedi OpenAI-kompatibilis végponthoz. Fedezze fel a modellkatalógusokat, kapcsoljon modelleket egyénesen be és ki, ellenőrizze az élhető elérhetőséget, és tartsa titkosítva pihenő állapotban a hosztolt API kulcsokat.
+Csatlakoztasson llama.cpp-t, vLLM-et, nagyobb szolgáltatói API-kat, vagy egy egyedi, OpenAI-kompatibilis végpontot. Fedezze fel a modellkatalógusokat, kapcsoljon modelleket egyénenként be és ki, ellenőrizze az élő elérhetőséget, és tartsa titkosítva a tárolt szolgáltatói API-kulcsokat.
 
 **[Modellszolgáltató beállítása és hibaelhárítás →](manual/model-setup.md)**
 
 ### Chat munkaterület
 
-<img src="./manual/chat/chat-main.jpg" width="50%" alt="Chat workspace">
+<img src="./manual/chat/chat-main.jpg" width="50%" alt="Chat munkaterület">
 
-Beszélgetés bármely engedélyezett modellel mentett rendszerpromptokkal, generálásivezérléssel, streamelt Markdownnal, mellékletekkel és kontextusmérésével. Mentse, importálja és exportálja a beszélgetéseket. A sikertelen kérések diagnosztikus válaszokként, a teljes kéréstörzzel láthatók maradnak.
+Beszélgetés bármely engedélyezett modellel mentett rendszerpromptokkal, generálásivezérléssel, streamelt Markdownnal, mellékletekkel és kontextusmérésével. Mentse, importálja és exportálja a beszélgetéseket. A sikertelen kérések diagnosztikai válaszokként, a teljes kéréstörzzel láthatók maradnak.
 
 **[Chat, mellékletek, kontextus és mentett beszélgetések →](manual/chat.md)**
 
 ### Felület sablonok
 
-A **Template** választó a bal oldalsáv alsó része közelében azonnal megváltoztatja a felületet. A kiválasztott sablon a laterábbi oldalak és böngészőmunkamenetek számára is megmarad.
+A bal oldalsáv alsó része közelében a **Template** választóval azonnal megváltoztathatja a felületet. A kiválasztott sablon a későbbi oldalakhoz és böngészőmunkamenetekhez is megmarad.
 
 - **Default** megőrzi az eredeti CairnMark designt.
 - **Minimalist** letisztult, nagy kontrasztú munkaterületet nyújt.
-- **Modern** sötét, futurisztikus munkaterületet külön panellel és vezérlőkkel.
+- **Modern** sötét, futurisztikus munkaterületet nyújt különálló panelekkel és vezérlőkkel.
 
-A sablonok ugyanazokat az oldalakat, vezérlőket, HTML-t és JavaScriptet használják. Csak a kiválasztott sablonkönyvtárból töltődnek a megfelelő CSS fájlok, így az alkalmazás összes funkciója és eleman azonosítója konzisztens marad a designok között.
+A sablonok ugyanazokat az oldalakat, vezérlőket, HTML-t és JavaScriptet használják. Csak a kiválasztott sablon könyvtárából töltődnek a megfelelő CSS fájlok, így az alkalmazás összes funkciója és eleman azonosítója designek között is következetes marad.
 
 ### MCP eszközök
 
-<img src="manual/tools/tool-setting.jpg" width="50%" alt="MCP tool setting">
+<img src="manual/tools/tool-setting.jpg" width="50%" alt="MCP eszközbeállítás">
 
-Globális, szolgáltatási és aleszközkapcsolókkal korlátozható, mit hívhat a modell. A futtatási korlátok, az eszközhasználati szabályzat és a weboldal-előnézet beállításai helyben tárolódnak. Minden válasz megjeleníti, mely eszközöket használta.
+A globális, szolgáltatási és alműködési kapcsolatok korlátozzák, mit hívhat meg a modell. A futtatási korlátok, az eszközhasználati szabályzat és a weboldal-előnézet beállításai helyben tárolódnak. Minden válasz megjeleníti, mely eszközöket használta.
 
 - **[MCP eszközkezelés](manual/mcp-tools.md)**
 - **[Helyi SearXNG beállítása és közvetlen tesztek](manual/tool-setup.md)**
 - **[Időjárás, Stock, AntV Chart, LibreOffice](manual/mcp-tools-examples.md)**
 - **[Wikipedia és Yahoo Finance példák](manual/mcp-tools-examples-2.md)**
 - **[Official Time MCP példa](manual/mcp-tools-examples-3.md)**
-- **[MinerU MCP telepítése és tesztek](manual/mcp-tools-examples-mineru.md)**
+- **[MinerU MCP telepítése és tesztjei](manual/mcp-tools-examples-mineru.md)**
 - **[ComfyUI MCP beállítások és használat](manual/mcp-tools-examples-comfyui.md)**
 - **[OS info MCP beállítások és használat](manual/mcp-tools-examples-os.md)**
 - **[ffmpeg MCP beállítások és használat](manual/mcp-tools-example-ffmpeg.md)**
@@ -99,19 +101,19 @@ Globális, szolgáltatási és aleszközkapcsolókkal korlátozható, mit hívha
 
 ### Benchmark létrehozása és ellenőrzése
 
-<img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark creator">
+<img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark készítő">
 
 Készítsen benchmark JSON-t témákból és egyedi promptokból, rendezze a fájlokat kategória és nehézség szerint, szerkessze a metaadatokat, és futtasson minden kérést egy engedélyezett modellen.
 
 **[Benchmark létrehozása, böngészése és futtatása →](manual/benchmarks.md)**
 
-Az értékelés, a benchmark eredmények előzménye és exportja, a fiókok, valamint a több felhasználós hosztolás ebben az előzetes kiadásban nincs megvalósítva.
+Az értékelés, a benchmark eredményeinek előzményei és exportja, a fiókok, valamint a több felhasználós üzemeltetés ebben az előzetes kiadásban nincs megvalósítva.
 
 ---
 
 ## Gyors indítás
 
-Követelmények: Python 3.14, helyi modellkiszolgáló vagy hosztolt szolgáltató API kulcsa, valamint FFmpeg a `PATH`-on hang- és videókonverzióhoz.
+Követelmények: Python 3.14, helyi modellkiszolgáló vagy szolgáltatói API-kulcs, valamint FFmpeg a `PATH`-on hang- és videókonverzióhoz.
 
 **Windows 11**
 
@@ -137,31 +139,31 @@ python -m pip install -r requirements.txt
 
 Nyissa meg a [http://127.0.0.1:5000](http://127.0.0.1:5000) címet. A CairnMark csak a `127.0.0.1`-re köt.
 
-**[Telepítés, mentések, hibaelhárítás és fejlesztés →](manual/getting-started.md)**
+**[Telepítés, biztonsági mentések, hibaelhárítás és fejlesztés →](manual/getting-started.md)**
 
 ### Első munkafolyamat
 
 1. Állítson be és engedélyezzen egy szolgáltatót a **Setup models** lapon.
 2. Válasszon modellt a **Home** lapon, és küldjön egy tesztüzenetet.
-3. Opcionális: generáljon prompt halmazt a **Create benchmark JSON** lapon, és futtassa azt a **Run benchmark** lapon.
+3. Opcionális: generáljon egy prompthalmazt a **Create benchmark JSON** lapon, és futtassa azt a **Run benchmark** oldalon.
 
-A beállítások, a chat előzmények és a benchmark fájlok a számítógépén maradnak. A hosztolt modellekhez küldött kérések az adott szolgáltató feltételeire és adatvédelmi szabályzatára vonatkoznak.
+A beállítások, a chat előzmények és a benchmark fájlok a számítógépén maradnak. A távolban futó modellekhez küldött kérések a szolgáltató feltételeire és adatvédelmi szabályzataira azazak.
 
 ---
 
 ## Verzió és frissítések
 
-A felső sáv a **Local workspace** mellett megjeleníti a kiadás címkejét és verzióját. A Git ikon megnyitja a tárolót. A verziók `Major.Minor.Patch` formátumúak; a patch szám a Git commitokhoz igazodik.
+A felső sáv a **Local workspace** mellett mutatja a kiadás jelzését és verzióját. A Git ikon megnyitja a tárolót. A verziók `Major.Minor.Patch` formátumúak; a patch szám a Git commitokat követi.
 
-A `git clone`-nal telepített példányoknál a CairnMark naponta egyszer összehasonlítja a helyi `main` ágat a nyilvános tárolóval. Ha újabb commit létezik, megjelenik egy **Update** gomb. A gomb fast-forwardot hajt végre a tárolón, majd újraindítja a kiszolgálót a `run.bat` vagy `run.sh` segítségével; a `--dev` kapcsolóval indított kiszolgáló fejlesztési módban indul újra.
+`git clone`-nal telepített változatoknál a CairnMark naponta egyszer összehasonlítja a helyi `main` ágat a nyilvános tárolóval. Ha újabb commit létezik, megjelenik egy **Update** gomb. A gomb fast-forwardot hajt végre a tárolón, és a `run.bat` vagy `run.sh` segítségével újraindítja a kiszolgálót; a `--dev` kapcsolóval indított kiszolgáló fejlesztési módban indul újra.
 
-A frissítés letiltott, ha a telepítés nincs a `main` ágon, a nyilvántartott fájloknak helyi módosításaik vannak, vagy a telepítés nem Git clone. A frissítés kimenete és az újraindítási hibák a `instance/application-update.log` fájlba íródnak.
+A frissítés letiltott, ha a telepítés nincs a `main` ágon, a nyilvántartott fájloknak helyi változtatásai vannak, vagy a telepítés nem Git clone. A frissítés kimenete és az újraindítási hibák az `instance/application-update.log` fájlba íródnak.
 
 ---
 
 ## Kézikönyv
 
-- [Telepítés, helyi adatok, mentések és fejlesztés](manual/getting-started.md)
+- [Telepítés, helyi adatok, biztonsági mentések és fejlesztés](manual/getting-started.md)
 - [Modellszolgáltató beállítása](manual/model-setup.md)
 - [Chat munkaterület](manual/chat.md)
 - [MCP eszközkezelés](manual/mcp-tools.md)
@@ -169,7 +171,7 @@ A frissítés letiltott, ha a telepítés nincs a `main` ágon, a nyilvántartot
 - [Időjárás, Stock, AntV Chart, LibreOffice példák](manual/mcp-tools-examples.md)
 - [Wikipedia és Yahoo Finance MCP példák](manual/mcp-tools-examples-2.md)
 - [Official Time MCP példa](manual/mcp-tools-examples-3.md)
-- [MinerU MCP telepítése és tesztek](manual/mcp-tools-examples-mineru.md)
+- [MinerU MCP telepítése és tesztjei](manual/mcp-tools-examples-mineru.md)
 - [ComfyUI MCP beállítások és használat](manual/mcp-tools-examples-comfyui.md)
 - [Benchmark munkafolyamat](manual/benchmarks.md)
 
