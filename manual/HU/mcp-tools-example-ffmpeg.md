@@ -1,61 +1,61 @@
-# Custom MCP tool example: ffmpeg-mcp
+# Egyedi MCP eszköz példa: ffmpeg-mcp
 
 ---
 
-<a href="../mcp-tools-example-ffmpeg.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="mcp-tools-example-ffmpeg.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="mcp-tools-example-ffmpeg.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/mcp-tools-example-ffmpeg.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
-
----
-
-This guide installs and configures [ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp)
-as a **Custom** CairnMark MCP service. It exposes local FFmpeg operations through
-MCP tools so a capable chat model can search, inspect, clip, concatenate, scale,
-overlay, play, and extract frames from local media files.
-
-This is a Custom CairnMark service. The instructions do not add it to OpenCode
-or llama.cpp. The setup schema can be committed to the repository, but the
-installed package, local virtual environment, private `services/mcp.json`
-declaration, and `instance/tools.db` records are local data and must be
-recreated after a fresh clone.
-
-> **Security and scope:** ffmpeg-mcp can read and write local media files and
-> invoke local FFmpeg/FFplay binaries. Enable only the subtools you need, use it
-> with trusted prompts, and do not expose CairnMark or the MCP server on
-> untrusted interfaces.
-
-> **License note:** ffmpeg-mcp is MIT licensed upstream, which is compatible
-> with CairnMark's preferred permissive-license dependency policy.
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
-## 1. Prerequisites
+Ez a útmutató a [ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp) telepítését és
+konfigurálását írja le **Custom** (egyedi) CairnMark MCP-ként. Helyi FFmpeg-műveleteket tesz
+elérhetővé MCP-eszközökön keresztül, így egy alkalmas chat modell keresni, vizsgálni, vágni,
+fűzni, méretezni, felülrakni, lejátszani és kereteket kinyerni a helyi médiafájlokból.
+
+Ez egy Custom CairnMark szolgáltatás. A beállítások nem adják hozzá OpenCode-hoz
+vagy llama.cpp-hoz. A beállítási sémát el lehet kötelezni a repóban, de a
+telepített csomag, a helyi virtuális környezet, a privát `services/mcp.json`
+deklaráció és az `instance/tools.db` bejegyzések helyi adatok, amelyeket
+friss klónozást követően újra kell hozni.
+
+> **Biztonság és hatókör:** az ffmpeg-mcp olvasni és írni a helyi médiafájlokba,
+> valamint helyi FFmpeg/FFplay binárisokat futtatni. Csak a szükséges alműködőket engedélyezd,
+> megbízható promptokkal használd, és ne tegye CairnMarkot vagy az MCP szervert
+> nem megbízható interfészekhez hozzáférhetővé.
+
+> **Licencjegyzet:** az ffmpeg-mcp fent MIT licencelt, ami kompatibilis
+> a CairnMark által preferált engedékeny licencű függőségi politikával.
+
+---
+
+## 1. Előfeltételek
 
 ### FFmpeg / FFplay
 
-ffmpeg-mcp requires `ffmpeg` and `ffplay` to be installed and available on
-`PATH`.
+Az ffmpeg-mcp-nek szüksége van arra, hogy az `ffmpeg` és `ffplay` legyen telepítve és
+elérhető a `PATH`-on.
 
-Check in PowerShell:
+Ellenőrzés PowerShellben:
 
 ```powershell
 ffmpeg -version
 ffplay -version
 ```
 
-If missing, install FFmpeg (full build recommended, includes `ffplay`) and
-reopen PowerShell. On Windows, common options include winget, Chocolatey, or a
-manual static build placed on `PATH`.
+Ha hiányoznak, telepítsd az FFmpeg-et (teljes build ajánlott, tartalmazza az `ffplay`-t),
+és nyisd meg újra a PowerShellt. Windows-on gyakori lehetőségek a winget, a Chocolatey,
+vagy egy kézzel telepített statikus build a `PATH`-on.
 
-### uv and Python
+### uv és Python
 
-The upstream project uses `uv` and declares `requires-python >=3.10`. On
-Windows, prefer a stable Python 3.13 interpreter for the first install;
-bleeding-edge interpreters (for example Python 3.15) may fail building
-dependencies such as `pydantic-core`.
+A fenti projekt `uv`-t használ, és `requires-python >=3.10`-t ad meg.
+Windows-on az első telepítéshez stabil Python 3.13 interpretert válassz;
+a legfrissebb interpreterek (például Python 3.15) hibával fordulhatnak elő
+a `pydantic-core` gibi függőségek buildelésekor.
 
-Check uv:
+uv ellenőrzése:
 
 ```powershell
 uv --version
@@ -63,26 +63,26 @@ $Uv = (Get-Command uv).Source
 $Uv
 ```
 
-If `uv` is missing:
+Ha `uv` hiányzik:
 
 ```powershell
 winget install --id=astral-sh.uv -e
 ```
 
-Close and reopen PowerShell after installation.
+A telepítés után zárd be és nyisd meg újra a PowerShellt.
 
 ---
 
-## 2. Install ffmpeg-mcp in the in-app folder
+## 2. Az ffmpeg-mcp telepítése az alkalmazáson belüli mappába
 
-Open PowerShell in the CairnMark repository root:
+Nyisd meg a PowerShellt a CairnMark repó gyökerében:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Clone the source into the in-app MCP folder:
+Klónozd a forrást az alkalmazáson belüli MCP mappába:
 
 ```powershell
 $FfmpegMcpRoot = Join-Path $ProjectRoot "mcp_tools\ffmpeg-mcp"
@@ -91,45 +91,45 @@ if (-not (Test-Path $FfmpegMcpRoot)) {
 }
 ```
 
-Optional pre-warm (recommended, avoids first-probe timeout). This creates a
-local `.venv` and installs dependencies:
+Opcionális előmelegítés (ajánlott, elkerüli az első próba időtúllépését). Ez létrehoz egy
+helyi `.venv`-t és telepíti a függőségeket:
 
 ```powershell
 & $Uv --directory $FfmpegMcpRoot run --python 3.13 ffmpeg-mcp
 ```
 
-The command starts an MCP stdio server and waits for a client. After it starts
-without dependency errors, press `Ctrl+C`.
+A parancs elindít egy MCP stdio szervert, és vár egy kliensre. Miután hibamentesen elindult,
+nyomd meg a `Ctrl+C`-t.
 
-> If you omit `--python 3.13`, uv may pick a newer installed interpreter. If
-> dependency builds fail, rerun with `--python 3.13` or another compatible
-> Python 3.10–3.13 interpreter.
-
----
-
-## 3. Setup schema
-
-The committed schema is `static/tool-setup-ffmpeg-mcp.json`. It is empty (`{}`)
-because ffmpeg-mcp has no CairnMark setup-form fields; it uses local FFmpeg
-binaries from `PATH`.
+> Ha elhagyod a `--python 3.13` opciót, az uv újabb, telepített interpretert választhat.
+> Ha a függőségek buildelése hibával jár, futtasd újra `--python 3.13`-mal, vagy egy másik,
+> kompatibilis Python 3.10–3.13 interpreterrel.
 
 ---
 
-## 4. Add the Custom service
+## 3. Beállítási séma
 
-Open **Home**, select the tool icon below the chat input, and add/configure the
-Custom MCP service manually.
+A kötelezett séma a `static/tool-setup-ffmpeg-mcp.json`. Ez üres (`{}`),
+mivel az ffmpeg-mcp-nek nincsenek CairnMark beállítási űrlap mezői; a `PATH`-on
+elérhető helyi FFmpeg binárisokat használja.
 
-| Field | Value |
+---
+
+## 4. A Custom szolgáltatás hozzáadása
+
+Nyisd meg a **Home**-t, válaszd a chat beviteli mező alatti eszköz ikont,
+és add hozzá/konfiguráld manuálisan a Custom MCP szolgáltatást.
+
+| Mező | Érték |
 | --- | --- |
 | Name | `ffmpeg-mcp` |
-| Timeout (ms) | `60000` (use `120000` for first run if not pre-warmed) |
-| Command | Value printed as `$Uv` (for example `C:\Users\<you>\.local\bin\uv.exe`) |
-| Args | JSON array: `["--directory","E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\ffmpeg-mcp","run","--python","3.13","ffmpeg-mcp"]` |
+| Timeout (ms) | `60000` (első futáskor, ha nincs előmelegítve, `120000`) |
+| Command | Az `$Uv` által kiírt érték (például `C:\Users\<you>\.local\bin\uv.exe`) |
+| Args | JSON tömb: `["--directory","E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\ffmpeg-mcp","run","--python","3.13","ffmpeg-mcp"]` |
 
-Leave endpoint, username, and password empty.
+Hagyd üresen a végpontot, a felhasználónevet és a jelszót.
 
-Equivalent `services/mcp.json` declaration:
+Ekvivalens `services/mcp.json` deklaráció:
 
 ```json
 "ffmpeg-mcp": {
@@ -147,131 +147,135 @@ Equivalent `services/mcp.json` declaration:
 }
 ```
 
-Adjust the command and directory to your local absolute paths. If you have a
-dedicated compatible Python path, you can replace `3.13` with the absolute path
-to that interpreter.
+Állítsd a parancsot és a könyvtárat a saját helyi abszolút útvonalaidra. Ha van
+dedikált, kompatibilis Python-útvonal, a `3.13` helyett megadhatod az adott
+interpreter abszolút útvonalát is.
 
-After saving:
+A mentés után:
 
-1. Enable the Custom `ffmpeg-mcp` parent switch.
-2. Expand it and enable only the subtools you need.
-3. Select **Save** in MCP settings.
-4. Right-click the tool icon, enable global tool use, and save.
-5. Use **Refresh** only after upgrading ffmpeg-mcp to a version that changes
-   tool names or schemas.
+1. Engedélyezd a Custom `ffmpeg-mcp` főkapcsolót.
+2. Bontsd ki, és csak a szükséges alműködőket engedélyezd.
+3. Válaszd a **Save** gombot az MCP beállításokban.
+4. Kattints jobb gombbal az eszköz ikonjára, engedélyezd a globális eszközhasználatot, és mentsd.
+5. A **Refresh** gombot csak az ffmpeg-mcp frissítése után használd, ha a frissítés
+   megváltoztatja az eszközneveket vagy a sémákat.
 
 ---
 
-## 5. Available tools
+## 5. Elérhető eszközök
 
-Upstream ffmpeg-mcp currently exposes these tools:
+A fenti ffmpeg-mcp jelenleg ezeket az eszközöket biztosítja:
 
-| Tool | Purpose |
+| Eszköz | Cél |
 | --- | --- |
-| `find_video_path` | Recursively search a directory for a video file by full or partial name |
-| `get_video_info` | Return video metadata such as duration, fps, codec, width, height |
-| `clip_video` | Trim a video by start/end time or duration |
-| `concat_videos` | Concatenate videos; may use fast mode when formats are compatible |
-| `play_video` | Play video/audio via `ffplay` |
-| `overlay_video` | Overlay one video on another with position/offset |
-| `scale_video` | Scale video; `-2` can preserve aspect ratio |
-| `extract_frames_from_video` | Extract frames as PNG/JPG/WEBP at a chosen interval |
+| `find_video_path` | Rekurzív keresés egy könyvtárban videófájl után teljes vagy részleges név alapján |
+| `get_video_info` | Videó metaadatok visszaadása, mint időtartam, fps, kodek, szélesség, magasság |
+| `clip_video` | Vágás kezdő/záró idő vagy időtartam alapján |
+| `concat_videos` | Videók fűzése; gyors módot használhat, ha a formátumok kompatibilisek |
+| `play_video` | Videó/hang lejátszása `ffplay`-pal |
+| `overlay_video` | Egy videó felülrakása másikra pozíció/eltolás alapján |
+| `scale_video` | Videó méretezése; `-2` megőrizheti az aspect arányt |
+| `extract_frames_from_video` | Keretek kinyerése PNG/JPG/WEBP formátumban kiválasztott időközönként |
 
-> The upstream README notes macOS support. On Windows, the tools can still work
-> when `ffmpeg`/`ffplay` are installed and accessible, but verify behavior in
-> your environment before relying on it for important workflows.
+> A fenti README megjegyzi a macOS támogatást. Windows-on az eszközök akkor is
+> működhetnek, ha az `ffmpeg`/`ffplay` telepítve és elérhető, de ellenőrizd a
+> viselkedést a saját környezetben, mielőtt fontos munkafolyamatokban támaszkodnál rá.
 
 ---
 
-## 6. Test examples
+## 6. Tesztpéldák
 
-Use these after the service is reachable and the required subtools are enabled.
-Ask the model to name the exact tools it called.
+Ezeket akkor használd, amikor a szolgáltatás elérhető, és a szükséges alműködők engedélyezve lettek.
+Kérd a modellt, hogy nevezze meg pontosan, mely eszközöket hívta.
 
-### A. Find and inspect a video
+### A. Videó keresése és vizsgálata
 
 > Find a video named `sample.mp4` under `D:\Media` (or my chosen folder), then
 > inspect it and report duration, resolution, fps, and codec. List the exact MCP
 > tools you called.
 > 
-> <img src="../tools/tool-ffmpeg.jpg" width="90%" alt="Os Doctor MCP">
+> <img src="./tools/tool-ffmpeg.jpg" width="90%" alt="Os Doctor MCP">
 
-**Expected result:** `find_video_path` then `get_video_info`, with a clear path
-and metadata summary. If multiple files match, the model should report which one
-it selected.
+**Várt eredmény:** `find_video_path`, majd `get_video_info`, egyértelmű útvonallal
+és metaadat-összefoglalóval. Ha több fájl is illeszkedik, a modellnek jeleznie kell,
+hogy melyiket választotta.
 
-### B. Clip a segment
+### B. Szakasz vágása
 
 > Use ffmpeg-mcp to clip `D:\Media\input.mp4` from 00:00:10 to 00:00:25 and
 > return the output file path. Tell me which tool you used and the parameters
 > you passed.
 
-**Expected result:** `clip_video` call with start/end or duration; the returned
-output path should be reported exactly.
+**Várt eredmény:** `clip_video` hívás kezdő/záró idővel vagy időtartammal;
+a visszatért kimeneti útvonalat pontosan jelezze.
 
-### C. Extract frames
+### C. Képkockák kinyerése
 
 > Extract one frame per second from `D:\Media\input.mp4` into
 > `D:\Media\frames`, as JPG, maximum 10 frames. Report the output folder and the
 > tool call details.
 
-**Expected result:** `extract_frames_from_video` with `fps=1`, `format=1` (JPG),
-`total_frames=10`. Confirm the output folder exists after the run.
+**Várt eredmény:** `extract_frames_from_video` a `fps=1`, `format=1` (JPG),
+`total_frames=10` paraméterekkel. A futás után ellenőrizd, hogy a kimeneti mappa létezik.
 
-### D. Scale and concatenate
+### D. Átméretezés és összefűzés
 
 > Scale `D:\Media\a.mp4` to width 1280 while preserving aspect ratio, then
 > concatenate the scaled output with `D:\Media\b.mp4` into
 > `D:\Media\joined.mp4`. List each tool call in order.
 
-**Expected result:** `scale_video` followed by `concat_videos`. If the inputs are
-incompatible for fast concat, the model should report the tool result/error
-without guessing.
+**Várt eredmény:** `scale_video`, majd `concat_videos`. Ha a bemenetek nem
+kompatibilisek a gyors fűzéshez, a modellnek jeleznie kell az eszköz eredményét/hibáját,
+anélkül, hogy találgatna.
 
-### E. Safe edge-case test
+### E. Biztonságos határeset-teszt
 
 > Try to play `D:\Media\missing-file.mp4` with ffmpeg-mcp. If it fails, report
 > the error clearly and do not fabricate playback results.
 
-**Expected result:** a clear tool error or not-found result. No invented media
-output.
+**Várt eredmény:** egyértelmű eszközhiba vagy not-found eredmény. Nincs kitalált
+média kimenet.
 
 ---
 
-## 7. Troubleshooting
+## 7. Hibaelhárítás
 
-- **`MCP service is not accessible` / first probe timeout:** pre-warm with
-  `uv --directory ... run --python 3.13 ffmpeg-mcp`, then press `Ctrl+C` after
-  startup. Increase timeout to `120000` ms.
-- **Dependency build fails on Python 3.15+:** rerun with a compatible interpreter,
-  e.g. `--python 3.13`. Remove the broken `.venv` before retrying.
-- **`ffmpeg` or `ffplay` not found:** install FFmpeg and ensure both binaries are
-  on `PATH`. Reopen CairnMark after changing PATH.
-- **File not found / wrong output:** use absolute paths in prompts. Confirm the
-  model searched the intended directory.
-- **`play_video` opens no window or fails on remote/headless session:** FFplay
-  requires a local GUI-capable session.
-- **Tool list changed after upgrade:** open MCP settings and use **Refresh**.
-- **Firewall prompt:** allow the local `uv.exe`/Python executable as needed.
-  The MCP server itself runs over stdio; uv may need outbound access only during
-  dependency installation.
+- **`MCP service is not accessible` / első próba időtúllépés:** melegítsd elő
+  a `uv --directory ... run --python 3.13 ffmpeg-mcp` paranccsal, majd az indulás
+  után nyomd meg a `Ctrl+C`-t. Neld az időkorlátot `120000` ms-ra.
+- **A függőség buildelése hibával fordul elő Python 3.15+ esetén:** futtasd újra
+  kompatibilis interpreterrel, például `--python 3.13`. Töröld a hibás `.venv`-t
+  az újrapróbálás előtt.
+- **Az `ffmpeg` vagy `ffplay` nem található:** telepítsd az FFmpeg-et, és győződj meg
+  arról, hogy mindkét bináris a `PATH`-on van. A PATH módosítása után nyisd meg
+  újra a CairnMarkot.
+- **A fájl nem található / hibás kimenet:** használj abszolút útvonalakat a promptokban.
+  Erősítsd meg, hogy a modell a szándékozott könyvtárban keresett.
+- **A `play_video` nem nyit ablakot, vagy hibát dob távoli/fej nélküli munkamenetben:**
+  az FFplay-nak helyi, GUI-képes munkamenetre van szüksége.
+- **Az eszközlista megváltozott frissítés után:** nyisd meg az MCP beállításokat,
+  és használd a **Refresh** gombot.
+- **Tűzfal kérés:** engedélyezd a helyi `uv.exe`/Python futtathatót, ha szükséges.
+  Maga az MCP szerver stdio felett fut; az uv csak a függőségek telepítése közben
+  lehet, hogy kimenő hozzáférésre van szükség.
 
 ---
 
-## 8. Files to commit and files to keep local
+## 8. A kötelezendő fájlok és a helyben tartandó fájlok
 
-Commit reusable integration files:
+Kötelezd a újrahasznosítható integrációs fájlokat:
 
 - `static/tool-setup-ffmpeg-mcp.json`
 - `manual/mcp-tools-example-ffmpeg.md`
-- any navigation/index links you add for this manual
+- minden navigációs/index hivatkozás, amit ehhez a kézikönyvhöz adsz
 
-Keep local/runtime data out of Git unless intentionally vendoring:
+Tartsd távol a Git-től a helyi/futásidő adatokat, hacsak szándékosan nem vendorezol:
 
-| Location | Reason |
+| Hely | Ok |
 | --- | --- |
-| `mcp_tools/ffmpeg-mcp/` | cloned source and local `.venv`/build artifacts |
-| `services/mcp.json` | machine-specific absolute commands and arguments |
-| `instance/tools.db` | local switches, cached tool definitions, and settings |
+| `mcp_tools/ffmpeg-mcp/` | klónozott forrás és helyi `.venv`/build artifactok |
+| `services/mcp.json` | gépspecifikus abszolút parancsok és argumentumok |
+| `instance/tools.db` | helyi kapcsolók, gyorsított eszközdefíniók és beállítások |
 
-For global MCP behavior, return to **[MCP tool handling](./mcp-tools.md)**.
+A globális MCP viselkedéshez ugorj vissza a **[MCP tool handling](./mcp-tools.md)**
+oldalra.

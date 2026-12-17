@@ -1,118 +1,124 @@
-# Custom MCP tool examples
+# Egyedi MCP eszköz példák
 
 ---
 
-<a href="../mcp-tools-examples.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="mcp-tools-examples.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="mcp-tools-examples.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/mcp-tools-examples.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
-This guide configures four MCP services directly in CairnMark:
+Ez az útmutató négy MCP szolgáltatást konfigurál közvetlenül a CairnMarkban:
 
-- the included Python weather example;
-- the included Python stock-information example;
-- a locally installed AntV Chart MCP server; and
-- a locally installed LibreOffice MCP server.
+- a mellékelt Python időjárási példa;
+- a mellékelt Python részvénypélda;
+- egy helyben telepített AntV Chart MCP szerver; és
+- egy helyben telepített LibreOffice MCP szerver.
 
-These are **Custom** CairnMark services. They do not require llama.cpp MCP
-configuration and this guide does not configure tools inside llama.cpp.
+Ezek **Custom** (egyedi) CairnMark szolgáltatások. Nem igényelnek llama.cpp MCP
+konfigurációt, és ez az útmutató nem konfigurál eszközöket a llama.cpp-n belül.
 
-The repository can contain the example source code and package manifests, but
-it intentionally does not contain the local MCP database, saved switches,
-credentials, installed Node packages, or private `services/mcp.json`. Every
-installation must add the services through the application and save its own
-settings.
+A repozitórium tartalmazhatja a példa forráskódját és csomag-manifestjeit, de
+szándékosan nem tartalmazza a helyi MCP adatbázist, a mentett kapcsolókat, a
+hitelesítő adatokat, a telepített Node csomagokat, vagy a privát
+`services/mcp.json` fájlt. Minden telepítésnek hozzá kell adnia a
+szolgáltatásokat az alkalmazáson keresztül, és el kell mentenie a saját
+beállításait.
 
 <!-- Screenshot placeholder: Custom MCP examples in the MCP settings modal. -->
 
 ---
 
-## 1. Prepare CairnMark
+## 1. A CairnMark előkészítése
 
-Complete the normal CairnMark installation first. The commands below assume a
-PowerShell terminal opened in the repository root:
+Először fejezze be a szokásos CairnMark telepítést. Az alábbi parancsok azt
+feltételezik, hogy egy PowerShell terminál nyílt meg a repozitórium gyökerében:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-The main Python environment already supplies the MCP Python package used by
-`weather_server.py` and `stock_server.py`. Do not create separate virtual
-environments for these two examples.
+A fő Python environment már tartalmazza azt MCP Python csomagot, amelyet a
+`weather_server.py` és a `stock_server.py` használ. Ne hozzon létre külön
+virtuális environmentet ezekhez a két ponthoz.
 
-Open **Home**, select the tool icon below the chat input, and find **Add new
-custom MCP service**. A local stdio service needs:
+Nyissa meg a **Home** (Kezdőlap) nézetet, válassza a chat beviteli mező alatti
+eszköz ikont, és keresse meg a **Add new custom MCP service** (Új egyedi MCP
+szolgáltatás hozzáadása) lehetőséget. Egy helyi stdio szolgáltatáshoz a következő
+szükséges:
 
-| Field | Purpose |
+| Mező | Cél |
 | --- | --- |
-| Name | Unique service name shown in CairnMark |
-| Timeout (ms) | Maximum startup, discovery, and call duration |
-| Command | Absolute path to Python, Node.js, or another executable |
-| Args (JSON array) | JSON array containing the server script and arguments |
+| Name (Név) | Egyedi szolgáltatásnév, amely a CairnMarkban jelenik meg |
+| Timeout (ms) (Időtúllépás (ms)) | Indítás, felfedezés és hívás maximális időtartama |
+| Command (Parancs) | Abszolút útvonal a Python-hoz, Node.js-hez vagy egy másik futtathatóhoz |
+| Args (JSON array) (Argumentumok (JSON tömb)) | JSON tömb, amely a szerver szkriptet és argumentumait tartalmazza |
 
-The default endpoint, username, and password fields come from CairnMark's
-fallback setup schema. Endpoint and username are not used by these four stdio
-servers. Clear the endpoint when it is not needed. The stock example uses the
-password field for its API key.
+Az alapértelmezett endpoint, felhasználónév és jelszó mezők a CairnMark
+fallback (visszaadott) beállítási sémájából származnak. Az endpoint és a
+felhasználónév ezekben a négy stdio szerverben nem kerül használatra. Törölje az
+endpoint mezőt, ha nem szükséges. A részvénypélda a jelszó mezőt használja az API
+kulcsához.
 
-Select **Add tool** after entering a service. CairnMark starts the command,
-performs MCP discovery, and adds the service only when it is reachable. Then:
+Egy szolgáltatás megadása után válassza az **Add tool** (Eszköz hozzáadása)
+lehetőséget. A CairnMark elindítja a parancsot, MCP felfedezést hajt végre, és
+csak akkor adja hozzá a szolgáltatást, ha az elérhető. Ezután:
 
-1. enable the Custom parent service;
-2. expand it and enable only the required subtools;
-3. select **Save** in MCP settings; and
-4. right-click the tool icon, enable global tool use, and save the global
-   settings.
+1. engedélyezze a Custom (Egyedi) főszolgáltatást;
+2. bontsa ki, és engedélyezze csak a szükséges alműködőeszközöket;
+3. válassza a **Save** (Mentés) gombot az MCP beállításokban; és
+4. jobb kattintással kattintson az eszköz ikonjára, engedélyezze a globális
+   eszközhasználatot, és mentse a globális beállításokat.
 
-For document workflows, a useful starting configuration is 15 tool-call
-rounds, 30 total calls, and two consecutive failures. Short weather and stock
-requests normally need only one or two calls.
+Dokumentum-munkafolyamatokhoz hasznos kiindulási konfiguráció 15 eszköshívási
+kör, 30 összes hívás és két egymást követő hiba. A rövid időjárási és
+részvénylekérések általában csak egy-két hívást igényelnek.
 
 ---
 
-## 2. Weather example
+## 2. Időjárási példa
 
-### What it uses
+### Mit használ
 
-`mcp_tools/weather_server.py` is a local Python stdio MCP server. It contacts
-the public Open-Meteo geocoding and forecast APIs over HTTPS. It needs internet
-access but does not require an API key.
+A `mcp_tools/weather_server.py` egy helyi Python stdio MCP szerver. HTTPS-en
+keresést indít a nyilvános Open-Meteo geokódolási és előrejelzési API-k felé.
+Internet-hozzáférésre van szüksége, de nem igényel API kulcsot.
 
-It exposes:
+A következőket bocsátja available:
 
-| Tool | Purpose |
+| Eszköz | Cél |
 | --- | --- |
-| `get_current_weather` | Current conditions for a named location |
-| `get_weather_forecast` | A one-to-seven-day daily forecast |
+| `get_current_weather` | Megadott helyen az aktuális időjárási állapot |
+| `get_weather_forecast` | Egyhét-napos napi előrejelzés |
 
-Current weather supports Celsius or Fahrenheit and the `kmh`, `mph`, `ms`, and
-`kn` wind-speed units. Forecast requests support one through seven days.
+Az aktuális időjárási lekérdezés Celsius- vagy Fahrenheit-fokot, valamint a `kmh`,
+`mph`, `ms` és `kn` szélsebesség-egységeket támogatja. Az előrejelzési
+lekérdezések egytől hét napig terjedhetnek.
 
-### Verify the files
+### Fájlok ellenőrzése
 
 ```powershell
 Test-Path .\mcp_tools\weather_server.py
 Test-Path .\mcp_tools\http_client.py
 ```
 
-Both commands should return `True`. No additional package installation is
-needed after CairnMark's normal requirements are installed.
+Mindkét parancsnak `True` értéket kell adjon. A CairnMark normál
+függőségeinek telepítése után nincs szükség további csomag telepítésre.
 
-### Add the Custom service
+### A Custom szolgáltatás hozzáadása
 
 Use these values:
 
-| Field | Value |
+| Mező | Érték |
 | --- | --- |
-| Name | `Weather` |
-| Timeout (ms) | `15000` |
-| Command | `<project>/venv/Scripts/python.exe` |
-| Args | `["<project>/mcp_tools/weather_server.py"]` |
+| Name (Név) | `Weather` |
+| Timeout (ms) (Időtúllépés (ms)) | `15000` |
+| Command (Parancs) | `<project>/venv/Scripts/python.exe` |
+| Args (Argumentumok) | `["<project>/mcp_tools/weather_server.py"]` |
 
-Generate the exact local values in PowerShell:
+Hozza létre a pontos helyi értékeket PowerShellben:
 
 ```powershell
 $Python = (Resolve-Path .\venv\Scripts\python.exe).Path
@@ -121,77 +127,81 @@ $Python
 "[`"$Weather`"]"
 ```
 
-Paste the first output into **Command** and the JSON array into **Args**. Leave
-endpoint, username, and password empty. Select **Add tool**, enable both weather
-subtools, and save.
+Az első kimenetet illessze be a **Command** (Parancs) mezőbe, a JSON tömböt pedig
+az **Args** (Argumentumok) mezőbe. Hagyja üresen az endpoint, felhasználónév és
+jelszó mezőket. Válassza az **Add tool** (Eszköz hozzáadása) lehetőséget,
+engedélyezze mindkét időjárási alműködőeszközt, és mentse.
 
-### Test prompts
+### Teszt promptok
 
 > Use the Weather tool to report the current weather in Budapest, Hungary.
 > Include observation time, temperature, apparent temperature, humidity,
 > precipitation, wind speed, and source.
 > 
-> <img src="../tools/mcp-weather.jpg" width="80%" alt="CairnMark chat workspace">
+> <img src="./tools/mcp-weather.jpg" width="80%" alt="CairnMark chat workspace">
 
 > Use the Weather forecast tool for a five-day forecast for London, United
 > Kingdom. Return a Markdown table with date, conditions, minimum and maximum
 > temperature, and maximum precipitation probability.
 > 
-> <img src="../tools/mcp-weather-1.jpg" width="80%" alt="CairnMark chat workspace">
+> <img src="./tools/mcp-weather-1.jpg" width="80%" alt="CairnMark chat workspace">
 
 ---
 
-### Weather troubleshooting
+### Időjárási hibaelhárítás
 
-- A place name can be ambiguous. Add the country or region to the prompt.
-- `No location was found` means Open-Meteo geocoding returned no match.
-- A reachability error usually indicates internet, DNS, proxy, or firewall
-  trouble rather than an MCP configuration problem.
-- The forecast `days` value must be between 1 and 7.
+- Egy helységneve homályos lehet. Adja meg az országot vagy régiót a promptban.
+- A `No location was found` (Nem található hely) azt jelenti, hogy az Open-Meteo
+  geokódolása nem talált találatot.
+- Az elérhetőségi hiba általában internet-, DNS-, proxy- vagy tűzfal-problémára
+  utal, nem MCP konfigurációs hibára.
+- Az előrejelzés `days` (napok) értékének 1 és 7 közé kell esnie.
 
 <!-- Screenshot placeholder: Weather Custom service and response. -->
 
 ---
 
-## 3. Stock-information example
+## 3. Részvénypélda
 
-### What it uses
+### Mit használ
 
-`mcp_tools/stock_server.py` is a local Python stdio MCP server backed by Alpha
-Vantage. It requires internet access and an Alpha Vantage API key. Financial
-data returned by this example is informational and is not investment advice.
+A `mcp_tools/stock_server.py` egy helyi Python stdio MCP szerver, amely az Alpha
+Vantage API-t használja. Internet-hozzáférésre és Alpha Vantage API kulcsra van
+szüksége. A ebben a példában visszaadott pénzügyi adatok tájékoztató jellegűek,
+és nem befektetési tanácsadás.
 
-It exposes:
+A következőket bocsátja available:
 
-| Tool | Purpose |
+| Eszköz | Cél |
 | --- | --- |
-| `search_stock_symbols` | Find equity, ETF, or mutual-fund ticker symbols |
-| `get_stock_quote` | Retrieve the latest end-of-day quote available |
-| `get_daily_stock_prices` | Retrieve one through 100 recent daily OHLCV rows |
+| `search_stock_symbols` | Részvény, ETF vagy befektetési alap ticker szimbólumok keresése |
+| `get_stock_quote` | A legfrissebb elérhető napi záróárfolyam lekérése |
+| `get_daily_stock_prices` | 1-től 100-ig napközeli OHLCV sor lekérése |
 
-The free API tier can return delayed or end-of-day data and can enforce request
-limits. CairnMark reports provider errors instead of silently inventing values.
+Az ingyenes API szint késleltetett vagy napi záró adatokat adhat vissza, és
+kikényszerítheti a kéréskorlátozásokat. A CairnMark a szolgáltatói hibákat
+jelenti, helyette nem talál ki csendben értékeket.
 
-### Verify the files
+### Fájlok ellenőrzése
 
 ```powershell
 Test-Path .\mcp_tools\stock_server.py
 Test-Path .\mcp_tools\http_client.py
 ```
 
-### Add the Custom service
+### A Custom szolgáltatás hozzáadása
 
 Use these values:
 
-| Field | Value |
+| Mező | Érték |
 | --- | --- |
-| Name | `Stock` |
-| Timeout (ms) | `15000` |
-| Command | `<project>/venv/Scripts/python.exe` |
-| Args | `["<project>/mcp_tools/stock_server.py"]` |
-| Password | Your Alpha Vantage API key |
+| Name (Név) | `Stock` |
+| Timeout (ms) (Időtúllépés (ms)) | `15000` |
+| Command (Parancs) | `<project>/venv/Scripts/python.exe` |
+| Args (Argumentumok) | `["<project>/mcp_tools/stock_server.py"]` |
+| Password (Jelszó) | Az Alpha Vantage API kulcsa |
 
-Generate the command and argument values:
+Hozza létre a parancs és argumentum értékeket:
 
 ```powershell
 $Python = (Resolve-Path .\venv\Scripts\python.exe).Path
@@ -200,15 +210,16 @@ $Python
 "[`"$Stock`"]"
 ```
 
-Clear the endpoint and username fields. Put the API key only in **Password**.
-CairnMark encrypts password fields in `instance/tools.db` and supplies this
-value to the server process as `MCP_SERVICE_PASSWORD`; it is not placed in the
-command, arguments, URL, or chat response.
+Törölje az endpoint és felhasználónév mezőket. Az API kulcsot csak a **Password**
+(Jelszó) mezőbe írja. A CairnMark titkosítja a jelszó mezőket az
+`instance/tools.db` fájlban, és ezt az értéket `MCP_SERVICE_PASSWORD` néven
+adjátja át a szerver folyamatnak; nem kerül a parancsba, argumentumokba, URL-be
+vagy chat válaszba.
 
-Select **Add tool**, enable the parent service and the desired stock subtools,
-then save.
+Válassza az **Add tool** (Eszköz hozzáadása) lehetőséget, engedélyezze a fő-
+szolgáltatást és a kívánt részvény alműködőeszközöket, majd mentse.
 
-### Test prompts
+### Teszt promptok
 
 > Use the Stock tool to search for the ticker symbol of International Business
 > Machines. Return symbol, company name, region, currency, and match score.
@@ -217,18 +228,19 @@ then save.
 > trading date, open, high, low, price, previous close, change, change percent,
 > volume, data freshness, and source.
 > 
-> <img src="../tools/mcp-stock.jpg" width="80%" alt="CairnMark chat workspace">
+> <img src="./tools/mcp-stock.jpg" width="80%" alt="CairnMark chat workspace">
 
 > Use the Stock tool to retrieve the ten most recent daily prices for MSFT and
 > present date, open, high, low, close, and volume in a table.
 
-### Stock troubleshooting
+### Részvénypélda hibaelhárítás
 
-- `An Alpha Vantage API key is required` means the password field is empty or
-  was not saved.
-- Provider `Information` or `Note` responses commonly indicate API limits.
-- Search for a symbol before requesting a quote when the ticker is uncertain.
-- Do not put the API key into the endpoint or prompt.
+- Az `An Alpha Vantage API key is required` (Alpha Vantage API kulcs szükséges)
+  azt jelenti, hogy a jelszó mező üres, vagy nem lett mentve.
+- A szolgáltató `Information` (Tájékoztatás) vagy `Note` (Megjegyzés) válaszai
+  általában API korlátozásokra utalnak.
+- Amikor a ticker bizonytalan, keressen rá a szimbólumra árfolyam lekérése előtt.
+- Ne írja az API kulcsot sem az endpoint mezőbe, sem a promptba.
 
 <!-- Screenshot placeholder: Stock Custom service and response. -->
 
@@ -236,11 +248,11 @@ then save.
 
 ## 4. AntV Chart MCP
 
-### Install locally
+### Helyi telepítés
 
-The repository stores a pinned package manifest in `mcp_tools/antv-chart`.
-`node_modules` is local installation data and is intentionally ignored by Git.
-Node.js 18 or newer is required.
+A repozitórium egy rögzített csomag-manifestet tárol a `mcp_tools/antv-chart`
+könyvtárban. A `node_modules` helyi telepítési adat, és szándékosan ki van
+pezsdve a Gitből. Node.js 18 vagy újabb szükséges.
 
 ```powershell
 node --version
@@ -249,21 +261,21 @@ npm install --prefix .\mcp_tools\antv-chart --ignore-scripts
 Test-Path .\mcp_tools\antv-chart\node_modules\@antv\mcp-server-chart\build\index.js
 ```
 
-The final command should return `True`. The checked-in manifest currently pins
-`@antv/mcp-server-chart` to version `0.9.10`.
+Az utolsó parancsnak `True` értéket kell adjon. A beadott manifest jelenleg az
+`@antv/mcp-server-chart` csomagot a `0.9.10` verzióra rögzíti.
 
-### Add the Custom service
+### A Custom szolgáltatás hozzáadása
 
 Use these values:
 
-| Field | Value |
+| Mező | Érték |
 | --- | --- |
-| Name | `AntV_Chart` |
-| Timeout (ms) | `60000` |
-| Command | Absolute path returned by `(Get-Command node).Source` |
-| Args | Chart server path followed by `--transport`, `stdio` |
+| Name (Név) | `AntV_Chart` |
+| Timeout (ms) (Időtúllépés (ms)) | `60000` |
+| Command (Parancs) | Az abszolút útvonalat adja vissza a `(Get-Command node).Source` |
+| Args (Argumentumok) | A chart szerver útvonala, majd `--transport`, `stdio` |
 
-Generate values suitable for the form:
+Hozza létre az űrlaphoz alkalmas értékeket:
 
 ```powershell
 $Node = (Get-Command node).Source
@@ -272,42 +284,46 @@ $Node
 "[`"$AntV`",`"--transport`",`"stdio`"]"
 ```
 
-Leave endpoint, username, and password empty. Select **Add tool**, enable the
-parent service, and enable only the chart generators you plan to use.
+Hagyja üresen az endpoint, felhasználónév és jelszó mezőket. Válassza az **Add
+tool** (Eszköz hozzáadása) lehetőséget, engedélyezze a főszolgáltatást, és csak
+azokat a chart generátor alműködőeszközöket, amelyeket használni szándékozik.
 
-### Test prompts
+### Teszt promptok
 
 > Use AntV Chart to create a line chart of monthly revenue: January 12000,
 > February 14500, March 13200, April 17800, May 19300, June 22100. Title it
 > “First Half Revenue”, label the Y axis “USD”, and return the generated chart.
 > 
-> <img src="../tools/mcp-antv.jpg" width="82%" alt="CairnMark chat workspace">
+> <img src="./tools/mcp-antv.jpg" width="82%" alt="CairnMark chat workspace">
 
 > Use AntV Chart to create a dual-axis chart. Months: Jan, Feb, Mar, Apr, May.
 > Sales: 120, 150, 135, 180, 210. Profit-margin percentages: 12, 15, 14, 18, 21. 
 > Use columns for sales and a line for profit margin.
 > 
-> <img src="../tools/mcp-antv-1.jpg" width="82%" alt="CairnMark chat workspace">
+> <img src="./tools/mcp-antv-1.jpg" width="82%" alt="CairnMark chat workspace">
 
-### Chart responses and downloads
+### Chart válaszok és letöltések
 
-The MCP process runs locally, but a chart result can still be hosted at an
-external image URL. CairnMark checks the response MIME type. When the URL is an
-image—even when it has no filename extension—the assistant bubble displays an
-image preview, reverse-image-search action, and download button.
+A MCP folyamat helyben fut, de egy chart eredmény external image URL-en is
+tárolható. A CairnMark ellenőrzi a válasz MIME típusát. Ha az URL kép – akkor is,
+ha nincs fájlkiterjesztése – az asszisztens buborék képelőnézetet,
+reverse-image-search (inverz képkkeresési) műveletet és letöltés gombot jelenít
+meg.
 
-If the remote host expires or blocks the URL later, a previously saved chat can
-retain the link while the remote image itself is no longer available. Download
-important chart images while they remain accessible.
+Ha a távoli hoszt később lejár, vagy blokkolja az URL-t, egy korábban mentett chat
+megtarthatja a hivatkozást, miközben a távoli kép már nem érhető el. Töltse le a
+fontos chart képeket, amíg azok elérhetők.
 
-### AntV troubleshooting
+### AntV hibaelhárítás
 
-- If **Add tool** fails, verify the absolute Node and `build/index.js` paths.
-- Rerun `npm install --prefix .\mcp_tools\antv-chart --ignore-scripts` after a
-  fresh clone or deleted `node_modules` directory.
-- A normal hyperlink instead of an image usually means the URL did not return
-  an image MIME type or could not be reached.
-- Enable only the chart subtools needed for the prompt to reduce model choice.
+- Ha az **Add tool** (Eszköz hozzáadása) sikertelen, ellenőrizze az abszolút
+  Node és `build/index.js` útvonalakat.
+- Futtassa újra a `npm install --prefix .\mcp_tools\antv-chart --ignore-scripts`
+  parancsot friss klónozások vagy törölt `node_modules` könyvtárak után.
+- Ha egy normál hyperlinkre jelenik meg kép helyett, az általában azt jelenti,
+  hogy az URL nem adott vissza képmIME típust, vagy nem volt elérhető.
+- Csak a promptban szükséges chart alműködőeszközöket engedélyezze a modell
+  választásának csökkentésére.
 
 <!-- Screenshot placeholder: AntV Custom service and chart result. -->
 
@@ -315,24 +331,26 @@ important chart images while they remain accessible.
 
 ## 5. LibreOffice MCP
 
-### Requirements and local files
+### Követelmények és helyi fájlok
 
-Install LibreOffice locally first. The integration uses LibreOffice's bundled
-Python because that interpreter includes the required UNO bridge.
+Először telepítse helyben a LibreOffice-ot. Az integráció a LibreOffice
+csomagolt Pythonját használja, mert ez az interpreter tartalmazza a szükséges UNO
+hidat.
 
-CairnMark's local integration consists of:
+A CairnMark helyi integrációja a következőkből áll:
 
-- `mcp_tools/libreoffice_server.py`, the CairnMark launcher;
-- `mcp_tools/libreoffice-mcp/lo_mcp_server.py`, the MCP server;
-- `mcp_tools/lo-profile-custom/`, generated local profile data; and
-- `Generated-documents/`, generated document output.
+- `mcp_tools/libreoffice_server.py`, a CairnMark indító;
+- `mcp_tools/libreoffice-mcp/lo_mcp_server.py`, a MCP szerver;
+- `mcp_tools/lo-profile-custom/`, generált helyi profil adat; és
+- `Generated-documents/`, generált dokumentum-kimenet.
 
-The profile and generated documents are local data and are ignored by Git. The
-included LibreOffice MCP server is Apache-2.0 licensed. No Docker container and
-no separate Python package installation are required.
+A profil és a generált dokumentumok helyi adatok, és ki vannakpezsdve a Gitből.
+A mellékelt LibreOffice MCP szerver Apache-2.0 licenc alatt áll. Nem szükséges
+Docker container, és nem szükséges külön Python csomag telepítése.
 
-Verify the installation and locate LibreOffice's bundled Python. A common
-Windows path is shown below; change it when LibreOffice is installed elsewhere:
+Ellenőrizze a telepítést, és keresse meg a LibreOffice csomagolt Pythonját.
+Alábbiakban egy tipikus Windows útvonal látható; módosítsa, ha a LibreOffice
+máshol van telepítve:
 
 ```powershell
 $LibreOfficePython = "C:\Program Files\LibreOffice\program\python.exe"
@@ -341,77 +359,82 @@ Test-Path .\mcp_tools\libreoffice_server.py
 Test-Path .\mcp_tools\libreoffice-mcp\lo_mcp_server.py
 ```
 
-All three checks must return `True`.
+Mindhárom ellenőrzésnek `True` értéket kell adjon.
 
-### Add the Custom service
+### A Custom szolgáltatás hozzáadása
 
 Use these values:
 
-| Field | Value |
+| Mező | Érték |
 | --- | --- |
-| Name | `LibreOffice` |
-| Timeout (ms) | `120000` |
-| Command | Absolute path to LibreOffice's `program/python.exe` |
-| Args | `["<project>/mcp_tools/libreoffice_server.py"]` |
+| Name (Név) | `LibreOffice` |
+| Timeout (ms) (Időtúllépés (ms)) | `120000` |
+| Command (Parancs) | Abszolút útvonal a LibreOffice `program/python.exe` fájlhoz |
+| Args (Argumentumok) | `["<project>/mcp_tools/libreoffice_server.py"]` |
 
-Generate the argument value:
+Hozza létre az argumentum értékét:
 
 ```powershell
 $Launcher = (Resolve-Path .\mcp_tools\libreoffice_server.py).Path.Replace('\', '/')
 "[`"$Launcher`"]"
 ```
 
-Leave endpoint, username, and password empty. Select **Add tool**. For Writer
-document generation, enable at least:
+Hagyja üresen az endpoint, felhasználónév és jelszó mezőket. Válassza az **Add
+tool** (Eszköz hozzáadása) lehetőséget. Writer dokumentum generáláshoz legalább
+azokat engedélyezze:
 
 - `lo_new`;
 - `writer_append`;
-- `writer_insert_table` when tables are required;
-- `writer_list_styles` and `writer_set_paragraph` when paragraph styles are
-  required;
-- `lo_save`; and
+- `writer_insert_table`, ha táblázatok szükségesek;
+- `writer_list_styles` és `writer_set_paragraph`, ha bekezdésstílusok
+  szükségesek;
+- `lo_save`; és
 - `lo_close`.
 
-Enable Calc, Impress, Draw, conversion, image, or document-reading tools only
-when a prompt needs them.
+Calc, Impress, Draw, konverziós, képi vagy dokumentumolvasó alműködőeszközöket
+csak akkor engedélyezzen, ha egy prompt szükségét igényli.
 
-### Stateful document workflows
+### Állapotmegőrző dokumentum-munkafolyamatok
 
-LibreOffice returns a document ID from `lo_new` or `lo_open`. CairnMark keeps
-the Custom stdio MCP process alive for the complete assistant tool loop, so the
-same document ID remains valid for append, table, save, and close calls. The
-session closes after the assistant response. A prompt should therefore create,
-edit, save, and close the document within one response.
+A LibreOffice dokumentum ID-t ad vissza a `lo_new` vagy `lo_open` parancsból.
+A CairnMark életben tartja a Custom stdio MCP folyamatot a teljes asszisztens
+eszközhurkon keresztül, így ugyanaz a dokumentum ID marad érvényes a
+hozzáfűzési, táblázat, mentési és bezárási hívásokhoz. A munkamenet az
+asszisztens válasz után zárul. Ezért egy promptnak egy válasszon belül kell
+létrehoznia, szerkesztenie, mentenie és be kell zárnia a dokumentumot.
 
-The recommended 15 rounds and 30 total calls allow a model to perform a longer
-Writer workflow. If execution stops before `lo_save`, check the global limits,
-the consecutive-failure setting, and the assistant's tool-call transcript.
+A javasolt 15 kör és 30 összes hívás lehetővé teszi a modell számára egy hosszabb
+Writer munkafolyamat elvégzését. Ha a végrehajtás `lo_save` előtt leáll,
+ellenőrizze a globális korlátozásokat, az egymást követő hibák beállítását, és az
+asszisztens eszköshívási naplóját.
 
-### Output, collision-safe names, and downloads
+### Kimenet, ütközésbiztos nevek és letöltések
 
-Relative save names are written inside `Generated-documents`. The launcher
-restricts LibreOffice file access to that output directory.
+A relatív mentési nevek a `Generated-documents` könyvtáron belül íródnak. Az
+indító a LibreOffice fájlhozzáférését erre a kimeneti könyvtárra korlátozza.
 
-LibreOffice save-as never overwrites an existing target. The first save keeps
-the requested name. If that name already exists, the server appends local date
-and time down to seconds:
+A LibreOffice „mentés másként” soha nem írja felül egy létező célt. Az első
+mentés megtartja a kért nevet. Ha ez a név már létezik, a szerver a helyi dátumot
+és időt másodpercre pontosan fűzi hozzá:
 
 ```text
 renewable-energy-outlook-2035-01.docx
 renewable-energy-outlook-2035-01-2026-11-23_16-37-53.docx
 ```
 
-A second collision in the same second receives an additional numeric suffix.
-The tool result returns the actual path, and CairnMark renders that filename in
-the assistant bubble as a document card with a download arrow.
+Egy második ütközés ugyanabban a másodpercben egy további numerikus utótagot
+kap. Az eszköz eredménye a tényleges útvonalat adja vissza, és a CairnMark ezt a
+fájlnévben jeleníti meg az asszisztens buborékban dokumentumkártyaként letöltési
+nyíllal.
 
-Document cards are restored when an active chat is reloaded, a saved
-conversation is resumed, or a CairnMark chat export is imported, provided the
-referenced file still exists inside `Generated-documents`. Chat JSON does not
-embed the document bytes. Copy `Generated-documents` separately when moving a
-conversation to another installation.
+A dokumentumkártyák visszaállításra kerülnek, amikor egy aktív chat újratöltődik,
+egy mentett beszélgetés folytatódik, vagy egy CairnMark chat export importálásra
+kerül, amennyiben a hivatkozott fájl még mindig létezik a `Generated-documents`
+könyvtárban. A chat JSON nem tartalmazza a dokumentum bájtokat. Másolja a
+`Generated-documents` mappát külön, amikor egy beszélgetést egy másik
+telepítésre helyez át.
 
-### Writer test prompt
+### Writer teszt prompt
 
 > Use LibreOffice tools to create a professionally formatted Writer document
 > about renewable energy. Add the title “Renewable Energy Outlook 2035” using a
@@ -420,83 +443,92 @@ conversation to another installation.
 > Efficiency, Main Advantage, Main Challenge, and Outlook. Add a conclusion.
 > Save the document as `renewable-energy-outlook-2035.docx`, then close it.
 > 
-> <img src="../tools/mcp-libre.jpg" width="80%" alt="CairnMark chat workspace">
+> <img src="./tools/mcp-libre.jpg" width="80%" alt="CairnMark chat workspace">
 
-The current server supports paragraph styles and structured tables, but its
-`writer_insert_table` tool does not expose granular cell background colors or
-individual-cell bold formatting. The model should report unsupported styling
-instead of claiming it was applied.
+A jelenlegi szerver támogatja a bekezdésstílusokat és strukturált táblázatokat,
+de a `writer_insert_table` eszköz nem bocsát available granular cell background
+colors (részletes cella háttérszíneket) vagy individual-cell bold formatting
+(egyéni cella vastag formázást). A modellnek jeleznie kell a nem támogatott
+stílusokat, ahelyett, hogy állítaná, hogy azokat alkalmazta.
 
-### LibreOffice troubleshooting
+### LibreOffice hibaelhárítás
 
-- `unknown doc_id` indicates that an older CairnMark process did not retain the
-  Custom MCP session. Restart CairnMark after updating and repeat the complete
-  prompt.
-- No document card means `lo_save` did not complete, the returned path is
-  outside `Generated-documents`, or the file was moved or deleted.
-- A timestamped filename is expected when the requested target already exists.
-- A port or profile conflict usually means another integration uses the same
-  LibreOffice profile. CairnMark's launcher uses its own named pipe and
-  `lo-profile-custom` directory.
-- If LibreOffice is installed outside `C:\Program Files\LibreOffice`, use its
-  actual bundled `program/python.exe` as the Custom service command and update
-  the `LO_MCP_SOFFICE` default in `mcp_tools/libreoffice_server.py` when needed.
+- Az `unknown doc_id` (ismeretlen doc_id) azt jelzi, hogy egy régebbi CairnMark
+  folyamat nem tartotta fenn a Custom MCP munkamenetet. Indítsa újra a CairnMarkot
+  frissítés után, és ismételje meg a teljes promptot.
+- Ha nincs dokumentumkártya, az azt jelenti, hogy a `lo_save` nem fejeződött be,
+  a visszatért útvonal a `Generated-documents` könyvtáron kívül van, vagy a
+  fájlt áthelyezték vagy törölték.
+- Időbélyegzett fájlnév akkor várható, ha a kért cél már létezik.
+- Port- vagy profilütközés általában azt jelenti, hogy egy másik integráció
+  ugyanazt a LibreOffice profilt használja. A CairnMark indítója saját
+  named pipe-ot és `lo-profile-custom` könyvtárat használ.
+- Ha a LibreOffice a `C:\Program Files\LibreOffice` könyvtáron kívül van
+  telepítve, használja a tényleges csomagolt `program/python.exe` fájlt a Custom
+  szolgáltatás parancsaként, és frissítse a `LO_MCP_SOFFICE` alapértelmezett
+  értékét a `mcp_tools/libreoffice_server.py` fájlban, ha szükséges.
 
 <!-- Screenshot placeholder: LibreOffice Custom service and document card. -->
 
 ---
 
-## 6. Files that are local and private
+## 6. Fájlok, amelyek helyiek és privátok
 
-Do not publish these runtime files as example configuration:
+Ne tegye közzé ezeket a futtatói fájlokat példapéldány konfigurációként:
 
-| Location | Why it remains local |
+| Hely | Miért marad helyi |
 | --- | --- |
-| `services/mcp.json` | Absolute commands, arguments, and private service declarations |
-| `instance/tools.db` | Enabled states, cached schemas, settings, and encrypted passwords |
-| `.secret/` | Encryption key required to decrypt saved credentials |
-| `mcp_tools/*/node_modules/` | Reinstallable Node dependencies |
-| `mcp_tools/lo-profile-custom/` | LibreOffice runtime profile |
-| `Generated-documents/` | User-generated document files |
+| `services/mcp.json` | Abszolút parancsok, argumentumok és privát szolgáltatás-deklarációk |
+| `instance/tools.db` | Engedélyezett állapotok, gyorsított séma, beállítások és titkosított jelszavak |
+| `.secret/` | Titkosítási kulcs a mentett hitelesítő adatok visszafejtéséhez |
+| `mcp_tools/*/node_modules/` | Újratelepíthető Node függőségek |
+| `mcp_tools/lo-profile-custom/` | LibreOffice futtatói profil |
+| `Generated-documents/` | Felhasználó által generált dokumentumfájlok |
 
-The reusable example code can be committed, including
+Az újrahasznosítható példa kód commitolható, ideértve a
 `mcp_tools/weather_server.py`, `mcp_tools/stock_server.py`,
-`mcp_tools/http_client.py`, the AntV package manifest and lock file, the
-LibreOffice launcher, and the locally integrated LibreOffice MCP source and
-license.
+`mcp_tools/http_client.py` fájlokat, az AntV csomag-manifestet és lock fájlt, a
+LibreOffice indítót, valamint a helyben integrált LibreOffice MCP forrást és
+licencet.
 
 ---
 
-## 7. General troubleshooting
+## 7. Általános hibaelhárítás
 
-### The service is rejected by Add tool
+### A szolgáltatást az Add tool (Eszköz hozzáadása) elutasítja
 
-- Use an absolute command path.
-- Ensure **Args** is a valid JSON array of strings, not a PowerShell array or a
-  plain command line.
-- Use forward slashes inside JSON paths or escape each backslash.
-- Run the `Test-Path` commands for the executable and server entry point.
-- Increase the service timeout for slow LibreOffice startup.
+- Használjon abszolút parancsútvonalat.
+- Győződjön meg róla, hogy az **Args** (Argumentumok) érvényes JSON string
+  tömb, nem PowerShell tömb vagy sima parancssor.
+- Használjon perjeleket a JSON útvonalakon belül, vagy escape-elje minden
+  backslash-t.
+- Futtassa a `Test-Path` parancsokat a futtatható fájlhoz és a szerver belépési
+  pontjához.
+- Növelje a szolgáltatás időtúllépését lassú LibreOffice indítás esetén.
 
-### The service is online but the model does not use it
+### A szolgáltatás online, de a modell nem használja
 
-Confirm all three levels: global tool use, the Custom parent switch, and the
-individual subtool switch. Use **Refresh** after installing a different package
-version or changing exposed tools. Ask explicitly for the named tool in the
-test prompt.
+Erősítse meg mindhárom szintet: globális eszközhasználat, a Custom főkapcsoló, és
+az egyedi alműködőeszköz-kapcsoló. Használja a **Refresh** (Frissítés) gombot egy
+különböző csomagverzió telepítése vagy a bocsátott eszközök módosítása után.
+Kérjen explicit a megadott eszközről a teszt promptban.
 
-### Raw tool-call text appears in the assistant response
+### Nyers eszköshívás-szöveg jelenik meg az asszisztens válaszban
 
-Use a model with reliable tool-call support. CairnMark can recover supported
-llama.cpp raw-call templates, including multiline Writer text, but execution
-still stops at the configured round, total-call, or failure limit.
+Használjon megbízható eszköshívás-támogatással rendelkező modellt. A CairnMark
+helyre tudja állítani a támogatott llama.cpp nyers-hívás sablonjait, beleértve a
+több soros Writer szöveget is, de a végrehajtás továbbra is megáll a
+konfigurált kör-, összeshívás- vagy hibakorlátozásnál.
 
-### A saved or imported chat has no download
+### Egy mentett vagy importált chatben nincs letöltés
 
-CairnMark reconstructs document cards from verified LibreOffice save results.
-The referenced file must still exist in `Generated-documents`; the conversation
-record alone is not a document backup.
+A CairnMark hitelesített LibreOffice mentési eredményekből építi újra a
+dokumentumkártyákat. A hivatkozott fájlnak még léteznie kell a
+`Generated-documents` könyvtárban; a beszélgetés rekord önmagában nem
+dokumentumbiztosítás.
 
-For the global switch, execution policy, service states, and refresh behavior,
-return to **[MCP tool handling](./mcp-tools.md)**. For SearXNG, use the separate
-**[local SearXNG setup guide](./tool-setup.md)**.
+A globális kapcsolóhoz, a végrehajtási policy-hoz, a szolgáltatás-állapotokhoz és
+a frissítési viselkedéshez tekintse át **[MCP tool handling](./mcp-tools.md)**
+(MCP eszközkezelés) útmutatót. A SearXNG-hoz használja a külön
+**[local SearXNG setup guide](./tool-setup.md)** (Helyi SearXNG beállítási
+útmutató) útmutatót.
