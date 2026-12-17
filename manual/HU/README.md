@@ -57,7 +57,7 @@ A CairnMark egy böngészős felület, amely egyesíti a helyben és "remote" AP
 
 ### Modellbeállítás
 
-<img src="manual/setup/setup-models.jpg" width="50%" alt="Modellbeállítási munkaterület">
+<img src="../setup/setup-models.jpg" width="50%" alt="Modellbeállítási munkaterület">
 
 Csatlakoztasson llama.cpp-t, vLLM-et, nagyobb szolgáltatói API-kat, vagy egy egyedi, OpenAI-kompatibilis végpontot. Fedezze fel a modellkatalógusokat, kapcsoljon modelleket egyénenként be és ki, ellenőrizze az élő elérhetőséget, és tartsa titkosítva a tárolt szolgáltatói API-kulcsokat.
 
@@ -83,7 +83,7 @@ A sablonok ugyanazokat az oldalakat, vezérlőket, HTML-t és JavaScriptet haszn
 
 ### MCP eszközök
 
-<img src="manual/tools/tool-setting.jpg" width="50%" alt="MCP eszközbeállítás">
+<img src="../tools/tool-setting.jpg" width="50%" alt="MCP eszközbeállítás">
 
 A globális, szolgáltatási és alműködési kapcsolatok korlátozzák, mit hívhat meg a modell. A futtatási korlátok, az eszközhasználati szabályzat és a weboldal-előnézet beállításai helyben tárolódnak. Minden válasz megjeleníti, mely eszközöket használta.
 
@@ -100,7 +100,7 @@ A globális, szolgáltatási és alműködési kapcsolatok korlátozzák, mit h�
 
 ### Benchmark létrehozása és ellenőrzése
 
-<img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark készítő">
+<img src="../benchmark/create-benchmark.jpg" width="50%" alt="Benchmark készítő">
 
 Készítsen benchmark JSON-t témákból és egyedi promptokból, rendezze a fájlokat kategória és nehézség szerint, szerkessze a metaadatokat, és futtasson minden kérést egy engedélyezett modellen.
 

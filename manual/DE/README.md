@@ -57,7 +57,7 @@ CairnMark bringt lokale und gehostete Modellanbieter in einer Browser-Oberfläch
 
 ### Modell-Setup
 
-<img src="manual/setup/setup-models.jpg" width="50%" alt="Modell-Setup-Arbeitsbereich">
+<img src="../setup/setup-models.jpg" width="50%" alt="Modell-Setup-Arbeitsbereich">
 
 Verbinden Sie llama.cpp, vLLM, die wichtigsten gehosteten APIs oder einen benutzerdefinierten OpenAI-kompatiblen Endpunkt. Rufen Sie Modellkataloge ab, schalten Sie Modelle einzeln ein und aus, prüfen Sie die Live-Erreichbarkeit und speichern Sie API-Keys gehosteter Anbieter verschlüsselt.
 
@@ -83,7 +83,7 @@ Vorlagen verwenden dieselben Seiten und Bedienelemente sowie dasselbe HTML und J
 
 ### MCP-Tools
 
-<img src="manual/tools/tool-setting.jpg" width="50%" alt="MCP-Tool-Einstellung">
+<img src="../tools/tool-setting.jpg" width="50%" alt="MCP-Tool-Einstellung">
 
 Globale, Service- und Subtool-Schalter begrenzen, was das Modell aufrufen kann. Ausführungslimits, Tool-Use-Policy und Webseitenvorschau-Einstellungen werden lokal gespeichert. Jede Antwort zeigt, welche Tools sie verwendet hat.
 
@@ -100,7 +100,7 @@ Globale, Service- und Subtool-Schalter begrenzen, was das Modell aufrufen kann. 
 
 ### Benchmark-Erstellung und -Prüfung
 
-<img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark-Ersteller">
+<img src="../benchmark/create-benchmark.jpg" width="50%" alt="Benchmark-Ersteller">
 
 Erzeugen Sie Benchmark-JSON aus Themen und benutzerdefinierten Prompts, organisieren Sie Dateien nach Kategorie und Schwierigkeit, bearbeiten Sie Metadaten und führen Sie jeden Request gegen ein aktiviertes Modell aus.
 
