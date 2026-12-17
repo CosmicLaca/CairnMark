@@ -210,7 +210,7 @@ wird.
 - Ein Zeitzonenfehler bedeutet in der Regel, dass der Setup-Wert kein gültiger
   IANA-Zeitonen-Name ist. Verwenden Sie Namen wie `Europe/Budapest` und keine
   Anzeigenamen oder Abkürzungen.
-- Zeitzonen-Verschiebungen können sich mit den rules für die Sommerzeit ändern.
+- Zeitzonen-Verschiebungen können sich mit den Regeln für die Sommerzeit ändern.
   Verwenden Sie das Tool-Ergebnis, anstatt eine feste Differenz zwischen zwei
   Orten anzunehmen.
 

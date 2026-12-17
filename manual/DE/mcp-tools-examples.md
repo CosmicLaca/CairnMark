@@ -82,7 +82,7 @@ Aktienanforderungen benötigen normalerweise nur ein oder zwei Aufrufe.
 ### Was es verwendet
 
 `mcp_tools/weather_server.py` ist ein lokaler Python-stdio-MCP-Server. Er stellt
-Verbindung zu den öffentlichen Open-Meteo-Geocoding- und Vorhersage-APIs über
+die Verbindung zu den öffentlichen Open-Meteo-Geocoding- und Vorhersage-APIs über
 HTTPS her. Er benötigt Internetzugang, erfordert jedoch keinen API-Schlüssel.
 
 Er stellt bereit:
@@ -257,7 +257,7 @@ Test-Path .\mcp_tools\antv-chart\node_modules\@antv\mcp-server-chart\build\index
 ```
 
 Der letzte Befehl sollte `True` zurückgeben. Das eingecheckte Manifest bindet
-`@antv/mcp-server-chart` derzeit auf Version `0.9.10`.
+`@antv/mcp-server-chart` derzeit auf Version `0.9.10` ein.
 
 ### Den Custom-Dienst hinzufügen
 
@@ -400,7 +400,7 @@ Fehlschläge und das Tool-Call-Protokoll des Assistenten.
 
 ### Ausgabe, kollisionssichere Namen und Downloads
 
-Relative Speicher Namen werden innerhalb von `Generated-documents` geschrieben.
+Relative Speicherpfade werden innerhalb von `Generated-documents` geschrieben.
 Der Launcher beschränkt den LibreOffice-Dateizugriff auf dieses Ausgabeverzeichnis.
 
 LibreOffice „Speichern unter" überschreibt niemals ein bestehendes Ziel. Das

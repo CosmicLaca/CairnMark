@@ -9,7 +9,7 @@
 
 ---
 
-Dieser Leitfaden installiert und konfiguriert [ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp)
+Dieser Leitfaden beschreibt die Installation und Konfiguration von [ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp)
 als **Custom**-MCP-Dienst in CairnMark. Er stellt lokale FFmpeg-Vorgänge über
 MCP-Tools bereit, damit ein leistungsfähiges Chat-Modell in lokalen Mediendateien
 suchen, sie prüfen, zuschneiden, zusammenfügen, skalieren, überblenden, abspielen
@@ -54,7 +54,7 @@ winget, Chocolatey oder ein manuell abgelegter statischer Build im `PATH`.
 ### uv und Python
 
 Das Upstream-Projekt verwendet `uv` und deklariert `requires-python >=3.10`.
-Unter Windows sollten für die Erstinstallation einen stabilen Python-3.13-Interpreter
+Unter Windows sollten Sie für die Erstinstallation einen stabilen Python-3.13-Interpreter
 verwenden; sehr aktuelle Interpreter (zum Beispiel Python 3.15) können den Build
 von Abhängigkeiten wie `pydantic-core` zum Scheitern bringen.
 
@@ -281,7 +281,7 @@ Halten Sie lokale/Laufzeitdaten von Git fern, außer Sie vendoren sie bewusst:
 | Speicherort | Grund |
 | --- | --- |
 | `mcp_tools/ffmpeg-mcp/` | geklonter Quellcode und lokale `.venv`-/Build-Artefakte |
-| `services/mcp.json` | rechnerspezifische absolute Befehle und Argumente |
+| `services/mcp.json` | rechner specificspezifische absolute Befehle und Argumente |
 | `instance/tools.db` | lokale Schalter, gecachte Tool-Definitionen und Einstellungen |
 
 Für das globale MCP-Verhalten kehren Sie zu **[MCP-Tool-Handhabung](./mcp-tools.md)** zurück.

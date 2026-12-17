@@ -1,4 +1,4 @@
-# Telepítés, helyi adatok és fejlesztés
+# Installation, lokale Daten und Entwicklung
 
 ---
 
@@ -9,12 +9,12 @@
 
 ---
 
-## Követelmények
+## Voraussetzungen
 
 - Python 3.14;
-- Git a repó klónozásához;
-- futó helyi modellkiszolgáló vagy egy hosted-provider API-kulcs; és
-- FFmpeg a `PATH`-on a videó- és audiókonverzióhoz.
+- Git zum Klonen des Repository;
+- ein laufender lokaler Model-Server oder ein API-Key eines Hosted-Providers; und
+- FFmpeg im `PATH` für Video- und Audio-Konvertierung.
 
 ## Windows 11
 
@@ -38,10 +38,10 @@ python -m pip install -r requirements.txt
 ./run.sh
 ```
 
-Nyisd meg a [http://127.0.0.1:5000](http://127.0.0.1:5000) címet. Tartsd nyitva az indító terminált,
-és nyomd meg a **Ctrl+C** billentyűket a CairnMark leállításához.
+Öffnen Sie [http://127.0.0.1:5000](http://127.0.0.1:5000). Lassen Sie das Launcher-Terminal
+offen und drücken Sie **Ctrl+C**, um CairnMark zu beenden.
 
-Egy másik port használatához:
+Um einen anderen Port zu verwenden:
 
 ```powershell
 $env:PORT = "5050"
@@ -52,60 +52,60 @@ $env:PORT = "5050"
 PORT=5050 ./run.sh
 ```
 
-A CairnMark szándékosan csak a `127.0.0.1` címen figyel. Nem hosted vagy
-többfelhasználós szolgáltatás.
+CairnMark lauscht absichtlich nur auf `127.0.0.1`. Es ist kein gehosteter Dienst
+und kein Multi-Benutzer-Service.
 
-## Első munkamenet
+## Erste Sitzung
 
-1. Állítsd be és engedélyezz egy providert a **Setup models** lapon.
-2. Válassz egy engedélyezett modellt a **Home** lapon, és küldj el egy tesztüzenetet.
-3. Készíts egy kis benchmark JSON-t.
-4. Nézd meg előnézetben a **Run benchmark** lapon.
-5. Futtasd egy engedélyezett modellen, ha a tartalom helyes.
+1. Konfigurieren Sie einen Provider unter **Setup models** und aktivieren Sie ihn.
+2. Wählen Sie auf **Home** ein aktiviertes Modell aus und senden Sie eine Testnachricht.
+3. Erstellen Sie ein kleines Benchmark-JSON.
+4. Sehen Sie es unter **Run benchmark** in der Vorschau an.
+5. Führen Sie es aus, sobald der Inhalt korrekt ist, und zwar gegen ein aktiviertes Modell.
 
-## Helyi adatok
+## Lokale Daten
 
-| Hely | Tartalom |
+| Speicherort | Inhalt |
 | --- | --- |
-| `instance/cairnmark.db` | Provider konfiguráció, benchmark metaadatok, kategóriák és chat beállítás |
-| `instance/chathistory.db` | Aktív előzmény, mentett chatek és mentett system promptok |
-| `instance/parameters.db` | Gyorsítótárazott helyi generálási paraméterek |
-| `instance/tools.db` | MCP kapcsolók, beállítások, titkosított jelszavak és gyorsítótárazott definíciók |
-| `.secret/` | Titkosítási kulcs a provider- és MCP-hitelesítő adatokhoz |
-| `Benchmark-prompts/` | Felhasználói benchmark JSON fájlok és opcionális naplók |
-| `System-prompts/` | Szerkeszthető generálási, futtatási, kiértékelési és tömörítési promptok |
-| `Exported-chat/` | Importra kész beszélgetés-exportok |
-| `services/mcp.json` | Privát Custom MCP deklarációk |
+| `instance/cairnmark.db` | Provider-Konfiguration, Benchmark-Metadaten, Kategorien und Chat-Setup |
+| `instance/chathistory.db` | Aktiver Verlauf, gespeicherte Chats und gespeicherte System-Prompts |
+| `instance/parameters.db` | Zwischengespeicherte lokale Generierungsparameter |
+| `instance/tools.db` | MCP-Schalter, Einstellungen, verschlüsselte Passwörter und zwischengespeicherte Definitionen |
+| `.secret/` | Verschlüsselungsschlüssel für Provider- und MCP-Zugangsdaten |
+| `Benchmark-prompts/` | Benchmark-JSON-Dateien des Benutzers und optionale Protokolle |
+| `System-prompts/` | Editierbare Prompts für Generierung, Ausführung, Auswertung und Kompaktierung |
+| `Exported-chat/` | Importfertige Konversations-Exporte |
+| `services/mcp.json` | Private Custom-MCP-Deklarationen |
 
-Állítsd le a CairnMarkot egy teljes mentés előtt. Másold ki együtt az `instance/`, `.secret/`,
-`Benchmark-prompts/`, `System-prompts/`, `Exported-chat/` mappákat, valamint a
-`services/mcp.json` fájlt. Ne tedd közzé őket; hitelesítő adatokat,
-privát promptokat, csatolmányokat és modellválaszokat tartalmazhatnak.
+Beenden Sie CairnMark vor einem vollständigen Backup. Kopieren Sie `instance/`, `.secret/`,
+`Benchmark-prompts/`, `System-prompts/`, `Exported-chat/` und
+`services/mcp.json` zusammen. Veröffentlichen Sie diese nicht; sie können Zugangsdaten,
+private Prompts, Anhänge und Modellantworten enthalten.
 
-## Hibaelhárítás
+## Fehlerbehebung
 
-### A 5000-es port foglalt
+### Port 5000 ist belegt
 
-Állítsd le a használatban lévő folyamatot, vagy állíts be egy másik `PORT`-ot az indítás előtt.
+Beenden Sie den Prozess, der ihn verwendet, oder legen Sie vor dem Start einen anderen `PORT` fest.
 
-### Egy benchmark fájl hiányzik
+### Eine Benchmark-Datei fehlt
 
-Győződj meg róla, hogy érvényes `.json` fájl közvetlenül a `Benchmark-prompts/` mappában van.
+Stellen Sie sicher, dass sie eine gültige `.json`-Datei direkt in `Benchmark-prompts/` ist.
 
-### További diagnosztikai naplókra van szükség
+### Es werden weitere Diagnose-Protokolle benötigt
 
-Kezdd a `CAIRNMARK_LOG_LEVEL=DEBUG` beállítással. A provider kulcsok és a kérések tartalma
-ki van zárva az alkalmazás naplóiból.
+Starten Sie mit `CAIRNMARK_LOG_LEVEL=DEBUG`. Provider-Keys und Anfrageinhalte
+sind von den Anwendungsprotokollen ausgeschlossen.
 
-## Fejlesztés
+## Entwicklung
 
-Fejlesztésre szánt helyőrző oldalak megjelenítése:
+Seiten anzeigen, die nur für die Entwicklung bestimmt sind (Platzhalterseiten):
 
 ```powershell
 .\venv\Scripts\python.exe app.py --dev
 ```
 
-Futtasd az elkülönített automatikus tesztcsomagot:
+Die isolierte automatisierte Suite ausführen:
 
 ```powershell
 .\venv\Scripts\python.exe -m pytest -q
@@ -115,5 +115,5 @@ Futtasd az elkülönített automatikus tesztcsomagot:
 venv/bin/python -m pytest -q
 ```
 
-Az automatikus tesztek elkülönített ideiglenes adatbázisokat és mockolt providereket használnak.
-Nem igényelnek élő llama.cpp, vLLM, MCP vagy hosted API szolgáltatásokat.
+Automatisierte Tests verwenden isolierte temporäre Datenbanken und gemockte Provider. Sie
+erfordern keine aktiven llama.cpp-, vLLM-, MCP- oder gehosteten API-Dienste.

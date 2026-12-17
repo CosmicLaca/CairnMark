@@ -103,7 +103,7 @@ Test-Path $WikipediaCommand
 ```
 
 Die letzte Prüfung muss `True` zurückgeben. Behalten Sie die vier `PIPX_*`-
-Variablen gesetzt, wenn Sie `py -m pipx upgrade wikipedia-mcp` ausführen oder
+Variablen bei, wenn Sie `py -m pipx upgrade wikipedia-mcp` ausführen oder
 diese lokale Kopie deinstallieren.
 
 ### Den Custom-Dienst hinzufügen
