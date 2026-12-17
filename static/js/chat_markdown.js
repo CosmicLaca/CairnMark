@@ -151,6 +151,20 @@
         return { href, suffix };
     };
 
+    const isRemoteHttpUrl = (url) => {
+        if (!url || !["http:", "https:"].includes(url.protocol)) return false;
+        const host = String(url.hostname || "").toLowerCase();
+        if (!host) return false;
+        if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "0.0.0.0") return false;
+        if (host.endsWith(".local")) return false;
+        if (/^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(host)) return false;
+        try {
+            if (url.origin === window.location.origin) return false;
+        } catch (_error) {
+        }
+        return true;
+    };
+
     const safeLink = (
         label,
         href,
@@ -169,9 +183,10 @@
             if (!["http:", "https:", "mailto:"].includes(url.protocol)) {
                 return label;
             }
+            const remoteHttp = isRemoteHttpUrl(url);
             if (
                 previewImage
-                && ["http:", "https:"].includes(url.protocol)
+                && remoteHttp
                 && IMAGE_PATH_PATTERN.test(url.pathname)
             ) {
                 const safeUrl = escapeHtml(url.href);
@@ -184,9 +199,7 @@
                     + `</span>`;
             }
             const safeUrl = escapeHtml(url.href);
-            const embed = ["http:", "https:"].includes(url.protocol)
-                ? videoEmbed(url)
-                : null;
+            const embed = remoteHttp ? videoEmbed(url) : null;
             if (embed) {
                 if (embeddedVideos?.has(embed.url)) {
                     return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
@@ -202,7 +215,7 @@
                     + `</span></span>`;
             }
             if (
-                ["http:", "https:"].includes(url.protocol)
+                remoteHttp
                 && (
                     previewAudio
                     || AUDIO_PATH_PATTERN.test(url.pathname)
@@ -214,11 +227,11 @@
                     + `<span class="chat-markdown-audio-player" data-chat-audio-player></span>`
                     + `</span>`;
             }
-            const previewAttribute = ["http:", "https:"].includes(url.protocol)
+            const previewAttribute = remoteHttp
                 && !IMAGE_PATH_PATTERN.test(url.pathname)
                 ? ` data-webpage-preview-url="${safeUrl}"`
                 : "";
-            const imageInspectAttribute = ["http:", "https:"].includes(url.protocol)
+            const imageInspectAttribute = remoteHttp
                 && !IMAGE_PATH_PATTERN.test(url.pathname)
                 ? ` data-external-image-candidate="${safeUrl}"`
                 : "";

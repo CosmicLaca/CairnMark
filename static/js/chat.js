@@ -1188,6 +1188,15 @@
         }
     };
 
+    const sanitizeRemoteUrlsInHtml = (html) => String(html || "").replace(
+        /\b((?:href|src)\s*=\s*)(["'])(.*?)\2/gi,
+        (match, prefix, quote, value) => {
+            const trimmed = String(value || "").trim();
+            if (/^https?:\/\//i.test(trimmed)) return match;
+            return `${prefix}${quote}${quote}`;
+        }
+    );
+
     let externalImageHover = null;
     let externalImageHoverTimer = null;
 
@@ -2665,10 +2674,12 @@
         toggleBtn.addEventListener("click", () => {
             const showingRaw = toggleBtn.textContent === "Rendered";
             if (showingRaw) {
+                contentEl.classList.add("markdown-content");
                 contentEl.innerHTML = renderMarkdown(rawSource.get(contentEl));
                 hydrateAssistantMedia(contentEl);
                 toggleBtn.textContent = "Raw";
             } else {
+                contentEl.classList.remove("markdown-content");
                 contentEl.textContent = rawSource.get(contentEl);
                 toggleBtn.textContent = "Rendered";
             }
@@ -10622,10 +10633,12 @@
                     preview.appendChild(container);
                     preview.dataset.rendered = "true";
                 } else {
-                    const htmlSource = stripLeakedThinkTags(raw)
-                        .replace(/^```[a-zA-Z0-9_-]*\s*\n?/i, "")
-                        .replace(/\n?```\s*$/i, "")
-                        .trim() || raw;
+                    const htmlSource = sanitizeRemoteUrlsInHtml(
+                        stripLeakedThinkTags(raw)
+                            .replace(/^```[a-zA-Z0-9_-]*\s*\n?/i, "")
+                            .replace(/\n?```\s*$/i, "")
+                            .trim() || raw
+                    );
                     const isFull =
                         /<!doctype/i.test(htmlSource)
                         || /<html[\s>]/i.test(htmlSource)
@@ -10682,7 +10695,7 @@
             const block = openBtn.closest(".chat-code-block");
             const codeEl = block ? block.querySelector("code") : null;
             if (!codeEl) return;
-            const html = codeEl.textContent || "";
+            const html = sanitizeRemoteUrlsInHtml(codeEl.textContent || "");
             const blob = new Blob([html], { type: "text/html;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             window.open(url, "_blank", "noopener");
