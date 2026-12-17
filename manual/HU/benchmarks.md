@@ -9,7 +9,7 @@
 
 ---
 
-A CairnMark a benchmark kérdésadathalmazokat sima JSON fájlokban tartja meg, amelyek az enyiek. Ez a kézikönyv a teljes folyamatot bemutatja: halmaz létrehozása, böngészése és szerkesztése, futtatása modelleken, a rögzített válaszok kiértékelése, valamint az eredmények összehasonlítása.
+A CairnMark a benchmark kérdésadathalmazokat sima JSON fájlokban tartja meg, amelyek a tieid. Ez a kézikönyv a teljes folyamatot bemutatja: halmaz létrehozása, böngészése és szerkesztése, futtatása modelleken, a rögzített válaszok kiértékelése, valamint az eredmények összehasonlítása.
 
 <img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark böngésző és előnézet">
 
@@ -69,8 +69,8 @@ A CairnMark a benchmark kérdésadathalmazokat sima JSON fájlokban tartja meg, 
 | Fogalom | Jelentés |
 | --- | --- |
 | **Elem (item)** | Egy kérdés a referencia válaszával és beállításaival, egy témán belül. |
-| **Referencia válasz** | A ellenőrzött helyes válasz (a `response` mező). Soha nem kerül elküldésre a benchmarkolt modellnek. |
-| **Elfogadott válaszok** | Egyéb helyes megfogalmazások ugyanazra a válaszra, például `x = 10` a `10` helyett. |
+| **Referencia válasz** | Az ellenőrzött helyes válasz (a `response` mező). Soha nem kerül elküldésre a benchmarkolt modellnek. |
+| **Elfogadott válaszok** | Egyéb helyes megfogalmazások ugyanarra a válaszra, például `x = 10` a `10` helyett. |
 | **Választípus** | `exact`: egy helyes érték vagy név. `numeric`: szám, amely megengedett eltérésen belül kerekített lehet. `open`: magyarázat, amelynek sok megfogalmazása érvényes. `code`: forráskód-implementáció, amelynek szintaxisa és viselkedése ellenőrzésre kerül. |
 | **Numerikus eltérés (tolerance)** | A numerikus válasz megengedett eltérése, törtként megadva (`0.01` az 1%-ot jelenti). Üresen hagyva nincs eltérés. |
 | **Kulcspontok** | Rövid állítások, amelyeket egy jó `open` válasz tartalmaznia kell. Segítenek megmérni, hogy a válasz mennyi várt tartalmat fed le. |
@@ -90,7 +90,7 @@ A CairnMark a benchmark kérdésadathalmazokat sima JSON fájlokban tartja meg, 
 | Művelet | Mi történik |
 | --- | --- |
 | Fájl ismételt futtatása | Új válaszok adódnak hozzá. A korábbi válaszok megmaradnak. |
-| Újraértékelés | Csak those válaszok kerülnek pontozásra, amelyeknek nincs `score` értéke. A meglévő pontszámok megmaradnak, még ha ürekek is. |
+| Újraértékelés | Csak azok a válaszok kerülnek pontozásra, amelyeknek nincs `score` értéke. A meglévő pontszámok megmaradnak, még ha üresek is. |
 | Kiértékelés megszakítása | A már írt pontszámok megmaradnak. A későbbi kiértékelés a fennmaradó válaszokkal folytatódik. |
 | Elem automatikus áttekintése | Nem lehetséges, ha az adott elem bármely válaszához tartozik `score`, vagy az elem már átesett az áttekintésen. |
 | Áttekintés alkalmazása | Elmenti az áttekintés állapotát, de a javasolt mezőmódosítások csak a nézetben maradnak meg. A módosítások írásához használd az elem **Save** gombját. |
@@ -107,7 +107,7 @@ A CairnMark a benchmark kérdésadathalmazokat sima JSON fájlokban tartja meg, 
 1. Válassz egy meglévő kategóriát, vagy hozz létre egy újat.
 2. Válaszd ki a nehézségi szintet: Easy, Normal vagy Hard.
 3. Válassz egy engedélyezett modellt.
-4. Jelöld ki a megengedett választípusokat, orazd, hogy a részletes `open` válaszok használhatnak-e kulcspontokat.
+4. Jelöld ki a megengedett választípusokat, és jelöld meg, hogy a részletes `open` típusú válaszok használhatnak-e kulcspontokat.
 5. Adj hozzá egy vagy több témát, és add meg mindegyikhez a kérdés-válasz párok számát.
 6. Tekintsd át a rendszer- és felhasználói promptokat. A módosításaid erre a létrehozásra lesznek használva.
 7. Szükség esetén állítsd be a **Benchmark setup** oldalsávot ([2.2](#22-beállítások)).
@@ -115,7 +115,7 @@ A CairnMark a benchmark kérdésadathalmazokat sima JSON fájlokban tartja meg, 
 
 <img src="./benchmark/benchmark-setup01.jpg" width="82%" alt="Benchmark létrehozás oldala">
 
-A modell írása közben a haladás a témák szerint követi a folyamat. A **Abort** a haladási értesítésben leállítja a létrehozást. Az új fájl a `Benchmark-prompts/` mappában tárolódik, a kategóriájával, nehézségi szintjével, generációs promptjával és modelljével együtt.
+A modell írása közben a haladás a témák szerint követi a folyamatot. A **Abort** a haladási értesítésben leállítja a létrehozást. Az új fájl a `Benchmark-prompts/` mappában tárolódik, a kategóriájával, nehézségi szintjével, generációs promptjával és modelljével együtt.
 
 ### 2.2 Beállítások
 
@@ -131,7 +131,7 @@ A jobb oldali **Benchmark setup** oldalsáv csak a benchmark létrehozására va
 | **More variants** | Be: minden kísérletnél a Temperature, Top P, Top K és Min P értékek véletlenszerűen kerülnek kiválasztásra a tartományokból ([lent](#véletlenszerű-paraméter-tartományok)). Ki: a megadott értékek pontosan kerülnek használatra. |
 | **Similarity cutoff** | `0.1`-től `1.0`-ig, alapértelmezett `0.8`. Egy új elem, amely túl hasonló egy korábbihoz ugyanabban a témában, újrapróbálásra kerül. Az alacsonyabb értékek szigorúbbak. Ha három próbálkozás után is a cutoff felett marad, a legkevésbé hasonló jelölt marad meg, és a generálás folytatódik. |
 | **Set more parameters** | Megnyitja az *Additional model parameters* párbeszédpanel. A **Set** hozzáadja az értékeket a létrehozási kérésekhez. Az **Unset** eltávolítja őket. |
-| **Use LoRA** (llama.cpp) | Akkor jelenik meg, ha a kiválasztott modellnek mentett LoRA beállításai vannak. Be: a mentett skálákat használja. Ki: az adapterek scale `0` értéken maradnak betöltve. |
+| **Use LoRA** (llama.cpp) | Akkor jelenik meg, ha a kiválasztott modellnek mentett LoRA beállításai vannak. Be: a mentett skálákat használja. Ki: az adapterek skálája `0` értéken marad betöltve. |
 | **Quick tool setting** | Kiválasztja az eszközöket, amelyeket a modell használhat generálás közben. Csak a rendszerszinten engedélyezett eszközök jelennek meg. Válassz egy szolgáltatást az egyedi eszközeinek kiválasztásához. Alapértelmezetten ki van kapcsolva. |
 | **Create log** | Minden kérést, választ és elutasított jelöltet leír a `Benchmark-prompts/logs/` mappába, a fő téma szerint csoportosítva. A megszakított futtatás is hátrahagyja a naplóját. |
 | **Save setup** | Elmenti a generációs paramétereket, a More variants beállítást és tartományait, a Similarity cutoff-ot, valamint a Create log választ a következő látogatásodra. |
@@ -145,13 +145,13 @@ A **More variants** melletti fogaskerék gomb megnyitja a tartományszerkesztőt
 <img src="./benchmark/benchmark-setup03.jpg" width="40%" alt="Benchmark létrehozás oldala">
 
 - Alapértelmezett értékek: Temperature `0.55–1.30`, Top P `0.75–1.00`, Top K `20–90`, Min P `0.00–0.12`.
-- Határok: Temperature `0–2`, Top P és Min P `0–1`, Top K `0–200`. Minden minimumérték nem haladhatja meg a maximumát.
+- Határok: Temperature `0–2`, Top P és Min P `0–1`, Top K `0–200`. Egy minimumérték sem haladhatja meg a maximumát.
 - A szerkesztőben a **Save** csak az aktuális oldalra érvényesíti a tartományokat. A **Save setup** használatával tarthatod meg őket a következő látogatásra. A **Cancel** eldobja a módosításaidat.
 
 ### 2.3 Hogyan működik a generálás
 
 - Minden elem egy önálló modellkérés. Csak a promptok kerülnek elküldésre, beszélgetési előzmények nélkül.
-- Minden generált elemet ellenőriznek mielőtt elmentenék. Kérdésre és referenciaválaszra van szükség, a lista mezőknek szöveget kell tartalmzniuk, a numerikus elemeknek `0.001`-től `0.05`-ig terjedő eltérésrel kell rendelkezniük, a többieknek pedig nem lehet. Az érvénytelen elemek újrapróbálásra kerülnek (legfeljebb négy kísérlet), és helyettesítésre, így a kért párok száma fennmarad.
+- Minden generált elemet ellenőriznek, mielőtt elmentenék. Kérdésre és referenciaválaszra van szükség, a listamezőknek szöveget kell tartalmzniuk, a numerikus elemeknek `0.001`-től `0.05`-ig terjedő eltéréssel kell rendelkezniük, a többieknek pedig nem lehet. Az érvénytelen elemek újrapróbálásra kerülnek (legfeljebb négy kísérlet), és helyettesítésre, így a kért párok száma fennmarad.
 - A duplikált és üres elfogadott válaszok eltávolításra kerülnek. A kódreferenciák Markdown keretezés nélkül, sima forráskódként tárolódnak, a numerikus kód feladatoknak pedig valódi bemeneti értékkel kell rendelkezniük.
 - Az eszközök csak akkor kerülnek használatra, ha kiválasztottad őket a **Quick tool setting** beállításban, és a globális eszközhasználati szabályzat engedi őket.
 
@@ -166,12 +166,12 @@ A **More variants** melletti fogaskerék gomb megnyitja a tartományszerkesztőt
 A **Run benchmark** oldal felsorolja a `Benchmark-prompts/` mappában lévő `.json` fájlokat. A kategória- és nehézségszűrők az egyes fájlok mentett adataiból származnak.
 
 - A fájl kártyája megjeleníti, hogy mely szolgáltató és modell hozta létre (`provider::model`).
-- Az egeret fölé vitve megjelenő tooltipben a kategória, nehézségi szint, megjegyzések (ha vannak), minden fő téma elemszámmal, valamint a teljes elemszám látható.
+- Az egeret fölé pozícionálva megjelenő tooltipben a kategória, nehézségi szint, megjegyzések (ha vannak), minden fő téma elemszáma, valamint a teljes elemszám látható.
 - A **View benchmark** megnyitja a témák, kérdések, referenciaválaszok és rögzített válaszok előnézetét. Nem futtat modellt.
 
 ### 3.2 Fájl adatainak szerkesztése
 
-Válassz ki egy fájlt, hogy szerkeszd a kategóriáját, nehézségi szintjét, megjegyzéseit, generációs promptját és modellneve. A kategórianevek nem érzékenyek a kis-/nagybetűkre. Az a kategória, amelyet még egyetlen fájl sem használ, megmarad.
+Válassz ki egy fájlt, hogy szerkeszd a kategóriáját, nehézségi szintjét, megjegyzéseit, generációs promptját és modellnevét. A kategórianevek nem érzékenyek a kis-/nagybetűkre. Az a kategória, amelyet még egyetlen fájl sem használ, megmarad.
 
 ### 3.3 Elem szerkesztése
 
@@ -246,9 +246,9 @@ A fogaskerék gomb megnyitja az **Auto review settings** panelt.
 | **Auto review system prompt** | Szerkeszthető. A **Reset to default** visszaállítja az eredeti promptot. |
 | **Auto review user prompt** | Előnézet, amelyet futtatás előtt szerkeszthetsz. Az elem adataival van kitöltve (kérdés, egyéb mezők, kategória, téma, nehézségi szint), és nem kerül mentésre. |
 | **Set review generation parameters** | Csak az áttekintéshez használt paraméterek. |
-| **Use LoRA** | Csak akkor jelenik meg, ha az áttekintő modellnek mentett LoRA beállításai vannak (lásd [chat.md, 1.4. szakasz](chat.md#14-lora-adapters-llamacpp)). Alapértelmezetten ki van kapcsolva. Az ikon tooltipje fel sorja fel a mentett neveket és skálákat. A LoRA csak akkor használatos, ha a futó llama.cpp modell támogatja. |
+| **Use LoRA** | Csak akkor jelenik meg, ha az áttekintő modellnek mentett LoRA beállításai vannak (lásd [chat.md, 1.4. szakasz](chat.md#14-lora-adapters-llamacpp)). Alapértelmezetten ki van kapcsolva. Az ikon tooltipje fel sorolja a mentett neveket és skálákat. A LoRA csak akkor használatos, ha a futó llama.cpp modell támogatja. |
 
-A **Save settings** megőrzi az áttekintő modellt, a rendszerpromptot, a paramétereket és a LoRA választ. Az elemi és témaáttekintés ezekbe a beállításokba osztja meg ezeket; mindkét fejlécben lévő fogaskerék ugyanazt a beállítást nyitja meg.
+A **Save settings** megőrzi az áttekintő modellt, a rendszerpromptot, a paramétereket és a LoRA választ. Az elemi és témaáttekintés megosztja ezeket a beállításokat; mindkét fejlécben lévő fogaskerék ugyanazt a beállítást nyitja meg.
 
 ### 5.2 Az áttekintés eredménye
 
@@ -274,7 +274,7 @@ Ha az áttekintés sikertelen, a hiba megjelenik, az **Apply** pedig letiltott. 
 1. Nyisd ki a téma harmonikáját, és ha szükséges, használd a beállítások fogaskerekét a megosztott áttekintési beállítások módosításához.
 2. Kattints az **Auto review topic** gombra.
 3. Kövesd az egyes eredményeket a meglévő áttekintési párbeszédpanelen. A CairnMark a javaslatot az elem látható mezőire alkalmazza, és röviden megáll, mielőtt folytatná.
-4. A befejeződött téma automatikusan bezárja a párbeszédpanelt. Tekintsd át az oldal piros elemeit, és használd az egyes **Save** vagy **Reset** gombjaikat.
+4. A téma befejeződésekor a párbeszédpanel automatikusan bezárul. Tekintsd át az oldal piros elemeit, és használd az egyes **Save** vagy **Reset** gombjaikat.
 
 A futtatás alatt az oldal és az oldalsáv zárolva van, megakadályozva, hogy a navigáció megszakítsa a sorrendet. A **Abort** leállítja a fennmaradó elemeket, és a párbeszédpanel nyitva marad, hogy megtekinthesd az utolsó eredményt.
 
@@ -300,10 +300,10 @@ A **Evaluate benchmark** oldal pontszámokat ad a rögzített válaszokhoz.
 
 1. Válassz ki egy fájlt. A tooltipben a kategória, nehézségi szint, megjegyzések és elemszámok láthatók.
 2. Kattints az **Evaluate benchmark** gombra a beállítások megnyitásához.
-3. Válaszd ki a nyelvmodellhez használt modellt a nyelvmodelles összehasonlításokhoz.
+3. Válaszd ki a nyelvmodellhez használt modellt a nyelvmodell alapú összehasonlításokhoz.
 4. Válassz helyi embedding modellt, ha a fájl rövid szöveges `open` elemet tartalmaz kulcspontokkal. A modellnek beépített kalibrációval kell rendelkeznie; a kezdeti kalibrált modell a `Qwen3-Embedding-0.6B`.
 5. Tekintsd át a rendszer- és felhasználói promptokat a **Prompt customization** alatt. A módosításaid a kiértékelési kérésekben lesznek használva.
-6. Állítsd be a jobb oldali **Evaluation setup**-ot (generációs paraméterek és **Create log**), ésmentsd el, ha meg akarod tartani.
+6. Állítsd be a jobb oldali **Evaluation setup**-ot (generációs paraméterek és **Create log**), és mentsd el, ha meg akarod tartani.
 7. Indítsd el a kiértékelést.
 
 A kiértékelési beállítások elkülönülnek a Chat, Create benchmark és Run benchmark beállításaitól. A haladási értesítés megjeleníti az aktuális témát, elemet és választ, valamint lehetőséget ad a **Abort** használatára.
@@ -327,14 +327,14 @@ Minden választ egy módszerrel pontozunk, amelyet az elem típusa, kulcspontjai
 - Az osztályjel a képletben a képlet részét képezi.
 - A szöveghasonlóság segít a megfogalmazás- és képletvariánsoknál, de soha nem dönti el a numerikus helyességet: numerikusan helytelen válasz szövegként nagyon hasonlónak tűnhet.
 - A helyes Python szintaxis önmagában soha nem bizonyítja a kód működését, ezért a szintaxisellenőrzés önmagában nem adhat `100`-at.
-- A Markdown keretezésben lévő kód a keretezésből olvastatódik. A hibásan megadott `exact` elemek, amelyek kérése és referenciája egyértelműen Python kódot igényel, szintén megkapják a szintaxisellenőrzést. A többi elemet soha nem kezeljük kódként csak azért, mert parserrel feldolgozhatók.
+- A Markdown keretezésben lévő kód a keretezésből olvasható ki. A hibásan megadott `exact` elemek, amelyek kérése és referenciája egyértelműen Python kódot igényel, szintén megkapják a szintaxisellenőrzést. A többi elemet soha nem kezeljük kódként, csak azért, mert parserrel feldolgozhatók.
 
 **Embedding összehasonlítás részletesen**
 
 - A modell a számítógépeden fut. A kiértékelés során semmit sem töltünk le és futtatunk távolról.
 - Minden kulcspontot és minden elfogadható referenciát a válasszal hasonlítunk össze. A kategória és a kérdés mindkét oldalon közös kontextusként szolgál.
-- A kulcspont-lefedettség, a legjobb elfogadott referenciához való hasonlóság és a szóátfedés kombinálva kerül. Ha a kulcspontokból származó számok, rövidítések vagy nevek hiányoznak, a pontszám felső korlátot kap.
-- A átfedő állítások közötti közvetlen tagadás-fordítás `0` pontszámot eredményez. A tagadószó nem kapcsolódó használata nem érvényteleníti a választ.
+- A kulcspont-lefedettség, a legjobb elfogadott referenciához való hasonlóság és a szóátfedés kerül kombinálásra. Ha a kulcspontokból származó számok, rövidítések vagy nevek hiányoznak, a pontszám felső korlátot kap.
+- Az átfedő állítások közötti közvetlen tagadás-fordítás `0` pontszámot eredményez. A tagadószó nem kapcsolódó használata nem érvényteleníti a választ.
 - Ha egyetlen kulcspontnak sincs valódi alátámasztása, a pontszám `0`, ha nincs szóátfedés, egyébként legfeljebb `40` (áttekintendő). A gyenge vagy ellentmondásos lefedettség megtartja a pontszámát, és áttekintendőként van megjelölve.
 - Minden támogatott modellnek saját beépített kalibrációja van. Az ismeretlen modellek elutasításra kerülnek.
 - Ha a modell nem tölthető be vagy nem futtatható, a CairnMark csak a szóátfedésre támaszkodik. A `25`-től `75`-ig terjedő pontszámok áttekintést igényelnek.
@@ -345,8 +345,8 @@ Minden választ egy módszerrel pontozunk, amelyet az elem típusa, kulcspontjai
 
 - A pontszámok egész számok `0`-tól `100`-ig. A pontos egyezés általában `100`, egyértelmű eltérés `0`, a szöveghasonlóság köztes értéket adhat.
 - Kód: teljesen működő kód `100`, használhatatlan kód vagy központi hiba `0`, részben működő kód kaphat köztes pontszámot. A stílus és a nem kért extrák nem csökkentik egy működő megoldás pontszámát.
-- Azok a válaszok, amelyek csak körülvevő whitespace-ben, ismételt whitespace-ben, sortörés-vegetekben vagy (szöveges tartalomban) kis-/nagybetűkülönbségben különböznek, az elemen belül azonos pontszámot kapnak.
-- Hosszú magyarázat, amely tartalmazza a rövid pontos választ, megtartja az egyezési pontszámot, de áttekintendőként van megjelölve, mert a extré állításokat nem lehet automatikusan ellenőrizni.
+- Azok a válaszok, amelyek csak a válasz körül lévő whitespace-ben, ismételt whitespace-ben, sortörés-vegetekben vagy (szöveges tartalomban) kis-/nagybetűkülönbségben különböznek, az elemen belül azonos pontszámot kapnak.
+- Hosszú magyarázat, amely tartalmazza a rövid pontos választ, megtartja az egyezési pontszámot, de áttekintendőként van megjelölve, mert az extra állításokat nem lehet automatikusan ellenőrizni.
 - Ha minden válasz egy elemben `0`-t kapott az automatikus ellenőrzésektől, a nyelvmodell újra ellenőrzi az egész elemet, és a pozitív eredmények felváltják a nullákat.
 - A referenciaválasz, az összes elfogadott válasz és a kulcspontok együtt kerülnek használatra. A referenciaválaszok és az elfogadott válaszok érvényes alternatívák. A kulcspontok azt írják le, mit kellene tartalmaznia egy jó válasznak.
 
@@ -366,16 +366,16 @@ Az áttekintendő válasz **megtartja numerikus pontszámát**. Meg van jelölve
 
 - Egy nyelvmodell kérés egy elemet és egy választ tartalmaz. Az elemek soha nem kerülnek összevonásra.
 - Minden kulcsponttal rendelkező elem külön referenci-ellenőrzést is kap, modellválaszok nélkül.
-- A referenciadata csak összehasonlításra használatos, és soha nem kerül elküldésre a benchmarkolt modellnek. Ha távoli nyelvmodellt választasz, a referenciadata és a válasz erről a szolgáltatásról kerül elküldésre.
+- A referenciadata csak összehasonlításra használatos, és soha nem kerül elküldésre a benchmarkolt modellnek. Ha távoli nyelvmodellt választasz, a referenciadata és a válasz ehhez a szolgáltatáshoz kerül elküldésre.
 - A beállításokban megjelenített promptok a használt promptok, így a mentett módosításaid a kiértékelési konfiguráció részét képezik.
 
 **Mi kerül mentésre**
 
 - A `score`, `evaluation_status` és `scoring_method` a fájl minden válaszához hozzáadódik. Az áttekintési válaszok a `review_reason`-t is megkapják.
-- A extra részletek (módszerverzió, kiértékelő azonosító, megbízhatóság, ellenőrzések) a kiértékelési naplóban maradnak meg. A fájl ismételt kiértékelése felváltja a korábbi naplót.
+- Az extra részletek (módszerverzió, kiértékelő azonosító, megbízhatóság, ellenőrzések) a kiértékelési naplóban maradnak meg. A fájl ismételt kiértékelése felváltja a korábbi naplót.
 - Az ideiglenes modellhibák automatikusan újrapróbálásra kerülnek, legfeljebb háromszor.
 
-**Ismétlődés védelem**
+**Ismétlődésvédelem**
 
 Az a válasz, amelynek már van `score` értéke, átugrára kerül, akkor is, ha a pontszám üres. Ez megakadályozza a kétszeres pontozást. Ilyen válasz ismételt pontozásához javítsd kézzel a fájlt, és először távolítsd el a pontszámát.
 
@@ -391,18 +391,18 @@ A **Show benchmarks** felsorolja azokat a fájlokat, amelyek kiértékelt válas
 
 <img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Benchmark futtatás oldala">
 
-| Vezérlő | Mit csinál |
-| --- | --- |
-| **Chart type** | Oszlop, vízszintes sáv, vonaldiagram, pontfelhő, buborék, radar, fánk, vegyes, halmozott, szabványos táblázat vagy Fancy table. |
-| **Table** | Tömör modellösszegzés ugyanazzal az aktív hatókörrel, metrikákkal, aggregációval és szűrőkkel, mint a diagramok. |
-| **Fancy table** | Feladatonkénti-modellenkénti összehasonlítási mátrix. A cellák pontszíneket használnak, és tartalmazzák a pontszámot, egy válasz előnézetet, válaszidőt vagy sebességet, kiértékelési állapotot és pontozási módszert. Az átlag- vagy medián eredmények a feladatsorok felett és alatt jelennek meg. |
-| **Results scope** | Kategória-összegzés, egy vagy több téma, vagy mindkettő. Az összegzési értékek vizuálisan elkülönülnek a témaértékektől. |
-| **Answer types** | Csak `exact`, `numeric`, `open` vagy `code` elemek megjelenítése. A fájlban nem előforduló típusok szürkén jelennek meg. |
-| **Method** | Szűrés a rögzített pontozási módszer szerint. A modellalapú módszerek tömör címkéket használnak, például **LLM**, **Embedding** és **AST + LLM** (a Python szintaxisellenőrzés plusz a nyelvmodell). Az egeret fölé vitve a modell neve jelenik meg. Csak a fájlban jelenlévő módszerek láthatók. |
-| **Evaluation status** | Azok a válaszok megjelenítése, amelyeknek egy vagy több kiértékelési állapota van, például **Scored** vagy **Needs review**. Csak a kiválasztott fájlban jelenlévő állapotok láthatók. |
-| **Score banding** | A megjelenített százalékértékeket sávokhoz rendeli: **None** (pontos értékek), **Tens**, **15-point** (0, 15, 30, 45, 60, 75, 90, 100), **Fifths**, **Quarters**, **Thirds** vagy **Halves**. Egy mód aktív. A sávozás csak a megjelenítettet befolyásolja. A fájlban lévő pontszámokat soha nem változtatja. |
-| **Quality / Speed** | A Quality a pontszámokat mutatja. A Speed a válaszidőt relatív százalékba alakítja, ahol a leggyorsabb megjelenített eredmény `100%`. Mutass az egyiket vagy mindkettőt. |
-| **Average / Median** | Válaszd ki az aggregációt. A táblázat ugyanazt a hatókört, metrikákat és aggregációt használja, mint a diagramok. |
+| Vezérlő | Mit csinál                                                                                                                                                                                                                                                                                                            |
+| --- |-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Chart type** | Oszlop, vízszintes sáv, vonaldiagram, pontfelhő, buborék, radar, fánk, vegyes, halmozott, szabványos táblázat vagy Fancy table.                                                                                                                                                                                       |
+| **Table** | Tömör modellösszegzés ugyanazzal az aktív hatókörrel, metrikákkal, aggregációval és szűrőkkel, mint a diagramok.                                                                                                                                                                                                      |
+| **Fancy table** | Feladatonkénti-modellenkénti összehasonlítási mátrix. A cellák pontszíneket használnak, és tartalmazzák a pontszámot, egy válasz előnézetet, válaszidőt vagy sebességet, kiértékelési állapotot és pontozási módszert. Az átlag- vagy medián eredmények a feladatsorok felett és alatt jelennek meg.                  |
+| **Results scope** | Kategória-összegzés, egy vagy több téma, vagy mindkettő. Az összegzési értékek vizuálisan elkülönülnek a témaértékektől.                                                                                                                                                                                              |
+| **Answer types** | Csak `exact`, `numeric`, `open` vagy `code` elemek megjelenítése. A fájlban nem előforduló típusok szürkén jelennek meg.                                                                                                                                                                                              |
+| **Method** | Szűrés a rögzített pontozási módszer szerint. A modellalapú módszerek tömör címkéket használnak, például **LLM**, **Embedding** és **AST + LLM** (a Python szintaxisellenőrzés plusz a nyelvmodell). Az egeret fölé pozícionálva a modell neve jelenik meg. Csak a fájlban jelenlévő módszerek láthatók.              |
+| **Evaluation status** | Azok a válaszok megjelenítése, amelyeknek egy vagy több kiértékelési állapota van, például **Scored** vagy **Needs review**. Csak a kiválasztott fájlban jelenlévő állapotok láthatók.                                                                                                                                |
+| **Score banding** | A megjelenített százalékértékeket sávokhoz rendeli: **None** (pontos értékek), **Tens**, **15-point** (0, 15, 30, 45, 60, 75, 90, 100), **Fifths**, **Quarters**, **Thirds** vagy **Halves**. Egy mód aktív. A sávozás csak a megjelenített értékeket befolyásolja. A fájlban lévő pontszámokat soha nem változtatja. |
+| **Quality / Speed** | A Quality a pontszámokat mutatja. A Speed a válaszidőt relatív százalékba alakítja, ahol a leggyorsabb megjelenített eredmény `100%`. Mutass az egyiket vagy mindkettőt.                                                                                                                                              |
+| **Average / Median** | Válaszd ki az aggregációt. A táblázat ugyanazt a hatókört, metrikákat és aggregációt használja, mint a diagramok.                                                                                                                                                                                                     |
 
 
 ---
@@ -413,9 +413,9 @@ A **Show benchmarks** felsorolja azokat a fájlokat, amelyek kiértékelt válas
  
 ---
 
-**Szűrők kattintással.** Egy normális kattintás a **Results scope**, **Answer types**, **Method** és **Evaluation status** értékeit kapcsolja. A **Ctrl+click** a kattintott értéket az egyetlen aktívvá teszi a csoportban. Minden csoportban legalább egy érték kiválasztva marad. A szűrők a diagramokra, táblázatokra, exportokra, valamint a minőségi és sebességi adatokra egyaránt érvényesek.
+**Szűrők kattintással.** Egy normál kattintás a **Results scope**, **Answer types**, **Method** és **Evaluation status** értékeit kapcsolja. A **Ctrl+click** a kattintott értéket az egyetlen aktívvá teszi a csoportban. Minden csoportban legalább egy érték kiválasztva marad. A szűrők a diagramokra, táblázatokra, exportokra, valamint a minőségi és sebességi adatokra egyaránt érvényesek.
 
-**A táblázatok olvasása.** A szabványos táblázatban a minőségi győztesek vastag sötétpirok, a sebességi győztesek vastag sötétkékek. Az összegzési oszlop legjobb értékei aláhúzottak. A **Fancy table**-ben minden sor egy benchmark feladat, és minden modellnek saját oszlopa van. Vigy az egeret egy feladat vagy válasz előnézete fölé a teljes tartalom elolvasásához. Az előnézet csak a képernyőn rövidített; az exportok mindig a teljes eredeti kérdést és modellválaszt tartalmazzák.
+**A táblázatok olvasása.** A szabványos táblázatban a minőségi győztesek vastag sötétpirok, a sebességi győztesek vastag sötétkékek. Az összegzési oszlop legjobb értékei aláhúzottak. A **Fancy table**-ben minden sor egy benchmark feladat, és minden modellnek saját oszlopa van. Vidd az egeret egy feladat vagy válasz előnézete fölé a teljes tartalom elolvasásához. Az előnézet csak a képernyőn van rövidítve; az exportok mindig a teljes eredeti kérdést és modellválaszt tartalmazzák.
 
 ### 7.2 Export
 
@@ -429,7 +429,7 @@ Az exportok a jelenlegi témáidat, összegzésedet, metrikáidat és aggregáci
 
 <img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Benchmark futtatás oldala">
 
-A diagramexportok a kiválasztott fájlról kapják a nevüket. A látható táblázatból származó exportok megőrzik a táblázatra jellemző nevüket. A táblázatexportok a teljes kérdés- és válszöveget tartalmazzák akkor is, ha a böngészős nézet rövidebb előnézetet mutat.
+A diagramexportok a kiválasztott fájlról kapják a nevüket. A látható táblázatból származó exportok megőrzik a táblázatra jellemző nevüket. A táblázatexportok a teljes kérdés- és válaszszöveget tartalmazzák akkor is, ha a böngészős nézet rövidebb előnézetet mutat.
 
 ---
 
@@ -440,14 +440,14 @@ A benchmark fájl egy `.json` fájl, amely közvetlenül a `Benchmark-prompts/` 
 | Mező | Kötelező | Jelentés |
 | --- | --- | --- |
 | `request` | igen | A kérdés, amely a benchmarkolt modellnek megjelenik |
-| `response` | igen | A ellenőrzött referenciaválasz |
+| `response` | igen | Az ellenőrzött referenciaválasz |
 | `accepted_answers` | nem | Ekvivalens helyes válaszok |
 | `answer_type` | javasolt | `open`, `exact`, `numeric` vagy `code` |
 | `numeric_tolerance` | numerikus elemeknél | Megengedett eltérés, vagy üres |
 | `key_points` | részletes `open` elemeknél | Állítások, amelyeket a válasznak tartalmaznia kell, vagy üres |
 | `answers` | a Run által hozzáadva | A rögzített válaszok (lásd alább) |
 
-Azok a mezők, amelyek nem vonatkoznak az elemre, üresen hagyatódnak, nem kerülnek eltávolításra.
+Azok a mezők, amelyek nem vonatkoznak az elemre, üresen maradnak, nem kerülnek eltávolításra.
 
 Minden rögzített válasz tartalmazza a `model_name`, `model_answer` és `response_time` mezőket. A kiértékelés után a `score`, `evaluation_status` és `scoring_method` is tartalmazva van, valamint az áttekintendő válaszoknál a `review_reason`.
 
