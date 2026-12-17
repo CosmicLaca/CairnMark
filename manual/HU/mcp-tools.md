@@ -50,7 +50,7 @@ szükséges:
 | Mező | Cél |
 | --- | --- |
 | Name (Név) | Egyedi szolgáltatásnév, amely a CairnMarkban jelenik meg |
-| Timeout (ms) (Időtúllépás (ms)) | Indítás, felfedezés és hívás maximális időtartama |
+| Timeout (ms) (Időtúllépés (ms)) | Indítás, felfedezés és hívás maximális időtartama |
 | Command (Parancs) | Abszolút útvonal a Python-hoz, Node.js-hez vagy egy másik futtathatóhoz |
 | Args (JSON array) (Argumentumok (JSON tömb)) | JSON tömb, amely a szerver szkriptet és argumentumait tartalmazza |
 
@@ -67,10 +67,10 @@ csak akkor adja hozzá a szolgáltatást, ha az elérhető. Ezután:
 1. engedélyezze a Custom (Egyedi) főszolgáltatást;
 2. bontsa ki, és engedélyezze csak a szükséges alműködőeszközöket;
 3. válassza a **Save** (Mentés) gombot az MCP beállításokban; és
-4. jobb kattintással kattintson az eszköz ikonjára, engedélyezze a globális
+4. kattintson jobb gombbal az eszköz ikonjára, engedélyezze a globális
    eszközhasználatot, és mentse a globális beállításokat.
 
-Dokumentum-munkafolyamatokhoz hasznos kiindulási konfiguráció 15 eszköshívási
+Dokumentum-munkafolyamatokhoz hasznos kiindulási konfiguráció 15 eszközhívási
 kör, 30 összes hívás és két egymást követő hiba. A rövid időjárási és
 részvénylekérések általában csak egy-két hívást igényelnek.
 
