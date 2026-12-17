@@ -162,7 +162,7 @@ Das Einstellungsfeld liefert diese Prozess-Umgebungsvariablen:
 | Published download base URL | Leer für lokalen stdio | Öffentliche Download-URL für den gehosteten HTTP-Modus |
 | Temporary ZIP lifetime | `10800` | `10800` |
 | MCP transport | `stdio` | `stdio`, wenn CairnMark die Brücke startet |
-| HTTP bind host / port | Standardswerte belassen | Wird nur verwendet, wenn der MCP-Server separat gehostet wird |
+| HTTP bind host / port | Standardwerte belassen | Wird nur verwendet, wenn der MCP-Server separat gehostet wird |
 | Staged upload directory | Optional | Serverseitiges Verzeichnis im gehosteten HTTP-Modus |
 
 **Setzen Sie MinerU API base URL immer explizit.** Manche veröffentlichten
@@ -351,7 +351,7 @@ Remote-URL-Test:
 
 Verwenden Sie diesen nur, wenn Ihre selbst gehostete API eine synchrone
 Multipart-Route bereitstellt, die mit `/file_parse` oder `/v1/file_parse`
-kompatibel ist. MinerU 4.x's allgemeine `/v1/tasks`-API verwendet Schritte zum
+kompatibel ist. Die allgemeine `/v1/tasks`-API von MinerU 4.x verwendet Schritte zum
 Erstellen, Hochladen, Abfragen und Herunterladen; für diese API ist
 `mineru-selfhosted-mcp` zu bevorzugen, anstatt diesen leichtgewichtigen Wrapper
 zu erweitern.
@@ -483,7 +483,7 @@ Wrapper-Test:
   dem gängigen 1800-Sekunden-Parsing-Timeout der Pakete.
 - `spawn ... ENOENT` bedeutet, dass **Command** kein absoluter ausführbarer Pfad ist.
 - **Args must be a JSON array of strings** bedeutet, dass das einzeilige JSON-Array
-  fehlerhaft ist oder ein PowerShell-Variablename anstelle seiner Ausgabe eingefügt
+  fehlerhaft ist oder ein PowerShell-Variablenname anstelle seiner Ausgabe eingefügt
   wurde.
 - Ein erfolgreicher Health-Check beweist nicht die API-Kompatibilität. Prüfen Sie
   die erwarteten Routen des installierten MCP-Pakets gegen Ihre MinerU-Serverversion.

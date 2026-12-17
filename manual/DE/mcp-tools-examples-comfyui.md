@@ -12,7 +12,7 @@
 Dieser Leitfaden verbindet CairnMark über den Dienst `comfyui-mcp` mit einer
 bestehenden ComfyUI-Installation. Er behandelt nicht die Installation von
 ComfyUI, Modellen, benutzerdefinierten Nodes oder dem MCP-Paket. Führen Sie
-diese Schritte ab, bevor Sie CairnMark konfigurieren.
+diese Schritte aus, bevor Sie CairnMark konfigurieren.
 
 ComfyUI sollte seine lokale API bereitstellen, normalerweise unter
 `http://127.0.0.1:8188`. CairnMark verwendet diesen Endpunkt für Health-Checks,
@@ -23,7 +23,7 @@ Generation-Tracking und das Abrufen von Bildern.
 > Fernzugriff konfiguriert haben. Ein Fernendpunkt empfängt Prompts,
 > Workflows, hochgeladene Eingaben und generierte Medien.
 
-## Anwendungsebene-Diensteinstellungen
+## Anwendungsebenen-Diensteinstellungen
 
 Öffnen Sie **Home → MCP settings**, wählen Sie den Dienst `comfyui` aus und
 überprüfen Sie dessen anwendungsebenen Werte:
@@ -62,7 +62,7 @@ ein aktiviertes ComfyUI-Tool tatsächlich aufgerufen wird:
 
 1. Wenn der Endpunkt bereits online ist, geht CairnMark davon aus, dass
    ComfyUI extern gestartet wurde. Es führt den Start-Befehl nicht aus,
-   beansprucht nicht die ownership dieses Prozesses und stoppt ihn später nicht.
+   beansprucht nicht die Ownership dieses Prozesses und stoppt ihn später nicht.
 2. Wenn der Endpunkt offline ist und ein API start command gespeichert ist,
    startet CairnMark diesen, ohne ein weiteres Terminalfenster zu öffnen, und
    zeigt **Starting ComfyUI...** in der Beschriftung der Assistentenaktivität an.
@@ -103,7 +103,7 @@ Empfohlene kleine Profile:
 | Image-to-Image oder Referenzeingabe | `upload_image`, `generate_image` | Laden Sie die Eingabe zuerst hoch und referenzieren Sie dann ihren ComfyUI-Dateinamen |
 | Installierte Modelldateien prüfen | `list_local_models`, `model_metadata` | Die Metadateninspektion ist aufwendiger; halten Sie die Kandidatenliste klein |
 
-Aktivieren Sie destruktive oder administrativen Tools wie das Entfernen von
+Aktivieren Sie destruktive oder administrative Tools wie das Entfernen von
 Modellen, das Leeren der Queue, Neustart, die Installation von Custom-Nodes und
 das Anwenden von Manifesten nur für die Anfrage, die sie benötigt. Überprüfen Sie
 die genauen Argumente, bevor Sie den Call zulassen.

@@ -14,26 +14,26 @@ Dieser Leitfaden installiert und konfiguriert zwei schreibgeschützte Windows-Di
 - **mcp-os-doctor** für Windows-Ereignisprotokolle, Dienste, Prozesse, Boot-Verlauf, GPU-/DirectX-Informationen und optionale Hardware-Sensorüberwachung; und
 - **windows-mcp-server** für System-, Uptime-, Laufwerks-, Speicher-, CPU-, GPU-, Netzwerk- und Top-Prozessinformationen.
 
-Beide sind **Custom**-CairnMark-Dienste. Die Anweisungen fügen sie nicht zu OpenCode oder llama.cpp hinzu. Ihre Setup-Schemata sind im Repository eingecheckt, aber ihre installierten Dateien, privaten `services/mcp.json`-Deklarationen und `instance/tools.db`-Einträge sind lokale Daten und müssen nach einem frischen Clone neu erstellt werden.
+Beide sind **benutzerdefinierte** CairnMark-Dienste. Die Anweisungen fügen sie nicht zu OpenCode oder llama.cpp hinzu. Ihre Setup-Schemata sind im Repository eingecheckt, aber ihre installierten Dateien, privaten `services/mcp.json`-Deklarationen und `instance/tools.db`-Einträge sind lokale Daten und müssen nach einem frischen Clone neu erstellt werden.
 
-> **Sicherheit und Umfang:** Beide Tools sind für lokale, schreibgeschützte Diagnosen bestimmt. Machen Sie CairnMark oder diese MCP-Server nicht über unsicheren Schnittstellen verfügbar. Prüfen Sie die Quelle und Lizenz jedes Tools, bevor Sie es aktivieren.
+> **Sicherheit und Umfang:** Beide Tools sind für lokale, schreibgeschützte Diagnosen bestimmt. Machen Sie CairnMark oder diese MCP-Server nicht über unsichere Schnittstellen verfügbar. Prüfen Sie die Quelle und Lizenz jedes Tools, bevor Sie es aktivieren.
 
-> **Hinweis zur Lizenz:** Beide Upstream-Projekte liefern derzeit eine GPL-3.0-Lizenzdatei mit aus. CairnMark bevorzugt liberale Abhängigkeiten; vergewissern Sie sich, dass die GPL-3.0-Lizenz für Ihre Verwendung akzeptabel ist, bevor Sie diese Tools in Ihrer lokalen Installation behalten. `windows-mcp-server` enthält zudem einen MIT-Footer-Text in seiner README, aber seine `LICENSE.md` ist GPL-3.0; behandeln Sie sie als GPL-3.0, sofern der Upstream-Autor nicht etwas anderes klarstellt.
+> **Hinweis zur Lizenz:** Beide Upstream-Projekte stellen derzeit eine GPL-3.0-Lizenzdatei bereit. CairnMark bevorzugt liberale Abhängigkeiten; vergewissern Sie sich, dass die GPL-3.0-Lizenz für Ihre Verwendung akzeptabel ist, bevor Sie diese Tools in Ihrer lokalen Installation behalten. `windows-mcp-server` enthält zudem einen MIT-Footer-Text in seiner README, aber seine `LICENSE.md` ist GPL-3.0; behandeln Sie sie als GPL-3.0, sofern der Upstream-Autor nicht etwas anderes klarstellt.
 
 ---
 
 ## 1. CairnMark vorbereiten
 
-Schließen Sie zuerst die normale CairnMark-Installation ab. Öffnen Sie PowerShell im Repository-Stammverzeichnis und behalten Sie den absoluten Projektpfad bei:
+Schließen Sie zuerst die normale CairnMark-Installation ab. Öffnen Sie PowerShell im Root-Verzeichnis des Repositorys und behalten Sie den absoluten Projektpfad bei:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Öffnen Sie **Home**, wählen Sie das Tool-Symbol unterhalb der Chat-Eingabe und verwenden Sie **Add new custom MCP service** (oder das manuelle Setup, das Sie verwenden). Nachdem ein Dienst angenommen wurde:
+Öffnen Sie **Home**, wählen Sie das Tool-Symbol unterhalb der Chat-Eingabe und verwenden Sie **Add new custom MCP service** (oder das manuelle Setup, das Sie verwenden). Nachdem ein Dienst hinzugefügt wurde:
 
-1. aktivieren Sie seinen Custom-Eltern-Schalter;
+1. aktivieren Sie seinen benutzerdefinierten Eltern-Schalter;
 2. klappen Sie ihn aus und aktivieren Sie die erforderlichen Subtools;
 3. wählen Sie **Save** in den MCP-Einstellungen;
 4. klicken Sie mit der rechten Maustaste auf das Tool-Symbol, aktivieren Sie die globale Tool-Nutzung und speichern Sie; und
@@ -93,7 +93,7 @@ Die abschließende Prüfung muss `True` zurückgeben. Für das vorgefertigte sel
 
 Das eingecheckte Schema ist `static/tool-setup-mcp-os-doctor.json`. Es ist leer (`{}`), da der Server keine konfigurierbaren Setup-Felder hat.
 
-### Den Custom-Dienst hinzufügen
+### Den benutzerdefinierten Dienst hinzufügen
 
 | Feld | Wert |
 | --- | --- |
@@ -125,7 +125,7 @@ Entsprechende Deklaration in `services/mcp.json`:
 
 > Zeige mir einen kurzen System-Health-Snapshot: Betriebssystem, Hostname, Uptime, die Top-5-Prozesse nach Speicher und alle aktuellen Critical- oder Error-Einträge im Systemprotokoll der letzten 24 Stunden. Liste jedes Tool auf, das du aufgerufen hast.
 
-> Prüfe den Windows Update-Dienst und den Windows Time-Dienst. Melde, ob sie laufen, ihren Starttyp, falls verfügbar, und alle aktuelle damit verbundenen Protokolleinträge.
+> Prüfe den Windows Update-Dienst und den Windows Time-Dienst. Melde, ob sie laufen, ihren Starttyp, falls verfügbar, und alle damit verbundenen aktuellen Protokolleinträge.
 
 > Hatte mein Computer unerwartete Shutdowns, Abstürze oder aktuelle Boot-Probleme? Untersuche den Boot-Verlauf und die relevanten System-Ereignisprotokolle und fasse die Ergebnisse dann mit Zeitstempeln zusammen.
 
@@ -136,7 +136,7 @@ Entsprechende Deklaration in `services/mcp.json`:
 ### Fehlerbehebung bei mcp-os-doctor
 
 - Wenn der Dienst offline ist, überprüfen Sie, ob **Command** auf den absoluten Pfad von `McpOsDoctor.Server.exe` zeigt.
-- Manche Ereignisprotokoll-Quellen und vollständige Sensordaten erfordern möglicherweise Administratorrechte. Führen Sie den Server ggf. mit erhöhten Rechten aus (zum Beispiel über `gsudo`) und aktualisieren Sie den Custom-Befehl entsprechend.
+- Manche Ereignisprotokoll-Quellen und vollständige Sensordaten erfordern möglicherweise Administratorrechte. Führen Sie den Server ggf. mit erhöhten Rechten aus (zum Beispiel über `gsudo`) und aktualisieren Sie den benutzerdefinierten Befehl entsprechend.
 - `get_gpu_info` hängt von `nvidia-smi` ab; `get_directx_info` hängt von `dxdiag` ab. Fehlende Tools sind auf Systemen ohne diese Komponenten zu erwarten.
 - Die Sensorüberwachung ist während der Server-Laufzeit zustandsbehaftet; gesammelte Daten werden vom Server unter `%TEMP%/mcp-os-doctor/` persistiert.
 - Wenn sich die Tool-Liste nach einem Upgrade ändert, verwenden Sie **Refresh** in den MCP-Einstellungen.
@@ -155,8 +155,8 @@ Entsprechende Deklaration in `services/mcp.json`:
 | `Windows-last-boot-time` | Zeitstempel des letzten Boots |
 | `Windows-uptime` | Uptime seit dem letzten Boot |
 | `Windows-drives` | Verfügbare Laufwerksbuchstaben |
-| `Windows-drive-status` | Belegter/free Speicher für ein Laufwerk |
-| `Windows-drives-status-simple` | Belegter/free Speicher für kommagetrennte Laufwerke |
+| `Windows-drive-status` | Belegter und freier Speicher für ein Laufwerk |
+| `Windows-drives-status-simple` | Belegter und freier Speicher für kommagetrennte Laufwerke |
 | `Windows-memory-info` | Gesamter, verfügbarer und verwendeter RAM |
 | `Windows-network-info` | IPv4-Adressen pro Schnittstelle |
 | `Windows-cpu-info` | CPU-Modell, logische Anzahl, Taktfrequenz |
@@ -192,13 +192,13 @@ Wenn `uv` fehlt, installieren Sie es und öffnen Sie PowerShell neu:
 winget install --id=astral-sh.uv -e
 ```
 
-> Der erste Start kann Python-Pakete herunterladen. Wenn Ihre environment keinen Internetzugang hat, installieren Sie die Abhängigkeiten vor dem Hinzufügen des Dienstes in der Projektumgebung vor.
+> Der erste Start kann Python-Pakete herunterladen. Wenn Ihre Umgebung keinen Internetzugang hat, installieren Sie die Abhängigkeiten vor dem Hinzufügen des Dienstes in der Projektumgebung vor.
 
 ### Setup-Schema
 
 Das eingecheckte Schema ist `static/tool-setup-windows-mcp-server.json`. Es ist leer (`{}`), da der Server keine konfigurierbaren Setup-Felder hat.
 
-### Den Custom-Dienst hinzufügen
+### Den benutzerdefinierten Dienst hinzufügen
 
 | Feld | Wert |
 | --- | --- |
@@ -237,7 +237,7 @@ Passen Sie den Befehl und das Verzeichnis an Ihre lokalen absoluten Pfade an.
 
 > Prüfe den freien Speicher auf Laufwerk C:, die Speichernutzung und die Top-5-Prozesse nach Speicher. Stelle das Ergebnis als kurzen Markdown-Bericht dar.
 
-> Welche Schnittstellen haben auf diesem Rechner IPv4-Adressen, und was sind die Top-3-CPU-verbrauchenden Prozesse gerade jetzt? Wenn ein Tool strukturierte Daten zurückgibt, fasse sie deutlich zusammen.
+> Welche Schnittstellen haben auf diesem Rechner IPv4-Adressen, und was sind die Top-3-Prozesse mit dem höchsten CPU-Verbrauch gerade jetzt? Wenn ein Tool strukturierte Daten zurückgibt, fasse sie deutlich zusammen.
 
 > Zeige GPU-Informationen und Laufwerksstatus für alle Laufwerke, die das drives-Tool meldet. Wenn ein Laufwerk nicht abgefragt werden kann, melde das, ohne zu raten.
 > 
@@ -278,7 +278,7 @@ Für den normalen Chat aktivieren Sie nur das Tool, das Sie benötigen. Aktivier
 
 ## 5. Testbeispiele für beide Tools
 
-Verwenden Sie diese, nachdem beide Custom-Dienste aktiviert und ihre erforderlichen Subtools ausgewählt wurden. Bitten Sie in CairnMark das Modell am besten, die exakten Tools zu nennen, die es aufgerufen hat.
+Verwenden Sie diese, nachdem beide benutzerdefinierten Dienste aktiviert und ihre erforderlichen Subtools ausgewählt wurden. Bitten Sie in CairnMark das Modell am besten, die exakten Tools zu nennen, die es aufgerufen hat.
 
 ### A. Vergleich von Fähigkeiten und Snapshot
 
@@ -288,7 +288,7 @@ Verwenden Sie diese, nachdem beide Custom-Dienste aktiviert und ihre erforderlic
 
 ### B. Prüfung von Prozess- und Ressourcenbelastung
 
-> Ich wissen, was gerade Systemressourcen nutzt. Verwende mcp-os-doctor, um Top-Prozesse nach Speicher und CPU zu listen. Verwende windows-mcp-server, um Speicherinformationen und Top-Prozesse nach CPU abzurufen. Fasse die größten Übeltäter zusammen, gib PIDs an, wo verfügbar, und gib an, welches Tool welche Liste erzeugt hat.
+> Ich möchte wissen, was gerade Systemressourcen nutzt. Verwende mcp-os-doctor, um Top-Prozesse nach Speicher und CPU zu listen. Verwende windows-mcp-server, um Speicherinformationen und Top-Prozesse nach CPU abzurufen. Fasse die größten Übeltäter zusammen, gib PIDs an, wo verfügbar, und gib an, welches Tool welche Liste erzeugt hat.
 
 **Erwartetes Ergebnis:** Zwei unabhängige Prozess-Snapshots mit klarer Zuordnung. Kleine Unterschiede sind normal, weil CPU-Sampling zeitabhängig ist.
 

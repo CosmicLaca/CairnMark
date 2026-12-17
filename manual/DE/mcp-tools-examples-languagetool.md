@@ -105,7 +105,7 @@ ein:
 | Args | JSON-Array mit dem absoluten `dist\index.js`-Pfad |
 
 Verwenden Sie den Namen genau wie angegeben. CairnMark ordnet ihn dem
-committed Setup-Schema `static/tool-setup-languagetool-mcp-server.json` zu.
+im Commit enthaltenen Setup-Schema `static/tool-setup-languagetool-mcp-server.json` zu.
 
 Erzeugen Sie den Wert für Args, anstatt maskierte Windows-Rückslash-Zeichen zu
 tippen:
