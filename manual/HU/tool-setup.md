@@ -1,30 +1,31 @@
-# Einrichtung von MCP-Tools und lokalem SearXNG
+# MCP eszköz és helyi SearXNG beállítása
 
 ---
 
-<a href="../tool-setup.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="tool-setup.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="tool-setup.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/tool-setup.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
-Diese Anleitung erklärt, wie Sie eine lokale SearXNG-Instanz konfigurieren und sie entweder über ein von llama.cpp verwaltetes oder über ein benutzerdefiniertes MCP-Tool mit CairnMark verbinden. Beide Seiten müssen
-korrekt konfiguriert sein: SearXNG legt fest, welche Suchmaschinen tatsächlich ausgeführt werden,
-während CairnMark festlegt, welche Dienste, Untertools und Standardwerte für Anfragen das Modell
-verwenden darf.
+Ez az útmutató elmagyarázza, hogyan állítható be egy helyi SearXNG példány, és hogyan csatlakoztatható ez CairnMarkhoz
+llama.cpp-kezelt vagy Egyedi (Custom) MCP eszközökön keresztül. Mindkét oldalon
+megfelelő konfigurációra van szükség: a SearXNG szabályozza, hogy a keresőmotorok
+valójában melyek fussanak, míg a CairnMark szabályozza, hogy a modell mely
+szolgáltatást, alműveleteket (subtool) és kérés-alapértelmezéseket használhatja.
 
-Alle Dienste sollten an localhost gebunden bleiben. Diese Konfiguration ist für die
-lokale Einzelbenutzerinstallation von CairnMark gedacht, nicht für eine öffentlich erreichbare SearXNG-Instanz.
+Minden szolgáltatást localhosthoz kötve tartsjon. Ez a beállítás a CairnMark
+egyetlen felhasználós helyi környezetére való, nem nyilvános SearXNG-telepítésre.
 
-## 1. Lokales SearXNG konfigurieren
+## 1. Helyi SearXNG konfigurálása
 
-Bearbeiten Sie die Datei `settings.yml`, die vom laufenden SearXNG-Prozess verwendet wird. Dies ist nicht immer
-die Datei im heruntergeladenen Quell- oder Installationsverzeichnis. Überprüfen Sie das Startskript oder
-die Umgebungsvariable `SEARXNG_SETTINGS_PATH`, um die aktive Datei zu finden, und
-starten Sie SearXNG nach jeder Änderung neu.
+Szerkessze a futó SearXNG folyamat által használt `settings.yml` fájlt. Ez
+nem mindig a letöltött forráskódban vagy a telepítőkönyvtárban található fájl.
+Ellenőrizze az indítót vagy a `SEARXNG_SETTINGS_PATH` környezeti változót az
+aktív fájl megtalálásához, majd minden módosítás után indítsa újra a SearXNG-et.
 
-Im Folgenden finden Sie eine brauchbare Ausgangskonfiguration:
+A következő egy gyakorlati helyi kiindulópont:
 
 ```yaml
 use_default_settings:
@@ -80,24 +81,26 @@ engines:
     disabled: false
 ```
 
-Erzeugen Sie einen eigenen, zufälligen Schlüssel, statt den Platzhalter zu übernehmen. Beispiel:
+Hozzon létre egyedi titkot a helyőrző másolása helyett. Például:
 
 ```powershell
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Die Suchmaschinenliste ist ein konservativer Ausgangspunkt, keine dauerhaft gültige oder universell einsetzbare
-Liste. Öffentliche Suchmaschinen können ihr Verhalten ändern, automatisierte Anfragen ablehnen,
-regionale Einschränkungen anwenden oder den Zugriff vorübergehend aussetzen. Aktivieren Sie nicht blindlings jede
-Suchmaschine. Beginnen Sie mit einer kleinen Auswahl und passen Sie diese nach dem Testen an.
+A motorlista egy óvatos kiindulópont, nem végleges, általános lista. A
+nyilvános motorok megváltoztathatják a viselkedésüket, elutasíthatják az
+automatizált forgalmat, regionális korlátozásokat alkalmazhatnak, vagy
+átmenetileg felfüggeszthetik a kéréseket. Ne engedjen minden motort vakon.
+Kezdjen egy kis, működő halmazzal, és állítsa be testing után.
 
-`safe_search: 0` bedeutet „uneingeschränkt/aus“, `1` bedeutet „moderat“ und `2` bedeutet
-„streng“. Den Filter abzuschalten ist nur für eine private Instanz auf dem lokalen Rechner sinnvoll.
+A `safe_search: 0` meaning korlátozás nélküli/ki, a `1` meaning mérsékelt, a `2`
+meaning szigorú. A limiter letiltása csak privát localhost-példány esetén
+megfelelő.
 
-## 2. SearXNG vor der Konfiguration von CairnMark überprüfen
+## 2. A SearXNG ellenőrzése a CairnMark konfigurálása előtt
 
-Prüfen Sie zunächst, ob die JSON-API erreichbar ist und unabhängig von
-CairnMark Ergebnisse zurückliefert:
+Először ellenőrizze, hogy a JSON API elérhető-e, és CairnMarktól függetlenül
+visszaad-e találatokat:
 
 ```powershell
 Invoke-RestMethod "http://127.0.0.1:8888/config"
@@ -105,21 +108,23 @@ $query = [uri]::EscapeDataString("who is the current singer of Axel Rudi Pell")
 Invoke-RestMethod "http://127.0.0.1:8888/search?q=$query&format=json&categories=general"
 ```
 
-Die Suchantwort sollte eine nicht leere `results`-Liste enthalten. Überprüfen Sie außerdem
-`unresponsive_engines`: Eine dort aufgeführte Suchmaschine ist möglicherweise blockiert, durch Ratenbegrenzung eingeschränkt oder
-vorübergehend gesperrt. Liefert auch die direkte API-Anfrage keine Ergebnisse, korrigieren Sie zuerst die lokale SearXNG-Konfiguration, bevor Sie die Ursache im
-Chat oder im Modell suchen.
+A keresési válasznak nem üres `results` listát kell tartalmaznia. Vizsgálja meg
+az `unresponsive_engines` mezőt is: ott szereplő motor blokkolt lehet,
+kéréskorlátozásban lehet, vagy átmenetileg felfüggesztve. Ha a közvetlen API
+kérésnek sincs találatata, javítsa a helyi SearXNG konfigurációt, mielőtt a
+beszélgetést vagy a modellt hibakeresné.
 
-## 3. Bildersuche konfigurieren und testen
+## 3. Képkeresés konfigurálása és tesztelése
 
-Die SearXNG-Bildersuche ist eine **textbasierte Bildersuche**. Das MCP-Tool erhält eine
-Suchanfrage wie `Axel Rudi Pell Konzert` und gibt passende Quellseiten,
-URLs von Vorschaubildern und direkte Bild-URLs zurück. Es erhält nicht die Bytes eines hochgeladenen Bildes
-und kann keinen pixelbasierten Bildabgleich durchführen.
+A SearXNG képkeresése **szövegkéréses képkeresés**. Az MCP eszköz egy such as
+`Axel Rudi Pell concert` lekérdezést kap, majd a hozzáillő forrásoldalakat,
+bélyegkép-URL-eket és közvetlen képk-URL-eket adja vissza. Nem kapja meg a
+feltöltött kép bájtoljait, és nem tud pixelalapú, fordított képalapú
+párpárosítást végezni.
 
-Die aktive Datei `settings.yml` muss das JSON-Antwortformat beibehalten und mindestens eine
-funktionierende Bildersuchmaschine enthalten. Wenn `keep_only` verwendet wird, ergänzen Sie Bildersuchmaschinen zusätzlich zu
-den benötigten allgemeinen Suchmaschinen. Ein Minimalbeispiel:
+Az aktív `settings.yml` fájlnak meg kell tartania a JSON válaszformátumot és
+legalább egy működő képmotort. Ha a `keep_only` van használva, a szükséges
+általános motorok mellé vegye fel a képmotorokat is. Egy minimális példa:
 
 ```yaml
 use_default_settings:
@@ -137,52 +142,61 @@ search:
     - json
 ```
 
-Die Namen der Suchmaschinen und deren Verfügbarkeit hängen von der installierten SearXNG-Version ab. Andere
-Versionen stellen möglicherweise Suchmaschinen wie `duckduckgo images` oder `openverse` bereit.
-Überprüfen Sie `http://127.0.0.1:8888/config` und verwenden Sie nur Namen, die vom laufenden
-Server gemeldet werden. Eine Suchmaschine kann weiterhin blockiert, durch Ratenbegrenzungen eingeschränkt oder vorübergehend gesperrt sein,
-sodass das Hinzufügen weiterer Namen nicht zwangsläufig zu mehr Ergebnissen führt.
+A motornevek és elérhetőségük a telepített SearXNG verziótól függnek. A többi
+kiadás `duckduckgo images` vagy `openverse` motorokat is nyújthat. Ellenőrizze a
+`http://127.0.0.1:8888/config` címet, és csak a futó szerver által jelentett
+neveket használja. Egy motor továbbra is blokkolt, kéréskorlátozott vagy
+átmenetileg felfüggesztett lehet, így a többi név hozzáadása nem garantál több
+találatot.
 
-Starten Sie SearXNG nach dem Ändern von `settings.yml` neu und testen Sie anschließend die Bildersuche direkt:
+Indítsa újra a SearXNG-et a `settings.yml` módosítása után, majd tesztelje a
+képkeresést közvetlenül:
 
 ```powershell
-$query = [uri]::EscapeDataString("Axel Rudi Pell Konzert")
+$query = [uri]::EscapeDataString("Axel Rudi Pell concert")
 $result = Invoke-RestMethod "http://127.0.0.1:8888/search?q=$query&format=json&categories=images&safesearch=0"
 $result.results | Select-Object -First 5 title, url, img_src, thumbnail_src
 $result.unresponsive_engines
 ```
 
-Eine funktionierende Antwort enthält eine nicht leere `results`-Liste. Beheben Sie leere direkte Antworten oder
-gemeldete `unresponsive_engines` in SearXNG, bevor Sie CairnMark testen.
+A működő válaszban nem üres `results` lista található. A CairnMark tesztelése
+előtt javítsa meg a SearXNG-ben az üres közvetlen válaszokat vagy a jelentett
+`unresponsive_engines` bejegyzéseket.
 
-Aktivieren Sie in den **MCP-Einstellungen** den SearXNG-Hauptdienst und das zugehörige
-Untertool für die Bildersuche. Lassen Sie die Suchmaschinenauswahl für den ersten Test leer, damit der Server
-alle in seiner aktiven Konfiguration aktivierten Bildersuchmaschinen verwenden kann. Eine Beispiel-Anfrage im Chat lautet:
+Az **MCP beállításokban** engedje meg a SearXNG szülő szolgáltatást és a
+képkereső alműveletét (subtool). Az első teszthez hagyja üresen a motor
+kiválasztását, hogy a szerver a aktív konfigurációjában engedélyezett összes
+képmotort felhasználhassa. Egy példálgató beszélgetési kérés:
 
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
 > 
-> <img src="../tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
+> <img src="./tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
 
-Die Nachrichtenblase des Assistenten muss den Status „SearXNG-Toolaufruf“ anzeigen. Wenn das Modell
-mit Formulierungen wie „simulierte Ergebnisse“ antwortet oder Beispiel-URLs ausgibt, ohne das Tool aufzurufen, hat es das verfügbare Tool nicht verwendet; diese Ergebnisse sind
-kein Nachweis für eine erfolgreiche Suche.
+A asszisztens buboréknak SearXNG eszközhiívás (tool-call) állapotot kell
+mutatnia. Ha a modell olyan kifejezésekkel válaszol, mint hogy „szimulált
+találatok”, vagy példaképzett URL-eket hoz létre eszközhiívás nélkül, akkor
+döntött úgy, hogy nem hívja meg a rendelkezésre álló eszközt; ezek a találatok
+nem bizonyíték sikeres keresésre.
 
-Um eine echte Bild-zu-Bild-Suche (Rückwärts-Bildersuche) durchzuführen, bewegen Sie den Mauszeiger über die Miniaturansicht eines hochgeladenen Bildes in einer Nachrichtenblase des Benutzers und wählen Sie das Suchsymbol aus. CairnMark speichert eine lokale Kopie und öffnet
-Google Lens, TinEye oder Yandex Images in einem neuen Tab. Das Hochladen der gespeicherten Kopie auf einer dieser Seiten ist eine ausdrückliche Aktion des Benutzers und übermittelt das Bild an den jeweiligen Drittanbieter.
-CairnMark übermittelt das Bild nicht automatisch. Dieser Browser-Workflow ist
-unabhängig von SearXNG und erfordert keine Änderung an der Datei `settings.yml`.
+Az igazi fordított képkereséshez vigye az egeret egy feltöltött kép
+bélyegképe fölé a felhasználói beszélgetés buborékban, és válassza a keresés
+ikont. A CairnMark helyi másolatot ment, és megnyit a Google Lens, TinEye vagy
+Yandex Images oldalt új lapon. A mentett feltöltése azon az oldalon kifejezett
+felhasználói művelet, és megosztja azt a harmadik féllel. A CairnMark nem
+küldi azt automatikusan. Ez a böngészős munkafolyamat független a SearXNG-től,
+és nem igényel `settings.yml` módosítást.
 
-## 4. Audio- und Videosuche konfigurieren und testen
+## 4. Hang- és videókeresés konfigurálása és tesztelése
 
-SearXNG unterteilt die Mediensuche in Kategorien. Videotools fragen normalerweise
-die Kategorie `videos` ab, während Musik- und Radiotools normalerweise die Kategorie `music` abfragen.
-Eine aktivierte allgemeine Websuchmaschine liefert nicht automatisch Ergebnisse
-in einer dieser beiden Medienkategorien.
+A SearXNG a média kereséseket kategóriákra bontja. A videóeszközök általában a
+`videos` kategóriát kerdezik meg, míg a zenei és rádiós eszközök általában a
+`music` kategóriát. Egy általános webkereső motor fenntartása nem jelent
+automatikusan találatot egyik vagy másik média kategóriában sem.
 
-Wenn `keep_only` verwendet wird, fügen Sie die Mediensuchmaschinen, die Sie verwenden möchten, zur
-aktiven `settings.yml` hinzu. Die folgende Konfiguration ist ein brauchbarer Ausgangspunkt. Behalten Sie alle
-allgemeinen und Bildersuchmaschinen bei, die Sie bereits verwenden:
+Ha a `keep_only` engedélyezve van, adja hozzá az aktív `settings.yml` fájhoz a
+használni szándékos média motorokat. A következő gyakorlati kiindulópont; tartsa
+meg azokat az általános és képmotorokat is, amelyeket már használ:
 
 ```yaml
 use_default_settings:
@@ -226,12 +240,13 @@ engines:
     disabled: false
 ```
 
-Die Namen, Kategorien und die Verfügbarkeit der Suchmaschinen variieren je nach SearXNG-Version. Überprüfen Sie die
-Antwort unter `/config` des laufenden Servers, bevor Sie diese Liste kopieren. Entfernen Sie eine Suchmaschine,
-die in der aktiven Version nicht verfügbar ist, anstatt einen ungültigen Namen in
-`keep_only` zu belassen. Starten Sie SearXNG nach jeder Änderung an `settings.yml` neu.
+A motornevek, kategóriák és elérhetőségük a SearXNG kiadástól függően változik.
+A lista másolása előtt ellenőrizze a futó szerver `/config` válaszát. Távolítsa
+el azt a motort, amelyet az aktív verzió nem nyújt, ahelyett, hogy érvénytelen
+nevet hagyna a `keep_only`-ban. Indítsa újra a SearXNG-et minden
+`settings.yml`-módosítás után.
 
-Testen Sie die Videosuche direkt, bevor Sie CairnMark einbinden:
+Tesztelje a videókeresést közvetlenül, mielőtt bevonja a CairnMarkot:
 
 ```powershell
 $query = [uri]::EscapeDataString('latest "Szabad sajtó klub" Kontroll YouTube')
@@ -240,7 +255,7 @@ $video.results | Select-Object -First 10 title, url, engine, publishedDate, dura
 $video.unresponsive_engines
 ```
 
-Testen Sie anschließend die Musik- oder Radiosuche:
+Ezután tesztelje a zenei vagy rádiós keresést:
 
 ```powershell
 $query = [uri]::EscapeDataString("hard rock radio 128 kbps mp3")
@@ -249,168 +264,195 @@ $music.results | Select-Object -First 10 title, url, engine, content
 $music.unresponsive_engines
 ```
 
-Eine nicht leere Antwort bestätigt lediglich, dass SearXNG Medienergebnisse geliefert hat. Eine
-Ergebnis-URL kann dennoch eine Webseite sein und nicht unbedingt einen direkt abspielbaren Stream oder
-eine Mediendatei. Radio Browser ist nützlich für die Suche nach Sendern, aber das Modell muss möglicherweise
-eine zurückgegebene Playlist-Seite weiter durchsuchen oder ein anderes verfügbares SearXNG-Untertool verwenden,
-um die direkte Stream-URL des Senders zu erhalten.
+A nem üres válasz csak azt igazolja, hogy a SearXNG média találatokat adott
+vissza. Az URL lehet weboldal is, nem közvetlenül lejátszható stream vagy
+médiafil. A Radio Browser hasznos az adók felfedezésére, de a modellnek lehet,
+hogy végigolvasnia egy visszatett lejátszási listát, vagy egy másik,
+nyilvánosan adott SearXNG alműveletet kell használnia az adó közvetlen stream
+URL-jének megszerzéséhez.
 
-Gehen Sie in den **MCP-Einstellungen** von CairnMark wie folgt vor:
+A CairnMark **MCP beállításaiban**:
 
-1. Aktivieren Sie den übergeordneten SearXNG-Dienst.
-2. Aktivieren Sie dessen Untertools „Videosuche“ und/oder „Musiksuche“. Die Tool-Namen stammen aus
-   dem verbundenen MCP-Dienst und können das Präfix `searxng_` enthalten.
-3. Lassen Sie die **Suchmaschinen-Namen** für den ersten Test leer. Dadurch kann SearXNG
-   alle für die angeforderte Kategorie aktivierten Suchmaschinen verwenden.
-4. Wählen Sie nach einem erfolgreichen Test optional mehrere konkrete Suchmaschinennamen aus. Das
-   Feld unterstützt mehrere Werte und sendet die ausgewählten Werte als Liste.
-5. Lassen Sie **Antwortformat** für die Tool-Nutzung auf JSON eingestellt, wählen Sie die gewünschte SafeSearch-Stufe
-   aus, speichern Sie den Dialog und stellen Sie sicher, dass die globale Tool-Nutzung aktiviert ist.
+1. Engedélyezze a SearXNG szülő szolgáltatást.
+2. Engedélyezze a videókereső és/vagy zenei kereső alműveletét. Az eszköznevek
+   a csatlakoztatott MCP szolgáltatástól származnak, és tartalmazhatják a
+   `searxng_` előtagot.
+3. Az első teszthez hagyja üresen a **Search engine names** mezőt. Ez lehetővé
+   teszi a SearXNG számára, hogy a kért kategóriában engedélyezett összes
+   motort felhasználja.
+4. Sikeres teszt után opcionálisan válasszon ki néhány pontos motornevet. A mező
+   több értéket is támogat, és a kiválasztott értékeket listaként küldi el.
+5. Az eszközhasználathoz tartsa a **Response Format** beállítást JSON-on,
+   válassza ki a szükséges SafeSearch szintet, mentse a modált, és győződjön meg
+   róla, hogy az globális eszközhasználat engedélyezve van.
 
-Beispiel für eine Videoanfrage:
+Példa videókeresési kérésre:
 
 > Use the SearXNG video-search tool to find the latest “Szabad sajtó klub”
 > video published by Kontroll on its official YouTube channel. Return the exact
 > title, publication date, channel name, and direct YouTube watch URL. Do not
 > invent or simulate results.
 > 
-> <img src="../tools/tool-example-06.jpg" width="600px" alt="MCP tool example">
+> <img src="./tools/tool-example-06.jpg" width="600px" alt="MCP tool example">
 
-Beispiel für eine Musiksuchanfrage:
+Példa zenei keresési kérésre:
 
 > Use the SearXNG music-search tool to find latest official Axel Rudi Pell live track. 
 > Return the track title, provider, source-page URL, and direct playable URL when the search result supplies one. 
 > Do not replace missing URLs with examples.
 > 
-> <img src="../tools/tool-example-07.jpg" width="600px" alt="MCP tool example">
+> <img src="./tools/tool-example-07.jpg" width="600px" alt="MCP tool example">
 
-Beispiel für eine Radiosuche:
+Példa rádiós keresési kérésre:
 
 > Use SearXNG and Radio Browser to find five working hard-rock radio stations.
 > Return station name, codec, bitrate, source page, and the direct stream URL in
 > a table whose final column is named Stream URL.
 > 
-> <img src="../tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
+> <img src="./tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
 
-CairnMark wandelt erkannte direkte Stream-Links in Audio-Player mit verzögertem Laden (Lazy Loading) um. Ein
-einfacher Direktlink wird anhand einer gängigen Audio-Dateiendung oder anhand einer ausdrücklichen
-Bezeichnung wie **Stream-URL** erkannt; Playlist-Seiten und gewöhnliche Website-Links bleiben
-normale Links. URLs von YouTube- und Vimeo-Videoseiten werden zu eingebetteten Playern. Andere Videoanbieter
-bleiben externe Links, sofern sie keine unterstützte direkte Medien-URL
-zurückgeben.
+A CairnMark a felismert közvetlen stream linkeket lusta (lazy) hangvezérlőkké
+alaktítja. Egy egyszerű közvetlen linket egy common audio extension vagy egy
+kifejezett felirat, mint a **Stream URL** azonosít; a lejátszási listák és a
+rendes weboldal linkek linkként maradnak. A YouTube és Vimeo videóoldal URL-ek
+beágyazott lejátszókká válnak. A többi videószolgáltató külső linkként marad,
+hacsak nem adnak vissza támogatott közvetlen média URL-t.
 
-## 5. Die beiden CairnMark-Verbindungstypen verstehen
+## 5. A két CairnMark-csatlakozási típus megértése
 
-CairnMark kann denselben MCP-Dienst über zwei unabhängige Anbieter anzeigen:
+A CairnMark ugyanazt az MCP szolgáltatást két független szolgáltatókon (provider)
+kereszt is megjelenítheti:
 
-- **llama.cpp**-Tools werden vom aktiven llama.cpp-Anbieter erkannt. Der
-  llama.cpp-Server muss bereits mit seiner MCP-Konfiguration gestartet worden sein,
-  beispielsweise mit `--mcp-servers-config <Pfad-zu-mcp.json>`.
-- **Benutzerdefinierte** Tools werden in `services/mcp.json` deklariert und von CairnMark gestartet oder
-  verwaltet.
+- A **llama.cpp** eszközöket az aktív llama.cpp szolgáltatóból fedezze fel. A
+  llama.cpp szerver már el kell legyen indítva az MCP konfigurációjával, mint
+  például `--mcp-servers-config <path-to-mcp.json>`.
+- Az **Egyedi (Custom)** eszközöket a `services/mcp.json` fájban declaration
+  van, és a CairnMark indítja el vagy veszi fel velük a kapcsolatot.
 
-Beide Einträge können parallel vorhanden sein und haben jeweils eigene gespeicherte Einstellungen. Der Tooltip auf der Startseite
-kennzeichnet sie als `[Anbieter]::[Dienst]`, zum Beispiel
-`llama.cpp::searxng` und `custom::searxng`. Bearbeiten Sie den Eintrag des
-Anbieters, den Sie verwenden möchten.
+A két bejegyzés egymás mellett létezhet, és külön mentett beállításai vannak.
+A főoldali tooltip azonosítja őket `[provider]::[service]` alakban, például
+`llama.cpp::searxng` és `custom::searxng`. Módosítsa azt a bejegyzést, amely a
+használni szándékos szolgáltatóhoz tartozik.
 
-## 6. Empfohlene CairnMark-SearXNG-Einstellungen
+## 6. Ajánlott CairnMark SearXNG beállítások
 
-Öffnen Sie die Chat-Seite, wählen Sie das Symbol für das Tool aus und konfigurieren Sie den entsprechenden SearXNG-Dienst
-in den **MCP-Einstellungen**:
+Nyissa meg a beszélgetés oldalt, válassza az eszköz ikont, és konfigurálja a
+releváns SearXNG szolgáltatást az **MCP settings** menüben:
 
-1. Stellen Sie **Endpunktadresse und Port** auf `http://127.0.0.1:8888` ein.
-2. Wählen Sie **Zugang testen** und vergewissern Sie sich, dass der Endpunkt online ist.
-3. Verwenden Sie für normale Suchanfragen die Ergebnisseite `1`.
-4. Wählen Sie **Jederzeit**, sofern für die Anfrage kein Datumsbereich erforderlich ist.
-5. Setzen Sie SafeSearch auf `0` (uneingeschränkt/aus), sofern dies für Ihren Anwendungsfall angemessen ist.
-6. Lassen Sie die Suchmaschinenauswahl zunächst leer. Eine leere Auswahl ermöglicht es SearXNG,
-   die in der aktiven Konfiguration aktivierten Suchmaschinen zu verwenden. Wählen Sie Suchmaschinen erst aus,
-   nachdem Sie deren genaue Namen und Verfügbarkeit überprüft haben.
-7. Aktivieren Sie den Schalter für den Hauptdienst und nur die Untertools, die das Modell benötigt, wie
-   beispielsweise `search`. Speichern Sie die Einstellungen im Dialog.
-8. Klicken Sie mit der rechten Maustaste auf das Tool-Symbol auf der Startseite und aktivieren Sie die globale Tool-Nutzung. Das Symbol
-   bleibt auch dann anklickbar, wenn die Tool-Ausführung global deaktiviert ist.
+1. Állítsa a **Endpoint address and port** értékét `http://127.0.0.1:8888`-ra.
+2. Válassza a **Test access** gombot, és győződjön meg róla, hogy a végpont
+   online.
+3. Normál keresésekhez használja az `1` oldalt.
+4. Használja az **Any time** opciót, hacsak a kérdés nem igényel dátumtartományt.
+5. Állítsa a SafeSearch értéket `0`-ra, ha az a használatához megfelelő
+   (korlátozás nélküli/ki).
+6. Kezdetben hagyja üresen a motorválasztást. Egy üres kiválasztás lehetővé
+   teszi a SearXNG számára, hogy az aktív konfigurációja által engedélyezett
+   motorokat használja. Csak a pontos nevek és elérhetőségük megerősítése után
+   válasszon motorokat.
+7. Engedélyezze a fő szolgáltatás kapcsolóját, és csak azokat az alműveleteket,
+   amelyekre a modellnek szüksége van, mint például a `search`. Mentse a modált.
+8. Kattintson jobb gombbal a főoldali eszköz ikonjára, és engedélyezze a
+   globális eszközhasználatot. Az ikon akkor is kattintható marad, ha az
+   eszközhasználat globálisan letiltva van.
 
-Wenn ein Einstellungsfeld mehrere Werte unterstützt, sendet CairnMark die ausgewählten
-Werte als Liste. Durch die Auswahl mehrerer Suchmaschinen werden diese nicht in SearXNG installiert oder aktiviert. Die Auswahl beschränkt lediglich eine Anfrage auf Suchmaschinen, die auf dem Server bereits verfügbar sind.
+Amikor egy beállítási mező több értéket támogat, a CairnMark a kiválasztott
+értékeket listaként küldi el. Több motor kiválasztása nem telepíti vagy
+aktiválja azokat a motorokat a SearXNG-n; csak a szerveren már elérhető
+nevekre korlátozza a kérést.
 
-Verwenden Sie **Statusprüfung**, um Endpunktprüfungen zu wiederholen, ohne alle MCP-Tools erneut erkennen zu müssen. Verwenden Sie **Aktualisieren**, wenn Dienste oder Untertools hinzugefügt, entfernt oder
-umbenannt wurden; dadurch werden die zwischengespeicherten Metadaten der benutzerdefinierten Tools in `instance/tools.db` aktualisiert.
+Használja a **Status check** gombot a végpont-ellenőrzések megismétlésére az
+összes MCP eszköz újfelfedezése nélkül. Használja a **Refresh** gombot, ha
+szolgáltatások vagy alműveletek lettek hozzáadva, eltávolítva vagy átnevezve;
+ez frissíti a `instance/tools.db`-ben tárolott gyorsított Charcoal-est
+eszköz-metaadatokat.
 
-## 7. Test im Chat
+## 7. Eszközhasználat tesztelése a beszélgetésben
 
-Versuchen Sie nach dem Speichern der Konfiguration Folgendes:
+A beállítás mentése után próbálja ki:
 
-> Verwenden Sie das SearXNG-Suchtool, um den aktuellen Sänger von Axel Rudi Pell zu finden.
-> Geben Sie die Ergebnis-URLs an.
+> Use the SearXNG search tool to find the current singer of Axel Rudi Pell.
+> Include the result URLs.
 
-Während der Ausführung zeigt die Nachrichtenblase des Assistenten den Anbieter, das Tool und
-den jeweiligen Tool-Aufruf an. Die in der endgültigen Antwort ausgegebenen URLs werden als Links dargestellt.
+A futás közben az asszisztens buborék azonosítja a szolgáltatót, az eszközt és
+az eszközhiívás körét. A végleges válaszban szereplő sikeres URL-ek linkként
+jelennek meg.
 
-## Fehlerbehebung
+## Hibaelhárítás
 
-### Direkte SearXNG-Anfragen liefern keine Ergebnisse
+### A közvetlen SearXNG kérések nem adnak vissza találatokat
 
-Das Problem liegt außerhalb von CairnMark. Überprüfen Sie `unresponsive_engines`, entfernen Sie blockierte
-Suchmaschinen, überprüfen Sie die aktive `settings.yml` und starten Sie SearXNG neu. Suchmaschinen
-können HTTP-403-/429-Antworten zurückgeben oder nach einer zuvor
-erfolgreichen Anfrage gesperrt werden.
+A probléma a CairnMarkon kívül van. Ellenőrizze az `unresponsive_engines`
+listát, távolítsa el a blokkolt motorokat, ellenőrizze az aktív `settings.yml`
+fájlt, és indítsa újra a SearXNG-et. A keresőmotorok HTTP 403/429 válaszokat
+adhatnak vissza, vagy egy korábbi sikeres kérés után felfüggeszthetők.
 
-### Die allgemeine Suche funktioniert, aber die Bildersuche liefert keine Ergebnisse
+### Az általános keresés működik, de a képkeresés nem ad találatokat
 
-- Fragen Sie die Kategorie `images` direkt ab, wie oben gezeigt.
-- Vergewissern Sie sich, dass die aktive `settings.yml` mindestens eine Bildersuchmaschine enthält, nicht
-  nur die gleichnamige Suchmaschine für die allgemeine Suche.
-- Überprüfen Sie `unresponsive_engines` auf Fehler wie „Zugriff verweigert“, „Sperrung“, „Zeitüberschreitung“ oder
-  „Ratenbegrenzung“.
-- Lassen Sie die Suchmaschinenauswahl in CairnMark leer, bis die standardmäßige Bildsuche
-  des Servers funktioniert. Schränken Sie die Auswahl dann ausschließlich auf exakte Namen ein, die über `/config` verfügbar sind.
-- Probieren Sie mehr als eine funktionierende Bildersuchmaschine aus. Öffentliche Suchmaschinen können automatisierte
-  Anfragen unabhängig voneinander ablehnen.
+- Kérdezze meg közvetlenül az `images` kategóriát, ahogyan fentebb szerepel.
+- Győződjön meg róla, hogy az aktív `settings.yml` legalább egy képmotort tart
+  fenn, ne csak a hasonló nevű általános keresőmotort.
+- Vizsgálja meg az `unresponsive_engines` listát hozzáférés-megtagadás,
+  felfüggesztés, időtúllépés vagy kéréskorlátozás hibák esetén.
+- Hagyja üresen a CairnMark motorválasztását, amíg a szerver alapértelmezett
+  képkeresése el nem kezd működni. Ezután korlátozza csak a `/config` által
+  nyújtott pontos nevekre.
+- Próbáljon több működő képmotort. A nyilvános motorok egymástól függetlenül
+ utasíthatják el az automatizált kéréseket.
 
-Eine Bild-URL, die durch ein CAPTCHA, ein ablaufendes Token, eine Hotlink-Sperre oder
-eine Anmeldepflicht geschützt ist, kann zwar in den Suchergebnissen erscheinen, sich aber dennoch nicht in der Nachrichtenblase laden lassen. Dies
-ist eine Einschränkung der Quellseite und kein MCP-Verbindungsfehler.
+Egy CAPTCHA-val, lejáró tokennel, hotlink-korlátozással vagy bejelentkezéssel
+védett kép-URL megjelenhet a keresési adatokban, de a beszélgetés buborékban
+ezzel együtt nem tölthető be. Ez forrásoldal-korlátozás, nem MCP
+kapcsolathiba.
 
-### Die allgemeine Suche funktioniert, aber die Audio- oder Videosuche liefert keine Ergebnisse
+### Az általános keresés működik, de a hang- vagy videókeresés nem ad találatokat
 
-- Fragen Sie die Kategorie `music` oder `videos` direkt mit den oben genannten PowerShell-Beispielen ab.
-- Vergewissern Sie sich, dass die aktive Datei `settings.yml` Suchmaschinen enthält, die tatsächlich diese
-  Kategorie bedienen; eine ähnlich benannte allgemeine Suchmaschine ist nicht gleichwertig.
-- Überprüfen Sie `unresponsive_engines` und entfernen oder ersetzen Sie Suchmaschinen, die blockiert,
-  gesperrt, durch Ratenbegrenzungen eingeschränkt oder von der installierten Version nicht unterstützt werden.
-- Lassen Sie die Suchmaschinenauswahl in CairnMark leer, bis die entsprechende direkte
-  SearXNG-Kategorie funktioniert. Wählen Sie dann nur die genauen Namen aus, die über `/config` verfügbar sind.
-- Vergewissern Sie sich, dass das passende MCP-Untertool für die Musik- oder Videosuche, dessen übergeordneter
-  Dienst und die globale Tool-Nutzung alle aktiviert sind.
+- Kérdezze meg közvetlenül a `music` vagy `videos` kategóriát a fenti
+  PowerShell-példákkal.
+- Győződjön meg róla, hogy az aktív `settings.yml` olyan motorokat tart fenn,
+  amelyek valóban kiszolgálják azt a kategóriát; a hasonló nevű általános
+  keresőmotor nem egyenértékű.
+- Vizsgálja meg az `unresponsive_engines` listát, és távolítsa el vagy
+  cserélje le azokat a motorokat, amelyek blokkolva, felfüggesztve,
+  kéréskorlátozottak, vagy amelyeket a telepített verzió nem támogat.
+- Hagyja üresen a CairnMark motorválasztását, amíg a megfelelő közvetlen
+  SearXNG-kategória el nem kezd működni. Ezután csak a `/config` által nyújtott
+  pontos neveket válassza ki.
+- Győződjön meg róla, hogy a megfelelő MCP zenei kereső vagy videókereső
+  alművelet, annak szülő szolgáltatása és a globális eszközhasználat is
+  engedélyezve van.
 
-Wenn Ergebnisse angezeigt werden, aber kein Player erscheint, prüfen Sie die zurückgegebene URL. Suchseiten,
-Playlist-Übersichtsseiten und nicht unterstützte Video-Hosts bleiben normale Links.
-Bitten Sie das Modell um eine direkte Stream-URL oder eine direkte YouTube-/Vimeo-Wiedergabe-URL und
-weisen Sie es an, keine nicht vorhandenen Medienlinks zu erfinden.
+Ha megjelennek találatok, de nincs lejátszó, vizsgálja meg a visszatett URL-t.
+A keresési oldalak, a lejátszási listák indexoldalai és a nem támogatott
+videószolgáltatók normál linkek maradnak. Kérje meg a modellt egy közvetlen
+stream URL vagy egy közvetlen YouTube/Vimeo watch URL, és követelje meg tőle,
+hogy ne alkosson nem elérhető média linkeket.
 
-### Direkte Anfragen funktionieren, aber CairnMark liefert keine Ergebnisse
+### A közvetlen kérések működnek, de a CairnMark nem ad vissza találatokat
 
-- Vergewissern Sie sich, dass der richtige Anbieter-Eintrag aktiviert ist: `llama.cpp::searxng` und
-  `custom::searxng` verfügen über unabhängige Einstellungen.
-- Löschen Sie die Liste der ausgewählten Suchmaschinen und speichern Sie die Einstellungen, damit der Server seine standardmäßig aktivierten
-  Suchmaschinen verwenden kann.
-- Vergewissern Sie sich, dass das Untertool `search` und der zugehörige Dienstschalter aktiviert sind.
-- Vergewissern Sie sich, dass die globale Tool-Nutzung über das Kontextmenü des Tool-Symbols aktiviert ist.
-- Führen Sie **Statusprüfung** durch und verwenden Sie anschließend **Aktualisieren**, falls sich die Dienstdefinition oder die
-  verfügbaren Tools geändert haben.
+- Győződjön meg róla, hogy a helyes szolgáltató-bejegyzés engedélyezve van: a
+  `llama.cpp::searxng` és a `custom::searxng` független beállításokkal rendelkezik.
+- Törölje a kiválasztott motorlistát, és mentse, hogy a szerver a saját
+  engedélyezett alapértelmezéseit használhassa.
+- Győződjön meg róla, hogy a `search` alművelet és a szülő szolgáltatás
+  kapcsolója engedélyezve van.
+- Győződjön meg róla, hogy a globális eszközhasználat engedélyezve van az
+  eszköz ikon jobb egérgombos párbeszédpaneljéből.
+- Futtassa a **Status check** gombot, majd használja a **Refresh** gombot, ha a
+  szolgáltatás definíciója vagy a nyújtott eszközei megváltoztak.
 
-### Eine Suchmaschine erscheint in der Einrichtungsliste, funktioniert aber nicht
+### Egy motor megjelenik a beállítási listában, de nem működik
 
-Das Einrichtungsschema kann einen Namen vorschlagen, den die laufende SearXNG-Instanz
-derzeit nicht bereitstellt oder zulässt. Maßgeblich ist die Konfiguration des laufenden Servers. Überprüfen Sie dessen
-`/config`-Antwort oder das Tool zur Auflistung der Suchmaschinen des MCP-Dienstes und aktualisieren Sie anschließend die
-Auswahl oder die SearXNG-Konfiguration.
+A beállítási séma (schema) nyújthat olyan nevet, amelyet a futó SearXNG
+példány jelenleg nem nyújt vagy nem engedélyez. A futó szerver a mérvadó.
+Ellenőrizze a `/config` válaszát vagy az MCP szolgáltatás motorlista
+eszközét, majd frissítse a kiválasztást vagy a SearXNG konfigurációját.
 
-### Hinweise zu Antwortformaten
+### A formátumokra vonatkozó elvárások
 
-SearXNG stellt üblicherweise `json`, `csv` und `rss` als maschinenlesbare Antwortformate
-zur Verfügung, zusätzlich zur HTML-Oberfläche. Ein MCP-Server kann ein
-Ergebnis für das Modell in Markdown umwandeln und akzeptiert möglicherweise nur die Felder, die durch
-sein eigenes Tool-Schema deklariert sind. CairnMark übergibt unterstützte, gespeicherte Standardwerte. Nicht unterstützte Formatargumente werden jedoch nicht in einen Tool-Aufruf aufgenommen.
+A SearXNG általában a HTML felülete mellett `json`, `csv` és `rss` formátumokat
+is nyújt géppel olvasható válaszformátumokként. Egy MCP szerver alakíthatja az
+eredményt Markdownná a modell számára, és csak a saját eszköz-sémája által
+deklarált mezőket fogadhatja el. A CairnMark továbbítja a támogatott, mentett
+alapértelmezéseket; nem kényszerít egy nem támogatott formátum-argumentumot egy
+eszközhiívásba.

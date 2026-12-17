@@ -1,244 +1,246 @@
-# Einrichtung der Modellanbieter
+# Einrichtung des Modell-Providers
 
 ---
 
-<a href="../model-setup.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="model-setup.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="model-setup.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/model-setup.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
-
----
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
-CairnMark nutzt einen einzigen Anbieter-Arbeitsbereich für lokale Server, gehostete APIs und
-OpenAI-kompatible benutzerdefinierte Endpunkte. Ein Modell steht auf den Chat- und
-Benchmark-Seiten erst dann zur Verfügung, wenn der entsprechende Anbieter erreichbar ist und sowohl der Anbieter als auch
-das Modell aktiviert sind.
+---
 
-<img src="../setup/setup-models.jpg" width="82%" alt="Seite zur Einrichtung der Modellanbieter">
+CairnMark verwendet einen Provider-Workspace für lokale Server, gehostete APIs und
+OpenAI-kompatible Endpunkte. Ein Modell steht auf den Seiten Chat und
+Benchmark erst dann zur Verfügung, wenn sein Provider erreichbar ist und sowohl der
+Provider als auch das Modell aktiviert sind.
+
+<img src="./setup/setup-models.jpg" width="82%" alt="Seite zur Einrichtung des Modell-Providers">
 
 ---
 
-## Unterstützte Anbietertypen
+## Unterstützte Provider-Typen
 
-| Typ | Anbieter | Modellerkennung |
+| Typ | Provider | Verhalten bei der Erkennung |
 | --- | --- | --- |
-| Lokal, mehrere Modelle | llama.cpp | Liest den Live-Katalog und speichert die einzelnen Modellschalter |
-| Lokal, einzelnes Modell | vLLM | Speichert den Endpunkt und liest das aktuell geladene Modell in Echtzeit |
-| Gehostete APIs | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | Verwendet einen API-Schlüssel, um den Anbieterkatalog zu lesen und die Modellschalter zu speichern; ausgewählte Anbieter können alternativ eine installierte CLI verwenden |
-| Benutzerdefiniert | Beliebiger kompatibler lokaler Endpunkt | Liest einen OpenAI-kompatiblen `/v1/models`-Katalog |
+| Lokales Multi-Modell | llama.cpp | Liest den Live-Katalog und speichert einzelne Modell-Schalter |
+| Lokales Single-Modell | vLLM | Speichert den Endpunkt und liest das aktuell geladene Modell live |
+| Gehostete APIs | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | Verwendet einen API-Key, um den Provider-Katalog zu lesen und Modell-Schalter zu speichern; ausgewählte Provider können alternativ eine installierte CLI verwenden |
+| Benutzerdefiniert | Jeder kompatible lokale Endpunkt | Liest einen OpenAI-kompatiblen `/v1/models`-Katalog |
 
-Die Auswahl „**Modellanbieter**“ filtert die Einrichtungskarten. Der ausgewählte Filter wird
-sofort gespeichert und beim nächsten Besuch wiederhergestellt. „**Alle Anbieter anzeigen**“ löscht
-den Filter; „**Benutzerdefinierten Anbieter hinzufügen**“ öffnet den Dialog für benutzerdefinierte Anbieter, ohne
-den Filter zu ändern.
+Der Selector **Model providers** filtert die Einrichtungskarten. Der gewählte Filter wird
+sofort gespeichert und beim nächsten Aufruf wiederhergestellt. **Show all providers** hebt den Filter auf;
+**Add custom provider** öffnet den Dialog zum Hinzufügen eines benutzerdefinierten Providers, ohne ihn zu
+ändern.
 
-### Statusanzeige für Anbieter
+### Statusanzeige des Providers
 
-Der nummerierte Kreis in jedem Anbieterfilter zeigt den Status kompakt an,
-ohne dass sich die Schaltfläche des Filters selbst ändert:
+Der nummerierte Kreis in jedem Provider-Filter gibt eine kompakte Statusübersicht,
+ohne die Filter-Schaltfläche selbst zu verändern:
 
-<img src="../setup/setup-models-top.jpg" width="95%" alt="Statusanzeige der Anbieterfilter">
+<img src="./setup/setup-models-top.jpg" width="95%" alt="Seite zur Einrichtung des Modell-Providers">
 
-| Status des Anbieters | Nummerierter Kreis |
+| Provider-Status | Nummerierter Kreis |
 | --- | --- |
-| Offline | Inaktives Erscheinungsbild |
-| Online, Anbieter ausgeschaltet | Inaktive Mitte mit einem dünnen gelben Rand |
-| Online, Anbieter eingeschaltet | Gelb ausgefülltes, aktives Erscheinungsbild |
+| Offline | Inaktive Darstellung |
+| Online, Provider aus | Inaktive Mitte mit dünnem gelbem Rand |
+| Online, Provider an | Gelb gefüllte, aktive Darstellung |
 
-Die Markierung zeigt die Erreichbarkeit des Anbieters und dessen Schalter auf Anbieterebene an. Die Modellschalter
-bleiben unabhängig davon und werden in den Anbietereinstellungen verwaltet.
-
----
-
-| Einrichtung eines bekannten Anbieters | Benutzerdefinierte Einrichtung | Benutzerdefinierter Anbieter |
-|---|---|---|
-| <img src="../setup/setup-models-01.jpg" height="300px" alt="Einrichtung eines bekannten Anbieters"> | <img src="../setup/setup-models-02.jpg" height="300px" alt="Benutzerdefinierte Einrichtung"> | <img src="../setup/setup-models-03.jpg" height="300px" alt="Benutzerdefinierter Anbieter"> |
+Die Anzeige spiegelt die Erreichbarkeit des Providers und seinen Provider-Schalter auf Provider-Ebene wider.
+Modell-Schalter bleiben unabhängig davon und werden in der Provider-Einrichtung verwaltet.
 
 ---
 
-## Einen Anbieter verbinden
+| Einrichtung eines bekannten Providers                                                         | Benutzerdefinierte Einrichtung                                                                 | Benutzerdefinierter Provider                                                                                       |
+|--------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| <img src="./setup/setup-models-01.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> | <img src="./setup/setup-models-02.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> | <img src="./setup/setup-models-03.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> |
 
-1. Öffnen Sie **Modelle einrichten** und wählen Sie einen Anbieter aus.
-2. Wählen Sie **Einrichtung öffnen**.
-3. Geben Sie die lokale Adresse und den Port oder den API-Schlüssel des gehosteten Anbieters ein.
-4. Wählen Sie **Modelle lesen**.
-5. Aktivieren Sie die Katalogeinträge, die CairnMark beibehalten soll.
-6. Wählen Sie **Konfiguration speichern**.
-7. Schalten Sie den Anbieter ein, sobald sein Status „online“ lautet.
+---
 
-Neue Anbieterkonfigurationen sind zunächst deaktiviert. Wenn ein aktivierter Anbieter
-nicht mehr erreichbar ist, schaltet CairnMark ihn aus, damit ein nicht verfügbares Modell nicht versehentlich
-aktiv bleibt.
+## Einen Provider verbinden
 
-<img src="../setup/setup-models-04.jpg" width="600px" alt="Anbieterkonfiguration">
+1. Öffnen Sie **Setup models** und wählen Sie einen Provider.
+2. Wählen Sie **Open setup**.
+3. Geben Sie die lokale Adresse und den Port oder den API-Key des gehosteten Providers ein.
+4. Wählen Sie **Read Models**.
+5. Aktivieren Sie die Katalogeinträge, die CairnMark behalten soll.
+6. Wählen Sie **Save Configuration**.
+7. Aktivieren Sie den Provider, nachdem sein Status online meldet.
 
-### Verwendung einer installierten Anbieter-CLI
+Neue Provider-Konfigurationen starten deaktiviert. Wird ein aktivierter Provider
+unerreichbar, deaktiviert ihn CairnMark, damit ein nicht verfügbares Modell nicht versehentlich
+aktiv bleiben kann.
+
+<img src="./setup/setup-models-04.jpg" width="600px" alt="Workspace zur Modelleinrichtung">
+
+### Eine installierte Provider-CLI verwenden
 
 OpenAI, Anthropic, Google Gemini, OpenCode und Grok können über ihre
-lokal installierten Befehlszeilen-Clients ausgeführt werden, anstatt dass CairnMark direkte API-Anfragen
-sendet. Die unterstützten Befehle lauten jeweils `codex`, `claude`, `gemini`, `opencode`
+lokal installierten Kommandozeilen-Clients laufen, anstatt dass CairnMark direkte API-Anfragen
+sendet. Die unterstützten Befehle sind `codex`, `claude`, `gemini`, `opencode`
 und `grok`.
 
-1. Installieren, authentifizieren und konfigurieren Sie die CLI des Anbieters außerhalb von CairnMark.
-2. Öffnen Sie den Dialog **Anbieter konfigurieren** dieses Anbieters.
-3. Aktivieren Sie im Bereich **Modelle lesen** die Option **Über CLI**.
-4. Wählen Sie **Modelle lesen**, überprüfen Sie die von der CLI bereitgestellten Modelleinträge und
-   wählen Sie **Konfiguration speichern**.
-5. Aktivieren Sie den Anbieter wie gewohnt.
+1. Installieren, authentifizieren und konfigurieren Sie die CLI des Providers außerhalb von CairnMark.
+2. Öffnen Sie den Dialog **Configure provider** dieses Providers.
+3. Aktivieren Sie im Bereich **Read Models** die Option **Via CLI**.
+4. Wählen Sie **Read Models**, prüfen Sie den CLI-bereitgestellten Modell-Eintrag oder die Einträge und
+   wählen Sie **Save Configuration**.
+5. Aktivieren Sie den Provider wie üblich.
 
 CairnMark prüft, ob die entsprechende ausführbare Datei verfügbar ist. Der Schalter
-zeigt **CLI installiert** an, wenn sie verwendet werden kann; andernfalls bleibt er deaktiviert und
-zeigt **CLI nicht installiert** an. Die Verfügbarkeit der CLI bestimmt auch, ob ein gespeicherter
-CLI-Anbieter als online gemeldet und aktiviert werden kann.
+zeigt **CLI installed** an, wenn sie verwendet werden kann; andernfalls bleibt er deaktiviert und
+zeigt **CLI not installed** an. Die CLI-Verfügbarkeit entscheidet auch darüber, ob ein gespeicherter
+CLI-Provider sich als online melden und aktiviert werden kann.
 
-<img src="../setup/provider-cli.jpg" width="600px" alt="Anbieterkonfiguration mit aktivierter Option „Über CLI“">
+<img src="./setup/provider-cli.jpg" width="600px" alt="Workspace zur Modelleinrichtung">
 
-Wenn **Über CLI** aktiviert ist, gilt Folgendes:
+Solange **Via CLI** aktiviert ist:
 
-- CairnMark ignoriert die Eingabe des API-Schlüssels und verwendet stattdessen die eigene Authentifizierung und
-  Konfiguration der CLI. Ein zuvor gespeicherter CairnMark-API-Schlüssel wird für die spätere
-  direkte API-Nutzung beibehalten, jedoch nicht an den CLI-Prozess weitergegeben.
-- **Modelle lesen** liest die Modelle aus dem installierten Client. Codex, Claude und Gemini verwenden
-  das in ihrer lokalen Konfiguration gefundene Modell oder geben **Vom Client konfigurierter
-  Standard** zurück, wenn kein explizites Modell gefunden wird. OpenCode und Grok können ihre
+- Ignoriert CairnMark seine API-Key-Eingabe und verwendet die eigene Authentifizierung und
+  Konfiguration der CLI. Ein zuvor gespeicherter CairnMark-API-Key bleibt für die spätere
+  direkte API-Nutzung erhalten, wird aber nicht an den CLI-Prozess übergeben.
+- **Read Models** liest vom installierten Client. Codex, Claude und Gemini verwenden
+  das Modell, das in ihrer lokalen Konfiguration gefunden wird, oder zeigen **Client-configured
+  default**, wenn kein explizites Modell gefunden wird. OpenCode und Grok können ihre
   verfügbaren CLI-Modelllisten zurückgeben.
-- Die zurückgegebenen Einträge verwenden die üblichen Modellschalter von CairnMark. Aktivieren Sie die Modelle,
-  die in den Modellauswahlfeldern erscheinen sollen; **Vom Client konfigurierter Standard** steht für die
-  Modellauswahl, die vollständig vom Anbieter-Client verwaltet wird.
-- Die Modellauswahlfelder kennzeichnen den Transport ausdrücklich, zum Beispiel
-  `OpenCode.CLI::Modellname` oder `OpenAI.CLI::Vom Client konfigurierter Standard`.
-- Chat, Benchmark-Erstellung, Benchmark-Läufe und modellbasierte Bewertung nutzen den
-  CLI-Transport, sobald der ausgewählte Anbieter im CLI-Modus gespeichert ist.
+- Die zurückgegebenen Einträge verwenden die üblichen Modell-Schalter von CairnMark. Aktivieren Sie die Modelle,
+  die in den Selectoren erscheinen sollen; **Client-configured default** steht für das
+  Modell, dessen Auswahl vollständig vom Provider-Client verwaltet wird.
+- Modell-Selector kennzeichnen die Übertragung explizit, zum Beispiel
+  `OpenCode.CLI::model-name` oder `OpenAI.CLI::Client-configured default`.
+- Chat, Benchmark-Erstellung, Benchmark-Läufe und modellbasierte Auswertung verwenden die
+  CLI-Übertragung, sobald der gewählte Provider im CLI-Modus gespeichert ist.
 
-Deaktivieren Sie **Über CLI**, lesen Sie den API-Katalog erneut und speichern Sie die Einstellungen, um zum direkten
-API-Schlüssel-Modus zurückzukehren. Die beiden Transportarten teilen sich einen Ein-/Aus-Schalter auf Anbieterebene, aber die
-gespeicherte Transportauswahl bestimmt, welchen Katalog und welchen Ausführungspfad CairnMark
+Deaktivieren Sie **Via CLI**, lesen Sie den API-Katalog erneut und speichern Sie, um zur direkten
+API-Key-Nutzung zurückzukehren. Die beiden Übertragungsarten teilen einen Provider-Schalter auf Provider-Ebene, aber die
+gespeicherte Wahl der Übertragung bestimmt, welchen Katalog und Ausführungspfad CairnMark
 verwendet.
 
 Der CLI-Modus unterstützt derzeit nur Textanfragen. CairnMark-Anhänge und
-CairnMark-MCP-Tool-Aufrufe sind über diese CLI-Adapter nicht verfügbar.
+CairnMark-MCP-Toolaufrufe sind über diese CLI-Adapter nicht verfügbar.
 
 ### Beispiele für lokale Endpunkte
 
 Typische lokale Werte sind:
 
-- llama.cpp: `http://127.0.0.1` und Port `8080`
-- vLLM: `http://127.0.0.1` und Port `8001`
-- ein OpenAI-kompatibler Desktop-Server: der angezeigte Host und Port, häufig
-  `http://127.0.0.1:1234`
+- llama.cpp: `http://127.0.0.1` und Port `8080`;
+- vLLM: `http://127.0.0.1` und Port `8001`; und
+- ein Desktop-Server, der OpenAI-kompatibel ist: der angezeigte Host und Port, oft
+  `http://127.0.0.1:1234`.
 
-Verwenden Sie die vom laufenden Server gemeldeten Werte. CairnMark bleibt an
-localhost gebunden, auch wenn es einen anderen lokalen Endpunkt kontaktiert.
+Verwenden Sie die Werte, die vom laufenden Server gemeldet werden. CairnMark bleibt an localhost
+gebunden, auch wenn es einen anderen lokalen Endpunkt kontaktiert.
 
 ---
 
-## Benutzerdefinierten Anbieter hinzufügen
+## Einen benutzerdefinierten Provider hinzufügen
 
-Verwenden Sie „**Benutzerdefinierten Anbieter hinzufügen**“, wenn eine lokale Anwendung einen OpenAI-kompatiblen
+Verwenden Sie **Add custom provider**, wenn eine lokale Anwendung einen OpenAI-kompatiblen
 Modellkatalog und eine Chat-Completions-API bereitstellt.
 
 1. Geben Sie einen eindeutigen Anzeigenamen ein.
 2. Geben Sie die Serveradresse und den Port ein.
-3. Fügen Sie nur dann einen API-Schlüssel hinzu, wenn der lokale Server einen solchen erfordert.
-4. Lesen Sie den Katalog ein, wählen Sie Modelle aus und speichern Sie die Auswahl.
+3. Fügen Sie einen API-Key nur hinzu, wenn dieser lokale Server einen erfordert.
+4. Lesen Sie den Katalog, wählen Sie Modelle aus und speichern Sie.
 
 ---
 
-## Umgang mit API-Schlüsseln
+## Behandlung von API-Keys
 
-Schlüssel gehosteter Anbieter werden verschlüsselt, bevor sie in
+Keys gehosteter Provider werden verschlüsselt, bevor sie in
 `instance/cairnmark.db` geschrieben werden. Der Verschlüsselungsschlüssel wird separat in
-`.secret/encryption.key` gespeichert. Gespeicherte Schlüssel werden niemals an das JavaScript des Browsers zurückgegeben.
+`.secret/encryption.key` gespeichert. Gespeicherte Keys werden niemals an Browser-JavaScript zurückgegeben.
 
-Sichern Sie `instance/` und `.secret/` gemeinsam. Wenn Sie nur die Datenbanken wiederherstellen, sind
-die verschlüsselten Anmeldedaten unlesbar.
+Sichern Sie `instance/` und `.secret/` gemeinsam. Wenn nur die Datenbanken wiederhergestellt werden,
+sind verschlüsselte Zugangsdaten nicht lesbar.
 
 ---
 
 ## Modellparameter
 
-Lokale llama.cpp- und vLLM-Modelle können Standard-Sampling-Parameter über einen
+Lokale llama.cpp- und vLLM-Modelle können Standard-Abtastparameter über einen
 `/props`-Endpunkt bereitstellen. CairnMark speichert diese Werte pro `provider::model` in
-`instance/parameters.db` zwischen. Beim späteren Öffnen des Parameterdialogs werden die Werte aus dem Cache gelesen.
+`instance/parameters.db` zwischen. Beim späteren Öffnen des Parameter-Dialogs wird der Cache gelesen.
 
-Durch das Löschen einer zwischengespeicherten lokalen Zeile werden beim nächsten Öffnen des Dialogs die aktuellen Standardwerte abgerufen.
-Zusätzliche Parameter im Dialog gelten nur für die aktuelle Sitzung; **Einstellungen speichern** speichert nur die wichtigsten
-Chat-Felder, die im **[Chat-Handbuch](chat.md)** dokumentiert sind.
-
----
-
-## Modelleinrichtung und Fähigkeiten
-
-Jede Modellzeile in einer Anbieterkonfiguration verfügt über eine Schaltfläche **Modelleinrichtung**. Sie öffnet den
-Dialog **Modelleinstellungen**, in dem die Kontextgröße und die Fähigkeitskennzeichen festgelegt werden können,
-sofern der Anbieter sie nicht über eine API bereitstellt (gehostete Anbieter).
-
-<img src="../setup/model-setup.jpg" width="400px" alt="Arbeitsbereich für die Modelleinrichtung">
-
-- **n_ctx** – Kontextgröße in Tokens. Bei llama.cpp richtet sich dieser Wert nach dem erkannten
-  Startmodus (`n_ctx`, `fit_off` oder `fit_on`); bei gehosteten Anbietern wird er
-  unter der ausgewählten API-Stufe gespeichert (Standard: `Free`).
-- **Modalitäten** – Unterstützung für Bild-, Video- und Audioeingaben. Die gespeicherten Werte steuern die
-  Schaltflächen zum Hochladen von Medien im Chat.
-- **Fähigkeiten der Chat-Vorlage** – Kennzeichen für Tool-Aufrufe und Tool-Unterstützung. Die gespeicherten Werte
-  steuern die Anzeige der Tool-Fähigkeiten und das Tool-Symbol in den Modellauswahlfeldern.
-- **API-Stufe** – nur für gehostete Anbieter. Wählen Sie die Stufe aus, die zum
-  Zugriffsschlüssel passt; die Kontextgröße wird pro Stufe gespeichert. Die Chat-Statuszeile zeigt
-  `API::<Stufe>` an (zum Beispiel `API::Plus`).
-
-Die Standardwerte sind `4096` Tokens für `n_ctx`, alle Modalitäten/Tools deaktiviert und die
-Stufe `Free`. Gespeicherte Fähigkeitsdaten werden außerdem als Symbole neben den Modellnamen in
-der Einrichtungsliste und in den Dropdown-Menüs der Modellauswahl in der gesamten App angezeigt.
+Das Löschen einer zwischengespeicherten lokalen Zeile bewirkt, dass das nächste Öffnen des Dialogs
+frische Standardwerte abruft. Zusätzliche Parameter im Dialog gelten nur für die Sitzung;
+**Save setup** speichert nur die Haupt-Chat-Felder, die im **[Chat-Handbuch](chat.md)** dokumentiert sind.
 
 ---
 
-## Filter für die Modellauswahl
+## Modelleinstellung und Fähigkeiten
 
-Die Dropdown-Menüs zur Modellauswahl auf den Seiten „Chat“, „Benchmark-JSON erstellen“ und „Benchmark ausführen“
-enthalten oberhalb der Liste einen kompakten Anbieterfilter.
+Jede Modellzeile in einer Provider-Einrichtung hat eine Schaltfläche **Model setup**. Sie öffnet einen
+Dialog **Model settings**, in dem Kontextgröße und Fähigkeits-Flags definiert werden können,
+wenn der Provider sie nicht über eine API bereitstellt (gehostete Provider).
 
-<img src="../chat/model-filter.jpg" width="400px" alt="Modellauswahl mit Anbieterfilter">
+<img src="./setup/model-setup.jpg" width="400px" alt="Workspace zur Modelleinrichtung">
 
-- „**Alle**“ ist immer verfügbar und zeigt alle aktiven Modelle an.
-- Zusätzliche Schaltflächen werden nur für Anbieter angezeigt, die online und aktiviert sind.
-- Durch die Auswahl eines Anbieters wird die Dropdown-Liste auf die Modelle dieses Anbieters gefiltert.
-- Jede Seite speichert den jeweils ausgewählten Filter in der lokalen Datenbank und stellt
+- **n_ctx** – Kontextgröße in Tokens. Bei llama.cpp entspricht dies dem erkannten
+  Startmodus (`n_ctx`, `fit_off` oder `fit_on`); bei gehosteten Providern wird sie unter
+  der gewählten API-Stufe gespeichert (Standard `Free`).
+- **Modalities** – Unterstützung für Vision-, Video- und Audioeingabe. Gespeicherte Werte steuern
+  die Buttons zum Hochladen von Medien im Chat.
+- **Chat template capabilities** – Flags für Tool-Call- und Tool-Unterstützung. Gespeicherte Werte
+  steuern den Fähigkeitsindikator für Tools und das Tool-Symbol in den Modell-Selectoren.
+- **API tier** – nur für gehostete Provider. Wählen Sie die Stufe, die zum
+  Access-Key passt; die Kontextgröße wird pro Stufe gespeichert. Die Chat-Statuszeile zeigt
+  `API::<tier>` an (zum Beispiel `API::Plus`).
+
+Standardwerte sind `4096` Tokens für `n_ctx`, alle Modalitäts-/Tool-Schalter aus und die
+Stufe `Free`. Gespeicherte Fähigkeitsdaten werden auch als Symbole neben den Modellnamen in
+der Einrichtungsliste und in den Modell-Selector-Dropdowns der gesamten App angezeigt.
+
+---
+
+## Provider-Filter im Modell-Selector
+
+Die Modell-Selector-Dropdowns auf den Seiten Chat, Benchmark erstellen und Benchmark ausführen
+enthalten über der Liste einen kompakten Provider-Filter.
+
+<img src="./chat/model-filter.jpg" width="400px" alt="Workspace zur Modelleinrichtung">
+
+- **All** ist immer verfügbar und zeigt jedes aktive Modell an.
+- Zusätzliche Schaltflächen erscheinen nur für Provider, die online und aktiviert sind.
+- Die Auswahl eines Providers filtert das Dropdown auf die Modelle dieses Providers.
+- Jede Seite merkt sich ihren eigenen gewählten Filter in der lokalen Datenbank und stellt
   ihn wieder her, wenn die Seite erneut geöffnet wird.
 
 ## Fehlerbehebung
 
-### Ein Anbieter kann nicht aktiviert werden
+### Ein Provider kann nicht aktiviert werden
 
-- Vergewissern Sie sich, dass die Konfiguration gespeichert wurde.
-- Überprüfen Sie die Adresse, den Port, den Typ des API-Schlüssels, die Kontoberechtigungen und die
-  Verfügbarkeit des Anbieters.
-- Lesen Sie den Katalog nach einer Änderung der Anmeldedaten erneut ein.
-- Stellen Sie bei vLLM sicher, dass auf dem Server derzeit ein Modell geladen ist.
+- Bestätigen Sie, dass die Konfiguration gespeichert wurde.
+- Prüfen Sie Adresse, Port, API-Key-Typ, Kontoberechtigungen und die
+  Verfügbarkeit des Providers.
+- Lesen Sie den Katalog nach dem Ändern der Zugangsdaten erneut.
+- Bestätigen Sie bei vLLM, dass der Server derzeit ein Modell geladen hat.
 
-### Ein Modell fehlt auf den Chat- oder Benchmark-Seiten
+### Ein Modell fehlt auf den Seiten Chat oder Benchmark
 
-- Vergewissern Sie sich, dass der Anbieter online und aktiviert ist.
-- Vergewissern Sie sich, dass der Modellschalter aktiviert ist.
-- Speichern Sie die Konfiguration, nachdem Sie den Modellschalter umgelegt haben.
-- Bei einem Einzelmodell-Anbieter mit Live-Erkennung laden Sie die Seite neu, nachdem der Server das Modell gewechselt hat.
+- Bestätigen Sie, dass der Provider online und aktiviert ist.
+- Bestätigen Sie, dass der Modell-Schalter aktiviert ist.
+- Speichern Sie die Konfiguration nach dem Ändern von Modell-Schaltern.
+- Bei einem lokalen Single-Modell-Provider: Laden Sie neu, nachdem der Server sein Modell
+  geändert hat.
 
-### Eine Anfrage an einen gehosteten Katalog schlägt fehl
+### Eine Kataloganfrage an einen gehosteten Provider schlägt fehl
 
-Anbieterfehler werden bewusst gekürzt dargestellt, ohne vertrauliche Informationen preiszugeben. Überprüfen Sie,
-ob der Schlüssel zum ausgewählten Anbieter gehört; ein Groq-Schlüssel ist beispielsweise kein xAI-Grok-Schlüssel.
-Überprüfen Sie die Abrechnungs- oder Nutzungsberechtigungen im Anbieter-Dashboard, wenn der
-Schlüssel akzeptiert wird, der Zugriff auf den Katalog jedoch verweigert wird.
+Provider-Fehler werden bewusst zusammengefasst, ohne Geheimnisse preiszugeben. Überprüfen Sie,
+ob der Key zum gewählten Provider gehört; zum Beispiel ist ein Groq-Key kein xAI-Grok-Key. Prüfen Sie
+Rechnungs- oder Nutzungsberechtigungen im Provider-Dashboard, wenn der Key akzeptiert wird, der
+Zugriff auf den Katalog aber verweigert wird.
 
-### Ein CLI-Anbieter kann keine Modelle lesen oder eine Anfrage ausführen
+### Ein CLI-Provider kann keine Modelle lesen oder keine Anfrage ausführen
 
-- Vergewissern Sie sich, dass die CLI im `PATH` verfügbar ist und der Einrichtungsdialog
-  **CLI installiert** anzeigt.
-- Führen Sie den Anbieter-Client direkt aus und vergewissern Sie sich, dass er authentifiziert ist und
+- Bestätigen Sie, dass die CLI im `PATH` verfügbar ist und der Einrichtungsdialog
+  **CLI installed** meldet.
+- Führen Sie den Provider-Client direkt aus und bestätigen Sie, dass er authentifiziert ist und
   eine Anfrage mit seiner aktuellen lokalen Konfiguration abschließen kann.
-- Öffnen Sie die Anbietereinrichtung erneut, wählen Sie **Modelle lesen** und speichern Sie den aktualisierten CLI-Katalog.
-- Wenn CairnMark **Vom Client konfigurierter Standard** anzeigt und Sie ein anderes Modell benötigen, ändern Sie das Modell in der
-  CLI-Konfiguration des Anbieters.
-- Deaktivieren Sie **Über CLI** und speichern Sie eine API-Schlüssel-Konfiguration, falls Sie direkten API-Zugriff
-  bevorzugen.
+- Öffnen Sie die Provider-Einrichtung erneut, wählen Sie **Read Models** und speichern Sie den
+  aktualisierten CLI-Katalog.
+- Wenn CairnMark **Client-configured default** anzeigt, ändern Sie das Modell in der
+  CLI-Konfiguration des Providers, wenn ein anderes Modell erforderlich ist.
+- Deaktivieren Sie **Via CLI** und speichern Sie eine API-Key-Konfiguration, wenn direkter API-Zugriff
+  bevorzugt wird.
