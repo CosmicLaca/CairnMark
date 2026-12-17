@@ -1,481 +1,481 @@
-# Benchmark workflow
+# Benchmark munkafolyamat
 
 ---
 
-<a href="../benchmarks.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="benchmarks.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="benchmarks.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/benchmarks.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
-CairnMark keeps benchmark question sets as plain JSON files that you own. This manual covers the whole process: creating a set, browsing and editing it, running it against models, scoring the recorded answers, and comparing the results.
+A CairnMark a benchmark kérdésadathalmazokat sima JSON fájlokban tartja meg, amelyek az enyiek. Ez a kézikönyv a teljes folyamatot bemutatja: halmaz létrehozása, böngészése és szerkesztése, futtatása modelleken, a rögzített válaszok kiértékelése, valamint az eredmények összehasonlítása.
 
-<img src="../benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark browser and preview">
+<img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark böngésző és előnézet">
 
 <hr>
 
-## Contents
+## Tartalom
 
-1. [Overview](#1-overview)
-2. [Create a benchmark](#2-create-a-benchmark)
-3. [Browse and edit files](#3-browse-and-edit-files)
-4. [Run a benchmark](#4-run-a-benchmark)
-5. [Auto review (optional)](#5-auto-review-optional)
-6. [Evaluate a benchmark](#6-evaluate-a-benchmark)
-7. [Show results](#7-show-results)
-8. [File format](#8-file-format)
-9. [Current limits](#9-current-limits)
-10. [Troubleshooting](#10-troubleshooting)
+1. [Áttekintés](#1-áttekintés)
+2. [Benchmark létrehozása](#2-benchmark-létrehozása)
+3. [Fájlok böngészése és szerkesztése](#3-fájlok-böngészése-és-szerkesztése)
+4. [Benchmark futtatása](#4-benchmark-futtatása)
+5. [Automatikus áttekintés (opcionális)](#5-automatikus-áttekintés-opcionális)
+6. [Benchmark kiértékelése](#6-benchmark-kiértékelése)
+7. [Eredmények megjelenítése](#7-eredmények-megjelenítése)
+8. [Fájlformátum](#8-fájlformátum)
+9. [Jelenlegi korlátok](#9-jelenlegi-korlátok)
+10. [Hibaelhárítás](#10-hibaelhárítás)
 
-**Quick find**
+**Gyors kereső**
 
-| I want to | Go to |
+| Aki szeretné | Ugrás ide |
 | --- | --- |
-| Understand the terms and answer types | [1.3](#13-key-terms) |
-| Generate a question set | [2.1](#21-steps) |
-| Change an expected answer or an item setting | [3.3](#33-edit-an-item) |
-| Run a file against a model | [4.1](#41-steps) |
-| Let a model check an item | [5](#5-auto-review-optional) |
-| Score the recorded answers | [6.1](#61-steps) |
-| Know how an answer is scored | [6.2](#62-how-each-answer-is-scored) |
-| Understand a "needs review" mark | [6.3](#63-scores-and-review-marks) |
-| Compare models in charts or tables | [7](#7-show-results) |
-| Know what happens when I rerun something | [1.5](#15-reruns-and-locks) |
-| Fix a missing file | [10](#10-troubleshooting) |
+| Megérteni a fogalmakat és a választípusokat | [1.3](#13-fogalmak) |
+| Kérdéshalmaz generálása | [2.1](#21-lépések) |
+| Válasz vagy elembeállítás módosítása | [3.3](#33-elem-szerkesztése) |
+| Fájl futtatása modellen | [4.1](#41-lépések) |
+| Hagyni, hogy egy modell ellenőrizzen egy elemet | [5](#5-automatikus-áttekintés-opcionális) |
+| A rögzített válaszok kiértékelése | [6.1](#61-lépések) |
+| Megérteni, hogyan kerül pontozásra egy válasz | [6.2](#62-hogyan-kerül-pontozásra-egy-válasz) |
+| Megérteni egy „áttekintendő” jelzést | [6.3](#63-pontszámok-és-áttekintési-jelzések) |
+| Modellek összehasonlítása diagramokban vagy táblázatokban | [7](#7-eredmények-megjelenítése) |
+| Megtudni, mi történik, ha valamit újrafuttatok | [1.5](#15-újrafuttatások-és-zárolások) |
+| Hiányzó fájl javítása | [10](#10-hibaelhárítás) |
 
 ---
 
-## 1. Overview
+## 1. Áttekintés
 
-### 1.1 The process at a glance
+### 1.1 A folyamat egy pillantásra
 
-| Step | Page | Result |
+| Lépés | Oldal | Eredmény |
 | --- | --- | --- |
-| 1. Create | **Create benchmark JSON** | A new `.json` file |
-| 2. Browse and edit | **Run benchmark** | Preview, file details, edited item settings |
-| 3. Run | **Run benchmark** | Model answers and response times saved in the file |
-| 4. Review (optional) | **Run benchmark**, item header | Proposed fixes for one item |
-| 5. Evaluate | **Evaluate benchmark** | Scores added to the recorded answers |
-| 6. Show | **Show benchmarks** | Charts, tables, and exports |
+| 1. Létrehozás | **Create benchmark JSON** | Egy új `.json` fájl |
+| 2. Böngészés és szerkesztés | **Run benchmark** | Előnézet, fájlrészletek, szerkesztett elembeállítások |
+| 3. Futtatás | **Run benchmark** | A modellválaszok és a válaszidők a fájlban tárolva |
+| 4. Áttekintés (opcionális) | **Run benchmark**, elemfejléc | Egy elemre javasolt javítások |
+| 5. Kiértékelés | **Evaluate benchmark** | Pontszámok fűződnek a rögzített válaszokhoz |
+| 6. Megjelenítés | **Show benchmarks** | Diagramok, táblázatok és exportok |
 
-### 1.2 Before you start
+### 1.2 Mielőtt elkezdenéd
 
-- Set up a provider and enable at least one model on **Setup models**. You need one to create, run, review, and evaluate.
-- To score detailed `open` answers with key points, the local embedding model `Qwen3-Embedding-0.6B` must be available (see [6.2](#62-how-each-answer-is-scored)).
+- Állítsd be egy szolgáltatót (provider), és engedélyezz legalább egy modellt a **Setup models** lapon. Rá van szükség a létrehozáshoz, futtatáshoz, áttekintéshez és kiértékeléshez.
+- A részletes `open` válaszok pontozásához kulcspontokkal a helyi `Qwen3-Embedding-0.6B` embedding modellnek kell elérhetőnek lennie (lásd [6.2](#62-hogyan-kerül-pontozásra-egy-válasz)).
 
-### 1.3 Key terms
+### 1.3 Fogalmak
 
-| Term | Meaning |
+| Fogalom | Jelentés |
 | --- | --- |
-| **Item** | One question with its reference answer and settings, inside a topic. |
-| **Reference answer** | The validated correct answer (the `response` field). It is never sent to the model being benchmarked. |
-| **Accepted answers** | Other correct ways to write the same answer, such as `x = 10` for `10`. |
-| **Answer type** | `exact`: one correct value or name. `numeric`: a number that may be rounded within a tolerance. `open`: an explanation with many valid wordings. `code`: a source-code implementation whose syntax and behavior are checked. |
-| **Numeric tolerance** | The allowed deviation of a numeric answer, as a fraction (`0.01` means 1%). Empty means no tolerance. |
-| **Key points** | Short statements a good `open` answer should contain. They help measure how much of the expected content an answer covers. |
-| **Score** | A whole number from `0` to `100` added to a model answer by evaluation. |
-| **Needs review** | A score that is uncertain. It stays usable and is marked so you can look at it (see [6.3](#63-scores-and-review-marks)). |
+| **Elem (item)** | Egy kérdés a referencia válaszával és beállításaival, egy témán belül. |
+| **Referencia válasz** | A ellenőrzött helyes válasz (a `response` mező). Soha nem kerül elküldésre a benchmarkolt modellnek. |
+| **Elfogadott válaszok** | Egyéb helyes megfogalmazások ugyanazra a válaszra, például `x = 10` a `10` helyett. |
+| **Választípus** | `exact`: egy helyes érték vagy név. `numeric`: szám, amely megengedett eltérésen belül kerekített lehet. `open`: magyarázat, amelynek sok megfogalmazása érvényes. `code`: forráskód-implementáció, amelynek szintaxisa és viselkedése ellenőrzésre kerül. |
+| **Numerikus eltérés (tolerance)** | A numerikus válasz megengedett eltérése, törtként megadva (`0.01` az 1%-ot jelenti). Üresen hagyva nincs eltérés. |
+| **Kulcspontok** | Rövid állítások, amelyeket egy jó `open` válasz tartalmaznia kell. Segítenek megmérni, hogy a válasz mennyi várt tartalmat fed le. |
+| **Pontszám** | Egész szám `0`-tól `100`-ig, amelyet a kiértékelés fűz a modellválaszhoz. |
+| **Áttekintendő** | Olyan pontszám, amely bizonytalan. Használható marad, és meg van jelölve, hogy meg tudod nézni (lásd [6.3](#63-pontszámok-és-áttekintési-jelzések)). |
 
-### 1.4 Where files are kept
+### 1.4 Hol tárolódnak a fájlok
 
-| Location | Content |
+| Hely | Tartalom |
 | --- | --- |
-| `Benchmark-prompts/` | Your benchmark `.json` files. CairnMark looks only in this folder, not in subfolders. |
-| `Benchmark-prompts/logs/` | Optional logs of creation, runs, and evaluations. |
-| `System-prompts/` | Prompt templates you can review and edit in each step: `create_benchmark-SYSTEM.md` and `create_benchmark-USER.md`, `review_system.md` and `review_user.md`, `evaluate_benchmark-SYSTEM.md` and `evaluate_benchmark-USER.md`. |
+| `Benchmark-prompts/` | A benchmark `.json` fájljaid. A CairnMark csak ebben a mappában keres, nem az almappákban. |
+| `Benchmark-prompts/logs/` | Opcionális naplók a létrehozásról, futtatásokról és kiértékelésekről. |
+| `System-prompts/` | Prompt sablonok, amelyeket minden lépésben áttekinthetsz és szerkeszthetsz: `create_benchmark-SYSTEM.md` és `create_benchmark-USER.md`, `review_system.md` és `review_user.md`, `evaluate_benchmark-SYSTEM.md` és `evaluate_benchmark-USER.md`. |
 
-### 1.5 Reruns and locks
+### 1.5 Újrafuttatások és zárolások
 
-| Action | What happens |
+| Művelet | Mi történik |
 | --- | --- |
-| Run a file again | New answers are added. Earlier answers stay. |
-| Evaluate again | Only answers without a `score` are scored. Existing scores are kept, even an empty one. |
-| Abort an evaluation | Scores already written stay. A later evaluation continues with the remaining answers. |
-| Auto review an item | Not possible once any answer in that item has a score or the item has already passed review. |
-| Apply a review | Saves the review status, but keeps proposed field changes in the view only. Use the item's **Save** to write those changes. |
-| Evaluate the same file again | The previous evaluation log for that file is replaced, not appended. |
+| Fájl ismételt futtatása | Új válaszok adódnak hozzá. A korábbi válaszok megmaradnak. |
+| Újraértékelés | Csak those válaszok kerülnek pontozásra, amelyeknek nincs `score` értéke. A meglévő pontszámok megmaradnak, még ha ürekek is. |
+| Kiértékelés megszakítása | A már írt pontszámok megmaradnak. A későbbi kiértékelés a fennmaradó válaszokkal folytatódik. |
+| Elem automatikus áttekintése | Nem lehetséges, ha az adott elem bármely válaszához tartozik `score`, vagy az elem már átesett az áttekintésen. |
+| Áttekintés alkalmazása | Elmenti az áttekintés állapotát, de a javasolt mezőmódosítások csak a nézetben maradnak meg. A módosítások írásához használd az elem **Save** gombját. |
+| Ugyanazon fájl ismételt kiértékelése | Az előző kiértékelési napló felülíródik, nem fűződik hozzá. |
 
 ---
 
-## 2. Create a benchmark
+## 2. Benchmark létrehozása
 
-<img src="../benchmark/create-benchmark.jpg" width="82%" alt="Create benchmark page">
+<img src="./benchmark/create-benchmark.jpg" width="82%" alt="Benchmark létrehozás oldala">
 
-### 2.1 Steps
+### 2.1 Lépések
 
-1. Choose an existing category or create a new one.
-2. Select Easy, Normal, or Hard.
-3. Choose an enabled model.
-4. Select the allowed answer types, and whether detailed `open` answers may use key points.
-5. Add one or more topics and the number of question-answer pairs for each.
-6. Review the system and user prompts. Your edits are used for this creation.
-7. Adjust the **Benchmark setup** sidebar if needed ([2.2](#22-settings)).
-8. Generate the file.
+1. Válassz egy meglévő kategóriát, vagy hozz létre egy újat.
+2. Válaszd ki a nehézségi szintet: Easy, Normal vagy Hard.
+3. Válassz egy engedélyezett modellt.
+4. Jelöld ki a megengedett választípusokat, orazd, hogy a részletes `open` válaszok használhatnak-e kulcspontokat.
+5. Adj hozzá egy vagy több témát, és add meg mindegyikhez a kérdés-válasz párok számát.
+6. Tekintsd át a rendszer- és felhasználói promptokat. A módosításaid erre a létrehozásra lesznek használva.
+7. Szükség esetén állítsd be a **Benchmark setup** oldalsávot ([2.2](#22-beállítások)).
+8. Generáld le a fájlt.
 
-<img src="../benchmark/benchmark-setup01.jpg" width="82%" alt="Create benchmark page">
+<img src="./benchmark/benchmark-setup01.jpg" width="82%" alt="Benchmark létrehozás oldala">
 
-Progress follows the topics while the model writes. **Abort** in the progress notice stops the creation. The new file is saved in `Benchmark-prompts/` together with its category, difficulty, generation prompt, and model.
+A modell írása közben a haladás a témák szerint követi a folyamat. A **Abort** a haladási értesítésben leállítja a létrehozást. Az új fájl a `Benchmark-prompts/` mappában tárolódik, a kategóriájával, nehézségi szintjével, generációs promptjával és modelljével együtt.
 
-### 2.2 Settings
+### 2.2 Beállítások
 
-The right-hand **Benchmark setup** sidebar affects only benchmark creation, not Chat or Run benchmark.
+A jobb oldali **Benchmark setup** oldalsáv csak a benchmark létrehozására van hatással, nem a Chat vagy a Run benchmark funkciókra.
 
-<img src="../benchmark/benchmark-setup02.jpg" width="40%" alt="Create benchmark page">
+<img src="./benchmark/benchmark-setup02.jpg" width="40%" alt="Benchmark létrehozás oldala">
 
-| Setting | Effect |
+| Beállítás | Hatás |
 | --- | --- |
-| **Desired answer type** | Any mix of `open`, `exact`, `numeric`, and `code`, with at least one selected. The chosen types are mixed evenly through the file. A reference that is source code is always saved as `code`, even if `code` was not selected. All four are on at the start of each visit. |
-| **Allow detailed, long answers** | Available with `open`. On: open items may include key points. Off: open items have no key points. Starts on. |
-| **Generation parameters** | Temperature, Top P, Top K, and Min P. A fresh random seed is used for every attempt. |
-| **More variants** | On: every attempt draws Temperature, Top P, Top K, and Min P at random from ranges ([below](#random-parameter-ranges)). Off: your entered values are used exactly. |
-| **Similarity cutoff** | From `0.1` to `1.0`, default `0.8`. A new item that is too similar to an earlier one in the same topic is retried. Lower values are stricter. If three attempts stay above the cutoff, the least similar candidate is kept and generation continues. |
-| **Set more parameters** | Opens the *Additional model parameters* dialog. **Set** adds its values to creation requests. **Unset** removes them. |
-| **Use LoRA** (llama.cpp) | Appears when the selected model has saved LoRA settings. On: uses the saved scales. Off: the adapters stay loaded at scale `0`. |
-| **Quick tool setting** | Chooses the tools the model may use while generating. Only tools enabled system-wide are listed. Select a service to choose its individual tools. Starts off. |
-| **Create log** | Writes every request attempt, response, and rejected candidate to `Benchmark-prompts/logs/`, grouped by main topic. An interrupted run still leaves its log. |
-| **Save setup** | Stores the generation parameters, More variants and its ranges, Similarity cutoff, and the Create log choice for your next visit. |
+| **Desired answer type** | Tetszőleges keveréke az `open`, `exact`, `numeric` és `code` típusoknak, legalább egy kiválasztva. A kiválasztott típusok egyenletesen keverednek a fájlban. A forráskódot tartalmazó referencia mindig `code`-ként tárolódik, akkor is, ha a `code` nincs kiválasztva. Minden látogatás kezdetén mind a négy be van kapcsolva. |
+| **Allow detailed, long answers** | `open` típussal érhető el. Be: az open elemek tartalmazhatnak kulcspontokat. Ki: az open elemeknek nincs kulcspontjuk. Alapértelmezetten be van kapcsolva. |
+| **Generation parameters** | Temperature, Top P, Top K és Min P. Minden kísérlethez új véletlenszerű seed tartozik. |
+| **More variants** | Be: minden kísérletnél a Temperature, Top P, Top K és Min P értékek véletlenszerűen kerülnek kiválasztásra a tartományokból ([lent](#véletlenszerű-paraméter-tartományok)). Ki: a megadott értékek pontosan kerülnek használatra. |
+| **Similarity cutoff** | `0.1`-től `1.0`-ig, alapértelmezett `0.8`. Egy új elem, amely túl hasonló egy korábbihoz ugyanabban a témában, újrapróbálásra kerül. Az alacsonyabb értékek szigorúbbak. Ha három próbálkozás után is a cutoff felett marad, a legkevésbé hasonló jelölt marad meg, és a generálás folytatódik. |
+| **Set more parameters** | Megnyitja az *Additional model parameters* párbeszédpanel. A **Set** hozzáadja az értékeket a létrehozási kérésekhez. Az **Unset** eltávolítja őket. |
+| **Use LoRA** (llama.cpp) | Akkor jelenik meg, ha a kiválasztott modellnek mentett LoRA beállításai vannak. Be: a mentett skálákat használja. Ki: az adapterek scale `0` értéken maradnak betöltve. |
+| **Quick tool setting** | Kiválasztja az eszközöket, amelyeket a modell használhat generálás közben. Csak a rendszerszinten engedélyezett eszközök jelennek meg. Válassz egy szolgáltatást az egyedi eszközeinek kiválasztásához. Alapértelmezetten ki van kapcsolva. |
+| **Create log** | Minden kérést, választ és elutasított jelöltet leír a `Benchmark-prompts/logs/` mappába, a fő téma szerint csoportosítva. A megszakított futtatás is hátrahagyja a naplóját. |
+| **Save setup** | Elmenti a generációs paramétereket, a More variants beállítást és tartományait, a Similarity cutoff-ot, valamint a Create log választ a következő látogatásodra. |
 
-The selected model, tools, and LoRA choice are remembered when you create a benchmark.
+A kiválasztott modell, eszközök és LoRA választás megmaradnak, ha újabb benchmarkot hozol létre.
 
-#### Random parameter ranges
+#### Véletlenszerű paraméter-tartományok
 
-The setup wheel next to **More variants** opens the range editor.
+A **More variants** melletti fogaskerék gomb megnyitja a tartományszerkesztőt.
 
-<img src="../benchmark/benchmark-setup03.jpg" width="40%" alt="Create benchmark page">
+<img src="./benchmark/benchmark-setup03.jpg" width="40%" alt="Benchmark létrehozás oldala">
 
-- Defaults: Temperature `0.55–1.30`, Top P `0.75–1.00`, Top K `20–90`, Min P `0.00–0.12`.
-- Limits: Temperature `0–2`, Top P and Min P `0–1`, Top K `0–200`. Each minimum must not exceed its maximum.
-- **Save** in the editor applies the ranges to the current page only. Use **Save setup** to keep them for the next visit. **Cancel** discards your edits.
+- Alapértelmezett értékek: Temperature `0.55–1.30`, Top P `0.75–1.00`, Top K `20–90`, Min P `0.00–0.12`.
+- Határok: Temperature `0–2`, Top P és Min P `0–1`, Top K `0–200`. Minden minimumérték nem haladhatja meg a maximumát.
+- A szerkesztőben a **Save** csak az aktuális oldalra érvényesíti a tartományokat. A **Save setup** használatával tarthatod meg őket a következő látogatásra. A **Cancel** eldobja a módosításaidat.
 
-### 2.3 How generation works
+### 2.3 Hogyan működik a generálás
 
-- Every item is an independent model request. Only the prompts are sent, with no conversation history.
-- Every generated item is checked before it is saved. It needs a question and a reference answer, list fields must contain text, numeric items must have a tolerance from `0.001` to `0.05`, and other items must have none. Invalid items are retried (up to four attempts) and replaced, so the number of pairs you asked for is kept.
-- Duplicate and empty accepted answers are removed. Code references are saved as plain source without Markdown fences, and numeric code tasks must contain a real input value.
-- Tools are used only when you selected them in **Quick tool setting** and the global tool policy allows them.
+- Minden elem egy önálló modellkérés. Csak a promptok kerülnek elküldésre, beszélgetési előzmények nélkül.
+- Minden generált elemet ellenőriznek mielőtt elmentenék. Kérdésre és referenciaválaszra van szükség, a lista mezőknek szöveget kell tartalmzniuk, a numerikus elemeknek `0.001`-től `0.05`-ig terjedő eltérésrel kell rendelkezniük, a többieknek pedig nem lehet. Az érvénytelen elemek újrapróbálásra kerülnek (legfeljebb négy kísérlet), és helyettesítésre, így a kért párok száma fennmarad.
+- A duplikált és üres elfogadott válaszok eltávolításra kerülnek. A kódreferenciák Markdown keretezés nélkül, sima forráskódként tárolódnak, a numerikus kód feladatoknak pedig valódi bemeneti értékkel kell rendelkezniük.
+- Az eszközök csak akkor kerülnek használatra, ha kiválasztottad őket a **Quick tool setting** beállításban, és a globális eszközhasználati szabályzat engedi őket.
 
 ---
 
-## 3. Browse and edit files
+## 3. Fájlok böngészése és szerkesztése
 
-<img src="../benchmark/view-benchmark.jpg" width="82%" alt="Benchmark browser and preview">
+<img src="./benchmark/view-benchmark.jpg" width="82%" alt="Benchmark böngésző és előnézet">
 
-### 3.1 Browse and preview
+### 3.1 Böngészés és előnézet
 
-The **Run benchmark** page lists the `.json` files in `Benchmark-prompts/`. Its category and difficulty filters come from each file's saved details.
+A **Run benchmark** oldal felsorolja a `Benchmark-prompts/` mappában lévő `.json` fájlokat. A kategória- és nehézségszűrők az egyes fájlok mentett adataiból származnak.
 
-- A file card shows which provider and model created the file (`provider::model`).
-- The hover tooltip shows category, difficulty, notes (when available), each main topic with its item count, and the total item count.
-- **View benchmark** opens a preview of topics, questions, reference answers, and recorded answers. It does not run a model.
+- A fájl kártyája megjeleníti, hogy mely szolgáltató és modell hozta létre (`provider::model`).
+- Az egeret fölé vitve megjelenő tooltipben a kategória, nehézségi szint, megjegyzések (ha vannak), minden fő téma elemszámmal, valamint a teljes elemszám látható.
+- A **View benchmark** megnyitja a témák, kérdések, referenciaválaszok és rögzített válaszok előnézetét. Nem futtat modellt.
 
-### 3.2 Edit file details
+### 3.2 Fájl adatainak szerkesztése
 
-Select a file to edit its category, difficulty, notes, generation prompt, and model name. Category names are not case-sensitive. A category you create before any file uses it is kept.
+Válassz ki egy fájlt, hogy szerkeszd a kategóriáját, nehézségi szintjét, megjegyzéseit, generációs promptját és modellneve. A kategórianevek nem érzékenyek a kis-/nagybetűkre. Az a kategória, amelyet még egyetlen fájl sem használ, megmarad.
 
-### 3.3 Edit an item
+### 3.3 Elem szerkesztése
 
-In the preview, each item shows editable fields below its question and reference answer. Only values can be edited. The question itself stays unchanged.
+Az előnézetben minden elem szerkeszthető mezőket mutat a kérdése és referenciaválasza alatt. Csak az értékek szerkeszthetők. A kérdés maga változatlan marad.
 
-| Field | Editor |
+| Mező | Szerkesztő |
 | --- | --- |
-| `answer_type` | Choose `open`, `exact`, `numeric`, or `code` |
-| `numeric_tolerance` | A number, or empty |
-| `accepted_answers` | List of rows (add and remove rows) |
-| `key_points` | List of rows (add and remove rows) |
+| `answer_type` | Válassz: `open`, `exact`, `numeric` vagy `code` |
+| `numeric_tolerance` | Szám, vagy üres |
+| `accepted_answers` | Sorok listája (sorok hozzáadása és eltávolítása) |
+| `key_points` | Sorok listája (sorok hozzáadása és eltávolítása) |
 
-- **Save** writes the current item's changes to the file.
-- **Reset** restores the values the item had when it was loaded.
-- Unsaved edits are lost when the preview is closed or reloaded.
-- The reference answer's text editor has its own immediate save.
+- A **Save** az aktuális elem módosításait írja a fájlba.
+- A **Reset** visszaállítja az elem betöltésekor meglévő értékeket.
+- A mentetlen módosítások elvesznek, amikor az előnézet bezárul vagy újratöltődik.
+- A referenciaválasz szövegszerkesztőjének saját azonnali mentése van.
 
 ---
 
-## 4. Run a benchmark
+## 4. Benchmark futtatása
 
-<img src="../benchmark/run-benchmark.jpg" width="82%" alt="Run benchmark page">
+<img src="./benchmark/run-benchmark.jpg" width="82%" alt="Benchmark futtatás oldala">
 
-### 4.1 Steps
+### 4.1 Lépések
 
-1. Select a file and click **Create benchmark**. Despite its label, this button opens the run setup for the file, not the creation page.
-2. Choose an enabled model in the left **Create benchmark setup** panel.
-3. Review the system prompt.
-4. Adjust the right-hand **Benchmark setup** sidebar.
-5. Optionally turn on logging.
-6. Click **Run benchmark**.
+1. Válassz ki egy fájlt, és kattints a **Create benchmark** gombra. A feliratával ellentétben ez a gomb a fájl futtatásának beállításait nyitja meg, nem a létrehozási oldalt.
+2. A bal oldali **Create benchmark setup** panelben válassz egy engedélyezett modellt.
+3. Tekintsd át a rendszerpromptot.
+4. Állítsd be a jobb oldali **Benchmark setup** oldalsávot.
+5. Opcionálisan kapcsold be a naplózást.
+6. Kattints a **Run benchmark** gombra.
 
-The progress notice above the setup shows the item being processed. **Abort** stops the run.
+A beállítások feletti haladási értesítés megjeleníti az éppen feldolgozott elemet. A **Abort** leállítja a futtatást.
 
-The page has two setup areas: **Create benchmark setup** (left) holds the model and prompt, and **Benchmark setup** (right) holds the run-only generation parameters and options.
+Az oldalon két beállítási terület található: a **Create benchmark setup** (bal) a modellt és a promptot tartalmazza, a **Benchmark setup** (jobb) pedig a csak futtatásra vonatkozó generációs paramétereket és opciókat.
 
-### 4.2 Run settings
+### 4.2 Futtatási beállítások
 
-- The sidebar has Temperature, Top P, Top K, Seed, and Min P, with a switch to randomize the seed.
-- **Save setup** stores these values and the **Create log** choice for your next visit. They are separate from the Chat and Create benchmark settings.
-- **Set more parameters** is for models that need extra supported parameters. **Set** adds the dialog values to run requests. **Unset** removes them.
-- With **Create log** on, logs are written to `Benchmark-prompts/logs/`.
+- Az oldalsávban a Temperature, Top P, Top K, Seed és Min P található, valamint egy kapcsoló a seed véletlenszerűsítéséhez.
+- A **Save setup** elmenti ezeket az értékeket és a **Create log** választ a következő látogatásodra. Ezek elkülönülnek a Chat és Create benchmark beállításaitól.
+- A **Set more parameters** olyan modellekhez való, amelyeknek kiegészített, támogatott paraméterekre van szükségük. A **Set** hozzáadja a párbeszédpanel értékeit a futtatási kérésekhez. Az **Unset** eltávolítja őket.
+- Ha a **Create log** be van kapcsolva, a naplók a `Benchmark-prompts/logs/` mappába íródnak.
 
-### 4.3 What is sent and saved
+### 4.3 Mi kerül elküldésre és elmentésre
 
-- Each request sends only the item's question to the model. The reference answer and all other fields stay local.
-- The model's answer, its name, and the response time are added to the item's answers. A later run adds more answers and never overwrites earlier ones.
-- All other content of the file is preserved.
+- Minden kérés csak az elem kérdését küldi el a modellnek. A referenciaválasz és minden más mező helyben marad.
+- A modell válaszát, a modell nevét és a válaszidőt hozzáadjuk az elem válaszaihoz. A későbbi futtatás új válaszokat ad hozzá, és soha nem írja felül a korábbiakat.
+- A fájl minden más tartalma megőrzésre kerül.
 
 ---
 
-## 5. Auto review (optional)
+## 5. Automatikus áttekintés (opcionális)
 
-<img src="../benchmark/auto-review.jpg" width="82%" alt="Run benchmark page">
+<img src="./benchmark/auto-review.jpg" width="82%" alt="Benchmark futtatás oldala">
 
-Auto review checks benchmark questions and reference data before evaluation. Open **View benchmark**, expand a topic, then use either:
+Az automatikus áttekintés a benchmark kérdéseit és referenciadatait ellenőrzi a kiértékelés előtt. Nyisd meg a **View benchmark**-ot, bontsd ki egy témát, majd használd a következőket:
 
-- **Auto review** in an item's header to check one question-answer pair; or
-- **Auto review topic** in the topic header to check every eligible item in that topic.
+- **Auto review** az elem fejlécében egy kérdés-válasz pár ellenőrzéséhez; vagy
+- **Auto review topic** a téma fejlécében a témán belüli összes jogosult elem ellenőrzéséhez.
 
-Items that already contain a model-answer `score` are locked. Items that have passed review are also skipped, so a later topic review checks only unreviewed items and items where changes are still recommended.
+Azok az elemek, amelyek már tartalmazzák a modellválasz `score` értékét, zárolva vannak. Azok az elemek is átugrára kerülnek, amelyek már átestek az áttekintésen, így a későbbi témaáttekintés csak az áttekintetlen elemeket és azokat az elemeket ellenőrzi, amelyekhez még mindig változtatásokat javasolnak.
 
-### 5.1 Settings
+### 5.1 Beállítások
 
-The wheel button opens **Auto review settings**.
+A fogaskerék gomb megnyitja az **Auto review settings** panelt.
 
-<img src="../benchmark/auto-review-set.jpg" width="50%" alt="Run benchmark page">
+<img src="./benchmark/auto-review-set.jpg" width="50%" alt="Benchmark futtatás oldala">
 
-| Setting | Effect |
+| Beállítás | Hatás |
 | --- | --- |
-| **Review model** | The model that performs the review. |
-| **Auto review system prompt** | Editable. **Reset to default** restores the original prompt. |
-| **Auto review user prompt** | A preview you can edit before a run. It is filled with the item (question, other fields, category, topic, difficulty) and is not saved. |
-| **Set review generation parameters** | Parameters used for reviews only. |
-| **Use LoRA** | Appears only when the review model has saved LoRA settings (see [chat.md, section 1.4](chat.md#14-lora-adapters-llamacpp)). Off by default. The icon tooltip lists the saved names and scales. LoRA is used only if the running llama.cpp model supports it. |
+| **Review model** | A modell, amely az áttekintést végzi. |
+| **Auto review system prompt** | Szerkeszthető. A **Reset to default** visszaállítja az eredeti promptot. |
+| **Auto review user prompt** | Előnézet, amelyet futtatás előtt szerkeszthetsz. Az elem adataival van kitöltve (kérdés, egyéb mezők, kategória, téma, nehézségi szint), és nem kerül mentésre. |
+| **Set review generation parameters** | Csak az áttekintéshez használt paraméterek. |
+| **Use LoRA** | Csak akkor jelenik meg, ha az áttekintő modellnek mentett LoRA beállításai vannak (lásd [chat.md, 1.4. szakasz](chat.md#14-lora-adapters-llamacpp)). Alapértelmezetten ki van kapcsolva. Az ikon tooltipje fel sorja fel a mentett neveket és skálákat. A LoRA csak akkor használatos, ha a futó llama.cpp modell támogatja. |
 
-**Save settings** keeps the review model, the system prompt, the parameters, and the LoRA choice. Item review and topic review share these settings; the wheel in either header opens the same setup.
+A **Save settings** megőrzi az áttekintő modellt, a rendszerpromptot, a paramétereket és a LoRA választ. Az elemi és témaáttekintés ezekbe a beállításokba osztja meg ezeket; mindkét fejlécben lévő fogaskerék ugyanazt a beállítást nyitja meg.
 
-### 5.2 The review result
+### 5.2 Az áttekintés eredménye
 
-Running Auto review opens **Check the review**.
+Az Auto review futtatása megnyitja a **Check the review** panelt.
 
-1. While the model responds, **Abort** stops the review.
-2. A finished review shows a short explanation and the proposed change as a diff with line numbers.
-3. The request icon shows the request that was sent. It is not saved.
-4. **Edit**, **Save**, and **Cancel** change the proposal inside the dialog only.
-5. **Apply** updates the item in the view, including the reference answer. It does not write the file.
-6. **Cancel** closes the dialog without changes.
+1. Amíg a modell válaszol, a **Abort** leállítja az áttekintést.
+2. A befejeződött áttekintés egy rövid magyarázatot és a javasolt változtatást mutatja diff formában sorszámmal.
+3. A kérés ikon megjeleníti az elküldött kérést. Nem kerül mentésre.
+4. Az **Edit**, **Save** és **Cancel** a javaslatot csak a párbeszédpanelen belül módosítja.
+5. Az **Apply** frissíti az elemet a nézetben, beleértve a referenciaválaszt is. Nem írja a fájlt.
+6. A **Cancel** változtatások nélkül zárja be a párbeszédpanelt.
 
-**Saving takes two steps.** After **Apply**, use the item's **Save** button to write the changes to the file ([3.3](#33-edit-an-item)).
+**A mentés két lépésben történik.** Az **Apply** után használd az elem **Save** gombját a változtatások fájlba írásához ([3.3](#33-elem-szerkesztése)).
 
-- **Save** writes the displayed proposal and marks the item as passed.
-- **Reset** discards the displayed proposal and restores the values last read from the file. It does not clear the review recommendation.
-- Closing or reloading the preview discards any proposal that was applied but not saved.
+- A **Save** a megjelenített javaslatot írja, és az elemet ellenőrzöttként jelöli.
+- A **Reset** eldobja a megjelenített javaslatot, és visszaállítja a fájlból legutoljára beolvasott értékeket. Nem törli az áttekintési javaslatot.
+- Az előnézet bezárása vagy újratöltése eldobja az alkalmazott, de mentetlen javaslatokat.
 
-If the review fails, the error is shown and **Apply** is disabled. The debug (eye) button shows the raw response.
+Ha az áttekintés sikertelen, a hiba megjelenik, az **Apply** pedig letiltott. A hibakereső (szem) gomb a nyers választ mutatja.
 
-### 5.3 Review a complete topic
+### 5.3 Teljes téma áttekintése
 
-1. Open the topic accordion and use its settings wheel if you need to change the shared review setup.
-2. Click **Auto review topic**.
-3. Watch each result in the existing review dialog. CairnMark applies the proposal to that item's visible fields and pauses briefly before continuing.
-4. A completed topic closes the dialog automatically. Review the red items in the page and use their individual **Save** or **Reset** buttons.
+1. Nyisd ki a téma harmonikáját, és ha szükséges, használd a beállítások fogaskerekét a megosztott áttekintési beállítások módosításához.
+2. Kattints az **Auto review topic** gombra.
+3. Kövesd az egyes eredményeket a meglévő áttekintési párbeszédpanelen. A CairnMark a javaslatot az elem látható mezőire alkalmazza, és röviden megáll, mielőtt folytatná.
+4. A befejeződött téma automatikusan bezárja a párbeszédpanelt. Tekintsd át az oldal piros elemeit, és használd az egyes **Save** vagy **Reset** gombjaikat.
 
-During the run, the page and sidebar are locked to prevent navigation from interrupting the sequence. **Abort** stops the remaining items and leaves the dialog open so you can inspect the last result.
+A futtatás alatt az oldal és az oldalsáv zárolva van, megakadályozva, hogy a navigáció megszakítsa a sorrendet. A **Abort** leállítja a fennmaradó elemeket, és a párbeszédpanel nyitva marad, hogy megtekinthesd az utolsó eredményt.
 
-Topic review never saves proposed reference fields automatically. It records only the review status in the JSON; every proposed content change remains an unsaved front-end edit until you press that item's **Save**.
+A témaáttekintés soha nem menti automatikusan a javasolt referenciamezőket. Csak az áttekintés állapotát rögzíti a JSON-ben; minden javasolt tartalomváltoztatás mentetlen front-end szerkesztésként marad, amíg az adott elem **Save** gombját meg nem nyomod.
 
-### 5.4 Status lights
+### 5.4 Állapotjelzők
 
-| Light | Meaning | What to do |
+| Jelző | Jelentés | Mit tegyél |
 | --- | --- | --- |
-| Grey | The item has no review status yet. | Run an item or topic review. |
-| Red | The reviewer recommends a change. | Inspect the visible proposal, then **Save** or **Reset** the item. |
-| Green | The review passed, or you saved the recommended correction. | No further review is required. |
+| Szürke | Az elemnek még nincs áttekintési állapota. | Futtass elemi vagy témaáttekintést. |
+| Piros | Az áttekintő változtatást javasol. | Tekintsd át a látható javaslatot, majd **Save** vagy **Reset** az elemre. |
+| Zöld | Az áttekintés sikeres volt, vagy elmentetted a javasolt javítást. | További áttekintés nem szükséges. |
 
 ---
 
-## 6. Evaluate a benchmark
+## 6. Benchmark kiértékelése
 
-The **Evaluate benchmark** page adds scores to the recorded answers.
+A **Evaluate benchmark** oldal pontszámokat ad a rögzített válaszokhoz.
 
-<img src="../benchmark/evaluate.jpg" width="96%" alt="Run benchmark page">
+<img src="./benchmark/evaluate.jpg" width="96%" alt="Benchmark futtatás oldala">
 
-### 6.1 Steps
+### 6.1 Lépések
 
-1. Select a file. The tooltip lists its category, difficulty, notes, and item counts.
-2. Click **Evaluate benchmark** to open the setup.
-3. Choose the language model used for language-model comparisons.
-4. Choose a local embedding model if the file has short prose `open` items with key points. The model must have a built-in calibration; the initial calibrated model is `Qwen3-Embedding-0.6B`.
-5. Review the system and user prompts under **Prompt customization**. Your edits are used for the evaluation requests.
-6. Adjust the right-hand **Evaluation setup** (generation parameters and **Create log**) and save it if you want to keep it.
-7. Start the evaluation.
+1. Válassz ki egy fájlt. A tooltipben a kategória, nehézségi szint, megjegyzések és elemszámok láthatók.
+2. Kattints az **Evaluate benchmark** gombra a beállítások megnyitásához.
+3. Válaszd ki a nyelvmodellhez használt modellt a nyelvmodelles összehasonlításokhoz.
+4. Válassz helyi embedding modellt, ha a fájl rövid szöveges `open` elemet tartalmaz kulcspontokkal. A modellnek beépített kalibrációval kell rendelkeznie; a kezdeti kalibrált modell a `Qwen3-Embedding-0.6B`.
+5. Tekintsd át a rendszer- és felhasználói promptokat a **Prompt customization** alatt. A módosításaid a kiértékelési kérésekben lesznek használva.
+6. Állítsd be a jobb oldali **Evaluation setup**-ot (generációs paraméterek és **Create log**), ésmentsd el, ha meg akarod tartani.
+7. Indítsd el a kiértékelést.
 
-Evaluation settings are separate from the Chat, Create benchmark, and Run benchmark settings. The progress notice shows the current topic, item, and answer, and offers **Abort**.
+A kiértékelési beállítások elkülönülnek a Chat, Create benchmark és Run benchmark beállításaitól. A haladási értesítés megjeleníti az aktuális témát, elemet és választ, valamint lehetőséget ad a **Abort** használatára.
 
-### 6.2 How each answer is scored
+### 6.2 Hogyan kerül pontozásra egy válasz
 
-Each answer is scored by one method, chosen from the item's type, its key points and tolerance, its content, and the answer's length. Answers in the same item can therefore use different methods.
+Minden választ egy módszerrel pontozunk, amelyet az elem típusa, kulcspontjai és eltérése, tartalma, valamint a válasz hossza határoz meg. Ezért ugyanazon elemen belüli válaszok különböző módszereket használhatnak.
 
-| Item | Scoring method |
+| Elem | Pontozási módszer |
 | --- | --- |
-| `exact`, no tolerance | **Text comparison:** normalized and structured matching, matching of short answers within a longer text, and text similarity |
-| `exact` with a tolerance, or `numeric` | **Number scoring** with units and tolerance (an empty `numeric` tolerance counts as zero) |
-| `open`, short structured result | **Ordered comparison:** each required output gets proportional credit, for example `50` for one of two outputs |
-| `open`, short prose with key points | **Embedding comparison:** the local model measures how well the key points and acceptable references are covered |
-| `open`, long prose | **Language-model comparison:** the model judges meaning against all reference sources |
-| `open`, code task | **Language-model code evaluation:** syntax and requested behavior |
-| `code`, Python | **Syntax check, then language model:** invalid Python scores `0`; valid code is then judged for the requested behavior |
-| `code`, other languages | **Language-model code evaluation** without the syntax check |
-| Any other combination | Left unscored |
+| `exact`, eltérés nélkül | **Szövegösszehasonlítás:** normalizált és strukturált egyeztetés, rövid válaszok egy hosszabb szövegen belüli egyeztetése, valamint szöveghasonlóság |
+| `exact` eltéréssel, vagy `numeric` | **Számpontozás** mértékegységekkel és eltéréssel (üres `numeric` eltérés nullának számít) |
+| `open`, rövid strukturált eredmény | **Rendezett összehasonlítás:** minden követelt kimenet arányos pontot kap, például `50`-et két kimenet egyike esetén |
+| `open`, rövid szöveges tartalom kulcspontokkal | **Embedding összehasonlítás:** a helyi modell méri, hogy a kulcspontok és az elfogadható referenciák mennyire vannak lefedve |
+| `open`, hosszú szöveges tartalom | **Nyelvmodell-összehasonlítás:** a modell az összes referenciára vonatkozóan ítéli meg a jelentést |
+| `open`, kód feladat | **Nyelvmodell kódkiértékelés:** szintaxis és kért viselkedés |
+| `code`, Python | **Szintaxisellenőrzés, majd nyelvmodell:** érvénytelen Python esetén `0` pontszám; az érvényes kódot ezután a kért viselkedés szerint ítéljük meg |
+| `code`, egyéb nyelvek | **Nyelvmodell kódkiértékelés** szintaxisellenőrzés nélkül |
+| Minden más kombináció | Pontozatlanul marad |
 
-- A division sign inside a formula stays part of the formula.
-- Text similarity helps with wording and formula variants but never decides numeric correctness: a numerically wrong answer can look very similar as text.
-- Valid Python syntax alone never proves the code works, so a syntax check by itself cannot give `100`.
-- Code in Markdown fences is read from inside the fences. Mistyped `exact` items whose request and reference clearly require Python code get the same syntax check. Other items are never treated as code just because they could be parsed.
+- Az osztályjel a képletben a képlet részét képezi.
+- A szöveghasonlóság segít a megfogalmazás- és képletvariánsoknál, de soha nem dönti el a numerikus helyességet: numerikusan helytelen válasz szövegként nagyon hasonlónak tűnhet.
+- A helyes Python szintaxis önmagában soha nem bizonyítja a kód működését, ezért a szintaxisellenőrzés önmagában nem adhat `100`-at.
+- A Markdown keretezésben lévő kód a keretezésből olvastatódik. A hibásan megadott `exact` elemek, amelyek kérése és referenciája egyértelműen Python kódot igényel, szintén megkapják a szintaxisellenőrzést. A többi elemet soha nem kezeljük kódként csak azért, mert parserrel feldolgozhatók.
 
-**Embedding comparison in detail**
+**Embedding összehasonlítás részletesen**
 
-- The model runs on your computer. Nothing is downloaded or run remotely during evaluation.
-- Each key point and each acceptable reference is compared with the answer. The category and question are shared context on both sides.
-- Key-point coverage, similarity to the best acceptable reference, and word overlap are combined. If numbers, acronyms, or names from the key points are missing, the score is capped.
-- A direct negation reversal between overlapping claims scores `0`. Unrelated uses of a negation word do not invalidate the answer.
-- If no key point has real support, the score is `0` when no words overlap and at most `40` (needs review) otherwise. Weak or conflicting coverage keeps its score and is marked needs review.
-- Each supported model has its own built-in calibration. Unknown models are rejected.
-- If the model cannot load or run, CairnMark falls back to word overlap only. Scores from `25` to `75` then need review.
+- A modell a számítógépeden fut. A kiértékelés során semmit sem töltünk le és futtatunk távolról.
+- Minden kulcspontot és minden elfogadható referenciát a válasszal hasonlítunk össze. A kategória és a kérdés mindkét oldalon közös kontextusként szolgál.
+- A kulcspont-lefedettség, a legjobb elfogadott referenciához való hasonlóság és a szóátfedés kombinálva kerül. Ha a kulcspontokból származó számok, rövidítések vagy nevek hiányoznak, a pontszám felső korlátot kap.
+- A átfedő állítások közötti közvetlen tagadás-fordítás `0` pontszámot eredményez. A tagadószó nem kapcsolódó használata nem érvényteleníti a választ.
+- Ha egyetlen kulcspontnak sincs valódi alátámasztása, a pontszám `0`, ha nincs szóátfedés, egyébként legfeljebb `40` (áttekintendő). A gyenge vagy ellentmondásos lefedettség megtartja a pontszámát, és áttekintendőként van megjelölve.
+- Minden támogatott modellnek saját beépített kalibrációja van. Az ismeretlen modellek elutasításra kerülnek.
+- Ha a modell nem tölthető be vagy nem futtatható, a CairnMark csak a szóátfedésre támaszkodik. A `25`-től `75`-ig terjedő pontszámok áttekintést igényelnek.
 
-### 6.3 Scores and review marks
+### 6.3 Pontszámok és áttekintési jelzések
 
-**Scores**
+**Pontszámok**
 
-- Scores are whole numbers from `0` to `100`. An exact match normally gives `100`, a clear mismatch `0`, and text similarity can give an in-between value.
-- Code: fully working code gives `100`, unusable code or a central defect `0`, and partially working code may get an in-between score. Style and unrequested extras do not lower a working solution.
-- Answers that differ only by surrounding whitespace, repeated whitespace, line endings, or capitalization (in prose) get the same score within an item.
-- A long explanation that contains the short exact answer keeps its match score but is marked needs review, because the extra claims cannot be verified automatically.
-- If every answer in an item scored `0` from the automatic checks, the language model re-checks the whole item, and positive results replace the zeros.
-- The reference answer, all accepted answers, and the key points are used together. Reference answers and accepted answers are valid alternatives. Key points describe what a good answer should contain.
+- A pontszámok egész számok `0`-tól `100`-ig. A pontos egyezés általában `100`, egyértelmű eltérés `0`, a szöveghasonlóság köztes értéket adhat.
+- Kód: teljesen működő kód `100`, használhatatlan kód vagy központi hiba `0`, részben működő kód kaphat köztes pontszámot. A stílus és a nem kért extrák nem csökkentik egy működő megoldás pontszámát.
+- Azok a válaszok, amelyek csak körülvevő whitespace-ben, ismételt whitespace-ben, sortörés-vegetekben vagy (szöveges tartalomban) kis-/nagybetűkülönbségben különböznek, az elemen belül azonos pontszámot kapnak.
+- Hosszú magyarázat, amely tartalmazza a rövid pontos választ, megtartja az egyezési pontszámot, de áttekintendőként van megjelölve, mert a extré állításokat nem lehet automatikusan ellenőrizni.
+- Ha minden válasz egy elemben `0`-t kapott az automatikus ellenőrzésektől, a nyelvmodell újra ellenőrzi az egész elemet, és a pozitív eredmények felváltják a nullákat.
+- A referenciaválasz, az összes elfogadott válasz és a kulcspontok együtt kerülnek használatra. A referenciaválaszok és az elfogadott válaszok érvényes alternatívák. A kulcspontok azt írják le, mit kellene tartalmaznia egy jó válasznak.
 
-**Needs review**
+**Áttekintendő**
 
-A needs-review answer **keeps its numeric score**. It is marked so you can look at it, and you can filter it in the results ([7](#7-show-results)). Reasons you may see:
+Az áttekintendő válasz **megtartja numerikus pontszámát**. Meg van jelölve, hogy meg tudod nézni, és szűrhető az eredményekben ([7](#7-eredmények-megjelenítése)). Lehetséges okok:
 
-| Review reason | Meaning |
+| Áttekintési ok | Jelentés |
 | --- | --- |
-| `reference_conflict` | The reference answer, accepted answers, or key points seem to contradict each other or the facts. The answer is still scored, and a broken reference alone cannot turn a correct answer into a zero. |
-| `invalid_evidence_quote` | A quote the language model gave to support its score could not be found in the answer. The score is kept. |
-| `expanded_exact_answer` | A long explanation contains the short exact answer. |
-| `unmatched_key_point_coverage` | Embedding scoring found weak or unclear key-point coverage. |
-| `semantic_lexical_disagreement` | In embedding scoring, meaning similarity and word overlap point in different directions. |
+| `reference_conflict` | A referenciaválasz, az elfogadott válaszok vagy a kulcspontok ellentmondani látszanak egymásnak vagy a tényeknek. A válasz továbbra is meg van pontozva, és egy hibás referencia önmagában nem fordíthat helyes választ nullára. |
+| `invalid_evidence_quote` | Egy idézetet, amit a nyelvmodell a pontszám alátámasztására adott, nem lehetett megtalálni a válaszban. A pontszám megmarad. |
+| `expanded_exact_answer` | Hosszú magyarázat tartalmazza a rövid pontos választ. |
+| `unmatched_key_point_coverage` | Az embedding pontozás gyenge vagy nem egyértelmű kulcspont-lefedettséget talált. |
+| `semantic_lexical_disagreement` | Embedding pontozásnál a jelentés-hasonlóság és a szóátfedés ellentétes irányba mutat. |
 
-**What is sent**
+**Mi kerül elküldésre**
 
-- A language-model request contains one item and one answer. Items are never combined.
-- Each item with key points also gets one separate reference check, without any model answers.
-- The reference data is used only for comparison and is never sent to the model being benchmarked. If you choose a remote language model, the reference data and the answer are sent to that service.
-- The prompts shown in the setup are the ones used, so your saved edits are part of the evaluation configuration.
+- Egy nyelvmodell kérés egy elemet és egy választ tartalmaz. Az elemek soha nem kerülnek összevonásra.
+- Minden kulcsponttal rendelkező elem külön referenci-ellenőrzést is kap, modellválaszok nélkül.
+- A referenciadata csak összehasonlításra használatos, és soha nem kerül elküldésre a benchmarkolt modellnek. Ha távoli nyelvmodellt választasz, a referenciadata és a válasz erről a szolgáltatásról kerül elküldésre.
+- A beállításokban megjelenített promptok a használt promptok, így a mentett módosításaid a kiértékelési konfiguráció részét képezik.
 
-**What is saved**
+**Mi kerül mentésre**
 
-- `score`, `evaluation_status`, and `scoring_method` are added to each answer in the file. Review answers also get `review_reason`.
-- Extra details (method version, evaluator identity, confidence, checks) are kept in the evaluation log. Evaluating a file again replaces its previous log.
-- Temporary model failures are retried automatically, up to three times.
+- A `score`, `evaluation_status` és `scoring_method` a fájl minden válaszához hozzáadódik. Az áttekintési válaszok a `review_reason`-t is megkapják.
+- A extra részletek (módszerverzió, kiértékelő azonosító, megbízhatóság, ellenőrzések) a kiértékelési naplóban maradnak meg. A fájl ismételt kiértékelése felváltja a korábbi naplót.
+- Az ideiglenes modellhibák automatikusan újrapróbálásra kerülnek, legfeljebb háromszor.
 
-**Repeat protection**
+**Ismétlődés védelem**
 
-An answer that already has a `score` is skipped, even if the score is empty. This prevents double scoring. To score such an answer again, correct the file by hand and remove its score first.
+Az a válasz, amelynek már van `score` értéke, átugrára kerül, akkor is, ha a pontszám üres. Ez megakadályozza a kétszeres pontozást. Ilyen válasz ismételt pontozásához javítsd kézzel a fájlt, és először távolítsd el a pontszámát.
 
 ---
 
-## 7. Show results
+## 7. Eredmények megjelenítése
 
-<img src="../benchmark/benchmark-chart01.jpg" width="96%" alt="Run benchmark page">
+<img src="./benchmark/benchmark-chart01.jpg" width="96%" alt="Benchmark futtatás oldala">
 
-**Show benchmarks** lists the files that contain evaluated answers. Select a file to compare models by score and response time.
+A **Show benchmarks** felsorolja azokat a fájlokat, amelyek kiértékelt válaszokat tartalmaznak. Válassz ki egy fájlt a modellek pontszám és válaszidő szerinti összehasonlításához.
 
-### 7.1 Controls
+### 7.1 Vezérlők
 
-<img src="../benchmark/benchmark-chart-header.jpg" width="96%" alt="Run benchmark page">
+<img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Benchmark futtatás oldala">
 
-| Control | What it does |
+| Vezérlő | Mit csinál |
 | --- | --- |
-| **Chart type** | Column, horizontal bar, line, scatter, bubble, radar, doughnut, mixed, stacked, standard table, or Fancy table. |
-| **Table** | A compact model summary using the same active scope, metrics, aggregation, and filters as the charts. |
-| **Fancy table** | A task-by-model comparison matrix. Cells use score colors and include the score, an answer preview, response time or speed, evaluation status, and scoring method. Average or median results appear above and below the task rows. |
-| **Results scope** | Category summary, one or more topics, or both. Summary values stay visually distinct from topic values. |
-| **Answer types** | Include only `exact`, `numeric`, `open`, or `code` items. Types missing from the file are greyed out. |
-| **Method** | Filter by the recorded scoring method. Model-based methods use compact labels such as **LLM**, **Embedding**, and **AST + LLM** (the Python syntax check plus the language model). Hover to see the model name. Only methods present in the file are shown. |
-| **Evaluation status** | Show answers with one or more evaluation states, such as **Scored** or **Needs review**. Only statuses present in the selected file are shown. |
-| **Score banding** | Snaps displayed percentages to bands: **None** (exact values), **Tens**, **15-point** (0, 15, 30, 45, 60, 75, 90, 100), **Fifths**, **Quarters**, **Thirds**, or **Halves**. One mode is active. Banding changes only what is displayed. It never changes scores in the file. |
-| **Quality / Speed** | Quality shows scores. Speed converts response time to a relative percentage, where the fastest displayed result is `100%`. Show either or both. |
-| **Average / Median** | Choose the aggregation. The table uses the same scope, metrics, and aggregation as the charts. |
+| **Chart type** | Oszlop, vízszintes sáv, vonaldiagram, pontfelhő, buborék, radar, fánk, vegyes, halmozott, szabványos táblázat vagy Fancy table. |
+| **Table** | Tömör modellösszegzés ugyanazzal az aktív hatókörrel, metrikákkal, aggregációval és szűrőkkel, mint a diagramok. |
+| **Fancy table** | Feladatonkénti-modellenkénti összehasonlítási mátrix. A cellák pontszíneket használnak, és tartalmazzák a pontszámot, egy válasz előnézetet, válaszidőt vagy sebességet, kiértékelési állapotot és pontozási módszert. Az átlag- vagy medián eredmények a feladatsorok felett és alatt jelennek meg. |
+| **Results scope** | Kategória-összegzés, egy vagy több téma, vagy mindkettő. Az összegzési értékek vizuálisan elkülönülnek a témaértékektől. |
+| **Answer types** | Csak `exact`, `numeric`, `open` vagy `code` elemek megjelenítése. A fájlban nem előforduló típusok szürkén jelennek meg. |
+| **Method** | Szűrés a rögzített pontozási módszer szerint. A modellalapú módszerek tömör címkéket használnak, például **LLM**, **Embedding** és **AST + LLM** (a Python szintaxisellenőrzés plusz a nyelvmodell). Az egeret fölé vitve a modell neve jelenik meg. Csak a fájlban jelenlévő módszerek láthatók. |
+| **Evaluation status** | Azok a válaszok megjelenítése, amelyeknek egy vagy több kiértékelési állapota van, például **Scored** vagy **Needs review**. Csak a kiválasztott fájlban jelenlévő állapotok láthatók. |
+| **Score banding** | A megjelenített százalékértékeket sávokhoz rendeli: **None** (pontos értékek), **Tens**, **15-point** (0, 15, 30, 45, 60, 75, 90, 100), **Fifths**, **Quarters**, **Thirds** vagy **Halves**. Egy mód aktív. A sávozás csak a megjelenítettet befolyásolja. A fájlban lévő pontszámokat soha nem változtatja. |
+| **Quality / Speed** | A Quality a pontszámokat mutatja. A Speed a válaszidőt relatív százalékba alakítja, ahol a leggyorsabb megjelenített eredmény `100%`. Mutass az egyiket vagy mindkettőt. |
+| **Average / Median** | Válaszd ki az aggregációt. A táblázat ugyanazt a hatókört, metrikákat és aggregációt használja, mint a diagramok. |
 
 
 ---
 
-| Normal table view                                                          | Fancy table view                                                         | Chart view                                                         |
+| Szabványos táblázat nézet                                                          | Fancy table nézet                                                         | Diagram nézet                                                         |
 |----------------------------------------------------------------------------|--------------------------------------------------------------------------|--------------------------------------------------------------------|
-| <img src="../benchmark/table-normal.jpg" height="200px" alt="Table normal"> | <img src="../benchmark/table-fancy.jpg" height="200px" alt="Table fancy"> | <img src="../benchmark/table-chart.jpg" height="200px" alt="Chart"> |
+| <img src="./benchmark/table-normal.jpg" height="200px" alt="Table normal"> | <img src="./benchmark/table-fancy.jpg" height="200px" alt="Table fancy"> | <img src="./benchmark/table-chart.jpg" height="200px" alt="Chart"> |
  
 ---
 
-**Clicking filters.** A normal click toggles values in **Results scope**, **Answer types**, **Method**, and **Evaluation status**. **Ctrl+click** makes the clicked value the only active one in its group. Each group keeps at least one value selected. The filters apply to charts, tables, exports, and both quality and speed data.
+**Szűrők kattintással.** Egy normális kattintás a **Results scope**, **Answer types**, **Method** és **Evaluation status** értékeit kapcsolja. A **Ctrl+click** a kattintott értéket az egyetlen aktívvá teszi a csoportban. Minden csoportban legalább egy érték kiválasztva marad. A szűrők a diagramokra, táblázatokra, exportokra, valamint a minőségi és sebességi adatokra egyaránt érvényesek.
 
-**Reading the tables.** In the standard table, quality winners are bold dark red and speed winners are bold dark blue. Best values in the summary column are underlined. In the **Fancy table**, each row is one benchmark task and each model has its own column. Hover over a task or answer preview to read its complete content. The preview is shortened only on screen; exports always contain the full original question and model answer.
+**A táblázatok olvasása.** A szabványos táblázatban a minőségi győztesek vastag sötétpirok, a sebességi győztesek vastag sötétkékek. Az összegzési oszlop legjobb értékei aláhúzottak. A **Fancy table**-ben minden sor egy benchmark feladat, és minden modellnek saját oszlopa van. Vigy az egeret egy feladat vagy válasz előnézete fölé a teljes tartalom elolvasásához. Az előnézet csak a képernyőn rövidített; az exportok mindig a teljes eredeti kérdést és modellválaszt tartalmazzák.
 
 ### 7.2 Export
 
-Exports use your current topics, summary, metrics, and aggregation.
+Az exportok a jelenlegi témáidat, összegzésedet, metrikáidat és aggregációdat használják.
 
-| Format | Result |
+| Formátum | Eredmény |
 | --- | --- |
-| **SVG** | The chart as vector graphics with editable text, in the displayed size and layout |
-| **JPG** | A 2048-pixel-wide image at the chart's aspect ratio |
-| **PDF**, **DOC**, **XLS**, **MD** | The chart's data as a table. You do not need to switch to a table view first. Fancy-table PDF and DOC exports preserve its score colors and visual hierarchy on landscape A4 pages. DOC uses the widely compatible RTF format. |
+| **SVG** | A diagram vektorgrafikusként, szerkeszthető szöveggel, a megjelenített méretben és elrendezésben |
+| **JPG** | 2048 pixel szélességű kép a diagram oldalarányával |
+| **PDF**, **DOC**, **XLS**, **MD** | A diagram adatai táblázatként. Nem kell előbb táblázat nézetre váltani. A Fancy-table PDF és DOC exportok megőrzik a pontszíneket és a vizuális hierarchiát fekvő A4-es oldalon. A DOC a széles körben kompatibilis RTF formátumot használja. |
 
-<img src="../benchmark/benchmark-chart-export.jpg" width="96%" alt="Run benchmark page">
+<img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Benchmark futtatás oldala">
 
-Chart exports are named after the selected file. Exports from the visible table keep their table-specific name. Table exports contain complete question and answer text even when the browser view shows a shorter preview.
+A diagramexportok a kiválasztott fájlról kapják a nevüket. A látható táblázatból származó exportok megőrzik a táblázatra jellemző nevüket. A táblázatexportok a teljes kérdés- és válszöveget tartalmazzák akkor is, ha a böngészős nézet rövidebb előnézetet mutat.
 
 ---
 
-## 8. File format
+## 8. Fájlformátum
 
-A benchmark file is a `.json` file placed directly in `Benchmark-prompts/`. It lists topics, each topic holds its items, and each item uses these fields:
+A benchmark fájl egy `.json` fájl, amely közvetlenül a `Benchmark-prompts/` mappában helyezkedik el. Felsorolja a témákat, minden téma tartalmazza az elemeit, és minden elem a következő mezőket használja:
 
-| Field | Required | Meaning |
+| Mező | Kötelező | Jelentés |
 | --- | --- | --- |
-| `request` | yes | The question shown to the benchmarked model |
-| `response` | yes | The validated reference answer |
-| `accepted_answers` | no | Equivalent correct answers |
-| `answer_type` | recommended | `open`, `exact`, `numeric`, or `code` |
-| `numeric_tolerance` | numeric items | Allowed deviation, or empty |
-| `key_points` | detailed `open` items | Statements the answer should cover, or empty |
-| `answers` | added by Run | The recorded answers (see below) |
+| `request` | igen | A kérdés, amely a benchmarkolt modellnek megjelenik |
+| `response` | igen | A ellenőrzött referenciaválasz |
+| `accepted_answers` | nem | Ekvivalens helyes válaszok |
+| `answer_type` | javasolt | `open`, `exact`, `numeric` vagy `code` |
+| `numeric_tolerance` | numerikus elemeknél | Megengedett eltérés, vagy üres |
+| `key_points` | részletes `open` elemeknél | Állítások, amelyeket a válasznak tartalmaznia kell, vagy üres |
+| `answers` | a Run által hozzáadva | A rögzített válaszok (lásd alább) |
 
-Fields that do not apply to an item are left empty, not removed.
+Azok a mezők, amelyek nem vonatkoznak az elemre, üresen hagyatódnak, nem kerülnek eltávolításra.
 
-Each recorded answer contains `model_name`, `model_answer`, and `response_time`. After evaluation it also contains `score`, `evaluation_status`, and `scoring_method`, plus `review_reason` for needs-review answers.
+Minden rögzített válasz tartalmazza a `model_name`, `model_answer` és `response_time` mezőket. A kiértékelés után a `score`, `evaluation_status` és `scoring_method` is tartalmazva van, valamint az áttekintendő válaszoknál a `review_reason`.
 
-Content from files and models is shown as plain text, so it cannot run anything in your browser.
-
----
-
-## 9. Current limits
-
-- Key-point scoring with the embedding model needs a calibrated local model and does not detect contradictions beyond direct negation reversals.
-- Unknown embedding models are rejected.
-- Not available yet: manual resolution of needs-review scores, a history of earlier benchmark results, and accounts.
+A fájlokból és modellekből származó tartalom sima szövegként jelenik meg, így nem tud semmit futtatni a böngésződben.
 
 ---
 
-## 10. Troubleshooting
+## 9. Jelenlegi korlátok
 
-| Problem | Cause and fix |
+- A kulcspont-alapú pontozás az embedding modellel kalibrált helyi modellt igényel, és nem érzékeli az ellentmondásokat a közvetlen tagadás-fordításokon túl.
+- Az ismeretlen embedding modellek elutasításra kerülnek.
+- Még nem érhető el: az áttekintendő pontszámok kézi feloldása, a korábbi benchmark-eredmények előzménye, valamint fiókok.
+
+---
+
+## 10. Hibaelhárítás
+
+| Probléma | Ok és javítás |
 | --- | --- |
-| A file is missing from the list | Check the `.json` extension, that the file is directly in `Benchmark-prompts/`, and the JSON syntax. Then reload the page. |
-| Review changes are gone after reopening the file | **Apply** does not write the file. Use the item's **Save** ([5.2](#52-the-review-result)). |
-| Edited item fields are gone | Unsaved edits are lost when the preview closes or reloads. Use **Save** first ([3.3](#33-edit-an-item)). |
-| **Apply** is disabled | The review failed. Use the debug (eye) button to read the raw response. |
-| **Auto review** is disabled for one item | That item already has a score or a green **Review passed** status. Evaluated or passed reference answers are locked against another automatic review. |
-| **Use LoRA** is missing | The selected model has no saved LoRA settings. Set them up in the chat (see chat.md, section 1.4). |
-| Evaluation skips an answer | Any existing `score` counts as already processed, including an empty one. |
-| An item stays unscored | Its combination of answer type, key points, and tolerance is not supported ([6.2](#62-how-each-answer-is-scored)). Check them in [3.3](#33-edit-an-item). |
-| Key-point scoring reports an uncalibrated model | Select `Qwen3-Embedding-0.6B`. Calibration cannot be shared between embedding models. |
-| Evaluation stops after **Abort** | This is expected. Scores already written stay in the file, and a later evaluation continues with the rest. |
-| A file is missing from **Show benchmarks** | Only files that contain evaluated answers are listed. Run an evaluation first. |
-| A filter button is greyed out | That answer type does not occur in the selected file. Status and method buttons are shown only when their values occur in the file. |
+| Egy fájl hiányzik a listából | Ellenőrizd a `.json` kiterjesztést, hogy a fájl közvetlenül a `Benchmark-prompts/` mappában van-e, valamint a JSON szintaxisát. Ezután töltsd újra az oldalt. |
+| Az áttekintési változtatások eltűntek a fájl újbóli megnyitása után | Az **Apply** nem írja a fájlt. Használd az elem **Save** gombját ([5.2](#52-az-áttekintés-eredménye)). |
+| A szerkesztett elemmezők eltűntek | A mentetlen módosítások elvesznek, amikor az előnézet bezárul vagy újratöltődik. Először használd a **Save**-t ([3.3](#33-elem-szerkesztése)). |
+| Az **Apply** letiltott | Az áttekintés sikertelen volt. Használd a hibakereső (szem) gombot a nyers válasz elolvasásához. |
+| Az **Auto review** letiltott egy elemnél | Az adott elemnek már van pontszáma, vagy zöld **Review passed** állapota. A kiértékelt vagy sikeresen átesett referenciaválaszok zárolva vannak egy újabb automatikus áttekintéssel szemben. |
+| A **Use LoRA** nem jelenik meg | A kiválasztott modellnek nincs mentett LoRA beállítása. Állítsd be a chatben (lásd chat.md, 1.4. szakasz). |
+| A kiértékelés átugrik egy választ | A meglévő `score` értéke feldolgozottnak számít, ideértve az üreset is. |
+| Egy elem pontozatlanul marad | A választípus, kulcspontok és eltérés kombinációja nem támogatott ([6.2](#62-hogyan-kerül-pontozásra-egy-válasz)). Ellenőrizd őket a [3.3](#33-elem-szerkesztése) alatt. |
+| A kulcspont-pontozás kalibrálatlan modellel jelent | Válaszd a `Qwen3-Embedding-0.6B`-t. A kalibráció nem osztható meg embedding modellek között. |
+| A kiértékelés leáll a **Abort** után | Ez elvárt viselkedés. A már írt pontszámok a fájlban maradnak, és a későbbi kiértékelés a többiekkel folytatódik. |
+| Egy fájl hiányzik a **Show benchmarks** listából | Csak a kiértékelt válaszokat tartalmazó fájlok jelennek meg. Előbb futtass kiértékelést. |
+| Egy szűrőgomb szürkén jelenik meg | Az adott választípus nem fordul elő a kiválasztott fájlban. Az állapot- és módszer gombok csak akkor jelennek meg, ha az értékeik előfordulnak a fájlban. |

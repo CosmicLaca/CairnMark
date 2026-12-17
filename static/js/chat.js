@@ -6345,6 +6345,7 @@
     };
 
     const setMcpSwitch = (control, checked) => {
+        if (!control) return;
         control.setAttribute("aria-checked", checked ? "true" : "false");
     };
 
