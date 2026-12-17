@@ -3,11 +3,22 @@
 ---
 
 <a href="README.md"><img src="static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="manual/DE/README.md"><img src="static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
-<img src="static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> 
+<a href="manual/DE/README.md"><img src="static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a>
+<img src="static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" width="32"> 
+<img src="static/icons/flags/at.svg" alt="Österreich" title="Österreich" width="32"> 
+<img src="static/icons/flags/fr.svg" alt="Français" title="Français" width="32">
 <img src="static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32">
 <img src="static/icons/flags/es.svg" alt="Español" title="Español" width="32"> 
 <img src="static/icons/flags/pt.svg" alt="Português" title="Português" width="32">
+<img src="static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" width="32">
+<img src="static/icons/flags/be.svg" alt="Belgium" title="Belgium" width="32">
+<img src="static/icons/flags/fi.svg" alt="Suomi" title="Suomi" width="32">
+<img src="static/icons/flags/dk.svg" alt="Dansk" title="Dansk" width="32">
+<img src="static/icons/flags/no.svg" alt="Norsk" title="Norsk" width="32"> 
+<img src="static/icons/flags/se.svg" alt="Svenska" title="Svenska" width="32"> 
+<img src="static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" width="32"> 
+<img src="static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" width="32"> 
+<img src="static/icons/flags/hu.svg" alt="Magyar" title="Magyar" width="32">
 
 ---
 
