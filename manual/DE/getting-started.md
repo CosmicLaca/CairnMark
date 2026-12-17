@@ -2,19 +2,19 @@
 
 ---
 
-<a href="../getting-started.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="getting-started.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
+<a href="getting-started.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
+<a href="DE/getting-started.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
 
-<!-- <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
 
 ---
 
 ## Voraussetzungen
 
-- Python 3.14
-- Git zum Klonen des Repositorys
-- ein laufender lokaler Modellserver oder ein API-Schlüssel eines gehosteten Anbieters
-- FFmpeg im `PATH` für die Video- und Audiokonvertierung
+- Python 3.14;
+- Git beim Klonen des Repository;
+- ein laufender lokaler Model-Server oder ein API-Key eines Hosted-Providers; und
+- FFmpeg im `PATH` für Video- und Audio-Konvertierung.
 
 ## Windows 11
 
@@ -38,10 +38,10 @@ python -m pip install -r requirements.txt
 ./run.sh
 ```
 
-Öffnen Sie [http://127.0.0.1:5000](http://127.0.0.1:5000). Lassen Sie das Start-Terminal
-geöffnet und drücken Sie **Strg+C**, um CairnMark zu beenden.
+Öffnen Sie [http://127.0.0.1:5000](http://127.0.0.1:5000). Lassen Sie das Launcher-Terminal
+offen und drücken Sie **Ctrl+C**, um CairnMark zu beenden.
 
-So verwenden Sie einen anderen Port:
+Um einen anderen Port zu verwenden:
 
 ```powershell
 $env:PORT = "5050"
@@ -52,34 +52,34 @@ $env:PORT = "5050"
 PORT=5050 ./run.sh
 ```
 
-CairnMark ist absichtlich nur an `127.0.0.1` gebunden. Es ist weder ein gehosteter Dienst noch ein
-Mehrbenutzerdienst.
+CairnMark lauscht absichtlich nur auf `127.0.0.1`. Es ist kein gehosteter Dienst
+und kein Multi-Benutzer-Service.
 
 ## Erste Sitzung
 
-1. Konfigurieren und aktivieren Sie einen Anbieter unter **Modelle einrichten**.
-2. Wählen Sie auf der Seite **Startseite** ein aktiviertes Modell aus und senden Sie eine Testnachricht.
-3. Erstellen Sie eine kleine Benchmark-JSON-Datei.
-4. Zeigen Sie unter **Benchmark ausführen** eine Vorschau an.
-5. Führen Sie den Benchmark mit einem aktivierten Modell aus, sobald der Inhalt korrekt ist.
+1. Konfigurieren Sie einen Provider unter **Setup models** und aktivieren Sie ihn.
+2. Wählen Sie auf **Home** ein aktiviertes Modell aus und senden Sie eine Testnachricht.
+3. Erstellen Sie ein kleines Benchmark-JSON.
+4. Sehen Sie es unter **Run benchmark** in der Vorschau an.
+5. Führen Sie es aus, sobald der Inhalt korrekt ist, und zwar gegen ein aktiviertes Modell.
 
 ## Lokale Daten
 
 | Speicherort | Inhalt |
 | --- | --- |
-| `instance/cairnmark.db` | Anbieterkonfiguration, Benchmark-Metadaten, Kategorien und Chat-Einstellungen |
+| `instance/cairnmark.db` | Provider-Konfiguration, Benchmark-Metadaten, Kategorien und Chat-Setup |
 | `instance/chathistory.db` | Aktiver Verlauf, gespeicherte Chats und gespeicherte System-Prompts |
 | `instance/parameters.db` | Zwischengespeicherte lokale Generierungsparameter |
 | `instance/tools.db` | MCP-Schalter, Einstellungen, verschlüsselte Passwörter und zwischengespeicherte Definitionen |
-| `.secret/` | Verschlüsselungsschlüssel für Anbieter- und MCP-Anmeldedaten |
-| `Benchmark-prompts/` | Benutzerdefinierte Benchmark-JSON-Dateien und optionale Protokolle |
-| `System-prompts/` | Bearbeitbare System-Prompts für Generierung, Ausführung, Bewertung und Komprimierung |
-| `Exported-chat/` | Exportierte Unterhaltungen, bereit zum Import |
-| `services/mcp.json` | Private, benutzerdefinierte MCP-Deklarationen |
+| `.secret/` | Verschlüsselungsschlüssel für Provider- und MCP-Zugangsdaten |
+| `Benchmark-prompts/` | Benchmark-JSON-Dateien des Benutzers und optionale Protokolle |
+| `System-prompts/` | Editierbare Prompts für Generierung, Ausführung, Auswertung und Kompaktierung |
+| `Exported-chat/` | Importfertige Konversations-Exporte |
+| `services/mcp.json` | Private Custom-MCP-Deklarationen |
 
-Beenden Sie CairnMark vor einer vollständigen Sicherung. Kopieren Sie die Ordner `instance/`, `.secret/`,
+Beenden Sie CairnMark vor einem vollständigen Backup. Kopieren Sie `instance/`, `.secret/`,
 `Benchmark-prompts/`, `System-prompts/`, `Exported-chat/` und
-die Datei `services/mcp.json`. Veröffentlichen Sie diese nicht; sie können Anmeldedaten,
+`services/mcp.json` zusammen. Veröffentlichen Sie diese nicht; sie können Zugangsdaten,
 private Prompts, Anhänge und Modellantworten enthalten.
 
 ## Fehlerbehebung
@@ -90,22 +90,22 @@ Beenden Sie den Prozess, der ihn verwendet, oder legen Sie vor dem Start einen a
 
 ### Eine Benchmark-Datei fehlt
 
-Vergewissern Sie sich, dass es sich um eine gültige `.json`-Datei handelt, die sich direkt im Verzeichnis `Benchmark-prompts/` befindet.
+Stellen Sie sicher, dass sie eine gültige `.json`-Datei direkt in `Benchmark-prompts/` ist.
 
-### Sie benötigen ausführlichere Diagnoseprotokolle
+### Es werden weitere Diagnose-Protokolle benötigt
 
-Setzen Sie zunächst `CAIRNMARK_LOG_LEVEL=DEBUG`. Anbieterschlüssel und Request-Inhalte werden
-nicht in die Anwendungsprotokolle geschrieben.
+Starten Sie mit `CAIRNMARK_LOG_LEVEL=DEBUG`. Provider-Keys und Anfrageinhalte
+sind von den Anwendungsprotokollen ausgeschlossen.
 
 ## Entwicklung
 
-So zeigen Sie Platzhalterseiten an, die nur für die Entwicklung gedacht sind:
+Seiten anzeigen, die nur für die Entwicklung bestimmt sind (Platzhalterseiten):
 
 ```powershell
 .\venv\Scripts\python.exe app.py --dev
 ```
 
-Führen Sie die isolierte automatisierte Testsuite aus:
+Die isolierte automatisierte Suite ausführen:
 
 ```powershell
 .\venv\Scripts\python.exe -m pytest -q
@@ -115,5 +115,5 @@ Führen Sie die isolierte automatisierte Testsuite aus:
 venv/bin/python -m pytest -q
 ```
 
-Automatisierte Tests verwenden isolierte temporäre Datenbanken und simulierte Anbieter. Sie
-benötigen keine laufenden llama.cpp-, vLLM-, MCP- oder gehosteten API-Dienste.
+Automatisierte Tests verwenden isolierte temporäre Datenbanken und gemockte Provider. Sie
+erfordern keine aktiven llama.cpp-, vLLM-, MCP- oder gehosteten API-Dienste.

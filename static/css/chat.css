@@ -4020,6 +4020,7 @@
 .chat-setup {
     display: grid;
     gap: 16px;
+    max-width: 550px;
 }
 
 .chat-setup-header {
