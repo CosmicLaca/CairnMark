@@ -22,13 +22,13 @@
 [![Open issues](https://img.shields.io/github/issues/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/issues)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/graphs/commit-activity)
 
-Privát, localhost chat munkaterület helyi és távolban futó AI modellekhez, MCP eszköztámogatással.
+Privát, localhost chat munkaterület helyben és "remote" AI modellekhez, MCP eszköztámogatással.
 
 **Előzetes kiadás · egyetlen felhasználó · helyi adatok**
 
 Készítette: **Primere Development** · [GitHub tároló](https://github.com/CosmicLaca/CairnMark) · [MIT License](LICENSE)
 
-A CairnMark egy böngészős felületre egyesíti a helyi és távolban futó modell szolgáltatókat. A kérések törzsei, a chat kontextus, a beállítások és a chat előzmények a számítógépén maradnak, és mindig ellenőrizhetők.
+A CairnMark egy böngészős felület, amely egyesíti a helyben és "remote" API modell szolgáltatókat. A kérések törzsei, a chat kontextus, a beállítások és a chat előzmények a számítógépén maradnak, és mindig ellenőrizhetők.
 
 ---
 
@@ -38,15 +38,15 @@ A CairnMark egy böngészős felületre egyesíti a helyi és távolban futó mo
 
 ## Kiemelések
 
-- **Füles chatek** és **válaszfülek**: futtasson párhuzamos beszélgetéseket, és egy promptra adjon választ egy másik modellel vagy beállításokkal. Fülönként egyedi beállítások a generálási paraméterekhez.
+- **Füles chatek** és **válaszfülek**: futtasson párhuzamos beszélgetéseket, és egy prompt-ra adjon választ egy másik modellel vagy beállításokkal. Fülönként egyedi beállítások a generálási paraméterekhez.
 - **Kontextuskezelés:** kézi előzménykorlát kis kontextusú modellekhez (vagy minden elküldése), kézi és automatikus tömörítés, visszavonható tömörítés, kontextusmérés, valamint 👍/👎 előzménykezelés válaszonként.
-- **MCP eszközök:** llama.cpp által kezelt és CairnMark által kezelt szerverek egym mellett, opcionális import az OpenCode-ból, kérésenkénti eszközhözrendelés, valamint helyi végpontok automatikus indítása és leállítása.
+- **MCP eszközök:** llama.cpp által kezelt és CairnMark által kezelt szerverek egymás mellett, opcionális import az OpenCode-ból, kérésenkénti eszközhözrendelés, valamint helyi végpontok automatikus indítása és leállítása.
 - **Gazdag válaszok:** szintaxiskiemelt kód mentésgombokkal, HTML és SVG előnézet a buborékban, dokumentumletöltő kártyák, beágyazott kép-, hang- és videóelőnézet, valamint weboldalhivatkozás-képernyőkép.
 - **Modelllista:** képességbélyegek (média, eszközök, érvelés) és relatív sebességértékelés, mindkettő szűrésként használható.
 - **Mellékletek:** képek, dokumentumok, hang- és videó FPS-vezérléssel és külön hangelemzéssel, helyi vagy távoli MinerU dokumentumfeldolgozás, valamint chat mellékletek harmonika.
-- **Opcionális súlyok:** segít a modellnek a jelenlegi kérést és a újabb beszélgetési kontextust előtérbe helyezni a régebbi fordulatokhoz képest.
-- **Keresés a chatben:** automatikus vagy kézi válasz#-cimkék, kulcsszavas keresés és opcionális szemantikus keresés helyi vagy beágyazáson alapuló
-- **LoRA támogatás** LoRA adapterek beállítása a llama.cpp-n keresztül, majd használatuk vagy letiltásuk az alkalmazásban
+- **Opcionális súlyok:** segít a modellnek a jelenlegi kérést és az újabb beszélgetési kontextust előtérbe helyezni a régebbi fordulatokhoz képest.
+- **Keresés a chatben:** automatikus vagy kézi válasz#-címkék, kulcsszavas keresés és opcionális szemantikus keresés helyi vagy beágyazáson alapulóan
+- **LoRA támogatás:** LoRA adapterek beállítása a llama.cpp-n keresztül, majd használatuk vagy letiltásuk az alkalmazásban
 - **Spekulatív dekódolás támogatása:** **MTP** (integrált MTP-vel együtt), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr**, és **n-gram**
 - **Felület sablonok:** azonnal válthat a Default, Minimalist és Modern designok között anélkül, hogy az oldal funkciói változnának.
 - **Válaszbiztonsági védelem:** gyanús parancs/címke mintákat érzékel a modellválaszokban, letiltja a megjelölt válaszokat, és engedi a regisztrált alkalmazáson belüli MCP eszközök/frissítési folyamatot. A Kezdőlap oldal piros **Thr. Det.** kapcsolója alapból be van kapcsolva, és modellenként tárolódik, amikor egy kérést elküld. Állapota globálisan érvényes minden olyan válasz munkafolyamatra, amely ebben a modellben dolgozik, ideértve a chatet, a benchmark létrehozását, a benchmark futtatását és egyéb funkciókat; a kapcsoló nélküli oldalak pajzs jelvénnyel mutatják az állapotát. Lásd a [chat kézikönyv](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
@@ -145,9 +145,9 @@ Nyissa meg a [http://127.0.0.1:5000](http://127.0.0.1:5000) címet. A CairnMark 
 
 1. Állítson be és engedélyezzen egy szolgáltatót a **Setup models** lapon.
 2. Válasszon modellt a **Home** lapon, és küldjön egy tesztüzenetet.
-3. Opcionális: generáljon egy prompthalmazt a **Create benchmark JSON** lapon, és futtassa azt a **Run benchmark** oldalon.
+3. Opcionális: generáljon egy prompt halmazt a **Create benchmark JSON** lapon, és futtassa azt a **Run benchmark** oldalon.
 
-A beállítások, a chat előzmények és a benchmark fájlok a számítógépén maradnak. A távolban futó modellekhez küldött kérések a szolgáltató feltételeire és adatvédelmi szabályzataira azazak.
+A beállítások, a chat előzmények és a benchmark fájlok a számítógépén maradnak. A "remote" modellekhez küldött kérések a szolgáltató feltételeire és adatvédelmi szabályzataira azazak.
 
 ---
 
