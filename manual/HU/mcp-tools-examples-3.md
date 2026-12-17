@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="mcp-tools-examples-3.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="DE/mcp-tools-examples-3.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="34"> |
+| <a href="../mcp-tools-examples-3.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools-examples-3.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="mcp-tools-examples-3.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="34"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| ENG | DEU | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | <ins>**HUN**</ins> |
+| ENG | DEU | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | <ins>**HUN**</ins> | DEU | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | <ins>**HUN**</ins> |
 
 ---
 
@@ -174,14 +174,14 @@ Az aktuális idő tesztje:
 > their UTC offsets, whether daylight saving time is active, and list the exact
 > tools you called.
 > 
-> <img src="./tools/tool-time-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-time-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 Az átváltás tesztje:
 
 > Convert 09:30 from `Europe/Budapest` to `America/New_York`. Report the source time, converted time, and time
 > difference. List the exact tool called.
 > 
-> <img src="./tools/tool-time-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-time-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 A helyi időzóna tesztje:
 
@@ -189,7 +189,7 @@ A helyi időzóna tesztje:
 > timezone? State the timezone name, ISO timestamp, UTC offset, and whether
 > daylight saving time is active.
 > 
-> <img src="./tools/tool-time-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-time-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 Változtassa meg a **Local IANA timezone** (Helyi IANA időzóna) értéket
 `America/New_York`-ra, mentse a szolgáltatást, és futtassa le újra a

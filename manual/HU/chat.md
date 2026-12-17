@@ -2,15 +2,15 @@
 
 ---
 
-| <a href="chat.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="DE/chat.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="34"> |
+| <a href="../chat.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/chat.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="chat.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="34"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| ENG | DEU | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | <ins>**HUN**</ins> |
+| ENG | DEU | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | <ins>**HUN**</ins> | DEU | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | <ins>**HUN**</ins> |
 
 ---
 
 A Kezdőlap (Home) oldal egyesíti a modellkiválasztást, a rendszerpromptot, a generálásvezérlőket, a csatolmányokat, a chat lapokat, a mentett beszélgetéseket, a keresést és az MCP eszközöket.
 
-<img src="./chat/chat-main.jpg" width="82%" alt="A CairnMark Kezdőlap oldala a chat munkaterülettel, modell-listával és szerkesztővel">
+<img src="../chat/chat-main.jpg" width="82%" alt="A CairnMark Kezdőlap oldala a chat munkaterülettel, modell-listával és szerkesztővel">
 
 ## Tartalom
 
@@ -52,7 +52,7 @@ A Kezdőlap (Home) oldal egyesíti a modellkiválasztást, a rendszerpromptot, a
 
 Minden asszisztens buborék megjeleníti a szolgáltatót, a modellt, a válaszidőt, a tokenszámokat és a kérés törzsét (**Show API request body**). A **Use this model** (Ennek a modellnek a használata) újra kiválasztja a buborék modelljét, ha az még elérhető.
 
-<img src="./chat/dialog-01.jpg" width="82%" alt="Chat beszélgetés asszisztens válaszrészletekkel">
+<img src="../chat/dialog-01.jpg" width="82%" alt="Chat beszélgetés asszisztens válaszrészletekkel">
 
 ### 1.2 Modelllista szűrők
 
@@ -64,7 +64,7 @@ A lista feletti szolgáltató gombok egyszerre egy szolgáltatót mutatnak. A mo
 | Sebesség | öt szint (4.5) | **OR**: nincs kiválasztás vagy az mind az öt szűrő kikapcsolja a szűrőt |
 | Minőség | boldog arc 4 felett, semleges arc 3 és 4 között, szomorú arc 3 alatt (4.6) | **OR**: a minőségértékkel nem rendelkező modellek rejtve vannak, amíg bármelyik ikon be van kapcsolva. Mindhárom ikon minden, minőségértékkel rendelkező modellt listáz. A kiválasztás hiánya kikapcsolja a szűrőt |
 
-<img src="./chat/model-filter-01.jpg" width="50%" alt="Modelllista szolgáltató, képesség, sebesség és minőség ikonok szerinti szűréssel">
+<img src="../chat/model-filter-01.jpg" width="50%" alt="Modelllista szolgáltató, képesség, sebesség és minőség ikonok szerinti szűréssel">
 
 A szolgáltató, képesség, sebesség, minőség és név keresés **AND** feltétellel kombinálódik. Üres eredmény lehetséges.
 
@@ -72,13 +72,13 @@ A szolgáltató, képesség, sebesség, minőség és név keresés **AND** felt
 
 A **Save setup** (Beállítás mentése) elmenti a kiválasztott modellt, a rendszerpromptot, a temperature, top p, top k, min p, seed értékeket, valamint az üzenetkorlátot. A további paraméterek modál nem tartozik bele.
 
-<img src="./chat/chat-setup.jpg" width="30%" alt="Save setup gomb és mentett űrlapértékek">
+<img src="../chat/chat-setup.jpg" width="30%" alt="Save setup gomb és mentett űrlapértékek">
 
 ### 1.4 LoRA adapterek (llama.cpp)
 
 A **LoRA setup** (LoRA beállítás) a modell-lista alatt a kiválasztott llama.cpp modell LoRA adaptereit kezeli.
 
-<img src="./chat/chat-lora.jpg" width="40%" alt="Chat vezérlők: streaming, reasoning, context és compaction beállítások">
+<img src="../chat/chat-lora.jpg" width="40%" alt="Chat vezérlők: streaming, reasoning, context és compaction beállítások">
 
 | Művelet | Viselkedés |
 | --- | --- |
@@ -98,7 +98,7 @@ A spekulatív dekódolás felgyorsíthatja a generálást úgy, hogy több token
 
 Nyissa meg egyszer a **Set more parameters** (További paraméterek beállítása) lehetőséget egy helyi llama.cpp modellnél a spekulatív dekódolás támogatásának észleléséhez és mentéséhez. A mentett eredmény újra felhasználásra kerül a későbbi megnyitásoknál, beleértve a mentett nem támogatott eredményt is, így a CairnMark nem vizsgálja ismételten a szervert. Ha a llama.cpp indítási konfigurációja megváltozik, használja a **Delete from local DB** (Törlés a helyi DB-ből) lehetőséget, majd nyissa meg újra a modált a modell újbóli észleléséhez.
 
-<img src="./chat/model-params.jpg" width="80%" alt="Chat vezérlők: streaming, reasoning, context és compaction beállítások">
+<img src="../chat/model-params.jpg" width="80%" alt="Chat vezérlők: streaming, reasoning, context és compaction beállítások">
 
 A megosztott ikon megjelenik a támogatott modellek mellett, a **Additional model parameters** (További modellparaméterek) fejlécben, valamint szűrőként a chat modellválasztó alatt. Válassza a szűrőt, hogy csak az észlelt spekulatív dekódolás támogatással rendelkező modelleket listázza. Az ikon azt jelzi, hogy a betöltött modell spekulációra van konfigurálva; nem garantálja, hogy egy adott válasz elfogadott piszkoz tokeneket.
 
@@ -112,7 +112,7 @@ A llama.cpp router automatikusan felfedezhet egy `mtp-*.gguf` sidecar fájlt a f
 
 ## 2. Generálásvezérlők
 
-<img src="./chat/chat-controls.jpg" width="80%" alt="Chat vezérlők: streaming, reasoning, context és compaction beállítások">
+<img src="../chat/chat-controls.jpg" width="80%" alt="Chat vezérlők: streaming, reasoning, context és compaction beállítások">
 
 ### 2.1 Streaming, gyorsítótár, súlyok, veszélyfelismerés és megszakítás
 
@@ -150,7 +150,7 @@ A kontextus mérő a bemeneti és kimeneti tokeneket becsüli a modell kontextus
 
 Minden lap egy független beszélgetés a saját üzeneteivel, kontextusmérőjével és csatolmánylistájával.
 
-<img src="./chat/chat-tabs.jpg" width="90%" alt="Chat lapok a beszélgetés felett a lap hozzáadása gombbal">
+<img src="../chat/chat-tabs.jpg" width="90%" alt="Chat lapok a beszélgetés felett a lap hozzáadása gombbal">
 
 - **+** egy üres lapot hoz létre (`Chat 1`, `Chat 2`, …). Legfeljebb 10 lap lehet megnyitva.
 - Kattintson duplán egy címre az átnevezéshez. Az `Enter` vagy egy kattintás máshová menti.
@@ -163,7 +163,7 @@ A keresés (7), a csatolmányok accordion (5.2), a kontextusértékek és a ment
 
 A lapterjede bal oldalán lévő fogaskerék ikon megnyitja a **[tab name] tab related settings** ([lap neve] lappal kapcsolatos beállítások) lehetőséget.
 
-<img src="./chat/per-tab-setup.jpg" width="40%" alt="Felhasználói üzenet Copy, Re-use és Answer again ikonokkal">
+<img src="../chat/per-tab-setup.jpg" width="40%" alt="Felhasználói üzenet Copy, Re-use és Answer again ikonokkal">
 
 - **Enable tab setup** (Lapbeállítás engedélyezése): be = a lap a saját beállítását használja, ki = a globális **Chat setup** (Chat beállítás) használata a jobb oldalsávban.
 - A lapbeállítás tartalmazza a modellt, a LoRA-t (be/ki és scale, a modell mentett LoRA beállításaiból), a rendszerpromptot, a generálási paramétereket, és a további modellparamétereket.
@@ -180,7 +180,7 @@ Az üzenetei három ikonnal rendelkeznek:
 - **Re-use** (Újrahasznosítás) az üzenetet visszahelyezi az üzenetdobozba szerkesztés és újraküldés céljából.
 - **Answer again** (Válasz újra) újraküldi az üzenetet az aktuális modellel és beállításokkal, és a választ válaszlapként adja hozzá (3.4).
 
-<img src="./chat/chat-icons.jpg" width="90%" alt="Felhasználói üzenet Copy, Re-use és Answer again ikonokkal">
+<img src="../chat/chat-icons.jpg" width="90%" alt="Felhasználói üzenet Copy, Re-use és Answer again ikonokkal">
 
 Az **Answer again** fölé vigve az egeret a kontextus előnézete jelenik meg: mindkét mérő azt a kérést mutatja, amit küldeni kellene (az adott üzenet előtti előzmény, legfrissebb tömörítés-összefoglaló, **Prev. messages** (2.3), nincs 👎 pár (3.5), nincsenek ki nem választott válaszlapok). Ha elmozdítja a mutatót, visszaállnak az aktuális értékek.
 
@@ -192,7 +192,7 @@ Gyorsbillentyűk, az üzenetdoboz felett felsorolva: `Enter` küld, `Shift+Enter
 
 Minden **Answer again** (Válasz újra) egy **Response n** (Válasz n) lapot ad hozzá az üzenet alá, kérésenként legfeljebb 10-et.
 
-<img src="./chat/chat-responses.jpg" width="90%" alt="Válasz lapok egy felhasználói üzenet alatt">
+<img src="../chat/chat-responses.jpg" width="90%" alt="Válasz lapok egy felhasználói üzenet alatt">
 
 - Kattintson egy lapra a válaszok közti váltáshoz. Az emoji súgó a modellt nevezi meg.
 - Az utolsóként kattintott lap a kérés alapértelmezettje, és újratöltés után is aktív marad.
@@ -206,7 +206,7 @@ Minden asszisztens válasznak két hüvelykujj ikona van az alsó sor jobb vég�
 - **👍 Use in history** (Használat az előzményben) (alapértelmezett) a választ az előzményben és a kontextus számításban tartja.
 - **👎 Exclude from history** (Kizárás az előzményből) eltávolítja a választ és a felhasználói üzenetét a modellnek küldött előzményből, és a kontextusmérőkből.
 
-<img src="./chat/chat-history.jpg" width="90%" alt="Sor egy válasz alatt Raw, Copy, értékelő csillagokkal és előzmény hüvelykujjakkal">
+<img src="../chat/chat-history.jpg" width="90%" alt="Sor egy válasz alatt Raw, Copy, értékelő csillagokkal és előzmény hüvelykujjakkal">
 
 A hüvelykujj bármikor megváltoztatható. Az aktív hüvelykujj kék, az inaktív szürke, és a mérők azonnal frissülnek.
 
@@ -227,8 +227,8 @@ Hibabuborékok, link képernyőkép (4.8), és dokumentum kártyák (4.9) megmar
 
 Egy példa kipróbálásához válassza az **Import** (Importálás) lehetőséget, és nyissa meg az `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json` fájlt.
 
-<img src="./chat/chat-controls.jpg" width="70%" alt="Save chat, Load, Replace, Delete, Export és Import gombok">
-<img src="./chat/chat-controls-02.jpg" width="70%" alt="Mentett chat kiválasztás és import vagy export párbeszédpanel">
+<img src="../chat/chat-controls.jpg" width="70%" alt="Save chat, Load, Replace, Delete, Export és Import gombok">
+<img src="../chat/chat-controls-02.jpg" width="70%" alt="Mentett chat kiválasztás és import vagy export párbeszédpanel">
 
 ---
 
@@ -238,7 +238,7 @@ Egy példa kipróbálásához válassza az **Import** (Importálás) lehetőség
 
 A válaszok Markdownként jelennek meg szintaxissal kiemelt kódblokkokkal.
 
-<img src="./chat/codeblock-header.jpg" width="90%" alt="Kódblokk fejléc nyelvi címkével, Copy, Save és accordion nyíllal">
+<img src="../chat/codeblock-header.jpg" width="90%" alt="Kódblokk fejléc nyelvi címkével, Copy, Save és accordion nyíllal">
 
 | Blokk | Vezérlő | Hatás                                                                                                                 |
 | --- | --- |-----------------------------------------------------------------------------------------------------------------------|
@@ -252,11 +252,11 @@ A válaszok Markdownként jelennek meg szintaxissal kiemelt kódblokkokkal.
 
 Egy megjelenített HTML vagy SVG előnézet megőrzi a teljes magasságát. A accordion nyíl letiltott, amíg vissza nem tér a **Code** (Kód) nézetre.
 
-<img src="./chat/html-preview.jpg" width="90%" alt="HTML kódblokk Show, Save, Copy, új lapon megnyitás és Preview HTML vezérlőkkel, és egy lebegő oldal-előnézettel">
+<img src="../chat/html-preview.jpg" width="90%" alt="HTML kódblokk Show, Save, Copy, új lapon megnyitás és Preview HTML vezérlőkkel, és egy lebegő oldal-előnézettel">
 
-<img src="./chat/chat-code02.jpg" width="90%" alt="HTML válasz megjelenített előnézetként a chat buborékban">
+<img src="../chat/chat-code02.jpg" width="90%" alt="HTML válasz megjelenített előnézetként a chat buborékban">
 
-<img src="./chat/chat-code01.jpg" width="90%" alt="HTML válasz kiemelt forráskódként a chat buborékban">
+<img src="../chat/chat-code01.jpg" width="90%" alt="HTML válasz kiemelt forráskódként a chat buborékban">
 
 ### 4.2 Táblázat export
 
@@ -295,7 +295,7 @@ Két vékony vonal a buborék fejlécében mutatja:
 - **Felső vonal:** a bemeneti + kimeneti tokenek ebből a cseréből a modell maximális kontextusméretéhez képest. Zöldtől kéken és narancson át pirosig halad, ahogy telik.
 - **Alsó vonal:** a válasz sebessége a modell szokásos sebességéhez képest (4.5).
 
-<img src="./chat/assistant-icons.jpg" width="85%" alt="Asszisztens buborék fejléce kontextus és sebességmérő vonalakkal, és eszköz ikonnal">
+<img src="../chat/assistant-icons.jpg" width="85%" alt="Asszisztens buborék fejléce kontextus és sebességmérő vonalakkal, és eszköz ikonnal">
 
 Vigye az egeret egy vonal fölé a pontos értékekhez. A kontextus vonal szürke, ha a kontextusméret ismeretlen. Nyissa meg egyszer a **Set more parameters** (További paraméterek beállítása) lehetőséget, hogy beolvassa egy helyi modellből.
 
@@ -319,7 +319,7 @@ A sebesség másodpercenkénti kimeneti token. A sikertelen válaszok, a 30 kime
 
 Az emoji súgó a tokens/s-t, a mediánhoz viszonyított arányt, és a válaszok számát mutatja. A szintek változnak, amíg több válasz meg nem mérésre kerül. A modelllista sebesség szűrője (1.2) ezeket a szinteket használja.
 
-<img src="./chat/speedomaters.jpg" width="50%" alt="Sebességmérő ikonok a relatív modellsebességi szintek megjelenítésére">
+<img src="../chat/speedomaters.jpg" width="50%" alt="Sebességmérő ikonok a relatív modellsebességi szintek megjelenítésére">
 
 **Válasz sebesség vonal.** Az alsó fejlécvonal egy választ hasonlít össze a modell szokásos sebességével (a modell összesítéseiből azt a választ kivéve):
 
@@ -352,13 +352,13 @@ Egy minőséggyűrű jelenik meg a sebességmérő mellett, ha egy modellnek leg
 - **Audio és video:** közvetlen audio URL-ek kompakt lejátszókká válnak. Támogatott YouTube és Vimeo megtekintési URL-ek videolejátszókká válnak. A keresési oldalak és a nem támogatott hosztok linkek maradnak.
 - **Fordított keresés:** a feltöltött kép előnézetek **Google Lens**, **TinEye**, és **Yandex** lehetőségeket kínálnak. A CairnMark megnyitja a szolgáltató feltöltési oldalát, és Ön küldi el a képet. Nyilvános külső képek esetén a CairnMark átadja a kép URL-jét a szolgáltató számára.
 
-<img src="./chat/embedd-images.jpg" width="80%" alt="Kép előnézet egy válaszban letöltési és fordított keresési gombokkal">
+<img src="../chat/embedd-images.jpg" width="80%" alt="Kép előnézet egy válaszban letöltési és fordított keresési gombokkal">
 
 ### 4.8 Weboldal link képernyőképek
 
 Ha egy nyilvános HTTP/HTTPS link fölé viszi az egeret, egy 320 pixel magas képernyőkép jelenhet meg. A CairnMark válaszoronként legfeljebb öt különböző oldalt rögzít, és kihagyja azokat az oldalakat, amelyek nem HTTP 200-mal térnek vissza, nem biztonságos nyilvános célpontok, vagy túl lassan töltődnek be.
 
-<img src="./chat/link-screenshot.jpg" width="80%" alt="Képernyőkép előnézet, amely egy weboldal link fölé vive jelenik meg">
+<img src="../chat/link-screenshot.jpg" width="80%" alt="Képernyőkép előnézet, amely egy weboldal link fölé vive jelenik meg">
 
 Jobb kattintással válthatja a **Capture webpage preview** (Weboldal előnézetének rögzítése) be- vagy ki kapcsolását, és beállíthatja az időtúllépését (1–30 másodperc, alapértelmezetten be, 2 másodperc). A párbeszédpanel egyéb lehetőségei a **[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)** szekcióban találhatók.
 
@@ -379,7 +379,7 @@ Az előnézetekhez nem szükséges LibreOffice. Töltse le az eredeti fájlt a p
 
 ### 5.1 Fájlok csatolása
 
-<img src="./chat/chat-attachments-01.jpg" width="70%" alt="Csatolmány gomb a chat szerkesztőben">
+<img src="../chat/chat-attachments-01.jpg" width="70%" alt="Csatolmány gomb a chat szerkesztőben">
 
 A támogatott fájlokat ellenőrzik, mielőtt elküldené őket egy szolgáltatóhoz.
 
@@ -396,18 +396,18 @@ A média preferencia kapcsolók külön mentődnek. A paraméter modál megszak�
 
 **Kép**
 
-<img src="./chat/media-01.jpg" width="70%" alt="Kép egy chat üzenethez csatolva">
-<img src="./chat/media-01a.jpg" width="70%" alt="A modell elemzése a csatolt képről">
+<img src="../chat/media-01.jpg" width="70%" alt="Kép egy chat üzenethez csatolva">
+<img src="../chat/media-01a.jpg" width="70%" alt="A modell elemzése a csatolt képről">
 
 **Video**
 
-<img src="./chat/media-02.jpg" width="70%" alt="Video FPS beállítással csatolva">
-<img src="./chat/media-02a.jpg" width="70%" alt="A modell elemzése a csatolt videóról">
+<img src="../chat/media-02.jpg" width="70%" alt="Video FPS beállítással csatolva">
+<img src="../chat/media-02a.jpg" width="70%" alt="A modell elemzése a csatolt videóról">
 
 **Audio**
 
-<img src="./chat/media-03.jpg" width="70%" alt="Audio fájl egy chat üzenethez csatolva">
-<img src="./chat/media-03a.jpg" width="70%" alt="A modell elemzése a csatolt audio fájlról">
+<img src="../chat/media-03.jpg" width="70%" alt="Audio fájl egy chat üzenethez csatolva">
+<img src="../chat/media-03a.jpg" width="70%" alt="A modell elemzése a csatolt audio fájlról">
 
 ### 5.2 Nyelvhelyesség ellenőrzése (LanguageTool)
 
@@ -417,7 +417,7 @@ Amikor egy `.txt` vagy `.md` fájl van csatolva, és a konfigurált LanguageTool
 - **Auto** (Automatikus): a nyelv automatikus felismerése.
 - **Language code** (Nyelvkód): ellenőrzés a kiválasztott nyelvvel.
 
-<img src="./chat/language-tool01.jpg" width="40%" alt="Language tool">
+<img src="../chat/language-tool01.jpg" width="40%" alt="Language tool">
 
 Használja a **Level** (Szint) kapcsolót a szigorúbb ellenőrzéshez (`picky`). Hagyja kikapcsolva a normál ellenőrzéshez, ami általában jobb a technikai szövegekhez.
 
@@ -426,7 +426,7 @@ Kattintson a fogaskerék gombra a **LanguageTool settings** (LanguageTool beáll
 - **API access** (API hozzáférés): állítsa be az **Endpoint URL** (végpont URL) (kötelező). A **Username** (Felhasználónév) és **Access token** (Hozzáférési token) opcionális, és csak hivatalos LanguageTool API fiókhoz szükséges. A mentett beállításokat használjuk, amikor legközelebb megnyit vagy futtat egy nyelvhelyesség-ellenőrzést.
 - **Request parameters** (Kérés paraméterek): opcionális ellenőrzések, mint a **Mother tongue** (Anyanyelv), **Preferred variants** (Preferált változatok), **Disabled/Enabled categories** (Tiltott/Engedélyezett kategóriák), **Disabled/Enabled rules** (Tiltott/Engedélyezett szabályok), **Enabled only** (Csak engedélyezettek), és **Dictionary** (Szótár). A technikai kézikönyveknél a `TYPOS` kikapcsolása csökkentheti a terméknév és kódszerű kifejezések hamis pozitív találatát.
 
-<img src="./chat/language-tool02.jpg" width="50%" alt="Language tool">
+<img src="../chat/language-tool02.jpg" width="50%" alt="Language tool">
 
 Amikor a **None** (Nincs) helyett egy másik nyelv van kiválasztva, a csatolt szöveg/Markdown fájl ellenőrzésre kerül küldés előtt. A javított szöveget használjuk a kéréshez, és a javított fájlt elmentjük, sertalettként ajánljuk fel letölthető dokumentumként a válaszban.
 
@@ -438,7 +438,7 @@ Amikor az aktív lap fájlokat vagy linkeket tartalmaz, egy összecsukott **Chat
 - Ha egy kép fájlnév fölé viszi az egeret, egy lebegő előnézet jelenik meg.
 - Egy áthelyezett vagy törölt fájl megőrzi a nevét egy **Missing** (Hiányzó) jelzéssel.
 
-<img src="./chat/chat-attachments.jpg" width="70%" alt="Chat csatolmányok accordion képek, dokumentumok és linkek listázásával">
+<img src="../chat/chat-attachments.jpg" width="70%" alt="Chat csatolmányok accordion képek, dokumentumok és linkek listázásával">
 
 Egy lap törlése vagy ürítése csak az előnézeti másolatokat távolítja el, amelyeket más lap vagy mentett chat nem használ. A `Generated-documents/` mappában lévő fájlokat soha nem töröljük chat-tel együtt. A mappát maga kezelje.
 
@@ -448,9 +448,9 @@ Egy lap törlése vagy ürítése csak az előnézeti másolatokat távolítja e
 
 Az eszköz gomb azokon a modelleken jelenik meg, amelyek támogatják az eszköz hívásokat. Ha az **Automatic tool scope** (Automatikus eszközhatókör) be van kapcsolva, egy gyors sáv sorakozik mellette minden engedélyezett szolgáltatással. Válasszon ki egy szolgáltatást a eszközeinek megnyitásához, majd kapcsolja be (piros LED) vagy ki (szürke LED) az egyes eszközöket a következő kéréshez. Csak a kiválasztott eszközök kerülnek küldésre a modellnek, ami kicsiben tartja az eszköz definíciókat.
 
-<img src="./tools/tool-connect.jpg" width="35%" alt="Chat eszköz gomb MCP eszközök csatlakoztatásához">
+<img src="../tools/tool-connect.jpg" width="35%" alt="Chat eszköz gomb MCP eszközök csatlakoztatásához">
 
-<img src="./chat/mcp-quick.jpg" width="70%" alt="Gyors eszköz sáv az üzenetdoboz alatt szolgáltatás LED-ekkel és egy eszköz legördítővel">
+<img src="../chat/mcp-quick.jpg" width="70%" alt="Gyors eszköz sáv az üzenetdoboz alatt szolgáltatás LED-ekkel és egy eszköz legördítővel">
 
 - **[MCP tool handling](mcp-tools.md)**: kapcsolók, állapot, és globális irányelv
 - **[Automatic tool scope](mcp-tools.md#automatic-tool-scope)**: a gyors sáv részletesen
@@ -463,7 +463,7 @@ Az eszköz gomb azokon a modelleken jelenik meg, amelyek támogatják az eszköz
 
 A chat lapok feletti keresősáv az aktív lapot keresi. A **Word search** (Szavas keresés) a begépelt szövegre illeszkedik. A **Semantic search** (Szemantikus keresés) a válaszcímkék jelentésére illeszkedik.
 
-<img src="./chat/searchbar.jpg" width="90%" alt="Keresősáv szemantikus keresés kapcsolóval, Body, tags, user, case, és match kapcsolókkal, és találat számlálóval">
+<img src="../chat/searchbar.jpg" width="90%" alt="Keresősáv szemantikus keresés kapcsolóval, Body, tags, user, case, és match kapcsolókkal, és találat számlálóval">
 
 ### 7.1 Chat keresése
 
@@ -486,13 +486,13 @@ Szavas keresés szintaxis: az egyszerű kifejezéseknek mind meg kell egyezniük
 
 A szemantikus keresés a lekérdezést hasonlítja össze minden asszisztens válasz címkéivel, így egy válasz eltérő szavakkal is egyezhet. Csak a címkéket keresi. A használható embedding nélküli válaszok figyelmeztetést váltanak ki (például "Semantic partial: 1 assistant responses missing/stale embeddings; body word fallback used") és a szavas kereséssel kerülnek keresésre. Generáljon címkéket, vagy regenerálja az embedding-et (7.3), hogy azokat beleértse.
 
-<img src="./chat/search-results.jpg" width="90%" alt="Keresési találatok nem egyező üzenetpárok elrejtésével és találat számlálóval">
+<img src="../chat/search-results.jpg" width="90%" alt="Keresési találatok nem egyező üzenetpárok elrejtésével és találat számlálóval">
 
 ### 7.2 Címke és keresési beállítások
 
 A keresősáv jobb oldalán lévő fogaskerék gomb megnyitja a **Tag and search settings** (Címke és keresési beállítások) panelt. A **Save settings** (Beállítások mentése) elmenti, és bezárja a párbeszédpanelt.
 
-<img src="./chat/search-global-setup.jpg" width="70%" alt="Címke és keresési beállítások párbeszédpanel címke generálási és embedding opciókkal">
+<img src="../chat/search-global-setup.jpg" width="70%" alt="Címke és keresési beállítások párbeszédpanel címke generálási és embedding opciókkal">
 
 A szemantikus keresés beállításához:
 
@@ -536,7 +536,7 @@ Az asszisztens válaszok egy **#** tag ikont mutatnak az előzmény hüvelykujja
 | **Regenerate embedding** (Embedding regenerálása) | Az embeddinget újraépíti a mentett címkékből a jelenlegi embedding beállításokkal. Mentett címkéket igényel. |
 | **Delete tags** (Címkék törlése) | Eltávolítja a címkéket és az embedding-et. |
 
-<img src="./chat/search-assistant-tags.jpg" width="90%" alt="Válaszcímkék párbeszédpanel címkelistával, és Generate tags, Regenerate embedding, Save tags, Delete tags gombokkal">
+<img src="../chat/search-assistant-tags.jpg" width="90%" alt="Válaszcímkék párbeszédpanel címkelistával, és Generate tags, Regenerate embedding, Save tags, Delete tags gombokkal">
 
 A címkék normalizált kulcsszavak, pontosvesszővel és szóközzel elválasztva, például `python; async-io; error-handling;`. A mentett címkék mindkét keresést szolgálják: az embedding-jeik a szemantikus keresést hajtják, a címke szövege pedig kulcsszavas kereséssel kereshető, ha a **#Tags** be van kapcsolva (7.1).
 

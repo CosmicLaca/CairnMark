@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="DE/mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"> |
+| <a href="../mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| ENG | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN |
+| ENG | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN |
 
 ---
 
@@ -125,7 +125,7 @@ SD-1.x-Test mit einem genauen Checkpoint:
 > scheduler, and seed 12345. Prompt: “a small stone lighthouse on a moonlit
 > coast, cinematic photograph.” Wait for completion and display the resulting image.
 > 
-> <img src="./tools/tool-comfy-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 Test mit anderem Seed:
 
@@ -135,7 +135,7 @@ Test mit anderem Seed:
 > coast at sunset, cinematic photograph.” Wait for completion and display the
 > resulting image.
 > 
-> <img src="./tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 SDXL-Test, bei dem der Platzhalter durch einen genauen installierten Dateinamen
 ersetzt wird:
@@ -146,7 +146,7 @@ ersetzt wird:
 > cinematic architectural photograph.” Wait for completion and display the
 > resulting image.
 > 
-> <img src="./tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 Ein expliziter Seed macht eine Generierung reproduzierbar. Wenn Sie denselben
 Graphen, Prompt, Checkpoint und Seed erneut einreichen, kann ComfyUI seine
@@ -165,14 +165,14 @@ SDXL-Kandidaten:
 > sorted alphabetically. Do not list LoRAs, VAEs, embeddings, or other model
 > types. Do not generate an image.
 > 
-> <img src="./tools/tool-comfy-04.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-04.jpg" width="90%" alt="CairnMark chat workspace">
 
 SD-1.x-Kandidaten:
 
 > List at most 5 installed ComfyUI checkpoints that appear to use the Stable Diffusion 1.5 architecture from the Photo folder. 
 > Small ~2 GB files only. Return exact checkpoint filenames only. Do not generate anything.
 > 
-> <img src="./tools/tool-comfy-05.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-05.jpg" width="90%" alt="CairnMark chat workspace">
 
 Gruppierte Kandidaten:
 
@@ -181,7 +181,7 @@ Gruppierte Kandidaten:
 > filenames per group. Do not include LoRAs or other model types and do not
 > generate anything.
 > 
-> <img src="./tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat workspace">
 
 `list_local_models` gibt primär Dateinamen und Modelkategorien zurück. Eine aus
 einem Dateinamen abgeleitete Architektur ist nur eine wahrscheinliche
@@ -198,11 +198,11 @@ Checkpoint zu speichern:
 > width 768, height 512, 25 steps, CFG 6, Euler sampler, and normal scheduler. 
 > Show the saved values and do not generate an image.
 > 
-> <img src="./tools/tool-comfy-07.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-07.jpg" width="90%" alt="CairnMark chat workspace">
 >
 > ---
 > 
-> <img src="./tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat workspace">
 
 
 Explizite Werte in einem späteren `generate_image`-Call überschreiben gespeicherte

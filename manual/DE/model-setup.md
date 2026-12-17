@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="model-setup.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="DE/model-setup.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"> |
+| <a href="../model-setup.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="model-setup.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/model-setup.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| ENG | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN |
+| ENG | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN |
 
 ---
 
@@ -15,7 +15,7 @@ OpenAI-kompatible Endpunkte. Ein Modell steht auf den Seiten Chat und
 Benchmark erst dann zur Verfügung, wenn sein Provider erreichbar ist und sowohl der
 Provider als auch das Modell aktiviert sind.
 
-<img src="./setup/setup-models.jpg" width="82%" alt="Seite zur Einrichtung des Modell-Providers">
+<img src="../setup/setup-models.jpg" width="82%" alt="Seite zur Einrichtung des Modell-Providers">
 
 ---
 
@@ -38,7 +38,7 @@ sofort gespeichert und beim nächsten Aufruf wiederhergestellt. **Show all provi
 Der nummerierte Kreis in jedem Provider-Filter gibt eine kompakte Statusübersicht,
 ohne die Filter-Schaltfläche selbst zu verändern:
 
-<img src="./setup/setup-models-top.jpg" width="95%" alt="Seite zur Einrichtung des Modell-Providers">
+<img src="../setup/setup-models-top.jpg" width="95%" alt="Seite zur Einrichtung des Modell-Providers">
 
 | Provider-Status | Nummerierter Kreis |
 | --- | --- |
@@ -53,7 +53,7 @@ Modell-Schalter bleiben unabhängig davon und werden in der Provider-Einrichtung
 
 | Einrichtung eines bekannten Providers                                                         | Benutzerdefinierte Einrichtung                                                                 | Benutzerdefinierter Provider                                                                                       |
 |--------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| <img src="./setup/setup-models-01.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> | <img src="./setup/setup-models-02.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> | <img src="./setup/setup-models-03.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> |
+| <img src="../setup/setup-models-01.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> | <img src="../setup/setup-models-02.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> | <img src="../setup/setup-models-03.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> |
 
 ---
 
@@ -71,7 +71,7 @@ Neue Provider-Konfigurationen starten deaktiviert. Wird ein aktivierter Provider
 unerreichbar, deaktiviert ihn CairnMark, damit ein nicht verfügbares Modell nicht versehentlich
 aktiv bleiben kann.
 
-<img src="./setup/setup-models-04.jpg" width="600px" alt="Workspace zur Modelleinrichtung">
+<img src="../setup/setup-models-04.jpg" width="600px" alt="Workspace zur Modelleinrichtung">
 
 ### Eine installierte Provider-CLI verwenden
 
@@ -92,7 +92,7 @@ zeigt **CLI installed** an, wenn sie verwendet werden kann; andernfalls bleibt e
 zeigt **CLI not installed** an. Die CLI-Verfügbarkeit entscheidet auch darüber, ob ein gespeicherter
 CLI-Provider sich als online melden und aktiviert werden kann.
 
-<img src="./setup/provider-cli.jpg" width="600px" alt="Workspace zur Modelleinrichtung">
+<img src="../setup/provider-cli.jpg" width="600px" alt="Workspace zur Modelleinrichtung">
 
 Solange **Via CLI** aktiviert ist:
 
@@ -174,7 +174,7 @@ Jede Modellzeile in einer Provider-Einrichtung hat eine Schaltfläche **Model se
 Dialog **Model settings**, in dem Kontextgröße und Fähigkeits-Flags definiert werden können,
 wenn der Provider sie nicht über eine API bereitstellt (gehostete Provider).
 
-<img src="./setup/model-setup.jpg" width="400px" alt="Workspace zur Modelleinrichtung">
+<img src="../setup/model-setup.jpg" width="400px" alt="Workspace zur Modelleinrichtung">
 
 - **n_ctx** – Kontextgröße in Tokens. Bei llama.cpp entspricht dies dem erkannten
   Startmodus (`n_ctx`, `fit_off` oder `fit_on`); bei gehosteten Providern wird sie unter
@@ -198,7 +198,7 @@ der Einrichtungsliste und in den Modell-Selector-Dropdowns der gesamten App ange
 Die Modell-Selector-Dropdowns auf den Seiten Chat, Benchmark erstellen und Benchmark ausführen
 enthalten über der Liste einen kompakten Provider-Filter.
 
-<img src="./chat/model-filter.jpg" width="400px" alt="Workspace zur Modelleinrichtung">
+<img src="../chat/model-filter.jpg" width="400px" alt="Workspace zur Modelleinrichtung">
 
 - **All** ist immer verfügbar und zeigt jedes aktive Modell an.
 - Zusätzliche Schaltflächen erscheinen nur für Provider, die online und aktiviert sind.

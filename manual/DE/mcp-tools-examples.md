@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="mcp-tools-examples.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="DE/mcp-tools-examples.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"> |
+| <a href="../mcp-tools-examples.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="mcp-tools-examples.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| ENG | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN |
+| ENG | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN |
 
 ---
 
@@ -135,13 +135,13 @@ aktivieren Sie beide Wetter-Subtools und speichern Sie.
 > Include observation time, temperature, apparent temperature, humidity,
 > precipitation, wind speed, and source.
 > 
-> <img src="./tools/mcp-weather.jpg" width="80%" alt="CairnMark chat workspace">
+> <img src="../tools/mcp-weather.jpg" width="80%" alt="CairnMark chat workspace">
 
 > Use the Weather forecast tool for a five-day forecast for London, United
 > Kingdom. Return a Markdown table with date, conditions, minimum and maximum
 > temperature, and maximum precipitation probability.
 > 
-> <img src="./tools/mcp-weather-1.jpg" width="80%" alt="CairnMark chat workspace">
+> <img src="../tools/mcp-weather-1.jpg" width="80%" alt="CairnMark chat workspace">
 
 ---
 
@@ -223,7 +223,7 @@ gewünschten Aktien-Subtools und speichern Sie anschließend.
 > trading date, open, high, low, price, previous close, change, change percent,
 > volume, data freshness, and source.
 > 
-> <img src="./tools/mcp-stock.jpg" width="80%" alt="CairnMark chat workspace">
+> <img src="../tools/mcp-stock.jpg" width="80%" alt="CairnMark chat workspace">
 
 > Use the Stock tool to retrieve the ten most recent daily prices for MSFT and
 > present date, open, high, low, close, and volume in a table.
@@ -288,13 +288,13 @@ die Sie verwenden möchten.
 > February 14500, March 13200, April 17800, May 19300, June 22100. Title it
 > “First Half Revenue”, label the Y axis “USD”, and return the generated chart.
 > 
-> <img src="./tools/mcp-antv.jpg" width="82%" alt="CairnMark chat workspace">
+> <img src="../tools/mcp-antv.jpg" width="82%" alt="CairnMark chat workspace">
 
 > Use AntV Chart to create a dual-axis chart. Months: Jan, Feb, Mar, Apr, May.
 > Sales: 120, 150, 135, 180, 210. Profit-margin percentages: 12, 15, 14, 18, 21. 
 > Use columns for sales and a line for profit margin.
 > 
-> <img src="./tools/mcp-antv-1.jpg" width="82%" alt="CairnMark chat workspace">
+> <img src="../tools/mcp-antv-1.jpg" width="82%" alt="CairnMark chat workspace">
 
 ### Chart-Antworten und Downloads
 
@@ -432,7 +432,7 @@ Installation übertragen.
 > Efficiency, Main Advantage, Main Challenge, and Outlook. Add a conclusion.
 > Save the document as `renewable-energy-outlook-2035.docx`, then close it.
 > 
-> <img src="./tools/mcp-libre.jpg" width="80%" alt="CairnMark chat workspace">
+> <img src="../tools/mcp-libre.jpg" width="80%" alt="CairnMark chat workspace">
 
 Der aktuelle Server unterstützt Absatzformate und strukturierte Tabellen, aber
 sein Tool `writer_insert_table` stellt keine detaillierten Hintergrundfarben für

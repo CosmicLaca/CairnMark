@@ -2,18 +2,18 @@
 
 ---
 
-| <a href="../../README.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="README.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"> |
+| <a href="../../README.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="README.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/README.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| ENG | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN |
+| ENG | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN |
 
 ---
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](../../LICENSE)
 [![Python 3.14](https://img.shields.io/badge/python-3.14-blue)](https://www.python.org/)
 [![Status: preview](https://img.shields.io/badge/status-preview-orange)](#version-and-updates)
 [![Platform: Windows 11 | Linux](https://img.shields.io/badge/platform-Windows%2011%20%7C%20Linux-lightgrey)](#quick-start)
 [![Local first](https://img.shields.io/badge/data-local%20only-informational)](#main-features)
-[![MCP tools](https://img.shields.io/badge/MCP-supported-8A2BE2)](manual/mcp-tools.md)
+[![MCP tools](https://img.shields.io/badge/MCP-supported-8A2BE2)](mcp-tools.md)
 [![Last commit](https://img.shields.io/github/last-commit/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/commits/main)
 [![GitHub stars](https://img.shields.io/github/stars/CosmicLaca/CairnMark?style=flat)](https://github.com/CosmicLaca/CairnMark/stargazers)
 [![Repository size](https://img.shields.io/github/repo-size/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark)
@@ -25,13 +25,13 @@ Ein privater Chat-Arbeitsbereich auf localhost für lokale und gehostete KI-Mode
 
 **Vorschau-Version · Einzelbenutzer · lokale Daten**
 
-Erstellt von **Primere Development** · [GitHub-Repository](https://github.com/CosmicLaca/CairnMark) · [MIT-Lizenz](LICENSE)
+Erstellt von **Primere Development** · [GitHub-Repository](https://github.com/CosmicLaca/CairnMark) · [MIT-Lizenz](../../LICENSE)
 
 CairnMark bringt lokale und gehostete Modellanbieter in einer Browser-Oberfläche zusammen. Request-Bodies, Chat-Kontext, Einstellungen und Chat-Verlauf bleiben auf Ihrem Computer und sind jederzeit einsehbar.
 
 ---
 
-<img src="./manual/homepage.jpg" width="98%" alt="Dashboard">
+<img src="../homepage.jpg" width="98%" alt="Dashboard">
 
 ---
 
@@ -48,7 +48,7 @@ CairnMark bringt lokale und gehostete Modellanbieter in einer Browser-Oberfläch
 - **LoRA-Unterstützung:** Richten Sie LoRA-Adapter über llama.cpp ein und verwenden oder deaktivieren Sie diese in der Anwendung.
 - **Unterstützung für Speculative Decoding:** **MTP** (einschließlich integriertem MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** und **n-gram**
 - **Interface-Vorlagen:** Wechseln Sie sofort zwischen den Designs Default, Minimalist und Modern, ohne dass sich die Seitenfunktionalität ändert.
-- **Safety Guard für Antworten:** Erkennt verdächtige Befehls-/Tag-Muster in Modellantworten, blockiert markierte Antworten und lässt registrierte In-App-MCP-Tools/den Update-Flow zu. Der rote Schalter **Thr. Det.** auf der Startseite ist standardmäßig aktiviert und wird pro Modell gespeichert, wenn ein Request gesendet wird. Sein Zustand gilt global für jeden Antwort-Workflow, der dieses Modell verwendet, einschließlich Chat, Benchmark-Erstellung, Benchmark-Läufen und anderer Funktionen; Seiten ohne den Schalter zeigen seinen Zustand mit einem Shield-Badge an. Siehe das [Chat-Handbuch](manual/chat.md#21-streaming-cache-gewichte-bedrohungserkennung-und-abbruch).
+- **Safety Guard für Antworten:** Erkennt verdächtige Befehls-/Tag-Muster in Modellantworten, blockiert markierte Antworten und lässt registrierte In-App-MCP-Tools/den Update-Flow zu. Der rote Schalter **Thr. Det.** auf der Startseite ist standardmäßig aktiviert und wird pro Modell gespeichert, wenn ein Request gesendet wird. Sein Zustand gilt global für jeden Antwort-Workflow, der dieses Modell verwendet, einschließlich Chat, Benchmark-Erstellung, Benchmark-Läufen und anderer Funktionen; Seiten ohne den Schalter zeigen seinen Zustand mit einem Shield-Badge an. Siehe das [Chat-Handbuch](chat.md#21-streaming-cache-gewichte-bedrohungserkennung-und-abbruch).
 - **Speichern/Export:** **.txt** als Klartext, **.md** als Markdown formatiert, **.rtf** und **.pdf** als Export für die gesamte Antwort
 
 ---
@@ -61,15 +61,15 @@ CairnMark bringt lokale und gehostete Modellanbieter in einer Browser-Oberfläch
 
 Verbinden Sie llama.cpp, vLLM, die wichtigsten gehosteten APIs oder einen benutzerdefinierten OpenAI-kompatiblen Endpunkt. Rufen Sie Modellkataloge ab, schalten Sie Modelle einzeln ein und aus, prüfen Sie die Live-Erreichbarkeit und speichern Sie API-Keys gehosteter Anbieter verschlüsselt.
 
-**[Modellanbieter-Setup und Fehlerbehebung →](manual/model-setup.md)**
+**[Modellanbieter-Setup und Fehlerbehebung →](model-setup.md)**
 
 ### Chat-Arbeitsbereich
 
-<img src="./manual/chat/chat-main.jpg" width="50%" alt="Chat-Arbeitsbereich">
+<img src="../chat/chat-main.jpg" width="50%" alt="Chat-Arbeitsbereich">
 
 Chatten Sie mit jedem aktivierten Modell mithilfe gespeicherter System-Prompts, Generierungssteuerung, Streaming-Markdown, Anhängen und Kontextmessung. Speichern, importieren und exportieren Sie Konversationen. Fehlgeschlagene Requests bleiben als diagnostische Antworten mit dem vollständigen Request-Body sichtbar.
 
-**[Chat, Anhänge, Kontext und gespeicherte Konversationen →](manual/chat.md)**
+**[Chat, Anhänge, Kontext und gespeicherte Konversationen →](chat.md)**
 
 ### Interface-Vorlagen
 
@@ -87,16 +87,16 @@ Vorlagen verwenden dieselben Seiten und Bedienelemente sowie dasselbe HTML und J
 
 Globale, Service- und Subtool-Schalter begrenzen, was das Modell aufrufen kann. Ausführungslimits, Tool-Use-Policy und Webseitenvorschau-Einstellungen werden lokal gespeichert. Jede Antwort zeigt, welche Tools sie verwendet hat.
 
-- **[MCP-Tool-Handhabung](manual/mcp-tools.md)**
-- **[Lokales SearXNG-Setup und direkte Tests](manual/tool-setup.md)**
-- **[Weather, Stock, AntV Chart, LibreOffice](manual/mcp-tools-examples.md)**
-- **[Wikipedia- und Yahoo-Finance-Beispiele](manual/mcp-tools-examples-2.md)**
-- **[Offizielles Time-MCP-Beispiel](manual/mcp-tools-examples-3.md)**
-- **[MinerU MCP-Installation und Tests](manual/mcp-tools-examples-mineru.md)**
-- **[ComfyUI MCP-Einstellungen und Verwendung](manual/mcp-tools-examples-comfyui.md)**
-- **[OS-Info-MCP-Einstellungen und Verwendung](manual/mcp-tools-examples-os.md)**
-- **[ffmpeg MCP-Einstellungen und Verwendung](manual/mcp-tools-example-ffmpeg.md)**
-- **[LanguageTool MCP-Installation und -Setup](manual/mcp-tools-examples-languagetool.md)**
+- **[MCP-Tool-Handhabung](mcp-tools.md)**
+- **[Lokales SearXNG-Setup und direkte Tests](tool-setup.md)**
+- **[Weather, Stock, AntV Chart, LibreOffice](mcp-tools-examples.md)**
+- **[Wikipedia- und Yahoo-Finance-Beispiele](mcp-tools-examples-2.md)**
+- **[Offizielles Time-MCP-Beispiel](mcp-tools-examples-3.md)**
+- **[MinerU MCP-Installation und Tests](mcp-tools-examples-mineru.md)**
+- **[ComfyUI MCP-Einstellungen und Verwendung](mcp-tools-examples-comfyui.md)**
+- **[OS-Info-MCP-Einstellungen und Verwendung](mcp-tools-examples-os.md)**
+- **[ffmpeg MCP-Einstellungen und Verwendung](mcp-tools-example-ffmpeg.md)**
+- **[LanguageTool MCP-Installation und -Setup](mcp-tools-examples-languagetool.md)**
 
 ### Benchmark-Erstellung und -Prüfung
 
@@ -104,7 +104,7 @@ Globale, Service- und Subtool-Schalter begrenzen, was das Modell aufrufen kann. 
 
 Erzeugen Sie Benchmark-JSON aus Themen und benutzerdefinierten Prompts, organisieren Sie Dateien nach Kategorie und Schwierigkeit, bearbeiten Sie Metadaten und führen Sie jeden Request gegen ein aktiviertes Modell aus.
 
-**[Benchmark-Erstellung, -Durchsicht und -Ausführung →](manual/benchmarks.md)**
+**[Benchmark-Erstellung, -Durchsicht und -Ausführung →](benchmarks.md)**
 
 Evaluation, Benchmark-Ergebnisverlauf und -Export, Konten und Multi-User-Hosting sind in dieser Vorschau nicht implementiert.
 
@@ -138,7 +138,7 @@ python -m pip install -r requirements.txt
 
 Öffnen Sie [http://127.0.0.1:5000](http://127.0.0.1:5000). CairnMark bindet sich nur an `127.0.0.1`.
 
-**[Installation, Backups, Fehlerbehebung und Entwicklung →](manual/getting-started.md)**
+**[Installation, Backups, Fehlerbehebung und Entwicklung →](getting-started.md)**
 
 ### Erster Workflow
 
@@ -162,20 +162,20 @@ Updates werden blockiert, wenn die Installation nicht auf `main` ist, verfolgte 
 
 ## Handbuch
 
-- [Installation, lokale Daten, Backups und Entwicklung](manual/getting-started.md)
-- [Modellanbieter-Setup](manual/model-setup.md)
-- [Chat-Arbeitsbereich](manual/chat.md)
-- [MCP-Tool-Handhabung](manual/mcp-tools.md)
-- [MCP-Tool-Setup und lokales SearXNG-Setup](manual/tool-setup.md)
-- [Beispiele für Weather, Stock, AntV Chart, LibreOffice](manual/mcp-tools-examples.md)
-- [Wikipedia- und Yahoo-Finance-MCP-Beispiele](manual/mcp-tools-examples-2.md)
-- [Offizielles Time-MCP-Beispiel](manual/mcp-tools-examples-3.md)
-- [MinerU MCP-Installation und Tests](manual/mcp-tools-examples-mineru.md)
-- [ComfyUI MCP-Einstellungen und Verwendung](manual/mcp-tools-examples-comfyui.md)
-- [Benchmark-Workflow](manual/benchmarks.md)
+- [Installation, lokale Daten, Backups und Entwicklung](getting-started.md)
+- [Modellanbieter-Setup](model-setup.md)
+- [Chat-Arbeitsbereich](chat.md)
+- [MCP-Tool-Handhabung](mcp-tools.md)
+- [MCP-Tool-Setup und lokales SearXNG-Setup](tool-setup.md)
+- [Beispiele für Weather, Stock, AntV Chart, LibreOffice](mcp-tools-examples.md)
+- [Wikipedia- und Yahoo-Finance-MCP-Beispiele](mcp-tools-examples-2.md)
+- [Offizielles Time-MCP-Beispiel](mcp-tools-examples-3.md)
+- [MinerU MCP-Installation und Tests](mcp-tools-examples-mineru.md)
+- [ComfyUI MCP-Einstellungen und Verwendung](mcp-tools-examples-comfyui.md)
+- [Benchmark-Workflow](benchmarks.md)
 
 ---
 
 ## Lizenz
 
-CairnMark wird unter der [MIT-Lizenz](LICENSE) veröffentlicht. Copyright (c) 2026 Primere Development.
+CairnMark wird unter der [MIT-Lizenz](../../LICENSE) veröffentlicht. Copyright (c) 2026 Primere Development.

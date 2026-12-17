@@ -2,15 +2,15 @@
 
 ---
 
-| <a href="benchmarks.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="DE/benchmarks.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"> |
+| <a href="../benchmarks.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="benchmarks.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/benchmarks.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| ENG | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN |
+| ENG | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN |
 
 ---
 
 CairnMark speichert Benchmark-Fragensätze als einfache JSON-Dateien, die Ihnen gehören. Dieses Handbuch behandelt den gesamten Prozess: einen Satz erstellen, durchsuchen und bearbeiten, gegen Modelle ausführen, die aufgezeichneten Antworten bewerten und die Ergebnisse vergleichen.
 
-<img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark-Browser und Vorschau">
+<img src="../benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark-Browser und Vorschau">
 
 <hr>
 
@@ -99,7 +99,7 @@ CairnMark speichert Benchmark-Fragensätze als einfache JSON-Dateien, die Ihnen 
 
 ## 2. Einen Benchmark erstellen
 
-<img src="./benchmark/create-benchmark.jpg" width="82%" alt="Seite Benchmark erstellen">
+<img src="../benchmark/create-benchmark.jpg" width="82%" alt="Seite Benchmark erstellen">
 
 ### 2.1 Schritte
 
@@ -112,7 +112,7 @@ CairnMark speichert Benchmark-Fragensätze als einfache JSON-Dateien, die Ihnen 
 7. Passen Sie bei Bedarf die Seitenleiste **Benchmark-Setup** an ([2.2](#22-einstellungen)).
 8. Generieren Sie die Datei.
 
-<img src="./benchmark/benchmark-setup01.jpg" width="82%" alt="Seite Benchmark erstellen">
+<img src="../benchmark/benchmark-setup01.jpg" width="82%" alt="Seite Benchmark erstellen">
 
 Der Fortschritt folgt den Themen, während das Modell schreibt. **Abort** in der Fortschrittsmeldung stoppt die Erstellung. Die neue Datei wird in `Benchmark-prompts/` zusammen mit ihrer Kategorie, ihrem Schwierigkeitsgrad, ihrem Generierungs-Prompt und ihrem Modell gespeichert.
 
@@ -120,7 +120,7 @@ Der Fortschritt folgt den Themen, während das Modell schreibt. **Abort** in der
 
 Die rechte Seitenleiste **Benchmark-Setup** wirkt sich nur auf die Benchmark-Erstellung aus, nicht auf Chat oder Benchmark ausführen.
 
-<img src="./benchmark/benchmark-setup02.jpg" width="40%" alt="Seite Benchmark erstellen">
+<img src="../benchmark/benchmark-setup02.jpg" width="40%" alt="Seite Benchmark erstellen">
 
 | Einstellung | Wirkung |
 | --- | --- |
@@ -141,7 +141,7 @@ Das ausgewählte Modell, die Tools und die LoRA-Wahl werden beim Erstellen eines
 
 Das Setup-Zahnrad neben **Mehr Varianten** öffnet den Bereichs-Editor.
 
-<img src="./benchmark/benchmark-setup03.jpg" width="40%" alt="Seite Benchmark erstellen">
+<img src="../benchmark/benchmark-setup03.jpg" width="40%" alt="Seite Benchmark erstellen">
 
 - Standardwerte: Temperature `0.55–1.30`, Top P `0.75–1.00`, Top K `20–90`, Min P `0.00–0.12`.
 - Grenzen: Temperature `0–2`, Top P und Min P `0–1`, Top K `0–200`. Jeder Minimumswert darf seinen Maximalwert nicht überschreiten.
@@ -158,7 +158,7 @@ Das Setup-Zahnrad neben **Mehr Varianten** öffnet den Bereichs-Editor.
 
 ## 3. Dateien durchsuchen und bearbeiten
 
-<img src="./benchmark/view-benchmark.jpg" width="82%" alt="Benchmark-Browser und Vorschau">
+<img src="../benchmark/view-benchmark.jpg" width="82%" alt="Benchmark-Browser und Vorschau">
 
 ### 3.1 Durchsuchen und Vorschau
 
@@ -192,7 +192,7 @@ In der Vorschau zeigt jedes Element unter seiner Frage und Referenzantwort bearb
 
 ## 4. Einen Benchmark ausführen
 
-<img src="./benchmark/run-benchmark.jpg" width="82%" alt="Seite Benchmark ausführen">
+<img src="../benchmark/run-benchmark.jpg" width="82%" alt="Seite Benchmark ausführen">
 
 ### 4.1 Schritte
 
@@ -224,7 +224,7 @@ Die Seite hat zwei Setup-Bereiche: **Benchmark-Setup erstellen** (links) enthäl
 
 ## 5. Auto-Review (optional)
 
-<img src="./benchmark/auto-review.jpg" width="82%" alt="Seite Benchmark ausführen">
+<img src="../benchmark/auto-review.jpg" width="82%" alt="Seite Benchmark ausführen">
 
 Auto-Review prüft Benchmark-Fragen und Referenzdaten vor der Bewertung. Öffnen Sie **Benchmark anzeigen**, expandieren Sie ein Thema und verwenden Sie dann entweder:
 
@@ -237,7 +237,7 @@ Elemente, deren Modellantworten bereits einen `score` enthalten, sind gesperrt. 
 
 Die Zahnrad-Schaltfläche öffnet **Auto-Review-Einstellungen**.
 
-<img src="./benchmark/auto-review-set.jpg" width="50%" alt="Seite Benchmark ausführen">
+<img src="../benchmark/auto-review-set.jpg" width="50%" alt="Seite Benchmark ausführen">
 
 | Einstellung | Wirkung |
 | --- | --- |
@@ -293,7 +293,7 @@ Themen-Reviews speichern niemals automatisch vorgeschlagene Referenzfelder. Es w
 
 Die Seite **Benchmark bewerten** fügt den aufgezeichneten Antworten Bewertungen hinzu.
 
-<img src="./benchmark/evaluate.jpg" width="96%" alt="Seite Benchmark ausführen">
+<img src="../benchmark/evaluate.jpg" width="96%" alt="Seite Benchmark ausführen">
 
 ### 6.1 Schritte
 
@@ -382,13 +382,13 @@ Eine Antwort, die bereits einen `score` hat, wird übersprungen, auch wenn die B
 
 ## 7. Ergebnisse anzeigen
 
-<img src="./benchmark/benchmark-chart01.jpg" width="96%" alt="Seite Benchmark ausführen">
+<img src="../benchmark/benchmark-chart01.jpg" width="96%" alt="Seite Benchmark ausführen">
 
 **Benchmarks anzeigen** listet die Dateien, die bewertete Antworten enthalten. Wählen Sie eine Datei, um Modelle nach Bewertung und Antwortzeit zu vergleichen.
 
 ### 7.1 Steuerungen
 
-<img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Seite Benchmark ausführen">
+<img src="../benchmark/benchmark-chart-header.jpg" width="96%" alt="Seite Benchmark ausführen">
 
 | Steuerung | Was sie tut |
 | --- | --- |
@@ -407,7 +407,7 @@ Eine Antwort, die bereits einen `score` hat, wird übersprungen, auch wenn die B
 
 | Normale Tabellenansicht                                                          | Fancy-Tabellenansicht                                                         | Diagrammansicht                                                         |
 |--------------------------------------------------------------------------------|------------------------------------------------------------------------------|--------------------------------------------------------------------------|
-| <img src="./benchmark/table-normal.jpg" height="200px" alt="Tabelle normal"> | <img src="./benchmark/table-fancy.jpg" height="200px" alt="Tabelle fancy"> | <img src="./benchmark/table-chart.jpg" height="200px" alt="Diagramm"> |
+| <img src="../benchmark/table-normal.jpg" height="200px" alt="Tabelle normal"> | <img src="../benchmark/table-fancy.jpg" height="200px" alt="Tabelle fancy"> | <img src="../benchmark/table-chart.jpg" height="200px" alt="Diagramm"> |
  
 ---
 
@@ -425,7 +425,7 @@ Exporte verwenden Ihre aktuellen Themen, Zusammenfassung, Metriken und Aggregati
 | **JPG** | Ein Bild mit 2048 Pixel Breite im Seitenverhältnis des Diagramms |
 | **PDF**, **DOC**, **XLS**, **MD** | Die Daten des Diagramms als Tabelle. Sie müssen nicht zuerst zur Tabellenansicht wechseln. Fancy-Tabellen-PDF- und DOC-Exporte bewahren ihre Bewertungsfarben und visuelle Hierarchie auf Querformat-A4-Seiten auf. DOC verwendet das weit verbreitete RTF-Format. |
 
-<img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Seite Benchmark ausführen">
+<img src="../benchmark/benchmark-chart-export.jpg" width="96%" alt="Seite Benchmark ausführen">
 
 Diagramm-Exporte werden nach der ausgewählten Datei benannt. Exporte aus der sichtbaren Tabelle behalten ihren tabellenspezifischen Namen. Tabellen-Exporte enthalten vollständigen Frage- und Antworttext, auch wenn die Browser-Ansicht eine kürzere Vorschau anzeigt.
 

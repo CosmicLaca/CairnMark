@@ -2,15 +2,15 @@
 
 ---
 
-| <a href="benchmarks.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="DE/benchmarks.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="34"> |
+| <a href="../benchmarks.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/benchmarks.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="benchmarks.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="34"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| ENG | DEU | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | <ins>**HUN**</ins> |
+| ENG | DEU | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | <ins>**HUN**</ins> | DEU | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | <ins>**HUN**</ins> |
 
 ---
 
 A CairnMark a benchmark kérdésadathalmazokat sima JSON fájlokban tartja meg, amelyek a tieid. Ez a kézikönyv a teljes folyamatot bemutatja: halmaz létrehozása, böngészése és szerkesztése, futtatása modelleken, a rögzített válaszok kiértékelése, valamint az eredmények összehasonlítása.
 
-<img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark böngésző és előnézet">
+<img src="../benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark böngésző és előnézet">
 
 <hr>
 
@@ -99,7 +99,7 @@ A CairnMark a benchmark kérdésadathalmazokat sima JSON fájlokban tartja meg, 
 
 ## 2. Benchmark létrehozása
 
-<img src="./benchmark/create-benchmark.jpg" width="82%" alt="Benchmark létrehozás oldala">
+<img src="../benchmark/create-benchmark.jpg" width="82%" alt="Benchmark létrehozás oldala">
 
 ### 2.1 Lépések
 
@@ -112,7 +112,7 @@ A CairnMark a benchmark kérdésadathalmazokat sima JSON fájlokban tartja meg, 
 7. Szükség esetén állítsd be a **Benchmark setup** oldalsávot ([2.2](#22-beállítások)).
 8. Generáld le a fájlt.
 
-<img src="./benchmark/benchmark-setup01.jpg" width="82%" alt="Benchmark létrehozás oldala">
+<img src="../benchmark/benchmark-setup01.jpg" width="82%" alt="Benchmark létrehozás oldala">
 
 A modell írása közben a haladás a témák szerint követi a folyamatot. A **Abort** a haladási értesítésben leállítja a létrehozást. Az új fájl a `Benchmark-prompts/` mappában tárolódik, a kategóriájával, nehézségi szintjével, generációs promptjával és modelljével együtt.
 
@@ -120,7 +120,7 @@ A modell írása közben a haladás a témák szerint követi a folyamatot. A **
 
 A jobb oldali **Benchmark setup** oldalsáv csak a benchmark létrehozására van hatással, nem a Chat vagy a Run benchmark funkciókra.
 
-<img src="./benchmark/benchmark-setup02.jpg" width="40%" alt="Benchmark létrehozás oldala">
+<img src="../benchmark/benchmark-setup02.jpg" width="40%" alt="Benchmark létrehozás oldala">
 
 | Beállítás | Hatás |
 | --- | --- |
@@ -141,7 +141,7 @@ A kiválasztott modell, eszközök és LoRA választás megmaradnak, ha újabb b
 
 A **More variants** melletti fogaskerék gomb megnyitja a tartományszerkesztőt.
 
-<img src="./benchmark/benchmark-setup03.jpg" width="40%" alt="Benchmark létrehozás oldala">
+<img src="../benchmark/benchmark-setup03.jpg" width="40%" alt="Benchmark létrehozás oldala">
 
 - Alapértelmezett értékek: Temperature `0.55–1.30`, Top P `0.75–1.00`, Top K `20–90`, Min P `0.00–0.12`.
 - Határok: Temperature `0–2`, Top P és Min P `0–1`, Top K `0–200`. Egy minimumérték sem haladhatja meg a maximumát.
@@ -158,7 +158,7 @@ A **More variants** melletti fogaskerék gomb megnyitja a tartományszerkesztőt
 
 ## 3. Fájlok böngészése és szerkesztése
 
-<img src="./benchmark/view-benchmark.jpg" width="82%" alt="Benchmark böngésző és előnézet">
+<img src="../benchmark/view-benchmark.jpg" width="82%" alt="Benchmark böngésző és előnézet">
 
 ### 3.1 Böngészés és előnézet
 
@@ -192,7 +192,7 @@ Az előnézetben minden elem szerkeszthető mezőket mutat a kérdése és refer
 
 ## 4. Benchmark futtatása
 
-<img src="./benchmark/run-benchmark.jpg" width="82%" alt="Benchmark futtatás oldala">
+<img src="../benchmark/run-benchmark.jpg" width="82%" alt="Benchmark futtatás oldala">
 
 ### 4.1 Lépések
 
@@ -224,7 +224,7 @@ Az oldalon két beállítási terület található: a **Create benchmark setup**
 
 ## 5. Automatikus áttekintés (opcionális)
 
-<img src="./benchmark/auto-review.jpg" width="82%" alt="Benchmark futtatás oldala">
+<img src="../benchmark/auto-review.jpg" width="82%" alt="Benchmark futtatás oldala">
 
 Az automatikus áttekintés a benchmark kérdéseit és referenciadatait ellenőrzi a kiértékelés előtt. Nyisd meg a **View benchmark**-ot, bontsd ki egy témát, majd használd a következőket:
 
@@ -237,7 +237,7 @@ Azok az elemek, amelyek már tartalmazzák a modellválasz `score` értékét, z
 
 A fogaskerék gomb megnyitja az **Auto review settings** panelt.
 
-<img src="./benchmark/auto-review-set.jpg" width="50%" alt="Benchmark futtatás oldala">
+<img src="../benchmark/auto-review-set.jpg" width="50%" alt="Benchmark futtatás oldala">
 
 | Beállítás | Hatás |
 | --- | --- |
@@ -293,7 +293,7 @@ A témaáttekintés soha nem menti automatikusan a javasolt referenciamezőket. 
 
 A **Evaluate benchmark** oldal pontszámokat ad a rögzített válaszokhoz.
 
-<img src="./benchmark/evaluate.jpg" width="96%" alt="Benchmark futtatás oldala">
+<img src="../benchmark/evaluate.jpg" width="96%" alt="Benchmark futtatás oldala">
 
 ### 6.1 Lépések
 
@@ -382,13 +382,13 @@ Az a válasz, amelynek már van `score` értéke, átugrára kerül, akkor is, h
 
 ## 7. Eredmények megjelenítése
 
-<img src="./benchmark/benchmark-chart01.jpg" width="96%" alt="Benchmark futtatás oldala">
+<img src="../benchmark/benchmark-chart01.jpg" width="96%" alt="Benchmark futtatás oldala">
 
 A **Show benchmarks** felsorolja azokat a fájlokat, amelyek kiértékelt válaszokat tartalmaznak. Válassz ki egy fájlt a modellek pontszám és válaszidő szerinti összehasonlításához.
 
 ### 7.1 Vezérlők
 
-<img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Benchmark futtatás oldala">
+<img src="../benchmark/benchmark-chart-header.jpg" width="96%" alt="Benchmark futtatás oldala">
 
 | Vezérlő | Mit csinál                                                                                                                                                                                                                                                                                                            |
 | --- |-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -408,7 +408,7 @@ A **Show benchmarks** felsorolja azokat a fájlokat, amelyek kiértékelt válas
 
 | Szabványos táblázat nézet                                                          | Fancy table nézet                                                         | Diagram nézet                                                         |
 |----------------------------------------------------------------------------|--------------------------------------------------------------------------|--------------------------------------------------------------------|
-| <img src="./benchmark/table-normal.jpg" height="200px" alt="Table normal"> | <img src="./benchmark/table-fancy.jpg" height="200px" alt="Table fancy"> | <img src="./benchmark/table-chart.jpg" height="200px" alt="Chart"> |
+| <img src="../benchmark/table-normal.jpg" height="200px" alt="Table normal"> | <img src="../benchmark/table-fancy.jpg" height="200px" alt="Table fancy"> | <img src="../benchmark/table-chart.jpg" height="200px" alt="Chart"> |
  
 ---
 
@@ -426,7 +426,7 @@ Az exportok a jelenlegi témáidat, összegzésedet, metrikáidat és aggregáci
 | **JPG** | 2048 pixel szélességű kép a diagram oldalarányával |
 | **PDF**, **DOC**, **XLS**, **MD** | A diagram adatai táblázatként. Nem kell előbb táblázat nézetre váltani. A Fancy-table PDF és DOC exportok megőrzik a pontszíneket és a vizuális hierarchiát fekvő A4-es oldalon. A DOC a széles körben kompatibilis RTF formátumot használja. |
 
-<img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Benchmark futtatás oldala">
+<img src="../benchmark/benchmark-chart-export.jpg" width="96%" alt="Benchmark futtatás oldala">
 
 A diagramexportok a kiválasztott fájlról kapják a nevüket. A látható táblázatból származó exportok megőrzik a táblázatra jellemző nevüket. A táblázatexportok a teljes kérdés- és válaszszöveget tartalmazzák akkor is, ha a böngészős nézet rövidebb előnézetet mutat.
 

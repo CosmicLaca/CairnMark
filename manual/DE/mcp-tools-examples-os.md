@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="mcp-tools-examples-os.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="DE/mcp-tools-examples-os.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"> |
+| <a href="../mcp-tools-examples-os.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="mcp-tools-examples-os.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples-os.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| ENG | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN |
+| ENG | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN | <ins>**DEU**</ins> | GSW | DEU | FRA | ITA | SPA | POR | NLD | NLD | FIN | DAN | NOR | SWE | LIT | ELL | HUN |
 
 ---
 
@@ -120,7 +120,7 @@ Entsprechende Deklaration in `services/mcp.json`:
 > Rufe `get_capabilities` auf und fasse Plattform, Elevation-Status und die
 > Tools zusammen, die ich verwenden kann.
 > 
-> <img src="./tools/tool-osdoctor-01.jpg" width="90%" alt="Os Doctor MCP">
+> <img src="../tools/tool-osdoctor-01.jpg" width="90%" alt="Os Doctor MCP">
 
 > Zeige mir einen kurzen System-Health-Snapshot: Betriebssystem, Hostname, Uptime, die Top-5-Prozesse nach Speicher und alle aktuellen Critical- oder Error-Einträge im Systemprotokoll der letzten 24 Stunden. Liste jedes Tool auf, das du aufgerufen hast.
 
@@ -130,7 +130,7 @@ Entsprechende Deklaration in `services/mcp.json`:
 
 > Wenn eine NVIDIA-GPU vorhanden ist, melde GPU-Modell, Treiber, VRAM-Nutzung, Temperatur und Auslastung. Wenn sie nicht vorhanden ist, melde das deutlich. Fasse außerdem DirectX-/Anzeigeadapter-Informationen zusammen, sofern verfügbar.
 > 
-> <img src="./tools/tool-osdoctor-02.jpg" width="90%" alt="Os Doctor MCP">
+> <img src="../tools/tool-osdoctor-02.jpg" width="90%" alt="Os Doctor MCP">
 
 ### Fehlerbehebung bei mcp-os-doctor
 
@@ -232,7 +232,7 @@ Passen Sie den Befehl und das Verzeichnis an Ihre lokalen absoluten Pfade an.
 
 > Gib mir einen kompakten Windows-System-Snapshot: OS-Version, Hostname, Uptime, CPU, GPU, RAM gesamt/belegt und alle Laufwerksbuchstaben. Liste die exakten MCP-Tools auf, die du aufgerufen hast.
 > 
-> <img src="./tools/tool-wmcp-01.jpg" width="90%" alt="Windows MCP">
+> <img src="../tools/tool-wmcp-01.jpg" width="90%" alt="Windows MCP">
 
 > Prüfe den freien Speicher auf Laufwerk C:, die Speichernutzung und die Top-5-Prozesse nach Speicher. Stelle das Ergebnis als kurzen Markdown-Bericht dar.
 
@@ -240,7 +240,7 @@ Passen Sie den Befehl und das Verzeichnis an Ihre lokalen absoluten Pfade an.
 
 > Zeige GPU-Informationen und Laufwerksstatus für alle Laufwerke, die das drives-Tool meldet. Wenn ein Laufwerk nicht abgefragt werden kann, melde das, ohne zu raten.
 > 
-> <img src="./tools/tool-wmcp-02.jpg" width="90%" alt="Windows MCP">
+> <img src="../tools/tool-wmcp-02.jpg" width="90%" alt="Windows MCP">
 
 ### Fehlerbehebung bei windows-mcp-server
 
