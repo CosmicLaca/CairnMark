@@ -22,13 +22,13 @@
 [![Open issues](https://img.shields.io/github/issues/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/issues)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/graphs/commit-activity)
 
-Ein privater, lokaler Chat-Arbeitsbereich für lokale und gehostete KI-Modelle mit MCP-Tool-Unterstützung.
+Ein privater Chat-Arbeitsbereich auf localhost für lokale und gehostete KI-Modelle mit Unterstützung für MCP-Tools.
 
 **Vorschau-Version · Einzelbenutzer · lokale Daten**
 
 Erstellt von **Primere Development** · [GitHub-Repository](https://github.com/CosmicLaca/CairnMark) · [MIT-Lizenz](LICENSE)
 
-CairnMark vereint lokale und gehostete Modellanbieter in einer Browser-Oberfläche. Anfrage-Body, Chat-Kontext, Einstellungen und Chat-Verlauf bleiben auf Ihrem Computer und bleiben einsehbar.
+CairnMark bringt lokale und gehostete Modellanbieter in einer Browser-Oberfläche zusammen. Request-Bodies, Chat-Kontext, Einstellungen und Chat-Verlauf bleiben auf Ihrem Computer und sind jederzeit einsehbar.
 
 ---
 
@@ -38,80 +38,82 @@ CairnMark vereint lokale und gehostete Modellanbieter in einer Browser-Oberfläc
 
 ## Highlights
 
-- **Chat-Tabs** und **Antwort-Tabs**: Führen Sie parallele Konversationen und beantworten Sie eine Eingabe mit einem anderen Modell oder anderen Einstellungen erneut. Individuelle Einstellungen pro Tab für Generierungsparameter.
-- **Kontextsteuerung:** Manuelles Geschichtslimit für Modelle mit kleinem Kontext (oder alles senden), manuelle und automatische Kompaktierung, rückgängig machbare Kompaktierung, Kontextmessung und 👍/👎-Verlaufskontrolle pro Antwort.
-- **MCP-Tools:** llama.cpp-verwaltete und CairnMark-verwaltete Server nebeneinander, optionaler Import aus OpenCode, Tool-Bereich pro Anfrage und automatischer Start- und Stoppvorgang lokaler Endpunkte.
-- **Rich Replies:** Syntaxhervorgehobener Code mit Speichern-Schaltflächen, HTML- und SVG-Vorschau in der Blase, Dokument-Download-Karten, Inline-Bild-, Audio- und Video-Vorschauen sowie Screenshots von Webseit-Links.
-- **Modellliste:** Fähigkeitsmerkmale (Medien, Tools, Reasoning) und relative Geschwindigkeitsbewertungen, beide als Filter nutzbar.
-- **Anhänge:** Bilder, Dokumente, Audio und Video mit FPS-Steuerung und separater Audioanalyse, lokale oder remote MinerU-Dokumentverarbeitung und ein Chat-Anhänge-Akkordeon.
-- **Optionale Gewichte:** Hilft dem Modell, die aktuelle Anfrage und den neueren Konversationskontext gegenüber älteren Wendungen zu priorisieren.
-- **Suche im Chat:** Automatische oder manuelle Antwort-#Tags, Stichwortsuche und optionale semantische Suche mit lokalem oder remote Embedding
-- **LoRA-Unterstützung** Richten Sie LoRA-Adapter über llama.cpp ein und verwenden oder deaktivieren Sie diese in der Anwendung
-- **Interface-Vorlagen:** Wechselt sofort zwischen den Designs Standard, Minimalistisch und Modern, ohne die Seitenfunktionalität zu ändern.
-- **Antwort-Sicherheitswächter:** Erkennt verdächtige Befehls-/Tag-Muster in Modellantworten, blockiert markierte Antworten und lässt registrierte In-App-MCP-Tools/Update-Flows zu. Der rote **Thr. Det.**-Schalter auf der Startseite ist standardmäßig aktiviert und wird pro Modell gespeichert, wenn eine Anfrage gesendet wird. Sein Zustand gilt global für jeden Antwort-Workflow, der dieses Modell verwendet, einschließlich Chat, Benchmark-Erstellung, Benchmark-Läufen und anderer Funktionen; Seiten ohne den Schalter zeigen seinen Zustand mit einem Schild-Abzeichen an. Siehe [Chat-Handbuch](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Chat-Tabs** und **Antwort-Tabs**: Führen Sie parallele Konversationen und beantworten Sie einen Prompt erneut mit einem anderen Modell oder anderen Einstellungen. Individuelle Einstellungen pro Tab für die Generierungsparameter.
+- **Kontextsteuerung:** Manuelles Verlaufslimit für Modelle mit kleinem Kontext (oder alles senden), manuelle und automatische Kompaktierung, rückgängig machbare Kompaktierung, Kontextmessung und 👍/👎-Verlaufskontrolle pro Antwort.
+- **MCP-Tools:** llama.cpp-verwaltete und CairnMark-verwaltete Server nebeneinander, optionaler Import aus OpenCode, Tool-Umfang pro Request sowie automatischer Start- und Stoppvorgang lokaler Endpunkte.
+- **Rich Replies:** Code mit Syntax-Highlighting und Speichern-Schaltflächen, HTML- und SVG-Vorschau in der Bubble, Dokument-Download-Karten, Inline-Vorschau für Bilder, Audio und Video sowie Screenshots von Webseiten-Links.
+- **Modellliste:** Fähigkeits-Flags (Medien, Tools, Reasoning) und relative Geschwindigkeitsbewertungen, beide als Filter nutzbar.
+- **Anhänge:** Bilder, Dokumente, Audio und Video mit FPS-Steuerung und separater Audioanalyse, lokale oder Remote-Dokumentverarbeitung mit MinerU sowie ein Chat-Anhänge-Akkordeon.
+- **Optionale Weights:** Helfen dem Modell, den aktuellen Request und den neueren Konversationskontext gegenüber älteren Turns zu priorisieren.
+- **Suche im Chat:** Automatische oder manuelle Antwort-#tags, Stichwortsuche und optionale semantische Suche mit lokalem oder Remote-Embedding.
+- **LoRA-Unterstützung:** Richten Sie LoRA-Adapter über llama.cpp ein und verwenden oder deaktivieren Sie diese in der Anwendung.
+- **Unterstützung für Speculative Decoding:** **MTP** (einschließlich integriertem MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** und **n-gram**
+- **Interface-Vorlagen:** Wechseln Sie sofort zwischen den Designs Default, Minimalist und Modern, ohne dass sich die Seitenfunktionalität ändert.
+- **Safety Guard für Antworten:** Erkennt verdächtige Befehls-/Tag-Muster in Modellantworten, blockiert markierte Antworten und lässt registrierte In-App-MCP-Tools/den Update-Flow zu. Der rote Schalter **Thr. Det.** auf der Startseite ist standardmäßig aktiviert und wird pro Modell gespeichert, wenn ein Request gesendet wird. Sein Zustand gilt global für jeden Antwort-Workflow, der dieses Modell verwendet, einschließlich Chat, Benchmark-Erstellung, Benchmark-Läufen und anderer Funktionen; Seiten ohne den Schalter zeigen seinen Zustand mit einem Shield-Badge an. Siehe das [Chat-Handbuch](manual/chat.md#21-streaming-cache-gewichte-bedrohungserkennung-und-abbruch).
+- **Speichern/Export:** **.txt** als Klartext, **.md** als Markdown formatiert, **.rtf** und **.pdf** als Export für die gesamte Antwort
 
 ---
 
 ## Hauptfunktionen
 
-### Modellkonfiguration
+### Modell-Setup
 
-<img src="manual/setup/setup-models.jpg" width="50%" alt="Modellkonfigurations-Arbeitsbereich">
+<img src="manual/setup/setup-models.jpg" width="50%" alt="Modell-Setup-Arbeitsbereich">
 
-Verbinden Sie llama.cpp, vLLM, wichtige gehostete APIs oder einen benutzerdefinierten OpenAI-kompatiblen Endpunkt. Entdecken Sie Modellkataloge, schalten Sie Modelle einzeln ein und aus, prüfen Sie die Live-Erreichbarkeit und halten Sie gehostete API-Schlüssel ruhend verschlüsselt.
+Verbinden Sie llama.cpp, vLLM, die wichtigsten gehosteten APIs oder einen benutzerdefinierten OpenAI-kompatiblen Endpunkt. Rufen Sie Modellkataloge ab, schalten Sie Modelle einzeln ein und aus, prüfen Sie die Live-Erreichbarkeit und speichern Sie API-Keys gehosteter Anbieter verschlüsselt.
 
-**[Modellanbieter-Konfiguration und Fehlerbehebung →](manual/model-setup.md)**
+**[Modellanbieter-Setup und Fehlerbehebung →](manual/model-setup.md)**
 
 ### Chat-Arbeitsbereich
 
 <img src="./manual/chat/chat-main.jpg" width="50%" alt="Chat-Arbeitsbereich">
 
-Chatten Sie mit jedem aktivierten Modell unter Verwendung gespeicherter System-Prompts, Generierungssteuerungen, streamendem Markdown, Anhängen und Kontextmessung. Speichern, importieren und exportieren Sie Konversationen. Fehlgeschlagene Anfragen bleiben als diagnostische Antworten mit dem vollständigen Anfrage-Body sichtbar.
+Chatten Sie mit jedem aktivierten Modell mithilfe gespeicherter System-Prompts, Generierungssteuerung, Streaming-Markdown, Anhängen und Kontextmessung. Speichern, importieren und exportieren Sie Konversationen. Fehlgeschlagene Requests bleiben als diagnostische Antworten mit dem vollständigen Request-Body sichtbar.
 
 **[Chat, Anhänge, Kontext und gespeicherte Konversationen →](manual/chat.md)**
 
 ### Interface-Vorlagen
 
-Verwenden Sie den **Vorlagen**-Selektor in der Nähe des unteren Teils der linken Seitenleiste, um die Oberfläche sofort zu ändern. Die ausgewählte Vorlage wird für spätere Seiten und Browser-Sitzungen gespeichert.
+Verwenden Sie den **Template**-Selektor im unteren Bereich der linken Seitenleiste, um die Oberfläche sofort zu ändern. Die ausgewählte Vorlage wird für spätere Seiten und Browser-Sitzungen gespeichert.
 
-- **Standard** behält das ursprüngliche CairnMark-Design bei.
-- **Minimalistisch** bietet einen zurückhaltenden, hochkontrastreichen Arbeitsbereich.
-- **Modern** bietet einen dunklen, futuristischen Arbeitsbereich mit deutlich abgegrenzten Panels und Steuerungen.
+- **Default** behält das ursprüngliche CairnMark-Design bei.
+- **Minimalist** bietet einen zurückhaltenden, hochkontrastreichen Arbeitsbereich.
+- **Modern** bietet einen dunklen, futuristischen Arbeitsbereich mit deutlich abgegrenzten Panels und Bedienelementen.
 
-Vorlagen verwenden dieselben Seiten, Steuerungen, HTML und JavaScript. Nur die passenden CSS-Dateien werden aus dem ausgewählten Vorlagenverzeichnis geladen, sodass alle Anwendungsfunktionen und Element-Bezeichner über alle Designs hinweg konsistent bleiben.
+Vorlagen verwenden dieselben Seiten und Bedienelemente sowie dasselbe HTML und JavaScript. Es werden nur die passenden CSS-Dateien aus dem ausgewählten Vorlagenverzeichnis geladen, sodass alle Anwendungsfunktionen und Element-Identifikatoren über die Designs hinweg konsistent bleiben.
 
 ### MCP-Tools
 
 <img src="manual/tools/tool-setting.jpg" width="50%" alt="MCP-Tool-Einstellung">
 
-Globale, Service- und Subtool-Schalter begrenzen, was das Modell aufrufen kann. Ausführungslimits, Tool-Nutzungsrichtlinie und Webseitenvorschau-Einstellungen werden lokal gespeichert. Jede Antwort zeigt, welche Tools sie verwendet hat.
+Globale, Service- und Subtool-Schalter begrenzen, was das Modell aufrufen kann. Ausführungslimits, Tool-Use-Policy und Webseitenvorschau-Einstellungen werden lokal gespeichert. Jede Antwort zeigt, welche Tools sie verwendet hat.
 
-- **[MCP-Tool-Verwaltung](manual/mcp-tools.md)**
-- **[Lokale SearXNG-Einrichtung und direkte Tests](manual/tool-setup.md)**
-- **[Wetter, Aktien, AntV Chart, LibreOffice](manual/mcp-tools-examples.md)**
+- **[MCP-Tool-Handhabung](manual/mcp-tools.md)**
+- **[Lokales SearXNG-Setup und direkte Tests](manual/tool-setup.md)**
+- **[Weather, Stock, AntV Chart, LibreOffice](manual/mcp-tools-examples.md)**
 - **[Wikipedia- und Yahoo-Finance-Beispiele](manual/mcp-tools-examples-2.md)**
-- **[Offizielles Time MCP-Beispiel](manual/mcp-tools-examples-3.md)**
+- **[Offizielles Time-MCP-Beispiel](manual/mcp-tools-examples-3.md)**
 - **[MinerU MCP-Installation und Tests](manual/mcp-tools-examples-mineru.md)**
 - **[ComfyUI MCP-Einstellungen und Verwendung](manual/mcp-tools-examples-comfyui.md)**
-- **[OS-Info MCP-Einstellungen und Verwendung](manual/mcp-tools-examples-os.md)**
+- **[OS-Info-MCP-Einstellungen und Verwendung](manual/mcp-tools-examples-os.md)**
 - **[ffmpeg MCP-Einstellungen und Verwendung](manual/mcp-tools-example-ffmpeg.md)**
-- **[LanguageTool MCP-Installation und Einrichtung](manual/mcp-tools-examples-languagetool.md)**
+- **[LanguageTool MCP-Installation und -Setup](manual/mcp-tools-examples-languagetool.md)**
 
-### Benchmark-Erstellung und -Überprüfung
+### Benchmark-Erstellung und -Prüfung
 
 <img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark-Ersteller">
 
-Generieren Sie Benchmark-JSON aus Themen und benutzerdefinierten Prompts, organisieren Sie Dateien nach Kategorie und Schwierigkeit, bearbeiten Sie Metadaten und führen Sie jede Anfrage gegen ein aktiviertes Modell aus.
+Erzeugen Sie Benchmark-JSON aus Themen und benutzerdefinierten Prompts, organisieren Sie Dateien nach Kategorie und Schwierigkeit, bearbeiten Sie Metadaten und führen Sie jeden Request gegen ein aktiviertes Modell aus.
 
-**[Benchmark-Erstellung, Durchsuchen und Ausführung →](manual/benchmarks.md)**
+**[Benchmark-Erstellung, -Durchsicht und -Ausführung →](manual/benchmarks.md)**
 
-Evaluierung, Benchmark-Ergebnisverlauf und -Export, Konten und Multi-Benutzer-Hosting sind in dieser Vorschau nicht implementiert.
+Evaluation, Benchmark-Ergebnisverlauf und -Export, Konten und Multi-User-Hosting sind in dieser Vorschau nicht implementiert.
 
 ---
 
 ## Schnellstart
 
-Anforderungen: Python 3.14, ein lokaler Modellserver oder ein API-Schlüssel eines gehosteten Anbieters und FFmpeg im `PATH` für Audio- und Videokonvertierung.
+Anforderungen: Python 3.14, ein lokaler Modellserver oder ein API-Key eines gehosteten Anbieters sowie FFmpeg im `PATH` für Audio- und Videokonvertierung.
 
 **Windows 11**
 
@@ -135,43 +137,43 @@ python -m pip install -r requirements.txt
 ./run.sh
 ```
 
-Öffnen Sie [http://127.0.0.1:5000](http://127.0.0.1:5000). CairnMark bindet nur an `127.0.0.1`.
+Öffnen Sie [http://127.0.0.1:5000](http://127.0.0.1:5000). CairnMark bindet sich nur an `127.0.0.1`.
 
-**[Installation, Sicherungen, Fehlerbehebung und Entwicklung →](manual/getting-started.md)**
+**[Installation, Backups, Fehlerbehebung und Entwicklung →](manual/getting-started.md)**
 
-### Erster Arbeitsablauf
+### Erster Workflow
 
 1. Konfigurieren und aktivieren Sie einen Anbieter unter **Setup models**.
-2. Wählen Sie ein Modell auf **Home** aus und senden Sie eine Testnachricht.
-3. Optional: Generieren Sie einen Prompt-Satz unter **Create benchmark JSON** und führen Sie ihn von **Run benchmark** aus.
+2. Wählen Sie auf **Home** ein Modell aus und senden Sie eine Testnachricht.
+3. Optional: Erzeugen Sie einen Prompt-Satz unter **Create benchmark JSON** und führen Sie ihn über **Run benchmark** aus.
 
-Einstellungen, Chat-Verlauf und Benchmark-Dateien bleiben auf Ihrem Computer. Anfragen an gehostete Modelle folgen den Nutzungsbedingungen und der Datenschutzrichtlinie dieses Anbieters.
+Einstellungen, Chat-Verlauf und Benchmark-Dateien bleiben auf Ihrem Computer. Requests an gehostete Modelle folgen den Bedingungen und der Datenschutzrichtlinie dieses Anbieters.
 
 ---
 
 ## Version und Updates
 
-Die obere Leiste zeigt das Release-Label und die Version neben **Local workspace**. Das Git-Symbol öffnet das Repository. Versionen verwenden `Major.Minor.Patch`; die Patch-Nummer folgt den Git-Commits.
+Die obere Leiste zeigt das Release-Label und die Version neben **Local workspace** an. Das Git-Symbol öffnet das Repository. Versionen verwenden `Major.Minor.Patch`; die Patch-Nummer folgt den Git-Commits.
 
-Für Installationen, die mit `git clone` erstellt wurden, vergleicht CairnMark den lokalen `main`-Zweig einmal täglich mit dem öffentlichen Repository. Eine **Update**-Schaltfläche erscheint, wenn ein neuerer Commit existiert. Sie führt das Repository fast-forward aus und startet den Server über `run.bat` oder `run.sh` neu; ein mit `--dev` gestarteter Server startet im Entwicklungsmodus neu.
+Bei Installationen, die mit `git clone` erstellt wurden, vergleicht CairnMark den lokalen `main`-Branch einmal täglich mit dem öffentlichen Repository. Eine **Update**-Schaltfläche erscheint, wenn ein neuerer Commit existiert. Sie führt ein Fast-Forward des Repositorys durch und startet den Server über `run.bat` oder `run.sh` neu; ein mit `--dev` gestarteter Server startet im Entwicklungsmodus neu.
 
-Updates werden blockiert, wenn die Installation nicht auf `main` ist, verfolgte Dateien lokale Änderungen aufweisen oder die Installation kein Git-Clone ist. Update-Ausgabe und Neustartfehler werden in `instance/application-update.log` geschrieben.
+Updates werden blockiert, wenn die Installation nicht auf `main` ist, verfolgte Dateien lokale Änderungen aufweisen oder die Installation kein Git-Clone ist. Update-Ausgaben und Neustartfehler werden in `instance/application-update.log` geschrieben.
 
 ---
 
 ## Handbuch
 
-- [Installation, lokale Daten, Sicherungen und Entwicklung](manual/getting-started.md)
-- [Modellanbieter-Konfiguration](manual/model-setup.md)
+- [Installation, lokale Daten, Backups und Entwicklung](manual/getting-started.md)
+- [Modellanbieter-Setup](manual/model-setup.md)
 - [Chat-Arbeitsbereich](manual/chat.md)
-- [MCP-Tool-Verwaltung](manual/mcp-tools.md)
-- [MCP-Tool- und lokale SearXNG-Einrichtung](manual/tool-setup.md)
-- [Wetter-, Aktien-, AntV-Chart- und LibreOffice-Beispiele](manual/mcp-tools-examples.md)
+- [MCP-Tool-Handhabung](manual/mcp-tools.md)
+- [MCP-Tool- und lokales SearXNG-Setup](manual/tool-setup.md)
+- [Beispiele für Weather, Stock, AntV Chart, LibreOffice](manual/mcp-tools-examples.md)
 - [Wikipedia- und Yahoo-Finance-MCP-Beispiele](manual/mcp-tools-examples-2.md)
-- [Offizielles Time MCP-Beispiel](manual/mcp-tools-examples-3.md)
+- [Offizielles Time-MCP-Beispiel](manual/mcp-tools-examples-3.md)
 - [MinerU MCP-Installation und Tests](manual/mcp-tools-examples-mineru.md)
 - [ComfyUI MCP-Einstellungen und Verwendung](manual/mcp-tools-examples-comfyui.md)
-- [Benchmark-Arbeitsablauf](manual/benchmarks.md)
+- [Benchmark-Workflow](manual/benchmarks.md)
 
 ---
 
