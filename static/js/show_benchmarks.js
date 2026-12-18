@@ -17,6 +17,7 @@
     const chartTypeButtons = [...document.querySelectorAll("[data-chart-type]")];
     const chartMetricButtons = [...document.querySelectorAll("[data-chart-metric]")];
     const chartAggregationButtons = [...document.querySelectorAll("[data-chart-aggregation]")];
+    const speedWeightInput = document.querySelector("[data-speed-weight]");
     const chartStatus = document.querySelector("[data-chart-status]");
     const resultsBody = document.querySelector("[data-show-benchmark-body]");
     const chartContainer = document.querySelector("[data-chart-canvas-container]");
@@ -1307,6 +1308,9 @@
             task.append(taskNumber, taskCopy);
             tableRow.append(task);
 
+            const speedWeightFactor = (qualitySelected && speedSelected)
+                ? (getSpeedWeight() / 100)
+                : 1;
             const rowCellData = modelNames.map((model) => {
                 const answers = row.grouped.get(model) || [];
                 const scores = answers.map((answer) => Number(answer.score))
@@ -1317,7 +1321,21 @@
                 const responseTime = summarizeFancyValues(times);
                 const displayQuality = quality === null ? null : applyScoreBand(quality);
                 const displaySpeed = responseTime === null ? null : speedPercent(responseTime);
-                const primary = qualitySelected ? displayQuality : displaySpeed;
+                let primary = null;
+                if (qualitySelected && speedSelected) {
+                    if (Number.isFinite(displayQuality) && Number.isFinite(displaySpeed)) {
+                        primary = applyScoreBand(
+                            ((displayQuality * 1) + (displaySpeed * speedWeightFactor))
+                            / (1 + speedWeightFactor)
+                        );
+                    } else if (Number.isFinite(displayQuality)) {
+                        primary = displayQuality;
+                    } else if (Number.isFinite(displaySpeed)) {
+                        primary = displaySpeed;
+                    }
+                } else {
+                    primary = qualitySelected ? displayQuality : displaySpeed;
+                }
                 if (Number.isFinite(primary)) modelSummaries.get(model).push(primary);
                 return { answers, displayQuality, displaySpeed, primary, responseTime };
             });
@@ -1655,25 +1673,29 @@
         const fastestTime = responseTimes.length
             ? Math.min(...responseTimes.map((value) => effectiveTime(value)))
             : 1;
+        const speedWeightFactor = (qualitySelected && speedSelected)
+            ? (getSpeedWeight() / 100)
+            : 1;
         const speedPercent = (value) => (
             applyScoreBand(Math.round((fastestTime / effectiveTime(value)) * 10000) / 100)
         );
         const displayedModelAverages = modelNames.map((model) => {
-            const values = [];
+            let total = 0;
+            let weightSum = 0;
             scopeSeries.forEach((series) => {
                 const entry = series.entries.find((candidate) => candidate.model === model);
                 if (!entry) return;
                 if (qualitySelected && entry.quality !== null) {
-                    values.push(applyScoreBand(entry.quality));
+                    total += applyScoreBand(entry.quality);
+                    weightSum += 1;
                 }
                 if (speedSelected && entry.responseTime !== null) {
-                    values.push(speedPercent(entry.responseTime));
+                    total += speedPercent(entry.responseTime) * speedWeightFactor;
+                    weightSum += speedWeightFactor;
                 }
             });
-            return values.length
-                ? applyScoreBand(
-                    values.reduce((total, value) => total + value, 0) / values.length
-                )
+            return weightSum > 0
+                ? applyScoreBand(total / weightSum)
                 : null;
         });
         const availableModelAverages = displayedModelAverages.filter(Number.isFinite);
@@ -2337,6 +2359,26 @@
             button.disabled = active;
         });
     };
+    const getSpeedWeight = () => {
+        const raw = Number(speedWeightInput?.value);
+        if (!Number.isFinite(raw)) return 100;
+        const clamped = Math.max(0, Math.min(100, raw));
+        return Math.round(clamped / 5) * 5;
+    };
+
+    const syncSpeedWeightInput = () => {
+        if (!speedWeightInput) return;
+        speedWeightInput.value = String(getSpeedWeight());
+    };
+
+    speedWeightInput?.addEventListener("change", () => {
+        syncSpeedWeightInput();
+        renderChart();
+    });
+    speedWeightInput?.addEventListener("input", () => {
+        // Keep live typing flexible; apply on change/blur via rerender when valid step.
+    });
+
     const syncMetricButtons = () => {
         chartMetricButtons.forEach((button) => {
             const metric = button.dataset.chartMetric;

@@ -83,6 +83,10 @@
     border-left: 1px solid var(--line);
 }
 
+.benchmark-metric-types {
+    align-items: flex-start;
+}
+
 .benchmark-metric-type img,
 .benchmark-aggregation-type img {
     width: 38px;
@@ -984,4 +988,52 @@
 
 .benchmark-merged-difficulty-filter[hidden] {
     display: none !important;
+}
+
+.benchmark-speed-metric-control {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.benchmark-speed-weight {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.benchmark-speed-weight-input {
+    width: 56px;
+    min-width: 56px;
+    padding: 2px 4px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper-raised);
+    color: var(--ink);
+    font-size: 0.68rem;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.benchmark-speed-weight-input:focus {
+    outline: 2px solid color-mix(in srgb, var(--aqua) 55%, transparent);
+    outline-offset: 1px;
+}
+
+.benchmark-speed-weight-info {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--line-strong, var(--line));
+    border-radius: 50%;
+    color: var(--ink-soft);
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: help;
+    user-select: none;
+    flex: 0 0 auto;
 }

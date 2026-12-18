@@ -158,10 +158,16 @@
           <img src="{{ url_for('static', filename='icons/metric-quality.svg') }}" alt="" aria-hidden="true">
           <span>Quality</span>
         </button>
-        <button class="benchmark-chart-type benchmark-metric-type" type="button" data-chart-metric="speed" aria-pressed="false">
-          <img src="{{ url_for('static', filename='icons/metric-speed.svg') }}" alt="" aria-hidden="true">
-          <span>Speed</span>
-        </button>
+        <div class="benchmark-speed-metric-control">
+          <button class="benchmark-chart-type benchmark-metric-type" type="button" data-chart-metric="speed" aria-pressed="false">
+            <img src="{{ url_for('static', filename='icons/metric-speed.svg') }}" alt="" aria-hidden="true">
+            <span>Speed</span>
+          </button>
+          <div class="benchmark-speed-weight" title="Speed weight: controls how much relative speed contributes to combined scores. 100 = fastest model gets 100% speed (default). 50 = fastest gets 50%. 0 = speed contributes nothing.">
+            <input class="benchmark-speed-weight-input" type="number" min="0" max="100" step="5" value="100" name="speed_weight" data-speed-weight aria-label="Speed weight (0-100)">
+            <span class="benchmark-speed-weight-info" aria-hidden="true" tabindex="0">i</span>
+          </div>
+        </div>
       </div>
       <div class="benchmark-aggregation-types" role="group" aria-label="Choose average or median aggregation">
         <button class="benchmark-chart-type benchmark-aggregation-type is-active" type="button" data-chart-aggregation="average" aria-pressed="true" disabled>
