@@ -886,3 +886,91 @@
         padding-inline: 12px;
     }
 }
+
+.benchmark-file-shell {
+    position: relative;
+}
+
+.merge-benchmark-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    color: #8ea3af;
+    font-size: 0.72rem;
+    cursor: pointer;
+    user-select: none;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+}
+
+.merge-benchmark-control[hidden] {
+    display: none !important;
+}
+
+.merge-benchmark-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.merge-benchmark-switch {
+    position: relative;
+    width: 34px;
+    height: 18px;
+    border: 1px solid rgba(119, 196, 255, 0.28);
+    border-radius: 999px;
+    background: rgba(20, 34, 46, 0.7);
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+    flex: none;
+}
+
+.merge-benchmark-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #8ea3af;
+    transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.merge-benchmark-input:checked ~ .merge-benchmark-switch {
+    border-color: rgba(111, 214, 195, 0.5);
+    background: rgba(34, 87, 78, 0.7);
+}
+
+.merge-benchmark-input:checked ~ .merge-benchmark-switch::after {
+    transform: translateX(16px);
+    background: #8cf0d5;
+}
+
+.merge-benchmark-input:focus-visible ~ .merge-benchmark-switch {
+    outline: 2px solid rgba(111, 214, 195, 0.7);
+    outline-offset: 2px;
+}
+
+.merge-benchmark-label {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.evaluate-benchmark-button.is-merge-selected {
+    background: #111;
+    border-color: #111;
+    color: #fff;
+}
+
+.evaluate-benchmark-button.is-merge-selected:hover,
+.evaluate-benchmark-button.is-merge-selected:focus-visible {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+}

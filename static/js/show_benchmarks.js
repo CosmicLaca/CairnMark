@@ -2051,6 +2051,50 @@
         }
     };
 
+    const syncMergeControls = () => {
+        const activePanel = activeButton?.closest("[data-category-panel]") || null;
+        showButtons.forEach((button) => {
+            const shell = button.closest(".benchmark-file-shell");
+            if (!shell) return;
+            let control = shell.querySelector("[data-merge-control]");
+            if (!control) {
+                control = document.createElement("label");
+                control.className = "merge-benchmark-control";
+                control.dataset.mergeControl = "";
+                control.hidden = true;
+
+                const input = document.createElement("input");
+                input.type = "checkbox";
+                input.className = "merge-benchmark-input";
+                input.checked = false;
+                input.dataset.mergeBenchmark = button.dataset.filename || "";
+                input.setAttribute("aria-label", `Merge ${button.dataset.filename || "benchmark"}`);
+                input.addEventListener("change", () => {
+                    button.classList.toggle("is-merge-selected", input.checked);
+                });
+
+                const text = document.createElement("span");
+                text.className = "merge-benchmark-label";
+                text.textContent = "Merge";
+
+                const track = document.createElement("span");
+                track.className = "merge-benchmark-switch";
+                track.setAttribute("aria-hidden", "true");
+
+                control.append(input, text, track);
+                shell.insertBefore(control, button);
+            }
+            const input = control.querySelector("[data-merge-benchmark]");
+            const samePanel = activePanel && button.closest("[data-category-panel]") === activePanel;
+            const isOther = activeButton && button !== activeButton && samePanel;
+            control.hidden = !isOther;
+            if (!isOther && input) {
+                input.checked = false;
+                button.classList.remove("is-merge-selected");
+            }
+        });
+    };
+
     const closeResults = (restoreFocus = false) => {
         activeRequest?.abort();
         activeRequest = null;
@@ -2077,6 +2121,7 @@
         }
         activeButton = null;
         if (results) results.hidden = true;
+        syncMergeControls();
     };
 
     const applyDifficultyFilter = (panel, selectedButton) => {
@@ -2162,6 +2207,7 @@
             if (results) results.hidden = false;
             if (resultsFilename) resultsFilename.textContent = button.dataset.filename;
             updateResultContext(button);
+            syncMergeControls();
             results?.scrollIntoView({ behavior: "smooth", block: "start" });
             void loadBenchmarkResults(button);
         });
