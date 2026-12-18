@@ -1132,6 +1132,11 @@ class ProviderSdkClient:
                     api_key, model, messages, parameters, timeout, attachments=attachments
                 )
         except SDK_ERRORS as error:
+            if isinstance(error, openai.APITimeoutError):
+                limit = f" after {int(timeout)}s" if isinstance(timeout, (int, float)) and timeout > 0 else ""
+                raise ProviderValidationError(
+                    f"{spec.display_name} model request timed out{limit}"
+                ) from error
             status = self._error_status(error)
             suffix = self._status_suffix(status)
             raise ProviderValidationError(
