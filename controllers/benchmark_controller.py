@@ -209,6 +209,7 @@ class BenchmarkController:
                 **self._validate_generation_parameters(data),
                 "randomize_seed": bool(data.get("randomize_seed", False)),
                 "create_log": bool(data.get("create_log", False)),
+                "model": str(data.get("model") or "").strip(),
             }
             saved = self.settings.save(saved)
         except ValueError as error:

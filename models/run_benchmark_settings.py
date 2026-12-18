@@ -12,6 +12,7 @@ RUN_BENCHMARK_DEFAULTS = {
     "min_p": 0.05,
     "randomize_seed": False,
     "create_log": False,
+    "model": "",
 }
 _NUMERIC_FIELDS = {
     "temperature": float,
@@ -31,6 +32,7 @@ CREATE TABLE IF NOT EXISTS run_benchmark_settings (
     min_p REAL,
     randomize_seed INTEGER NOT NULL DEFAULT 0,
     create_log INTEGER NOT NULL DEFAULT 0,
+    model TEXT NOT NULL DEFAULT '',
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 """
@@ -39,6 +41,11 @@ STORE = SQLiteStore(
     "DATABASE_PATH",
     default_path=PROJECT_ROOT / "instance" / "cairnmark.db",
     schema=SCHEMA,
+    columns={
+        "run_benchmark_settings": {
+            "model": "TEXT NOT NULL DEFAULT ''",
+        }
+    },
 )
 
 
@@ -55,7 +62,7 @@ class RunBenchmarkSettingsRepository:
         row = self.store.fetch(
             """
             SELECT temperature, top_p, top_k, seed, min_p,
-                   randomize_seed, create_log
+                   randomize_seed, create_log, model
             FROM run_benchmark_settings WHERE id = 1
             """,
             one=True,
@@ -70,6 +77,7 @@ class RunBenchmarkSettingsRepository:
             "min_p": row[4],
             "randomize_seed": bool(row[5]),
             "create_log": bool(row[6]),
+            "model": str(row[7] or ""),
         }
 
     def save(self, values):
@@ -86,12 +94,13 @@ class RunBenchmarkSettingsRepository:
                 raise ValueError(f"{label} is invalid.") from error
         saved["randomize_seed"] = bool(values.get("randomize_seed", False))
         saved["create_log"] = bool(values.get("create_log", False))
+        saved["model"] = str(values.get("model") or "").strip()
         self.store.execute(
             """
             INSERT INTO run_benchmark_settings (
                 id, temperature, top_p, top_k, seed, min_p,
-                randomize_seed, create_log
-            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?)
+                randomize_seed, create_log, model
+            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 temperature = excluded.temperature,
                 top_p = excluded.top_p,
@@ -100,6 +109,7 @@ class RunBenchmarkSettingsRepository:
                 min_p = excluded.min_p,
                 randomize_seed = excluded.randomize_seed,
                 create_log = excluded.create_log,
+                model = excluded.model,
                 updated_at = CURRENT_TIMESTAMP
             """,
             (
@@ -110,6 +120,7 @@ class RunBenchmarkSettingsRepository:
                 saved["min_p"],
                 int(saved["randomize_seed"]),
                 int(saved["create_log"]),
+                saved["model"],
             ),
         )
         return saved

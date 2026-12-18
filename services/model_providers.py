@@ -3681,7 +3681,7 @@ class ModelProviderService:
         min_p=None,
         seed=None,
         extra_parameters=None,
-        timeout=300,
+        timeout=600,
     ):
         """Run one stateless, tool-free benchmark request with page settings."""
         messages = self._stateless_prompt_messages(system_prompt, user_prompt)

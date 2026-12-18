@@ -1187,6 +1187,10 @@
         const systemPrompt = systemPromptTextarea?.value || "";
         const generationSettings =
             window.CairnmarkRunBenchmarkSetup?.requestValues?.() || {};
+        try {
+            await window.CairnmarkRunBenchmarkSetup?.save?.();
+        } catch (_error) {
+        }
         const runController = new AbortController();
         if (
             processCoordinator

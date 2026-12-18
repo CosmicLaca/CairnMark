@@ -26,5 +26,6 @@
         savedMessage: "Benchmark setup saved.",
         stateClasses: true,
         randomizeForRequest: true,
+        includeModel: true,
     });
 })();
