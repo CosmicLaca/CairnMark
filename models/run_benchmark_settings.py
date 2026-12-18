@@ -13,6 +13,9 @@ RUN_BENCHMARK_DEFAULTS = {
     "randomize_seed": False,
     "create_log": False,
     "model": "",
+    "use_lora": False,
+    "tool_scope": [],
+    "tool_scope_saved": False,
 }
 _NUMERIC_FIELDS = {
     "temperature": float,
@@ -33,6 +36,9 @@ CREATE TABLE IF NOT EXISTS run_benchmark_settings (
     randomize_seed INTEGER NOT NULL DEFAULT 0,
     create_log INTEGER NOT NULL DEFAULT 0,
     model TEXT NOT NULL DEFAULT '',
+    use_lora INTEGER NOT NULL DEFAULT 0,
+    tool_scope TEXT NOT NULL DEFAULT '[]',
+    tool_scope_saved INTEGER NOT NULL DEFAULT 0,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 """
@@ -44,6 +50,9 @@ STORE = SQLiteStore(
     columns={
         "run_benchmark_settings": {
             "model": "TEXT NOT NULL DEFAULT ''",
+            "use_lora": "INTEGER NOT NULL DEFAULT 0",
+            "tool_scope": "TEXT NOT NULL DEFAULT '[]'",
+            "tool_scope_saved": "INTEGER NOT NULL DEFAULT 0",
         }
     },
 )
@@ -62,13 +71,21 @@ class RunBenchmarkSettingsRepository:
         row = self.store.fetch(
             """
             SELECT temperature, top_p, top_k, seed, min_p,
-                   randomize_seed, create_log, model
+                   randomize_seed, create_log, model,
+                   use_lora, tool_scope, tool_scope_saved
             FROM run_benchmark_settings WHERE id = 1
             """,
             one=True,
         )
         if not row:
             return dict(RUN_BENCHMARK_DEFAULTS)
+        import json
+        try:
+            tool_scope = json.loads(row[9] or "[]")
+            if not isinstance(tool_scope, list):
+                tool_scope = []
+        except Exception:
+            tool_scope = []
         return {
             "temperature": row[0],
             "top_p": row[1],
@@ -78,6 +95,9 @@ class RunBenchmarkSettingsRepository:
             "randomize_seed": bool(row[5]),
             "create_log": bool(row[6]),
             "model": str(row[7] or ""),
+            "use_lora": bool(row[8]),
+            "tool_scope": [str(v) for v in tool_scope],
+            "tool_scope_saved": bool(row[10]),
         }
 
     def save(self, values):
@@ -95,12 +115,20 @@ class RunBenchmarkSettingsRepository:
         saved["randomize_seed"] = bool(values.get("randomize_seed", False))
         saved["create_log"] = bool(values.get("create_log", False))
         saved["model"] = str(values.get("model") or "").strip()
+        saved["use_lora"] = bool(values.get("use_lora", False))
+        raw_tool_scope = values.get("tool_scope", [])
+        if isinstance(raw_tool_scope, list):
+            saved["tool_scope"] = [str(v) for v in raw_tool_scope if str(v).strip()]
+        else:
+            saved["tool_scope"] = []
+        saved["tool_scope_saved"] = bool(values.get("tool_scope_saved", False)) or bool(saved["tool_scope"]) or ("tool_scope" in values)
+        import json
         self.store.execute(
             """
             INSERT INTO run_benchmark_settings (
                 id, temperature, top_p, top_k, seed, min_p,
-                randomize_seed, create_log, model
-            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
+                randomize_seed, create_log, model, use_lora, tool_scope, tool_scope_saved
+            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 temperature = excluded.temperature,
                 top_p = excluded.top_p,
@@ -110,6 +138,9 @@ class RunBenchmarkSettingsRepository:
                 randomize_seed = excluded.randomize_seed,
                 create_log = excluded.create_log,
                 model = excluded.model,
+                use_lora = excluded.use_lora,
+                tool_scope = excluded.tool_scope,
+                tool_scope_saved = excluded.tool_scope_saved,
                 updated_at = CURRENT_TIMESTAMP
             """,
             (
@@ -121,6 +152,9 @@ class RunBenchmarkSettingsRepository:
                 int(saved["randomize_seed"]),
                 int(saved["create_log"]),
                 saved["model"],
+                int(saved["use_lora"]),
+                json.dumps(saved["tool_scope"]),
+                int(saved["tool_scope_saved"]),
             ),
         )
         return saved

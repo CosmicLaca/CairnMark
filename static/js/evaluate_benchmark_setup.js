@@ -3,6 +3,20 @@
 
     const api = window.CairnmarkApi;
     const processCoordinator = window.CairnmarkBenchmarkProcess;
+    const modelSelect = document.querySelector("#evaluate-benchmark-model");
+    const quickSetup = window.CairnmarkModelQuickSetup?.init({
+        modelSelect,
+        loraControl: document.querySelector("[data-evaluate-lora-control]"),
+        useLora: document.querySelector("[data-evaluate-use-lora]"),
+        loraIndicator: document.querySelector("[data-evaluate-lora-indicator]"),
+        toolControl: document.querySelector("[data-evaluate-tool-control]"),
+        toolCapability: document.querySelector("[data-evaluate-tool-capability]"),
+        toolScopeToggle: document.querySelector("[data-evaluate-tool-scope-toggle]"),
+        toolScopeAccordion: document.querySelector("[data-evaluate-tool-scope-accordion]"),
+        toolSubserviceDropdown: document.querySelector("[data-evaluate-tool-subservice-dropdown]"),
+        extrasDivider: document.querySelector("[data-evaluate-extras-divider]"),
+    });
+    void quickSetup?.refresh?.();
     const setup = window.CairnmarkBenchmarkSetupFactory.create({
         model: "#evaluate-benchmark-model",
         fields: {
@@ -33,6 +47,11 @@
         saveUrl: "/evaluate_benchmark/settings",
         savedMessage: "Evaluation setup saved.",
         stateClasses: true,
+        extraValues: () => ({
+            use_lora: quickSetup?.getUseLora?.() === true,
+            tool_scope: (quickSetup?.modelSupportsTools?.() ? (quickSetup?.selectedToolScopeKeys?.() || []) : []),
+            tool_scope_saved: true,
+        }),
     });
 
     const evaluateButton = document.querySelector("[data-evaluate-benchmark-run]");

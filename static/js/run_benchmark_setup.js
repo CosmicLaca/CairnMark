@@ -1,6 +1,21 @@
 (() => {
     "use strict";
 
+    const modelSelect = document.querySelector("#create-benchmark-model");
+    const quickSetup = window.CairnmarkModelQuickSetup?.init({
+        modelSelect,
+        loraControl: document.querySelector("[data-run-lora-control]"),
+        useLora: document.querySelector("[data-run-use-lora]"),
+        loraIndicator: document.querySelector("[data-run-lora-indicator]"),
+        toolControl: document.querySelector("[data-run-tool-control]"),
+        toolCapability: document.querySelector("[data-run-tool-capability]"),
+        toolScopeToggle: document.querySelector("[data-run-tool-scope-toggle]"),
+        toolScopeAccordion: document.querySelector("[data-run-tool-scope-accordion]"),
+        toolSubserviceDropdown: document.querySelector("[data-run-tool-subservice-dropdown]"),
+        extrasDivider: document.querySelector("[data-run-extras-divider]"),
+    });
+    void quickSetup?.refresh?.();
+
     window.CairnmarkRunBenchmarkSetup = window.CairnmarkBenchmarkSetupFactory.create({
         model: "#create-benchmark-model",
         fields: {
@@ -27,5 +42,10 @@
         stateClasses: true,
         randomizeForRequest: true,
         includeModel: true,
+        extraValues: () => ({
+            use_lora: quickSetup?.getUseLora?.() === true,
+            tool_scope: (quickSetup?.modelSupportsTools?.() ? (quickSetup?.selectedToolScopeKeys?.() || []) : []),
+            tool_scope_saved: true,
+        }),
     });
 })();
