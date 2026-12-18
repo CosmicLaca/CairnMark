@@ -221,6 +221,11 @@
           <button class="benchmark-chart-scope-button benchmark-score-band-button{% if loop.first %} is-active{% endif %}" type="button" data-score-band="{{ band }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"{% if loop.first %} disabled{% endif %}>{{ label }}</button>
         {% endfor %}
       </div>
+      <div class="benchmark-merged-difficulty-filter" data-merged-difficulty-filter hidden>
+        <span class="benchmark-filter-divider" aria-hidden="true"></span>
+        <span class="benchmark-chart-scope-label">Difficulty</span>
+        <div class="benchmark-chart-scope-options" data-merged-difficulty-options role="group" aria-label="Filter merged results by difficulty"></div>
+      </div>
     </div>
   </div>
   <div class="benchmark-model-legend" data-model-legend hidden>

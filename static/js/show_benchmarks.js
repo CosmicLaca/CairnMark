@@ -41,6 +41,8 @@
     );
     const scoreBanding = document.querySelector("[data-score-banding]");
     const scoreBandButtons = [...document.querySelectorAll("[data-score-band]")];
+    const mergedDifficultyFilter = document.querySelector("[data-merged-difficulty-filter]");
+    const mergedDifficultyOptions = document.querySelector("[data-merged-difficulty-options]");
     const modelLegend = document.querySelector("[data-model-legend]");
     const modelLegendItems = document.querySelector("[data-model-legend-items]");
     const fancyTooltip = document.createElement("div");
@@ -55,8 +57,11 @@
     let activeChart = null;
     let activeChartConfig = null;
     let currentContent = null;
+    let currentContentEntries = [];
     let currentCategory = "";
     let currentModelMetrics = [];
+    let availableMergedDifficulties = [];
+    const selectedMergedDifficulties = new Set();
     let modelColorAssignments = new Map();
     let scopeToneAssignments = new Map();
     let scopeToneCount = 1;
@@ -306,10 +311,25 @@
         return available;
     };
 
+    const activeContentEntries = () => {
+        if (Array.isArray(currentContentEntries) && currentContentEntries.length) {
+            const filterActive = availableMergedDifficulties.length > 1
+                && selectedMergedDifficulties.size > 0
+                && selectedMergedDifficulties.size < availableMergedDifficulties.length;
+            return filterActive
+                ? currentContentEntries.filter((entry) => selectedMergedDifficulties.has(entry.difficulty))
+                : currentContentEntries;
+        }
+        if (!Array.isArray(currentContent)) return [];
+        return currentContent.map((section) => ({ difficulty: "", section }));
+    };
+
     const collectModelMetrics = (content, topicFilter = null) => {
         const models = new Map();
-        if (!Array.isArray(content)) return [];
-        content.forEach((section) => {
+        const entries = content === currentContent ? activeContentEntries()
+            : (Array.isArray(content) ? content.map((section) => ({ difficulty: "", section })) : []);
+        if (!entries.length) return [];
+        entries.forEach(({ section }) => {
             if (!section || typeof section !== "object") return;
             Object.entries(section).forEach(([topicName, topic]) => {
                 if (topicFilter !== null && topicName !== topicFilter) return;
@@ -1144,9 +1164,11 @@
 
     const collectFancyTableRows = (content, modelNames) => {
         const rows = [];
-        if (!Array.isArray(content)) return rows;
+        const entries = content === currentContent ? activeContentEntries()
+            : (Array.isArray(content) ? content.map((section) => ({ difficulty: "", section })) : []);
+        if (!entries.length) return rows;
         const allTopics = selectedScopes.has(summaryScope);
-        content.forEach((section) => {
+        entries.forEach(({ section }) => {
             if (!section || typeof section !== "object") return;
             Object.entries(section).forEach(([topicName, topic]) => {
                 if (!allTopics && !selectedScopes.has(topicName)) return;
@@ -2002,11 +2024,83 @@
         if (chartExportFooter) chartExportFooter.hidden = false;
     };
 
+    const difficultyDisplayOrder = ["easy", "medium", "hard", "very hard", "expert"];
+
+    const sortDifficulties = (values) => [...values].sort((left, right) => {
+        const leftIndex = difficultyDisplayOrder.indexOf(String(left).toLowerCase());
+        const rightIndex = difficultyDisplayOrder.indexOf(String(right).toLowerCase());
+        if (leftIndex !== -1 || rightIndex !== -1) {
+            return (leftIndex === -1 ? 999 : leftIndex) - (rightIndex === -1 ? 999 : rightIndex);
+        }
+        return String(left).localeCompare(String(right));
+    });
+
+    const syncMergedDifficultyButtons = () => {
+        mergedDifficultyOptions?.querySelectorAll("[data-merged-difficulty]").forEach((button) => {
+            const active = selectedMergedDifficulties.has(button.dataset.mergedDifficulty);
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", String(active));
+            button.disabled = active && selectedMergedDifficulties.size === 1;
+        });
+    };
+
+    const renderMergedDifficultyButtons = () => {
+        if (!mergedDifficultyOptions) return;
+        mergedDifficultyOptions.replaceChildren();
+        availableMergedDifficulties.forEach((difficulty) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "benchmark-chart-scope-button is-active";
+            button.dataset.mergedDifficulty = difficulty;
+            button.setAttribute("aria-pressed", "true");
+            button.textContent = difficulty;
+            button.addEventListener("click", (event) => {
+                if (!updateSelection(selectedMergedDifficulties, difficulty, event.ctrlKey)) return;
+                syncMergedDifficultyButtons();
+                currentModelMetrics = collectModelMetrics(currentContent);
+                assignModelColors(currentModelMetrics);
+                renderChart();
+            });
+            mergedDifficultyOptions.append(button);
+        });
+        syncMergedDifficultyButtons();
+    };
+
+    const resetMergedDifficultyFilter = (difficulties = [], mergeMode = false) => {
+        availableMergedDifficulties = sortDifficulties(
+            [...new Set(difficulties.map((value) => String(value || "").trim()).filter(Boolean))]
+        );
+        selectedMergedDifficulties.clear();
+        availableMergedDifficulties.forEach((difficulty) => selectedMergedDifficulties.add(difficulty));
+        const show = mergeMode && availableMergedDifficulties.length > 1;
+        if (mergedDifficultyFilter) mergedDifficultyFilter.hidden = !show;
+        renderMergedDifficultyButtons();
+    };
+
+    const syncMergedDifficultyFilter = (mergeButtons) => {
+        const mergeMode = mergeButtons.length > 0;
+        const difficulties = [activeButton, ...mergeButtons]
+            .map((button) => button?.closest("[data-benchmark-file]")?.dataset.difficulty || "");
+        resetMergedDifficultyFilter(difficulties, mergeMode);
+    };
+
+    const selectedMergeButtons = () => {
+        const activePanel = activeButton?.closest("[data-category-panel]") || null;
+        if (!activeButton || !activePanel) return [];
+        return showButtons.filter((button) => {
+            if (button === activeButton) return false;
+            if (button.closest("[data-category-panel]") !== activePanel) return false;
+            const input = button.closest(".benchmark-file-shell")?.querySelector("[data-merge-benchmark]");
+            return input?.checked === true;
+        });
+    };
+
     const loadBenchmarkResults = async (button) => {
         activeRequest?.abort();
         const requestController = new AbortController();
         activeRequest = requestController;
         currentContent = null;
+        currentContentEntries = [];
         currentCategory = button.dataset.category || "Benchmark";
         currentModelMetrics = [];
         selectedScopes.clear();
@@ -2014,6 +2108,7 @@
         resetAnswerTypes();
         resetEvaluationStatuses();
         resetScoringMethods();
+        resetMergedDifficultyFilter([], false);
         if (chartScope) chartScope.hidden = true;
         if (answerTypeFilter) answerTypeFilter.hidden = true;
         if (scoreBanding) scoreBanding.hidden = true;
@@ -2023,17 +2118,31 @@
         destroyChart();
         showChartStatus("Reading scored benchmark data…");
         try {
-            const payload = await api.request(button.dataset.contentUrl, {
-                headers: { Accept: "application/json" },
-                signal: requestController.signal,
+            const mergeButtons = selectedMergeButtons();
+            const sourceButtons = [button, ...mergeButtons];
+            const payloads = await Promise.all(sourceButtons.map((sourceButton) => (
+                api.request(sourceButton.dataset.contentUrl, {
+                    headers: { Accept: "application/json" },
+                    signal: requestController.signal,
+                })
+            )));
+            const mergedEntries = [];
+            payloads.forEach((payload, index) => {
+                const difficulty = sourceButtons[index]?.closest("[data-benchmark-file]")?.dataset.difficulty || "";
+                const sections = Array.isArray(payload?.content) ? payload.content : [];
+                sections.forEach((section) => {
+                    mergedEntries.push({ difficulty, section });
+                });
             });
-            currentContent = payload.content;
+            currentContentEntries = mergedEntries;
+            currentContent = mergedEntries.map((entry) => entry.section);
             renderScopeOptions(currentCategory, collectTopics(currentContent));
             resetAnswerTypes(collectAvailableAnswerTypes(currentContent));
             resetEvaluationStatuses(
                 collectAvailableEvaluationStatuses(currentContent)
             );
             resetScoringMethods(collectAvailableScoringMethods(currentContent));
+            syncMergedDifficultyFilter(mergeButtons);
             if (answerTypeFilter) answerTypeFilter.hidden = false;
             if (scoreBanding) scoreBanding.hidden = false;
             currentModelMetrics = collectModelMetrics(currentContent);
@@ -2049,6 +2158,10 @@
         } finally {
             if (activeRequest === requestController) activeRequest = null;
         }
+    };
+
+    let refreshBenchmarkResults = async () => {
+        if (activeButton) await loadBenchmarkResults(activeButton);
     };
 
     const syncMergeControls = () => {
@@ -2071,6 +2184,7 @@
                 input.setAttribute("aria-label", `Merge ${button.dataset.filename || "benchmark"}`);
                 input.addEventListener("change", () => {
                     button.classList.toggle("is-merge-selected", input.checked);
+                    void refreshBenchmarkResults();
                 });
 
                 const text = document.createElement("span");
@@ -2099,6 +2213,7 @@
         activeRequest?.abort();
         activeRequest = null;
         currentContent = null;
+        currentContentEntries = [];
         currentCategory = "";
         currentModelMetrics = [];
         modelColorAssignments = new Map();
@@ -2109,6 +2224,7 @@
         resetAnswerTypes();
         resetEvaluationStatuses();
         resetScoringMethods();
+        resetMergedDifficultyFilter([], false);
         if (chartScope) chartScope.hidden = true;
         if (answerTypeFilter) answerTypeFilter.hidden = true;
         if (scoreBanding) scoreBanding.hidden = true;

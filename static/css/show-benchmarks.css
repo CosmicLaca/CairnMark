@@ -974,3 +974,14 @@
     border-color: #000;
     color: #fff;
 }
+.benchmark-merged-difficulty-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: 4px;
+    flex-wrap: wrap;
+}
+
+.benchmark-merged-difficulty-filter[hidden] {
+    display: none !important;
+}
