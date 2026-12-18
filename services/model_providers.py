@@ -3668,6 +3668,20 @@ class ModelProviderService:
             use_saved_lora=use_saved_lora,
         )
 
+    @staticmethod
+    def _token_count(usage, *keys):
+        if not isinstance(usage, dict):
+            return None
+        for key in keys:
+            value = usage.get(key)
+            if isinstance(value, bool) or value is None:
+                continue
+            if isinstance(value, int):
+                return value
+            if isinstance(value, float) and value.is_integer():
+                return int(value)
+        return None
+
     def benchmark_run_completion(
         self,
         provider,
@@ -3685,7 +3699,7 @@ class ModelProviderService:
     ):
         """Run one stateless, tool-free benchmark request with page settings."""
         messages = self._stateless_prompt_messages(system_prompt, user_prompt)
-        content, _usage = self.chat_completion_with_params(
+        content, usage = self.chat_completion_with_params(
             provider,
             model,
             messages,
@@ -3697,7 +3711,7 @@ class ModelProviderService:
             extra_parameters=extra_parameters,
             timeout=timeout,
         )
-        return content
+        return content, usage
 
     @staticmethod
     def _sampling_parameters(

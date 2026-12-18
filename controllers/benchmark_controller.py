@@ -575,7 +575,7 @@ class BenchmarkController:
 
         started = time.monotonic()
         try:
-            content = self.service.benchmark_run_completion(
+            content, usage = self.service.benchmark_run_completion(
                 provider,
                 model,
                 prompt,
@@ -604,10 +604,20 @@ class BenchmarkController:
             return jsonify({"error": str(error)}), 502
         elapsed = int(round(time.monotonic() - started))
 
+        from services.model_providers import ModelProviderService
+
+        input_tokens = ModelProviderService._token_count(
+            usage, "prompt_tokens", "input_tokens", "prompt_eval_count"
+        )
+        output_tokens = ModelProviderService._token_count(
+            usage, "completion_tokens", "output_tokens", "eval_count"
+        )
         return jsonify(
             {
                 "response": content,
                 "time": elapsed,
+                "input_tokens": input_tokens,
+                "output_tokens": output_tokens,
             }
         )
 

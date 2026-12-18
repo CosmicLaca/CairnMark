@@ -731,6 +731,85 @@
         };
     };
 
+    const speedWeightMarkerPlugin = {
+        id: "cairnmarkSpeedWeightMarker",
+        afterDatasetsDraw(chart) {
+            const marker = chart.$speedWeightMarker;
+            if (!marker || !marker.visible) return;
+            const weight = Math.max(0, Math.min(100, Number(marker.weight)));
+            if (!Number.isFinite(weight) || weight >= 100) return;
+            const ratio = weight / 100;
+            const ctx = chart.ctx;
+            const area = chart.chartArea;
+            if (!area) return;
+            chart.data.datasets.forEach((dataset, datasetIndex) => {
+                if (dataset.metric !== "speed") return;
+                const meta = chart.getDatasetMeta(datasetIndex);
+                if (!meta || meta.hidden || meta.type !== "bar") return;
+                meta.data.forEach((element) => {
+                    if (!element || element.skip) return;
+                    const props = element.getProps(["x", "y", "base", "width", "height"], true);
+                    const horizontal = chart.options.indexAxis === "y";
+                    ctx.save();
+                    // Darken the weighted (counted) portion below/left of the marker.
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.13)";
+                    if (horizontal) {
+                        const x = props.base + ((props.x - props.base) * ratio);
+                        const yTop = props.y - (props.height / 2);
+                        const yBottom = props.y + (props.height / 2);
+                        const left = Math.min(props.base, x);
+                        const right = Math.max(props.base, x);
+                        ctx.fillRect(left, yTop, right - left, yBottom - yTop);
+                    } else {
+                        const y = props.base + ((props.y - props.base) * ratio);
+                        const xLeft = props.x - (props.width / 2);
+                        const xRight = props.x + (props.width / 2);
+                        const top = Math.min(props.base, y);
+                        const bottom = Math.max(props.base, y);
+                        ctx.fillRect(xLeft, top, xRight - xLeft, bottom - top);
+                    }
+
+                    // Weight marker line.
+                    ctx.strokeStyle = "rgba(35, 31, 26, 0.55)";
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([3, 2]);
+                    ctx.beginPath();
+                    if (horizontal) {
+                        const x = props.base + ((props.x - props.base) * ratio);
+                        const yTop = props.y - (props.height / 2) + 1;
+                        const yBottom = props.y + (props.height / 2) - 1;
+                        ctx.moveTo(x, yTop);
+                        ctx.lineTo(x, yBottom);
+                    } else {
+                        const y = props.base + ((props.y - props.base) * ratio);
+                        const xLeft = props.x - (props.width / 2) + 1;
+                        const xRight = props.x + (props.width / 2) - 1;
+                        ctx.moveTo(xLeft, y);
+                        ctx.lineTo(xRight, y);
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Weight value label.
+                    ctx.fillStyle = "rgba(35, 31, 26, 0.72)";
+                    ctx.font = "10px sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    const label = String(weight);
+                    if (horizontal) {
+                        const x = props.base + ((props.x - props.base) * ratio);
+                        ctx.textAlign = "left";
+                        ctx.fillText(label, Math.min(x + 2, area.right - 14), props.y);
+                    } else {
+                        const y = props.base + ((props.y - props.base) * ratio);
+                        ctx.fillText(label, props.x, Math.max(y - 7, area.top + 6));
+                    }
+                    ctx.restore();
+                });
+            });
+        },
+    };
+
     const cartesianZebraPlugin = {
         id: "cairnmarkCartesianZebra",
         beforeDraw(chart) {
@@ -1856,25 +1935,15 @@
             modelLegendItems?.replaceChildren();
             return;
         }
-        const columnDatasets = columnChart
-            ? datasets.filter((dataset) => dataset.type !== "line")
-            : [];
-        const columnAverages = modelNames.map((_model, modelIndex) => {
-            const values = columnDatasets
-                .map((dataset) => dataset.data[modelIndex])
-                .filter((value) => value !== null && Number.isFinite(Number(value)))
-                .map(Number);
-            return values.length
-                ? values.reduce((total, value) => total + value, 0) / values.length
-                : null;
-        });
-        const availableColumnAverages = columnAverages.filter(Number.isFinite);
-        const highestColumnAverage = availableColumnAverages.length
-            ? Math.max(...availableColumnAverages)
+        const availableDisplayedAverages = displayedModelAverages.filter(Number.isFinite);
+        const highestDisplayedAverage = availableDisplayedAverages.length
+            ? Math.max(...availableDisplayedAverages)
             : null;
         const winningModelIndexes = new Set(
-            columnAverages
-                .map((average, index) => average === highestColumnAverage ? index : null)
+            displayedModelAverages
+                .map((average, index) => (
+                    Number.isFinite(average) && average === highestDisplayedAverage ? index : null
+                ))
                 .filter((index) => index !== null)
         );
         const isWinningModelTick = (context) => (
@@ -2033,9 +2102,14 @@
             type: chartJsType,
             data: { labels: modelNames, datasets },
             options,
-            plugins: [cartesianZebraPlugin, horizontalBarGapPlugin, metricMarkerPlugin],
+            plugins: [cartesianZebraPlugin, horizontalBarGapPlugin, metricMarkerPlugin, speedWeightMarkerPlugin],
         };
         activeChart = new window.Chart(chartCanvas, activeChartConfig);
+        const speedWeightValue = getSpeedWeight();
+        activeChart.$speedWeightMarker = {
+            visible: speedSelected && !pointChart && !radar && !circular && !line && !(mixed && speedSelected),
+            weight: speedWeightValue,
+        };
         renderModelLegend(modelNames.map((model, index) => ({
             model,
             average: displayedModelAverages[index],
@@ -2232,6 +2306,7 @@
     };
 
     const closeResults = (restoreFocus = false) => {
+        saveSpeedWeight();
         activeRequest?.abort();
         activeRequest = null;
         currentContent = null;
@@ -2346,6 +2421,7 @@
             if (resultsFilename) resultsFilename.textContent = button.dataset.filename;
             updateResultContext(button);
             syncMergeControls();
+            loadSpeedWeight();
             results?.scrollIntoView({ behavior: "smooth", block: "start" });
             void loadBenchmarkResults(button);
         });
@@ -2359,6 +2435,8 @@
             button.disabled = active;
         });
     };
+    const SPEED_WEIGHT_STORAGE_KEY = "cairnmark.show_benchmarks.speed_weight";
+
     const getSpeedWeight = () => {
         const raw = Number(speedWeightInput?.value);
         if (!Number.isFinite(raw)) return 100;
@@ -2369,6 +2447,27 @@
     const syncSpeedWeightInput = () => {
         if (!speedWeightInput) return;
         speedWeightInput.value = String(getSpeedWeight());
+    };
+
+    const saveSpeedWeight = () => {
+        try {
+            localStorage.setItem(SPEED_WEIGHT_STORAGE_KEY, String(getSpeedWeight()));
+        } catch (_error) {
+            // Ignore storage failures (private mode/quota).
+        }
+    };
+
+    const loadSpeedWeight = () => {
+        if (!speedWeightInput) return;
+        try {
+            const stored = localStorage.getItem(SPEED_WEIGHT_STORAGE_KEY);
+            if (stored === null || stored === "") return;
+            const value = Number(stored);
+            if (!Number.isFinite(value)) return;
+            speedWeightInput.value = String(Math.max(0, Math.min(100, Math.round(value / 5) * 5)));
+        } catch (_error) {
+            // Ignore storage failures.
+        }
     };
 
     speedWeightInput?.addEventListener("change", () => {
@@ -2496,10 +2595,12 @@
         if (event.target.closest("[data-fancy-tooltip]")) hideFancyTooltip();
     });
     document.addEventListener("cairnmark:navigation-before", () => {
+        saveSpeedWeight();
         activeRequest?.abort();
         destroyChart();
         fancyTooltip.remove();
     }, { once: true });
+    loadSpeedWeight();
     syncAggregationButtons();
     syncMetricButtons();
     syncAnswerTypeButtons();

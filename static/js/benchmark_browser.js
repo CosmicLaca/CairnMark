@@ -1274,10 +1274,16 @@
                         if (!Array.isArray(item.answers)) {
                             item.answers = [];
                         }
+                        const toTokenCount = (value) => {
+                            const number = Number(value);
+                            return Number.isInteger(number) && number >= 0 ? number : null;
+                        };
                         item.answers.push({
                             model_name: model,
                             model_answer: result.response,
                             response_time: result.time,
+                            input_tokens: toTokenCount(result.input_tokens),
+                            output_tokens: toTokenCount(result.output_tokens),
                         });
                     }
                 }

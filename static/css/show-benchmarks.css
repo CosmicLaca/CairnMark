@@ -1004,15 +1004,12 @@
 }
 
 .benchmark-speed-weight-input {
-    width: 56px;
-    min-width: 56px;
-    padding: 2px 4px;
+    width: 40px;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 3px;
     background: var(--paper-raised);
     color: var(--ink);
     font-size: 0.68rem;
-    line-height: 1.2;
     text-align: center;
 }
 
