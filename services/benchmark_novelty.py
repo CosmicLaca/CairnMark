@@ -512,6 +512,33 @@ def code_similarity(left, right):
     }
 
 
+_SQL_START_RE = re.compile(
+    r"(?im)^\s*(?:--[^\n]*\n\s*|/\*.*?\*/\s*)*"
+    r"(?:WITH\b|SELECT\b|INSERT\b|UPDATE\b|DELETE\b|MERGE\b|"
+    r"CREATE\b|ALTER\b|DROP\b|TRUNCATE\b|BEGIN\b|COMMIT\b|ROLLBACK\b|"
+    r"EXPLAIN\b|VACUUM\b|ANALYZE\b|GRANT\b|REVOKE\b|CALL\b|DO\b|VALUES\b)"
+)
+_SQL_CLAUSE_RE = re.compile(
+    r"(?im)\b(?:FROM|WHERE|JOIN|LEFT\s+JOIN|RIGHT\s+JOIN|INNER\s+JOIN|"
+    r"FULL\s+JOIN|CROSS\s+JOIN|GROUP\s+BY|ORDER\s+BY|HAVING|LIMIT|OFFSET|"
+    r"RETURNING|ON\s+CONFLICT|SET\s+\w+\s*=|VALUES\s*\(|INTO\b|"
+    r"PRIMARY\s+KEY|FOREIGN\s+KEY|REFERENCES\b|UNION\b|INTERSECT\b|EXCEPT\b)\b"
+)
+
+
+def _looks_like_sql(text):
+    stripped = str(text or "").strip()
+    if not stripped:
+        return False
+    if not _SQL_START_RE.search(stripped):
+        return False
+    clause_count = len(_SQL_CLAUSE_RE.findall(stripped))
+    has_semicolon = ";" in stripped
+    is_ddl = bool(re.search(r"(?im)^\s*(?:CREATE|ALTER|DROP|TRUNCATE)\b", stripped))
+    # Require structural SQL evidence, not just a sentence starting with "Select".
+    return has_semicolon or clause_count >= 1 or is_ddl
+
+
 def looks_like_source_code(value):
     """Return whether a reference looks like source code, even if malformed."""
     raw = str(value or "").strip()
@@ -527,6 +554,8 @@ def looks_like_source_code(value):
         text,
     ):
         return False
+    if _looks_like_sql(text):
+        return True
     if re.search(r"</?[A-Za-z][^>]*>", text):
         return True
     if re.search(r"[A-Za-z_][\w.#-]*\s*\{[^{}]*:[^{}]*\}", text, re.S):
@@ -603,6 +632,9 @@ def looks_like_primary_source_code(value):
             ),
         ):
             return True
+
+    if _looks_like_sql(text):
+        return True
 
     lines = [line for line in text.splitlines() if line.strip()]
     if not lines:
