@@ -70,44 +70,69 @@
             : `${name} (${size} GB)`;
     }
     const MODALITY_ICONS = [
-        {key: 'vision', glyph: '📷', label: 'Vision input'},
-        {key: 'video', glyph: '🎥', label: 'Video input'},
-        {key: 'audio', glyph: '🎤', label: 'Audio input'},
+        {key: 'vision', icon: 'support-image.svg', label: 'Vision input'},
+        {key: 'video', icon: 'support-video.svg', label: 'Video input'},
+        {key: 'audio', icon: 'support-audio.svg', label: 'Audio input'},
     ];
 
-    function createReasoningIcon() {
+    function createCatalogIcon(iconName, label, extraClass = '') {
         const icon = document.createElement('span');
-        icon.className = 'model-modality-icon model-reasoning-icon';
-        icon.title = 'Reasoning support';
-        icon.setAttribute('aria-label', 'Reasoning support');
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 24 24');
-        svg.setAttribute('aria-hidden', 'true');
-        svg.setAttribute('focusable', 'false');
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute(
-            'd',
-            'M12 5.5A3.5 3.5 0 0 0 5.5 7.3a3.5 3.5 0 0 0-.7 6.4A3.5 3.5 0 0 0 9 18.9a3 3 0 0 0 3-3V5.5Zm0 0a3.5 3.5 0 0 1 6.5 1.8 3.5 3.5 0 0 1 .7 6.4 3.5 3.5 0 0 1-4.2 5.2 3 3 0 0 1-3-3M8 8.5h1.5A2.5 2.5 0 0 1 12 11m4-2.5h-1.5A2.5 2.5 0 0 0 12 11m-4 4h1a3 3 0 0 0 3-3m4 3h-1a3 3 0 0 1-3-3',
-        );
-        svg.appendChild(path);
-        icon.appendChild(svg);
-        return icon;
-    }
-
-    function createMtpIcon(speculativeType = 'mtp') {
-        const mechanism = String(speculativeType || 'mtp').toLowerCase();
-        const label = window.CairnmarkSpeculative.supportLabel(mechanism);
-        const icon = document.createElement('span');
-        icon.className = 'model-modality-icon model-mtp-icon';
+        icon.className = `model-modality-icon${extraClass ? ` ${extraClass}` : ''}`;
         icon.title = label;
         icon.setAttribute('aria-label', label);
         const image = document.createElement('img');
-        image.src = '/static/icons/support-mtp.svg';
+        image.src = `/static/icons/${iconName}`;
         image.alt = '';
         image.setAttribute('aria-hidden', 'true');
         image.draggable = false;
         icon.appendChild(image);
         return icon;
+    }
+
+    function createReasoningIcon() {
+        return createCatalogIcon('support-reasoning.svg', 'Reasoning support', 'model-reasoning-icon');
+    }
+
+    function createMtpIcon(speculativeType = 'mtp') {
+        const mechanism = String(speculativeType || 'mtp').toLowerCase();
+        const label = window.CairnmarkSpeculative.supportLabel(mechanism);
+        return createCatalogIcon('support-mtp.svg', label, 'model-mtp-icon');
+    }
+
+    function renderModelCapabilityIcons(nameShell, model) {
+        if (!nameShell) return;
+        nameShell.querySelectorAll('.model-modality-icon').forEach((el) => el.remove());
+        const source = (model && typeof model === 'object') ? model : {};
+        if (source.modalities && typeof source.modalities === 'object') {
+            MODALITY_ICONS.forEach((icon) => {
+                if (source.modalities[icon.key] === true) {
+                    nameShell.appendChild(createCatalogIcon(icon.icon, icon.label));
+                }
+            });
+        }
+        const caps = source.chat_template_caps;
+        if (caps && typeof caps === 'object' && caps.supports_tool_calls === true) {
+            nameShell.appendChild(createCatalogIcon('support-tool.svg', 'Tool support'));
+        }
+        if (caps && typeof caps === 'object' && caps.supports_reasoning_effort === true) {
+            nameShell.appendChild(createReasoningIcon());
+        }
+        const languages = source.languages;
+        const hasTranslation = languages && (
+            (Array.isArray(languages) && languages.length > 0)
+            || (typeof languages === 'object' && !Array.isArray(languages) && Object.keys(languages).length > 0)
+            || (typeof languages === 'string' && languages.trim() !== '')
+        );
+        if (hasTranslation) {
+            nameShell.appendChild(createCatalogIcon('support-translation.svg', 'Translation support'));
+        }
+        if (source.mtp === true) {
+            nameShell.appendChild(createMtpIcon(source.speculative_type));
+        }
+        const moeCount = Number(source.moe);
+        if (Number.isFinite(moeCount) && moeCount > 0) {
+            nameShell.appendChild(createCatalogIcon('support-moe.svg', `Mixture-of-Experts model (${Math.round(moeCount)} experts)`));
+        }
     }
 
     setupButtons.forEach((setupButton) => {
@@ -345,35 +370,7 @@
                     && !providerCliToggle?.checked;
                 nameElement.textContent = modelDisplayLabel(model, showApiSource);
                 nameShell.appendChild(nameElement);
-                if (model.modalities && typeof model.modalities === 'object') {
-                    MODALITY_ICONS.forEach((icon) => {
-                        if (model.modalities[icon.key] === true) {
-                            const iconElement = document.createElement('span');
-                            iconElement.className = 'model-modality-icon';
-                            iconElement.textContent = icon.glyph;
-                            iconElement.title = icon.label;
-                            iconElement.setAttribute('aria-label', icon.label);
-                            nameShell.appendChild(iconElement);
-                        }
-                    });
-                }
-                const caps = model.chat_template_caps;
-                if (caps && typeof caps === 'object'
-                    && caps.supports_tool_calls === true) {
-                    const toolIcon = document.createElement('span');
-                    toolIcon.className = 'model-modality-icon';
-                    toolIcon.textContent = '🔧';
-                    toolIcon.title = 'Tool support';
-                    toolIcon.setAttribute('aria-label', 'Tool support');
-                    nameShell.appendChild(toolIcon);
-                }
-                if (caps && typeof caps === 'object'
-                    && caps.supports_reasoning_effort === true) {
-                    nameShell.appendChild(createReasoningIcon());
-                }
-                if (model.mtp === true) {
-                    nameShell.appendChild(createMtpIcon(model.speculative_type));
-                }
+                renderModelCapabilityIcons(nameShell, model);
 
                 item.appendChild(nameShell);
 
@@ -418,7 +415,7 @@
                     setupButton.setAttribute('aria-label', `Model setup for ${name}`);
                     setupButton.textContent = 'Model setup';
                     setupButton.addEventListener('click', () => {
-                        openModelSettings(provider, name);
+                        openModelSettings(provider, name, nameShell);
                     });
                     actionsShell.appendChild(setupButton);
                 }
@@ -701,7 +698,9 @@
     const modelSettingsClose = modelSettingsModal?.querySelector('.close-modal-button');
     const modalitySwitches = [...(modelSettingsModal?.querySelectorAll('[data-modality]') || [])];
     const capSwitches = [...(modelSettingsModal?.querySelectorAll('[data-cap]') || [])];
+    const extraCapSwitches = [...(modelSettingsModal?.querySelectorAll('[data-model-cap]') || [])];
     let currentModelSettings = null;
+    let currentModelSettingsRaw = {languages: {}, moe: 0, mtp: false, speculative_type: ''};
 
     function setModelSettingsOpen(isOpen) {
         if (!modelSettingsModal) return;
@@ -710,8 +709,8 @@
         document.body.classList.toggle('modal-open', isOpen);
     }
 
-    async function openModelSettings(provider, model) {
-        currentModelSettings = {provider, model};
+    async function openModelSettings(provider, model, nameShell = null) {
+        currentModelSettings = {provider, model, nameShell};
         if (modelSettingsTitle) {
             modelSettingsTitle.textContent = `Model settings: ${model}`;
         }
@@ -729,6 +728,8 @@
         }
         modalitySwitches.forEach((cb) => { cb.checked = false; });
         capSwitches.forEach((cb) => { cb.checked = false; });
+        extraCapSwitches.forEach((cb) => { cb.checked = false; });
+        currentModelSettingsRaw = {languages: {}, moe: 0, mtp: false, speculative_type: ''};
         setModelSettingsOpen(true);
         try {
             const payload = await api.request(
@@ -753,6 +754,23 @@
             capSwitches.forEach((cb) => {
                 cb.checked = caps[cb.dataset.cap] === true;
             });
+            currentModelSettingsRaw = {
+                languages: (payload && payload.languages && typeof payload.languages === 'object') ? payload.languages : {},
+                moe: Number(payload?.moe) || 0,
+                mtp: payload?.mtp === true,
+                speculative_type: String(payload?.speculative_type || ''),
+            };
+            extraCapSwitches.forEach((cb) => {
+                const key = cb.dataset.modelCap;
+                if (key === 'translation') {
+                    const langs = currentModelSettingsRaw.languages;
+                    cb.checked = !!(langs && typeof langs === 'object' && Object.keys(langs).length > 0);
+                } else if (key === 'moe') {
+                    cb.checked = currentModelSettingsRaw.moe > 0;
+                } else if (key === 'speculative') {
+                    cb.checked = currentModelSettingsRaw.mtp === true;
+                }
+            });
         } catch (error) {
             console.error('Could not load model settings:', error);
         }
@@ -768,7 +786,22 @@
         capSwitches.forEach((cb) => {
             caps[cb.dataset.cap] = cb.checked;
         });
+        const extra = {};
+        extraCapSwitches.forEach((cb) => {
+            extra[cb.dataset.modelCap] = cb.checked;
+        });
         const nCtx = modelSettingsNctx ? Number(modelSettingsNctx.value) : 4096;
+        const languages = extra.translation
+            ? ((currentModelSettingsRaw.languages && Object.keys(currentModelSettingsRaw.languages).length > 0)
+                ? currentModelSettingsRaw.languages
+                : {manual: true})
+            : {};
+        const moe = extra.moe
+            ? (Number(currentModelSettingsRaw.moe) > 0 ? Number(currentModelSettingsRaw.moe) : 1)
+            : 0;
+        const speculativeType = extra.speculative
+            ? (currentModelSettingsRaw.speculative_type || 'mtp')
+            : '';
         if (modelSettingsSave) {
             modelSettingsSave.disabled = true;
         }
@@ -781,9 +814,23 @@
                     n_ctx: Number.isFinite(nCtx) && nCtx > 0 ? nCtx : 4096,
                     modalities,
                     chat_template_caps: caps,
+                    languages,
+                    moe,
+                    mtp: extra.speculative === true,
+                    speculative_type: speculativeType,
                     tier: modelSettingsTier ? modelSettingsTier.value : 'Free',
                 },
             });
+            if (currentModelSettings?.nameShell) {
+                renderModelCapabilityIcons(currentModelSettings.nameShell, {
+                    modalities,
+                    chat_template_caps: caps,
+                    languages,
+                    moe,
+                    mtp: extra.speculative === true,
+                    speculative_type: speculativeType,
+                });
+            }
             setModelSettingsOpen(false);
             currentModelSettings = null;
         } catch (error) {

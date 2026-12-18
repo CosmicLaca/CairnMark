@@ -1736,21 +1736,56 @@ class ModelProviderService:
             provider_spec=spec,
         )
 
+    def _enrich_catalog_entry(self, provider, entry):
+        """Add saved local model properties used by model selectors/catalog UI."""
+        if not isinstance(entry, dict):
+            return entry
+        model_name = self.model_name(entry)
+        if not model_name:
+            return entry
+        saved = self.parameters.value(f"{provider}::{model_name}")
+        if not isinstance(saved, dict):
+            return entry
+        if not entry.get("modalities"):
+            modalities = ModelProviderService._display_field(saved, "modalities")
+            if modalities:
+                entry["modalities"] = modalities
+        if not entry.get("chat_template_caps"):
+            caps = ModelProviderService._display_field(saved, "chat_template_caps")
+            if caps:
+                entry["chat_template_caps"] = caps
+        if not entry.get("languages"):
+            languages = ModelProviderService._display_languages(saved)
+            if languages:
+                entry["languages"] = languages
+        if not entry.get("moe"):
+            moe = self._display_moe(saved)
+            if moe > 0:
+                entry["moe"] = moe
+        if not entry.get("mtp") and self._display_mtp(saved):
+            entry["mtp"] = True
+            entry.setdefault("speculative_type", self._display_speculative_type(saved))
+        return entry
+
     def fetch_models(self, provider, data):
         """Read a live model catalog without changing saved data."""
         if data.get("via_cli") is True and self.cli_runtime.supports(provider):
             try:
-                return self.cli_runtime.list_models(provider)
+                models = self.cli_runtime.list_models(provider)
             except CliRuntimeError as error:
                 raise ProviderCatalogError(str(error)) from error
-        spec = None
-        if provider == CUSTOM_PROVIDER_SENTINEL:
-            custom_provider, display_name = self._custom_provider_identity(
-                data.get("provider_name")
-            )
-            spec = self._custom_provider_spec(custom_provider, display_name)
-        connection = self.connection(provider, data, spec=spec)
-        return self._fetch_catalog(provider, connection, spec=spec)
+        else:
+            spec = None
+            if provider == CUSTOM_PROVIDER_SENTINEL:
+                custom_provider, display_name = self._custom_provider_identity(
+                    data.get("provider_name")
+                )
+                spec = self._custom_provider_spec(custom_provider, display_name)
+            connection = self.connection(provider, data, spec=spec)
+            models = self._fetch_catalog(provider, connection, spec=spec)
+        if isinstance(models, list):
+            return [self._enrich_catalog_entry(provider, model) for model in models]
+        return models
 
     @staticmethod
     def _catalog_sizes(live_models):
@@ -2609,6 +2644,9 @@ class ModelProviderService:
             bool(saved.get("modalities"))
             or bool(saved.get("chat_template_caps"))
             or saved.get("n_ctx") is not None
+            or bool(self._display_languages(saved))
+            or self._display_moe(saved) > 0
+            or self._display_mtp(saved)
         )
         if not params_saved and not has_capabilities:
             state = "missing_params"
@@ -2623,6 +2661,7 @@ class ModelProviderService:
             "threat_detection": self.model_threat_detection(provider, model),
             "modalities": self._display_field(saved, "modalities"),
             "chat_template_caps": self._display_field(saved, "chat_template_caps"),
+            "languages": self._display_languages(saved),
             "moe": self._display_moe(saved),
             "mtp": self._display_mtp(saved),
             "speculative_type": self._display_speculative_type(saved),
@@ -2891,6 +2930,15 @@ class ModelProviderService:
                 )
                 if caps:
                     entry["chat_template_caps"] = caps
+                languages = (
+                    ModelProviderService._display_languages(saved)
+                    if saved else []
+                )
+                if languages:
+                    entry["languages"] = languages
+                moe = self._display_moe(saved) if saved else 0
+                if moe > 0:
+                    entry["moe"] = moe
                 if ModelProviderService._display_mtp(saved):
                     entry["mtp"] = True
                     entry["speculative_type"] = (
@@ -2922,6 +2970,8 @@ class ModelProviderService:
             "tier",
             "mtp",
             "speculative_type",
+            "languages",
+            "moe",
         }
         capability_data = {
             key: params[key] for key in capability_keys if key in params
@@ -2982,6 +3032,28 @@ class ModelProviderService:
             full["speculative_type"] = str(
                 capability_data["speculative_type"] or ""
             ).casefold().strip()
+        if "languages" in capability_data:
+            value = capability_data["languages"]
+            if isinstance(value, dict):
+                full["languages"] = value
+            elif isinstance(value, list):
+                full["languages"] = {str(item): str(item) for item in value if str(item).strip()}
+            elif value is True:
+                existing_languages = full.get("languages")
+                if not isinstance(existing_languages, dict) or not existing_languages:
+                    full["languages"] = {"manual": True}
+            elif not value:
+                full["languages"] = {}
+        if "moe" in capability_data:
+            value = capability_data["moe"]
+            if isinstance(value, bool):
+                full["moe"] = 1 if value else 0
+            else:
+                try:
+                    value = int(value)
+                except (TypeError, ValueError):
+                    value = 0
+                full["moe"] = max(0, value)
         self.parameters.value(parameter_key, full)
         return full
 
