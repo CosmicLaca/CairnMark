@@ -827,8 +827,9 @@
                 data-model-speculative-type="{{ model.speculative_type|default('mtp' if model.mtp is defined and model.mtp else '') }}"
                 data-model-feature-moe="{{ 'true' if model.moe is defined and model.moe else 'false' }}"
                 {% if model.moe is defined and model.moe %} data-moe="{{ model.moe }}"{% endif %}
+                {% if model.setup_invalid %} disabled data-setup-invalid="true" title="{{ model.setup_invalid_message or 'Model failed to load for current llama.cpp startup preset.' }}"{% endif %}
                 {% if chat_settings.model_name|trim == (model.provider ~ "::" ~ model.model)|trim %}selected{% endif %}>
-                {{ model.label }}
+                {{ model.label }}{% if model.setup_invalid %} [invalid for current setup]{% endif %}
               </option>
             {% endfor %}
           </select>
@@ -1117,7 +1118,7 @@
             <div class="select-shell">
               <select id="tab-chat-model" name="tab_model" data-tab-chat-model>
                 {% for model in active_models %}
-                  <option value="{{ model.provider }}::{{ model.model }}" {% if chat_settings.model_name|trim == (model.provider ~ "::" ~ model.model)|trim %}selected{% endif %}>{{ model.label }}</option>
+                  <option value="{{ model.provider }}::{{ model.model }}"{% if model.setup_invalid %} disabled data-setup-invalid="true" title="{{ model.setup_invalid_message or 'Model failed to load for current llama.cpp startup preset.' }}"{% endif %} {% if chat_settings.model_name|trim == (model.provider ~ "::" ~ model.model)|trim %}selected{% endif %}>{{ model.label }}{% if model.setup_invalid %} [invalid for current setup]{% endif %}</option>
                 {% endfor %}
               </select>
             </div>

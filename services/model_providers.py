@@ -1581,6 +1581,9 @@ class ModelProviderService:
                         live_model.get("size_gb"),
                     )
                 )
+        llama_models_data = None
+        if any(entry.get("provider") == "llama.cpp" for entry in models):
+            llama_models_data = self._llama_models_data("llama.cpp")
         statistics = self.average_speeds.statistics()
         for entry in models:
             speed = statistics.get(
@@ -1596,6 +1599,22 @@ class ModelProviderService:
                 entry["quality_score"] = quality["quality_score"]
                 entry["quality_level"] = quality["quality_level"]
                 entry["quality_average"] = quality["average"]
+            if entry.get("provider") == "llama.cpp" and isinstance(llama_models_data, list):
+                model_name = str(entry.get("model") or "")
+                ctx_profile = self._llama_profile_from_models_data(llama_models_data, model_name)
+                ctx_mode = ctx_profile.get("key") if isinstance(ctx_profile, dict) else None
+                if ctx_mode:
+                    saved_params = self.parameters.value(f"llama.cpp::{model_name}")
+                    if isinstance(saved_params, dict):
+                        invalid_profiles = saved_params.get("invalid_ctx_profiles")
+                        invalid_entry = invalid_profiles.get(ctx_mode) if isinstance(invalid_profiles, dict) else None
+                        if invalid_entry:
+                            entry["setup_invalid"] = True
+                            entry["setup_invalid_message"] = (
+                                str(invalid_entry.get("message"))
+                                if isinstance(invalid_entry, dict) and invalid_entry.get("message")
+                                else "Model failed to load for current llama.cpp startup preset."
+                            )
         return models
 
     @staticmethod
@@ -2009,6 +2028,35 @@ class ModelProviderService:
                 else model
                 for model in models
             ]
+        if provider == "llama.cpp" and not via_cli:
+            llama_models_data = self._llama_models_data("llama.cpp")
+            annotated = []
+            for model in models:
+                model_name = str(model.get("name") or model.get("id") or "")
+                invalid = False
+                invalid_message = None
+                ctx_mode = None
+                if isinstance(llama_models_data, list) and model_name:
+                    ctx_profile = self._llama_profile_from_models_data(llama_models_data, model_name)
+                    ctx_mode = ctx_profile.get("key") if isinstance(ctx_profile, dict) else None
+                if ctx_mode and model_name:
+                    saved_params = self.parameters.value(f"{provider}::{model_name}")
+                    if isinstance(saved_params, dict):
+                        invalid_profiles = saved_params.get("invalid_ctx_profiles")
+                        if isinstance(invalid_profiles, dict):
+                            entry = invalid_profiles.get(ctx_mode)
+                            if isinstance(entry, dict):
+                                invalid = True
+                                invalid_message = str(entry.get("message") or "Model failed to load for current llama.cpp startup preset.")
+                            elif entry:
+                                invalid = True
+                                invalid_message = "Model failed to load for current llama.cpp startup preset."
+                annotated.append({
+                    **model,
+                    "setup_invalid": invalid,
+                    "setup_invalid_message": invalid_message,
+                })
+            models = annotated
         summary = self.models.summary(provider)
         cli_available = bool(
             self.cli_runtime.supports(provider)
@@ -2108,30 +2156,9 @@ class ModelProviderService:
             "max_n_ctx": max_n_ctx,
         }
 
-    def detect_ctx_profile(self, provider, model=None):
-        """Detect the llama.cpp context profile for the active startup preset."""
-        if provider != "llama.cpp":
-            return None
-
-        try:
-            configuration = self.models.provider(provider)
-        except Exception:
-            return None
-        if not configuration:
-            return None
-        ip = (configuration.get("ip") or "").rstrip("/")
-        port = configuration.get("port")
-        if not ip or not port:
-            return None
-        try:
-            with urllib.request.urlopen(f"{ip}:{port}/models", timeout=5) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-        except Exception:
-            return None
-        data = payload.get("data") if isinstance(payload, dict) else None
+    def _llama_profile_from_models_data(self, data, model=None):
         if not isinstance(data, list) or not data:
             return None
-
         entry = None
         if model:
             for item in data:
@@ -2154,12 +2181,37 @@ class ModelProviderService:
             entry = first if isinstance(first, dict) else None
         if not isinstance(entry, dict):
             return None
-
         status = entry.get("status") if isinstance(entry.get("status"), dict) else {}
         args = status.get("args")
         if not isinstance(args, list):
             args = []
         return self._llama_profile_info(entry, status, args)
+
+    def _llama_models_data(self, provider):
+        if provider != "llama.cpp":
+            return None
+        try:
+            configuration = self.models.provider(provider)
+        except Exception:
+            return None
+        if not configuration:
+            return None
+        ip = (configuration.get("ip") or "").rstrip("/")
+        port = configuration.get("port")
+        if not ip or not port:
+            return None
+        try:
+            with urllib.request.urlopen(f"{ip}:{port}/models", timeout=5) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except Exception:
+            return None
+        data = payload.get("data") if isinstance(payload, dict) else None
+        return data if isinstance(data, list) else None
+
+    def detect_ctx_profile(self, provider, model=None):
+        """Detect the llama.cpp context profile for the active startup preset."""
+        data = self._llama_models_data(provider)
+        return self._llama_profile_from_models_data(data, model)
 
     def detect_ctx_mode(self, provider, model=None):
         """Detect the llama.cpp context profile key for the active startup preset."""
@@ -2301,10 +2353,40 @@ class ModelProviderService:
             f"{ip}:{port}/props?model="
             f"{urllib.parse.quote(str(model), safe='')}"
         )
+        load_error = None
         try:
             with urllib.request.urlopen(url) as response:
                 payload = json.loads(response.read().decode("utf-8"))
         except Exception as error:
+            load_error = error
+            error_message = str(error)
+            if isinstance(error, urllib.error.HTTPError):
+                try:
+                    body = error.read().decode("utf-8", errors="replace")
+                    parsed = json.loads(body)
+                    if isinstance(parsed, dict):
+                        err_obj = parsed.get("error")
+                        if isinstance(err_obj, dict):
+                            error_message = str(err_obj.get("message") or error_message)
+                        elif isinstance(err_obj, str):
+                            error_message = err_obj
+                except Exception:
+                    pass
+            if provider == "llama.cpp" and ctx_mode:
+                merged = dict(saved_params) if isinstance(saved_params, dict) else {}
+                invalid_profiles = merged.get("invalid_ctx_profiles")
+                invalid_profiles = dict(invalid_profiles) if isinstance(invalid_profiles, dict) else {}
+                invalid_profiles[ctx_mode] = {
+                    "message": error_message[:500],
+                    "preset": ctx_profile_preset or "",
+                }
+                merged["invalid_ctx_profiles"] = invalid_profiles
+                if max_n_ctx is not None:
+                    merged["max_n_ctx"] = max_n_ctx
+                self.parameters.value(parameter_key, merged)
+                raise ProviderCatalogError(
+                    f"Model could not be loaded by llama.cpp for the current startup preset: {error_message}"
+                ) from error
             if saved_params is not None:
                 return {
                     "params": ModelProviderService._display_params(saved_params),
@@ -2379,6 +2461,14 @@ class ModelProviderService:
             if ctx_mode and ctx_profile_preset:
                 profiles[ctx_mode] = {"preset": ctx_profile_preset}
                 merged["n_ctx_profiles"] = profiles
+            invalid_profiles = merged.get("invalid_ctx_profiles")
+            if isinstance(invalid_profiles, dict) and ctx_mode in invalid_profiles:
+                invalid_profiles = dict(invalid_profiles)
+                invalid_profiles.pop(ctx_mode, None)
+                if invalid_profiles:
+                    merged["invalid_ctx_profiles"] = invalid_profiles
+                else:
+                    merged.pop("invalid_ctx_profiles", None)
             if max_n_ctx is not None:
                 merged["max_n_ctx"] = max_n_ctx
             if model_path:
@@ -2452,6 +2542,15 @@ class ModelProviderService:
             full["max_n_ctx"] = max_n_ctx
         elif isinstance(saved_params, dict) and self._positive_int(saved_params.get("max_n_ctx")) is not None:
             full["max_n_ctx"] = self._positive_int(saved_params.get("max_n_ctx"))
+
+        if isinstance(saved_params, dict):
+            invalid_profiles = saved_params.get("invalid_ctx_profiles")
+            if isinstance(invalid_profiles, dict):
+                invalid_profiles = dict(invalid_profiles)
+                if ctx_mode:
+                    invalid_profiles.pop(ctx_mode, None)
+                if invalid_profiles:
+                    full["invalid_ctx_profiles"] = invalid_profiles
 
         if not full:
             raise ProviderCatalogError("Unexpected parameter response")

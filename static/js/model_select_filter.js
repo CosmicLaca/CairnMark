@@ -269,7 +269,7 @@
             const needle = String(query).trim().toLocaleLowerCase();
             this.list.replaceChildren();
             Array.from(this.select.options).forEach((option) => {
-                if (option.disabled) return;
+                if (option.disabled && !option.value) return;
                 const text = (option.textContent || "").trim();
                 const value = option.value || "";
                 if (this.providerFilter && this.providerFilter !== "all"
@@ -305,8 +305,16 @@
                 item.className = "searchable-select-option";
                 setOptionContent(item, option, text);
                 item.dataset.value = value;
+                const isDisabled = option.disabled || option.dataset.setupInvalid === "true";
                 item.classList.toggle("is-selected", value === this.select.value);
-                item.addEventListener("click", () => this.selectValue(value));
+                item.classList.toggle("is-disabled", isDisabled);
+                item.disabled = isDisabled;
+                if (isDisabled) {
+                    item.title = option.title || option.dataset.setupInvalidMessage || "Model failed to load for current llama.cpp startup preset.";
+                    item.setAttribute("aria-disabled", "true");
+                } else {
+                    item.addEventListener("click", () => this.selectValue(value));
+                }
                 this.list.appendChild(item);
             });
             if (!this.list.children.length) {
@@ -318,6 +326,10 @@
         }
 
         selectValue(value) {
+            const option = Array.from(this.select.options).find((item) => item.value === value);
+            if (option && (option.disabled || option.dataset.setupInvalid === "true")) {
+                return;
+            }
             this.select.value = value;
             this.select.dispatchEvent(new Event("change", {bubbles: true}));
             this.sync();

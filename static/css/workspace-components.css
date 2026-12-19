@@ -500,6 +500,21 @@
     background: rgba(111, 214, 195, 0.1);
 }
 
+.searchable-select-option.is-disabled,
+.searchable-select-option:disabled {
+    color: #7a7a7a;
+    background: #ececec;
+    border-color: transparent;
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
+.searchable-select-option.is-disabled:hover,
+.searchable-select-option:disabled:hover {
+    border-color: transparent;
+    background: #ececec;
+}
+
 .searchable-select-empty {
     padding: 8px 10px;
     color: #6f7c77;

@@ -1041,3 +1041,10 @@ body.sidebar-collapsed .sidebar-resizer {
         animation: none;
     }
 }
+
+select option[disabled],
+select option[data-setup-invalid="true"] {
+    color: #8a8a8a;
+    background-color: #ececec;
+    cursor: not-allowed;
+}

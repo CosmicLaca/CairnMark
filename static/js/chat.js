@@ -5717,6 +5717,27 @@
     document.querySelectorAll("[data-chat-tag-params-close]").forEach((btn) => btn.addEventListener("click", closeChatTagParamsModal));
     chatTagParamsModal?.addEventListener("click", (event) => { if (event.target === chatTagParamsModal) closeChatTagParamsModal(); });
 
+    const markModelOptionSetupInvalid = (provider, model, message) => {
+        if (!provider || !model) return;
+        const value = `${provider}::${model}`;
+        document.querySelectorAll("select[data-model-filter]").forEach((select) => {
+            Array.from(select.options).forEach((option) => {
+                if (option.value !== value) return;
+                option.disabled = true;
+                option.dataset.setupInvalid = "true";
+                option.title = message || "Model failed to load for current llama.cpp startup preset.";
+                if (!/\[invalid for current setup\]\s*$/.test(option.textContent || "")) {
+                    option.textContent = `${(option.textContent || option.dataset.modelName || model).trim()} [invalid for current setup]`;
+                }
+            });
+        });
+        (window.CairnmarkModelSelects || []).forEach((instance) => {
+            if (!instance) return;
+            if (typeof instance.render === "function") instance.render(instance.search?.value || "");
+            if (typeof instance.sync === "function") instance.sync();
+        });
+    };
+
     const loadMoreParams = async (provider, model) => {
         if (moreParamsContent) moreParamsContent.replaceChildren();
         setMoreParamsDeleteVisible(false);
@@ -5762,6 +5783,9 @@
             renderMoreParamsMtpSign(false);
             showMoreParamsNote(`Failed to load parameters: ${error}`);
             updateMoreParamsSign();
+            if (provider === "llama.cpp") {
+                markModelOptionSetupInvalid(provider, model, String(error || ""));
+            }
         }
     };
     const DOCUMENT_UPLOAD_ICON = {

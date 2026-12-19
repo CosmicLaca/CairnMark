@@ -226,7 +226,7 @@
                     data-model-feature-translation="{{ 'true' if model.languages else 'false' }}"
                     data-model-feature-mtp="{{ 'true' if model.mtp is defined and model.mtp else 'false' }}"
                     data-model-speculative-type="{{ model.speculative_type|default('mtp' if model.mtp is defined and model.mtp else '') }}"
-                    {% if model.moe is defined and model.moe %} data-moe="{{ model.moe }}"{% endif %}>{{ model.label }}</option>
+                    {% if model.moe is defined and model.moe %} data-moe="{{ model.moe }}"{% endif %}{% if model.setup_invalid %} disabled data-setup-invalid="true" title="{{ model.setup_invalid_message or 'Model failed to load for current llama.cpp startup preset.' }}"{% endif %}>{{ model.label }}{% if model.setup_invalid %} [invalid for current setup]{% endif %}</option>
                 {% endfor %}
               </select>
             </div>
