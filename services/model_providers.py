@@ -2488,8 +2488,8 @@ class ModelProviderService:
         updating_mode_only = (
             saved_params is not None
             and ctx_mode is not None
-            and ModelProviderService._display_n_ctx(saved_params, ctx_mode)
-            is None
+            and ModelProviderService._display_n_ctx(saved_params, ctx_mode) is None
+            and self._has_saved_params(saved_params)
         )
         if updating_mode_only:
             merged = dict(saved_params) if isinstance(saved_params, dict) else {}
