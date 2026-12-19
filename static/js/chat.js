@@ -8292,7 +8292,11 @@
             if (modelNctxEl) {
                 modelNctxEl.replaceChildren();
                 if (payload && payload.n_ctx != null && resolvedMode) {
-                    modelNctxEl.append(document.createTextNode(`| N ctx: ${payload.n_ctx} | ${resolvedMode} `));
+                    const maxCtx = Number(payload.max_n_ctx);
+                    const ctxLabel = Number.isFinite(maxCtx) && maxCtx > 0
+                        ? `| N ctx: ${payload.n_ctx} / ${Math.trunc(maxCtx)} | ${resolvedMode} `
+                        : `| N ctx: ${payload.n_ctx} | ${resolvedMode} `;
+                    modelNctxEl.append(document.createTextNode(ctxLabel));
                     const presetText = typeof payload.ctx_profile_preset === "string"
                         ? payload.ctx_profile_preset.trim()
                         : "";

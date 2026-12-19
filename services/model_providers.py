@@ -2053,6 +2053,21 @@ class ModelProviderService:
         text = str(value).replace("\r\n", "\n").replace("\r", "\n").strip()
         return text
 
+    @staticmethod
+    def _positive_int(value):
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, (int, float)):
+            parsed = int(value)
+            return parsed if parsed > 0 else None
+        if isinstance(value, str) and value.strip():
+            try:
+                parsed = int(float(value.strip()))
+            except ValueError:
+                return None
+            return parsed if parsed > 0 else None
+        return None
+
     @classmethod
     def _llama_profile_info(cls, entry, status, args):
         """Build a stable profile key and display info for llama.cpp startup preset."""
@@ -2079,11 +2094,18 @@ class ModelProviderService:
 
         profile_hash = hashlib.sha256(source.encode("utf-8")).hexdigest()[:12]
         label = cls._llama_ctx_mode_label(args)
+        max_n_ctx = None
+        if isinstance(entry, dict):
+            max_n_ctx = cls._positive_int(entry.get("context_length"))
+            if max_n_ctx is None:
+                meta = entry.get("meta") if isinstance(entry.get("meta"), dict) else {}
+                max_n_ctx = cls._positive_int(meta.get("n_ctx_train"))
         return {
             "key": f"{label}::{profile_hash}",
             "label": label,
             "hash": profile_hash,
             "preset": source,
+            "max_n_ctx": max_n_ctx,
         }
 
     def detect_ctx_profile(self, provider, model=None):
@@ -2199,6 +2221,11 @@ class ModelProviderService:
         ctx_profile_preset = (
             ctx_profile.get("preset") if isinstance(ctx_profile, dict) else None
         )
+        max_n_ctx = (
+            self._positive_int(ctx_profile.get("max_n_ctx"))
+            if isinstance(ctx_profile, dict)
+            else None
+        )
         saved_params = self.parameters.value(parameter_key)
         if saved_params == {}:
             saved_params = None
@@ -2211,14 +2238,21 @@ class ModelProviderService:
             )
             if saved_n_ctx is not None and not needs_languages:
                 saved_profile_preset = ctx_profile_preset or ModelProviderService._display_ctx_profile(saved_params, ctx_mode)
+                saved_max_n_ctx = max_n_ctx or self._positive_int(saved_params.get("max_n_ctx") if isinstance(saved_params, dict) else None)
+                needs_save = False
+                merged = dict(saved_params) if isinstance(saved_params, dict) else {}
                 if ctx_mode and ctx_profile_preset and not ModelProviderService._display_ctx_profile(saved_params, ctx_mode):
-                    merged = dict(saved_params) if isinstance(saved_params, dict) else {}
                     profiles = merged.get("n_ctx_profiles")
                     profiles = dict(profiles) if isinstance(profiles, dict) else {}
                     profiles[ctx_mode] = {"preset": ctx_profile_preset}
                     merged["n_ctx_profiles"] = profiles
-                    self.parameters.value(parameter_key, merged)
                     saved_profile_preset = ctx_profile_preset
+                    needs_save = True
+                if saved_max_n_ctx is not None and self._positive_int(merged.get("max_n_ctx")) != saved_max_n_ctx:
+                    merged["max_n_ctx"] = saved_max_n_ctx
+                    needs_save = True
+                if needs_save:
+                    self.parameters.value(parameter_key, merged)
                 return {
                     "params": ModelProviderService._display_params(saved_params),
                     "modalities": ModelProviderService._display_field(
@@ -2234,6 +2268,7 @@ class ModelProviderService:
                     "n_ctx": saved_n_ctx,
                     "ctx_mode": ctx_mode,
                     "ctx_profile_preset": saved_profile_preset,
+                    "max_n_ctx": saved_max_n_ctx,
                     "source": "database",
                 }
         if saved_params is not None and ctx_mode is None and provider != "llama.cpp":
@@ -2251,6 +2286,7 @@ class ModelProviderService:
                 "speculative_type": ModelProviderService._display_speculative_type(saved_params),
                 "n_ctx": ModelProviderService._display_n_ctx(saved_params),
                 "ctx_mode": None,
+                "max_n_ctx": self._positive_int(saved_params.get("max_n_ctx")),
                 "source": "database",
             }
 
@@ -2287,6 +2323,7 @@ class ModelProviderService:
                     ),
                     "ctx_mode": ctx_mode,
                     "ctx_profile_preset": ctx_profile_preset or ModelProviderService._display_ctx_profile(saved_params, ctx_mode),
+                    "max_n_ctx": max_n_ctx or self._positive_int(saved_params.get("max_n_ctx")),
                     "source": "database",
                 }
             raise ProviderCatalogError(
@@ -2342,6 +2379,8 @@ class ModelProviderService:
             if ctx_mode and ctx_profile_preset:
                 profiles[ctx_mode] = {"preset": ctx_profile_preset}
                 merged["n_ctx_profiles"] = profiles
+            if max_n_ctx is not None:
+                merged["max_n_ctx"] = max_n_ctx
             if model_path:
                 merged["model_path"] = str(model_path)
             if languages:
@@ -2360,6 +2399,7 @@ class ModelProviderService:
                 "n_ctx": n_ctx,
                 "ctx_mode": ctx_mode,
                 "ctx_profile_preset": ctx_profile_preset or ModelProviderService._display_ctx_profile(merged, ctx_mode),
+                "max_n_ctx": max_n_ctx or self._positive_int(merged.get("max_n_ctx")),
                 "source": "provider",
             }
 
@@ -2408,6 +2448,11 @@ class ModelProviderService:
             if isinstance(existing_profiles, dict):
                 full["n_ctx_profiles"] = dict(existing_profiles)
 
+        if max_n_ctx is not None:
+            full["max_n_ctx"] = max_n_ctx
+        elif isinstance(saved_params, dict) and self._positive_int(saved_params.get("max_n_ctx")) is not None:
+            full["max_n_ctx"] = self._positive_int(saved_params.get("max_n_ctx"))
+
         if not full:
             raise ProviderCatalogError("Unexpected parameter response")
 
@@ -2425,6 +2470,7 @@ class ModelProviderService:
             "n_ctx": n_ctx,
             "ctx_mode": ctx_mode,
             "ctx_profile_preset": ctx_profile_preset or ModelProviderService._display_ctx_profile(full, ctx_mode),
+            "max_n_ctx": max_n_ctx or self._positive_int(full.get("max_n_ctx")),
             "source": "provider",
         }
 
@@ -2738,10 +2784,12 @@ class ModelProviderService:
         self.spec(provider)
         saved = self.parameters.value(f"{provider}::{model}")
         ctx_profile_preset = None
+        max_n_ctx = None
         if provider == "llama.cpp":
             ctx_profile = self.detect_ctx_profile(provider, model)
             ctx_mode = ctx_profile.get("key") if isinstance(ctx_profile, dict) else None
             ctx_profile_preset = ctx_profile.get("preset") if isinstance(ctx_profile, dict) else None
+            max_n_ctx = self._positive_int(ctx_profile.get("max_n_ctx")) if isinstance(ctx_profile, dict) else None
             tier = None
         elif provider == "vllm":
             ctx_mode = None
@@ -2755,6 +2803,15 @@ class ModelProviderService:
         n_ctx = self._display_n_ctx(saved, ctx_mode)
         if not ctx_profile_preset:
             ctx_profile_preset = self._display_ctx_profile(saved, ctx_mode)
+        if max_n_ctx is None:
+            max_n_ctx = self._positive_int(saved.get("max_n_ctx")) if isinstance(saved, dict) else None
+        if provider == "llama.cpp" and max_n_ctx is not None and isinstance(saved, dict) and self._positive_int(saved.get("max_n_ctx")) != max_n_ctx:
+            merged = dict(saved)
+            merged["max_n_ctx"] = max_n_ctx
+            self.parameters.value(f"{provider}::{model}", merged)
+        elif provider == "llama.cpp" and max_n_ctx is not None and saved is None:
+            # store max ctx even before params are read
+            self.parameters.value(f"{provider}::{model}", {"max_n_ctx": max_n_ctx})
         has_capabilities = isinstance(saved, dict) and (
             bool(saved.get("modalities"))
             or bool(saved.get("chat_template_caps"))
@@ -2785,6 +2842,7 @@ class ModelProviderService:
             "ctx_mode": ctx_mode,
             "ctx_profile_preset": ctx_profile_preset,
             "n_ctx": n_ctx,
+            "max_n_ctx": max_n_ctx,
             "tier": tier,
         }
 
