@@ -5432,26 +5432,45 @@
         }
     };
 
-    const updateSelectedModelMtpSupport = (provider, model, supported, speculativeType = "") => {
+    const updateSelectedModelCapabilities = (provider, model, caps = {}) => {
         if (!modelSelect) return;
         const modelValue = `${provider}::${model}`;
-        const option = Array.from(modelSelect.options).find(
-            (item) => item.value === modelValue,
-        );
+        const option = Array.from(modelSelect.options).find((item) => item.value === modelValue);
         if (!option) return;
-        option.dataset.modelFeatureMtp = supported === true ? "true" : "false";
-        option.dataset.modelSpeculativeType = supported === true
-            ? String(speculativeType || "mtp")
-            : "";
-        const instances = Array.isArray(window.CairnmarkModelSelects)
-            ? window.CairnmarkModelSelects
-            : [];
-        instances
-            .filter((instance) => instance.select === modelSelect)
-            .forEach((instance) => {
-                instance.sync();
-                instance.render(instance.search?.value || "");
-            });
+        const modalities = caps.modalities && typeof caps.modalities === "object" ? caps.modalities : null;
+        const templateCaps = caps.chat_template_caps && typeof caps.chat_template_caps === "object" ? caps.chat_template_caps : null;
+        if (modalities) {
+            option.dataset.modelFeatureVision = modalities.vision ? "true" : "false";
+            option.dataset.modelFeatureVideo = modalities.video ? "true" : "false";
+            option.dataset.modelFeatureAudio = modalities.audio ? "true" : "false";
+        }
+        if (templateCaps) {
+            option.dataset.modelFeatureTools = templateCaps.supports_tool_calls ? "true" : "false";
+            option.dataset.modelFeatureReasoning = templateCaps.supports_reasoning_effort ? "true" : "false";
+        }
+        if (caps.languages && typeof caps.languages === "object") {
+            option.dataset.modelFeatureTranslation = Object.keys(caps.languages).length > 0 ? "true" : "false";
+        }
+        if (Object.prototype.hasOwnProperty.call(caps, "mtp")) {
+            const supported = caps.mtp === true;
+            option.dataset.modelFeatureMtp = supported ? "true" : "false";
+            option.dataset.modelSpeculativeType = supported ? String(caps.speculative_type || "mtp") : "";
+        }
+        if (Object.prototype.hasOwnProperty.call(caps, "moe")) {
+            const moe = Number(caps.moe);
+            if (Number.isFinite(moe) && moe > 0) {
+                option.dataset.modelFeatureMoe = "true";
+                option.dataset.moe = String(Math.round(moe));
+            } else {
+                option.dataset.modelFeatureMoe = "false";
+                delete option.dataset.moe;
+            }
+        }
+        const instances = Array.isArray(window.CairnmarkModelSelects) ? window.CairnmarkModelSelects : [];
+        instances.filter((instance) => instance.select === modelSelect).forEach((instance) => {
+            instance.sync();
+            instance.render(instance.search?.value || "");
+        });
     };
 
     const renderMoreParams = (params) => {
@@ -5765,6 +5784,7 @@
             );
             renderMoreParams((payload && payload.params) || {});
             renderMoreParamsCapabilitySigns(payload?.modalities, payload?.chat_template_caps, payload?.languages);
+            updateSelectedModelCapabilities(provider, model, payload || {});
             setMoreParamsLoading(true, "Getting metadata...");
             try {
                 const metadata = await api.request(
@@ -5775,18 +5795,17 @@
                     metadata && metadata.mtp === true,
                     metadata && metadata.speculative_type,
                 );
-                updateSelectedModelMtpSupport(
-                    provider,
-                    model,
-                    metadata && metadata.mtp === true,
-                    metadata && metadata.speculative_type,
-                );
+                updateSelectedModelCapabilities(provider, model, {
+                    ...(payload || {}),
+                    ...(metadata || {}),
+                });
             } catch (metadataError) {
                 renderMoreParamsMoeSign((payload && payload.moe) || 0);
                 renderMoreParamsMtpSign(
                     payload && payload.mtp === true,
                     payload && payload.speculative_type,
                 );
+                updateSelectedModelCapabilities(provider, model, payload || {});
             }
             setMoreParamsLoading(false);
             setMoreParamsDeleteVisible(true);
