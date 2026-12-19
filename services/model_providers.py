@@ -1282,19 +1282,30 @@ class ModelProviderService:
         except CliRuntimeError as error:
             raise ProviderValidationError(str(error)) from error
 
+    def _model_profile_key(self, provider, model_name=None):
+        if provider == "llama.cpp":
+            profile = self.detect_ctx_profile(provider, model_name)
+            if isinstance(profile, dict):
+                return profile.get("key")
+        return None
+
     def record_response_speed(
         self,
         provider,
         model_name,
         response_time,
         output_tokens,
+        profile_key=None,
     ):
         """Record one completed response for model-speed presentation."""
+        if profile_key is None:
+            profile_key = self._model_profile_key(provider, model_name)
         return self.average_speeds.record(
             provider,
             model_name,
             response_time,
             output_tokens,
+            profile_key=profile_key,
         )
 
     def reply_speed_meter(
@@ -1308,8 +1319,11 @@ class ModelProviderService:
         is_error=False,
         cold_start=False,
         subtract_current=False,
+        profile_key=None,
     ):
         """Return per-reply speed meter data for one assistant response."""
+        if profile_key is None:
+            profile_key = self._model_profile_key(provider, model_name)
         meter = getattr(self.average_speeds, "reply_meter", None)
         if not callable(meter):
             return {}
@@ -1322,15 +1336,20 @@ class ModelProviderService:
             is_error=is_error,
             cold_start=cold_start,
             subtract_current=subtract_current,
+            profile_key=profile_key,
         )
 
-    def model_speed(self, provider, model_name):
+    def model_speed(self, provider, model_name, profile_key=None):
         """Return optional average-speed metadata for one model."""
-        return self.average_speeds.for_model(provider, model_name)
+        if profile_key is None:
+            profile_key = self._model_profile_key(provider, model_name)
+        return self.average_speeds.for_model(provider, model_name, profile_key=profile_key)
 
-    def model_quality_stats(self, provider, model_name):
+    def model_quality_stats(self, provider, model_name, profile_key=None):
         """Return optional quality metadata for one model."""
-        stats = self.model_quality.for_model(model_name, provider=provider)
+        if profile_key is None:
+            profile_key = self._model_profile_key(provider, model_name)
+        stats = self.model_quality.for_model(model_name, provider=provider, profile_key=profile_key)
         if not stats:
             return None
         return {
@@ -1586,25 +1605,14 @@ class ModelProviderService:
             llama_models_data = self._llama_models_data("llama.cpp")
         statistics = self.average_speeds.statistics()
         for entry in models:
-            speed = statistics.get(
-                f"{entry['provider']}::{entry['model']}"
-            )
-            if speed:
-                entry.update(speed)
-            quality = self.model_quality.for_model(
-                entry["model"], provider=entry["provider"]
-            )
-            if quality:
-                entry["quality_votes"] = quality["votes"]
-                entry["quality_score"] = quality["quality_score"]
-                entry["quality_level"] = quality["quality_level"]
-                entry["quality_average"] = quality["average"]
+            profile_key = None
             saved_params = self.parameters.value(f"{entry.get('provider')}::{entry.get('model')}")
             params_saved = self._has_saved_params(saved_params)
             if entry.get("provider") == "llama.cpp" and isinstance(llama_models_data, list):
                 model_name = str(entry.get("model") or "")
                 ctx_profile = self._llama_profile_from_models_data(llama_models_data, model_name)
                 ctx_mode = ctx_profile.get("key") if isinstance(ctx_profile, dict) else None
+                profile_key = ctx_mode
                 if ctx_mode:
                     # Per-preset: params must be read for this startup preset hash.
                     params_saved = self._has_saved_params(saved_params) and self._display_n_ctx(saved_params, ctx_mode) is not None
@@ -1619,6 +1627,20 @@ class ModelProviderService:
                                 else "Model failed to load for current llama.cpp startup preset."
                             )
             entry["params_saved"] = params_saved
+            speed_key = f"{entry['provider']}::{entry['model']}"
+            if profile_key:
+                speed_key = f"{speed_key}::{profile_key}"
+            speed = statistics.get(speed_key)
+            if speed:
+                entry.update(speed)
+            quality = self.model_quality.for_model(
+                entry["model"], provider=entry["provider"], profile_key=profile_key
+            )
+            if quality:
+                entry["quality_votes"] = quality["votes"]
+                entry["quality_score"] = quality["quality_score"]
+                entry["quality_level"] = quality["quality_level"]
+                entry["quality_average"] = quality["average"]
         return models
 
     @staticmethod
@@ -2544,7 +2566,17 @@ class ModelProviderService:
                 existing_profiles = saved_params.get("n_ctx_profiles")
                 if isinstance(existing_profiles, dict):
                     profiles = dict(existing_profiles)
-            profiles[ctx_mode] = {"preset": ctx_profile_preset}
+            profiles[ctx_mode] = {
+                "preset": ctx_profile_preset,
+                "capabilities": {
+                    "modalities": modalities if isinstance(modalities, dict) else {},
+                    "chat_template_caps": chat_template_caps if isinstance(chat_template_caps, dict) else {},
+                    "languages": languages or {},
+                    "moe": moe_expert_count,
+                    "mtp": bool(mtp),
+                    "speculative_type": speculative_type,
+                },
+            }
             full["n_ctx_profiles"] = profiles
         elif isinstance(saved_params, dict):
             existing_profiles = saved_params.get("n_ctx_profiles")
@@ -2924,16 +2956,26 @@ class ModelProviderService:
         elif provider == "llama.cpp" and max_n_ctx is not None and saved is None:
             # store max ctx even before params are read
             self.parameters.value(f"{provider}::{model}", {"max_n_ctx": max_n_ctx})
-        has_capabilities = isinstance(saved, dict) and (
-            bool(saved.get("modalities"))
-            or bool(saved.get("chat_template_caps"))
-            or saved.get("n_ctx") is not None
-            or bool(saved.get("n_ctx_modes"))
-            or bool(self._display_languages(saved))
-            or self._display_moe(saved) > 0
-            or self._display_mtp(saved)
+        cap_source = saved if isinstance(saved, dict) else {}
+        if provider == "llama.cpp":
+            if ctx_mode and isinstance(saved, dict):
+                profiles = saved.get("n_ctx_profiles")
+                profile = profiles.get(ctx_mode) if isinstance(profiles, dict) else None
+                caps = profile.get("capabilities") if isinstance(profile, dict) else None
+                cap_source = caps if isinstance(caps, dict) else {}
+            else:
+                cap_source = {}
+        has_capabilities = isinstance(cap_source, dict) and (
+            bool(cap_source.get("modalities"))
+            or bool(cap_source.get("chat_template_caps"))
+            or bool(self._display_languages(cap_source))
+            or self._display_moe(cap_source) > 0
+            or self._display_mtp(cap_source)
         )
-        if not params_saved and not has_capabilities:
+        has_any_saved = isinstance(saved, dict) and (
+            saved.get("n_ctx") is not None or bool(saved.get("n_ctx_modes")) or bool(saved.get("n_ctx_profiles"))
+        )
+        if not params_saved and not has_capabilities and not has_any_saved:
             state = "missing_params"
         elif provider == "llama.cpp" and n_ctx is None:
             # Missing ctx for the active preset/profile (including stale legacy cache).
@@ -2945,12 +2987,12 @@ class ModelProviderService:
             "params_saved": params_saved,
             "params": self._display_params(saved),
             "threat_detection": self.model_threat_detection(provider, model),
-            "modalities": self._display_field(saved, "modalities"),
-            "chat_template_caps": self._display_field(saved, "chat_template_caps"),
-            "languages": self._display_languages(saved),
-            "moe": self._display_moe(saved),
-            "mtp": self._display_mtp(saved),
-            "speculative_type": self._display_speculative_type(saved),
+            "modalities": self._display_field(cap_source, "modalities"),
+            "chat_template_caps": self._display_field(cap_source, "chat_template_caps"),
+            "languages": self._display_languages(cap_source),
+            "moe": self._display_moe(cap_source),
+            "mtp": self._display_mtp(cap_source),
+            "speculative_type": self._display_speculative_type(cap_source),
             "ctx_mode": ctx_mode,
             "ctx_profile_preset": ctx_profile_preset,
             "n_ctx": n_ctx,
@@ -3234,38 +3276,49 @@ class ModelProviderService:
     def _attach_saved_capabilities(self, provider, models):
         """Attach saved modality and tool-capability flags to each model."""
         updated = []
+        llama_models_data = self._llama_models_data("llama.cpp") if provider == "llama.cpp" else None
         for model in models:
             entry = dict(model)
             model_name = entry.get("id") or entry.get("name")
             if model_name:
                 saved = self.parameters.value(f"{provider}::{model_name}")
+                cap_source = saved
+                if provider == "llama.cpp":
+                    profile = self._llama_profile_from_models_data(llama_models_data, model_name) if isinstance(llama_models_data, list) else None
+                    ctx_mode = profile.get("key") if isinstance(profile, dict) else None
+                    if ctx_mode and isinstance(saved, dict):
+                        profiles = saved.get("n_ctx_profiles")
+                        prof = profiles.get(ctx_mode) if isinstance(profiles, dict) else None
+                        cap_source = prof.get("capabilities") if isinstance(prof, dict) and isinstance(prof.get("capabilities"), dict) else {}
+                    else:
+                        cap_source = {}
                 modalities = (
-                    ModelProviderService._display_field(saved, "modalities")
-                    if saved else {}
+                    ModelProviderService._display_field(cap_source, "modalities")
+                    if cap_source else {}
                 )
                 if modalities:
                     entry["modalities"] = modalities
                 caps = (
                     ModelProviderService._display_field(
-                        saved, "chat_template_caps"
+                        cap_source, "chat_template_caps"
                     )
-                    if saved else {}
+                    if cap_source else {}
                 )
                 if caps:
                     entry["chat_template_caps"] = caps
                 languages = (
-                    ModelProviderService._display_languages(saved)
-                    if saved else []
+                    ModelProviderService._display_languages(cap_source)
+                    if cap_source else []
                 )
                 if languages:
                     entry["languages"] = languages
-                moe = self._display_moe(saved) if saved else 0
+                moe = self._display_moe(cap_source) if cap_source else 0
                 if moe > 0:
                     entry["moe"] = moe
-                if ModelProviderService._display_mtp(saved):
+                if ModelProviderService._display_mtp(cap_source):
                     entry["mtp"] = True
                     entry["speculative_type"] = (
-                        ModelProviderService._display_speculative_type(saved)
+                        ModelProviderService._display_speculative_type(cap_source)
                     )
             updated.append(entry)
         return updated

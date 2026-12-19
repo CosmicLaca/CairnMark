@@ -61,25 +61,34 @@ class ModelQualityRepository:
         self.store = store
 
     @staticmethod
-    def model_key(provider, model_name=None):
-        """Build a stable model key, compatible with legacy plain names."""
+    def model_key(provider, model_name=None, profile_key=None):
+        """Build a stable model key."""
         provider = str(provider or "").strip()
         model_name = "" if model_name is None else str(model_name or "").strip()
         if model_name is None:
-            return provider
-        if provider and model_name:
-            return f"{provider}::{model_name}"
-        return model_name or provider
+            key = provider
+        elif provider and model_name:
+            key = f"{provider}::{model_name}"
+        else:
+            key = model_name or provider
+        profile_key = str(profile_key or "").strip()
+        if key and profile_key:
+            key = f"{key}::{profile_key}"
+        return key
 
     @staticmethod
-    def _normalize_key(model_name, provider=None):
+    def _normalize_key(model_name, provider=None, profile_key=None):
         if provider is not None:
-            return ModelQualityRepository.model_key(provider, model_name)
+            return ModelQualityRepository.model_key(provider, model_name, profile_key)
         return str(model_name or "").strip()
 
-    def apply(self, model_name, previous, rating, provider=None):
+    def clear_all(self):
+        with self.store.transaction() as connection:
+            connection.execute("DELETE FROM model_quality")
+
+    def apply(self, model_name, previous, rating, provider=None, profile_key=None):
         """Move one response's rating from its previous value to a new value."""
-        model_key = self._normalize_key(model_name, provider)
+        model_key = self._normalize_key(model_name, provider, profile_key)
         if not model_key:
             raise ValueError("Model name is required.")
         before = normalize_rating(previous)
@@ -134,39 +143,16 @@ class ModelQualityRepository:
             )
         return self.for_model(model_key)
 
-    def for_model(self, model_name, provider=None):
+    def for_model(self, model_name, provider=None, profile_key=None):
         """Return aggregate quality display data for one model."""
-        key = self._normalize_key(model_name, provider)
+        key = self._normalize_key(model_name, provider, profile_key)
         if not key or not self.store.path().exists():
             return None
-        candidates = [key]
-
-        if provider is not None and model_name:
-            plain = str(model_name or "").strip()
-            if plain and plain not in candidates:
-                candidates.append(plain)
-        if "::" in key:
-            plain = key.split("::", 1)[1].strip()
-            if plain and plain not in candidates:
-                candidates.append(plain)
-        row = None
-        for candidate in candidates:
-            row = self.store.fetch(
-                "SELECT model_name, votes, rates FROM model_quality "
-                "WHERE model_name = ?",
-                (candidate,),
-                one=True,
-            )
-            if row:
-                break
-        if not row and "::" not in key:
-            rows = self.store.fetch(
-                "SELECT model_name, votes, rates FROM model_quality "
-                "WHERE model_name = ? OR model_name LIKE ?",
-                (key, f"%::{key}"),
-            )
-            if len(rows) == 1:
-                row = rows[0]
+        row = self.store.fetch(
+            "SELECT model_name, votes, rates FROM model_quality WHERE model_name = ?",
+            (key,),
+            one=True,
+        )
         if not row:
             return None
         votes = int(row[1] or 0)

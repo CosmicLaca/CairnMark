@@ -52,17 +52,25 @@ class AverageSpeedRepository:
         self.store = store
 
     @staticmethod
-    def model_key(provider, model_name):
+    def model_key(provider, model_name, profile_key=None):
         """Build the stable provider-qualified model key."""
         provider = str(provider or "").strip()
         model_name = str(model_name or "").strip()
         if not provider or not model_name:
             raise ValueError("Provider and model name are required.")
-        return f"{provider}::{model_name}"
+        key = f"{provider}::{model_name}"
+        profile_key = str(profile_key or "").strip()
+        if profile_key:
+            key = f"{key}::{profile_key}"
+        return key
 
-    def record(self, provider, model_name, response_time, output_tokens):
+    def clear_all(self):
+        with self.store.transaction() as connection:
+            connection.execute("DELETE FROM avg_speed")
+
+    def record(self, provider, model_name, response_time, output_tokens, profile_key=None):
         """Add one completed response and return its current speed metadata."""
-        model_key = self.model_key(provider, model_name)
+        model_key = self.model_key(provider, model_name, profile_key)
         elapsed = float(response_time)
         tokens = int(output_tokens or 0)
         if not math.isfinite(elapsed) or elapsed < 0:
@@ -136,6 +144,7 @@ class AverageSpeedRepository:
         is_error=False,
         cold_start=False,
         subtract_current=False,
+        profile_key=None,
     ):
         """Return per-reply speed meter data relative to this model's usual speed."""
         if is_error:
@@ -148,7 +157,7 @@ class AverageSpeedRepository:
             return {}
 
         reply_tps = tokens / elapsed
-        model_key = self.model_key(provider, model_name)
+        model_key = self.model_key(provider, model_name, profile_key)
         rows = self.store.fetch(
             """
             SELECT model_name, response_time, responses, output_tokens
@@ -207,9 +216,9 @@ class AverageSpeedRepository:
             "reply_speed_cold_start": bool(cold_start and ratio < 0.5),
         }
 
-    def for_model(self, provider, model_name):
+    def for_model(self, provider, model_name, profile_key=None):
         """Return current metadata for one model, if samples exist."""
-        return self.statistics().get(self.model_key(provider, model_name))
+        return self.statistics().get(self.model_key(provider, model_name, profile_key))
 
 
 AVERAGE_SPEEDS = AverageSpeedRepository()
