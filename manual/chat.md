@@ -108,6 +108,18 @@ Some draft models are designed for a particular base model or LoRA. Use only a d
 
 llama.cpp's router may automatically discover an `mtp-*.gguf` sidecar stored beside the main model, even when the active preset does not explicitly name it. To keep separate speculative and non-speculative launch configurations, store sidecars outside the main model directory and reference them only from the speculative preset. Speculation cannot currently be switched off reliably for one chat request; use a llama.cpp configuration started without the draft mechanism when you need a guaranteed non-speculative run.
 
+### 1.6 Context and parameters per llama.cpp preset
+
+The real context size of a llama.cpp model can change with the active startup preset (for example different memory, GPU, cache, or speculative settings). CairnMark saves context and model parameters separately for each preset, so one preset does not reuse another preset's values.
+
+Open **Set more parameters** for the selected local model to read and save its current context size and parameters. The model label shows the saved context for the active preset, and the info icon next to the preset id shows the preset details.
+
+If you start llama.cpp with a different preset, CairnMark treats it as a different setup: the context meter shows unknown context and the **Set more parameters** indicator turns red until you read parameters again for that preset. This prevents using an old context value by mistake.
+
+In the chat model list, a red dot and warm background mark models whose parameters have not been read yet for the current preset. After reading parameters, the mark disappears.
+
+If a model cannot be loaded by llama.cpp with the current preset, it is marked as unavailable for that preset in the chat model list. After fixing or changing the preset, use the small unlock button next to that model to clear the mark, then read parameters again.
+
 ---
 
 ## 2. Generation controls
@@ -136,7 +148,7 @@ Reasoning effort controls hidden thinking. Limit answer length with a maximum-to
 
 ### 2.3 Context and compaction
 
-The context meter estimates input and output tokens against the model's context size.
+The context meter estimates input and output tokens against the model's context size. For a local llama.cpp model, this size is saved for the active startup preset; if you change the preset, read parameters again so the meter uses the correct value.
 
 - **Prev. messages** keeps that many recent user/assistant pairs. **Send all previous** removes the limit.
 - **Compact** summarizes the conversation with the model. The summary becomes the new starting point. Automatic compaction runs at a chosen percentage when the context size is known. Edit the prompts in `System-prompts/compress_system.md` and `compress_user.md`.
@@ -546,7 +558,7 @@ Tags are normalized keywords separated by a semicolon and a space, for example `
 
 | Problem | Cause and fix |
 | --- | --- |
-| Context meter has no maximum | The context size is unknown. Open the local model's parameter modal once to read it. Hosted models may not report one. |
+| Context meter has no maximum | The context size is unknown. Open the local model's parameter modal once to read it. For llama.cpp, read it again after changing the startup preset. Hosted models may not report one. |
 | MTP appears after starting a non-MTP llama.cpp preset | The llama.cpp router can automatically discover an `mtp-*.gguf` sidecar beside the main model. Move the sidecar to a separate directory, reference it only from the MTP preset, and restart llama.cpp. In CairnMark, delete the model's saved local parameter data and reopen **Set more parameters** to refresh detection. |
 | Speculative support is missing or shows an old type | Detection is cached after the first check, including an unsupported result. Use **Delete from local DB** in **Set more parameters**, then reopen it while the intended llama.cpp preset is active. |
 | Media conversion fails | Check that `ffmpeg` is available in the terminal that started CairnMark. Retry with a smaller file or a lower video FPS. |
