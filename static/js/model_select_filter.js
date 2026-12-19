@@ -539,3 +539,44 @@
         SearchableModelSelect.init();
     }
 })();
+
+const initModelNctxIndicators = () => {
+    document.querySelectorAll("[data-model-nctx-for]").forEach((indicator) => {
+        if (indicator.dataset.nctxReady === "true") return;
+        const select = document.getElementById(indicator.dataset.modelNctxFor || "");
+        if (!select) return;
+        indicator.dataset.nctxReady = "true";
+        let seq = 0;
+        const update = async () => {
+            const mySeq = ++seq;
+            const value = select.value || "";
+            const [provider, ...rest] = value.split("::");
+            const model = rest.join("::");
+            if (!provider || !model) {
+                indicator.textContent = "n_ctx: unknown";
+                return;
+            }
+            indicator.textContent = "n_ctx: ...";
+            try {
+                const resp = await fetch(`/setup_models/model_params/status?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`, {
+                    headers: { "Accept": "application/json" }
+                });
+                const payload = await resp.json().catch(() => ({}));
+                if (mySeq !== seq) return;
+                const nctx = Number(payload && payload.n_ctx);
+                indicator.textContent = Number.isFinite(nctx) && nctx > 0 ? `n_ctx: ${Math.trunc(nctx)}` : "n_ctx: unknown";
+            } catch (error) {
+                if (mySeq !== seq) return;
+                indicator.textContent = "n_ctx: unknown";
+            }
+        };
+        select.addEventListener("change", () => { void update(); });
+        void update();
+    });
+};
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initModelNctxIndicators);
+} else {
+    initModelNctxIndicators();
+}

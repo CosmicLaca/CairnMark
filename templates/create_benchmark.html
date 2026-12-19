@@ -166,12 +166,15 @@
       <label for="model">Model</label>
       <span class="field-hint">Active model that will generate the final benchmark JSON.</span>
       {% if active_models %}
-      <div class="model-provider-filter" data-model-provider-filter>
-        <button type="button" class="model-provider-filter-button is-active" data-provider-filter="all">All</button>
-        {% for provider in active_models|map(attribute='provider')|unique %}
-          {% set provider_model = active_models|selectattr('provider', 'equalto', provider)|first %}
-          <button type="button" class="model-provider-filter-button" data-provider-filter="{{ provider }}">{{ provider_model.provider_label }}</button>
-        {% endfor %}
+      <div class="model-provider-filter-row">
+        <div class="model-provider-filter" data-model-provider-filter>
+          <button type="button" class="model-provider-filter-button is-active" data-provider-filter="all">All</button>
+          {% for provider in active_models|map(attribute='provider')|unique %}
+            {% set provider_model = active_models|selectattr('provider', 'equalto', provider)|first %}
+            <button type="button" class="model-provider-filter-button" data-provider-filter="{{ provider }}">{{ provider_model.provider_label }}</button>
+          {% endfor %}
+        </div>
+        <span class="model-nctx-indicator" data-model-nctx-for="model">n_ctx: unknown</span>
       </div>
       <div class="select-shell">
         <select id="model" name="model" data-model-filter>

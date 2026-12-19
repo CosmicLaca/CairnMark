@@ -851,3 +851,23 @@
     cursor: wait;
     opacity: 0.65;
 }
+
+.model-provider-filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.model-provider-filter-row .model-provider-filter {
+    margin: 0;
+}
+
+.model-nctx-indicator {
+    margin-left: auto;
+    color: #555;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
