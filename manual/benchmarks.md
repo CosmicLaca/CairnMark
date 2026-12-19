@@ -212,6 +212,8 @@ The page has two setup areas: **Create benchmark setup** (left) holds the model 
 - The sidebar has Temperature, Top P, Top K, Seed, and Min P, with a switch to randomize the seed.
 - **Save setup** stores these values and the **Create log** choice for your next visit. They are separate from the Chat and Create benchmark settings.
 - **Set more parameters** is for models that need extra supported parameters. **Set** adds the dialog values to run requests. **Unset** removes them.
+- **Use LoRA** (llama.cpp) appears when the selected model has saved LoRA settings. Turn it on to use those saved adapter scales for the run, or off to keep the adapters inactive. The setting is saved with the page setup.
+- **Quick tool setting** lets you choose which globally enabled MCP tools the model may use during the run. Only tools enabled system-wide are listed, and you can select a whole service or individual tools. The selection is saved with the page setup.
 - With **Create log** on, logs are written to `Benchmark-prompts/logs/`.
 
 ### 4.3 What is sent and saved
@@ -307,6 +309,8 @@ The **Evaluate benchmark** page adds scores to the recorded answers.
 
 Evaluation settings are separate from the Chat, Create benchmark, and Run benchmark settings. The progress notice shows the current topic, item, and answer, and offers **Abort**.
 
+The evaluation model setup also includes the same **Use LoRA** and **Quick tool setting** controls as Create benchmark: you can apply saved LoRA adapter scales (llama.cpp, when available) and limit the model to selected globally enabled MCP tools. These choices are saved with the Evaluation setup and apply only to this page.
+
 ### 6.2 How each answer is scored
 
 Each answer is scored by one method, chosen from the item's type, its key points and tolerance, its content, and the answer's length. Answers in the same item can therefore use different methods.
@@ -400,7 +404,9 @@ An answer that already has a `score` is skipped, even if the score is empty. Thi
 | **Method** | Filter by the recorded scoring method. Model-based methods use compact labels such as **LLM**, **Embedding**, and **AST + LLM** (the Python syntax check plus the language model). Hover to see the model name. Only methods present in the file are shown. |
 | **Evaluation status** | Show answers with one or more evaluation states, such as **Scored** or **Needs review**. Only statuses present in the selected file are shown. |
 | **Score banding** | Snaps displayed percentages to bands: **None** (exact values), **Tens**, **15-point** (0, 15, 30, 45, 60, 75, 90, 100), **Fifths**, **Quarters**, **Thirds**, or **Halves**. One mode is active. Banding changes only what is displayed. It never changes scores in the file. |
+| **Merge** | When a benchmark's results are open, other files in the same collection show a **Merge** switch. Turn it on to include that file's results in the current chart and table view. You can merge several files from the same collection, and the view updates immediately when you turn a merge on or off. Merged results are not saved as a new file. If merged files use different difficulty levels, a **Difficulty** filter appears so you can narrow the combined results. |
 | **Quality / Speed** | Quality shows scores. Speed converts response time to a relative percentage, where the fastest displayed result is `100%`. Show either or both. |
+| **Speed weight** | The small number under **Speed** controls how much speed counts in the combined Quality + Speed result. `100` keeps the normal balance. Lower values reduce speed's influence, and `0` means speed does not affect the combined ranking (useful when a fast but lower-quality model should not outrank better answers). The selected value is remembered for the next opened benchmark view. |
 | **Average / Median** | Choose the aggregation. The table uses the same scope, metrics, and aggregation as the charts. |
 
 
