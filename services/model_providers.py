@@ -2027,19 +2027,80 @@ class ModelProviderService:
             "provider": provider,
         }
 
-    def detect_ctx_mode(self, provider):
-        """Detect the llama.cpp router-mode context setting (--ctx-size/--fit)."""
+    @staticmethod
+    def _llama_ctx_mode_label(args):
+        """Return the llama.cpp context mode label from runtime args."""
+        if not isinstance(args, list):
+            return "preset"
+        index = 0
+        while index < len(args):
+            token = str(args[index])
+            if token == "--ctx-size" and index + 1 < len(args):
+                return "n_ctx"
+            if token == "--fit" and index + 1 < len(args):
+                value = str(args[index + 1]).strip().lower()
+                if value == "on":
+                    return "fit_on"
+                if value == "off":
+                    return "fit_off"
+            index += 1
+        return "preset"
+
+    @staticmethod
+    def _normalize_profile_text(value):
+        if value is None:
+            return ""
+        text = str(value).replace("\r\n", "\n").replace("\r", "\n").strip()
+        return text
+
+    @classmethod
+    def _llama_profile_info(cls, entry, status, args):
+        """Build a stable profile key and display info for llama.cpp startup preset."""
+        candidates = []
+        if isinstance(entry, dict):
+            candidates.append(entry.get("preset"))
+        if isinstance(status, dict):
+            candidates.append(status.get("preset"))
+            value = status.get("value")
+            if isinstance(value, dict):
+                candidates.append(value.get("preset"))
+            elif isinstance(value, str):
+                candidates.append(value)
+        preset = next(
+            (cls._normalize_profile_text(item) for item in candidates if cls._normalize_profile_text(item)),
+            "",
+        )
+        if preset:
+            source = preset
+        elif isinstance(args, list) and args:
+            source = "\n".join(str(item) for item in args)
+        else:
+            return None
+
+        profile_hash = hashlib.sha256(source.encode("utf-8")).hexdigest()[:12]
+        label = cls._llama_ctx_mode_label(args)
+        return {
+            "key": f"{label}::{profile_hash}",
+            "label": label,
+            "hash": profile_hash,
+            "preset": source,
+        }
+
+    def detect_ctx_profile(self, provider, model=None):
+        """Detect the llama.cpp context profile for the active startup preset."""
         if provider != "llama.cpp":
             return None
 
-        configuration = self.models.provider(provider)
+        try:
+            configuration = self.models.provider(provider)
+        except Exception:
+            return None
         if not configuration:
             return None
         ip = (configuration.get("ip") or "").rstrip("/")
         port = configuration.get("port")
         if not ip or not port:
             return None
-        mode = None
         try:
             with urllib.request.urlopen(f"{ip}:{port}/models", timeout=5) as response:
                 payload = json.loads(response.read().decode("utf-8"))
@@ -2048,35 +2109,42 @@ class ModelProviderService:
         data = payload.get("data") if isinstance(payload, dict) else None
         if not isinstance(data, list) or not data:
             return None
+
         entry = None
-        for item in data:
-            if not isinstance(item, dict):
-                continue
-            status = item.get("status")
-            if isinstance(status, dict) and isinstance(status.get("args"), list):
-                entry = item
-                break
+        if model:
+            for item in data:
+                if not isinstance(item, dict):
+                    continue
+                item_id = str(item.get("id") or item.get("model") or item.get("name") or "")
+                if item_id == str(model):
+                    entry = item
+                    break
         if entry is None:
-            entry = data[0]
-        status = entry.get("status") if isinstance(entry, dict) else None
-        args = status.get("args") if isinstance(status, dict) else None
+            for item in data:
+                if not isinstance(item, dict):
+                    continue
+                status = item.get("status")
+                if isinstance(status, dict) and (isinstance(status.get("args"), list) or status.get("preset") or status.get("value")):
+                    entry = item
+                    break
+        if entry is None:
+            first = data[0]
+            entry = first if isinstance(first, dict) else None
+        if not isinstance(entry, dict):
+            return None
+
+        status = entry.get("status") if isinstance(entry.get("status"), dict) else {}
+        args = status.get("args")
         if not isinstance(args, list):
             args = []
-        index = 0
-        while index < len(args):
-            token = str(args[index])
-            if token == "--ctx-size" and index + 1 < len(args):
-                mode = "n_ctx"
-                break
-            if token == "--fit" and index + 1 < len(args):
-                value = str(args[index + 1]).strip().lower()
-                if value == "on":
-                    mode = "fit_on"
-                elif value == "off":
-                    mode = "fit_off"
-                break
-            index += 1
-        return mode
+        return self._llama_profile_info(entry, status, args)
+
+    def detect_ctx_mode(self, provider, model=None):
+        """Detect the llama.cpp context profile key for the active startup preset."""
+        profile = self.detect_ctx_profile(provider, model)
+        if isinstance(profile, dict):
+            return profile.get("key")
+        return None
 
     def check_props_available(self, provider):
         """Quickly check whether a local provider exposes the props endpoint."""
@@ -2122,10 +2190,14 @@ class ModelProviderService:
                 "speculative_type": "",
                 "source": "database",
             }
-        ctx_mode = (
-            self.detect_ctx_mode(provider)
+        ctx_profile = (
+            self.detect_ctx_profile(provider, model)
             if provider == "llama.cpp"
             else None
+        )
+        ctx_mode = ctx_profile.get("key") if isinstance(ctx_profile, dict) else None
+        ctx_profile_preset = (
+            ctx_profile.get("preset") if isinstance(ctx_profile, dict) else None
         )
         saved_params = self.parameters.value(parameter_key)
         if saved_params == {}:
@@ -2138,6 +2210,15 @@ class ModelProviderService:
                 and not ModelProviderService._display_languages(saved_params)
             )
             if saved_n_ctx is not None and not needs_languages:
+                saved_profile_preset = ctx_profile_preset or ModelProviderService._display_ctx_profile(saved_params, ctx_mode)
+                if ctx_mode and ctx_profile_preset and not ModelProviderService._display_ctx_profile(saved_params, ctx_mode):
+                    merged = dict(saved_params) if isinstance(saved_params, dict) else {}
+                    profiles = merged.get("n_ctx_profiles")
+                    profiles = dict(profiles) if isinstance(profiles, dict) else {}
+                    profiles[ctx_mode] = {"preset": ctx_profile_preset}
+                    merged["n_ctx_profiles"] = profiles
+                    self.parameters.value(parameter_key, merged)
+                    saved_profile_preset = ctx_profile_preset
                 return {
                     "params": ModelProviderService._display_params(saved_params),
                     "modalities": ModelProviderService._display_field(
@@ -2152,9 +2233,10 @@ class ModelProviderService:
                     "speculative_type": ModelProviderService._display_speculative_type(saved_params),
                     "n_ctx": saved_n_ctx,
                     "ctx_mode": ctx_mode,
+                    "ctx_profile_preset": saved_profile_preset,
                     "source": "database",
                 }
-        if saved_params is not None and ctx_mode is None:
+        if saved_params is not None and ctx_mode is None and provider != "llama.cpp":
             return {
                 "params": ModelProviderService._display_params(saved_params),
                 "modalities": ModelProviderService._display_field(
@@ -2204,6 +2286,7 @@ class ModelProviderService:
                         saved_params, ctx_mode
                     ),
                     "ctx_mode": ctx_mode,
+                    "ctx_profile_preset": ctx_profile_preset or ModelProviderService._display_ctx_profile(saved_params, ctx_mode),
                     "source": "database",
                 }
             raise ProviderCatalogError(
@@ -2252,6 +2335,13 @@ class ModelProviderService:
             if n_ctx is not None:
                 modes[ctx_mode] = n_ctx
                 merged["n_ctx_modes"] = modes
+            profiles = merged.get("n_ctx_profiles")
+            if not isinstance(profiles, dict):
+                profiles = {}
+            profiles = dict(profiles)
+            if ctx_mode and ctx_profile_preset:
+                profiles[ctx_mode] = {"preset": ctx_profile_preset}
+                merged["n_ctx_profiles"] = profiles
             if model_path:
                 merged["model_path"] = str(model_path)
             if languages:
@@ -2269,6 +2359,7 @@ class ModelProviderService:
                 "speculative_type": ModelProviderService._display_speculative_type(merged),
                 "n_ctx": n_ctx,
                 "ctx_mode": ctx_mode,
+                "ctx_profile_preset": ctx_profile_preset or ModelProviderService._display_ctx_profile(merged, ctx_mode),
                 "source": "provider",
             }
 
@@ -2304,6 +2395,19 @@ class ModelProviderService:
             if isinstance(existing_modes, dict):
                 full["n_ctx_modes"] = dict(existing_modes)
 
+        if ctx_mode is not None and ctx_profile_preset:
+            profiles = {}
+            if isinstance(saved_params, dict):
+                existing_profiles = saved_params.get("n_ctx_profiles")
+                if isinstance(existing_profiles, dict):
+                    profiles = dict(existing_profiles)
+            profiles[ctx_mode] = {"preset": ctx_profile_preset}
+            full["n_ctx_profiles"] = profiles
+        elif isinstance(saved_params, dict):
+            existing_profiles = saved_params.get("n_ctx_profiles")
+            if isinstance(existing_profiles, dict):
+                full["n_ctx_profiles"] = dict(existing_profiles)
+
         if not full:
             raise ProviderCatalogError("Unexpected parameter response")
 
@@ -2320,6 +2424,7 @@ class ModelProviderService:
             "speculative_type": self._display_speculative_type(full),
             "n_ctx": n_ctx,
             "ctx_mode": ctx_mode,
+            "ctx_profile_preset": ctx_profile_preset or ModelProviderService._display_ctx_profile(full, ctx_mode),
             "source": "provider",
         }
 
@@ -2632,8 +2737,11 @@ class ModelProviderService:
         """Return saved parameter/context state without reading ``/props``."""
         self.spec(provider)
         saved = self.parameters.value(f"{provider}::{model}")
+        ctx_profile_preset = None
         if provider == "llama.cpp":
-            ctx_mode = self.detect_ctx_mode(provider)
+            ctx_profile = self.detect_ctx_profile(provider, model)
+            ctx_mode = ctx_profile.get("key") if isinstance(ctx_profile, dict) else None
+            ctx_profile_preset = ctx_profile.get("preset") if isinstance(ctx_profile, dict) else None
             tier = None
         elif provider == "vllm":
             ctx_mode = None
@@ -2645,17 +2753,21 @@ class ModelProviderService:
             ctx_mode = f"API::{tier}"
         params_saved = self._has_saved_params(saved)
         n_ctx = self._display_n_ctx(saved, ctx_mode)
+        if not ctx_profile_preset:
+            ctx_profile_preset = self._display_ctx_profile(saved, ctx_mode)
         has_capabilities = isinstance(saved, dict) and (
             bool(saved.get("modalities"))
             or bool(saved.get("chat_template_caps"))
             or saved.get("n_ctx") is not None
+            or bool(saved.get("n_ctx_modes"))
             or bool(self._display_languages(saved))
             or self._display_moe(saved) > 0
             or self._display_mtp(saved)
         )
         if not params_saved and not has_capabilities:
             state = "missing_params"
-        elif provider == "llama.cpp" and n_ctx is None and not has_capabilities:
+        elif provider == "llama.cpp" and n_ctx is None:
+            # Missing ctx for the active preset/profile (including stale legacy cache).
             state = "missing_ctx"
         else:
             state = "complete"
@@ -2671,6 +2783,7 @@ class ModelProviderService:
             "mtp": self._display_mtp(saved),
             "speculative_type": self._display_speculative_type(saved),
             "ctx_mode": ctx_mode,
+            "ctx_profile_preset": ctx_profile_preset,
             "n_ctx": n_ctx,
             "tier": tier,
         }
@@ -2877,11 +2990,28 @@ class ModelProviderService:
         return "mtp" if saved_params.get("mtp") is True else ""
 
     @staticmethod
+    def _display_ctx_profile(saved_params, mode=None):
+        """Return saved preset/profile text for a llama.cpp context profile key."""
+        if not isinstance(saved_params, dict) or not mode:
+            return None
+        profiles = saved_params.get("n_ctx_profiles")
+        if not isinstance(profiles, dict):
+            return None
+        value = profiles.get(mode)
+        if isinstance(value, dict):
+            preset = value.get("preset")
+            if isinstance(preset, str) and preset.strip():
+                return preset
+        elif isinstance(value, str) and value.strip():
+            return value
+        return None
+
+    @staticmethod
     def _display_n_ctx(saved_params, mode=None):
         """Return the saved context size for *mode*, if present.
 
-        For providers without a router-mode context setting (or when a manual
-        override was saved), fall back to a top-level ``n_ctx`` value.
+        Remote API providers keep a top-level fallback. llama.cpp profile
+        modes require an exact profile-key match (no legacy fallback).
         """
         if not isinstance(saved_params, dict):
             return None
@@ -2897,6 +3027,9 @@ class ModelProviderService:
                     return int(float(value.strip()))
                 except ValueError:
                     pass
+        # No legacy/top-level fallback for llama.cpp profile keys.
+        if isinstance(mode, str) and mode and not mode.startswith("API::"):
+            return None
         value = saved_params.get("n_ctx")
         if isinstance(value, bool):
             return None

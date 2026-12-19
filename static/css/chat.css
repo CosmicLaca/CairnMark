@@ -6571,3 +6571,18 @@
 .chat-response-export-separator {
   margin: 0 2px;
 }
+
+.chat-model-nctx-info.chat-info {
+    display: inline-grid;
+    margin-left: 4px;
+    vertical-align: middle;
+    flex: 0 0 auto;
+}
+
+.chat-model-nctx-tooltip.chat-info-tooltip {
+    width: max-content;
+    min-width: 260px;
+    max-width: min(520px, 80vw);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}

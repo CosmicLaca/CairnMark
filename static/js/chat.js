@@ -2851,7 +2851,7 @@
             meters.appendChild(createResponseMeter(
                 0,
                 "unknown",
-                "No model related n_ctx value saved yet... Use Set more parameters button to read."
+                "No n_ctx information exists. Use Set more parameters to read."
             ));
         }
         const replyTps = Math.max(0, Number(meta?.reply_speed_tps) || 0);
@@ -5520,7 +5520,7 @@
         if (!moreParamsCacheState || !moreParamsCacheTooltip) return;
         const colors = {
             missing_params: "red",
-            missing_ctx: "orange",
+            missing_ctx: "red",
             complete: "green",
         };
         const color = colors[state];
@@ -5537,8 +5537,8 @@
         const tooltip = state === "missing_params"
             ? "No saved parameter and ctx data."
             : state === "missing_ctx"
-                ? `n_ctx missing for: ${mode || "unknown"}`
-                : "Parameters and n_ctx value exist.";
+                ? `No n_ctx saved for current startup preset${mode ? ` (${mode})` : ""}. Use Set more parameters to read.`
+                : "Parameters and n_ctx value exist for the current startup preset.";
         moreParamsCacheState.classList.add(`more-params-cache-state--${color}`);
         moreParamsCacheTooltip.textContent = tooltip;
         moreParamsCacheState.setAttribute("aria-label", tooltip);
@@ -8290,12 +8290,32 @@
                 updateParameterCacheState(payload && payload.state, resolvedMode);
             }
             if (modelNctxEl) {
+                modelNctxEl.replaceChildren();
                 if (payload && payload.n_ctx != null && resolvedMode) {
-                    modelNctxEl.textContent = `| N ctx: ${payload.n_ctx} | ${resolvedMode}`;
-                } else if (resolvedMode) {
-                    modelNctxEl.textContent = `| ${resolvedMode}`;
-                } else {
-                    modelNctxEl.textContent = "";
+                    modelNctxEl.append(document.createTextNode(`| N ctx: ${payload.n_ctx} | ${resolvedMode} `));
+                    const presetText = typeof payload.ctx_profile_preset === "string"
+                        ? payload.ctx_profile_preset.trim()
+                        : "";
+                    if (presetText) {
+                        const info = document.createElement("span");
+                        info.className = "chat-info chat-model-nctx-info";
+                        info.tabIndex = 0;
+                        info.setAttribute("role", "button");
+                        info.setAttribute("aria-label", "Startup preset details");
+                        info.addEventListener("click", (event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        });
+                        const icon = document.createElement("span");
+                        icon.setAttribute("aria-hidden", "true");
+                        icon.textContent = "i";
+                        const tooltip = document.createElement("span");
+                        tooltip.className = "chat-info-tooltip chat-model-nctx-tooltip";
+                        tooltip.setAttribute("role", "tooltip");
+                        tooltip.textContent = presetText;
+                        info.append(icon, tooltip);
+                        modelNctxEl.append(info);
+                    }
                 }
             }
             updateTokenUsage();
@@ -9527,8 +9547,8 @@
                 tokenUsageEl.textContent = "Checking saved n_ctx data…";
             } else if (contextStatus === "missing") {
                 tokenUsageEl.textContent = sessionCtxMode
-                    ? `n_ctx missing for: ${sessionCtxMode}`
-                    : "n_ctx value missing for the current llama.cpp mode";
+                    ? `No n_ctx information for current startup preset (${sessionCtxMode}). Use Set more parameters.`
+                    : "No n_ctx information exists. Use Set more parameters to read.";
             } else {
                 tokenUsageEl.textContent = "Context size unavailable for this model.";
             }
