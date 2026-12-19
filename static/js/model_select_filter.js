@@ -415,12 +415,15 @@
                     this.instances.push(new SearchableModelSelect(select));
                 }
             });
-            document.addEventListener("click", () => this.closeAll(), {
-                signal: navigationListeners.signal,
-            });
-            document.addEventListener("keydown", (event) => {
-                if (event.key === "Escape") this.closeAll();
-            }, { signal: navigationListeners.signal });
+            if (!this._globalListenersReady) {
+                document.addEventListener("click", () => this.closeAll(), {
+                    signal: navigationListeners.signal,
+                });
+                document.addEventListener("keydown", (event) => {
+                    if (event.key === "Escape") this.closeAll();
+                }, { signal: navigationListeners.signal });
+                this._globalListenersReady = true;
+            }
             window.CairnmarkModelSelects = this.instances;
             this.initSubfilters();
             this.initProviderFilters();
@@ -428,9 +431,11 @@
 
         static initSubfilters() {
             document.querySelectorAll("[data-model-subfilters]").forEach((container) => {
+                if (container.dataset.subfiltersReady === "true") return;
                 const select = document.getElementById(container.dataset.modelSubfiltersFor || "");
                 const instance = this.instances.find((item) => item.select === select);
                 if (!instance) return;
+                container.dataset.subfiltersReady = "true";
 
                 container.querySelectorAll("[data-model-feature-filter]").forEach((button) => {
                     button.addEventListener("click", () => {
@@ -466,6 +471,8 @@
         }
 
         static async initProviderFilters() {
+            const bars = [...document.querySelectorAll("[data-model-provider-filter]")].filter((bar) => bar.dataset.providerFilterReady !== "true");
+            if (!bars.length) return;
             const api = window.CairnmarkApi;
             const path = window.location.pathname || "/";
             const page = path === "/" ? "chat"
@@ -481,7 +488,8 @@
             } catch (error) {
                 saved = "all";
             }
-            document.querySelectorAll("[data-model-provider-filter]").forEach((bar) => {
+            bars.forEach((bar) => {
+                bar.dataset.providerFilterReady = "true";
                 const group = bar.closest(".field-group") || bar.parentElement;
                 const select = group
                     ? group.querySelector("select[data-model-filter]")
@@ -538,45 +546,51 @@
     } else {
         SearchableModelSelect.init();
     }
+    const initModelNctxIndicators = () => {
+        document.querySelectorAll("[data-model-nctx-for]").forEach((indicator) => {
+            if (indicator.dataset.nctxReady === "true") return;
+            const select = document.getElementById(indicator.dataset.modelNctxFor || "");
+            if (!select) return;
+            indicator.dataset.nctxReady = "true";
+            let seq = 0;
+            const update = async () => {
+                const mySeq = ++seq;
+                const value = select.value || "";
+                const [provider, ...rest] = value.split("::");
+                const model = rest.join("::");
+                if (!provider || !model) {
+                    indicator.textContent = "n_ctx: unknown";
+                    return;
+                }
+                indicator.textContent = "n_ctx: ...";
+                try {
+                    const resp = await fetch(`/setup_models/model_params/status?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`, {
+                        headers: { "Accept": "application/json" }
+                    });
+                    const payload = await resp.json().catch(() => ({}));
+                    if (mySeq !== seq) return;
+                    const nctx = Number(payload && payload.n_ctx);
+                    indicator.textContent = Number.isFinite(nctx) && nctx > 0 ? `n_ctx: ${Math.trunc(nctx)}` : "n_ctx: unknown";
+                } catch (error) {
+                    if (mySeq !== seq) return;
+                    indicator.textContent = "n_ctx: unknown";
+                }
+            };
+            select.addEventListener("change", () => { void update(); });
+            void update();
+        });
+    };
+
+    const initAll = () => {
+        SearchableModelSelect.init();
+        initModelNctxIndicators();
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initAll, { once: true, signal: navigationListeners.signal });
+    } else {
+        initAll();
+    }
+
+    document.addEventListener("cairnmark:navigation-after", initAll, { signal: navigationListeners.signal });
 })();
-
-const initModelNctxIndicators = () => {
-    document.querySelectorAll("[data-model-nctx-for]").forEach((indicator) => {
-        if (indicator.dataset.nctxReady === "true") return;
-        const select = document.getElementById(indicator.dataset.modelNctxFor || "");
-        if (!select) return;
-        indicator.dataset.nctxReady = "true";
-        let seq = 0;
-        const update = async () => {
-            const mySeq = ++seq;
-            const value = select.value || "";
-            const [provider, ...rest] = value.split("::");
-            const model = rest.join("::");
-            if (!provider || !model) {
-                indicator.textContent = "n_ctx: unknown";
-                return;
-            }
-            indicator.textContent = "n_ctx: ...";
-            try {
-                const resp = await fetch(`/setup_models/model_params/status?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`, {
-                    headers: { "Accept": "application/json" }
-                });
-                const payload = await resp.json().catch(() => ({}));
-                if (mySeq !== seq) return;
-                const nctx = Number(payload && payload.n_ctx);
-                indicator.textContent = Number.isFinite(nctx) && nctx > 0 ? `n_ctx: ${Math.trunc(nctx)}` : "n_ctx: unknown";
-            } catch (error) {
-                if (mySeq !== seq) return;
-                indicator.textContent = "n_ctx: unknown";
-            }
-        };
-        select.addEventListener("change", () => { void update(); });
-        void update();
-    });
-};
-
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initModelNctxIndicators);
-} else {
-    initModelNctxIndicators();
-}
