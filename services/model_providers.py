@@ -2326,7 +2326,18 @@ class ModelProviderService:
                 if ctx_mode and ctx_profile_preset and not ModelProviderService._display_ctx_profile(saved_params, ctx_mode):
                     profiles = merged.get("n_ctx_profiles")
                     profiles = dict(profiles) if isinstance(profiles, dict) else {}
-                    profiles[ctx_mode] = {"preset": ctx_profile_preset}
+                    existing_profile = profiles.get(ctx_mode) if isinstance(profiles.get(ctx_mode), dict) else {}
+                    profiles[ctx_mode] = {
+                        "preset": ctx_profile_preset,
+                        "capabilities": existing_profile.get("capabilities") if isinstance(existing_profile.get("capabilities"), dict) else {
+                            "modalities": ModelProviderService._display_field(saved_params, "modalities"),
+                            "chat_template_caps": ModelProviderService._display_field(saved_params, "chat_template_caps"),
+                            "languages": ModelProviderService._display_languages(saved_params),
+                            "moe": ModelProviderService._display_moe(saved_params),
+                            "mtp": ModelProviderService._display_mtp(saved_params),
+                            "speculative_type": ModelProviderService._display_speculative_type(saved_params),
+                        },
+                    }
                     merged["n_ctx_profiles"] = profiles
                     saved_profile_preset = ctx_profile_preset
                     needs_save = True
@@ -2494,7 +2505,11 @@ class ModelProviderService:
                 profiles = {}
             profiles = dict(profiles)
             if ctx_mode and ctx_profile_preset:
-                profiles[ctx_mode] = {"preset": ctx_profile_preset}
+                existing_profile = profiles.get(ctx_mode) if isinstance(profiles.get(ctx_mode), dict) else {}
+                profiles[ctx_mode] = {
+                    "preset": ctx_profile_preset,
+                    "capabilities": existing_profile.get("capabilities") if isinstance(existing_profile.get("capabilities"), dict) else {},
+                }
                 merged["n_ctx_profiles"] = profiles
             invalid_profiles = merged.get("invalid_ctx_profiles")
             if isinstance(invalid_profiles, dict) and ctx_mode in invalid_profiles:
@@ -2571,10 +2586,10 @@ class ModelProviderService:
                 "capabilities": {
                     "modalities": modalities if isinstance(modalities, dict) else {},
                     "chat_template_caps": chat_template_caps if isinstance(chat_template_caps, dict) else {},
-                    "languages": languages or {},
-                    "moe": moe_expert_count,
-                    "mtp": bool(mtp),
-                    "speculative_type": speculative_type,
+                    "languages": languages or (full.get("languages") if isinstance(full.get("languages"), dict) else {}),
+                    "moe": self._display_moe(full),
+                    "mtp": self._display_mtp(full),
+                    "speculative_type": self._display_speculative_type(full),
                 },
             }
             full["n_ctx_profiles"] = profiles
