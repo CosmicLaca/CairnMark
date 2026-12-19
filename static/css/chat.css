@@ -6205,13 +6205,13 @@
     gap: 16px;
     padding-top: 4px;
     overflow-y: auto;
+    max-height: 500px;
 }
 .chat-tag-card {
     border: 1px solid var(--line, #d7e0db);
     border-radius: 10px;
     background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(246,250,248,0.55));
     box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    max-height: 600px;
 }
 .chat-tag-card-header {
     padding: 14px 16px 12px;

@@ -468,7 +468,9 @@
             <select id="auto-review-model" class="chat-search-select chat-tag-full" data-auto-review-model>
               <option value="">Select model...</option>
               {% for model in active_models %}
+              {% if not model.setup_invalid %}
               <option value="{{ model.provider }}::{{ model.model }}" {% if auto_review_settings.model == model.provider ~ '::' ~ model.model %}selected{% endif %}>{{ model.provider }}::{{ model.model }}</option>
+              {% endif %}
               {% endfor %}
             </select>
             <div class="chat-tag-params-row">

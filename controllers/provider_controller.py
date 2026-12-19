@@ -249,6 +249,31 @@ class ProviderController:
             return jsonify({"error": "Could not delete saved model parameters"}), 500
         return jsonify({"deleted": deleted})
 
+    def clear_model_setup_invalid(self):
+        """Clear a stored setup-invalid marker for the current llama.cpp profile."""
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            data = {}
+        provider = str(data.get("provider", "")).strip()
+        model = str(data.get("model", "")).strip()
+        if not provider or not model or len(provider) > 100 or len(model) > 300:
+            return jsonify({"error": "A valid provider and model are required"}), 400
+        try:
+            result = self.service.clear_model_setup_invalid(provider, model)
+        except ProviderValidationError as error:
+            return jsonify({"error": str(error)}), 400
+        except CATALOG_ERRORS:
+            current_app.logger.exception(
+                "Could not clear setup-invalid marker for %s/%s", provider, model
+            )
+            return jsonify({"error": "Could not clear model setup-invalid state"}), 502
+        except sqlite3.Error:
+            current_app.logger.exception(
+                "Could not clear setup-invalid marker for %s/%s", provider, model
+            )
+            return jsonify({"error": "Could not clear model setup-invalid state"}), 500
+        return jsonify({"provider": provider, "model": model, **(result or {})})
+
     def save_model_params(self):
         """Persist custom default parameters for a local provider model."""
         data = request.get_json(silent=True)

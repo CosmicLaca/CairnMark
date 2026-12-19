@@ -500,6 +500,15 @@
     background: rgba(111, 214, 195, 0.1);
 }
 
+.searchable-select-option.is-params-missing {
+    background: #e78b271f;
+}
+
+.searchable-select-option.is-params-missing:hover,
+.searchable-select-option.is-params-missing.is-selected {
+    background: #e78b2733;
+}
+
 .searchable-select-option.is-disabled,
 .searchable-select-option:disabled {
     color: #7a7a7a;
@@ -513,6 +522,54 @@
 .searchable-select-option:disabled:hover {
     border-color: transparent;
     background: #ececec;
+}
+
+.searchable-select-option--unlockable {
+    cursor: default;
+}
+
+.searchable-select-option.is-params-missing {
+    background: #e78b271f;
+}
+
+.searchable-select-param-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d93025;
+    box-shadow: 0 0 0 2px rgba(217, 48, 37, 0.15);
+    flex: 0 0 auto;
+}
+
+.searchable-select-unlock {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.searchable-select-unlock img {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+.searchable-select-unlock:hover,
+.searchable-select-unlock:focus-visible {
+    transform: scale(1.08);
+    outline: none;
+}
+
+.searchable-select-unlock:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }
 
 .searchable-select-empty {

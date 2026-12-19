@@ -814,7 +814,7 @@
         {% endfor %}
       </div>
       <div class="select-shell">
-        <select id="chat-model" name="model" data-chat-model data-saved-model="{{ chat_settings.model_name }}" data-model-filter>
+        <select id="chat-model" name="model" data-chat-model data-saved-model="{{ chat_settings.model_name }}" data-model-filter data-allow-setup-unlock="true">
             {% for model in active_models %}
               <option value="{{ model.provider }}::{{ model.model }}"{% if model.speed_tier %} data-speed-tier="{{ model.speed_tier }}" data-average-tokens-per-second="{{ model.average_tokens_per_second }}" data-median-ratio="{{ model.median_ratio }}" data-speed-responses="{{ model.responses }}"{% endif %}{% if model.quality_votes is defined and model.quality_votes >= 3 %} data-quality-score="{{ model.quality_score }}" data-quality-votes="{{ model.quality_votes }}" data-quality-level="{{ model.quality_level }}" data-quality-average="{{ model.quality_average }}" data-quality-tier="{{ 'high' if model.quality_score > 4 else ('mid' if model.quality_score >= 3 else 'low') }}"{% endif %} data-model-name="{{ model.label }}"
                 data-model-feature-vision="{{ 'true' if model.modalities and model.modalities.vision else 'false' }}"
@@ -828,6 +828,7 @@
                 data-model-feature-moe="{{ 'true' if model.moe is defined and model.moe else 'false' }}"
                 {% if model.moe is defined and model.moe %} data-moe="{{ model.moe }}"{% endif %}
                 {% if model.setup_invalid %} disabled data-setup-invalid="true" title="{{ model.setup_invalid_message or 'Model failed to load for current llama.cpp startup preset.' }}"{% endif %}
+                {% if model.params_saved is defined and not model.params_saved and not model.setup_invalid %} data-params-missing="true"{% endif %}
                 {% if chat_settings.model_name|trim == (model.provider ~ "::" ~ model.model)|trim %}selected{% endif %}>
                 {{ model.label }}{% if model.setup_invalid %} [invalid for current setup]{% endif %}
               </option>
@@ -1118,7 +1119,9 @@
             <div class="select-shell">
               <select id="tab-chat-model" name="tab_model" data-tab-chat-model>
                 {% for model in active_models %}
-                  <option value="{{ model.provider }}::{{ model.model }}"{% if model.setup_invalid %} disabled data-setup-invalid="true" title="{{ model.setup_invalid_message or 'Model failed to load for current llama.cpp startup preset.' }}"{% endif %} {% if chat_settings.model_name|trim == (model.provider ~ "::" ~ model.model)|trim %}selected{% endif %}>{{ model.label }}{% if model.setup_invalid %} [invalid for current setup]{% endif %}</option>
+                  {% if not model.setup_invalid %}
+                  <option value="{{ model.provider }}::{{ model.model }}" {% if chat_settings.model_name|trim == (model.provider ~ "::" ~ model.model)|trim %}selected{% endif %}>{{ model.label }}</option>
+                  {% endif %}
                 {% endfor %}
               </select>
             </div>
@@ -1376,7 +1379,9 @@
             <select id="chat-tag-model" class="chat-search-select chat-tag-full" data-chat-tag-model>
               <option value="">Select model...</option>
               {% for model in active_models %}
+              {% if not model.setup_invalid %}
               <option value="{{ model.provider }}::{{ model.model }}">{{ model.provider }}::{{ model.model }}</option>
+              {% endif %}
               {% endfor %}
             </select>
             <div class="chat-tag-params-row">

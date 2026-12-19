@@ -647,6 +647,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/setup_models/model_invalid/clear",
+        "clear_model_setup_invalid",
+        provider_controller.clear_model_setup_invalid,
+        ("POST",),
+    ),
+    (
         "/setup_models/model_params/save",
         "save_model_params",
         provider_controller.save_model_params,

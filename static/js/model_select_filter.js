@@ -300,22 +300,91 @@
                     || value.toLocaleLowerCase().includes(needle);
                 if (needle && !matches) return;
 
-                const item = document.createElement("button");
-                item.type = "button";
-                item.className = "searchable-select-option";
-                setOptionContent(item, option, text);
-                item.dataset.value = value;
                 const isDisabled = option.disabled || option.dataset.setupInvalid === "true";
-                item.classList.toggle("is-selected", value === this.select.value);
-                item.classList.toggle("is-disabled", isDisabled);
-                item.disabled = isDisabled;
-                if (isDisabled) {
+                const allowUnlock = isDisabled
+                    && this.select.dataset.allowSetupUnlock === "true"
+                    && option.dataset.setupInvalid === "true";
+
+                if (allowUnlock) {
+                    const item = document.createElement("div");
+                    item.className = "searchable-select-option is-disabled searchable-select-option--unlockable";
+                    item.dataset.value = value;
+                    item.classList.toggle("is-selected", value === this.select.value);
                     item.title = option.title || option.dataset.setupInvalidMessage || "Model failed to load for current llama.cpp startup preset.";
                     item.setAttribute("aria-disabled", "true");
+
+                    const unlockBtn = document.createElement("button");
+                    unlockBtn.type = "button";
+                    unlockBtn.className = "searchable-select-unlock";
+                    unlockBtn.title = "Unlock model for current setup";
+                    unlockBtn.setAttribute("aria-label", "Unlock model for current setup");
+                    const unlockIcon = document.createElement("img");
+                    unlockIcon.src = "/static/icons/unlock-model.svg";
+                    unlockIcon.alt = "";
+                    unlockIcon.width = 16;
+                    unlockIcon.height = 16;
+                    unlockIcon.draggable = false;
+                    unlockBtn.appendChild(unlockIcon);
+                    unlockBtn.addEventListener("click", async (event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        const [provider, ...rest] = value.split("::");
+                        const model = rest.join("::");
+                        unlockBtn.disabled = true;
+                        try {
+                            const response = await fetch("/setup_models/model_invalid/clear", {
+                                method: "POST",
+                                headers: {"Content-Type": "application/json", "Accept": "application/json"},
+                                body: JSON.stringify({ provider, model }),
+                            });
+                            const payload = await response.json().catch(() => ({}));
+                            if (!response.ok) {
+                                throw new Error(payload.error || "Could not clear model setup-invalid state");
+                            }
+                            option.disabled = false;
+                            delete option.dataset.setupInvalid;
+                            option.removeAttribute("data-setup-invalid");
+                            option.title = "";
+                            option.textContent = (option.dataset.modelName || option.textContent || "").replace(/\s*\[invalid for current setup\]\s*$/, "").trim();
+                            this.sync();
+                            this.render(this.search.value);
+                        } catch (error) {
+                            unlockBtn.disabled = false;
+                            window.alert(error instanceof Error ? error.message : String(error));
+                        }
+                    });
+
+                    setOptionContent(item, option, text);
+                    item.prepend(unlockBtn);
+                    this.list.appendChild(item);
                 } else {
-                    item.addEventListener("click", () => this.selectValue(value));
+                    const item = document.createElement("button");
+                    item.type = "button";
+                    item.className = "searchable-select-option";
+                    setOptionContent(item, option, text);
+                    item.dataset.value = value;
+                    const paramsMissing = this.select.dataset.allowSetupUnlock === "true"
+                        && option.dataset.paramsMissing === "true"
+                        && !isDisabled;
+                    item.classList.toggle("is-selected", value === this.select.value);
+                    item.classList.toggle("is-disabled", isDisabled);
+                    item.classList.toggle("is-params-missing", paramsMissing);
+                    item.disabled = isDisabled;
+                    if (paramsMissing) {
+                        const led = document.createElement("span");
+                        led.className = "searchable-select-param-led";
+                        led.title = "Model parameters not saved yet. Use Set more parameters.";
+                        led.setAttribute("aria-label", "Model parameters not saved yet");
+                        item.prepend(led);
+                    }
+                    if (isDisabled) {
+                        item.title = option.title || option.dataset.setupInvalidMessage || "Model failed to load for current llama.cpp startup preset.";
+                        item.setAttribute("aria-disabled", "true");
+                    } else {
+                        item.addEventListener("click", () => this.selectValue(value));
+                    }
+                    this.list.appendChild(item);
                 }
-                this.list.appendChild(item);
             });
             if (!this.list.children.length) {
                 const empty = document.createElement("div");

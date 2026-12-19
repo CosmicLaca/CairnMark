@@ -1599,12 +1599,15 @@ class ModelProviderService:
                 entry["quality_score"] = quality["quality_score"]
                 entry["quality_level"] = quality["quality_level"]
                 entry["quality_average"] = quality["average"]
+            saved_params = self.parameters.value(f"{entry.get('provider')}::{entry.get('model')}")
+            params_saved = self._has_saved_params(saved_params)
             if entry.get("provider") == "llama.cpp" and isinstance(llama_models_data, list):
                 model_name = str(entry.get("model") or "")
                 ctx_profile = self._llama_profile_from_models_data(llama_models_data, model_name)
                 ctx_mode = ctx_profile.get("key") if isinstance(ctx_profile, dict) else None
                 if ctx_mode:
-                    saved_params = self.parameters.value(f"llama.cpp::{model_name}")
+                    # Per-preset: params must be read for this startup preset hash.
+                    params_saved = self._has_saved_params(saved_params) and self._display_n_ctx(saved_params, ctx_mode) is not None
                     if isinstance(saved_params, dict):
                         invalid_profiles = saved_params.get("invalid_ctx_profiles")
                         invalid_entry = invalid_profiles.get(ctx_mode) if isinstance(invalid_profiles, dict) else None
@@ -1615,6 +1618,7 @@ class ModelProviderService:
                                 if isinstance(invalid_entry, dict) and invalid_entry.get("message")
                                 else "Model failed to load for current llama.cpp startup preset."
                             )
+            entry["params_saved"] = params_saved
         return models
 
     @staticmethod
@@ -2288,7 +2292,11 @@ class ModelProviderService:
                 ModelProviderService._translation_caps_match(caps)
                 and not ModelProviderService._display_languages(saved_params)
             )
-            if saved_n_ctx is not None and not needs_languages:
+            if (
+                saved_n_ctx is not None
+                and not needs_languages
+                and self._has_saved_params(saved_params)
+            ):
                 saved_profile_preset = ctx_profile_preset or ModelProviderService._display_ctx_profile(saved_params, ctx_mode)
                 saved_max_n_ctx = max_n_ctx or self._positive_int(saved_params.get("max_n_ctx") if isinstance(saved_params, dict) else None)
                 needs_save = False
@@ -2323,7 +2331,12 @@ class ModelProviderService:
                     "max_n_ctx": saved_max_n_ctx,
                     "source": "database",
                 }
-        if saved_params is not None and ctx_mode is None and provider != "llama.cpp":
+        if (
+            saved_params is not None
+            and ctx_mode is None
+            and provider != "llama.cpp"
+            and self._has_saved_params(saved_params)
+        ):
             return {
                 "params": ModelProviderService._display_params(saved_params),
                 "modalities": ModelProviderService._display_field(
@@ -3032,20 +3045,42 @@ class ModelProviderService:
                 return 1
         return 0
 
+    _PARAM_METADATA_KEYS = {
+        "modalities",
+        "chat_template_caps",
+        "n_ctx_modes",
+        "n_ctx_profiles",
+        "n_ctx",
+        "max_n_ctx",
+        "moe",
+        "mtp",
+        "speculative_type",
+        "model_path",
+        "languages",
+        "invalid_ctx_profiles",
+        "threat_detection",
+        "tier",
+    }
+
     @staticmethod
     def _display_params(saved_params):
         """Return only the generation parameters for the modal.
 
         The stored payload may wrap generation params under ``params``
-        together with ``modalities`` and ``chat_template_caps``, or it may
-        be an older flat parameters object. Only ``params`` is shown in the
-        modal; ``modalities`` and ``chat_template_caps`` stay in the DB.
+        together with metadata, or it may be an older flat parameters object.
+        Only generation params are shown in the modal.
         """
-        if isinstance(saved_params, dict):
-            params = saved_params.get("params")
-            if isinstance(params, dict):
-                return params
-        return saved_params if isinstance(saved_params, dict) else {}
+        if not isinstance(saved_params, dict):
+            return {}
+        params = saved_params.get("params")
+        if isinstance(params, dict):
+            return params
+        # Legacy flat format: strip known metadata keys.
+        return {
+            key: value
+            for key, value in saved_params.items()
+            if key not in ModelProviderService._PARAM_METADATA_KEYS
+        }
 
     @staticmethod
     def _has_saved_params(saved_params):
@@ -3053,19 +3088,12 @@ class ModelProviderService:
         if not isinstance(saved_params, dict):
             return False
         if "params" in saved_params:
-            return isinstance(saved_params["params"], dict)
-        metadata_keys = {
-            "modalities",
-            "chat_template_caps",
-            "n_ctx_modes",
-            "n_ctx",
-            "moe",
-            "mtp",
-            "speculative_type",
-            "model_path",
-            "languages",
-        }
-        return any(key not in metadata_keys for key in saved_params)
+            params = saved_params.get("params")
+            return isinstance(params, dict) and bool(params)
+        return any(
+            key not in ModelProviderService._PARAM_METADATA_KEYS
+            for key in saved_params
+        )
 
     @staticmethod
     def _translation_caps_match(chat_template_caps):
@@ -3249,6 +3277,37 @@ class ModelProviderService:
                 "Additional parameters are only available for local providers"
             )
         return self.parameters.delete(f"{provider}::{model}")
+
+    def clear_model_setup_invalid(self, provider, model):
+        """Clear a stored setup-invalid marker for the current llama.cpp profile."""
+        self.spec(provider)
+        if provider != "llama.cpp":
+            return {"cleared": False}
+        ctx_profile = self.detect_ctx_profile(provider, model)
+        ctx_mode = ctx_profile.get("key") if isinstance(ctx_profile, dict) else None
+        saved = self.parameters.value(f"{provider}::{model}")
+        if not isinstance(saved, dict):
+            return {"cleared": False, "ctx_mode": ctx_mode}
+        invalid_profiles = saved.get("invalid_ctx_profiles")
+        if not isinstance(invalid_profiles, dict) or not invalid_profiles:
+            return {"cleared": False, "ctx_mode": ctx_mode}
+        merged = dict(saved)
+        profiles = dict(invalid_profiles)
+        changed = False
+        if ctx_mode and ctx_mode in profiles:
+            profiles.pop(ctx_mode, None)
+            changed = True
+        elif not ctx_mode:
+            profiles = {}
+            changed = True
+        if not changed:
+            return {"cleared": False, "ctx_mode": ctx_mode}
+        if profiles:
+            merged["invalid_ctx_profiles"] = profiles
+        else:
+            merged.pop("invalid_ctx_profiles", None)
+        self.parameters.value(f"{provider}::{model}", merged)
+        return {"cleared": True, "ctx_mode": ctx_mode}
 
     def save_model_params(self, provider, model, params):
         """Persist custom default parameters for one provider model."""
