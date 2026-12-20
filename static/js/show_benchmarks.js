@@ -1762,6 +1762,10 @@
         if (!chartView) {
             destroyChart();
         } else {
+            if (activeChart && ((activeChart.options?.indexAxis || null) === "y" || horizontal)) {
+                activeChart.destroy();
+                activeChart = null;
+            }
             if (chartExportFooter) chartExportFooter.hidden = true;
             if (fancyTableContainer) {
                 fancyTableContainer.hidden = true;
@@ -1778,7 +1782,7 @@
             // already cleared above
         }
         const columnChart = selectedChartType === "bar" || horizontal || stacked || mixed;
-        const chartJsType = horizontal || stacked || mixed ? "bar" : selectedChartType;
+        const chartJsType = horizontal || selectedChartType === "stacked" || mixed ? "bar" : selectedChartType;
         const scopeSeries = collectScopeSeries();
         const entriesByModel = new Map();
         scopeSeries.forEach((series) => {
@@ -2080,6 +2084,8 @@
             },
         };
         if (chartContainer && horizontal) {
+            activeChart?.destroy();
+            activeChart = null;
             const horizontalBarDatasets = datasets.filter(
                 (dataset) => dataset.type !== "line"
             );
