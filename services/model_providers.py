@@ -2290,6 +2290,27 @@ class ModelProviderService:
             return profile.get("key")
         return None
 
+    def active_llama_profiles(self):
+        """Return active llama.cpp preset profile keys keyed by model id."""
+        data = self._llama_models_data("llama.cpp")
+        if not isinstance(data, list):
+            return {}
+        active = {}
+        for entry in data:
+            if not isinstance(entry, dict):
+                continue
+            model_id = str(
+                entry.get("id") or entry.get("model") or entry.get("name") or ""
+            ).strip()
+            if not model_id:
+                continue
+            status = entry.get("status") if isinstance(entry.get("status"), dict) else {}
+            args = status.get("args") if isinstance(status.get("args"), list) else []
+            profile = self._llama_profile_info(entry, status, args)
+            if isinstance(profile, dict) and profile.get("key"):
+                active[model_id] = profile["key"]
+        return active
+
     def check_props_available(self, provider):
         """Quickly check whether a local provider exposes the props endpoint."""
         if provider not in ("llama.cpp", "vllm"):

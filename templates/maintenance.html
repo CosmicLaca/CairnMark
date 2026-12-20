@@ -71,6 +71,7 @@
                   <thead>
                     <tr>
                       <th scope="col">Preset hash</th>
+                      <th scope="col">N ctx</th>
                       <th scope="col" class="maint-col-feature">
                         <span class="maint-feature-header" title="Image support">
                           <img src="{{ url_for('static', filename='icons/support-image.svg') }}" alt="Image support" draggable="false">
@@ -120,7 +121,7 @@
                   </thead>
                   <tbody>
                     {% for profile in group.profiles %}
-                    <tr>
+                    <tr class="{% if profile.active %}is-active-preset{% endif %}">
                       <th scope="row" class="maint-model-name">
                         <span class="maint-hash-cell">
                           <span class="maint-hash-text">{{ profile.hash }}</span>
@@ -130,9 +131,20 @@
                             <span class="maint-info-tooltip" role="tooltip">{{ profile.preset }}</span>
                           </span>
                           {% endif %}
+                          {% if profile.max_n_ctx %}
+                          <span class="maint-hash-sep" aria-hidden="true">|</span>
+                          <span class="maint-max-ctx">max ctx: {{ profile.max_n_ctx }}</span>
+                          {% endif %}
                         </span>
                         <span class="maint-model-provider">{{ profile.label }}</span>
                       </th>
+                      <td class="maint-ctx-cell">
+                        {% if profile.n_ctx is not none %}
+                        <span class="maint-ctx-value">{{ profile.n_ctx }}</span>{% if profile.n_ctx_percent is not none %}<span class="maint-ctx-percent">/ {{ profile.n_ctx_percent }}%</span>{% endif %}
+                        {% else %}
+                        —
+                        {% endif %}
+                      </td>
                       <td class="maint-col-feature">
                         {% if profile.vision %}
                         <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>

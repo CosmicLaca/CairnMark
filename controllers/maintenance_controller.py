@@ -15,6 +15,7 @@ class MaintenanceController:
     def context(self):
         """Return context required by the maintenance page."""
         model_groups = self._model_groups()
+        self._mark_active_llama_profiles(model_groups)
         return {
             "model_families": self._family_groups(model_groups),
             "model_group_count": len(model_groups),
@@ -52,6 +53,13 @@ class MaintenanceController:
                     "profiles": [],
                 },
             )
+            max_n_ctx = record.get("max_n_ctx")
+            if isinstance(max_n_ctx, bool) or not isinstance(max_n_ctx, (int, float)):
+                max_n_ctx = None
+            else:
+                max_n_ctx = int(max_n_ctx)
+                if max_n_ctx <= 0:
+                    max_n_ctx = None
             for profile_key, profile in profiles.items():
                 if not isinstance(profile, dict):
                     continue
@@ -62,12 +70,19 @@ class MaintenanceController:
                 capabilities = profile.get("capabilities")
                 if not isinstance(capabilities, dict):
                     capabilities = {}
+                n_ctx = ModelProviderService._display_n_ctx(record, profile_key)
+                n_ctx_percent = None
+                if isinstance(n_ctx, (int, float)) and max_n_ctx:
+                    n_ctx_percent = int(round((float(n_ctx) / max_n_ctx) * 100))
                 group["profiles"].append(
                     {
                         "key": profile_key,
                         "hash": self._profile_hash(profile_key),
                         "label": self._profile_label(profile_key),
                         "preset": preset_text,
+                        "n_ctx": n_ctx,
+                        "max_n_ctx": max_n_ctx,
+                        "n_ctx_percent": n_ctx_percent,
                         **self._capability_values(capabilities),
                     }
                 )
@@ -79,6 +94,28 @@ class MaintenanceController:
         for group in ordered:
             group["profiles"].sort(key=lambda item: item["key"])
         return ordered
+
+    def _mark_active_llama_profiles(self, model_groups):
+        """Mark rows that match the currently active llama.cpp preset."""
+        has_llama = any(group.get("provider") == "llama.cpp" for group in model_groups)
+        if not has_llama:
+            return
+        try:
+            service = ModelProviderService()
+            active = service.active_llama_profiles()
+        except Exception:
+            return
+        if not active:
+            return
+        for group in model_groups:
+            if group.get("provider") != "llama.cpp":
+                continue
+            active_key = active.get(group.get("model_name"))
+            if not active_key:
+                continue
+            for profile in group.get("profiles", []):
+                if profile.get("key") == active_key:
+                    profile["active"] = True
 
     def _family_groups(self, model_groups):
         """Group model accordions by an automatic base-name family."""
