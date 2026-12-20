@@ -1840,7 +1840,7 @@
             .map((entry) => entry.tokenSpeed)
             .filter((value) => value !== null && Number.isFinite(value));
         const maxTokenSpeed = tokenSpeedValues.length ? Math.max(...tokenSpeedValues) : 0;
-        const tokenAxisMax = Math.max(10, Math.ceil((maxTokenSpeed * 1.05) / 10) * 10);
+        const tokenAxisMax = Math.max(10, Math.ceil(maxTokenSpeed / 10) * 10);
         const tokenAxisStep = tokenAxisMax / 5;
         const speedValueFromEntry = (entry) => {
             if (!entry) return null;
