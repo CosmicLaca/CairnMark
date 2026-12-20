@@ -158,6 +158,24 @@ class ModelParameterRepository(JsonObjectRepository):
         )
         return rowcount > 0
 
+    def delete_profile(self, parameter_key, profile_key):
+        """Remove one saved preset profile from a model parameter record."""
+        record = self.value(parameter_key)
+        if not isinstance(record, dict):
+            return False
+        profiles = record.get("n_ctx_profiles")
+        if not isinstance(profiles, dict) or profile_key not in profiles:
+            return False
+        updated_profiles = dict(profiles)
+        del updated_profiles[profile_key]
+        updated_record = dict(record)
+        if updated_profiles:
+            updated_record["n_ctx_profiles"] = updated_profiles
+        else:
+            updated_record.pop("n_ctx_profiles", None)
+        self.value(parameter_key, updated_record)
+        return True
+
 
 class LoraSettingsRepository(JsonObjectRepository):
     """Read and save per-model LoRA settings."""

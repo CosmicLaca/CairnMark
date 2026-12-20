@@ -424,6 +424,36 @@
     display: none;
 }
 
+.maint-delete-button {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    padding: 0.2rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.maint-delete-button img {
+    width: 1.35rem;
+    height: 1.35rem;
+    display: block;
+}
+
+.maint-delete-button:hover,
+.maint-delete-button:focus-visible {
+    background: rgba(194, 58, 58, 0.08);
+    border-color: rgba(194, 58, 58, 0.25);
+    outline: none;
+}
+
+.maint-delete-button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
 @media (max-width: 800px) {
     .maint-preset-summary {
         flex-wrap: wrap;

@@ -16,6 +16,7 @@ from controllers.index_controller import (
     available_pages,
     index_controller,
 )
+from controllers.maintenance_controller import maintenance_controller
 from controllers.provider_controller import provider_controller
 from controllers.update_controller import update_controller
 from services.application_info import APPLICATION_INFO
@@ -28,6 +29,12 @@ CREATE_BENCHMARK_PAGE = next(
 )
 
 APPLICATION_ROUTES = (
+    (
+        "/maintenance/delete_preset_profile",
+        "maintenance_delete_preset_profile",
+        maintenance_controller.delete_preset_profile,
+        ("POST",),
+    ),
     (
         "/contact/access-key",
         "contact_access_key",

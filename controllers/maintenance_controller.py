@@ -1,5 +1,7 @@
 """Page context for the developer maintenance workspace."""
 
+from flask import current_app, jsonify, request
+
 from models.parameter_storage import MODEL_PARAMETERS
 from services.model_providers import ModelProviderService
 
@@ -17,6 +19,22 @@ class MaintenanceController:
             "model_families": self._family_groups(model_groups),
             "model_group_count": len(model_groups),
         }
+
+    def delete_preset_profile(self):
+        """Delete one saved preset profile for a model."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        data = request.get_json(silent=True) or {}
+        provider = str(data.get("provider") or "").strip()
+        model_name = str(data.get("model_name") or "").strip()
+        profile_key = str(data.get("profile_key") or "").strip()
+        if not provider or not model_name or not profile_key:
+            return jsonify({"error": "Missing preset profile identifier."}), 400
+        parameter_key = f"{provider}::{model_name}"
+        deleted = self.parameters.delete_profile(parameter_key, profile_key)
+        if not deleted:
+            return jsonify({"error": "Preset profile not found."}), 404
+        return jsonify({"ok": True})
 
     def _model_groups(self):
         """Group saved preset profiles by model name."""

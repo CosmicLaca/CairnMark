@@ -131,4 +131,61 @@
             });
         });
     });
+
+    const deleteUrl = document.querySelector("[data-maint-delete-url]")?.getAttribute("data-maint-delete-url");
+    document.querySelectorAll("[data-maint-delete-profile]").forEach((button) => {
+        button.addEventListener("click", async () => {
+            const provider = button.getAttribute("data-provider") || "";
+            const modelName = button.getAttribute("data-model-name") || "";
+            const profileKey = button.getAttribute("data-profile-key") || "";
+            const profileHash = button.getAttribute("data-profile-hash") || "";
+            if (!deleteUrl || !provider || !modelName || !profileKey) return;
+
+            const confirmed = window.confirm(
+                `Delete preset profile "${profileHash}" for model "${modelName}"?\n\nThis will permanently delete this model-preset data from the local database.`
+            );
+            if (!confirmed) return;
+
+            button.disabled = true;
+            try {
+                const response = await fetch(deleteUrl, {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        provider,
+                        model_name: modelName,
+                        profile_key: profileKey,
+                    }),
+                });
+                const payload = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(payload.error || "Delete failed.");
+                }
+
+                const row = button.closest("tr");
+                const panel = button.closest("[data-maint-tab-panel]");
+                const group = button.closest("[data-maint-tabs]");
+                const family = button.closest(".maint-family");
+                row?.remove();
+
+                if (panel && !panel.querySelector("tbody tr")) {
+                    const tabId = panel.getAttribute("aria-labelledby");
+                    const tab = tabId ? group?.querySelector(`#${CSS.escape(tabId)}`) : null;
+                    panel.remove();
+                    tab?.remove();
+                    const firstTab = group?.querySelector("[data-maint-tab]");
+                    if (firstTab) {
+                        firstTab.dispatchEvent(new MouseEvent("click", {bubbles: true}));
+                    }
+                }
+
+                if (family && !family.querySelector("[data-maint-tab-panel]")) {
+                    family.remove();
+                }
+            } catch (error) {
+                window.alert(error.message || "Delete failed.");
+                button.disabled = false;
+            }
+        });
+    });
 })();

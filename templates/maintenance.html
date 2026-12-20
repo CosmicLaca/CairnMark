@@ -13,7 +13,7 @@
 
 {% block content %}
 
-<section class="content maint-panel">
+<section class="content maint-panel" data-maint-delete-url="{{ url_for('maintenance_delete_preset_profile') }}">
   <div class="maint-panel-header">
     <div>
       <span class="panel-kicker">Model data</span>
@@ -111,6 +111,11 @@
                           <img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="Speculative decoding support" draggable="false">
                         </span>
                       </th>
+                      <th scope="col" class="maint-col-feature">
+                        <span class="maint-feature-header" title="Delete preset profile">
+                          <img src="{{ url_for('static', filename='icons/trash.svg') }}" alt="Delete" draggable="false">
+                        </span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -183,6 +188,21 @@
                         {% else %}
                         <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
                         {% endif %}
+                      </td>
+                      <td class="maint-col-feature">
+                        <button
+                          type="button"
+                          class="maint-delete-button"
+                          title="Delete preset profile"
+                          aria-label="Delete preset profile"
+                          data-maint-delete-profile
+                          data-provider="{{ group.provider }}"
+                          data-model-name="{{ group.model_name }}"
+                          data-profile-key="{{ profile.key }}"
+                          data-profile-hash="{{ profile.hash }}"
+                        >
+                          <img src="{{ url_for('static', filename='icons/trash.svg') }}" alt="" draggable="false">
+                        </button>
                       </td>
                     </tr>
                     {% endfor %}
