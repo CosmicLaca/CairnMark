@@ -397,7 +397,7 @@
 
 .benchmark-preview {
     position: relative;
-    width: var(--workspace-content-width);
+    width: 100%;
     margin-top: 24px;
     padding: clamp(22px, 2.4vw, 54px);
     border: 1px solid var(--line);
