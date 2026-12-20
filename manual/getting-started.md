@@ -37,6 +37,19 @@ python -m pip install -r requirements.txt
 ./run.sh
 ```
 
+## macOS
+
+```bash
+git clone https://github.com/CosmicLaca/CairnMark.git
+cd CairnMark
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements.txt
+./run.sh
+```
+
+If `python3` is not installed, install Python 3.14 from python.org or with Homebrew (`brew install python@3.14`).
+
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Keep the launcher terminal
 open and press **Ctrl+C** to stop CairnMark.
 
