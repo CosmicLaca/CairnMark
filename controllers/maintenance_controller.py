@@ -130,11 +130,17 @@ class MaintenanceController:
         if not text:
             return "Other"
         cut = len(text)
-        for separator in ("-", "_"):
-            position = text.find(separator)
-            if position > 0:
-                cut = min(cut, position)
-        return text[:cut] if cut < len(text) else text
+        for index, char in enumerate(text):
+            if index == 0:
+                continue
+            if char in ("-", "_") or char.isdigit():
+                cut = index
+                break
+        base = text[:cut] if cut < len(text) else text
+        base = base.strip("-_ ").strip()
+        if not base:
+            base = text
+        return base[:1].upper() + base[1:].casefold()
 
     @staticmethod
     def _profile_hash(profile_key):
