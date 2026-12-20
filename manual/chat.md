@@ -349,6 +349,8 @@ Every assistant reply except a failed one has a five-star rating in the bottom r
 - Stars are grey and turn blue on hover. Values run from 0.5 to 5 in 0.5 steps.
 - A click saves the rating. A click on the same rating clears it.
 
+<img src="./chat/qualitymeters.jpg" width="50%" alt="Speedometer icons showing relative model speed levels">
+
 A quality ring appears next to the speedometer once a model has at least 3 ratings. It fills in proportion to the score and shows the rounded score in the center.
 
 - **Score:** weighted average. Every model counts as if it had three extra ratings of 3.5, so a single rating does not decide between best and worst. Real ratings outweigh the extra ones as they accumulate.
