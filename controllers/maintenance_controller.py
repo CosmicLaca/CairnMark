@@ -12,7 +12,11 @@ class MaintenanceController:
 
     def context(self):
         """Return context required by the maintenance page."""
-        return {"model_groups": self._model_groups()}
+        model_groups = self._model_groups()
+        return {
+            "model_families": self._family_groups(model_groups),
+            "model_group_count": len(model_groups),
+        }
 
     def _model_groups(self):
         """Group saved preset profiles by model name."""
@@ -58,6 +62,26 @@ class MaintenanceController:
             group["profiles"].sort(key=lambda item: item["key"])
         return ordered
 
+    def _family_groups(self, model_groups):
+        """Group model accordions by an automatic base-name family."""
+        families = {}
+        for group in model_groups:
+            family_name = self._family_name(group["model_name"])
+            key = family_name.casefold()
+            family = families.setdefault(
+                key,
+                {"name": family_name, "models": []},
+            )
+            if family_name[:1].isupper() and not family["name"][:1].isupper():
+                family["name"] = family_name
+            family["models"].append(group)
+        ordered = sorted(families.values(), key=lambda item: item["name"].casefold())
+        for family in ordered:
+            family["models"].sort(
+                key=lambda item: (item["model_name"].casefold(), item["provider"])
+            )
+        return ordered
+
     def _capability_values(self, capabilities):
         """Return normalized capability columns for one preset profile."""
         modalities = ModelProviderService._display_field(capabilities, "modalities")
@@ -98,6 +122,19 @@ class MaintenanceController:
             provider, model_name = text.split("::", 1)
             return provider, model_name
         return "", text
+
+    @staticmethod
+    def _family_name(model_name):
+        """Return the automatic family name from the model name prefix."""
+        text = str(model_name or "").strip()
+        if not text:
+            return "Other"
+        cut = len(text)
+        for separator in ("-", "_"):
+            position = text.find(separator)
+            if position > 0:
+                cut = min(cut, position)
+        return text[:cut] if cut < len(text) else text
 
     @staticmethod
     def _profile_hash(profile_key):
