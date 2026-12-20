@@ -45,6 +45,8 @@ Supported providers: llama.cpp, vLLM, major hosted APIs, and custom OpenAI-compa
 
 **[Model provider setup and troubleshooting →](manual/model-setup.md)**
 
+---
+
 ### Chat workspace
 
 <img src="./manual/chat/chat-main.jpg" width="50%" alt="Chat workspace">
@@ -63,6 +65,8 @@ The chat workspace works with any enabled model. It provides saved system prompt
 
 **[Chat, attachments, context, and saved conversations →](manual/chat.md)**
 
+---
+
 ### Interface templates
 
 The **Template** selector near the bottom of the left sidebar changes the interface immediately. The selection is remembered for later pages and browser sessions.
@@ -73,6 +77,8 @@ The **Template** selector near the bottom of the left sidebar changes the interf
 
 All templates offer the same pages and controls.
 
+---
+
 ### MCP tools
 
 <img src="manual/tools/tool-setting.jpg" width="50%" alt="MCP tool setting">
@@ -82,6 +88,8 @@ MCP servers managed by llama.cpp and by CairnMark are available side by side. Se
 **[MCP tool handling →](manual/mcp-tools.md)**
 
 Setup guides and examples are listed under [Manual](#manual).
+
+---
 
 ### Benchmark creation and checking
 
@@ -121,9 +129,22 @@ python -m pip install -r requirements.txt
 ./run.sh
 ```
 
+**macOS**
+
+```bash
+git clone https://github.com/CosmicLaca/CairnMark.git
+cd CairnMark
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements.txt
+./run.sh
+```
+
 The application is available at [http://127.0.0.1:5000](http://127.0.0.1:5000). CairnMark binds only to `127.0.0.1`.
 
 **[Installation, backups, troubleshooting, and development →](manual/getting-started.md)**
+
+---
 
 ### First workflow
 
