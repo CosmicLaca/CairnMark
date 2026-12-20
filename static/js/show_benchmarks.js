@@ -2478,6 +2478,35 @@
         // Keep live typing flexible; apply on change/blur via rerender when valid step.
     });
 
+    const speedUnitToggle = document.querySelector("[data-speed-unit-toggle]");
+    const speedUnitLabel = document.querySelector("[data-speed-unit-label]");
+    let speedUnit = "percent";
+
+    const syncSpeedUnitToggle = () => {
+        if (!speedUnitToggle || !speedUnitLabel) return;
+        const tokensMode = speedUnit === "tokens";
+        speedUnitLabel.textContent = tokensMode ? "t/sec" : "%";
+        speedUnitToggle.dataset.speedUnit = speedUnit;
+        speedUnitToggle.setAttribute("aria-pressed", String(tokensMode));
+        speedUnitToggle.setAttribute(
+            "aria-label",
+            tokensMode
+                ? "Speed display: tokens per second. Switch to relative percent."
+                : "Speed display: relative percent. Switch to tokens per second."
+        );
+        speedUnitToggle.title = tokensMode
+            ? "Speed display: tokens per second. Click to switch to relative %."
+            : "Speed display: relative %. Click to switch to tokens per second.";
+    };
+
+    speedUnitToggle?.addEventListener("click", () => {
+        speedUnit = speedUnit === "percent" ? "tokens" : "percent";
+        syncSpeedUnitToggle();
+        renderChart();
+    });
+
+    syncSpeedUnitToggle();
+
     const syncMetricButtons = () => {
         chartMetricButtons.forEach((button) => {
             const metric = button.dataset.chartMetric;

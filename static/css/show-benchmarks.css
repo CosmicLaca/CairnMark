@@ -874,6 +874,11 @@
         flex: 1 1 64px;
     }
 
+    .benchmark-speed-metric-button.benchmark-chart-type,
+    .benchmark-speed-unit-button.benchmark-chart-type {
+        flex: 1 1 64px;
+    }
+
     .benchmark-results-body {
         min-height: 680px;
     }
@@ -995,6 +1000,36 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
+}
+
+.benchmark-speed-toggle-group {
+    display: inline-flex;
+    align-items: stretch;
+}
+
+.benchmark-speed-toggle-group > .benchmark-chart-type {
+    position: relative;
+}
+
+.benchmark-speed-toggle-group > .benchmark-chart-type:hover,
+.benchmark-speed-toggle-group > .benchmark-chart-type:focus-visible,
+.benchmark-speed-toggle-group > .benchmark-chart-type.is-active {
+    z-index: 1;
+}
+
+.benchmark-speed-metric-button.benchmark-chart-type {
+    min-width: 64px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.benchmark-speed-unit-button.benchmark-chart-type {
+    min-width: 64px;
+    margin-left: -1px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    font-weight: 700;
+    font-size: 0.82rem;
 }
 
 .benchmark-speed-weight {
