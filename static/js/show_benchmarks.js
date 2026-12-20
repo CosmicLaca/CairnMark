@@ -2083,18 +2083,18 @@
             const horizontalBarDatasets = datasets.filter(
                 (dataset) => dataset.type !== "line"
             );
-            const horizontalBarThickness = scopeSeries.length > 1 ? 58 : 50;
-            const horizontalBarHeight = Math.max(
+            const barThickness = Math.max(
                 1,
-                horizontalBarThickness - (horizontalBarDatasets.length > 1 ? 8 : 0)
+                ...horizontalBarDatasets.map((dataset) => Number(dataset.barThickness) || 50)
             );
-            const modelGroupHeight = (
-                ((horizontalBarDatasets.length - 1) * horizontalBarThickness)
-                + horizontalBarHeight
+            const barHeight = Math.max(
+                1,
+                barThickness - (horizontalBarDatasets.length > 1 ? 8 : 0)
             );
-            const horizontalCanvasHeight = (
-                modelNames.length * (modelGroupHeight + 30)
-            ) + 120;
+            const groupHeight = ((horizontalBarDatasets.length - 1) * barThickness) + barHeight;
+            const groupGap = 30;
+            const categoryHeight = groupHeight + groupGap;
+            const horizontalCanvasHeight = (modelNames.length * categoryHeight) + 120;
             const horizontalCanvasWidth = Math.max(
                 320,
                 Math.floor(chartContainer.parentElement?.clientWidth || 1200)
