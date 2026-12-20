@@ -1,6 +1,6 @@
 (() => {
     const infos = document.querySelectorAll("[data-maint-preset-info]");
-    if (!infos.length) return;
+    if (!infos.length && !document.querySelector("[data-maint-tabs]")) return;
 
     const formatPresetTooltip = (tooltip) => {
         const raw = tooltip.textContent || "";
@@ -98,5 +98,37 @@
         });
         info.addEventListener("mouseenter", (event) => placeTooltip(info, event));
         info.addEventListener("focus", () => placeTooltip(info));
+    });
+
+    const tabGroups = document.querySelectorAll("[data-maint-tabs]");
+    tabGroups.forEach((group) => {
+        const tabs = Array.from(group.querySelectorAll("[data-maint-tab]"));
+        const panels = Array.from(group.querySelectorAll("[data-maint-tab-panel]"));
+        if (!tabs.length) return;
+
+        const activate = (tab, focusTab = false) => {
+            const targetId = tab.getAttribute("aria-controls");
+            tabs.forEach((item) => {
+                const active = item === tab;
+                item.classList.toggle("is-active", active);
+                item.setAttribute("aria-selected", active ? "true" : "false");
+                item.setAttribute("tabindex", active ? "0" : "-1");
+            });
+            panels.forEach((panel) => {
+                panel.hidden = panel.id !== targetId;
+            });
+            if (focusTab) tab.focus();
+        };
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener("click", () => activate(tab));
+            tab.addEventListener("keydown", (event) => {
+                if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+                event.preventDefault();
+                const direction = event.key === "ArrowRight" ? 1 : -1;
+                const next = (index + direction + tabs.length) % tabs.length;
+                activate(tabs[next], true);
+            });
+        });
     });
 })();

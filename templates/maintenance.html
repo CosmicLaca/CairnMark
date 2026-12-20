@@ -26,6 +26,7 @@
   {% if model_families %}
     <div class="maint-family-list">
       {% for family in model_families %}
+      {% set family_index = loop.index %}
       <details class="maint-family">
         <summary class="maint-preset-summary maint-family-summary">
           <span class="maint-preset-disclosure" aria-hidden="true"></span>
@@ -33,143 +34,162 @@
           <span class="maint-preset-meta">{{ family.models|length }} model{{ '' if family.models|length == 1 else 's' }}</span>
         </summary>
         <div class="maint-family-body">
-          <div class="maint-preset-list">
+          <div class="maint-model-tabs" data-maint-tabs>
+            <div class="maint-tab-list" role="tablist" aria-label="{{ family.name }} models">
+              {% for group in family.models %}
+              {% set tab_id = "maint-tab-" ~ family_index ~ "-" ~ loop.index %}
+              {% set panel_id = "maint-panel-" ~ family_index ~ "-" ~ loop.index %}
+              <button
+                type="button"
+                role="tab"
+                class="maint-tab{% if loop.first %} is-active{% endif %}"
+                id="{{ tab_id }}"
+                aria-controls="{{ panel_id }}"
+                aria-selected="{{ 'true' if loop.first else 'false' }}"
+                tabindex="{{ '0' if loop.first else '-1' }}"
+                data-maint-tab
+              >
+                <span class="maint-tab-name">{{ group.model_name }}</span>
+                <span class="maint-tab-provider">{{ group.provider }}</span>
+              </button>
+              {% endfor %}
+            </div>
+
             {% for group in family.models %}
-            <details class="maint-preset">
-              <summary class="maint-preset-summary">
-                <span class="maint-preset-disclosure" aria-hidden="true"></span>
-                <span class="maint-preset-key">
-                  <span class="maint-preset-hash">{{ group.model_name }}</span>
-                  <span class="maint-preset-label">{{ group.provider }}</span>
-                </span>
-                <span class="maint-preset-meta">{{ group.profiles|length }} preset{{ '' if group.profiles|length == 1 else 's' }}</span>
-              </summary>
-              <div class="maint-preset-body">
-                <div class="maint-table-wrap">
-                  <table class="maint-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Preset hash</th>
-                        <th scope="col" class="maint-col-feature">
-                          <span class="maint-feature-header" title="Image support">
-                            <img src="{{ url_for('static', filename='icons/support-image.svg') }}" alt="Image support" draggable="false">
+            {% set tab_id = "maint-tab-" ~ family_index ~ "-" ~ loop.index %}
+            {% set panel_id = "maint-panel-" ~ family_index ~ "-" ~ loop.index %}
+            <div
+              class="maint-tab-panel"
+              role="tabpanel"
+              id="{{ panel_id }}"
+              aria-labelledby="{{ tab_id }}"
+              data-maint-tab-panel
+              {% if not loop.first %}hidden{% endif %}
+            >
+              <div class="maint-table-wrap">
+                <table class="maint-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Preset hash</th>
+                      <th scope="col" class="maint-col-feature">
+                        <span class="maint-feature-header" title="Image support">
+                          <img src="{{ url_for('static', filename='icons/support-image.svg') }}" alt="Image support" draggable="false">
+                        </span>
+                      </th>
+                      <th scope="col" class="maint-col-feature">
+                        <span class="maint-feature-header" title="Video support">
+                          <img src="{{ url_for('static', filename='icons/support-video.svg') }}" alt="Video support" draggable="false">
+                        </span>
+                      </th>
+                      <th scope="col" class="maint-col-feature">
+                        <span class="maint-feature-header" title="Audio support">
+                          <img src="{{ url_for('static', filename='icons/support-audio.svg') }}" alt="Audio support" draggable="false">
+                        </span>
+                      </th>
+                      <th scope="col" class="maint-col-feature">
+                        <span class="maint-feature-header" title="Tool support">
+                          <img src="{{ url_for('static', filename='icons/support-tool.svg') }}" alt="Tool support" draggable="false">
+                        </span>
+                      </th>
+                      <th scope="col" class="maint-col-feature">
+                        <span class="maint-feature-header" title="Reasoning support">
+                          <img src="{{ url_for('static', filename='icons/support-reasoning.svg') }}" alt="Reasoning support" draggable="false">
+                        </span>
+                      </th>
+                      <th scope="col" class="maint-col-feature">
+                        <span class="maint-feature-header" title="Translation support">
+                          <img src="{{ url_for('static', filename='icons/support-translation.svg') }}" alt="Translation support" draggable="false">
+                        </span>
+                      </th>
+                      <th scope="col" class="maint-col-feature">
+                        <span class="maint-feature-header" title="MoE support">
+                          <img src="{{ url_for('static', filename='icons/support-moe.svg') }}" alt="MoE support" draggable="false">
+                        </span>
+                      </th>
+                      <th scope="col" class="maint-col-feature">
+                        <span class="maint-feature-header" title="Speculative decoding support">
+                          <img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="Speculative decoding support" draggable="false">
+                        </span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for profile in group.profiles %}
+                    <tr>
+                      <th scope="row" class="maint-model-name">
+                        <span class="maint-hash-cell">
+                          <span class="maint-hash-text">{{ profile.hash }}</span>
+                          {% if profile.preset %}
+                          <span class="maint-info" tabindex="0" role="button" aria-label="Preset details" data-maint-preset-info>
+                            <span class="maint-info-icon" aria-hidden="true">i</span>
+                            <span class="maint-info-tooltip" role="tooltip">{{ profile.preset }}</span>
                           </span>
-                        </th>
-                        <th scope="col" class="maint-col-feature">
-                          <span class="maint-feature-header" title="Video support">
-                            <img src="{{ url_for('static', filename='icons/support-video.svg') }}" alt="Video support" draggable="false">
-                          </span>
-                        </th>
-                        <th scope="col" class="maint-col-feature">
-                          <span class="maint-feature-header" title="Audio support">
-                            <img src="{{ url_for('static', filename='icons/support-audio.svg') }}" alt="Audio support" draggable="false">
-                          </span>
-                        </th>
-                        <th scope="col" class="maint-col-feature">
-                          <span class="maint-feature-header" title="Tool support">
-                            <img src="{{ url_for('static', filename='icons/support-tool.svg') }}" alt="Tool support" draggable="false">
-                          </span>
-                        </th>
-                        <th scope="col" class="maint-col-feature">
-                          <span class="maint-feature-header" title="Reasoning support">
-                            <img src="{{ url_for('static', filename='icons/support-reasoning.svg') }}" alt="Reasoning support" draggable="false">
-                          </span>
-                        </th>
-                        <th scope="col" class="maint-col-feature">
-                          <span class="maint-feature-header" title="Translation support">
-                            <img src="{{ url_for('static', filename='icons/support-translation.svg') }}" alt="Translation support" draggable="false">
-                          </span>
-                        </th>
-                        <th scope="col" class="maint-col-feature">
-                          <span class="maint-feature-header" title="MoE support">
-                            <img src="{{ url_for('static', filename='icons/support-moe.svg') }}" alt="MoE support" draggable="false">
-                          </span>
-                        </th>
-                        <th scope="col" class="maint-col-feature">
-                          <span class="maint-feature-header" title="Speculative decoding support">
-                            <img src="{{ url_for('static', filename='icons/support-mtp.svg') }}" alt="Speculative decoding support" draggable="false">
-                          </span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {% for profile in group.profiles %}
-                      <tr>
-                        <th scope="row" class="maint-model-name">
-                          <span class="maint-hash-cell">
-                            <span class="maint-hash-text">{{ profile.hash }}</span>
-                            {% if profile.preset %}
-                            <span class="maint-info" tabindex="0" role="button" aria-label="Preset details" data-maint-preset-info>
-                              <span class="maint-info-icon" aria-hidden="true">i</span>
-                              <span class="maint-info-tooltip" role="tooltip">{{ profile.preset }}</span>
-                            </span>
-                            {% endif %}
-                          </span>
-                          <span class="maint-model-provider">{{ profile.label }}</span>
-                        </th>
-                        <td class="maint-col-feature">
-                          {% if profile.vision %}
-                          <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
-                          {% else %}
-                          <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
                           {% endif %}
-                        </td>
-                        <td class="maint-col-feature">
-                          {% if profile.video %}
-                          <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
-                          {% else %}
-                          <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
-                          {% endif %}
-                        </td>
-                        <td class="maint-col-feature">
-                          {% if profile.audio %}
-                          <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
-                          {% else %}
-                          <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
-                          {% endif %}
-                        </td>
-                        <td class="maint-col-feature">
-                          {% if profile.tool_call != 'no' %}
-                          <span class="maint-state maint-state--yes" title="{{ profile.tool_call|capitalize }} tool support" aria-label="{{ profile.tool_call|capitalize }} tool support">✓</span>
-                          {% else %}
-                          <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
-                          {% endif %}
-                        </td>
-                        <td class="maint-col-feature">
-                          {% if profile.reasoning %}
-                          <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
-                          {% else %}
-                          <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
-                          {% endif %}
-                        </td>
-                        <td class="maint-col-feature">
-                          {% if profile.translation %}
-                          <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
-                          {% else %}
-                          <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
-                          {% endif %}
-                        </td>
-                        <td class="maint-col-feature">
-                          {% if profile.moe %}
-                          <span class="maint-state maint-state--yes" title="{{ profile.moe }} experts" aria-label="{{ profile.moe }} experts">✓</span>
-                          {% else %}
-                          <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
-                          {% endif %}
-                        </td>
-                        <td class="maint-col-feature">
-                          {% if profile.speculative %}
-                          <span class="maint-state maint-state--yes" title="{{ profile.speculative }}" aria-label="{{ profile.speculative }}">✓</span>
-                          {% else %}
-                          <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
-                          {% endif %}
-                        </td>
-                      </tr>
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
+                        </span>
+                        <span class="maint-model-provider">{{ profile.label }}</span>
+                      </th>
+                      <td class="maint-col-feature">
+                        {% if profile.vision %}
+                        <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
+                        {% else %}
+                        <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
+                        {% endif %}
+                      </td>
+                      <td class="maint-col-feature">
+                        {% if profile.video %}
+                        <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
+                        {% else %}
+                        <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
+                        {% endif %}
+                      </td>
+                      <td class="maint-col-feature">
+                        {% if profile.audio %}
+                        <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
+                        {% else %}
+                        <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
+                        {% endif %}
+                      </td>
+                      <td class="maint-col-feature">
+                        {% if profile.tool_call != 'no' %}
+                        <span class="maint-state maint-state--yes" title="{{ profile.tool_call|capitalize }} tool support" aria-label="{{ profile.tool_call|capitalize }} tool support">✓</span>
+                        {% else %}
+                        <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
+                        {% endif %}
+                      </td>
+                      <td class="maint-col-feature">
+                        {% if profile.reasoning %}
+                        <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
+                        {% else %}
+                        <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
+                        {% endif %}
+                      </td>
+                      <td class="maint-col-feature">
+                        {% if profile.translation %}
+                        <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
+                        {% else %}
+                        <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
+                        {% endif %}
+                      </td>
+                      <td class="maint-col-feature">
+                        {% if profile.moe %}
+                        <span class="maint-state maint-state--yes" title="{{ profile.moe }} experts" aria-label="{{ profile.moe }} experts">✓</span>
+                        {% else %}
+                        <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
+                        {% endif %}
+                      </td>
+                      <td class="maint-col-feature">
+                        {% if profile.speculative %}
+                        <span class="maint-state maint-state--yes" title="{{ profile.speculative }}" aria-label="{{ profile.speculative }}">✓</span>
+                        {% else %}
+                        <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
               </div>
-            </details>
+            </div>
             {% endfor %}
           </div>
         </div>

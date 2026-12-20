@@ -365,6 +365,65 @@
     background: rgba(23, 32, 30, 0.02);
 }
 
+.maint-model-tabs {
+    display: grid;
+    gap: 0.9rem;
+}
+
+.maint-tab-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-bottom: 1px solid #d5d9d4;
+    padding-bottom: 0.65rem;
+}
+
+.maint-tab {
+    appearance: none;
+    border: 1px solid #cfd7d2;
+    border-radius: 10px;
+    background: #f8faf8;
+    color: var(--ink-soft);
+    padding: 0.55rem 0.8rem;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--motion), border-color var(--motion), color var(--motion);
+}
+
+.maint-tab:hover,
+.maint-tab:focus-visible {
+    border-color: #8ea39a;
+    color: var(--ink);
+    outline: none;
+}
+
+.maint-tab.is-active {
+    background: #eaf4f1;
+    border-color: #7ea89a;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px rgba(126, 168, 154, 0.25);
+}
+
+.maint-tab-name {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.maint-tab-provider {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.72rem;
+    color: #667571;
+}
+
+.maint-tab-panel[hidden] {
+    display: none;
+}
+
 @media (max-width: 800px) {
     .maint-preset-summary {
         flex-wrap: wrap;
