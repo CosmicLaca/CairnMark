@@ -919,7 +919,8 @@
                         ? String(value)
                         : value.toFixed(1).replace(/\.0$/, "");
                     const scopeDetail = `::${dataset.scopeLabel}::`;
-                    const valueDetail = `${formattedValue}%`;
+                    const valueUnit = dataset.cairnmarkValueUnit || "%";
+                    const valueDetail = `${formattedValue}${valueUnit}`;
                     const comparableValues = chart.data.datasets
                         .filter((candidate) => (
                             !candidate.cairnmarkSummaryScope
@@ -1389,6 +1390,7 @@
 
         const body = document.createElement("tbody");
         const modelSummaries = new Map(modelNames.map((model) => [model, []]));
+        const modelWinnerSummaries = new Map(modelNames.map((model) => [model, []]));
         rows.forEach((row, rowIndex) => {
             const tableRow = document.createElement("tr");
             const task = document.createElement("th");
@@ -1438,38 +1440,41 @@
                     ? (tokenSpeed === null ? null : Math.round(tokenSpeed * 100) / 100)
                     : (responseTime === null ? null : speedPercent(responseTime));
                 let primary = null;
+                let winnerValue = null;
+                const percentSpeed = responseTime === null ? null : speedPercent(responseTime);
                 if (qualitySelected && speedSelected) {
-                    if (tokenSpeedMode) {
-                        if (Number.isFinite(displayQuality)) {
-                            primary = displayQuality;
-                        } else if (Number.isFinite(displaySpeed)) {
-                            primary = displaySpeed;
-                        }
-                    } else if (Number.isFinite(displayQuality) && Number.isFinite(displaySpeed)) {
-                        primary = applyScoreBand(
-                            ((displayQuality * 1) + (displaySpeed * speedWeightFactor))
+                    if (Number.isFinite(displayQuality) && Number.isFinite(percentSpeed)) {
+                        winnerValue = applyScoreBand(
+                            ((displayQuality * 1) + (percentSpeed * speedWeightFactor))
                             / (1 + speedWeightFactor)
                         );
                     } else if (Number.isFinite(displayQuality)) {
-                        primary = displayQuality;
-                    } else if (Number.isFinite(displaySpeed)) {
-                        primary = displaySpeed;
+                        winnerValue = displayQuality;
+                    } else if (Number.isFinite(percentSpeed)) {
+                        winnerValue = percentSpeed;
+                    }
+                    if (tokenSpeedMode) {
+                        primary = Number.isFinite(displayQuality) ? displayQuality : displaySpeed;
+                    } else {
+                        primary = winnerValue;
                     }
                 } else {
                     primary = qualitySelected ? displayQuality : displaySpeed;
+                    winnerValue = qualitySelected ? displayQuality : percentSpeed;
                 }
                 if (Number.isFinite(primary)) modelSummaries.get(model).push(primary);
-                return { answers, displayQuality, displaySpeed, primary, responseTime };
+                if (Number.isFinite(winnerValue)) modelWinnerSummaries.get(model).push(winnerValue);
+                return { answers, displayQuality, displaySpeed, primary, winnerValue, responseTime };
             });
             const rowBest = Math.max(
-                ...rowCellData.map((entry) => entry.primary).filter(Number.isFinite)
+                ...rowCellData.map((entry) => entry.winnerValue).filter(Number.isFinite)
             );
             rowCellData.forEach((entry) => {
                 const cell = document.createElement("td");
                 const tone = fancyScoreTone(entry.primary);
                 cell.className = `benchmark-fancy-score is-${tone}`;
                 cell.dataset.exportTone = tone;
-                if (Number.isFinite(entry.primary) && entry.primary === rowBest) {
+                if (Number.isFinite(entry.winnerValue) && entry.winnerValue === rowBest) {
                     cell.classList.add("is-best");
                 }
                 if (!entry.answers.length) {
@@ -1552,10 +1557,14 @@
         const summaryValues = modelNames.map((model) => (
             summarizeFancyValues(modelSummaries.get(model))
         ));
-        const bestSummary = Math.max(...summaryValues.filter(Number.isFinite));
-        summaryValues.forEach((value) => {
+        const summaryWinnerValues = modelNames.map((model) => (
+            summarizeFancyValues(modelWinnerSummaries.get(model))
+        ));
+        const bestSummary = Math.max(...summaryWinnerValues.filter(Number.isFinite));
+        summaryValues.forEach((value, index) => {
             const cell = document.createElement("td");
-            const winner = Number.isFinite(value) && value === bestSummary;
+            const winnerValue = summaryWinnerValues[index];
+            const winner = Number.isFinite(winnerValue) && winnerValue === bestSummary;
             cell.dataset.exportTone = winner ? "winner" : "summary";
             if (winner) cell.classList.add("is-winner");
             const score = document.createElement("strong");
@@ -1800,11 +1809,6 @@
                         - metricAverage(entriesByModel.get(left), "quality")
                         || left.localeCompare(right);
                 }
-                if (tokenSpeedMode) {
-                    return metricAverage(entriesByModel.get(right), "tokenSpeed")
-                        - metricAverage(entriesByModel.get(left), "tokenSpeed")
-                        || left.localeCompare(right);
-                }
                 return metricAverage(entriesByModel.get(left), "responseTime")
                     - metricAverage(entriesByModel.get(right), "responseTime")
                     || left.localeCompare(right);
@@ -1860,41 +1864,14 @@
                 const entry = series.entries.find((candidate) => candidate.model === model);
                 if (!entry) return;
                 if (qualitySelected && entry.quality !== null) {
-                    if (!(tokenSpeedMode && speedSelected)) {
-                        total += applyScoreBand(entry.quality);
-                        weightSum += 1;
-                    } else {
-                        total += applyScoreBand(entry.quality);
-                        weightSum += 1;
-                    }
+                    total += applyScoreBand(entry.quality);
+                    weightSum += 1;
                 }
-                if (speedSelected && !tokenSpeedMode && entry.responseTime !== null) {
+                if (speedSelected && entry.responseTime !== null) {
                     total += speedPercent(entry.responseTime) * speedWeightFactor;
                     weightSum += speedWeightFactor;
                 }
-                if (speedSelected && tokenSpeedMode && entry.tokenSpeed !== null) {
-                    if (!qualitySelected) {
-                        total += entry.tokenSpeed;
-                        weightSum += 1;
-                    }
-                }
             });
-            if (tokenSpeedMode && speedSelected && !qualitySelected) {
-                return weightSum > 0 ? Math.round((total / weightSum) * 100) / 100 : null;
-            }
-            if (tokenSpeedMode && speedSelected && qualitySelected) {
-                // In token/sec mode keep legend average based on quality only.
-                let qTotal = 0;
-                let qCount = 0;
-                scopeSeries.forEach((series) => {
-                    const entry = series.entries.find((candidate) => candidate.model === model);
-                    if (entry?.quality !== null && entry?.quality !== undefined) {
-                        qTotal += applyScoreBand(entry.quality);
-                        qCount += 1;
-                    }
-                });
-                return qCount > 0 ? applyScoreBand(qTotal / qCount) : null;
-            }
             return weightSum > 0
                 ? applyScoreBand(total / weightSum)
                 : null;
@@ -2032,6 +2009,7 @@
                     cairnmarkScope: series.scope,
                     cairnmarkSummaryScope: series.scope === summaryScope,
                     scopeLabel: series.label,
+                    cairnmarkValueUnit: (tokenSpeedMode && metric === "speed") ? " t/sec" : "%",
                     type: mixed ? (metric === "speed" ? "line" : "bar") : undefined,
                     ...axisProps,
                 });
@@ -2276,7 +2254,7 @@
         };
         const speedWeightValue = getSpeedWeight();
         const speedWeightMarker = {
-            visible: speedSelected && !tokenSpeedMode && !pointChart && !radar && !circular && !line && !(mixed && speedSelected),
+            visible: speedSelected && !pointChart && !radar && !circular && !line && !(mixed && speedSelected),
             weight: speedWeightValue,
         };
         const canUpdateInPlace = activeChart
@@ -2490,6 +2468,7 @@
 
     const closeResults = (restoreFocus = false) => {
         saveSpeedWeight();
+        saveSpeedUnit();
         activeRequest?.abort();
         activeRequest = null;
         currentContent = null;
@@ -2605,6 +2584,7 @@
             updateResultContext(button);
             syncMergeControls();
             loadSpeedWeight();
+            loadSpeedUnit();
             results?.scrollIntoView({ behavior: "smooth", block: "start" });
             void loadBenchmarkResults(button);
         });
@@ -2663,7 +2643,28 @@
 
     const speedUnitToggle = document.querySelector("[data-speed-unit-toggle]");
     const speedUnitIcon = document.querySelector("[data-speed-unit-icon]");
+    const SPEED_UNIT_STORAGE_KEY = "cairnmark.show_benchmarks.speed_unit";
     let speedUnit = "percent";
+
+    const saveSpeedUnit = () => {
+        try {
+            localStorage.setItem(SPEED_UNIT_STORAGE_KEY, speedUnit);
+        } catch (_error) {
+            // Ignore storage failures (private mode/quota).
+        }
+    };
+
+    const loadSpeedUnit = () => {
+        try {
+            const stored = localStorage.getItem(SPEED_UNIT_STORAGE_KEY);
+            if (stored === "percent" || stored === "tokens") {
+                speedUnit = stored;
+            }
+        } catch (_error) {
+            // Ignore storage failures.
+        }
+        syncSpeedUnitToggle();
+    };
 
     const syncSpeedUnitToggle = () => {
         if (!speedUnitToggle) return;
@@ -2699,7 +2700,7 @@
         }
     });
 
-    syncSpeedUnitToggle();
+    loadSpeedUnit();
 
     const syncMetricButtons = () => {
         chartMetricButtons.forEach((button) => {
@@ -2822,6 +2823,7 @@
     });
     document.addEventListener("cairnmark:navigation-before", () => {
         saveSpeedWeight();
+        saveSpeedUnit();
         activeRequest?.abort();
         destroyChart();
         fancyTooltip.remove();
