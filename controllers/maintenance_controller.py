@@ -1,0 +1,119 @@
+"""Page context for the developer maintenance workspace."""
+
+from models.parameter_storage import MODEL_PARAMETERS
+from services.model_providers import ModelProviderService
+
+
+class MaintenanceController:
+    """Provide context for the maintenance page."""
+
+    def __init__(self, parameters=None):
+        self.parameters = parameters or MODEL_PARAMETERS
+
+    def context(self):
+        """Return context required by the maintenance page."""
+        return {"model_groups": self._model_groups()}
+
+    def _model_groups(self):
+        """Group saved preset profiles by model name."""
+        groups = {}
+        for parameter_key, record in self.parameters.all().items():
+            provider, model_name = self._split_parameter_key(parameter_key)
+            profiles = record.get("n_ctx_profiles")
+            if not isinstance(profiles, dict) or not profiles:
+                continue
+            group = groups.setdefault(
+                parameter_key,
+                {
+                    "provider": provider,
+                    "model_name": model_name,
+                    "profiles": [],
+                },
+            )
+            for profile_key, profile in profiles.items():
+                if not isinstance(profile, dict):
+                    continue
+                preset_text = profile.get("preset")
+                preset_text = (
+                    preset_text.strip() if isinstance(preset_text, str) else ""
+                )
+                capabilities = profile.get("capabilities")
+                if not isinstance(capabilities, dict):
+                    capabilities = {}
+                group["profiles"].append(
+                    {
+                        "key": profile_key,
+                        "hash": self._profile_hash(profile_key),
+                        "label": self._profile_label(profile_key),
+                        "preset": preset_text,
+                        **self._capability_values(capabilities),
+                    }
+                )
+
+        ordered = sorted(
+            groups.values(),
+            key=lambda item: (item["model_name"].casefold(), item["provider"]),
+        )
+        for group in ordered:
+            group["profiles"].sort(key=lambda item: item["key"])
+        return ordered
+
+    def _capability_values(self, capabilities):
+        """Return normalized capability columns for one preset profile."""
+        modalities = ModelProviderService._display_field(capabilities, "modalities")
+        chat_caps = ModelProviderService._display_field(
+            capabilities, "chat_template_caps"
+        )
+        languages = ModelProviderService._display_languages(capabilities)
+        moe = ModelProviderService._display_moe(capabilities)
+        speculative_type = ModelProviderService._display_speculative_type(
+            capabilities
+        )
+
+        tool_calls = chat_caps.get("supports_tool_calls") is True
+        tool_support = chat_caps.get("supports_tools")
+        if tool_support is True:
+            tool_call = "full"
+        elif tool_calls:
+            tool_call = "partial"
+        else:
+            tool_call = "no"
+
+        return {
+            "vision": modalities.get("vision") is True,
+            "video": modalities.get("video") is True,
+            "audio": modalities.get("audio") is True,
+            "tool_call": tool_call,
+            "reasoning": chat_caps.get("supports_reasoning_effort") is True,
+            "translation": bool(languages),
+            "moe": moe,
+            "speculative": speculative_type or "",
+        }
+
+    @staticmethod
+    def _split_parameter_key(parameter_key):
+        """Split a stored provider::model key."""
+        text = str(parameter_key or "")
+        if "::" in text:
+            provider, model_name = text.split("::", 1)
+            return provider, model_name
+        return "", text
+
+    @staticmethod
+    def _profile_hash(profile_key):
+        """Return the hash portion of a profile key."""
+        text = str(profile_key or "")
+        if "::" in text:
+            return text.rsplit("::", 1)[1]
+        return text
+
+    @staticmethod
+    def _profile_label(profile_key):
+        """Return the mode label portion of a profile key."""
+        text = str(profile_key or "")
+        if "::" in text:
+            return text.split("::", 1)[0]
+        return text
+
+
+maintenance_controller = MaintenanceController()

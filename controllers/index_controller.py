@@ -10,6 +10,7 @@ from controllers.benchmark_controller import benchmark_controller
 from controllers.chat_controller import chat_controller
 from controllers.contact_controller import contact_controller
 from controllers.create_benchmark_controller import create_benchmark_controller
+from controllers.maintenance_controller import maintenance_controller
 from controllers.provider_controller import provider_controller
 from services.contact_availability import CONTACT_AVAILABILITY
 from services.home_dashboard import HOME_DASHBOARD
@@ -106,6 +107,15 @@ PAGES = (
         "context_provider": provider_controller.setup_context,
     },
     {
+        "endpoint": "maintenance",
+        "path": "/maintenance",
+        "title": "Maintenance",
+        "icon": "⚙",
+        "template": "maintenance.html",
+        "context_provider": maintenance_controller.context,
+        "dev_only": True,
+    },
+    {
         "endpoint": "manual",
         "path": "/manual",
         "title": "Manual",
@@ -135,9 +145,11 @@ PAGES = (
 MANUAL_PAGE = next(page for page in PAGES if page["endpoint"] == "manual")
 
 
-def available_pages(_dev_mode):
-    """Return the page catalog available in either launch mode."""
-    return PAGES
+def available_pages(dev_mode):
+    """Return the page catalog available in the current launch mode."""
+    if dev_mode:
+        return PAGES
+    return tuple(page for page in PAGES if not page.get("dev_only"))
 
 
 class IndexController:

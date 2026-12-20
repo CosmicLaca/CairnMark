@@ -85,6 +85,24 @@ class JsonObjectRepository:
         )
         return rowcount > 0
 
+    def all(self):
+        """Return all saved JSON objects keyed by the repository key."""
+        if not self.store.path().exists():
+            return {}
+        rows = self.store.fetch(
+            f"SELECT {self.key_column}, {self.value_column} FROM {self.table} "
+            f"ORDER BY {self.key_column}"
+        )
+        records = {}
+        for row in rows:
+            try:
+                value = json.loads(row[1])
+            except (TypeError, ValueError):
+                continue
+            if isinstance(value, dict):
+                records[row[0]] = value
+        return records
+
 
 class ModelParameterRepository(JsonObjectRepository):
     """Read, update, and remove cached model parameters."""
