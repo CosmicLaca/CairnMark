@@ -1751,7 +1751,7 @@
         const radar = selectedChartType === "radar";
         const line = selectedChartType === "line";
         const horizontal = selectedChartType === "horizontal";
-        const stacked = selectedChartType === "stacked" && !(speedUnit === "tokens" && speedSelected && qualitySelected);
+        const stacked = selectedChartType === "stacked";
         const mixed = selectedChartType === "mixed";
         const scatter = selectedChartType === "scatter";
         const bubble = selectedChartType === "bubble";
@@ -1796,7 +1796,7 @@
             const values = entries.map((entry) => entry[field]).filter((value) => value !== null);
             return values.length ? values.reduce((total, value) => total + value, 0) / values.length : -1;
         };
-        const tokenSpeedMode = speedSelected && speedUnit === "tokens";
+        const tokenSpeedMode = speedSelected && getActiveSpeedUnit() === "tokens";
         const hasSpeedData = (entry) => (
             tokenSpeedMode ? entry.tokenSpeed !== null : entry.responseTime !== null
         );
@@ -1996,7 +1996,7 @@
                 const modelColors = modelNames.map((model) => (
                     mixWithWhite(modelColor(model, metric), shadeAmount)
                 ));
-                const useSpeedAxis = tokenSpeedMode && metric === "speed" && qualitySelected && speedSelected && !pointChart && !circular && !radar;
+                const useSpeedAxis = tokenSpeedMode && metric === "speed" && qualitySelected && speedSelected && !pointChart && !circular && !radar && !stacked;
                 const axisProps = {};
                 if (useSpeedAxis) {
                     if (horizontal) {
@@ -2005,6 +2005,7 @@
                         axisProps.yAxisID = "ySpeed";
                     }
                 }
+                const stackedTokenBoth = tokenSpeedMode && stacked && qualitySelected && speedSelected;
                 datasets.push({
                     ...datasetStyle(metric, modelColors, emphasizeSummary),
                     label: scopeSeries.length > 1 ? `${series.label} — ${label}` : label,
@@ -2013,7 +2014,7 @@
                     cairnmarkScope: series.scope,
                     cairnmarkSummaryScope: series.scope === summaryScope,
                     scopeLabel: series.label,
-                    cairnmarkValueUnit: (tokenSpeedMode && metric === "speed") ? " t/sec" : "%",
+                    cairnmarkValueUnit: (tokenSpeedMode && metric === "speed" && !stackedTokenBoth) ? " t/sec" : "%",
                     type: mixed ? (metric === "speed" ? "line" : "bar") : undefined,
                     ...axisProps,
                 });
@@ -2033,9 +2034,12 @@
             if (speedSelected) {
                 addDataset(
                     "speed",
-                    tokenSpeedMode ? "Speed (t/sec)" : "Speed",
+                    (tokenSpeedMode && !(stacked && qualitySelected && speedSelected)) ? "Speed (t/sec)" : "Speed",
                     modelNames.map((model) => {
                         const entry = entries.get(model);
+                        if (tokenSpeedMode && stacked && qualitySelected) {
+                            return entry?.responseTime == null ? null : speedPercent(entry.responseTime);
+                        }
                         return speedValueFromEntry(entry);
                     })
                 );
@@ -2141,7 +2145,7 @@
                             if (context.dataset.metric === "speed") {
                                 const count = entry?.timeCount || 0;
                                 const seconds = entry?.responseTime ?? 0;
-                                const speedLabel = tokenSpeedMode
+                                const speedLabel = (tokenSpeedMode && !(stacked && qualitySelected && speedSelected))
                                     ? `${formatTableNumber(value)} t/sec`
                                     : `${value}% speed`;
                                 return `${prefix}: ${speedLabel} (${seconds}s ${selectedAggregation}, ${count} ${count === 1 ? "answer" : "answers"})`;
@@ -2193,7 +2197,7 @@
                     },
                 },
             };
-            if (tokenSpeedMode && speedSelected && qualitySelected) {
+            if (tokenSpeedMode && speedSelected && qualitySelected && !stacked) {
                 options.scales.xSpeed = {
                     position: "top",
                     beginAtZero: true,
@@ -2230,7 +2234,7 @@
                     },
                 },
             };
-            if (tokenSpeedMode && speedSelected && qualitySelected) {
+            if (tokenSpeedMode && speedSelected && qualitySelected && !stacked) {
                 options.scales.ySpeed = {
                     position: "right",
                     beginAtZero: true,
@@ -2653,6 +2657,9 @@
     const SPEED_UNIT_STORAGE_KEY = "cairnmark.show_benchmarks.speed_unit";
     let speedUnit = "percent";
 
+    const isStackedChartSelected = () => selectedChartType === "stacked";
+    const getActiveSpeedUnit = () => (isStackedChartSelected() ? "percent" : speedUnit);
+
     const saveSpeedUnit = () => {
         try {
             localStorage.setItem(SPEED_UNIT_STORAGE_KEY, speedUnit);
@@ -2675,7 +2682,8 @@
 
     const syncSpeedUnitToggle = () => {
         if (!speedUnitToggle) return;
-        const tokensMode = speedUnit === "tokens";
+        const stackedMode = isStackedChartSelected();
+        const tokensMode = !stackedMode && speedUnit === "tokens";
         if (speedUnitLabel) {
             speedUnitLabel.textContent = tokensMode ? "t/sec" : "Percent";
         }
@@ -2687,22 +2695,29 @@
                 speedUnitIcon.setAttribute("src", nextIcon);
             }
         }
-        speedUnitToggle.dataset.speedUnit = speedUnit;
+        speedUnitToggle.dataset.speedUnit = tokensMode ? "tokens" : "percent";
         speedUnitToggle.setAttribute("aria-pressed", String(tokensMode));
+        speedUnitToggle.disabled = stackedMode;
         speedUnitToggle.setAttribute(
             "aria-label",
-            tokensMode
-                ? "Speed display: tokens per second. Switch to relative percent."
-                : "Speed display: relative percent. Switch to tokens per second."
+            stackedMode
+                ? "Speed display: relative percent (token/sec is unavailable for stacked charts)."
+                : (tokensMode
+                    ? "Speed display: tokens per second. Switch to relative percent."
+                    : "Speed display: relative percent. Switch to tokens per second.")
         );
-        speedUnitToggle.title = tokensMode
-            ? "Speed display: tokens per second. Click to switch to relative %."
-            : "Speed display: relative %. Click to switch to tokens per second.";
+        speedUnitToggle.title = stackedMode
+            ? "Stacked chart uses relative percent speed only."
+            : (tokensMode
+                ? "Speed display: tokens per second. Click to switch to relative %."
+                : "Speed display: relative %. Click to switch to tokens per second.");
         const speedActive = selectedMetrics.has("speed");
         speedUnitToggle.classList.toggle("is-active", speedActive);
+        speedUnitToggle.classList.toggle("is-disabled", stackedMode);
     };
 
     speedUnitToggle?.addEventListener("click", () => {
+        if (isStackedChartSelected()) return;
         speedUnit = speedUnit === "percent" ? "tokens" : "percent";
         syncSpeedUnitToggle();
         if (selectedMetrics.has("speed")) {
@@ -2779,6 +2794,7 @@
                 selectedMetrics.add("speed");
             }
             syncMetricButtons();
+            syncSpeedUnitToggle();
             chartTypeButtons.forEach((item) => {
                 const active = item === button;
                 item.classList.toggle("is-active", active);
