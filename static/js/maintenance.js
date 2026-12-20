@@ -2,31 +2,91 @@
     const infos = document.querySelectorAll("[data-maint-preset-info]");
     if (!infos.length) return;
 
-    const placeTooltip = (info) => {
+    const formatPresetTooltip = (tooltip) => {
+        const raw = tooltip.textContent || "";
+        const lines = raw.replace(/\r\n/g, "\n").split("\n");
+        const rows = [];
+
+        lines.forEach((line) => {
+            const text = line.trimEnd();
+            if (!text.trim()) return;
+            const trimmed = text.trim();
+            const sectionMatch = trimmed.match(/^\[(.*)\]$/);
+            if (sectionMatch) {
+                rows.push({type: "title", text: sectionMatch[1].trim()});
+                return;
+            }
+            const eqIndex = trimmed.indexOf("=");
+            if (eqIndex > -1) {
+                rows.push({
+                    type: "kv",
+                    key: trimmed.slice(0, eqIndex).trim(),
+                    value: trimmed.slice(eqIndex + 1).trim(),
+                });
+                return;
+            }
+            rows.push({type: "text", text: trimmed});
+        });
+
+        tooltip.replaceChildren();
+        rows.forEach((item, index) => {
+            const row = document.createElement("div");
+            row.className = "maint-tooltip-row";
+
+            if (item.type === "title") {
+                row.classList.add("maint-tooltip-row--title");
+                if (index === 0) row.classList.add("maint-tooltip-row--model");
+                row.textContent = item.text;
+            } else if (item.type === "kv") {
+                const keyEl = document.createElement("span");
+                keyEl.className = "maint-tooltip-key";
+                keyEl.textContent = item.key;
+                const eqEl = document.createElement("span");
+                eqEl.className = "maint-tooltip-eq";
+                eqEl.textContent = " = ";
+                const valueEl = document.createElement("span");
+                valueEl.className = "maint-tooltip-value";
+                valueEl.textContent = item.value;
+                row.append(keyEl, eqEl, valueEl);
+            } else {
+                if (index === 0) row.classList.add("maint-tooltip-row--model");
+                row.textContent = item.text;
+            }
+
+            tooltip.appendChild(row);
+        });
+    };
+
+    const placeTooltip = (info, event) => {
         const tooltip = info.querySelector(".maint-info-tooltip");
         if (!tooltip) return;
         const rect = info.getBoundingClientRect();
         const margin = 16;
         const width = Math.min(544, window.innerWidth - margin * 2);
-        let left = rect.right - width;
-        if (left < margin) left = margin;
+        const anchorX = event && typeof event.clientX === "number" ? event.clientX : rect.right;
+        const anchorY = event && typeof event.clientY === "number" ? event.clientY : rect.bottom;
+        let left = anchorX + 14;
         if (left + width > window.innerWidth - margin) {
             left = window.innerWidth - margin - width;
         }
+        if (left < margin) left = margin;
         tooltip.style.width = `${width}px`;
         tooltip.style.left = `${left}px`;
-        tooltip.style.top = `${rect.bottom + 10}px`;
+        tooltip.style.top = `${anchorY + 14}px`;
         tooltip.style.bottom = "auto";
 
         const tooltipRect = tooltip.getBoundingClientRect();
         const overflowBottom = tooltipRect.bottom - (window.innerHeight - margin);
-        if (overflowBottom > 0 && rect.top > tooltipRect.height + 10 + margin) {
+        if (overflowBottom > 0 && anchorY > tooltipRect.height + 14 + margin) {
             tooltip.style.top = "auto";
-            tooltip.style.bottom = `${window.innerHeight - rect.top + 10}px`;
+            tooltip.style.bottom = `${window.innerHeight - anchorY + 14}px`;
         }
     };
 
     infos.forEach((info) => {
+        const tooltip = info.querySelector(".maint-info-tooltip");
+        if (tooltip) formatPresetTooltip(tooltip);
+
         info.addEventListener("click", (event) => {
             event.preventDefault();
             event.stopPropagation();
@@ -36,7 +96,7 @@
             event.preventDefault();
             event.stopPropagation();
         });
-        info.addEventListener("mouseenter", () => placeTooltip(info));
+        info.addEventListener("mouseenter", (event) => placeTooltip(info, event));
         info.addEventListener("focus", () => placeTooltip(info));
     });
 })();
