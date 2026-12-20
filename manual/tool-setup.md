@@ -8,23 +8,15 @@
 
 ---
 
-This guide explains how to configure a local SearXNG instance and connect it to
-CairnMark through either llama.cpp-managed or Custom MCP tools. Both sides must
-be configured correctly: SearXNG controls which search engines actually run,
-while CairnMark controls which service, subtools, and request defaults the model
-may use.
+This guide describes the configuration of a local SearXNG instance and its connection to CairnMark through llama.cpp-managed or Custom MCP tools. SearXNG controls which search engines run. CairnMark controls which service, subtools, and request defaults a model may use. Both sides require configuration.
 
-Keep all services bound to localhost. This setup is intended for CairnMark's
-single-user local environment, not for a public SearXNG deployment.
+All services stay bound to localhost. The setup targets the single-user local environment of CairnMark and is unsuitable for a public SearXNG deployment.
 
 ## 1. Configure local SearXNG
 
-Edit the `settings.yml` used by the running SearXNG process. This is not always
-the file in the downloaded source or installer directory. Check the launcher or
-the `SEARXNG_SETTINGS_PATH` environment variable to find the active file, then
-restart SearXNG after every change.
+The `settings.yml` of the running SearXNG process applies. It can differ from the file in the downloaded source or installer directory. The launcher or the `SEARXNG_SETTINGS_PATH` environment variable names the active file. SearXNG restarts after every change.
 
-The following is a practical local starting point:
+A practical local starting point:
 
 ```yaml
 use_default_settings:
@@ -80,25 +72,19 @@ engines:
     disabled: false
 ```
 
-Generate a unique secret instead of copying the placeholder. For example:
+The placeholder secret is replaced with a unique value, for example:
 
 ```powershell
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-The engine list is a conservative starting point, not a permanent universal
-list. Public engines can change behavior, reject automated traffic, apply
-regional restrictions, or temporarily suspend requests. Do not enable every
-engine blindly. Start with a small working set and adjust it after testing.
+The engine list is a conservative starting point. Public engines can change behavior, reject automated traffic, apply regional restrictions, or suspend requests temporarily. A small working set, adjusted after testing, is more reliable than enabling every engine.
 
-`safe_search: 0` means unrestricted/off, `1` means moderate, and `2` means
-strict. Disabling the limiter is appropriate only for a private localhost
-instance.
+`safe_search: 0` is unrestricted/off, `1` moderate, `2` strict. Disabling the limiter suits a private localhost instance only.
 
 ## 2. Verify SearXNG before configuring CairnMark
 
-First check that the JSON API is reachable and returns results independently of
-CairnMark:
+A direct check confirms that the JSON API is reachable and returns results independently of CairnMark:
 
 ```powershell
 Invoke-RestMethod "http://127.0.0.1:8888/config"
@@ -106,21 +92,13 @@ $query = [uri]::EscapeDataString("who is the current singer of Axel Rudi Pell")
 Invoke-RestMethod "http://127.0.0.1:8888/search?q=$query&format=json&categories=general"
 ```
 
-The search response should contain a non-empty `results` list. Also inspect
-`unresponsive_engines`: an engine listed there may be blocked, rate-limited, or
-temporarily suspended. Fix the local SearXNG configuration before debugging the
-chat or model when the direct API request also has no results.
+The search response contains a non-empty `results` list. An engine in `unresponsive_engines` may be blocked, rate-limited, or temporarily suspended. When the direct request also returns no results, the SearXNG configuration is fixed before the chat or model is examined.
 
 ## 3. Configure and test image search
 
-SearXNG image search is a **text-query image search**. The MCP tool receives a
-query such as `Axel Rudi Pell concert`, then returns matching source pages,
-thumbnail URLs, and direct-image URLs. It does not receive the uploaded image
-bytes and cannot perform pixel-based reverse-image matching.
+SearXNG image search is a **text-query image search**. The MCP tool receives a query such as `Axel Rudi Pell concert` and returns matching source pages, thumbnail URLs, and direct-image URLs. It receives no uploaded image bytes and performs no pixel-based reverse-image matching.
 
-The active `settings.yml` must keep the JSON response format and at least one
-working image engine. When `keep_only` is used, include image engines alongside
-the general engines you need. A minimal example is:
+The active `settings.yml` keeps the JSON response format and at least one working image engine. With `keep_only`, the image engines are listed beside the required general engines. Minimal example:
 
 ```yaml
 use_default_settings:
@@ -138,13 +116,9 @@ search:
     - json
 ```
 
-Engine names and availability depend on the installed SearXNG version. Other
-releases may expose engines such as `duckduckgo images` or `openverse`.
-Check `http://127.0.0.1:8888/config` and use only names reported by the running
-server. An engine can still be blocked, rate-limited, or temporarily suspended,
-so adding more names does not guarantee more results.
+Engine names and availability depend on the installed SearXNG version. Other releases can expose engines such as `duckduckgo images` or `openverse`. Only names reported by `http://127.0.0.1:8888/config` of the running server are valid. An engine can still be blocked, rate-limited, or suspended, so additional names do not guarantee additional results.
 
-Restart SearXNG after changing `settings.yml`, then test image search directly:
+After a change of `settings.yml` and a restart of SearXNG, a direct image search test:
 
 ```powershell
 $query = [uri]::EscapeDataString("Axel Rudi Pell concert")
@@ -153,41 +127,24 @@ $result.results | Select-Object -First 5 title, url, img_src, thumbnail_src
 $result.unresponsive_engines
 ```
 
-A working response has a non-empty `results` list. Fix empty direct responses or
-reported `unresponsive_engines` in SearXNG before testing CairnMark.
+A working response has a non-empty `results` list. Empty direct responses and reported `unresponsive_engines` are fixed in SearXNG before CairnMark is tested.
 
-In **MCP settings**, enable the SearXNG parent service and its image-search
-subtool. Leave the engine selection empty for the first test so the server can
-use all image engines enabled in its active configuration. An example chat
-request is:
+In **MCP settings**, the SearXNG parent service and its image-search subtool are enabled. An empty engine selection lets the server use all image engines of its active configuration, which suits the first test. Example chat request:
 
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
 > 
 > <img src="./tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
 
-The assistant bubble must show a SearXNG tool-call status. If the model answers
-with phrases such as “simulated results” or produces example URLs without a
-tool-call round, it chose not to invoke the available tool; those results are
-not evidence of a successful search.
+A SearXNG tool-call status in the assistant bubble confirms that the tool ran. Phrases such as "simulated results", or example URLs without a tool-call round, mean that the model chose not to invoke the tool. Such results are not evidence of a successful search.
 
-For true reverse-image search, hover over an uploaded image thumbnail in a user
-chat bubble and select its search icon. CairnMark saves a local copy and opens
-Google Lens, TinEye, or Yandex Images in a new tab. Uploading the saved copy on
-that page is an explicit user action and shares it with that third party.
-CairnMark does not transmit it automatically. This browser workflow is
-independent of SearXNG and requires no `settings.yml` change.
+Reverse-image search uses the search icon on the uploaded image thumbnail in a user chat bubble. CairnMark saves a local copy and opens Google Lens, TinEye, or Yandex Images in a new tab. Uploading the saved copy on that page is a user action that shares the image with that third party. CairnMark transmits nothing automatically. This browser workflow is independent of SearXNG and needs no `settings.yml` change.
 
 ## 4. Configure and test audio and video search
 
-SearXNG separates media searches into categories. Video tools normally query
-the `videos` category, while music and radio tools normally query `music`.
-Keeping a general web-search engine does not automatically provide results in
-either media category.
+SearXNG separates media searches into categories. Video tools normally query the `videos` category. Music and radio tools normally query `music`. A general web-search engine provides no results in either media category.
 
-When `keep_only` is enabled, add the media engines you intend to use to the
-active `settings.yml`. The following is a practical starting point; retain any
-general and image engines you already use:
+With `keep_only`, the media engines are added to the active `settings.yml`. A practical starting point, to be combined with the general and image engines already in use:
 
 ```yaml
 use_default_settings:
@@ -231,12 +188,9 @@ engines:
     disabled: false
 ```
 
-Engine names, categories, and availability vary by SearXNG release. Check the
-running server's `/config` response before copying this list. Remove an engine
-that the active version does not expose instead of leaving an invalid name in
-`keep_only`. Restart SearXNG after every `settings.yml` change.
+Engine names, categories, and availability vary by SearXNG release. The `/config` response of the running server is the reference. An engine that the active version does not expose is removed from `keep_only`. SearXNG restarts after every `settings.yml` change.
 
-Test video search directly before involving CairnMark:
+Direct video search test:
 
 ```powershell
 $query = [uri]::EscapeDataString('latest "Szabad sajtó klub" Kontroll YouTube')
@@ -245,7 +199,7 @@ $video.results | Select-Object -First 10 title, url, engine, publishedDate, dura
 $video.unresponsive_engines
 ```
 
-Then test music or radio search:
+Direct music and radio search test:
 
 ```powershell
 $query = [uri]::EscapeDataString("hard rock radio 128 kbps mp3")
@@ -254,23 +208,15 @@ $music.results | Select-Object -First 10 title, url, engine, content
 $music.unresponsive_engines
 ```
 
-A non-empty response confirms only that SearXNG returned media results. A
-result URL may still be a web page rather than a directly playable stream or
-media file. Radio Browser is useful for station discovery, but the model may
-need to crawl a returned playlist page or use another exposed SearXNG subtool
-to obtain the station's direct stream URL.
+A non-empty response confirms that SearXNG returned media results. A result URL can still be a web page, not a directly playable stream or media file. Radio Browser serves station discovery. A returned playlist page may need to be crawled, or another SearXNG subtool used, to obtain the direct stream URL of a station.
 
-In CairnMark's **MCP settings**:
+In **MCP settings**:
 
-1. Enable the SearXNG parent service.
-2. Enable its video-search and/or music-search subtools. Tool names come from
-   the connected MCP service and may include the `searxng_` prefix.
-3. Leave **Search engine names** empty for the first test. This allows SearXNG
-   to use all engines enabled for the requested category.
-4. After a successful test, optionally select several exact engine names. The
-   field supports multiple values and sends the selected values as a list.
-5. Keep **Response Format** on JSON for tool use, choose the required SafeSearch
-   level, save the modal, and ensure global tool use is enabled.
+1. The SearXNG parent service is enabled.
+2. The video-search and/or music-search subtools are enabled. Tool names come from the connected MCP service and can carry the `searxng_` prefix.
+3. **Search engine names** stays empty for the first test, so SearXNG uses all engines enabled for the requested category.
+4. After a successful test, several exact engine names can be selected. The field accepts multiple values and sends them as a list.
+5. **Response Format** stays on JSON for tool use. The SafeSearch level is chosen, the modal is saved, and global tool use is enabled.
 
 Example video request:
 
@@ -297,130 +243,56 @@ Example radio request:
 > 
 > <img src="./tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
 
-CairnMark turns recognized direct stream links into lazy audio controls. A
-plain direct link is recognized by a common audio extension or by an explicit
-label such as **Stream URL**; playlist pages and ordinary website links remain
-links. YouTube and Vimeo video-page URLs become embedded players. Other video
-providers remain external links unless they return a supported direct-media
-URL.
+Recognized direct stream links become lazy audio controls. A direct link is recognized by a common audio extension or an explicit label such as **Stream URL**. Playlist pages and ordinary website links remain links. YouTube and Vimeo video-page URLs become embedded players. Other video providers remain external links unless they return a supported direct-media URL.
 
-## 5. Understand the two CairnMark connection types
+## 5. The two CairnMark connection types
 
-CairnMark can show the same MCP service through two independent providers:
+CairnMark can show one MCP service through two independent providers:
 
-- **llama.cpp** tools are discovered from the active llama.cpp provider. The
-  llama.cpp server must already have been started with its MCP configuration,
-  such as `--mcp-servers-config <path-to-mcp.json>`.
-- **Custom** tools are declared in `services/mcp.json` and are started or
-  contacted by CairnMark.
+- **llama.cpp** tools are discovered from the active llama.cpp provider. The llama.cpp server must already be started with its MCP configuration, such as `--mcp-servers-config <path-to-mcp.json>`.
+- **Custom** tools are declared in `services/mcp.json` and started or contacted by CairnMark.
 
-The two entries can coexist and have separate saved settings. The main-page
-tooltip identifies them as `[provider]::[service]`, for example
-`llama.cpp::searxng` and `custom::searxng`. Change the entry that corresponds to
-the provider you intend to use.
+Both entries can coexist and have separate saved settings. The tooltip on the main page identifies them as `[provider]::[service]`, for example `llama.cpp::searxng` and `custom::searxng`. Changes apply to the entry of the provider in use.
 
 ## 6. Recommended CairnMark SearXNG settings
 
-Open the chat page, select the tool icon, and configure the relevant SearXNG
-service in **MCP settings**:
+The tool icon on the chat page opens **MCP settings** for the SearXNG service:
 
-1. Set **Endpoint address and port** to `http://127.0.0.1:8888`.
-2. Select **Test access** and confirm the endpoint is online.
-3. Use page `1` for ordinary searches.
-4. Use **Any time** unless the question requires a date range.
-5. Set SafeSearch to `0` for unrestricted/off, if appropriate for your use.
-6. Leave the engine selection empty initially. An empty selection lets SearXNG
-   use the engines enabled by its active configuration. Select engines only
-   after confirming their exact names and availability.
-7. Enable the main service switch and only the subtools the model needs, such
-   as `search`. Save the modal.
-8. Right-click the main-page tool icon and enable global tool use. The icon
-   remains clickable even when tool execution is globally disabled.
+| Setting | Value |
+| --- | --- |
+| **Endpoint address and port** | `http://127.0.0.1:8888`. **Test access** confirms that the endpoint is online. |
+| Page | `1` for ordinary searches. |
+| Time range | **Any time**, unless the question requires a date range. |
+| SafeSearch | `0` is unrestricted/off. |
+| Engine selection | Empty initially. An empty selection uses the engines enabled by the active SearXNG configuration. Engines are selected only after their exact names and availability are confirmed. |
+| Service and subtool switches | The main service switch and only the subtools the model needs, such as `search`. The modal is saved. |
+| Global tool use | Enabled by a right click on the tool icon of the main page. The icon stays clickable while tool execution is globally disabled. |
 
-When a setup field supports multiple values, CairnMark sends the selected
-values as a list. Selecting several engines does not install or activate those
-engines on SearXNG; it only restricts a request to names already available on
-the server.
+When a setup field supports multiple values, CairnMark sends the selection as a list. Selecting several engines does not install or activate them on SearXNG. It restricts a request to names already available on the server.
 
-Use **Status check** to repeat endpoint checks without rediscovering every MCP
-tool. Use **Refresh** when services or subtools have been added, removed, or
-renamed; it refreshes the cached Custom tool metadata in `instance/tools.db`.
+**Status check** repeats the endpoint checks without rediscovering every MCP tool. **Refresh** applies when services or subtools were added, removed, or renamed. It refreshes the cached Custom tool metadata.
 
 ## 7. Test tool use in chat
 
-After saving the setup, try:
+After saving the setup, a test request:
 
 > Use the SearXNG search tool to find the current singer of Axel Rudi Pell.
 > Include the result URLs.
 
-During execution, the assistant bubble identifies the provider, tool, and
-tool-call round. Successful URLs in the final response are rendered as links.
+During execution, the assistant bubble shows the provider, tool, and tool-call round. Successful URLs in the final response render as links.
 
 ## Troubleshooting
 
-### Direct SearXNG requests return no results
-
-The problem is outside CairnMark. Check `unresponsive_engines`, remove blocked
-engines, verify the active `settings.yml`, and restart SearXNG. Search engines
-may return HTTP 403/429 responses or become suspended after an earlier
-successful request.
-
-### General search works, but image search returns no results
-
-- Query the `images` category directly as shown above.
-- Confirm that the active `settings.yml` keeps at least one image engine, not
-  only its similarly named general-search engine.
-- Inspect `unresponsive_engines` for access-denied, suspension, timeout, or
-  rate-limit failures.
-- Leave CairnMark's engine selection empty until the server's default image
-  search works. Then restrict it only to exact names exposed by `/config`.
-- Try more than one working image engine. Public engines can reject automated
-  requests independently.
-
-An image URL protected by a CAPTCHA, expiring token, hotlink restriction, or
-login may appear in search data but still fail to load in the chat bubble. That
-is a source-site restriction, not an MCP connection failure.
-
-### General search works, but audio or video search returns no results
-
-- Query the `music` or `videos` category directly with the PowerShell examples
-  above.
-- Confirm the active `settings.yml` keeps engines that actually serve that
-  category; a similarly named general-search engine is not equivalent.
-- Inspect `unresponsive_engines` and remove or replace engines that are blocked,
-  suspended, rate-limited, or unsupported by the installed version.
-- Leave CairnMark's engine selection empty until the corresponding direct
-  SearXNG category works. Then select only exact names exposed by `/config`.
-- Confirm that the matching MCP music-search or video-search subtool, its parent
-  service, and global tool use are all enabled.
-
-If results appear but no player is shown, inspect the returned URL. Search
-pages, playlist index pages, and unsupported video hosts remain normal links.
-Ask the model for a direct stream URL or a direct YouTube/Vimeo watch URL, and
-require it not to invent unavailable media links.
-
-### Direct requests work, but CairnMark returns no results
-
-- Confirm that the correct provider entry is enabled: `llama.cpp::searxng` and
-  `custom::searxng` have independent settings.
-- Clear the selected engine list and save, so the server can use its enabled
-  defaults.
-- Confirm the `search` subtool and its parent service switch are enabled.
-- Confirm global tool use is enabled from the tool icon's right-click dialog.
-- Run **Status check**, then use **Refresh** if the service definition or its
-  exposed tools changed.
-
-### An engine appears in the setup list but does not work
-
-The setup schema can offer a name that the running SearXNG instance does not
-currently expose or permit. The running server is authoritative. Check its
-`/config` response or the MCP service's engine-list tool, then update the
-selection or SearXNG configuration.
+| Problem | Cause and fix |
+| --- | --- |
+| Direct SearXNG requests return no results | The problem is outside CairnMark. `unresponsive_engines` lists failing engines. Blocked engines are removed, the active `settings.yml` is verified, and SearXNG is restarted. Search engines can return HTTP 403/429 responses or become suspended after an earlier successful request. |
+| General search works, image search returns no results | The `images` category is queried directly as in section 3. The active `settings.yml` needs at least one image engine, because a similarly named general-search engine does not serve images. `unresponsive_engines` shows access-denied, suspension, timeout, or rate-limit failures. The CairnMark engine selection stays empty until the default image search of the server works, then is restricted to exact names from `/config`. More than one working image engine helps, because public engines reject automated requests independently. |
+| An image appears in search data but does not load in the chat bubble | The source site restricts the image through a CAPTCHA, expiring token, hotlink restriction, or login. The MCP connection works. |
+| General search works, audio or video search returns no results | The `music` or `videos` category is queried directly with the PowerShell examples in section 4. The active `settings.yml` needs engines that serve that category. `unresponsive_engines` lists blocked, suspended, rate-limited, or unsupported engines, which are removed or replaced. The CairnMark engine selection stays empty until the direct category search works, then is restricted to exact names from `/config`. The music-search or video-search subtool, its parent service, and global tool use must all be enabled. |
+| Results appear but no player is shown | Search pages, playlist index pages, and unsupported video hosts remain normal links. A request for a direct stream URL or a direct YouTube/Vimeo watch URL, with the instruction not to invent media links, returns playable URLs. |
+| Direct requests work, CairnMark returns no results | `llama.cpp::searxng` and `custom::searxng` have independent settings, so the correct provider entry must be enabled. Clearing the engine selection and saving restores the server defaults. The `search` subtool, its parent service switch, and global tool use must be enabled. **Status check** repeats the endpoint checks, and **Refresh** applies after changes to the service definition or its tools. |
+| An engine appears in the setup list but does not work | The setup schema can offer a name that the running SearXNG instance does not expose or permit. The running server is authoritative. Its `/config` response or the engine-list tool of the MCP service shows the valid names. |
 
 ### Format expectations
 
-SearXNG commonly exposes `json`, `csv`, and `rss` as machine-readable response
-formats, in addition to its HTML interface. An MCP server may transform a
-result into Markdown for the model and may accept only the fields declared by
-its own tool schema. CairnMark forwards supported saved defaults; it does not
-force an unsupported format argument into a tool call.
+SearXNG commonly exposes `json`, `csv`, and `rss` as machine-readable response formats, beside its HTML interface. An MCP server can transform a result into Markdown for the model and accepts only the fields declared by its own tool schema. CairnMark forwards supported saved defaults and adds no unsupported format argument to a tool call.

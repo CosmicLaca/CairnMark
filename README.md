@@ -27,29 +27,11 @@ A private, localhost chat workspace for local and hosted AI models, with MCP too
 
 Created by **Primere Development** · [GitHub repository](https://github.com/CosmicLaca/CairnMark) · [MIT License](LICENSE)
 
-CairnMark puts local and hosted model providers in one browser interface. Request bodies, chat context, settings, and chat history stay on your computer and remain inspectable.
+CairnMark provides one browser interface for local and hosted model providers. Request bodies, chat context, settings, and chat history are stored on the local computer and can be inspected there. Requests to hosted models follow the terms and privacy policy of the provider.
 
 ---
 
 <img src="./manual/homepage.jpg" width="98%" alt="Dashboard">
-
----
-
-## Highlights
-
-- **Tabbed chats** and **response tabs**: run parallel conversations, and answer one prompt again with another model or settings. Individual per tab settings for generation parameters.
-- **Context control:** manual history limit for small-context models (or send everything), manual and automatic compaction, undoable compaction, context metering, and 👍/👎 history control per reply.
-- **MCP tools:** llama.cpp-managed and CairnMark-managed servers side by side, optional import from OpenCode, per-request tool scope, and automatic start and stop of local endpoints.
-- **Rich replies:** syntax-highlighted code with save buttons, HTML and SVG preview in the bubble, document download cards, inline image, audio and video previews, and webpage link screenshots.
-- **Model list:** capability flags (media, tools, reasoning) and relative speed ratings, both usable as filters.
-- **Attachments:** images, documents, audio, and video with FPS control and separate audio analysis, local or remote MinerU document processing, and a chat attachments accordion.
-- **Optional weights:** Helps the model prioritize the current request and newer conversation context over older turns.
-- **Search on chat:** Auto or manual response #tags, keyword search and optional semantic search using local or remote embedding
-- **LoRA support** Setup LoRA adapters via llama.cpp and use or disable on the application
-- **Speculative decoding support:** **MTP** (including integrated MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr**, and **n-gram**
-- **Interface templates:** switch instantly between the Default, Minimalist, and Modern designs without changing page functionality.
-- **Response safety guard:** detects suspicious command/tag patterns in model responses, blocks flagged replies, and keeps registered in-app MCP tools/update flow allowed. The red **Thr. Det.** switch on the Home page is on by default and saved per model when a request is sent. Its state applies globally to every response workflow using that model, including chat, benchmark creation, benchmark runs, and other features; pages without the switch show its state with a shield badge. See the [chat manual](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
-- **Save/Export:** **.txt** plain text, **.md** markdown formatted, **.rtf** and **.pdf** export for the whole reponse
 
 ---
 
@@ -59,7 +41,7 @@ CairnMark puts local and hosted model providers in one browser interface. Reques
 
 <img src="manual/setup/setup-models.jpg" width="50%" alt="Model setup workspace">
 
-Connect llama.cpp, vLLM, major hosted APIs, or a custom OpenAI-compatible endpoint. Discover model catalogs, switch models on and off individually, check live reachability, and keep hosted API keys encrypted at rest.
+Supported providers: llama.cpp, vLLM, major hosted APIs, and custom OpenAI-compatible endpoints. The page discovers model catalogs, switches models on and off individually, and checks live reachability. Hosted API keys are stored encrypted.
 
 **[Model provider setup and troubleshooting →](manual/model-setup.md)**
 
@@ -67,46 +49,49 @@ Connect llama.cpp, vLLM, major hosted APIs, or a custom OpenAI-compatible endpoi
 
 <img src="./manual/chat/chat-main.jpg" width="50%" alt="Chat workspace">
 
-Chat with any enabled model using saved system prompts, generation controls, streaming Markdown, attachments, and context metering. Save, import, and export conversations. Failed requests stay visible as diagnostic replies with the full request body.
+The chat workspace works with any enabled model. It provides saved system prompts, generation controls, streaming Markdown replies, attachments, and context metering. Conversations can be saved, imported, and exported. A failed request stays visible as a diagnostic reply with the full request body.
+
+- **Tabs:** parallel conversations with individual generation settings per tab. **Response tabs** hold repeated answers to one prompt from other models or settings.
+- **Context:** manual history limit or full history, manual and automatic compaction (undoable), context metering, and 👍/👎 history control per reply. Optional **Weights** prioritize the current request and newer context over older turns.
+- **Replies:** syntax-highlighted code with save buttons, HTML and SVG preview, document download cards, inline image, audio, and video previews, and webpage link screenshots. Replies export as `.txt`, `.md`, `.rtf`, and `.pdf`.
+- **Model list:** capability flags (media, tools, reasoning) and relative speed ratings, both usable as filters.
+- **Attachments:** images, documents, audio, and video, with FPS control and separate audio analysis for video. Documents are processed locally or by a remote MinerU instance. A chat attachments accordion lists the files of a tab.
+- **Search:** automatic or manual response `#tags`, keyword search, and optional semantic search with a local or remote embedding model.
+- **LoRA:** LoRA adapters configured through llama.cpp can be enabled or disabled in the application.
+- **Speculative decoding:** **MTP** (including integrated MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr**, and **n-gram**.
+- **Response safety guard:** detects suspicious command and tag patterns in model responses and blocks flagged replies. Registered in-app MCP tools and the update flow stay allowed. The red **Thr. Det.** switch on the Home page is on by default. It is saved per model when a request is sent and applies to every response workflow of that model, including chat and benchmarks. Pages without the switch show its state as a shield badge. Details: [chat manual](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
 
 **[Chat, attachments, context, and saved conversations →](manual/chat.md)**
 
 ### Interface templates
 
-Use the **Template** selector near the bottom of the left sidebar to change the interface immediately. The selected template is remembered for later pages and browser sessions.
+The **Template** selector near the bottom of the left sidebar changes the interface immediately. The selection is remembered for later pages and browser sessions.
 
-- **Default** keeps the original CairnMark design.
-- **Minimalist** provides a restrained, high-contrast workspace.
-- **Modern** provides a dark, futuristic workspace with distinct panels and controls.
+- **Default:** the original CairnMark design.
+- **Minimalist:** a restrained, high-contrast workspace.
+- **Modern:** a dark workspace with distinct panels and controls.
 
-Templates use the same pages, controls, HTML, and JavaScript. Only the matching CSS files are loaded from the selected template directory, so all application features and element identifiers remain consistent across designs.
+All templates offer the same pages and controls.
 
 ### MCP tools
 
 <img src="manual/tools/tool-setting.jpg" width="50%" alt="MCP tool setting">
 
-Global, service, and subtool switches limit what the model can call. Execution limits, tool-use policy, and webpage-preview settings are saved locally. Each reply shows which tools it used.
+MCP servers managed by llama.cpp and by CairnMark are available side by side. Servers can be imported from OpenCode. Local endpoints start and stop automatically. Global, service, and subtool switches limit what a model can call, and the tool scope can be set per request. Execution limits, tool-use policy, and webpage-preview settings are saved locally. Each reply shows the tools it used.
 
-- **[MCP tool handling](manual/mcp-tools.md)**
-- **[Local SearXNG setup and direct tests](manual/tool-setup.md)**
-- **[Weather, Stock, AntV Chart, LibreOffice](manual/mcp-tools-examples.md)**
-- **[Wikipedia and Yahoo Finance examples](manual/mcp-tools-examples-2.md)**
-- **[Official Time MCP example](manual/mcp-tools-examples-3.md)**
-- **[MinerU MCP installation and tests](manual/mcp-tools-examples-mineru.md)**
-- **[ComfyUI MCP settings and usage](manual/mcp-tools-examples-comfyui.md)**
-- **[OS info MCP settings and usage](manual/mcp-tools-examples-os.md)**
-- **[ffmpeg MCP settings and usage](manual/mcp-tools-example-ffmpeg.md)**
-- **[LanguageTool MCP installation and setup](manual/mcp-tools-examples-languagetool.md)**
+**[MCP tool handling →](manual/mcp-tools.md)**
+
+Setup guides and examples are listed under [Manual](#manual).
 
 ### Benchmark creation and checking
 
 <img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark creator">
 
-Generate benchmark JSON from topics and custom prompts, organize files by category and difficulty, edit metadata, and run every request against an enabled model.
+The benchmark workflow generates benchmark JSON files from topics and custom prompts and organizes them by category and difficulty. Metadata is editable. Every item runs against an enabled model. Recorded answers are scored and compared in charts and tables.
 
-**[Benchmark creation, browsing, and execution →](manual/benchmarks.md)**
+**[Benchmark creation, browsing, execution, evaluation, and results →](manual/benchmarks.md)**
 
-Evaluation, benchmark result history and export, accounts, and multi-user hosting are not implemented in this preview.
+Not implemented in this preview: benchmark result history, accounts, and multi-user hosting.
 
 ---
 
@@ -136,27 +121,27 @@ python -m pip install -r requirements.txt
 ./run.sh
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000). CairnMark binds only to `127.0.0.1`.
+The application is available at [http://127.0.0.1:5000](http://127.0.0.1:5000). CairnMark binds only to `127.0.0.1`.
 
 **[Installation, backups, troubleshooting, and development →](manual/getting-started.md)**
 
 ### First workflow
 
-1. Configure and enable a provider on **Setup models**.
-2. Select a model on **Home** and send a test message.
-3. Optional: generate a prompt set on **Create benchmark JSON** and run it from **Run benchmark**.
+1. A provider is configured and enabled on **Setup models**.
+2. A model is selected on **Home** and a test message is sent.
+3. Optional: a prompt set is generated on **Create benchmark JSON** and run from **Run benchmark**.
 
-Settings, chat history, and benchmark files stay on your computer. Requests to hosted models follow that provider's terms and privacy policy.
+Settings, chat history, and benchmark files stay on the local computer.
 
 ---
 
 ## Version and updates
 
-The top bar shows the release label and version next to **Local workspace**. The Git icon opens the repository. Versions use `Major.Minor.Patch`; the patch number follows Git commits.
+The top bar shows the release label and version next to **Local workspace**. The Git icon opens the repository. Versions use `Major.Minor.Patch`. The patch number follows Git commits.
 
-For installations made with `git clone`, CairnMark compares the local `main` branch with the public repository once a day. An **Update** button appears when a newer commit exists. It fast-forwards the repository and restarts the server through `run.bat` or `run.sh`; a server started with `--dev` restarts in development mode.
+For installations made with `git clone`, CairnMark compares the local `main` branch with the public repository once a day. An **Update** button appears when a newer commit exists. The update fast-forwards the repository and restarts the server through `run.bat` or `run.sh`. A server started with `--dev` restarts in development mode.
 
-Updates are blocked when the installation is not on `main`, tracked files have local changes, or the installation is not a Git clone. Update output and restart errors are written to `instance/application-update.log`.
+Updates are blocked when the installation is not on `main`, when tracked files have local changes, or when the installation is not a Git clone. Update output and restart errors are written to `instance/application-update.log`.
 
 ---
 
@@ -172,6 +157,9 @@ Updates are blocked when the installation is not on `main`, tracked files have l
 - [Official Time MCP example](manual/mcp-tools-examples-3.md)
 - [MinerU MCP installation and tests](manual/mcp-tools-examples-mineru.md)
 - [ComfyUI MCP settings and usage](manual/mcp-tools-examples-comfyui.md)
+- [OS info MCP settings and usage](manual/mcp-tools-examples-os.md)
+- [ffmpeg MCP settings and usage](manual/mcp-tools-example-ffmpeg.md)
+- [LanguageTool MCP installation and setup](manual/mcp-tools-examples-languagetool.md)
 - [Benchmark workflow](manual/benchmarks.md)
 
 ---

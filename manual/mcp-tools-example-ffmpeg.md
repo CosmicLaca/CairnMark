@@ -8,24 +8,13 @@
 
 ---
 
-This guide installs and configures [ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp)
-as a **Custom** CairnMark MCP service. It exposes local FFmpeg operations through
-MCP tools so a capable chat model can search, inspect, clip, concatenate, scale,
-overlay, play, and extract frames from local media files.
+[ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp) is installed and configured as a **Custom** CairnMark MCP service. It exposes local FFmpeg operations as MCP tools. A capable chat model can then search, inspect, clip, concatenate, scale, overlay, play, and extract frames from local media files.
 
-This is a Custom CairnMark service. The instructions do not add it to OpenCode
-or llama.cpp. The setup schema can be committed to the repository, but the
-installed package, local virtual environment, private `services/mcp.json`
-declaration, and `instance/tools.db` records are local data and must be
-recreated after a fresh clone.
+The service is added to CairnMark only, not to OpenCode or llama.cpp. The installed package, the local virtual environment, and the private `services/mcp.json` declaration are local data. A fresh clone of the repository requires them to be recreated.
 
-> **Security and scope:** ffmpeg-mcp can read and write local media files and
-> invoke local FFmpeg/FFplay binaries. Enable only the subtools you need, use it
-> with trusted prompts, and do not expose CairnMark or the MCP server on
-> untrusted interfaces.
+> **Security and scope:** ffmpeg-mcp reads and writes local media files and invokes local FFmpeg/FFplay binaries. Only the required subtools should be enabled, with trusted prompts. CairnMark and the MCP server must not be exposed on untrusted interfaces.
 
-> **License note:** ffmpeg-mcp is MIT licensed upstream, which is compatible
-> with CairnMark's preferred permissive-license dependency policy.
+> **License note:** ffmpeg-mcp is MIT licensed upstream, which is compatible with the permissive-license dependency policy of CairnMark.
 
 ---
 
@@ -33,28 +22,20 @@ recreated after a fresh clone.
 
 ### FFmpeg / FFplay
 
-ffmpeg-mcp requires `ffmpeg` and `ffplay` to be installed and available on
-`PATH`.
-
-Check in PowerShell:
+ffmpeg-mcp requires `ffmpeg` and `ffplay` on `PATH`. PowerShell check:
 
 ```powershell
 ffmpeg -version
 ffplay -version
 ```
 
-If missing, install FFmpeg (full build recommended, includes `ffplay`) and
-reopen PowerShell. On Windows, common options include winget, Chocolatey, or a
-manual static build placed on `PATH`.
+A missing installation is resolved by installing FFmpeg (the full build includes `ffplay`) and reopening PowerShell. On Windows, common options are winget, Chocolatey, or a manual static build placed on `PATH`.
 
 ### uv and Python
 
-The upstream project uses `uv` and declares `requires-python >=3.10`. On
-Windows, prefer a stable Python 3.13 interpreter for the first install;
-bleeding-edge interpreters (for example Python 3.15) may fail building
-dependencies such as `pydantic-core`.
+The upstream project uses `uv` and declares `requires-python >=3.10`. On Windows, a stable Python 3.13 interpreter is preferred for the first install. Bleeding-edge interpreters (for example Python 3.15) can fail to build dependencies such as `pydantic-core`.
 
-Check uv:
+uv check:
 
 ```powershell
 uv --version
@@ -62,26 +43,26 @@ $Uv = (Get-Command uv).Source
 $Uv
 ```
 
-If `uv` is missing:
+Installation of a missing `uv`:
 
 ```powershell
 winget install --id=astral-sh.uv -e
 ```
 
-Close and reopen PowerShell after installation.
+PowerShell is closed and reopened after installation.
 
 ---
 
 ## 2. Install ffmpeg-mcp in the in-app folder
 
-Open PowerShell in the CairnMark repository root:
+PowerShell opens in the CairnMark repository root:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Clone the source into the in-app MCP folder:
+The source is cloned into the in-app MCP folder:
 
 ```powershell
 $FfmpegMcpRoot = Join-Path $ProjectRoot "mcp_tools\ffmpeg-mcp"
@@ -90,43 +71,36 @@ if (-not (Test-Path $FfmpegMcpRoot)) {
 }
 ```
 
-Optional pre-warm (recommended, avoids first-probe timeout). This creates a
-local `.venv` and installs dependencies:
+An optional pre-warm creates a local `.venv`, installs the dependencies, and avoids a timeout on the first probe:
 
 ```powershell
 & $Uv --directory $FfmpegMcpRoot run --python 3.13 ffmpeg-mcp
 ```
 
-The command starts an MCP stdio server and waits for a client. After it starts
-without dependency errors, press `Ctrl+C`.
+The command starts an MCP stdio server that waits for a client. `Ctrl+C` stops it after it started without dependency errors.
 
-> If you omit `--python 3.13`, uv may pick a newer installed interpreter. If
-> dependency builds fail, rerun with `--python 3.13` or another compatible
-> Python 3.10–3.13 interpreter.
+> Without `--python 3.13`, uv can pick a newer installed interpreter. When dependency builds fail, `--python 3.13` or another compatible Python 3.10–3.13 interpreter resolves it.
 
 ---
 
 ## 3. Setup schema
 
-The committed schema is `static/tool-setup-ffmpeg-mcp.json`. It is empty (`{}`)
-because ffmpeg-mcp has no CairnMark setup-form fields; it uses local FFmpeg
-binaries from `PATH`.
+ffmpeg-mcp has no CairnMark setup-form fields. It uses the local FFmpeg binaries from `PATH`.
 
 ---
 
 ## 4. Add the Custom service
 
-Open **Home**, select the tool icon below the chat input, and add/configure the
-Custom MCP service manually.
+The tool icon below the chat input on **Home** opens the MCP settings, where the Custom MCP service is added manually.
 
 | Field | Value |
 | --- | --- |
 | Name | `ffmpeg-mcp` |
-| Timeout (ms) | `60000` (use `120000` for first run if not pre-warmed) |
+| Timeout (ms) | `60000` (`120000` for the first run without pre-warm) |
 | Command | Value printed as `$Uv` (for example `C:\Users\<you>\.local\bin\uv.exe`) |
 | Args | JSON array: `["--directory","E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\ffmpeg-mcp","run","--python","3.13","ffmpeg-mcp"]` |
 
-Leave endpoint, username, and password empty.
+Endpoint, username, and password stay empty.
 
 Equivalent `services/mcp.json` declaration:
 
@@ -146,18 +120,15 @@ Equivalent `services/mcp.json` declaration:
 }
 ```
 
-Adjust the command and directory to your local absolute paths. If you have a
-dedicated compatible Python path, you can replace `3.13` with the absolute path
-to that interpreter.
+Command and directory use the local absolute paths. A dedicated compatible Python can replace `3.13` through the absolute path of its interpreter.
 
 After saving:
 
-1. Enable the Custom `ffmpeg-mcp` parent switch.
-2. Expand it and enable only the subtools you need.
-3. Select **Save** in MCP settings.
-4. Right-click the tool icon, enable global tool use, and save.
-5. Use **Refresh** only after upgrading ffmpeg-mcp to a version that changes
-   tool names or schemas.
+1. The Custom `ffmpeg-mcp` parent switch is enabled.
+2. The service is expanded and only the required subtools are enabled.
+3. **Save** in MCP settings stores the setup.
+4. A right click on the tool icon enables global tool use, followed by a save.
+5. **Refresh** applies only after an upgrade of ffmpeg-mcp that changes tool names or schemas.
 
 ---
 
@@ -167,25 +138,22 @@ Upstream ffmpeg-mcp currently exposes these tools:
 
 | Tool | Purpose |
 | --- | --- |
-| `find_video_path` | Recursively search a directory for a video file by full or partial name |
-| `get_video_info` | Return video metadata such as duration, fps, codec, width, height |
-| `clip_video` | Trim a video by start/end time or duration |
-| `concat_videos` | Concatenate videos; may use fast mode when formats are compatible |
-| `play_video` | Play video/audio via `ffplay` |
-| `overlay_video` | Overlay one video on another with position/offset |
-| `scale_video` | Scale video; `-2` can preserve aspect ratio |
-| `extract_frames_from_video` | Extract frames as PNG/JPG/WEBP at a chosen interval |
+| `find_video_path` | Recursively searches a directory for a video file by full or partial name |
+| `get_video_info` | Returns video metadata such as duration, fps, codec, width, height |
+| `clip_video` | Trims a video by start/end time or duration |
+| `concat_videos` | Concatenates videos. Uses fast mode when the formats are compatible |
+| `play_video` | Plays video/audio via `ffplay` |
+| `overlay_video` | Overlays one video on another with position/offset |
+| `scale_video` | Scales a video. `-2` preserves the aspect ratio |
+| `extract_frames_from_video` | Extracts frames as PNG/JPG/WEBP at a chosen interval |
 
-> The upstream README notes macOS support. On Windows, the tools can still work
-> when `ffmpeg`/`ffplay` are installed and accessible, but verify behavior in
-> your environment before relying on it for important workflows.
+> The upstream README notes macOS support. On Windows, the tools can work when `ffmpeg`/`ffplay` are installed and accessible. The behavior needs verification in the target environment before use in important workflows.
 
 ---
 
 ## 6. Test examples
 
-Use these after the service is reachable and the required subtools are enabled.
-Ask the model to name the exact tools it called.
+The tests apply after the service is reachable and the required subtools are enabled. Each prompt asks the model to name the exact tools it called.
 
 ### A. Find and inspect a video
 
@@ -195,9 +163,7 @@ Ask the model to name the exact tools it called.
 > 
 > <img src="./tools/tool-ffmpeg.jpg" width="90%" alt="Os Doctor MCP">
 
-**Expected result:** `find_video_path` then `get_video_info`, with a clear path
-and metadata summary. If multiple files match, the model should report which one
-it selected.
+**Expected result:** `find_video_path` followed by `get_video_info`, with a clear path and metadata summary. With several matching files, the model reports which one it selected.
 
 ### B. Clip a segment
 
@@ -205,8 +171,7 @@ it selected.
 > return the output file path. Tell me which tool you used and the parameters
 > you passed.
 
-**Expected result:** `clip_video` call with start/end or duration; the returned
-output path should be reported exactly.
+**Expected result:** a `clip_video` call with start/end or duration. The output path is reported exactly.
 
 ### C. Extract frames
 
@@ -214,8 +179,7 @@ output path should be reported exactly.
 > `D:\Media\frames`, as JPG, maximum 10 frames. Report the output folder and the
 > tool call details.
 
-**Expected result:** `extract_frames_from_video` with `fps=1`, `format=1` (JPG),
-`total_frames=10`. Confirm the output folder exists after the run.
+**Expected result:** `extract_frames_from_video` with `fps=1`, `format=1` (JPG), `total_frames=10`. The output folder exists after the run.
 
 ### D. Scale and concatenate
 
@@ -223,54 +187,27 @@ output path should be reported exactly.
 > concatenate the scaled output with `D:\Media\b.mp4` into
 > `D:\Media\joined.mp4`. List each tool call in order.
 
-**Expected result:** `scale_video` followed by `concat_videos`. If the inputs are
-incompatible for fast concat, the model should report the tool result/error
-without guessing.
+**Expected result:** `scale_video` followed by `concat_videos`. When the inputs are incompatible for fast concat, the model reports the tool result or error without guessing.
 
 ### E. Safe edge-case test
 
 > Try to play `D:\Media\missing-file.mp4` with ffmpeg-mcp. If it fails, report
 > the error clearly and do not fabricate playback results.
 
-**Expected result:** a clear tool error or not-found result. No invented media
-output.
+**Expected result:** a clear tool error or not-found result, without invented media output.
 
 ---
 
 ## 7. Troubleshooting
 
-- **`MCP service is not accessible` / first probe timeout:** pre-warm with
-  `uv --directory ... run --python 3.13 ffmpeg-mcp`, then press `Ctrl+C` after
-  startup. Increase timeout to `120000` ms.
-- **Dependency build fails on Python 3.15+:** rerun with a compatible interpreter,
-  e.g. `--python 3.13`. Remove the broken `.venv` before retrying.
-- **`ffmpeg` or `ffplay` not found:** install FFmpeg and ensure both binaries are
-  on `PATH`. Reopen CairnMark after changing PATH.
-- **File not found / wrong output:** use absolute paths in prompts. Confirm the
-  model searched the intended directory.
-- **`play_video` opens no window or fails on remote/headless session:** FFplay
-  requires a local GUI-capable session.
-- **Tool list changed after upgrade:** open MCP settings and use **Refresh**.
-- **Firewall prompt:** allow the local `uv.exe`/Python executable as needed.
-  The MCP server itself runs over stdio; uv may need outbound access only during
-  dependency installation.
-
----
-
-## 8. Files to commit and files to keep local
-
-Commit reusable integration files:
-
-- `static/tool-setup-ffmpeg-mcp.json`
-- `manual/mcp-tools-example-ffmpeg.md`
-- any navigation/index links you add for this manual
-
-Keep local/runtime data out of Git unless intentionally vendoring:
-
-| Location | Reason |
+| Problem | Cause and fix |
 | --- | --- |
-| `mcp_tools/ffmpeg-mcp/` | cloned source and local `.venv`/build artifacts |
-| `services/mcp.json` | machine-specific absolute commands and arguments |
-| `instance/tools.db` | local switches, cached tool definitions, and settings |
+| `MCP service is not accessible` / first probe timeout | Pre-warming with `uv --directory ... run --python 3.13 ffmpeg-mcp`, followed by `Ctrl+C` after startup, resolves it. The timeout is increased to `120000` ms. |
+| Dependency build fails on Python 3.15+ | A compatible interpreter, e.g. `--python 3.13`, is used. The broken `.venv` is removed before retrying. |
+| `ffmpeg` or `ffplay` not found | Both binaries must be on `PATH`. CairnMark is reopened after a PATH change. |
+| File not found / wrong output | Prompts use absolute paths. The model must have searched the intended directory. |
+| `play_video` opens no window or fails on a remote/headless session | FFplay requires a local GUI-capable session. |
+| Tool list changed after an upgrade | **Refresh** in MCP settings updates the list. |
+| Firewall prompt | The local `uv.exe`/Python executable is allowed as needed. The MCP server itself runs over stdio. uv needs outbound access only during dependency installation. |
 
-For global MCP behavior, return to **[MCP tool handling](./mcp-tools.md)**.
+For global MCP behavior, see **[MCP tool handling](./mcp-tools.md)**.
