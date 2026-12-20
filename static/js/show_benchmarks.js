@@ -2643,6 +2643,7 @@
 
     const speedUnitToggle = document.querySelector("[data-speed-unit-toggle]");
     const speedUnitIcon = document.querySelector("[data-speed-unit-icon]");
+    const speedUnitLabel = document.querySelector("[data-speed-unit-label]");
     const SPEED_UNIT_STORAGE_KEY = "cairnmark.show_benchmarks.speed_unit";
     let speedUnit = "percent";
 
@@ -2669,6 +2670,9 @@
     const syncSpeedUnitToggle = () => {
         if (!speedUnitToggle) return;
         const tokensMode = speedUnit === "tokens";
+        if (speedUnitLabel) {
+            speedUnitLabel.textContent = tokensMode ? "t/sec" : "Percent";
+        }
         if (speedUnitIcon) {
             const nextIcon = tokensMode
                 ? speedUnitIcon.dataset.iconTokens

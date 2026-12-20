@@ -1023,15 +1023,6 @@
     border-bottom-right-radius: 0;
 }
 
-.benchmark-speed-unit-button.benchmark-chart-type {
-    min-width: 64px;
-    margin-left: -1px;
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-    font-weight: 700;
-    font-size: 0.82rem;
-}
-
 .benchmark-speed-weight {
     display: inline-flex;
     align-items: center;
