@@ -369,6 +369,15 @@
                         const hasResponseTime = typeof answer.response_time === "number"
                             && Number.isFinite(answer.response_time)
                             && answer.response_time >= 0;
+                        const inputTokens = typeof answer.input_tokens === "number"
+                            && Number.isFinite(answer.input_tokens)
+                            ? answer.input_tokens
+                            : null;
+                        const outputTokens = typeof answer.output_tokens === "number"
+                            && Number.isFinite(answer.output_tokens)
+                            ? answer.output_tokens
+                            : null;
+                        const hasTokenCounts = inputTokens !== null && outputTokens !== null;
                         if (!hasScore && !hasResponseTime) return;
                         const model = typeof answer.model_name === "string" && answer.model_name.trim()
                             ? answer.model_name.trim()
@@ -376,12 +385,17 @@
                         const aggregate = models.get(model) || {
                             scores: [],
                             responseTimes: [],
+                            tokenSpeeds: [],
                         };
                         if (hasScore) {
                             aggregate.scores.push(Math.max(0, Math.min(100, answer.score)));
                         }
                         if (hasResponseTime) {
                             aggregate.responseTimes.push(answer.response_time);
+                        }
+                        if (hasTokenCounts && hasResponseTime) {
+                            const divisor = answer.response_time > 0 ? answer.response_time : 1;
+                            aggregate.tokenSpeeds.push((inputTokens + outputTokens) / divisor);
                         }
                         models.set(model, aggregate);
                     });
@@ -410,6 +424,10 @@
                     ? Math.round(summarize(aggregate.responseTimes) * 1000) / 1000
                     : null,
                 timeCount: aggregate.responseTimes.length,
+                tokenSpeed: aggregate.tokenSpeeds.length
+                    ? Math.round(summarize(aggregate.tokenSpeeds) * 100) / 100
+                    : null,
+                tokenCount: aggregate.tokenSpeeds.length,
             }))
             .sort((left, right) => left.model.localeCompare(right.model));
     };
@@ -1019,6 +1037,8 @@
         qualitySelected,
         speedSelected,
         speedPercent,
+        speedValueFromEntry,
+        tokenSpeedMode,
         aggregationLabel,
         visible = true,
     }) => {
@@ -1045,7 +1065,7 @@
             }
             if (speedSelected) {
                 columns.push({
-                    label: `${scopeLabel} · ${tableAggregation} speed (%)`,
+                    label: `${scopeLabel} · ${tableAggregation} speed (${tokenSpeedMode ? "t/sec" : "%"})`,
                     scope: series.scope,
                     metric: "speed",
                 });
@@ -1063,6 +1083,11 @@
                 if (column.metric === "quality") {
                     const quality = Number(entry.quality);
                     return Number.isFinite(quality) ? applyScoreBand(quality) : null;
+                }
+                if (tokenSpeedMode) {
+                    return typeof speedValueFromEntry === "function"
+                        ? speedValueFromEntry(entry)
+                        : (entry.tokenSpeed ?? null);
                 }
                 return entry.responseTime === null || entry.responseTime === undefined
                     ? null
@@ -1308,6 +1333,7 @@
         qualitySelected,
         speedSelected,
         speedPercent,
+        tokenSpeedMode,
         visible,
     }) => {
         if (!fancyTableContainer) return;
@@ -1399,10 +1425,27 @@
                 const quality = summarizeFancyValues(scores);
                 const responseTime = summarizeFancyValues(times);
                 const displayQuality = quality === null ? null : applyScoreBand(quality);
-                const displaySpeed = responseTime === null ? null : speedPercent(responseTime);
+                const tokenSpeed = summarizeFancyValues(answers.map((answer) => {
+                    const inputTokens = Number(answer.input_tokens);
+                    const outputTokens = Number(answer.output_tokens);
+                    const responseTimeValue = Number(answer.response_time);
+                    if (!Number.isFinite(inputTokens) || !Number.isFinite(outputTokens)) return NaN;
+                    if (!Number.isFinite(responseTimeValue) || responseTimeValue < 0) return NaN;
+                    const divisor = responseTimeValue > 0 ? responseTimeValue : 1;
+                    return (inputTokens + outputTokens) / divisor;
+                }).filter(Number.isFinite));
+                const displaySpeed = tokenSpeedMode
+                    ? (tokenSpeed === null ? null : Math.round(tokenSpeed * 100) / 100)
+                    : (responseTime === null ? null : speedPercent(responseTime));
                 let primary = null;
                 if (qualitySelected && speedSelected) {
-                    if (Number.isFinite(displayQuality) && Number.isFinite(displaySpeed)) {
+                    if (tokenSpeedMode) {
+                        if (Number.isFinite(displayQuality)) {
+                            primary = displayQuality;
+                        } else if (Number.isFinite(displaySpeed)) {
+                            primary = displaySpeed;
+                        }
+                    } else if (Number.isFinite(displayQuality) && Number.isFinite(displaySpeed)) {
                         primary = applyScoreBand(
                             ((displayQuality * 1) + (displaySpeed * speedWeightFactor))
                             / (1 + speedWeightFactor)
@@ -1437,8 +1480,9 @@
                 }
                 const score = document.createElement("strong");
                 score.className = "benchmark-fancy-score-value";
+                const primaryUnit = (tokenSpeedMode && speedSelected && !qualitySelected) ? " t/sec" : "%";
                 score.textContent = Number.isFinite(entry.primary)
-                    ? `${formatTableNumber(entry.primary)}%`
+                    ? `${formatTableNumber(entry.primary)}${primaryUnit}`
                     : "—";
                 const answer = document.createElement("p");
                 const fullAnswer = String(
@@ -1454,8 +1498,14 @@
                 meta.className = "benchmark-fancy-cell-meta";
                 if (qualitySelected && speedSelected && Number.isFinite(entry.displaySpeed)) {
                     const speed = document.createElement("span");
-                    speed.textContent = `Speed ${formatTableNumber(entry.displaySpeed)}%`;
+                    speed.textContent = tokenSpeedMode
+                        ? `Speed ${formatTableNumber(entry.displaySpeed)} t/sec`
+                        : `Speed ${formatTableNumber(entry.displaySpeed)}%`;
                     meta.append(speed);
+                } else if (!qualitySelected && speedSelected && tokenSpeedMode && entry.responseTime !== null) {
+                    const time = document.createElement("span");
+                    time.textContent = `${formatTableNumber(entry.responseTime)}s`;
+                    meta.append(time);
                 } else if (entry.responseTime !== null) {
                     const time = document.createElement("span");
                     time.textContent = `${formatTableNumber(entry.responseTime)}s`;
@@ -1509,8 +1559,9 @@
             cell.dataset.exportTone = winner ? "winner" : "summary";
             if (winner) cell.classList.add("is-winner");
             const score = document.createElement("strong");
+            const summaryUnit = (tokenSpeedMode && speedSelected && !qualitySelected) ? " t/sec" : "%";
             score.textContent = Number.isFinite(value)
-                ? `${formatTableNumber(value)}%`
+                ? `${formatTableNumber(value)}${summaryUnit}`
                 : "—";
             const label = document.createElement("span");
             label.textContent = winner ? "best result" : "summary result";
@@ -1685,26 +1736,38 @@
     };
 
     const renderChart = () => {
-        destroyChart();
-        if (tableContainer) tableContainer.hidden = true;
-        tableContent?.replaceChildren();
-        if (fancyTableContainer) {
-            fancyTableContainer.hidden = true;
-            fancyTableContainer.replaceChildren();
-        }
         const qualitySelected = selectedMetrics.has("quality");
         const speedSelected = selectedMetrics.has("speed");
         const circular = selectedChartType === "doughnut";
         const radar = selectedChartType === "radar";
         const line = selectedChartType === "line";
         const horizontal = selectedChartType === "horizontal";
-        const stacked = selectedChartType === "stacked";
+        const stacked = selectedChartType === "stacked" && !(speedUnit === "tokens" && speedSelected && qualitySelected);
         const mixed = selectedChartType === "mixed";
         const scatter = selectedChartType === "scatter";
         const bubble = selectedChartType === "bubble";
         const table = selectedChartType === "table";
         const fancyTable = selectedChartType === "fancy-table";
         const pointChart = scatter || bubble;
+        const chartView = !table && !fancyTable;
+        if (!chartView) {
+            destroyChart();
+        } else {
+            if (chartExportFooter) chartExportFooter.hidden = true;
+            if (fancyTableContainer) {
+                fancyTableContainer.hidden = true;
+                fancyTableContainer.replaceChildren();
+            }
+            resultsBody?.classList.remove("is-horizontal-chart-layout");
+            chartContainer?.classList.remove("is-horizontal-chart");
+            chartCanvas?.removeAttribute("width");
+            chartCanvas?.removeAttribute("height");
+        }
+        if (tableContainer) tableContainer.hidden = true;
+        tableContent?.replaceChildren();
+        if (chartView && fancyTableContainer) {
+            // already cleared above
+        }
         const columnChart = selectedChartType === "bar" || horizontal || stacked || mixed;
         const chartJsType = horizontal || stacked || mixed ? "bar" : selectedChartType;
         const scopeSeries = collectScopeSeries();
@@ -1720,12 +1783,16 @@
             const values = entries.map((entry) => entry[field]).filter((value) => value !== null);
             return values.length ? values.reduce((total, value) => total + value, 0) / values.length : -1;
         };
+        const tokenSpeedMode = speedSelected && speedUnit === "tokens";
+        const hasSpeedData = (entry) => (
+            tokenSpeedMode ? entry.tokenSpeed !== null : entry.responseTime !== null
+        );
         const modelNames = [...entriesByModel.keys()]
             .filter((model) => entriesByModel.get(model).some((entry) => (
                 pointChart
-                    ? entry.quality !== null && entry.responseTime !== null
+                    ? entry.quality !== null && hasSpeedData(entry)
                     : ((qualitySelected && entry.quality !== null)
-                        || (speedSelected && entry.responseTime !== null))
+                        || (speedSelected && hasSpeedData(entry)))
             )))
             .sort((left, right) => {
                 if (qualitySelected) {
@@ -1733,11 +1800,21 @@
                         - metricAverage(entriesByModel.get(left), "quality")
                         || left.localeCompare(right);
                 }
+                if (tokenSpeedMode) {
+                    return metricAverage(entriesByModel.get(right), "tokenSpeed")
+                        - metricAverage(entriesByModel.get(left), "tokenSpeed")
+                        || left.localeCompare(right);
+                }
                 return metricAverage(entriesByModel.get(left), "responseTime")
                     - metricAverage(entriesByModel.get(right), "responseTime")
                     || left.localeCompare(right);
             });
         if (!chartCanvas || !window.Chart || !modelNames.length) {
+            if (activeChart) {
+                activeChart.destroy();
+                activeChart = null;
+                activeChartConfig = null;
+            }
             showChartStatus("No data is available for the selected metric and scope.");
             return;
         }
@@ -1758,6 +1835,24 @@
         const speedPercent = (value) => (
             applyScoreBand(Math.round((fastestTime / effectiveTime(value)) * 10000) / 100)
         );
+        const tokenSpeedValues = scopeSeries
+            .flatMap((series) => series.entries)
+            .map((entry) => entry.tokenSpeed)
+            .filter((value) => value !== null && Number.isFinite(value));
+        const maxTokenSpeed = tokenSpeedValues.length ? Math.max(...tokenSpeedValues) : 0;
+        const tokenAxisMax = Math.max(10, Math.ceil((maxTokenSpeed * 1.05) / 10) * 10);
+        const tokenAxisStep = tokenAxisMax / 5;
+        const speedValueFromEntry = (entry) => {
+            if (!entry) return null;
+            if (tokenSpeedMode) {
+                return entry.tokenSpeed === null || entry.tokenSpeed === undefined
+                    ? null
+                    : Math.round(entry.tokenSpeed * 100) / 100;
+            }
+            return entry.responseTime === null || entry.responseTime === undefined
+                ? null
+                : speedPercent(entry.responseTime);
+        };
         const displayedModelAverages = modelNames.map((model) => {
             let total = 0;
             let weightSum = 0;
@@ -1765,14 +1860,41 @@
                 const entry = series.entries.find((candidate) => candidate.model === model);
                 if (!entry) return;
                 if (qualitySelected && entry.quality !== null) {
-                    total += applyScoreBand(entry.quality);
-                    weightSum += 1;
+                    if (!(tokenSpeedMode && speedSelected)) {
+                        total += applyScoreBand(entry.quality);
+                        weightSum += 1;
+                    } else {
+                        total += applyScoreBand(entry.quality);
+                        weightSum += 1;
+                    }
                 }
-                if (speedSelected && entry.responseTime !== null) {
+                if (speedSelected && !tokenSpeedMode && entry.responseTime !== null) {
                     total += speedPercent(entry.responseTime) * speedWeightFactor;
                     weightSum += speedWeightFactor;
                 }
+                if (speedSelected && tokenSpeedMode && entry.tokenSpeed !== null) {
+                    if (!qualitySelected) {
+                        total += entry.tokenSpeed;
+                        weightSum += 1;
+                    }
+                }
             });
+            if (tokenSpeedMode && speedSelected && !qualitySelected) {
+                return weightSum > 0 ? Math.round((total / weightSum) * 100) / 100 : null;
+            }
+            if (tokenSpeedMode && speedSelected && qualitySelected) {
+                // In token/sec mode keep legend average based on quality only.
+                let qTotal = 0;
+                let qCount = 0;
+                scopeSeries.forEach((series) => {
+                    const entry = series.entries.find((candidate) => candidate.model === model);
+                    if (entry?.quality !== null && entry?.quality !== undefined) {
+                        qTotal += applyScoreBand(entry.quality);
+                        qCount += 1;
+                    }
+                });
+                return qCount > 0 ? applyScoreBand(qTotal / qCount) : null;
+            }
             return weightSum > 0
                 ? applyScoreBand(total / weightSum)
                 : null;
@@ -1782,9 +1904,10 @@
             ? Math.max(...availableModelAverages)
             : null;
         const scopeLabel = scopeSeries.map((series) => series.label).join(", ");
+        const speedMetricLabel = tokenSpeedMode ? "token speed" : "relative speed";
         const metricLabel = qualitySelected && speedSelected
-            ? "quality and relative speed"
-            : (qualitySelected ? "quality" : "relative speed");
+            ? `quality and ${speedMetricLabel}`
+            : (qualitySelected ? "quality" : speedMetricLabel);
         const aggregationLabel = selectedAggregation === "median" ? "Median" : "Average";
         chartCanvas.setAttribute(
             "aria-label",
@@ -1795,6 +1918,7 @@
             qualitySelected,
             speedSelected,
             speedPercent,
+            tokenSpeedMode,
             visible: fancyTable,
         });
         if (fancyTable) {
@@ -1852,10 +1976,17 @@
                 const pointColors = [];
                 modelNames.forEach((model) => {
                     const entry = entries.get(model);
-                    if (!entry || entry.quality === null || entry.responseTime === null) return;
-                    const answerCount = Math.max(entry.qualityCount, entry.timeCount);
+                    if (!entry || entry.quality === null || !hasSpeedData(entry)) return;
+                    const answerCount = Math.max(
+                        entry.qualityCount,
+                        tokenSpeedMode ? (entry.tokenCount || 0) : entry.timeCount
+                    );
+                    const xValue = tokenSpeedMode
+                        ? entry.tokenSpeed
+                        : speedPercent(entry.responseTime);
+                    if (xValue === null || xValue === undefined) return;
                     points.push({
-                        x: speedPercent(entry.responseTime),
+                        x: xValue,
                         y: applyScoreBand(entry.quality),
                         r: bubble ? Math.max(5, Math.min(18, 4 + (Math.sqrt(answerCount) * 2))) : undefined,
                         model,
@@ -1884,6 +2015,15 @@
                 const modelColors = modelNames.map((model) => (
                     mixWithWhite(modelColor(model, metric), shadeAmount)
                 ));
+                const useSpeedAxis = tokenSpeedMode && metric === "speed" && qualitySelected && speedSelected && !pointChart && !circular && !radar;
+                const axisProps = {};
+                if (useSpeedAxis) {
+                    if (horizontal) {
+                        axisProps.xAxisID = "xSpeed";
+                    } else {
+                        axisProps.yAxisID = "ySpeed";
+                    }
+                }
                 datasets.push({
                     ...datasetStyle(metric, modelColors, emphasizeSummary),
                     label: scopeSeries.length > 1 ? `${series.label} — ${label}` : label,
@@ -1893,6 +2033,7 @@
                     cairnmarkSummaryScope: series.scope === summaryScope,
                     scopeLabel: series.label,
                     type: mixed ? (metric === "speed" ? "line" : "bar") : undefined,
+                    ...axisProps,
                 });
             };
             if (qualitySelected) {
@@ -1910,11 +2051,10 @@
             if (speedSelected) {
                 addDataset(
                     "speed",
-                    "Speed",
+                    tokenSpeedMode ? "Speed (t/sec)" : "Speed",
                     modelNames.map((model) => {
-                        const responseTime = entries.get(model)?.responseTime;
-                        if (responseTime === null || responseTime === undefined) return null;
-                        return speedPercent(responseTime);
+                        const entry = entries.get(model);
+                        return speedValueFromEntry(entry);
                     })
                 );
             }
@@ -1925,6 +2065,8 @@
             qualitySelected,
             speedSelected,
             speedPercent,
+            speedValueFromEntry,
+            tokenSpeedMode,
             aggregationLabel,
             visible: table,
         });
@@ -2001,7 +2143,10 @@
                                 const point = context.raw;
                                 const count = Math.max(entry?.qualityCount || 0, entry?.timeCount || 0);
                                 const size = bubble ? `, ${count} ${count === 1 ? "answer" : "answers"}` : "";
-                                return `${context.dataset.scopeLabel} — ${point.model}: ${point.y}% quality, ${point.x}% speed (${entry?.responseTime ?? 0}s ${selectedAggregation}${size})`;
+                                const speedLabel = tokenSpeedMode
+                                    ? `${formatTableNumber(point.x)} t/sec`
+                                    : `${point.x}% speed`;
+                                return `${context.dataset.scopeLabel} — ${point.model}: ${point.y}% quality, ${speedLabel} (${entry?.responseTime ?? 0}s ${selectedAggregation}${size})`;
                             }
                             const value = circular
                                 ? context.parsed
@@ -2012,7 +2157,10 @@
                             if (context.dataset.metric === "speed") {
                                 const count = entry?.timeCount || 0;
                                 const seconds = entry?.responseTime ?? 0;
-                                return `${prefix}: ${value}% speed (${seconds}s ${selectedAggregation}, ${count} ${count === 1 ? "answer" : "answers"})`;
+                                const speedLabel = tokenSpeedMode
+                                    ? `${formatTableNumber(value)} t/sec`
+                                    : `${value}% speed`;
+                                return `${prefix}: ${speedLabel} (${seconds}s ${selectedAggregation}, ${count} ${count === 1 ? "answer" : "answers"})`;
                             }
                             const count = entry?.qualityCount || 0;
                             return `${prefix}: ${value}% quality (${count} scored ${count === 1 ? "answer" : "answers"})`;
@@ -2025,9 +2173,9 @@
             options.scales = {
                 x: {
                     beginAtZero: true,
-                    max: 100,
-                    ticks: { stepSize: 20 },
-                    title: { display: true, text: "Speed index (%)" },
+                    max: tokenSpeedMode ? tokenAxisMax : 100,
+                    ticks: { stepSize: tokenSpeedMode ? tokenAxisStep : 20 },
+                    title: { display: true, text: tokenSpeedMode ? "Speed (tokens/sec)" : "Speed index (%)" },
                 },
                 y: {
                     beginAtZero: true,
@@ -2041,13 +2189,13 @@
             options.scales = {
                 x: {
                     beginAtZero: true,
-                    max: 100,
-                    ticks: { stepSize: 20 },
+                    max: (speedSelected && tokenSpeedMode && !qualitySelected) ? tokenAxisMax : 100,
+                    ticks: { stepSize: (speedSelected && tokenSpeedMode && !qualitySelected) ? tokenAxisStep : 20 },
                     title: {
                         display: true,
                         text: qualitySelected && speedSelected
-                            ? "Percent"
-                            : (qualitySelected ? "Quality score (%)" : "Speed index (%)"),
+                            ? (tokenSpeedMode ? "Quality score (%)" : "Percent")
+                            : (qualitySelected ? "Quality score (%)" : (tokenSpeedMode ? "Speed (tokens/sec)" : "Speed index (%)")),
                     },
                 },
                 y: {
@@ -2061,7 +2209,18 @@
                     },
                 },
             };
+            if (tokenSpeedMode && speedSelected && qualitySelected) {
+                options.scales.xSpeed = {
+                    position: "top",
+                    beginAtZero: true,
+                    max: tokenAxisMax,
+                    ticks: { stepSize: tokenAxisStep },
+                    title: { display: true, text: "Speed (tokens/sec)" },
+                    grid: { drawOnChartArea: false },
+                };
+            }
         } else if (selectedChartType === "bar" || stacked || line || mixed) {
+            const speedOnlyTokenMode = tokenSpeedMode && speedSelected && !qualitySelected;
             options.scales = {
                 x: {
                     stacked,
@@ -2073,26 +2232,37 @@
                 },
                 y: {
                     beginAtZero: true,
-                    max: stacked ? undefined : 100,
-                    suggestedMax: 100,
+                    max: stacked ? undefined : (speedOnlyTokenMode ? tokenAxisMax : 100),
+                    suggestedMax: speedOnlyTokenMode ? tokenAxisMax : 100,
                     stacked,
-                    ticks: { stepSize: 20 },
+                    ticks: { stepSize: speedOnlyTokenMode ? tokenAxisStep : 20 },
                     title: {
                         display: true,
                         text: stacked
                             ? "Cumulative percent"
                             : (qualitySelected && speedSelected
-                            ? "Percent"
-                            : (qualitySelected ? "Quality score (%)" : "Speed index (%)")),
+                            ? (tokenSpeedMode ? "Quality score (%)" : "Percent")
+                            : (qualitySelected ? "Quality score (%)" : (tokenSpeedMode ? "Speed (tokens/sec)" : "Speed index (%)"))),
                     },
                 },
             };
+            if (tokenSpeedMode && speedSelected && qualitySelected) {
+                options.scales.ySpeed = {
+                    position: "right",
+                    beginAtZero: true,
+                    max: tokenAxisMax,
+                    ticks: { stepSize: tokenAxisStep },
+                    title: { display: true, text: "Speed (tokens/sec)" },
+                    grid: { drawOnChartArea: false },
+                };
+            }
         } else if (radar) {
+            const radarTokenOnly = tokenSpeedMode && speedSelected && !qualitySelected;
             options.scales = {
                 r: {
                     beginAtZero: true,
-                    max: 100,
-                    ticks: { stepSize: 20, backdropColor: "transparent" },
+                    max: radarTokenOnly ? tokenAxisMax : 100,
+                    ticks: { stepSize: radarTokenOnly ? tokenAxisStep : 20, backdropColor: "transparent" },
                 },
             };
         } else {
@@ -2104,12 +2274,25 @@
             options,
             plugins: [cartesianZebraPlugin, horizontalBarGapPlugin, metricMarkerPlugin, speedWeightMarkerPlugin],
         };
-        activeChart = new window.Chart(chartCanvas, activeChartConfig);
         const speedWeightValue = getSpeedWeight();
-        activeChart.$speedWeightMarker = {
-            visible: speedSelected && !pointChart && !radar && !circular && !line && !(mixed && speedSelected),
+        const speedWeightMarker = {
+            visible: speedSelected && !tokenSpeedMode && !pointChart && !radar && !circular && !line && !(mixed && speedSelected),
             weight: speedWeightValue,
         };
+        const canUpdateInPlace = activeChart
+            && activeChart.config.type === chartJsType
+            && (activeChart.options?.indexAxis || null) === (options.indexAxis || null)
+            && !horizontal;
+        if (canUpdateInPlace) {
+            activeChart.data = { labels: modelNames, datasets };
+            activeChart.options = options;
+            activeChart.$speedWeightMarker = speedWeightMarker;
+            activeChart.update();
+        } else {
+            activeChart?.destroy();
+            activeChart = new window.Chart(chartCanvas, activeChartConfig);
+            activeChart.$speedWeightMarker = speedWeightMarker;
+        }
         renderModelLegend(modelNames.map((model, index) => ({
             model,
             average: displayedModelAverages[index],
@@ -2479,13 +2662,20 @@
     });
 
     const speedUnitToggle = document.querySelector("[data-speed-unit-toggle]");
-    const speedUnitLabel = document.querySelector("[data-speed-unit-label]");
+    const speedUnitIcon = document.querySelector("[data-speed-unit-icon]");
     let speedUnit = "percent";
 
     const syncSpeedUnitToggle = () => {
-        if (!speedUnitToggle || !speedUnitLabel) return;
+        if (!speedUnitToggle) return;
         const tokensMode = speedUnit === "tokens";
-        speedUnitLabel.textContent = tokensMode ? "t/sec" : "%";
+        if (speedUnitIcon) {
+            const nextIcon = tokensMode
+                ? speedUnitIcon.dataset.iconTokens
+                : speedUnitIcon.dataset.iconPercent;
+            if (nextIcon) {
+                speedUnitIcon.setAttribute("src", nextIcon);
+            }
+        }
         speedUnitToggle.dataset.speedUnit = speedUnit;
         speedUnitToggle.setAttribute("aria-pressed", String(tokensMode));
         speedUnitToggle.setAttribute(
@@ -2497,12 +2687,16 @@
         speedUnitToggle.title = tokensMode
             ? "Speed display: tokens per second. Click to switch to relative %."
             : "Speed display: relative %. Click to switch to tokens per second.";
+        const speedActive = selectedMetrics.has("speed");
+        speedUnitToggle.classList.toggle("is-active", speedActive);
     };
 
     speedUnitToggle?.addEventListener("click", () => {
         speedUnit = speedUnit === "percent" ? "tokens" : "percent";
         syncSpeedUnitToggle();
-        renderChart();
+        if (selectedMetrics.has("speed")) {
+            renderChart();
+        }
     });
 
     syncSpeedUnitToggle();
@@ -2515,6 +2709,9 @@
             button.setAttribute("aria-pressed", String(active));
             button.disabled = requiresBothMetrics() || (active && selectedMetrics.size === 1);
         });
+        if (speedUnitToggle) {
+            speedUnitToggle.classList.toggle("is-active", selectedMetrics.has("speed"));
+        }
     };
     chartMetricButtons.forEach((button) => {
         button.addEventListener("click", () => {

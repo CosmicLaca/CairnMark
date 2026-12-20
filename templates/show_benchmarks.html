@@ -165,7 +165,7 @@
               <span>Speed</span>
             </button>
             <button class="benchmark-chart-type benchmark-speed-unit-button" type="button" data-speed-unit-toggle data-speed-unit="percent" aria-pressed="false" aria-label="Switch speed display between percent and tokens per second" title="Switch speed display: relative % or tokens per second">
-              <span data-speed-unit-label>%</span>
+              <img data-speed-unit-icon src="{{ url_for('static', filename='icons/metric-speed-percent.svg') }}" data-icon-percent="{{ url_for('static', filename='icons/metric-speed-percent.svg') }}" data-icon-tokens="{{ url_for('static', filename='icons/metric-speed-tokens.svg') }}" alt="" aria-hidden="true">
             </button>
           </div>
           <div class="benchmark-speed-weight" title="Speed weight: controls how much relative speed contributes to combined scores. 100 = fastest model gets 100% speed (default). 50 = fastest gets 50%. 0 = speed contributes nothing.">
