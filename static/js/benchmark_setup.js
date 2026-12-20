@@ -136,27 +136,53 @@
             moreState.hidden = false;
         };
 
-        const updateMoreButton = () => {
+        let moreButtonRequest = 0;
+        const updateMoreButton = async () => {
             const selected = modelParts(model);
+            const requestId = ++moreButtonRequest;
             if (loadedModel && loadedModel !== model?.value) extraParameters = {};
-            if (moreButton) {
-                moreButton.disabled = !["llama.cpp", "vllm"].includes(
-                    selected.provider
-                ) || !selected.name;
+            const localProvider = ["llama.cpp", "vllm"].includes(selected.provider) && Boolean(selected.name);
+            if (moreButton) moreButton.disabled = true;
+            updateState();
+            if (!localProvider) {
+                return;
+            }
+            try {
+                const payload = await api.request(
+                    `/setup_models/model_params/status?provider=${encodeURIComponent(selected.provider)}`
+                    + `&model=${encodeURIComponent(selected.name)}`
+                );
+                if (requestId !== moreButtonRequest) return;
+                const params = payload && typeof payload.params === "object" && payload.params ? payload.params : {};
+                const saved = Boolean(payload && payload.params_saved && Object.keys(params).length > 0);
+                if (moreButton) moreButton.disabled = !saved;
+                moreButton?.setAttribute("title", saved ? "" : "Read missing model parameters on the Chat page");
+            } catch (_error) {
+                if (requestId !== moreButtonRequest) return;
+                if (moreButton) moreButton.disabled = true;
+                moreButton?.setAttribute("title", "Read missing model parameters on the Chat page");
             }
             updateState();
         };
 
         const openMore = async () => {
             const selected = modelParts(model);
-            if (!modal || !modalContent || !selected.name) return;
+            if (!modal || !modalContent || !selected.name || moreButton?.disabled) return;
             modal.hidden = false;
             modalContent.textContent = "Loading parameters…";
             try {
                 const payload = await api.request(
-                    `/setup_models/model_params?provider=${encodeURIComponent(selected.provider)}`
+                    `/setup_models/model_params/status?provider=${encodeURIComponent(selected.provider)}`
                     + `&model=${encodeURIComponent(selected.name)}`
                 );
+                const params = payload && typeof payload.params === "object" && payload.params ? payload.params : {};
+                const saved = Boolean(payload && payload.params_saved && Object.keys(params).length > 0);
+                if (!saved) {
+                    modalContent.textContent = "Read missing model parameters on the Chat page.";
+                    if (moreButton) moreButton.disabled = true;
+                    updateState();
+                    return;
+                }
                 const ignored = new Set([
                     "temperature",
                     "top_p",
@@ -169,7 +195,7 @@
                 modalContent.replaceChildren();
                 const grid = document.createElement("div");
                 grid.className = "more-params-grid";
-                Object.entries(payload?.params || {}).forEach(([name, value]) => {
+                Object.entries(params).forEach(([name, value]) => {
                     if (!ignored.has(name) && value !== null) {
                         grid.appendChild(
                             createInput(

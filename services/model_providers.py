@@ -2353,15 +2353,22 @@ class ModelProviderService:
             saved_params = None
         if saved_params is not None and ctx_mode is not None:
             saved_n_ctx = ModelProviderService._display_n_ctx(saved_params, ctx_mode)
-            caps = ModelProviderService._display_field(saved_params, "chat_template_caps")
+            profiles = saved_params.get("n_ctx_profiles") if isinstance(saved_params, dict) else None
+            profile = profiles.get(ctx_mode) if isinstance(profiles, dict) else None
+            profile_caps = profile.get("capabilities") if isinstance(profile, dict) else None
+            cap_source = profile_caps if isinstance(profile_caps, dict) else (
+                {} if provider == "llama.cpp" else (saved_params if isinstance(saved_params, dict) else {})
+            )
+            caps = ModelProviderService._display_field(cap_source, "chat_template_caps")
             needs_languages = (
                 ModelProviderService._translation_caps_match(caps)
-                and not ModelProviderService._display_languages(saved_params)
+                and not ModelProviderService._display_languages(cap_source)
             )
             if (
                 saved_n_ctx is not None
                 and not needs_languages
                 and self._has_saved_params(saved_params)
+                and (provider != "llama.cpp" or isinstance(profile_caps, dict))
             ):
                 saved_profile_preset = ctx_profile_preset or ModelProviderService._display_ctx_profile(saved_params, ctx_mode)
                 saved_max_n_ctx = max_n_ctx or self._positive_int(saved_params.get("max_n_ctx") if isinstance(saved_params, dict) else None)
@@ -2371,16 +2378,10 @@ class ModelProviderService:
                     profiles = merged.get("n_ctx_profiles")
                     profiles = dict(profiles) if isinstance(profiles, dict) else {}
                     existing_profile = profiles.get(ctx_mode) if isinstance(profiles.get(ctx_mode), dict) else {}
+                    existing_caps = existing_profile.get("capabilities") if isinstance(existing_profile.get("capabilities"), dict) else {}
                     profiles[ctx_mode] = {
                         "preset": ctx_profile_preset,
-                        "capabilities": existing_profile.get("capabilities") if isinstance(existing_profile.get("capabilities"), dict) else {
-                            "modalities": ModelProviderService._display_field(saved_params, "modalities"),
-                            "chat_template_caps": ModelProviderService._display_field(saved_params, "chat_template_caps"),
-                            "languages": ModelProviderService._display_languages(saved_params),
-                            "moe": ModelProviderService._display_moe(saved_params),
-                            "mtp": ModelProviderService._display_mtp(saved_params),
-                            "speculative_type": ModelProviderService._display_speculative_type(saved_params),
-                        },
+                        "capabilities": existing_caps,
                     }
                     merged["n_ctx_profiles"] = profiles
                     saved_profile_preset = ctx_profile_preset
@@ -2388,20 +2389,29 @@ class ModelProviderService:
                 if saved_max_n_ctx is not None and self._positive_int(merged.get("max_n_ctx")) != saved_max_n_ctx:
                     merged["max_n_ctx"] = saved_max_n_ctx
                     needs_save = True
+                if provider == "llama.cpp" and isinstance(saved_params, dict):
+                    stale_caps = {"modalities", "chat_template_caps", "languages", "moe", "mtp", "speculative_type"}
+                    if stale_caps.intersection(merged.keys()):
+                        for stale_key in stale_caps:
+                            merged.pop(stale_key, None)
+                        needs_save = True
                 if needs_save:
                     self.parameters.value(parameter_key, merged)
+                    saved_params = merged
+                    profiles = saved_params.get("n_ctx_profiles") if isinstance(saved_params, dict) else None
+                    profile = profiles.get(ctx_mode) if isinstance(profiles, dict) else None
+                    profile_caps = profile.get("capabilities") if isinstance(profile, dict) else None
+                    cap_source = profile_caps if isinstance(profile_caps, dict) else (
+                        {} if provider == "llama.cpp" else (saved_params if isinstance(saved_params, dict) else {})
+                    )
                 return {
                     "params": ModelProviderService._display_params(saved_params),
-                    "modalities": ModelProviderService._display_field(
-                        saved_params, "modalities"
-                    ),
-                    "chat_template_caps": ModelProviderService._display_field(
-                        saved_params, "chat_template_caps"
-                    ),
-                    "languages": ModelProviderService._display_languages(saved_params),
-                    "moe": ModelProviderService._display_moe(saved_params),
-                    "mtp": ModelProviderService._display_mtp(saved_params),
-                    "speculative_type": ModelProviderService._display_speculative_type(saved_params),
+                    "modalities": ModelProviderService._display_field(cap_source, "modalities"),
+                    "chat_template_caps": ModelProviderService._display_field(cap_source, "chat_template_caps"),
+                    "languages": ModelProviderService._display_languages(cap_source),
+                    "moe": ModelProviderService._display_moe(cap_source),
+                    "mtp": ModelProviderService._display_mtp(cap_source),
+                    "speculative_type": ModelProviderService._display_speculative_type(cap_source),
                     "n_ctx": saved_n_ctx,
                     "ctx_mode": ctx_mode,
                     "ctx_profile_preset": saved_profile_preset,
@@ -3083,6 +3093,8 @@ class ModelProviderService:
             ctx_mode = f"API::{tier}"
         params_saved = self._has_saved_params(saved)
         n_ctx = self._display_n_ctx(saved, ctx_mode)
+        if provider == "llama.cpp":
+            params_saved = self._has_saved_params(saved) and n_ctx is not None
         if not ctx_profile_preset:
             ctx_profile_preset = self._display_ctx_profile(saved, ctx_mode)
         if max_n_ctx is None:
@@ -3120,10 +3132,11 @@ class ModelProviderService:
             state = "missing_ctx"
         else:
             state = "complete"
+        display_params = self._display_params(saved) if (params_saved or provider != "llama.cpp") else {}
         return {
             "state": state,
             "params_saved": params_saved,
-            "params": self._display_params(saved),
+            "params": display_params,
             "threat_detection": self.model_threat_detection(provider, model),
             "modalities": self._display_field(cap_source, "modalities"),
             "chat_template_caps": self._display_field(cap_source, "chat_template_caps"),

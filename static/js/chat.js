@@ -5785,27 +5785,35 @@
             renderMoreParams((payload && payload.params) || {});
             renderMoreParamsCapabilitySigns(payload?.modalities, payload?.chat_template_caps, payload?.languages);
             updateSelectedModelCapabilities(provider, model, payload || {});
-            setMoreParamsLoading(true, "Getting metadata...");
-            try {
-                const metadata = await api.request(
-                    `/setup_models/model_metadata?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`
-                );
-                renderMoreParamsMoeSign(metadata && metadata.moe);
-                renderMoreParamsMtpSign(
-                    metadata && metadata.mtp === true,
-                    metadata && metadata.speculative_type,
-                );
-                updateSelectedModelCapabilities(provider, model, {
-                    ...(payload || {}),
-                    ...(metadata || {}),
-                });
-            } catch (metadataError) {
-                renderMoreParamsMoeSign((payload && payload.moe) || 0);
-                renderMoreParamsMtpSign(
-                    payload && payload.mtp === true,
-                    payload && payload.speculative_type,
-                );
-                updateSelectedModelCapabilities(provider, model, payload || {});
+            const hasSavedMetadata = payload && payload.source === "database"
+                && Object.prototype.hasOwnProperty.call(payload, "moe")
+                && Object.prototype.hasOwnProperty.call(payload, "mtp");
+            if (hasSavedMetadata) {
+                renderMoreParamsMoeSign(payload.moe || 0);
+                renderMoreParamsMtpSign(payload.mtp === true, payload.speculative_type);
+            } else {
+                setMoreParamsLoading(true, "Getting metadata...");
+                try {
+                    const metadata = await api.request(
+                        `/setup_models/model_metadata?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`
+                    );
+                    renderMoreParamsMoeSign(metadata && metadata.moe);
+                    renderMoreParamsMtpSign(
+                        metadata && metadata.mtp === true,
+                        metadata && metadata.speculative_type,
+                    );
+                    updateSelectedModelCapabilities(provider, model, {
+                        ...(payload || {}),
+                        ...(metadata || {}),
+                    });
+                } catch (metadataError) {
+                    renderMoreParamsMoeSign((payload && payload.moe) || 0);
+                    renderMoreParamsMtpSign(
+                        payload && payload.mtp === true,
+                        payload && payload.speculative_type,
+                    );
+                    updateSelectedModelCapabilities(provider, model, payload || {});
+                }
             }
             setMoreParamsLoading(false);
             setMoreParamsDeleteVisible(true);
