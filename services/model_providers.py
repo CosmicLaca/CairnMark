@@ -1550,7 +1550,7 @@ class ModelProviderService:
             "label": label,
         }
         saved = self.parameters.value(f"{provider}::{model_name}")
-        if isinstance(saved, dict):
+        if isinstance(saved, dict) and provider != "llama.cpp":
             modalities = ModelProviderService._display_field(
                 saved, "modalities"
             )
@@ -1613,6 +1613,48 @@ class ModelProviderService:
                 ctx_profile = self._llama_profile_from_models_data(llama_models_data, model_name)
                 ctx_mode = ctx_profile.get("key") if isinstance(ctx_profile, dict) else None
                 profile_key = ctx_mode
+                cap_source = {}
+                if ctx_mode and isinstance(saved_params, dict):
+                    profiles = saved_params.get("n_ctx_profiles")
+                    profile = profiles.get(ctx_mode) if isinstance(profiles, dict) else None
+                    caps = profile.get("capabilities") if isinstance(profile, dict) else None
+                    if isinstance(caps, dict):
+                        cap_source = caps
+                stale_caps = {"modalities", "chat_template_caps", "languages", "moe", "mtp", "speculative_type"}
+                if isinstance(saved_params, dict) and stale_caps.intersection(saved_params.keys()):
+                    cleaned = {key: value for key, value in saved_params.items() if key not in stale_caps}
+                    saved_params = cleaned
+                    self.parameters.value(f"{entry.get('provider')}::{entry.get('model')}", cleaned)
+                if cap_source:
+                    modalities = ModelProviderService._display_field(cap_source, "modalities")
+                    if modalities:
+                        entry["modalities"] = modalities
+                    else:
+                        entry.pop("modalities", None)
+                    caps_field = ModelProviderService._display_field(cap_source, "chat_template_caps")
+                    if caps_field:
+                        entry["chat_template_caps"] = caps_field
+                    else:
+                        entry.pop("chat_template_caps", None)
+                    languages = ModelProviderService._display_languages(cap_source)
+                    if languages:
+                        entry["languages"] = languages
+                    else:
+                        entry.pop("languages", None)
+                    moe = self._display_moe(cap_source)
+                    if moe > 0:
+                        entry["moe"] = moe
+                    else:
+                        entry.pop("moe", None)
+                    if self._display_mtp(cap_source):
+                        entry["mtp"] = True
+                        entry["speculative_type"] = self._display_speculative_type(cap_source)
+                    else:
+                        entry.pop("mtp", None)
+                        entry.pop("speculative_type", None)
+                else:
+                    for key in ("modalities", "chat_template_caps", "languages", "moe", "mtp", "speculative_type"):
+                        entry.pop(key, None)
                 if ctx_mode:
                     # Per-preset: params must be read for this startup preset hash.
                     params_saved = self._has_saved_params(saved_params) and self._display_n_ctx(saved_params, ctx_mode) is not None
@@ -1626,6 +1668,8 @@ class ModelProviderService:
                                 if isinstance(invalid_entry, dict) and invalid_entry.get("message")
                                 else "Model failed to load for current llama.cpp startup preset."
                             )
+                else:
+                    params_saved = False
             entry["params_saved"] = params_saved
             speed_key = f"{entry['provider']}::{entry['model']}"
             if profile_key:
@@ -2504,11 +2548,26 @@ class ModelProviderService:
             if not isinstance(profiles, dict):
                 profiles = {}
             profiles = dict(profiles)
+            existing_profile = profiles.get(ctx_mode) if isinstance(profiles.get(ctx_mode), dict) else {}
+            existing_caps = existing_profile.get("capabilities") if isinstance(existing_profile.get("capabilities"), dict) else {}
+            merged_caps = {
+                "modalities": modalities if isinstance(modalities, dict) else (existing_caps.get("modalities") if isinstance(existing_caps.get("modalities"), dict) else {}),
+                "chat_template_caps": chat_template_caps if isinstance(chat_template_caps, dict) else (existing_caps.get("chat_template_caps") if isinstance(existing_caps.get("chat_template_caps"), dict) else {}),
+                "languages": languages or (existing_caps.get("languages") if isinstance(existing_caps.get("languages"), dict) else {}),
+                "moe": self._display_moe(merged) or self._display_moe(existing_caps),
+                "mtp": self._display_mtp(merged) or self._display_mtp(existing_caps),
+                "speculative_type": self._display_speculative_type(merged) or self._display_speculative_type(existing_caps),
+            }
             if ctx_mode and ctx_profile_preset:
-                existing_profile = profiles.get(ctx_mode) if isinstance(profiles.get(ctx_mode), dict) else {}
                 profiles[ctx_mode] = {
                     "preset": ctx_profile_preset,
-                    "capabilities": existing_profile.get("capabilities") if isinstance(existing_profile.get("capabilities"), dict) else {},
+                    "capabilities": merged_caps,
+                }
+                merged["n_ctx_profiles"] = profiles
+            elif ctx_mode:
+                profiles[ctx_mode] = {
+                    "preset": existing_profile.get("preset") or "",
+                    "capabilities": merged_caps,
                 }
                 merged["n_ctx_profiles"] = profiles
             invalid_profiles = merged.get("invalid_ctx_profiles")
@@ -2523,19 +2582,18 @@ class ModelProviderService:
                 merged["max_n_ctx"] = max_n_ctx
             if model_path:
                 merged["model_path"] = str(model_path)
-            if languages:
-                merged["languages"] = languages
+            for stale_key in ("modalities", "chat_template_caps", "languages", "mtp", "speculative_type"):
+                merged.pop(stale_key, None)
+            # keep top-level moe only as legacy fallback; profile caps are source of truth
             self.parameters.value(parameter_key, merged)
             return {
                 "params": ModelProviderService._display_params(merged),
-                "modalities": ModelProviderService._display_field(merged, "modalities"),
-                "chat_template_caps": ModelProviderService._display_field(
-                    merged, "chat_template_caps"
-                ),
-                "languages": ModelProviderService._display_languages(merged),
-                "moe": ModelProviderService._display_moe(merged),
-                "mtp": ModelProviderService._display_mtp(merged),
-                "speculative_type": ModelProviderService._display_speculative_type(merged),
+                "modalities": merged_caps.get("modalities") or {},
+                "chat_template_caps": merged_caps.get("chat_template_caps") or {},
+                "languages": merged_caps.get("languages") or {},
+                "moe": self._display_moe(merged_caps),
+                "mtp": self._display_mtp(merged_caps),
+                "speculative_type": self._display_speculative_type(merged_caps),
                 "n_ctx": n_ctx,
                 "ctx_mode": ctx_mode,
                 "ctx_profile_preset": ctx_profile_preset or ModelProviderService._display_ctx_profile(merged, ctx_mode),
@@ -2547,14 +2605,15 @@ class ModelProviderService:
         full = {}
         if params is not None:
             full["params"] = params
-        if modalities is not None:
-            full["modalities"] = modalities
-        if chat_template_caps is not None:
-            full["chat_template_caps"] = chat_template_caps
-        if languages:
-            full["languages"] = languages
-        elif isinstance(saved_params, dict) and isinstance(saved_params.get("languages"), dict):
-            full["languages"] = dict(saved_params["languages"])
+        if provider != "llama.cpp":
+            if modalities is not None:
+                full["modalities"] = modalities
+            if chat_template_caps is not None:
+                full["chat_template_caps"] = chat_template_caps
+            if languages:
+                full["languages"] = languages
+            elif isinstance(saved_params, dict) and isinstance(saved_params.get("languages"), dict):
+                full["languages"] = dict(saved_params["languages"])
         if model_path:
             full["model_path"] = str(model_path)
         if isinstance(saved_params, dict) and "moe" in saved_params:
@@ -2876,6 +2935,34 @@ class ModelProviderService:
         mtp = bool(speculative_type)
         if isinstance(saved_params, dict) and "moe" in saved_params:
             if speculative_saved:
+                merged = dict(saved_params)
+                if provider == "llama.cpp":
+                    ctx_profile = self.detect_ctx_profile(provider, model)
+                    ctx_mode = ctx_profile.get("key") if isinstance(ctx_profile, dict) else None
+                    if ctx_mode:
+                        profiles = merged.get("n_ctx_profiles")
+                        profiles = dict(profiles) if isinstance(profiles, dict) else {}
+                        profile = profiles.get(ctx_mode) if isinstance(profiles.get(ctx_mode), dict) else {}
+                        caps = profile.get("capabilities") if isinstance(profile.get("capabilities"), dict) else {}
+                        caps = dict(caps)
+                        changed = False
+                        if "moe" not in caps:
+                            caps["moe"] = self._display_moe(saved_params)
+                            changed = True
+                        if "mtp" not in caps:
+                            caps["mtp"] = self._display_mtp(saved_params)
+                            changed = True
+                        if speculative_type and not caps.get("speculative_type"):
+                            caps["speculative_type"] = speculative_type
+                            changed = True
+                        if changed:
+                            profile = dict(profile)
+                            profile["capabilities"] = caps
+                            if ctx_profile.get("preset") and not profile.get("preset"):
+                                profile["preset"] = ctx_profile.get("preset")
+                            profiles[ctx_mode] = profile
+                            merged["n_ctx_profiles"] = profiles
+                            self.parameters.value(parameter_key, merged)
                 return {
                     "moe": self._display_moe(saved_params),
                     "mtp": self._display_mtp(saved_params),
@@ -2885,6 +2972,24 @@ class ModelProviderService:
             merged = dict(saved_params)
             merged["mtp"] = bool(mtp)
             merged["speculative_type"] = speculative_type
+            if provider == "llama.cpp":
+                ctx_profile = self.detect_ctx_profile(provider, model)
+                ctx_mode = ctx_profile.get("key") if isinstance(ctx_profile, dict) else None
+                if ctx_mode:
+                    profiles = merged.get("n_ctx_profiles")
+                    profiles = dict(profiles) if isinstance(profiles, dict) else {}
+                    profile = profiles.get(ctx_mode) if isinstance(profiles.get(ctx_mode), dict) else {}
+                    caps = profile.get("capabilities") if isinstance(profile.get("capabilities"), dict) else {}
+                    caps = dict(caps)
+                    caps["moe"] = self._display_moe(saved_params)
+                    caps["mtp"] = bool(mtp)
+                    caps["speculative_type"] = speculative_type
+                    profile = dict(profile)
+                    profile["capabilities"] = caps
+                    if ctx_profile.get("preset") and not profile.get("preset"):
+                        profile["preset"] = ctx_profile.get("preset")
+                    profiles[ctx_mode] = profile
+                    merged["n_ctx_profiles"] = profiles
             self.parameters.value(parameter_key, merged)
             return {
                 "moe": self._display_moe(saved_params),
@@ -2930,6 +3035,24 @@ class ModelProviderService:
         merged["moe"] = int(moe_expert_count)
         merged["mtp"] = bool(mtp)
         merged["speculative_type"] = speculative_type
+        if provider == "llama.cpp":
+            ctx_profile = self.detect_ctx_profile(provider, model)
+            ctx_mode = ctx_profile.get("key") if isinstance(ctx_profile, dict) else None
+            if ctx_mode:
+                profiles = merged.get("n_ctx_profiles")
+                profiles = dict(profiles) if isinstance(profiles, dict) else {}
+                profile = profiles.get(ctx_mode) if isinstance(profiles.get(ctx_mode), dict) else {}
+                caps = profile.get("capabilities") if isinstance(profile.get("capabilities"), dict) else {}
+                caps = dict(caps)
+                caps["moe"] = int(moe_expert_count)
+                caps["mtp"] = bool(mtp)
+                caps["speculative_type"] = speculative_type
+                profile = dict(profile)
+                profile["capabilities"] = caps
+                if ctx_profile.get("preset") and not profile.get("preset"):
+                    profile["preset"] = ctx_profile.get("preset")
+                profiles[ctx_mode] = profile
+                merged["n_ctx_profiles"] = profiles
         self.parameters.value(parameter_key, merged)
         return {
             "moe": int(moe_expert_count),
