@@ -120,6 +120,11 @@
                         </span>
                       </th>
                       <th scope="col" class="maint-col-feature">
+                        <span class="maint-feature-header" title="LoRA support">
+                          <img src="{{ url_for('static', filename='icons/lora.svg') }}" alt="LoRA support" draggable="false">
+                        </span>
+                      </th>
+                      <th scope="col" class="maint-col-feature">
                         <span class="maint-feature-header" title="Delete preset profile">
                           <img src="{{ url_for('static', filename='icons/trash.svg') }}" alt="Delete" draggable="false">
                         </span>
@@ -211,6 +216,15 @@
                         <span class="maint-state maint-state--yes" title="{{ profile.speculative }}" aria-label="{{ profile.speculative }}">✓</span>
                         {% else %}
                         <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
+                        {% endif %}
+                      </td>
+                      <td class="maint-col-feature">
+                        {% if profile.lora %}
+                        <span class="maint-lora-badge" title="LoRA data saved" aria-label="LoRA data saved">
+                          <img src="{{ url_for('static', filename='icons/lora.svg') }}" alt="" draggable="false">
+                        </span>
+                        {% else %}
+                        <span class="maint-row-muted" aria-label="No LoRA data">—</span>
                         {% endif %}
                       </td>
                       <td class="maint-col-feature">

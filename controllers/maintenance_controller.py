@@ -10,7 +10,7 @@ from functools import lru_cache
 
 from flask import current_app, jsonify, request
 
-from models.parameter_storage import MODEL_PARAMETERS
+from models.parameter_storage import LORA_SETTINGS, MODEL_PARAMETERS
 from services.model_providers import ModelProviderService
 
 
@@ -305,6 +305,7 @@ class MaintenanceController:
     def _model_groups(self):
         """Group saved preset profiles by model name."""
         groups = {}
+        lora_all = LORA_SETTINGS.all()
         for parameter_key, record in self.parameters.all().items():
             provider, model_name = self._split_parameter_key(parameter_key)
             profiles = record.get("n_ctx_profiles")
@@ -325,6 +326,7 @@ class MaintenanceController:
                 max_n_ctx = int(max_n_ctx)
                 if max_n_ctx <= 0:
                     max_n_ctx = None
+            has_lora = bool(ModelProviderService._normalize_saved_loras(lora_all.get(model_name)))
             for profile_key, profile in profiles.items():
                 if not isinstance(profile, dict):
                     continue
@@ -348,6 +350,7 @@ class MaintenanceController:
                         "n_ctx": n_ctx,
                         "max_n_ctx": max_n_ctx,
                         "n_ctx_percent": n_ctx_percent,
+                        "lora": has_lora,
                         **self._capability_values(capabilities),
                     }
                 )
