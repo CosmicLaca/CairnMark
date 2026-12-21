@@ -644,6 +644,12 @@
             jsonEditorObserver.disconnect();
             jsonEditorObserver = null;
         }
+        if (jsonEditorTree && jsonEditorTree._maintClickHandler) {
+            jsonEditorTree.removeEventListener("pointerdown", jsonEditorTree._maintClickHandler, true);
+            jsonEditorTree.removeEventListener("click", jsonEditorTree._maintClickHandler, true);
+            jsonEditorTree._maintClickHandler = null;
+        }
+        if (jsonEditorTree) jsonEditorTree.onclick = null;
         if (jsonEditor && typeof jsonEditor.destroy === "function") {
             jsonEditor.destroy();
         }
@@ -663,6 +669,97 @@
             cur = cur[key];
         }
         return cur;
+    };
+
+    const collectJsonEditorNodes = (node, out = []) => {
+        if (!node) return out;
+        out.push(node);
+        const children = node.childs || node.children || [];
+        for (const child of children) collectJsonEditorNodes(child, out);
+        return out;
+    };
+
+    const getPathFromEditorNodeDom = (el) => {
+        if (!jsonEditor || !el) return null;
+        const root = jsonEditor.node || jsonEditor._node || null;
+        if (!root) return null;
+        const nodes = collectJsonEditorNodes(root, []);
+        for (const node of nodes) {
+            const dom = node.dom || {};
+            const valueEl = dom.value || dom.valueLabel || null;
+            const tr = dom.tr || null;
+            if (valueEl === el || (tr && tr.contains(el) && valueEl && (valueEl === el || el.closest('.jsoneditor-value') === valueEl))) {
+                if (typeof node.getPath === 'function') return node.getPath();
+                // build path manually
+                const path = [];
+                let cur = node;
+                while (cur && cur.parent) {
+                    if (cur.field !== undefined) path.unshift(cur.field);
+                    else if (cur.index !== undefined) path.unshift(cur.index);
+                    cur = cur.parent;
+                }
+                return path;
+            }
+        }
+        return null;
+    };
+
+    const getPathFromValueElement = (el) => {
+        const byNode = getPathFromEditorNodeDom(el);
+        if (byNode && Array.isArray(byNode)) return byNode;
+        const path = [];
+        let row = el.closest("tr");
+        while (row) {
+            // find field name for THIS row only (direct child td > div.field/readonly)
+            let rowField = null;
+            const tds = Array.from(row.children || []);
+            for (const td of tds) {
+                if (!td.classList || !td.classList.contains("jsoneditor-tree")) continue;
+                const candidate = Array.from(td.children || []).find((child) =>
+                    child.classList && (child.classList.contains("jsoneditor-field") || child.classList.contains("jsoneditor-readonly"))
+                );
+                if (candidate) { rowField = candidate; break; }
+            }
+            if (rowField) {
+                const raw = (rowField.textContent || "").trim();
+                if (raw !== "") path.unshift(raw);
+            }
+
+            // climb: current row -> tbody -> table.jsoneditor-tree -> td -> tr (parent row)
+            const table = row.parentElement ? row.parentElement.closest("table.jsoneditor-tree") : null;
+            if (!table) break;
+            const containerTd = table.parentElement;
+            if (!containerTd || containerTd.tagName !== "TD") break;
+            const parentRow = containerTd.parentElement;
+            if (!parentRow || parentRow.tagName !== "TR") break;
+            // in classic jsoneditor children table is inside a td of a "children" row;
+            // the actual parent node row is the previous sibling tr that is expandable
+            const prev = parentRow.previousElementSibling;
+            if (prev && prev.tagName === "TR") {
+                row = prev;
+            } else {
+                // sometimes structure differs; try going further up
+                row = parentRow.closest("table.jsoneditor-tree") ? (parentRow.closest("table.jsoneditor-tree").closest("tr")) : null;
+            }
+        }
+
+        // normalize numeric segments where actual container is array
+        if (!jsonEditor) return path;
+        let doc;
+        try { doc = jsonEditor.get(); } catch (_e) { return path; }
+        let cur = doc;
+        const normalized = [];
+        for (const seg of path) {
+            if (Array.isArray(cur) && /^\d+$/.test(String(seg))) {
+                const idx = Number(seg);
+                normalized.push(idx);
+                cur = cur ? cur[idx] : undefined;
+            } else {
+                normalized.push(seg);
+                cur = (cur && typeof cur === "object") ? cur[seg] : undefined;
+            }
+        }
+        return normalized;
     };
 
     const setAtPath = (doc, path, value) => {
@@ -708,17 +805,83 @@
     const closeInlineEditors = () => {
         if (!jsonEditorTree) return;
         jsonEditorTree.querySelectorAll(".maint-json-inline-editor").forEach((el) => el.remove());
-        jsonEditorTree.querySelectorAll(".jsoneditor-value[data-maint-hidden='1']").forEach((el) => {
+        jsonEditorTree.querySelectorAll(".maint-json-code-preview").forEach((el) => {
             el.style.display = "";
-            delete el.dataset.maintHidden;
+        });
+        jsonEditorTree.querySelectorAll(".jsoneditor-value[data-maint-hidden='1']").forEach((el) => {
+            const td = el.closest("td");
+            const hasCodePreview = td && td.querySelector(".maint-json-code-preview");
+            if (hasCodePreview) {
+                // code preview is the view; keep raw value hidden
+                el.style.display = "none";
+            } else {
+                el.style.display = "";
+                delete el.dataset.maintHidden;
+            }
         });
         jsonEditorTree.querySelectorAll("[data-maint-json-edit-value]").forEach((el) => {
             el.style.display = "";
         });
     };
 
+    const isFencedCode = (value) => {
+        if (typeof value !== "string") return false;
+        const trimmed = value.trim();
+        return trimmed.startsWith("```") && trimmed.endsWith("```") && trimmed.length >= 6;
+    };
+
+    const getCodeRenderInfo = (path, value) => {
+        if (typeof value !== "string") return null;
+        const trimmed = value.trim();
+        if (isFencedCode(value)) {
+            const match = trimmed.match(/^```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```$/);
+            return {
+                language: (match && match[1]) || "",
+                code: match ? match[2].replace(/\n$/, "") : value,
+                fenced: true,
+            };
+        }
+        // answer_type == "code" context (e.g. response field in a code benchmark item)
+        try {
+            const doc = jsonEditor ? jsonEditor.get() : null;
+            if (doc && Array.isArray(path) && path.length > 0) {
+                const parentPath = path.slice(0, -1);
+                const parent = getAtPath(doc, parentPath);
+                if (parent && typeof parent === "object" && !Array.isArray(parent)) {
+                    const answerType = String(parent.answer_type || "").toLowerCase();
+                    const fieldName = String(path[path.length - 1] || "");
+                    if (answerType === "code" && fieldName === "response") {
+                        return { language: "code", code: value, fenced: false };
+                    }
+                }
+            }
+        } catch (_error) {
+            // ignore
+        }
+        return null;
+    };
+
+    const renderCodeBlock = (valueEl, info) => {
+        if (!valueEl || !info) return;
+        let preview = valueEl.parentElement.querySelector(".maint-json-code-preview");
+        if (!preview) {
+            preview = document.createElement("pre");
+            preview.className = "maint-json-code-preview";
+            const code = document.createElement("code");
+            preview.appendChild(code);
+            valueEl.parentElement.insertBefore(preview, valueEl);
+        }
+        const codeEl = preview.querySelector("code");
+        codeEl.textContent = info.code;
+        preview.dataset.lang = info.language || "";
+        valueEl.style.display = "none";
+        valueEl.dataset.maintHidden = "1";
+    };
+
     const decorateEditableValues = () => {
-        if (!jsonEditorTree) return;
+        if (!jsonEditorTree || !jsonEditor) return;
+        let doc;
+        try { doc = jsonEditor.get(); } catch (_error) { return; }
         jsonEditorTree.querySelectorAll("tr").forEach((row) => {
             const valueEl = row.querySelector(".jsoneditor-value");
             if (!valueEl) return;
@@ -728,22 +891,58 @@
                 || valueEl.classList.contains("jsoneditor-null");
             const valueTd = valueEl.closest("td");
             if (!isPrimitive || !valueTd) return;
-            if (valueTd.querySelector("[data-maint-json-edit-value]")) return;
             if (valueTd.querySelector(".maint-json-inline-editor")) return;
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "maint-json-edit-btn";
-            btn.setAttribute("data-maint-json-edit-value", "1");
-            btn.title = "Edit value";
-            btn.setAttribute("aria-label", "Edit value");
-            btn.textContent = "✎";
-            valueTd.appendChild(btn);
+
+            // render fenced/code answer nicely
+            const path = getPathFromValueElement(valueEl);
+            const value = getAtPath(doc, path);
+            const codeInfo = getCodeRenderInfo(path, value);
+            if (codeInfo) {
+                renderCodeBlock(valueEl, codeInfo);
+            } else {
+                const existing = valueTd.querySelector(".maint-json-code-preview");
+                if (existing) existing.remove();
+                if (valueEl.dataset.maintHidden === "1" && !valueTd.querySelector(".maint-json-inline-editor")) {
+                    valueEl.style.display = "";
+                    delete valueEl.dataset.maintHidden;
+                }
+                //                 // Render real line breaks in view mode for string values.
+                if (typeof value === "string" && (value.includes("\n") || value.includes("\t"))) {
+                    const rendered = JSON.stringify(value).replace(/\n/g, "\n").replace(/\t/g, "\t");
+                    if (valueEl.textContent !== rendered) valueEl.textContent = rendered;
+                }
+            }
+
+            let btn = valueTd.querySelector("[data-maint-json-edit-value]");
+            if (!btn) {
+                btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "maint-json-edit-btn";
+                btn.setAttribute("data-maint-json-edit-value", "1");
+                btn.title = "Edit value";
+                btn.setAttribute("aria-label", "Edit value");
+                btn.textContent = "✎";
+                valueTd.appendChild(btn);
+            }
+            btn.dataset.path = JSON.stringify(path);
         });
     };
 
-    const beginValueEdit = (node, btn) => {
-        if (!jsonEditor || !node || !btn) return;
-        const path = Array.isArray(node.path) ? node.path.slice() : (node.getPath ? node.getPath() : null);
+    const beginValueEdit = (nodeOrPath, btn) => {
+        if (!jsonEditor || !btn) return;
+        let path = null;
+        if (btn.dataset.path) {
+            try { path = JSON.parse(btn.dataset.path); } catch (_e) { path = null; }
+        }
+        if (!path && Array.isArray(nodeOrPath)) {
+            path = nodeOrPath.slice();
+        } else if (!path && nodeOrPath && Array.isArray(nodeOrPath.path)) {
+            path = nodeOrPath.path.slice();
+        } else if (!path && nodeOrPath && typeof nodeOrPath.getPath === "function") {
+            path = nodeOrPath.getPath();
+        } else if (!path) {
+            path = getPathFromValueElement(btn);
+        }
         if (!path) return;
         const td = btn.closest("td");
         const valueEl = td ? td.querySelector(".jsoneditor-value") : null;
@@ -755,6 +954,8 @@
         const originalValue = jsonEditorOriginal ? getAtPath(jsonEditorOriginal, path) : currentValue;
 
         closeInlineEditors();
+        const codePreview = td.querySelector('.maint-json-code-preview');
+        if (codePreview) codePreview.style.display = 'none';
         valueEl.style.display = "none";
         valueEl.dataset.maintHidden = "1";
         btn.style.display = "none";
@@ -766,7 +967,7 @@
         const input = document.createElement("textarea");
         input.className = "maint-json-inline-input";
         input.value = valueToEditorText(currentValue);
-        input.rows = Math.min(10, Math.max(2, input.value.split("\n").length));
+        input.rows = Math.min(12, Math.max(2, input.value.split("\n").length));
 
         const actions = document.createElement("div");
         actions.className = "maint-json-inline-actions";
@@ -775,44 +976,79 @@
         saveBtn.type = "button";
         saveBtn.className = "maint-json-inline-btn maint-json-inline-btn--save";
         saveBtn.setAttribute("data-maint-json-save-value", "1");
-        saveBtn.textContent = "Save";
+        saveBtn.title = "Apply value";
+        saveBtn.setAttribute("aria-label", "Apply value");
+        saveBtn.textContent = "💾";
 
         const resetBtn = document.createElement("button");
         resetBtn.type = "button";
         resetBtn.className = "maint-json-inline-btn maint-json-inline-btn--reset";
         resetBtn.setAttribute("data-maint-json-reset-value", "1");
-        resetBtn.textContent = "Reset";
+        resetBtn.title = "Revert value";
+        resetBtn.setAttribute("aria-label", "Revert value");
+        resetBtn.textContent = "↺";
 
-        wrap.dataset.originalValue = JSON.stringify(originalValue);
+        wrap.dataset.originalValue = JSON.stringify(originalValue === undefined ? null : originalValue);
+        wrap.dataset.originalHadValue = originalValue === undefined ? "0" : "1";
         actions.append(saveBtn, resetBtn);
         wrap.append(input, actions);
         td.appendChild(wrap);
         input.focus();
+        input.selectionStart = input.value.length;
+        input.selectionEnd = input.value.length;
+    };
+
+    const cleanupCustomDom = () => {
+        if (!jsonEditorTree) return;
+        jsonEditorTree.querySelectorAll(".maint-json-inline-editor").forEach((el) => el.remove());
+        jsonEditorTree.querySelectorAll(".maint-json-code-preview").forEach((el) => el.remove());
+        jsonEditorTree.querySelectorAll("[data-maint-json-edit-value]").forEach((el) => el.remove());
+        jsonEditorTree.querySelectorAll(".jsoneditor-value[data-maint-hidden='1']").forEach((el) => {
+            el.style.display = "";
+            delete el.dataset.maintHidden;
+        });
+    };
+
+    const applyEditorDoc = (doc) => {
+        if (typeof jsonEditor.update === 'function') {
+            jsonEditor.update(doc);
+        } else {
+            jsonEditor.set(doc);
+        }
+        cleanupCustomDom();
+        markArrayKeys();
+        decorateEditableValues();
     };
 
     const saveValueEdit = (btn) => {
         const wrap = btn.closest(".maint-json-inline-editor");
         if (!wrap || !jsonEditor) return;
-        const path = JSON.parse(wrap.dataset.path || "[]");
-        const input = wrap.querySelector(".maint-json-inline-input");
-        const doc = jsonEditor.get();
-        const originalValue = getAtPath(doc, path);
-        const newValue = parseEditedValue(input ? input.value : "", originalValue);
-        setAtPath(doc, path, newValue);
-        jsonEditor.update(doc);
-        markArrayKeys();
-        decorateEditableValues();
-        setJsonStatus("Value updated (not saved to file yet).", "success");
+        try {
+            const path = JSON.parse(wrap.dataset.path || "[]");
+            const input = wrap.querySelector(".maint-json-inline-input");
+            const doc = jsonEditor.get();
+            const originalValue = getAtPath(doc, path);
+            const newValue = parseEditedValue(input ? input.value : "", originalValue);
+            setAtPath(doc, path, newValue);
+            applyEditorDoc(doc);
+            setJsonStatus("Value updated (not saved to file yet).", "success");
+        } catch (error) {
+            setJsonStatus("Could not apply value: " + (error.message || "unknown error"), "error");
+        }
     };
 
     const resetValueEdit = (btn) => {
         const wrap = btn.closest(".maint-json-inline-editor");
-        if (!wrap) return;
-        const input = wrap.querySelector(".maint-json-inline-input");
-        const originalValue = JSON.parse(wrap.dataset.originalValue || "null");
-        if (input) {
-            input.value = valueToEditorText(originalValue);
-            input.focus();
+        if (!wrap || !jsonEditor) return;
+        try {
+            const path = JSON.parse(wrap.dataset.path || "[]");
+            const originalValue = JSON.parse(wrap.dataset.originalValue || "null");
+            const doc = jsonEditor.get();
+            setAtPath(doc, path, originalValue);
+            applyEditorDoc(doc);
+            setJsonStatus("Value reverted.", "success");
+        } catch (error) {
+            setJsonStatus("Could not revert value: " + (error.message || "unknown error"), "error");
         }
     };
 
@@ -879,6 +1115,11 @@
             markArrayKeys();
             decorateEditableValues();
             if (jsonEditorObserver) jsonEditorObserver.disconnect();
+            if (jsonEditorTree && jsonEditorTree._maintClickHandler) {
+                jsonEditorTree.removeEventListener("pointerdown", jsonEditorTree._maintClickHandler, true);
+                jsonEditorTree.removeEventListener("click", jsonEditorTree._maintClickHandler, true);
+                jsonEditorTree._maintClickHandler = null;
+            }
             let decorateTimer = 0;
             jsonEditorObserver = new MutationObserver(() => {
                 window.clearTimeout(decorateTimer);
@@ -888,6 +1129,30 @@
                 }, 0);
             });
             jsonEditorObserver.observe(jsonEditorTree, { childList: true, subtree: true });
+            const handleJsonEditorClick = (event) => {
+                const editBtn = event.target.closest("[data-maint-json-edit-value]");
+                if (editBtn) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    beginValueEdit(null, editBtn);
+                    return;
+                }
+                const saveBtn = event.target.closest("[data-maint-json-save-value]");
+                if (saveBtn) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    saveValueEdit(saveBtn);
+                    return;
+                }
+                const resetBtn = event.target.closest("[data-maint-json-reset-value]");
+                if (resetBtn) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    resetValueEdit(resetBtn);
+                }
+            };
+            jsonEditorTree._maintClickHandler = handleJsonEditorClick;
+            jsonEditorTree.addEventListener("pointerdown", handleJsonEditorClick, true);
             setJsonStatus("Loaded. Edit values only, then save.", "success");
         } catch (error) {
             setJsonStatus(error.message || "Could not load benchmark JSON.", "error");
