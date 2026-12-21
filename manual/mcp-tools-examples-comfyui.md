@@ -8,22 +8,15 @@
 
 ---
 
-This guide connects CairnMark to an existing ComfyUI installation through the
-`comfyui-mcp` service. It does not cover installing ComfyUI, models, custom
-nodes, or the MCP package. Complete those steps before configuring CairnMark.
+CairnMark connects to an existing ComfyUI installation through the `comfyui-mcp` service. The installation of ComfyUI, models, custom nodes, and the MCP package is outside this guide and is completed before CairnMark is configured.
 
-ComfyUI should expose its local API, normally at
-`http://127.0.0.1:8188`. CairnMark uses that endpoint for health checks,
-generation tracking, and image retrieval.
+ComfyUI exposes its local API, normally at `http://127.0.0.1:8188`. CairnMark uses that endpoint for health checks, generation tracking, and image retrieval.
 
-> **Local access:** Keep a local ComfyUI endpoint bound to localhost unless you
-> intentionally configured authentication and secure remote access. A remote
-> endpoint receives prompts, workflows, uploaded inputs, and generated media.
+> **Local access:** A local ComfyUI endpoint stays bound to localhost, unless authentication and secure remote access are configured deliberately. A remote endpoint receives prompts, workflows, uploaded inputs, and generated media.
 
 ## Application-level service settings
 
-Open **Home → MCP settings**, select the `comfyui` service, and verify its
-application-level values:
+**Home → MCP settings** lists the `comfyui` service with these application-level values:
 
 | Field | Value |
 | --- | --- |
@@ -37,79 +30,51 @@ The ComfyUI setup panel contains these fields:
 
 | Setup field | Example | Purpose |
 | --- | --- | --- |
-| ComfyUI API endpoint | `http://127.0.0.1:8188` | API used for health, queue, history, and media requests |
-| API start command | `H:/Comfy_P313_CU130/start.bat` | Optional command used when the API is offline at tool-call time |
-| API stop command | Empty | Optional stop script; an empty field is valid |
-| Test access | Select the button | Checks `<endpoint>/system_stats` without generating media |
+| ComfyUI API endpoint | `http://127.0.0.1:8188` | API address used for health, queue, history, and media requests |
+| API start command | `H:/Comfy_P313_CU130/start.bat` | Optional command that starts ComfyUI when the API is offline at tool-call time |
+| API stop command | Empty | Optional stop script. An empty field is valid |
+| Test access | Button | Checks that the endpoint is reachable, without generating media |
 
-Use an absolute path for a start or stop command. Forward slashes and Windows
-backslashes are both accepted in the saved setup field.
+Start and stop commands use absolute paths. Forward slashes and Windows backslashes are both accepted.
 
-The MCP timeout and image-generation wait are separate. `comfyui-mcp` normally
-returns a prompt ID quickly, so a 10-second MCP timeout is sufficient.
-CairnMark then waits for the submitted ComfyUI prompt for up to 300 seconds,
-reads its output from `/history`, and downloads the image through `/view`.
+The MCP timeout and the image-generation wait are separate. `comfyui-mcp` normally returns a prompt ID quickly, so a 10-second MCP timeout is sufficient. CairnMark then waits up to 300 seconds for the submitted ComfyUI prompt, reads its output from the ComfyUI history, and downloads the image.
 
 ## Automatic start and stop
 
-The start and stop commands are optional. CairnMark checks the endpoint when an
-enabled ComfyUI tool is actually called:
+The start and stop commands are optional. CairnMark checks the endpoint when an enabled ComfyUI tool is called:
 
-1. If the endpoint is already online, CairnMark assumes ComfyUI was started
-   externally. It does not run the start command, does not claim ownership of
-   that process, and does not stop it later.
-2. If the endpoint is offline and an API start command is saved, CairnMark
-   starts it without opening another terminal window and displays
-   **Starting ComfyUI...** in the assistant activity label.
-3. CairnMark waits for `/system_stats` before making the MCP tool call.
-4. A dependency started for the request remains available across all tool-call
-   rounds in that request, then stops after the assistant response or after an
-   error.
-5. Only a process launched by CairnMark for that request is eligible for this
-   automatic shutdown. A service that was already online remains untouched.
-6. If an API stop command is saved, CairnMark runs it before terminating its
-   owned process tree. If the stop field is empty, it sends a Ctrl+C-style
-   interrupt to the process group and uses forced termination only as fallback.
+- **Endpoint online:** ComfyUI is treated as started externally. CairnMark does not run the start command, does not claim the process, and does not stop it later.
+- **Endpoint offline, start command saved:** CairnMark starts ComfyUI without opening another terminal window. The assistant activity label shows **Starting ComfyUI...**. The MCP tool call follows after the API responds.
+- **Lifetime:** a dependency started for a request stays available across all tool-call rounds of that request. It stops after the assistant response or after an error. Only a process launched by CairnMark for that request is stopped. A service that was already online stays untouched.
+- **Shutdown:** a saved API stop command runs before CairnMark terminates its own process tree. With an empty stop field, CairnMark sends a Ctrl+C-style interrupt to the process group and uses forced termination only as a fallback.
 
-In the automatic-tool-scope quick menu, an offline service with a configured
-start command remains selectable and uses the auto-start visual state. An
-offline service without a start command is unavailable until its endpoint is
-reachable.
+In the automatic-tool-scope quick menu, an offline service with a configured start command stays selectable and shows the auto-start state. An offline service without a start command is unavailable until its endpoint is reachable.
 
 ## Choosing ComfyUI subtools
 
-`comfyui-mcp` exposes many tools. Do not enable all of them for ordinary image
-generation. Every enabled schema consumes model context and gives the model
-more possible actions to choose from.
+`comfyui-mcp` exposes many tools. Enabling all of them for ordinary image generation is not recommended, because every enabled schema consumes model context and adds possible actions for the model to choose from.
 
 Recommended small profiles:
 
 | Goal | Enable these subtools | Notes |
 | --- | --- | --- |
-| Generate with a known checkpoint | `generate_image` | Smallest and recommended profile; CairnMark waits and attaches the result automatically |
-| Discover installed checkpoints | `list_local_models` | Enable temporarily, then disable after copying the exact filename |
+| Generate with a known checkpoint | `generate_image` | Smallest and recommended profile. CairnMark waits and attaches the result automatically |
+| Discover installed checkpoints | `list_local_models` | Enabled temporarily, then disabled after copying the exact filename |
 | Manually inspect a job or older image | `queue`, `get_image` | Not required for normal CairnMark-managed generation |
-| Save generation defaults | `get_defaults` | Enable temporarily to read or persist checkpoint and sampling defaults |
+| Save generation defaults | `get_defaults` | Enabled temporarily to read or persist checkpoint and sampling defaults |
 | Build and run an API workflow | `create_workflow`, `enqueue_workflow` | Advanced graph control instead of the high-level generator |
 | Use an existing workflow | `get_workflow`, `enqueue_workflow` | Loads a workflow and submits its API-format graph |
-| Store a generated workflow | `save_workflow` | Writes to the ComfyUI user workflow library and may overwrite the same filename |
-| Image-to-image or reference input | `upload_image`, `generate_image` | Upload the input first, then reference its ComfyUI filename |
-| Inspect installed model files | `list_local_models`, `model_metadata` | Metadata inspection is more expensive; keep the candidate list small |
+| Store a generated workflow | `save_workflow` | Writes to the ComfyUI user workflow library and can overwrite the same filename |
+| Image-to-image or reference input | `upload_image`, `generate_image` | The input is uploaded first, then referenced by its ComfyUI filename |
+| Inspect installed model files | `list_local_models`, `model_metadata` | Metadata inspection is more expensive. The candidate list stays small |
 
-Enable destructive or administrative tools such as model removal, queue
-clearing, restart, custom-node installation, and manifest application only for
-the request that needs them. Review the exact arguments before allowing the
-call.
+Destructive or administrative tools (model removal, queue clearing, restart, custom-node installation, manifest application) are enabled only for the request that needs them. The exact arguments are reviewed before the call is allowed.
 
-When **Automatic tool scope** is enabled, use the quick accordion under the
-chat input to select only the current profile. The red LED means a subtool is
-included; the grey LED means it is excluded. The current quick selection is
-saved to `instance/tools.db` when the message is sent, not when an LED is
-clicked, and is restored after reloading the page.
+With **Automatic tool scope** enabled, the quick accordion under the chat input selects the current profile. A red LED marks an included subtool, a grey LED an excluded one. The selection is saved when the message is sent and restored after a page reload. Clicking an LED alone does not save it.
 
 ## Basic text-to-image tests
 
-For these prompts, enable only `generate_image`.
+These prompts require only `generate_image`.
 
 SD 1.x test with an exact checkpoint:
 
@@ -130,7 +95,7 @@ Different-seed test:
 > 
 > <img src="./tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat workspace">
 
-SDXL test, replacing the placeholder with an exact installed filename:
+SDXL test, with the placeholder replaced by an exact installed filename:
 
 > Generate one 1024×1024 image using ComfyUI. Use SDXL checkpoint
 > `[EXACT_SDXL_CHECKPOINT]`, 20 steps, CFG 6, Euler sampler, normal scheduler,
@@ -140,14 +105,11 @@ SDXL test, replacing the placeholder with an exact installed filename:
 > 
 > <img src="./tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat workspace">
 
-An explicit seed makes a generation reproducible. Submitting the same graph,
-prompt, checkpoint, and seed again allows ComfyUI to reuse its cached nodes. A
-terminal execution time near `0.01 seconds` can therefore be a successful
-cached result rather than an error. Change the seed when testing a fresh run.
+An explicit seed makes a generation reproducible. The same graph, prompt, checkpoint, and seed let ComfyUI reuse its cached nodes. A terminal execution time near `0.01 seconds` is therefore a successful cached result and not an error. A changed seed produces a fresh run.
 
 ## Listing models without flooding the response
 
-Temporarily enable only `list_local_models`.
+These prompts require only `list_local_models`, enabled temporarily.
 
 SDXL candidates:
 
@@ -174,14 +136,11 @@ Grouped candidates:
 > 
 > <img src="./tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat workspace">
 
-`list_local_models` primarily returns filenames and model categories. An
-architecture inferred from a filename is only a likely classification. For a
-small candidate set, temporarily enable `model_metadata` and ask the assistant
-to verify no more than five exact filenames.
+`list_local_models` returns mainly filenames and model categories. An architecture inferred from a filename is a likely classification only. For a small candidate set, `model_metadata` is enabled temporarily and the assistant verifies no more than five exact filenames.
 
 ## Defaults and reusable workflows
 
-Temporarily enable `get_defaults` to save a frequently used checkpoint:
+`get_defaults` is enabled temporarily to save a frequently used checkpoint:
 
 > Set the persistent ComfyUI generation defaults to checkpoint BestAll\photoart_V30.safetensors, 
 > width 768, height 512, 25 steps, CFG 6, Euler sampler, and normal scheduler. 
@@ -194,9 +153,9 @@ Temporarily enable `get_defaults` to save a frequently used checkpoint:
 > <img src="./tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat workspace">
 
 
-Explicit values in a later `generate_image` call override saved defaults.
+Explicit values in a later `generate_image` call override the saved defaults.
 
-For a generated API workflow, enable `create_workflow` and `enqueue_workflow`:
+A generated API workflow requires `create_workflow` and `enqueue_workflow`:
 
 > Create a `txt2img` API workflow using checkpoint
 > `BestAll\photoart_V30.safetensors`, 512×512, 15 steps, CFG 6, Euler sampler,
@@ -204,60 +163,41 @@ For a generated API workflow, enable `create_workflow` and `enqueue_workflow`:
 > moonlit coast.” Validate the workflow, enqueue it once, and report its prompt
 > ID. Do not submit it more than once.
 
-For a saved workflow, enable `get_workflow` and `enqueue_workflow`:
+A saved workflow requires `get_workflow` and `enqueue_workflow`:
 
 > Load the saved ComfyUI workflow `[WORKFLOW_FILENAME.json]` in API format,
 > summarize its checkpoint and output nodes, then enqueue it once. Do not alter
 > the workflow and do not submit it more than once.
 
-Use workflow tools when node-level control is required. For ordinary
-text-to-image requests, `generate_image` has a smaller and more reliable call
-sequence.
+Workflow tools serve node-level control. For ordinary text-to-image requests, `generate_image` has a smaller and more reliable call sequence.
 
 ## Result display and local files
 
-After `generate_image` returns its prompt ID, CairnMark handles the remaining
-steps without asking the model to poll or guess a filename:
+After `generate_image` returns its prompt ID, CairnMark completes the remaining steps without the model polling or guessing a filename:
 
-1. wait for the matching `/history/<prompt_id>` record;
-2. read the first generated image reference;
-3. fetch the original bytes through ComfyUI's `/view` endpoint; and
-4. copy those bytes without resizing or re-encoding into CairnMark's
-   `instance/preview` directory.
+1. It waits for the matching ComfyUI history record.
+2. It reads the first generated image reference.
+3. It fetches the original image bytes from ComfyUI.
+4. It stores them without resizing or re-encoding as a preview copy in the `instance/preview` folder.
 
-The assistant bubble displays the preview with the existing larger-preview,
-reverse-image-search, and download controls. The original ComfyUI output stays
-in its own output directory. CairnMark's preview copy is referenced by the chat
-so saved and imported conversations can retain their local media association.
+The assistant bubble displays the preview with the larger-preview, reverse-image-search, and download controls. The original ComfyUI output stays in its own output directory. The chat references the preview copy, so saved and imported conversations retain their local media association.
 
 ## Troubleshooting
 
-- **Service is grey and unavailable:** no start command is saved and the
-  configured endpoint is offline. Start ComfyUI manually or save an absolute
-  start-command path.
-- **Starting ComfyUI... remains visible:** ComfyUI did not expose
-  `/system_stats` within the startup window. Check its terminal for startup or
-  custom-node errors and verify the endpoint and port.
-- **Prompt executed in 0.01 seconds:** inspect history before treating this as
-  a failure. With the same fixed seed and workflow, all nodes may be cached and
-  the previous output can be returned immediately.
-- **The assistant submits the same generation repeatedly:** enable only
-  `generate_image` for basic generation and restart CairnMark so the automatic
-  history-and-image retrieval logic is active.
-- **Checkpoint not found:** copy the exact relative filename reported by
-  `list_local_models`, including subfolders and the `.safetensors` extension.
-- **No image appears:** confirm that ComfyUI history contains an image output,
-  that `/view` can retrieve it, and that the output is PNG, JPEG, WebP, or GIF.
-- **Large tool context:** turn off discovery, queue, workflow, model-management,
-  and diagnostic tools after use. The quick automatic-scope selection should
-  contain only the tools required by the next prompt.
-- **Guidance mentions another service:** edit **Tool guidance template** so it
-  uses generic wording and retains `{tools}`, for example:
+| Problem | Cause and fix |
+| --- | --- |
+| Service is grey and unavailable | No start command is saved and the configured endpoint is offline. ComfyUI is started manually, or an absolute start-command path is saved. |
+| **Starting ComfyUI...** remains visible | ComfyUI did not answer within the startup window. Its terminal shows startup or custom-node errors. Endpoint and port are verified. |
+| Prompt executed in 0.01 seconds | The history is inspected before treating it as a failure. With the same fixed seed and workflow, all nodes can be cached and the previous output returns immediately. |
+| The assistant submits the same generation repeatedly | Only `generate_image` is enabled for basic generation, and CairnMark is restarted. |
+| Checkpoint not found | The exact relative filename reported by `list_local_models` is used, including subfolders and the `.safetensors` extension. |
+| No image appears | ComfyUI history must contain an image output that can be retrieved. The output must be PNG, JPEG, WebP, or GIF. |
+| Large tool context | Discovery, queue, workflow, model-management, and diagnostic tools are turned off after use. The quick automatic-scope selection contains only the tools required by the next prompt. |
+| Guidance mentions another service | **Tool guidance template** uses generic wording and retains `{tools}`. See the example below. |
 
-  ```text
-  MCP tool access is enabled. Use only the tools listed below:
-  {tools}
-  ```
+```text
+MCP tool access is enabled. Use only the tools listed below:
+{tools}
+```
 
-For global tool switches, execution limits, and automatic-scope behavior, see
-**[MCP tool handling](./mcp-tools.md)**.
+For global tool switches, execution limits, and automatic-scope behavior, see **[MCP tool handling](./mcp-tools.md)**.

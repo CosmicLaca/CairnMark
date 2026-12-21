@@ -36,6 +36,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/maintenance/refresh_preset_profile",
+        "maintenance_refresh_preset_profile",
+        maintenance_controller.refresh_preset_profile,
+        ("POST",),
+    ),
+    (
         "/contact/access-key",
         "contact_access_key",
         contact_controller.access_key,

@@ -37,6 +37,67 @@ class MaintenanceController:
             return jsonify({"error": "Preset profile not found."}), 404
         return jsonify({"ok": True})
 
+    def refresh_preset_profile(self):
+        """Delete and re-read one active preset profile from the running model."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        data = request.get_json(silent=True) or {}
+        provider = str(data.get("provider") or "").strip()
+        model_name = str(data.get("model_name") or "").strip()
+        profile_key = str(data.get("profile_key") or "").strip()
+        if not provider or not model_name or not profile_key:
+            return jsonify({"error": "Missing preset profile identifier."}), 400
+        if provider != "llama.cpp":
+            return jsonify({"error": "Preset refresh is only available for llama.cpp."}), 400
+
+        service = ModelProviderService()
+        try:
+            active = service.active_llama_profiles()
+        except Exception:
+            active = {}
+        active_key = active.get(model_name)
+        if not active_key or active_key != profile_key:
+            return jsonify({"error": "Only the active preset profile can be refreshed."}), 409
+
+        parameter_key = f"{provider}::{model_name}"
+        record = self.parameters.value(parameter_key) or {}
+        profiles = record.get("n_ctx_profiles")
+        profile = profiles.get(profile_key) if isinstance(profiles, dict) else None
+        if not isinstance(profile, dict):
+            return jsonify({"error": "Preset profile was not restored from provider."}), 502
+
+        preset_text = profile.get("preset")
+        preset_text = preset_text.strip() if isinstance(preset_text, str) else ""
+        capabilities = profile.get("capabilities")
+        if not isinstance(capabilities, dict):
+            capabilities = {}
+        max_n_ctx = record.get("max_n_ctx")
+        if isinstance(max_n_ctx, bool) or not isinstance(max_n_ctx, (int, float)):
+            max_n_ctx = None
+        else:
+            max_n_ctx = int(max_n_ctx)
+            if max_n_ctx <= 0:
+                max_n_ctx = None
+        n_ctx = ModelProviderService._display_n_ctx(record, profile_key)
+        n_ctx_percent = None
+        if isinstance(n_ctx, (int, float)) and max_n_ctx:
+            n_ctx_percent = int(round((float(n_ctx) / max_n_ctx) * 100))
+
+        return jsonify({
+            "ok": True,
+            "profile": {
+                "key": profile_key,
+                "hash": self._profile_hash(profile_key),
+                "label": self._profile_label(profile_key),
+                "preset": preset_text,
+                "n_ctx": n_ctx,
+                "max_n_ctx": max_n_ctx,
+                "n_ctx_percent": n_ctx_percent,
+                "active": True,
+                **self._capability_values(capabilities),
+            },
+        })
+
     def _model_groups(self):
         """Group saved preset profiles by model name."""
         groups = {}

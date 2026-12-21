@@ -132,6 +132,195 @@
         });
     });
 
+    const refreshUrl = document.querySelector("[data-maint-refresh-url]")?.getAttribute("data-maint-refresh-url");
+
+    const makeState = (supported, label) => {
+        const span = document.createElement("span");
+        span.className = `maint-state ${supported ? "maint-state--yes" : "maint-state--no"}`;
+        span.title = label;
+        span.setAttribute("aria-label", label);
+        span.textContent = supported ? "✓" : "✕";
+        return span;
+    };
+
+    const updateRowFromProfile = (row, profile) => {
+        const cells = Array.from(row.children);
+        const hashText = row.querySelector(".maint-hash-text");
+        if (hashText) hashText.textContent = profile.hash || "";
+
+        const hashCell = row.querySelector(".maint-hash-cell");
+        const existingMax = row.querySelector(".maint-max-ctx");
+        const existingSep = row.querySelector(".maint-hash-sep");
+        if (profile.max_n_ctx) {
+            if (existingMax) {
+                existingMax.textContent = `max ctx: ${profile.max_n_ctx}`;
+            } else if (hashCell) {
+                const sep = document.createElement("span");
+                sep.className = "maint-hash-sep";
+                sep.setAttribute("aria-hidden", "true");
+                sep.textContent = "|";
+                const span = document.createElement("span");
+                span.className = "maint-max-ctx";
+                span.textContent = `max ctx: ${profile.max_n_ctx}`;
+                hashCell.append(sep, span);
+            }
+        } else {
+            existingSep?.remove();
+            existingMax?.remove();
+        }
+
+        const tooltip = row.querySelector(".maint-info-tooltip");
+        if (tooltip && profile.preset) {
+            tooltip.textContent = profile.preset;
+            formatPresetTooltip(tooltip);
+        }
+
+        const nctxCell = cells[1];
+        if (nctxCell) {
+            nctxCell.replaceChildren();
+            if (profile.n_ctx !== null && profile.n_ctx !== undefined) {
+                const value = document.createElement("span");
+                value.className = "maint-ctx-value";
+                value.textContent = String(profile.n_ctx);
+                nctxCell.appendChild(value);
+                if (profile.n_ctx_percent !== null && profile.n_ctx_percent !== undefined) {
+                    const pct = document.createElement("span");
+                    pct.className = "maint-ctx-percent";
+                    pct.textContent = `/ ${profile.n_ctx_percent}%`;
+                    nctxCell.appendChild(pct);
+                }
+            } else {
+                nctxCell.textContent = "—";
+            }
+        }
+
+        const features = [
+            [!!profile.vision, profile.vision ? "Supported" : "Not supported"],
+            [!!profile.video, profile.video ? "Supported" : "Not supported"],
+            [!!profile.audio, profile.audio ? "Supported" : "Not supported"],
+            [profile.tool_call !== "no", profile.tool_call !== "no" ? `${String(profile.tool_call || "no").charAt(0).toUpperCase()}${String(profile.tool_call || "no").slice(1)} tool support` : "Not supported"],
+            [!!profile.reasoning, profile.reasoning ? "Supported" : "Not supported"],
+            [!!profile.translation, profile.translation ? "Supported" : "Not supported"],
+            [!!profile.moe, profile.moe ? `${profile.moe} experts` : "Not supported"],
+            [!!profile.speculative, profile.speculative ? String(profile.speculative) : "Not supported"],
+        ];
+        features.forEach((entry, index) => {
+            const cell = cells[index + 2];
+            if (!cell) return;
+            cell.replaceChildren(makeState(entry[0], entry[1]));
+        });
+    };
+
+    const clearRowData = (row) => {
+        const cells = Array.from(row.children);
+        const nctxCell = cells[1];
+        if (nctxCell) nctxCell.textContent = "—";
+        for (let i = 2; i <= 9; i += 1) {
+            const cell = cells[i];
+            if (cell) cell.textContent = "—";
+        }
+    };
+
+    const ensureRefreshStatus = (row) => {
+        const hashCell = row.querySelector(".maint-hash-cell");
+        if (!hashCell) return null;
+        let status = hashCell.querySelector("[data-maint-refresh-status]");
+        if (status) return status;
+        status = document.createElement("span");
+        status.className = "maint-refresh-status";
+        status.setAttribute("data-maint-refresh-status", "");
+        status.hidden = true;
+        const spinner = document.createElement("span");
+        spinner.className = "maint-spinner";
+        spinner.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.setAttribute("data-maint-refresh-label", "");
+        status.append(spinner, label);
+        hashCell.appendChild(status);
+        return status;
+    };
+
+    const setRefreshStatus = (row, text) => {
+        const status = ensureRefreshStatus(row);
+        if (!status) return;
+        const label = status.querySelector("[data-maint-refresh-label]");
+        if (label) label.textContent = text;
+        status.hidden = !text;
+    };
+
+    const postJson = async (url, body) => {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(payload.error || "Request failed.");
+        }
+        return payload;
+    };
+
+    const getJson = async (url) => {
+        const response = await fetch(url, {headers: {"Accept": "application/json"}});
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(payload.error || "Request failed.");
+        }
+        return payload;
+    };
+
+    document.querySelectorAll("[data-maint-refresh-profile]").forEach((button) => {
+        button.addEventListener("click", async () => {
+            const provider = button.getAttribute("data-provider") || "";
+            const modelName = button.getAttribute("data-model-name") || "";
+            const profileKey = button.getAttribute("data-profile-key") || "";
+            const profileHash = button.getAttribute("data-profile-hash") || "";
+            const deleteUrl = document.querySelector("[data-maint-delete-url]")?.getAttribute("data-maint-delete-url");
+            if (!refreshUrl || !deleteUrl || !provider || !modelName || !profileKey) return;
+
+            const confirmed = window.confirm(
+                `Refresh preset profile "${profileHash}" for model "${modelName}"?\n\nThe current saved data for this active preset will be deleted and re-read from the running model.`
+            );
+            if (!confirmed) return;
+
+            const row = button.closest("tr");
+            if (!row) return;
+            button.disabled = true;
+            clearRowData(row);
+            const query = `provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(modelName)}`;
+            try {
+                setRefreshStatus(row, "Deleting saved data...");
+                await postJson(deleteUrl, {
+                    provider,
+                    model_name: modelName,
+                    profile_key: profileKey,
+                });
+
+                setRefreshStatus(row, "Reading parameters...");
+                await getJson(`/setup_models/model_params?${query}`);
+
+                setRefreshStatus(row, "Reading model metadata...");
+                await getJson(`/setup_models/model_metadata?${query}`);
+
+                const payload = await postJson(refreshUrl, {
+                    provider,
+                    model_name: modelName,
+                    profile_key: profileKey,
+                });
+                if (row && payload.profile) {
+                    updateRowFromProfile(row, payload.profile);
+                }
+                setRefreshStatus(row, "");
+            } catch (error) {
+                window.alert(error.message || "Refresh failed.");
+                setRefreshStatus(row, "");
+            } finally {
+                button.disabled = false;
+            }
+        });
+    });
+
     const deleteUrl = document.querySelector("[data-maint-delete-url]")?.getAttribute("data-maint-delete-url");
     document.querySelectorAll("[data-maint-delete-profile]").forEach((button) => {
         button.addEventListener("click", async () => {

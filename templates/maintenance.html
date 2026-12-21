@@ -13,7 +13,7 @@
 
 {% block content %}
 
-<section class="content maint-panel" data-maint-delete-url="{{ url_for('maintenance_delete_preset_profile') }}">
+<section class="content maint-panel" data-maint-delete-url="{{ url_for('maintenance_delete_preset_profile') }}" data-maint-refresh-url="{{ url_for('maintenance_refresh_preset_profile') }}">
   <div class="maint-panel-header">
     <div>
       <span class="panel-kicker">Model data</span>
@@ -117,6 +117,11 @@
                           <img src="{{ url_for('static', filename='icons/trash.svg') }}" alt="Delete" draggable="false">
                         </span>
                       </th>
+                      <th scope="col" class="maint-col-feature">
+                        <span class="maint-feature-header" title="Refresh active preset">
+                          <img src="{{ url_for('static', filename='icons/refresh.svg') }}" alt="Refresh" draggable="false">
+                        </span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -215,6 +220,25 @@
                         >
                           <img src="{{ url_for('static', filename='icons/trash.svg') }}" alt="" draggable="false">
                         </button>
+                      </td>
+                      <td class="maint-col-feature">
+                        {% if profile.active %}
+                        <button
+                          type="button"
+                          class="maint-refresh-button"
+                          title="Refresh active preset"
+                          aria-label="Refresh active preset"
+                          data-maint-refresh-profile
+                          data-provider="{{ group.provider }}"
+                          data-model-name="{{ group.model_name }}"
+                          data-profile-key="{{ profile.key }}"
+                          data-profile-hash="{{ profile.hash }}"
+                        >
+                          <img src="{{ url_for('static', filename='icons/refresh.svg') }}" alt="" draggable="false">
+                        </button>
+                        {% else %}
+                        <span class="maint-row-muted" aria-label="Not available">—</span>
+                        {% endif %}
                       </td>
                     </tr>
                     {% endfor %}

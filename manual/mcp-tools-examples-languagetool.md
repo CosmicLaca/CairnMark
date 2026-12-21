@@ -8,33 +8,24 @@
 
 ---
 
-This guide connects CairnMark to an already-running local LanguageTool server
-through the unofficial
-[`languagetool-mcp-server`](https://github.com/BaconDroid/languagetool-mcp-server)
-wrapper. The wrapper uses MCP over stdio and forwards checks to the local
-LanguageTool HTTP API.
+CairnMark connects to an already-running local LanguageTool server through the unofficial [`languagetool-mcp-server`](https://github.com/BaconDroid/languagetool-mcp-server) wrapper. The wrapper uses MCP over stdio and forwards checks to the local LanguageTool HTTP API.
 
-The instructions assume LanguageTool is already available at
-`http://127.0.0.1:8081`. They do not install or configure LanguageTool itself.
+LanguageTool is assumed to be available at `http://127.0.0.1:8081`. Its own installation and configuration are outside this guide.
 
-> **Local-processing requirement:** always set `LANGUAGETOOL_URL` explicitly to
-> `http://127.0.0.1:8081/v2`. Do not rely on the MCP package's default endpoint.
-> With the local URL, checked text remains on the machine and no API key is
-> required.
+> **Local-processing requirement:** The LanguageTool API base URL in the setup form is set explicitly to `http://127.0.0.1:8081/v2`. The default endpoint of the wrapper is an external LanguageTool server. With the local URL, checked text stays on the machine and no API key is required.
 
-LanguageTool checks spelling, grammar, punctuation, and style. It does not
-translate text.
+LanguageTool checks spelling, grammar, punctuation, and style. It does not translate text.
 
 ---
 
 ## 1. Requirements
 
-- the local LanguageTool server is running on port `8081`;
-- Git is available;
-- Node.js 18 or newer and npm are available; and
-- CairnMark can start local Custom MCP services.
+- A local LanguageTool server running on port `8081`
+- Git
+- Node.js 18 or newer and npm
+- CairnMark able to start local Custom MCP services
 
-Check Node.js and the local LanguageTool API in PowerShell:
+Check of Node.js and the local LanguageTool API in PowerShell:
 
 ```powershell
 node --version
@@ -47,15 +38,13 @@ $Body = @{
 Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8081/v2/check" -Body $Body
 ```
 
-The API test should return a JSON response containing a `matches` collection.
-A browser request to `http://127.0.0.1:8081/` returning “Missing arguments” is
-also normal: the root address is not an API operation.
+The API test returns a JSON response with a `matches` collection. A browser request to `http://127.0.0.1:8081/` that returns "Missing arguments" is normal, because the root address is not an API operation.
 
 ---
 
 ## 2. Install the MCP wrapper
 
-Open PowerShell in the CairnMark repository root:
+PowerShell opens in the CairnMark repository root:
 
 ```powershell
 $ProjectRoot = (Get-Location).Path
@@ -68,11 +57,9 @@ npm audit fix
 npm run build
 ```
 
-`npm audit fix` applies compatible dependency security updates. Do not run
-`npm audit fix --force` without reviewing and testing its breaking dependency
-changes.
+`npm audit fix` applies compatible dependency security updates. `npm audit fix --force` requires a review and test of its breaking dependency changes first.
 
-Confirm that the compiled stdio server and Node.js exist:
+Check of the compiled stdio server and Node.js:
 
 ```powershell
 $Node = (Get-Command node).Source
@@ -83,14 +70,13 @@ $Server
 Test-Path -LiteralPath $Server
 ```
 
-`Test-Path` must return `True`. Keep the printed absolute paths for the
-CairnMark setup.
+`Test-Path` returns `True`. The printed absolute paths are used in the CairnMark setup.
 
 ---
 
 ## 3. Add the Custom MCP service to CairnMark
 
-Open **Home → MCP settings → Add new custom MCP service** and enter:
+**Home → MCP settings → Add new custom MCP service** takes these values:
 
 | Field | Value |
 | --- | --- |
@@ -99,10 +85,9 @@ Open **Home → MCP settings → Add new custom MCP service** and enter:
 | Command | Absolute path printed as `$Node` |
 | Args | JSON array containing the absolute `dist\index.js` path |
 
-Use the Name exactly as shown. CairnMark matches it to the committed
-`static/tool-setup-languagetool-mcp-server.json` setup schema.
+The name is entered exactly as shown, because CairnMark uses it to load the matching setup form.
 
-Generate the Args value instead of typing escaped Windows backslashes:
+PowerShell generates the Args value, which avoids typing escaped Windows backslashes:
 
 ```powershell
 ConvertTo-Json -InputObject @($Server) -Compress
@@ -114,40 +99,33 @@ Example only:
 ["D:\\path\\to\\CairnMark\\mcp_tools\\languagetool-mcp-server\\dist\\index.js"]
 ```
 
-Leave endpoint, username, and password empty. The service communicates with
-CairnMark through stdio.
+Endpoint, username, and password stay empty. The service communicates with CairnMark through stdio.
 
-Select **Add tool**. Tool discovery does not submit text to LanguageTool.
+**Add tool** adds the service. Tool discovery does not submit text to LanguageTool.
 
 ---
 
 ## 4. Save the local LanguageTool setup
 
-After the Custom service appears, open its setup form and enter:
+After the Custom service appears, its setup form takes these values:
 
 | Setup field | Local value | Purpose |
 | --- | --- | --- |
 | LanguageTool API base URL | `http://127.0.0.1:8081/v2` | Routes checks to the local LanguageTool API |
 | Maximum text length | `40000` | Limits the size of one check request |
 
-Select **Save** in the setup form. CairnMark stores these values for this MCP
-service. The schema maps `endpoint` and `character_limit` to
-`LANGUAGETOOL_URL` and `LANGUAGETOOL_CHAR_LIMIT` only when CairnMark launches
-the MCP process. No Windows user or system environment variables are required.
+**Save** in the setup form stores the values for this MCP service. CairnMark passes them to the wrapper when it starts the process. No Windows user or system environment variables are required.
 
-The local URL must include `/v2`. Without the saved local URL, the third-party
-wrapper defaults to an external LanguageTool endpoint.
+The local URL includes `/v2`. Without the saved local URL, the wrapper uses an external LanguageTool endpoint.
 
-After saving the service setup:
+After the service setup is saved:
 
-1. enable the Custom parent service;
-2. expand `languagetool-mcp-server`;
-3. enable the required LanguageTool subtools;
-4. select **Save**; and
-5. right-click the chat tool button, enable global tool use, and save again.
+1. The Custom parent service is enabled.
+2. `languagetool-mcp-server` is expanded and the required LanguageTool subtools are enabled.
+3. **Save** stores the setup.
+4. A right click on the chat tool button enables global tool use, followed by another save.
 
-Use **Status check** after starting or stopping the local LanguageTool server.
-Use **Refresh** only when the MCP wrapper adds, removes, or renames tools.
+**Status check** applies after the local LanguageTool server starts or stops. **Refresh** applies only when the wrapper adds, removes, or renames tools.
 
 The wrapper currently exposes these tools:
 
@@ -161,14 +139,14 @@ The wrapper currently exposes these tools:
 
 ## 5. Test from chat
 
-First verify discovery without sending a document:
+Discovery is verified first, without sending a document:
 
 > Call `lt_list_languages`. Confirm whether `en-US`, `de-DE`, and `hu-HU` are
 > available from my local LanguageTool server.
 > 
 > <img src="./tools/langtool01.jpg" width="90%" alt="CairnMark chat workspace">
 
-Then test a short correction:
+Short correction test:
 
 > Use `lt_check_text` with language `en-US` to check: “This are a local test.”
 > Explain each issue and provide the corrected sentence.
@@ -187,23 +165,17 @@ Longer document excerpt:
 > Use `lt_check_text_summary` with the document text below and language
 > `en-US`. Group the findings by spelling, grammar, punctuation, and style.
 
-Prefer an explicit language code. The local LanguageTool startup warning about
-fastText means automatic language detection is less reliable, but it does not
-affect checks made with a specified language.
+An explicit language code is preferred. The fastText warning at LanguageTool startup means that automatic language detection is less reliable. Checks with a specified language are not affected.
 
-For a complete uploaded document, extract its text first and send manageable
-sections to LanguageTool. Review corrections before replacing the source;
-LanguageTool suggestions are diagnostics, not guaranteed edits.
+A complete uploaded document requires text extraction first, and manageable sections are sent to LanguageTool. Corrections are reviewed before the source is replaced, because LanguageTool suggestions are diagnostics and not guaranteed edits.
 
-The wrapper preserves document structure by excluding fenced code blocks, GFM
-tables, HTML blocks, and Markdown syntax from prose checks. Check table-cell
-prose separately when it also needs language correction.
+The wrapper excludes fenced code blocks, GFM tables, HTML blocks, and Markdown syntax from prose checks. Table-cell prose that needs correction is checked separately.
 
 ---
 
 ## 6. Updating and troubleshooting
 
-Update the wrapper from its installation directory:
+The wrapper is updated from its installation directory:
 
 ```powershell
 Set-Location $McpRoot
@@ -212,36 +184,17 @@ npm install
 npm run build
 ```
 
-Then use **Refresh** in MCP settings and review the discovered tool names before
-enabling any new tools.
+**Refresh** in MCP settings then reloads the tool list. The discovered tool names are reviewed before any new tools are enabled.
 
-Common failures:
-
-- **`node` is not recognized:** install Node.js 18 or newer, reopen PowerShell,
-  and use the absolute path returned by `(Get-Command node).Source`.
-- **`dist\index.js` is missing:** run `npm install` and `npm run build` in the
-  cloned MCP directory.
-- **The MCP service is offline:** verify that Command is the absolute Node.js
-  path and Args is a valid one-line JSON array containing the absolute server
-  path.
-- **LanguageTool connection refused:** start the local LanguageTool server and
-  verify `http://127.0.0.1:8081/v2/check` with the PowerShell test above.
-- **Checks use the wrong server:** confirm the saved **LanguageTool API base
-  URL** includes `/v2`, save the service setup, and run **Status check** again.
-- **Automatic language detection is poor:** pass an explicit code such as
-  `en-US`, `de-DE`, or `hu-HU`.
-- **A language is unavailable:** call `lt_list_languages`; the MCP wrapper can
-  use only languages included in the connected LanguageTool installation.
-- **Large input fails:** split the text into sections below
-  `LANGUAGETOOL_CHAR_LIMIT`.
-
-Do not commit these machine-specific locations:
-
-| Location | Reason |
+| Problem | Cause and fix |
 | --- | --- |
-| `mcp_tools/languagetool-mcp-server/` | Downloaded Node package, dependencies, and build output |
-| `services/mcp.json` | Machine-specific absolute commands and arguments |
-| `instance/tools.db` | Local switches and cached MCP discovery data |
+| `node` is not recognized | Node.js 18 or newer is installed, PowerShell reopened, and the absolute path from `(Get-Command node).Source` used. |
+| `dist\index.js` is missing | `npm install` and `npm run build` run in the cloned MCP directory. |
+| The MCP service is offline | Command is the absolute Node.js path, and Args is a valid one-line JSON array containing the absolute server path. |
+| LanguageTool connection refused | The local LanguageTool server is started, and `http://127.0.0.1:8081/v2/check` is verified with the PowerShell test in section 1. |
+| Checks use the wrong server | The saved **LanguageTool API base URL** includes `/v2`. The service setup is saved and **Status check** repeated. |
+| Automatic language detection is poor | An explicit code such as `en-US`, `de-DE`, or `hu-HU` is passed. |
+| A language is unavailable | `lt_list_languages` lists the languages of the connected LanguageTool installation. The wrapper uses only these. |
+| Large input fails | The text is split into sections below the saved **Maximum text length**. |
 
-For global switches, automatic tool scope, execution limits, and refresh
-behavior, return to **[MCP tool handling](./mcp-tools.md)**.
+For global switches, automatic tool scope, execution limits, and refresh behavior, see **[MCP tool handling](./mcp-tools.md)**.
