@@ -2,6 +2,8 @@
 
 {% block styles %}
   {{ themed_stylesheet('workspace-components.css') }}
+  {{ themed_stylesheet('benchmark-common.css') }}
+  {{ themed_stylesheet('benchmark-browser.css') }}
   {{ themed_stylesheet('chat.css') }}
   {{ themed_stylesheet('lora-modal.css') }}
   {{ themed_stylesheet('maintenance.css') }}
@@ -366,12 +368,46 @@ Model = {{ group.model_name }}
   <div class="maint-panel-header">
     <div>
       <span class="panel-kicker">Benchmarks</span>
-      <h2 class="maint-panel-title">Benchmark maintenance</h2>
-      <p class="maint-panel-lede">Placeholder for upcoming benchmark maintenance tools.</p>
+      <h2 class="maint-panel-title">Benchmark file status</h2>
+      <p class="maint-panel-lede">Benchmark JSON files grouped by progress state.</p>
     </div>
-    <span class="maint-panel-count">Coming soon</span>
+    <span class="maint-panel-count">{{ benchmark_file_count }} file{{ '' if benchmark_file_count == 1 else 's' }}</span>
   </div>
-  <p class="maint-empty">Benchmark maintenance features will be added here.</p>
+
+  <div class="maint-family-list">
+    {% for group in benchmark_groups %}
+    <details class="maint-family maint-benchmark-group"{% if group.files %} open{% endif %}>
+      <summary class="maint-preset-summary maint-family-summary">
+        <span class="maint-preset-disclosure" aria-hidden="true"></span>
+        <span class="maint-family-name">{{ group.name }}</span>
+        <span class="maint-preset-meta">{{ group.files|length }} file{{ '' if group.files|length == 1 else 's' }}</span>
+      </summary>
+      <div class="maint-family-body">
+        {% if group.files %}
+          <ol class="benchmark-file-list" aria-label="{{ group.name }} benchmark files">
+            {% for file in group.files %}
+            <li>
+              <div class="benchmark-file-shell">
+                <span class="benchmark-file-link">
+                  <span class="benchmark-file-index" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+                  <span class="benchmark-file-icon" aria-hidden="true">{ }</span>
+                  <span class="benchmark-file-copy">
+                    <strong>{{ file.name }}</strong>
+                    <small>JSON benchmark file</small>
+                  </span>
+                  <span class="benchmark-file-type">JSON</span>
+                </span>
+              </div>
+            </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="maint-empty">No files in this state.</p>
+        {% endif %}
+      </div>
+    </details>
+    {% endfor %}
+  </div>
 </section>
 
 <div class="modal chat-tag-modal" id="maint-lora-modal" data-maint-lora-modal hidden aria-modal="true" role="dialog" aria-labelledby="maint-lora-title">

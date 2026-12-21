@@ -373,6 +373,22 @@ def build_benchmark_log(filename, content, system_prompt=""):
     return "\n".join(lines)
 
 
+def benchmark_progress_state(content):
+    """Classify benchmark progress from the first benchmark item only."""
+    first = None
+    for _topic, item in iter_benchmark_items(content):
+        first = item
+        break
+    if first is None:
+        return "created"
+    answers = first.get("answers")
+    if not isinstance(answers, list):
+        return "created"
+    if any(isinstance(answer, dict) and "score" in answer for answer in answers):
+        return "scored"
+    return "answered"
+
+
 def has_model_answers(content):
     """Return whether a document contains at least one usable model answer."""
     for _topic, item in iter_benchmark_items(content):

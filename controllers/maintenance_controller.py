@@ -11,6 +11,7 @@ from functools import lru_cache
 from flask import current_app, jsonify, request
 
 from models.parameter_storage import LORA_SETTINGS, MODEL_PARAMETERS
+from services.benchmark_documents import BenchmarkRepository, benchmark_progress_state
 from services.model_providers import ModelProviderService
 
 
@@ -219,10 +220,13 @@ class MaintenanceController:
         """Return context required by the maintenance page."""
         model_groups = self._model_groups()
         self._mark_active_llama_profiles(model_groups)
+        benchmark_groups = self._benchmark_groups()
         return {
             "system_info": system_info_line(),
             "model_families": self._family_groups(model_groups),
             "model_group_count": len(model_groups),
+            "benchmark_groups": benchmark_groups,
+            "benchmark_file_count": sum(len(group["files"]) for group in benchmark_groups),
         }
 
     def delete_preset_profile(self):
@@ -240,6 +244,23 @@ class MaintenanceController:
         if not deleted:
             return jsonify({"error": "Preset profile not found."}), 404
         return jsonify({"ok": True})
+
+    def _benchmark_groups(self):
+        """Group benchmark files by progress state for maintenance."""
+        repository = BenchmarkRepository()
+        groups = {"created": [], "answered": [], "scored": []}
+        for filename in repository.list_files():
+            try:
+                content = repository.load(filename)
+            except Exception:
+                continue
+            state = benchmark_progress_state(content)
+            groups.setdefault(state, []).append({"name": filename})
+        return [
+            {"name": "Created", "key": "created", "files": groups.get("created", [])},
+            {"name": "Answered", "key": "answered", "files": groups.get("answered", [])},
+            {"name": "Scored", "key": "scored", "files": groups.get("scored", [])},
+        ]
 
     def refresh_preset_profile(self):
         """Delete and re-read one active preset profile from the running model."""
