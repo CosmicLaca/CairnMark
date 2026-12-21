@@ -57,35 +57,45 @@
         });
     };
 
-    const placeTooltip = (info, event) => {
+    const placeTooltip = (info) => {
         const tooltip = info.querySelector(".maint-info-tooltip");
         if (!tooltip) return;
         const rect = info.getBoundingClientRect();
         const margin = 16;
+        const gap = 6;
         const width = Math.min(544, window.innerWidth - margin * 2);
-        const anchorX = event && typeof event.clientX === "number" ? event.clientX : rect.right;
-        const anchorY = event && typeof event.clientY === "number" ? event.clientY : rect.bottom;
-        let left = anchorX + 14;
+        let left = rect.left;
         if (left + width > window.innerWidth - margin) {
             left = window.innerWidth - margin - width;
         }
         if (left < margin) left = margin;
         tooltip.style.width = `${width}px`;
         tooltip.style.left = `${left}px`;
-        tooltip.style.top = `${anchorY + 14}px`;
+        tooltip.style.top = `${rect.bottom + gap}px`;
         tooltip.style.bottom = "auto";
 
         const tooltipRect = tooltip.getBoundingClientRect();
         const overflowBottom = tooltipRect.bottom - (window.innerHeight - margin);
-        if (overflowBottom > 0 && anchorY > tooltipRect.height + 14 + margin) {
+        if (overflowBottom > 0 && rect.top > tooltipRect.height + gap + margin) {
             tooltip.style.top = "auto";
-            tooltip.style.bottom = `${window.innerHeight - anchorY + 14}px`;
+            tooltip.style.bottom = `${window.innerHeight - rect.top + gap}px`;
         }
     };
 
     infos.forEach((info) => {
         const tooltip = info.querySelector(".maint-info-tooltip");
         if (tooltip) formatPresetTooltip(tooltip);
+        let hideTimer = 0;
+        const open = () => {
+            window.clearTimeout(hideTimer);
+            placeTooltip(info);
+            info.classList.add("is-open");
+        };
+        const close = () => {
+            window.clearTimeout(hideTimer);
+            hideTimer = window.setTimeout(() => info.classList.remove("is-open"), 300);
+        };
+        const cancelClose = () => window.clearTimeout(hideTimer);
 
         info.addEventListener("click", (event) => {
             event.preventDefault();
@@ -96,8 +106,14 @@
             event.preventDefault();
             event.stopPropagation();
         });
-        info.addEventListener("mouseenter", (event) => placeTooltip(info, event));
-        info.addEventListener("focus", () => placeTooltip(info));
+        info.addEventListener("mouseenter", open);
+        info.addEventListener("mouseleave", close);
+        info.addEventListener("focus", open);
+        info.addEventListener("blur", close);
+        if (tooltip) {
+            tooltip.addEventListener("mouseenter", cancelClose);
+            tooltip.addEventListener("mouseleave", close);
+        }
     });
 
     const tabGroups = document.querySelectorAll("[data-maint-tabs]");

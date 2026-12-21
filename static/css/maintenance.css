@@ -249,7 +249,8 @@
 
 .maint-info:hover .maint-info-tooltip,
 .maint-info:focus .maint-info-tooltip,
-.maint-info:focus-within .maint-info-tooltip {
+.maint-info:focus-within .maint-info-tooltip,
+.maint-info.is-open .maint-info-tooltip {
     display: block;
 }
 
