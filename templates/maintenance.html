@@ -23,7 +23,49 @@
   <p class="maint-system-info-line" title="{{ system_info }}">{{ system_info }}</p>
 </section>
 
-<section class="content maint-panel" data-maint-delete-url="{{ url_for('maintenance_delete_preset_profile') }}" data-maint-refresh-url="{{ url_for('maintenance_refresh_preset_profile') }}">
+<nav class="category-browser maint-feature-browser" aria-label="Maintenance features">
+  <span class="category-browser-label">Features</span>
+  <div class="category-tabs" role="tablist" aria-label="Choose a maintenance feature">
+    <button
+      id="maint-feature-tab-model-data"
+      class="category-tab is-active"
+      type="button"
+      role="tab"
+      aria-selected="true"
+      aria-controls="maint-feature-model-data"
+      tabindex="0"
+      data-maint-feature-trigger="maint-feature-model-data"
+    >
+      <span aria-hidden="true">01</span>
+      <strong>Model data</strong>
+      <small>Profiles</small>
+    </button>
+    <button
+      id="maint-feature-tab-benchmarks"
+      class="category-tab"
+      type="button"
+      role="tab"
+      aria-selected="false"
+      aria-controls="maint-feature-benchmarks"
+      tabindex="-1"
+      data-maint-feature-trigger="maint-feature-benchmarks"
+    >
+      <span aria-hidden="true">02</span>
+      <strong>Benchmarks</strong>
+      <small>Soon</small>
+    </button>
+  </div>
+</nav>
+
+<section
+  id="maint-feature-model-data"
+  class="content maint-panel"
+  role="tabpanel"
+  aria-labelledby="maint-feature-tab-model-data"
+  data-maint-feature-panel
+  data-maint-delete-url="{{ url_for('maintenance_delete_preset_profile') }}"
+  data-maint-refresh-url="{{ url_for('maintenance_refresh_preset_profile') }}"
+>
   <div class="maint-panel-header">
     <div>
       <span class="panel-kicker">Model data</span>
@@ -311,6 +353,25 @@ Model = {{ group.model_name }}
   {% else %}
     <p class="maint-empty">No saved preset profiles found.</p>
   {% endif %}
+</section>
+
+<section
+  id="maint-feature-benchmarks"
+  class="content maint-panel"
+  role="tabpanel"
+  aria-labelledby="maint-feature-tab-benchmarks"
+  data-maint-feature-panel
+  hidden
+>
+  <div class="maint-panel-header">
+    <div>
+      <span class="panel-kicker">Benchmarks</span>
+      <h2 class="maint-panel-title">Benchmark maintenance</h2>
+      <p class="maint-panel-lede">Placeholder for upcoming benchmark maintenance tools.</p>
+    </div>
+    <span class="maint-panel-count">Coming soon</span>
+  </div>
+  <p class="maint-empty">Benchmark maintenance features will be added here.</p>
 </section>
 
 <div class="modal chat-tag-modal" id="maint-lora-modal" data-maint-lora-modal hidden aria-modal="true" role="dialog" aria-labelledby="maint-lora-title">

@@ -121,6 +121,35 @@
         }
     });
 
+    const featureTabs = Array.from(document.querySelectorAll("[data-maint-feature-trigger]"));
+    const featurePanels = Array.from(document.querySelectorAll("[data-maint-feature-panel]"));
+    if (featureTabs.length && featurePanels.length) {
+        const activateFeature = (tab, focusTab = false) => {
+            const targetId = tab.getAttribute("data-maint-feature-trigger");
+            featureTabs.forEach((item) => {
+                const active = item === tab;
+                item.classList.toggle("is-active", active);
+                item.setAttribute("aria-selected", active ? "true" : "false");
+                item.setAttribute("tabindex", active ? "0" : "-1");
+            });
+            featurePanels.forEach((panel) => {
+                panel.hidden = panel.id !== targetId;
+            });
+            if (focusTab) tab.focus();
+        };
+        featureTabs.forEach((tab, index) => {
+            tab.addEventListener("click", () => activateFeature(tab));
+            tab.addEventListener("keydown", (event) => {
+                if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+                event.preventDefault();
+                const nextIndex = event.key === "ArrowRight"
+                    ? (index + 1) % featureTabs.length
+                    : (index - 1 + featureTabs.length) % featureTabs.length;
+                activateFeature(featureTabs[nextIndex], true);
+            });
+        });
+    }
+
     const tabGroups = document.querySelectorAll("[data-maint-tabs]");
     tabGroups.forEach((group) => {
         const tabs = Array.from(group.querySelectorAll("[data-maint-tab]"));

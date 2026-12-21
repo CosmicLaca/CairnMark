@@ -33,6 +33,10 @@
     gap: 1.25rem;
 }
 
+.maint-panel[hidden] {
+    display: none !important;
+}
+
 .maint-panel-header {
     display: flex;
     align-items: flex-start;
