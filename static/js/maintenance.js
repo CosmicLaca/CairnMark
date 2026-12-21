@@ -124,7 +124,6 @@
     const featureTabs = Array.from(document.querySelectorAll("[data-maint-feature-trigger]"));
     const featurePanels = Array.from(document.querySelectorAll("[data-maint-feature-panel]"));
     if (featureTabs.length && featurePanels.length) {
-        const featureStorageKey = "cairnmark.maintenance.feature";
         const activateFeature = (tab, focusTab = false) => {
             const targetId = tab.getAttribute("data-maint-feature-trigger");
             featureTabs.forEach((item) => {
@@ -136,7 +135,6 @@
             featurePanels.forEach((panel) => {
                 panel.hidden = panel.id !== targetId;
             });
-            try { sessionStorage.setItem(featureStorageKey, targetId || ""); } catch (_error) {}
             if (focusTab) tab.focus();
         };
         featureTabs.forEach((tab, index) => {
@@ -150,11 +148,6 @@
                 activateFeature(featureTabs[nextIndex], true);
             });
         });
-        try {
-            const saved = sessionStorage.getItem(featureStorageKey);
-            const savedTab = saved ? featureTabs.find((tab) => tab.getAttribute("data-maint-feature-trigger") === saved) : null;
-            if (savedTab) activateFeature(savedTab);
-        } catch (_error) {}
     }
 
     const tabGroups = document.querySelectorAll("[data-maint-tabs]");

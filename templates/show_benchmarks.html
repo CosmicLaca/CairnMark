@@ -88,7 +88,7 @@
                   <span class="benchmark-file-link{% if file.metadata %} has-metadata{% endif %}"{% if file.metadata %} aria-describedby="file-details-{{ category_index }}-{{ loop.index }}"{% endif %}>
                     <span class="benchmark-file-index" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
                     <span class="benchmark-file-icon" aria-hidden="true">{ }</span>
-                    <span class="benchmark-file-copy"><strong>{{ file.name }}</strong><small>{{ "Metadata saved" if file.metadata else "Local benchmark prompt set" }}</small></span>
+                    <span class="benchmark-file-copy"><strong>{{ file.name }}</strong><small>{{ file.metadata.model_name if file.metadata and file.metadata.model_name else "Creator model not recorded" }}</small></span>
                     <span class="benchmark-file-type">JSON</span>
                     <span class="benchmark-file-arrow" aria-hidden="true">↗</span>
                   </span>
