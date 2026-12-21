@@ -245,6 +245,51 @@ class MaintenanceController:
             return jsonify({"error": "Preset profile not found."}), 404
         return jsonify({"ok": True})
 
+    def delete_benchmark_file(self):
+        """Permanently delete one benchmark JSON file."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        data = request.get_json(silent=True) or {}
+        filename = str(data.get("filename") or "").strip()
+        if not filename:
+            return jsonify({"error": "Missing benchmark filename."}), 400
+        repository = BenchmarkRepository()
+        try:
+            repository.delete(filename)
+        except FileNotFoundError:
+            return jsonify({"error": "Benchmark file not found."}), 404
+        return jsonify({"ok": True, "filename": filename})
+
+    def remove_benchmark_answers(self):
+        """Remove all answers from one benchmark JSON file."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        data = request.get_json(silent=True) or {}
+        filename = str(data.get("filename") or "").strip()
+        if not filename:
+            return jsonify({"error": "Missing benchmark filename."}), 400
+        repository = BenchmarkRepository()
+        try:
+            content = repository.remove_answers(filename)
+        except FileNotFoundError:
+            return jsonify({"error": "Benchmark file not found."}), 404
+        return jsonify({"ok": True, "filename": filename, "state": benchmark_progress_state(content)})
+
+    def remove_benchmark_scores(self):
+        """Remove all evaluation scores from one benchmark JSON file."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        data = request.get_json(silent=True) or {}
+        filename = str(data.get("filename") or "").strip()
+        if not filename:
+            return jsonify({"error": "Missing benchmark filename."}), 400
+        repository = BenchmarkRepository()
+        try:
+            content = repository.remove_scores(filename)
+        except FileNotFoundError:
+            return jsonify({"error": "Benchmark file not found."}), 404
+        return jsonify({"ok": True, "filename": filename, "state": benchmark_progress_state(content)})
+
     def _benchmark_groups(self):
         """Group benchmark files by progress state for maintenance."""
         repository = BenchmarkRepository()

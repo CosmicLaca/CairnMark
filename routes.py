@@ -42,6 +42,24 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/maintenance/delete_benchmark_file",
+        "maintenance_delete_benchmark_file",
+        maintenance_controller.delete_benchmark_file,
+        ("POST",),
+    ),
+    (
+        "/maintenance/remove_benchmark_answers",
+        "maintenance_remove_benchmark_answers",
+        maintenance_controller.remove_benchmark_answers,
+        ("POST",),
+    ),
+    (
+        "/maintenance/remove_benchmark_scores",
+        "maintenance_remove_benchmark_scores",
+        maintenance_controller.remove_benchmark_scores,
+        ("POST",),
+    ),
+    (
         "/contact/access-key",
         "contact_access_key",
         contact_controller.access_key,

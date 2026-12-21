@@ -1,7 +1,5 @@
 .maint-system-info {
-    padding: 0.8rem 1.1rem;
     display: grid;
-    gap: 0.3rem;
 }
 
 .maint-system-info-header {
@@ -666,4 +664,64 @@
     .maint-preset-meta {
         margin-left: 0;
     }
+}
+
+.maint-benchmark-group .benchmark-file-shell {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+}
+
+.maint-benchmark-group .benchmark-file-link {
+    cursor: default;
+}
+
+.maint-bench-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-left: auto;
+    padding: 0.55rem 0.75rem;
+    flex-shrink: 0;
+    border-left: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.maint-bench-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 8px;
+    line-height: 0;
+}
+
+.maint-bench-action img {
+    display: block;
+    width: 72px;
+    height: 48px;
+}
+
+.maint-bench-action:hover,
+.maint-bench-action:focus-visible {
+    transform: translateY(-1px);
+    filter: brightness(0.98);
+}
+
+.maint-bench-action:focus-visible {
+    outline: 2px solid rgba(59, 110, 100, 0.35);
+    outline-offset: 2px;
+}
+
+.maint-bench-action:disabled {
+    opacity: 0.55;
+    cursor: wait;
+    transform: none;
+}
+
+.maint-empty[hidden],
+.maint-benchmark-group .benchmark-file-list[hidden] {
+    display: none !important;
 }

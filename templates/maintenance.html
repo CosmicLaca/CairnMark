@@ -363,6 +363,9 @@ Model = {{ group.model_name }}
   role="tabpanel"
   aria-labelledby="maint-feature-tab-benchmarks"
   data-maint-feature-panel
+  data-maint-bench-delete-url="{{ url_for('maintenance_delete_benchmark_file') }}"
+  data-maint-bench-remove-answers-url="{{ url_for('maintenance_remove_benchmark_answers') }}"
+  data-maint-bench-remove-scores-url="{{ url_for('maintenance_remove_benchmark_scores') }}"
   hidden
 >
   <div class="maint-panel-header">
@@ -383,10 +386,9 @@ Model = {{ group.model_name }}
         <span class="maint-preset-meta">{{ group.files|length }} file{{ '' if group.files|length == 1 else 's' }}</span>
       </summary>
       <div class="maint-family-body">
-        {% if group.files %}
-          <ol class="benchmark-file-list" aria-label="{{ group.name }} benchmark files">
+          <ol class="benchmark-file-list" aria-label="{{ group.name }} benchmark files"{% if not group.files %} hidden{% endif %}>
             {% for file in group.files %}
-            <li>
+            <li data-maint-benchmark-row data-filename="{{ file.name }}" data-state="{{ group.key }}">
               <div class="benchmark-file-shell">
                 <span class="benchmark-file-link">
                   <span class="benchmark-file-index" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
@@ -397,13 +399,47 @@ Model = {{ group.model_name }}
                   </span>
                   <span class="benchmark-file-type">JSON</span>
                 </span>
+                <div class="maint-bench-actions" aria-label="Benchmark actions">
+                  {% if group.key == 'scored' %}
+                  <button
+                    type="button"
+                    class="maint-bench-action maint-bench-action--scores"
+                    title="Remove scores"
+                    aria-label="Remove scores from {{ file.name }}"
+                    data-maint-bench-remove-scores
+                    data-filename="{{ file.name }}"
+                  >
+                    <img src="{{ url_for('static', filename='icons/maint-bench-remove-scores.svg') }}" alt="" draggable="false">
+                  </button>
+                  {% endif %}
+                  {% if group.key in ['answered', 'scored'] %}
+                  <button
+                    type="button"
+                    class="maint-bench-action maint-bench-action--answers"
+                    title="Remove answers"
+                    aria-label="Remove answers from {{ file.name }}"
+                    data-maint-bench-remove-answers
+                    data-filename="{{ file.name }}"
+                  >
+                    <img src="{{ url_for('static', filename='icons/maint-bench-remove-answers.svg') }}" alt="" draggable="false">
+                  </button>
+                  {% endif %}
+                  <button
+                    type="button"
+                    class="maint-bench-action maint-bench-action--delete"
+                    title="Delete benchmark file"
+                    aria-label="Delete {{ file.name }}"
+                    data-maint-bench-delete
+                    data-filename="{{ file.name }}"
+                  >
+                    <img src="{{ url_for('static', filename='icons/maint-bench-delete.svg') }}" alt="" draggable="false">
+                  </button>
+                </div>
               </div>
             </li>
             {% endfor %}
           </ol>
-        {% else %}
-          <p class="maint-empty">No files in this state.</p>
-        {% endif %}
+          <p class="maint-empty"{% if group.files %} hidden{% endif %}>No files in this state.</p>
       </div>
     </details>
     {% endfor %}

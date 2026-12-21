@@ -124,6 +124,7 @@
     const featureTabs = Array.from(document.querySelectorAll("[data-maint-feature-trigger]"));
     const featurePanels = Array.from(document.querySelectorAll("[data-maint-feature-panel]"));
     if (featureTabs.length && featurePanels.length) {
+        const featureStorageKey = "cairnmark.maintenance.feature";
         const activateFeature = (tab, focusTab = false) => {
             const targetId = tab.getAttribute("data-maint-feature-trigger");
             featureTabs.forEach((item) => {
@@ -135,6 +136,7 @@
             featurePanels.forEach((panel) => {
                 panel.hidden = panel.id !== targetId;
             });
+            try { sessionStorage.setItem(featureStorageKey, targetId || ""); } catch (_error) {}
             if (focusTab) tab.focus();
         };
         featureTabs.forEach((tab, index) => {
@@ -148,6 +150,11 @@
                 activateFeature(featureTabs[nextIndex], true);
             });
         });
+        try {
+            const saved = sessionStorage.getItem(featureStorageKey);
+            const savedTab = saved ? featureTabs.find((tab) => tab.getAttribute("data-maint-feature-trigger") === saved) : null;
+            if (savedTab) activateFeature(savedTab);
+        } catch (_error) {}
     }
 
     const tabGroups = document.querySelectorAll("[data-maint-tabs]");
@@ -604,6 +611,86 @@
     document.querySelectorAll("[data-maint-lora-close]").forEach((btn) => btn.addEventListener("click", closeLoraModal));
     loraModal?.addEventListener("click", (event) => {
         if (event.target === loraModal) closeLoraModal();
+    });
+
+    const benchPanel = document.querySelector("#maint-feature-benchmarks");
+    const postMaintJson = async (url, payload) => {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {"Content-Type": "application/json", "Accept": "application/json"},
+            body: JSON.stringify(payload),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Request failed.");
+        return result;
+    };
+    const updateBenchmarkCounts = () => {
+        if (!benchPanel) return;
+        let total = 0;
+        benchPanel.querySelectorAll(".maint-benchmark-group").forEach((group) => {
+            const count = group.querySelectorAll("[data-maint-benchmark-row]").length;
+            total += count;
+            const meta = group.querySelector(".maint-preset-meta");
+            if (meta) meta.textContent = count + " file" + (count === 1 ? "" : "s");
+            const empty = group.querySelector(".maint-empty");
+            if (empty) empty.hidden = count > 0;
+            const list = group.querySelector(".benchmark-file-list");
+            if (list) list.hidden = count === 0;
+        });
+        const countEl = benchPanel.querySelector(".maint-panel-count");
+        if (countEl) countEl.textContent = total + " file" + (total === 1 ? "" : "s");
+    };
+
+    benchPanel?.querySelectorAll("[data-maint-bench-delete]").forEach((button) => {
+        button.addEventListener("click", async () => {
+            const filename = button.getAttribute("data-filename") || "";
+            const url = benchPanel.getAttribute("data-maint-bench-delete-url");
+            if (!filename || !url) return;
+            if (!window.confirm('Delete benchmark file "' + filename + '" permanently?\n\nThis cannot be undone.')) return;
+            button.disabled = true;
+            try {
+                await postMaintJson(url, { filename });
+                button.closest("[data-maint-benchmark-row]")?.remove();
+                updateBenchmarkCounts();
+            } catch (error) {
+                window.alert(error.message || "Delete failed.");
+                button.disabled = false;
+            }
+        });
+    });
+
+    benchPanel?.querySelectorAll("[data-maint-bench-remove-answers]").forEach((button) => {
+        button.addEventListener("click", async () => {
+            const filename = button.getAttribute("data-filename") || "";
+            const url = benchPanel.getAttribute("data-maint-bench-remove-answers-url");
+            if (!filename || !url) return;
+            if (!window.confirm('Remove all answers from "' + filename + '"?\n\nThe file will be kept and moved to Created.')) return;
+            button.disabled = true;
+            try {
+                await postMaintJson(url, { filename });
+                window.location.reload();
+            } catch (error) {
+                window.alert(error.message || "Remove answers failed.");
+                button.disabled = false;
+            }
+        });
+    });
+
+    benchPanel?.querySelectorAll("[data-maint-bench-remove-scores]").forEach((button) => {
+        button.addEventListener("click", async () => {
+            const filename = button.getAttribute("data-filename") || "";
+            const url = benchPanel.getAttribute("data-maint-bench-remove-scores-url");
+            if (!filename || !url) return;
+            if (!window.confirm('Remove all scores from "' + filename + '"?\n\nAnswers will be kept and the file will move to Answered.')) return;
+            button.disabled = true;
+            try {
+                await postMaintJson(url, { filename });
+                window.location.reload();
+            } catch (error) {
+                window.alert(error.message || "Remove scores failed.");
+                button.disabled = false;
+            }
+        });
     });
 
     const deleteUrl = document.querySelector("[data-maint-delete-url]")?.getAttribute("data-maint-delete-url");

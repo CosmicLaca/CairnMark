@@ -173,6 +173,36 @@ class BenchmarkRepository:
             json.dumps(content, indent=2, ensure_ascii=False),
         )
 
+    def delete(self, filename):
+        """Permanently delete one listed benchmark JSON document."""
+        if not self.contains(filename):
+            raise FileNotFoundError(filename)
+        (self.directory / filename).unlink()
+
+    def remove_answers(self, filename):
+        """Remove all stored answers from every benchmark item in one document."""
+        content = self.load(filename)
+        for _topic, item in iter_benchmark_items(content):
+            if "answers" in item:
+                del item["answers"]
+        self.save(filename, content)
+        return content
+
+    def remove_scores(self, filename):
+        """Remove evaluation score fields from every stored answer."""
+        content = self.load(filename)
+        for _topic, item in iter_benchmark_items(content):
+            answers = item.get("answers")
+            if not isinstance(answers, list):
+                continue
+            for answer in answers:
+                if not isinstance(answer, dict):
+                    continue
+                for key in ("score", "evaluation_status", "scoring_method"):
+                    answer.pop(key, None)
+        self.save(filename, content)
+        return content
+
     def recent_questions(self, filename, answer_type, limit=5):
         """Return recent questions of one type from a progressive document."""
         questions = [
