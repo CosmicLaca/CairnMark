@@ -54,7 +54,7 @@
     >
       <span aria-hidden="true">02</span>
       <strong>Benchmarks</strong>
-      <small>Soon</small>
+      <small>Status</small>
     </button>
   </div>
 </nav>
@@ -376,7 +376,7 @@ Model = {{ group.model_name }}
 
   <div class="maint-family-list">
     {% for group in benchmark_groups %}
-    <details class="maint-family maint-benchmark-group"{% if group.files %} open{% endif %}>
+    <details class="maint-family maint-benchmark-group">
       <summary class="maint-preset-summary maint-family-summary">
         <span class="maint-preset-disclosure" aria-hidden="true"></span>
         <span class="maint-family-name">{{ group.name }}</span>
