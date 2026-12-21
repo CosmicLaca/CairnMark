@@ -441,6 +441,15 @@
     background: transparent;
     cursor: pointer;
     position: relative;
+    width: calc(1.45rem + 6px);
+    height: calc(1.45rem + 6px);
+}
+
+.maint-lora-badge--button img {
+    width: calc(1.2rem + 12px);
+    height: calc(1.2rem + 12px);
+    border: 3px solid #27b430;
+    border-radius: 10px;
 }
 
 .maint-lora-badge--readonly {
