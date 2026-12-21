@@ -6,6 +6,7 @@
   {{ themed_stylesheet('benchmark-browser.css') }}
   {{ themed_stylesheet('chat.css') }}
   {{ themed_stylesheet('lora-modal.css') }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='js/vendor/jsoneditor/jsoneditor.min.css') }}">
   {{ themed_stylesheet('maintenance.css') }}
 {% endblock %}
 
@@ -366,98 +367,135 @@ Model = {{ group.model_name }}
   data-maint-bench-delete-url="{{ url_for('maintenance_delete_benchmark_file') }}"
   data-maint-bench-remove-answers-url="{{ url_for('maintenance_remove_benchmark_answers') }}"
   data-maint-bench-remove-scores-url="{{ url_for('maintenance_remove_benchmark_scores') }}"
+  data-maint-bench-load-json-url="{{ url_for('maintenance_benchmark_json') }}"
+  data-maint-bench-save-json-url="{{ url_for('maintenance_save_benchmark_json') }}"
   hidden
 >
-  <div class="maint-panel-header">
-    <div>
-      <span class="panel-kicker">Benchmarks</span>
-      <h2 class="maint-panel-title">Benchmark file status</h2>
-      <p class="maint-panel-lede">Benchmark JSON files grouped by progress state.</p>
-    </div>
-    <span class="maint-panel-count">{{ benchmark_file_count }} file{{ '' if benchmark_file_count == 1 else 's' }}</span>
-  </div>
-
-  <div class="maint-family-list">
-    {% for group in benchmark_groups %}
-    <details class="maint-family maint-benchmark-group">
-      <summary class="maint-preset-summary maint-family-summary">
-        <span class="maint-preset-disclosure" aria-hidden="true"></span>
-        <span class="maint-family-name">{{ group.name }}</span>
-        <span class="maint-preset-meta">{{ group.files|length }} file{{ '' if group.files|length == 1 else 's' }}</span>
-      </summary>
-      <div class="maint-family-body">
-          <ol class="benchmark-file-list" aria-label="{{ group.name }} benchmark files"{% if not group.files %} hidden{% endif %}>
-            {% for file in group.files %}
-            {% set group_index = loop.index %}
-            <li data-maint-benchmark-row data-filename="{{ file.name }}" data-state="{{ group.key }}">
-              <div class="benchmark-file-shell">
-                <span class="benchmark-file-link{% if file.metadata %} has-metadata{% endif %}"{% if file.metadata %} aria-describedby="maint-file-details-{{ group.key }}-{{ group_index }}"{% endif %}>
-                  <span class="benchmark-file-index" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
-                  <span class="benchmark-file-icon" aria-hidden="true">{ }</span>
-                  <span class="benchmark-file-copy">
-                    <strong>{{ file.name }}</strong>
-                    <small>{{ file.metadata.model_name if file.metadata and file.metadata.model_name else "Creator model not recorded" }}</small>
-                  </span>
-                  <span class="benchmark-file-type">JSON</span>
-                </span>
-                <div class="maint-bench-actions" aria-label="Benchmark actions">
-                  {% if group.key == 'scored' %}
-                  <button
-                    type="button"
-                    class="maint-bench-action maint-bench-action--scores"
-                    title="Remove scores"
-                    aria-label="Remove scores from {{ file.name }}"
-                    data-maint-bench-remove-scores
-                    data-filename="{{ file.name }}"
-                  >
-                    <img src="{{ url_for('static', filename='icons/maint-bench-remove-scores.svg') }}" alt="" draggable="false">
-                  </button>
-                  {% endif %}
-                  {% if group.key in ['answered', 'scored'] %}
-                  <button
-                    type="button"
-                    class="maint-bench-action maint-bench-action--answers"
-                    title="Remove answers"
-                    aria-label="Remove answers from {{ file.name }}"
-                    data-maint-bench-remove-answers
-                    data-filename="{{ file.name }}"
-                  >
-                    <img src="{{ url_for('static', filename='icons/maint-bench-remove-answers.svg') }}" alt="" draggable="false">
-                  </button>
-                  {% endif %}
-                  <button
-                    type="button"
-                    class="maint-bench-action maint-bench-action--delete"
-                    title="Delete benchmark file"
-                    aria-label="Delete {{ file.name }}"
-                    data-maint-bench-delete
-                    data-filename="{{ file.name }}"
-                  >
-                    <img src="{{ url_for('static', filename='icons/maint-bench-delete.svg') }}" alt="" draggable="false">
-                  </button>
-                </div>
-              </div>
-              {% if file.metadata %}
-              <aside class="benchmark-card-tooltip" id="maint-file-details-{{ group.key }}-{{ group_index }}" role="tooltip">
-                <span class="tooltip-kicker">Saved field notes</span>
-                <dl>
-                  <div><dt>Category</dt><dd>{{ file.metadata.category }}</dd></div>
-                  <div><dt>Difficulty</dt><dd>{{ file.metadata.difficulty }}</dd></div>
-                  {% for topic in file.topics %}
-                    <div><dt>{{ topic.name }}</dt><dd>{{ topic.count }}</dd></div>
-                  {% endfor %}
-                  <div class="benchmark-tooltip-total"><dt>Total benchmark data</dt><dd>{{ file.item_count }}</dd></div>
-                </dl>
-                <p>{{ file.metadata.notes or "No notes saved for this benchmark." }}</p>
-              </aside>
-              {% endif %}
-            </li>
-            {% endfor %}
-          </ol>
-          <p class="maint-empty"{% if group.files %} hidden{% endif %}>No files in this state.</p>
+  <div class="maint-bench-layout" data-maint-bench-layout>
+    <div class="maint-bench-status">
+      <div class="maint-panel-header">
+        <div>
+          <span class="panel-kicker">Benchmarks</span>
+          <h2 class="maint-panel-title">Benchmark file status</h2>
+          <p class="maint-panel-lede">Benchmark JSON files grouped by progress state.</p>
+        </div>
+        <span class="maint-panel-count">{{ benchmark_file_count }} file{{ '' if benchmark_file_count == 1 else 's' }}</span>
       </div>
-    </details>
-    {% endfor %}
+
+      <div class="maint-family-list">
+        {% for group in benchmark_groups %}
+        <details class="maint-family maint-benchmark-group">
+          <summary class="maint-preset-summary maint-family-summary">
+            <span class="maint-preset-disclosure" aria-hidden="true"></span>
+            <span class="maint-family-name">{{ group.name }}</span>
+            <span class="maint-preset-meta">{{ group.files|length }} file{{ '' if group.files|length == 1 else 's' }}</span>
+          </summary>
+          <div class="maint-family-body">
+              <ol class="benchmark-file-list" aria-label="{{ group.name }} benchmark files"{% if not group.files %} hidden{% endif %}>
+                {% for file in group.files %}
+                {% set group_index = loop.index %}
+                <li data-maint-benchmark-row data-filename="{{ file.name }}" data-state="{{ group.key }}">
+                  <div class="benchmark-file-shell">
+                    <span class="benchmark-file-link{% if file.metadata %} has-metadata{% endif %}"{% if file.metadata %} aria-describedby="maint-file-details-{{ group.key }}-{{ group_index }}"{% endif %}>
+                      <span class="benchmark-file-index" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+                      <span class="benchmark-file-icon" aria-hidden="true">{ }</span>
+                      <span class="benchmark-file-copy">
+                        <strong>{{ file.name }}</strong>
+                        <small>{{ file.metadata.model_name if file.metadata and file.metadata.model_name else "Creator model not recorded" }}</small>
+                      </span>
+                      <span class="benchmark-file-type">JSON</span>
+                    </span>
+                    <div class="maint-bench-actions" aria-label="Benchmark actions">
+                      <button
+                        type="button"
+                        class="maint-bench-action maint-bench-action--edit"
+                        title="Edit JSON values"
+                        aria-label="Edit JSON values for {{ file.name }}"
+                        data-maint-bench-edit
+                        data-filename="{{ file.name }}"
+                      >
+                        <img src="{{ url_for('static', filename='icons/maint-bench-edit-json.svg') }}" alt="" draggable="false">
+                      </button>
+                      {% if group.key == 'scored' %}
+                      <button
+                        type="button"
+                        class="maint-bench-action maint-bench-action--scores"
+                        title="Remove scores"
+                        aria-label="Remove scores from {{ file.name }}"
+                        data-maint-bench-remove-scores
+                        data-filename="{{ file.name }}"
+                      >
+                        <img src="{{ url_for('static', filename='icons/maint-bench-remove-scores.svg') }}" alt="" draggable="false">
+                      </button>
+                      {% endif %}
+                      {% if group.key in ['answered', 'scored'] %}
+                      <button
+                        type="button"
+                        class="maint-bench-action maint-bench-action--answers"
+                        title="Remove answers"
+                        aria-label="Remove answers from {{ file.name }}"
+                        data-maint-bench-remove-answers
+                        data-filename="{{ file.name }}"
+                      >
+                        <img src="{{ url_for('static', filename='icons/maint-bench-remove-answers.svg') }}" alt="" draggable="false">
+                      </button>
+                      {% endif %}
+                      <button
+                        type="button"
+                        class="maint-bench-action maint-bench-action--delete"
+                        title="Delete benchmark file"
+                        aria-label="Delete {{ file.name }}"
+                        data-maint-bench-delete
+                        data-filename="{{ file.name }}"
+                      >
+                        <img src="{{ url_for('static', filename='icons/maint-bench-delete.svg') }}" alt="" draggable="false">
+                      </button>
+                    </div>
+                  </div>
+                  {% if file.metadata %}
+                  <aside class="benchmark-card-tooltip" id="maint-file-details-{{ group.key }}-{{ group_index }}" role="tooltip">
+                    <span class="tooltip-kicker">Saved field notes</span>
+                    <dl>
+                      <div><dt>Category</dt><dd>{{ file.metadata.category }}</dd></div>
+                      <div><dt>Difficulty</dt><dd>{{ file.metadata.difficulty }}</dd></div>
+                      {% for topic in file.topics %}
+                        <div><dt>{{ topic.name }}</dt><dd>{{ topic.count }}</dd></div>
+                      {% endfor %}
+                      <div class="benchmark-tooltip-total"><dt>Total benchmark data</dt><dd>{{ file.item_count }}</dd></div>
+                    </dl>
+                    <p>{{ file.metadata.notes or "No notes saved for this benchmark." }}</p>
+                  </aside>
+                  {% endif %}
+                </li>
+                {% endfor %}
+              </ol>
+              <p class="maint-empty"{% if group.files %} hidden{% endif %}>No files in this state.</p>
+          </div>
+        </details>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="maint-json-editor" data-maint-json-editor hidden aria-label="JSON file editing">
+      <div class="maint-panel-header maint-json-editor-header">
+        <div>
+          <span class="panel-kicker">JSON file editing</span>
+          <h2 class="maint-panel-title" data-maint-json-filename>Select a benchmark file</h2>
+          <p class="maint-panel-lede">Edit values only. Keys and structure are read-only.</p>
+        </div>
+        <button type="button" class="maint-json-close" data-maint-json-close aria-label="Close editor">✕</button>
+      </div>
+      <div class="maint-json-editor-body">
+        <p class="maint-json-status" data-maint-json-status role="status"></p>
+        <div class="maint-json-tree" data-maint-json-tree></div>
+      </div>
+      <div class="maint-json-editor-footer">
+        <button type="button" class="modal-cancel-button" data-maint-json-close>Close</button>
+        <button type="button" class="modal-save-button" data-maint-json-save>
+          <span aria-hidden="true">✓</span> Save JSON
+        </button>
+      </div>
+    </aside>
   </div>
 </section>
 
@@ -504,5 +542,6 @@ Model = {{ group.model_name }}
 {% endblock %}
 
 {% block scripts %}
+  <script src="{{ url_for('static', filename='js/vendor/jsoneditor/jsoneditor.min.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/maintenance.js') }}" defer></script>
 {% endblock %}

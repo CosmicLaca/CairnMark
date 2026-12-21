@@ -291,6 +291,42 @@ class MaintenanceController:
             return jsonify({"error": "Benchmark file not found."}), 404
         return jsonify({"ok": True, "filename": filename, "state": benchmark_progress_state(content)})
 
+    def load_benchmark_json(self):
+        """Load one benchmark JSON file for value editing."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        filename = str(request.args.get("filename") or "").strip()
+        if not filename:
+            return jsonify({"error": "Missing benchmark filename."}), 400
+        repository = BenchmarkRepository()
+        try:
+            content = repository.load(filename)
+        except FileNotFoundError:
+            return jsonify({"error": "Benchmark file not found."}), 404
+        except Exception:
+            return jsonify({"error": "Could not read benchmark file."}), 400
+        return jsonify({"ok": True, "filename": filename, "content": content})
+
+    def save_benchmark_json(self):
+        """Save edited benchmark JSON values."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        data = request.get_json(silent=True) or {}
+        filename = str(data.get("filename") or "").strip()
+        content = data.get("content")
+        if not filename:
+            return jsonify({"error": "Missing benchmark filename."}), 400
+        if not isinstance(content, (list, dict)):
+            return jsonify({"error": "Benchmark JSON content must be an object or array."}), 400
+        repository = BenchmarkRepository()
+        if not repository.contains(filename):
+            return jsonify({"error": "Benchmark file not found."}), 404
+        try:
+            repository.save(filename, content)
+        except Exception:
+            return jsonify({"error": "Could not save benchmark file."}), 500
+        return jsonify({"ok": True, "filename": filename, "state": benchmark_progress_state(content)})
+
     def _benchmark_groups(self):
         """Group benchmark files by progress state for maintenance."""
         repository = BenchmarkRepository()

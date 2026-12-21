@@ -60,6 +60,18 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/maintenance/benchmark_json",
+        "maintenance_benchmark_json",
+        maintenance_controller.load_benchmark_json,
+        ("GET",),
+    ),
+    (
+        "/maintenance/save_benchmark_json",
+        "maintenance_save_benchmark_json",
+        maintenance_controller.save_benchmark_json,
+        ("POST",),
+    ),
+    (
         "/contact/access-key",
         "contact_access_key",
         contact_controller.access_key,

@@ -607,6 +607,110 @@
     });
 
     const benchPanel = document.querySelector("#maint-feature-benchmarks");
+    const benchLayout = benchPanel?.querySelector("[data-maint-bench-layout]");
+    const jsonEditorPanel = benchPanel?.querySelector("[data-maint-json-editor]");
+    const jsonEditorTree = benchPanel?.querySelector("[data-maint-json-tree]");
+    const jsonFilenameEl = benchPanel?.querySelector("[data-maint-json-filename]");
+    const jsonStatusEl = benchPanel?.querySelector("[data-maint-json-status]");
+    const jsonSaveButton = benchPanel?.querySelector("[data-maint-json-save]");
+    let jsonEditor = null;
+    let jsonEditorFilename = "";
+
+    const setJsonStatus = (message, type = "") => {
+        if (!jsonStatusEl) return;
+        jsonStatusEl.textContent = message || "";
+        jsonStatusEl.classList.toggle("is-error", type === "error");
+        jsonStatusEl.classList.toggle("is-success", type === "success");
+    };
+
+    const closeJsonEditor = () => {
+        if (jsonEditor && typeof jsonEditor.destroy === "function") {
+            jsonEditor.destroy();
+        }
+        jsonEditor = null;
+        jsonEditorFilename = "";
+        if (jsonFilenameEl) jsonFilenameEl.textContent = "Select a benchmark file";
+        setJsonStatus("");
+        if (jsonEditorPanel) jsonEditorPanel.hidden = true;
+        benchLayout?.classList.remove("is-editor-open");
+    };
+
+    const openJsonEditor = async (filename) => {
+        const loadUrl = benchPanel?.getAttribute("data-maint-bench-load-json-url");
+        if (!loadUrl || !filename || !jsonEditorPanel || !jsonEditorTree) return;
+        setJsonStatus("Loading " + filename + "...");
+        jsonEditorPanel.hidden = false;
+        benchLayout?.classList.add("is-editor-open");
+        if (jsonFilenameEl) jsonFilenameEl.textContent = filename;
+        try {
+            const response = await fetch(loadUrl + "?filename=" + encodeURIComponent(filename), {
+                headers: { "Accept": "application/json" },
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(result.error || "Could not load benchmark JSON.");
+
+            if (jsonEditor && typeof jsonEditor.destroy === "function") {
+                jsonEditor.destroy();
+            }
+            jsonEditor = null;
+            jsonEditorFilename = String(result.filename || filename);
+
+            if (typeof JSONEditor === "undefined") {
+                throw new Error("JSON editor library is not loaded.");
+            }
+
+            const options = {
+                mode: "tree",
+                modes: ["tree", "view"],
+                mainMenuBar: false,
+                navigationBar: true,
+                statusBar: true,
+                enableSort: false,
+                enableTransform: false,
+                onEditable(node) {
+                    if (!node) return false;
+                    if (node.path && node.path.length === 0) return false;
+                    return { field: false, value: true };
+                },
+                onCreateMenu() {
+                    return [];
+                }
+            };
+            jsonEditor = new JSONEditor(jsonEditorTree, options, result.content);
+            setJsonStatus("Loaded. Edit values only, then save.", "success");
+        } catch (error) {
+            setJsonStatus(error.message || "Could not load benchmark JSON.", "error");
+        }
+    };
+
+    jsonSaveButton?.addEventListener("click", async () => {
+        const saveUrl = benchPanel?.getAttribute("data-maint-bench-save-json-url");
+        if (!saveUrl || !jsonEditor || !jsonEditorFilename) return;
+        setJsonStatus("Saving...");
+        jsonSaveButton.disabled = true;
+        try {
+            const content = jsonEditor.get();
+            const result = await postMaintJson(saveUrl, { filename: jsonEditorFilename, content: content });
+            setJsonStatus("Saved " + (result.filename || jsonEditorFilename) + ".", "success");
+        } catch (error) {
+            setJsonStatus(error.message || "Could not save benchmark JSON.", "error");
+        } finally {
+            jsonSaveButton.disabled = false;
+        }
+    });
+
+    benchPanel?.querySelectorAll("[data-maint-bench-edit]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const filename = button.getAttribute("data-filename") || "";
+            if (!filename) return;
+            void openJsonEditor(filename);
+        });
+    });
+
+    benchPanel?.querySelectorAll("[data-maint-json-close]").forEach((button) => {
+        button.addEventListener("click", closeJsonEditor);
+    });
+
     const postMaintJson = async (url, payload) => {
         const response = await fetch(url, {
             method: "POST",
