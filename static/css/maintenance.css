@@ -890,12 +890,11 @@
     display: inline-grid;
     gap: 0.35rem;
     min-width: min(520px, 100%);
-    max-width: 100%;
     vertical-align: top;
 }
 
 .maint-json-inline-input {
-    width: min(860px, 100%);
+    width: 600px;
     min-height: 4.5rem;
     padding: 8px;
     border: 1px solid #bfcac4;
@@ -906,6 +905,7 @@
     resize: vertical;
     white-space: pre;
     overflow-x: auto;
+    box-sizing: border-box;
 }
 
 .maint-json-inline-actions {
