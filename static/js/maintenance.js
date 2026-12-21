@@ -88,16 +88,21 @@
         let hideTimer = 0;
         const open = () => {
             window.clearTimeout(hideTimer);
+            info.classList.remove("is-tooltip-suppressed");
             placeTooltip(info);
             info.classList.add("is-open");
         };
         const close = () => {
             window.clearTimeout(hideTimer);
-            hideTimer = window.setTimeout(() => info.classList.remove("is-open"), 300);
+            hideTimer = window.setTimeout(() => {
+                info.classList.remove("is-open");
+                info.classList.remove("is-tooltip-suppressed");
+            }, 300);
         };
         const cancelClose = () => window.clearTimeout(hideTimer);
 
         info.addEventListener("click", (event) => {
+            if (info.hasAttribute("data-maint-lora-open")) return;
             event.preventDefault();
             event.stopPropagation();
         });
@@ -335,6 +340,241 @@
                 button.disabled = false;
             }
         });
+    });
+
+    const loraModal = document.querySelector("[data-maint-lora-modal]");
+    const loraModelNameEl = document.querySelector("[data-maint-lora-model-name]");
+    const loraStatusEl = document.querySelector("[data-maint-lora-status]");
+    const loraStatusTextEl = document.querySelector("[data-maint-lora-status-text]");
+    const loraListEl = document.querySelector("[data-maint-lora-list]");
+    const loraSaveButton = document.querySelector("[data-maint-lora-save]");
+    const loraReloadButton = document.querySelector("[data-maint-lora-reload]");
+    let activeLoraModel = "";
+    let activeLoraButton = null;
+
+    const setLoraStatus = (message, { loading = false, error = false } = {}) => {
+        if (!loraStatusEl) return;
+        loraStatusEl.hidden = false;
+        loraStatusEl.classList.toggle("is-error", Boolean(error));
+        const spinner = loraStatusEl.querySelector(".chat-spinner");
+        if (spinner) spinner.hidden = !loading;
+        if (loraStatusTextEl) loraStatusTextEl.textContent = message;
+        if (!loading && loraSaveButton) loraSaveButton.hidden = true;
+    };
+
+    const clearLoraStatus = () => {
+        if (!loraStatusEl) return;
+        loraStatusEl.hidden = true;
+        loraStatusEl.classList.toggle("is-error", false);
+        const spinner = loraStatusEl.querySelector(".chat-spinner");
+        if (spinner) spinner.hidden = true;
+        if (loraStatusTextEl) loraStatusTextEl.textContent = "";
+    };
+
+    const setLoraSaveVisible = (visible) => {
+        if (loraSaveButton) loraSaveButton.hidden = !visible;
+    };
+
+    const renderLoraRows = (adapters) => {
+        if (!loraListEl) return;
+        loraListEl.replaceChildren();
+        adapters.forEach((adapter, index) => {
+            const rawPath = String(adapter.path || adapter.name || adapter.id || "").trim();
+            const baseName = String(adapter.name || "").trim() || (rawPath ? rawPath.split(/[\\/]/).pop() : ("LoRA " + (index + 1)));
+            const enabled = Boolean(adapter.enabled);
+            const parsedScale = Number(adapter.scale);
+            const scaleValue = Number.isFinite(parsedScale) ? parsedScale : (enabled ? 1 : 0);
+
+            const row = document.createElement("div");
+            row.className = "chat-lora-row";
+            row.dataset.loraPath = rawPath;
+            row.dataset.loraName = baseName;
+
+            const nameWrap = document.createElement("div");
+            nameWrap.className = "chat-lora-name";
+            nameWrap.textContent = baseName;
+            if (rawPath && rawPath !== baseName) {
+                const pathEl = document.createElement("span");
+                pathEl.className = "chat-lora-name-path";
+                pathEl.textContent = rawPath;
+                nameWrap.appendChild(pathEl);
+            }
+
+            const controls = document.createElement("div");
+            controls.className = "chat-lora-controls";
+
+            const scaleField = document.createElement("label");
+            scaleField.className = "chat-lora-scale-field";
+            const scaleLabel = document.createElement("span");
+            scaleLabel.className = "chat-lora-scale-label";
+            scaleLabel.textContent = "scale";
+            const scaleInput = document.createElement("input");
+            scaleInput.type = "number";
+            scaleInput.className = "chat-lora-scale-input";
+            scaleInput.min = "0";
+            scaleInput.step = "0.1";
+            scaleInput.value = enabled ? String(scaleValue) : "0";
+            scaleInput.disabled = !enabled;
+            scaleInput.inputMode = "decimal";
+            scaleInput.dataset.chatLoraScale = String(index);
+            scaleInput.setAttribute("aria-label", "Scale for " + baseName);
+            scaleField.append(scaleLabel, scaleInput);
+
+            const switchLabel = document.createElement("label");
+            switchLabel.className = "chat-control-stack chat-search-switch-stack chat-lora-switch";
+
+            const switchBtn = document.createElement("button");
+            switchBtn.type = "button";
+            switchBtn.className = "chat-save-original-switch chat-search-switch";
+            switchBtn.dataset.chatLoraToggle = String(index);
+            switchBtn.setAttribute("role", "switch");
+            switchBtn.setAttribute("aria-checked", enabled ? "true" : "false");
+            switchBtn.setAttribute("aria-label", "LoRA On/Off " + baseName);
+            switchBtn.title = "Toggle " + baseName;
+            switchBtn.innerHTML = '<span class="chat-save-original-track" aria-hidden="true"><span class="chat-save-original-knob"></span></span>';
+            switchBtn.addEventListener("click", () => {
+                const nextOn = switchBtn.getAttribute("aria-checked") !== "true";
+                switchBtn.setAttribute("aria-checked", nextOn ? "true" : "false");
+                scaleInput.disabled = !nextOn;
+                scaleInput.value = nextOn ? "1" : "0";
+            });
+
+            switchLabel.appendChild(switchBtn);
+            controls.append(scaleField, switchLabel);
+            row.append(nameWrap, controls);
+            loraListEl.appendChild(row);
+        });
+    };
+
+    const collectLoraSettings = () => {
+        if (!loraListEl) return [];
+        return Array.from(loraListEl.querySelectorAll(".chat-lora-row")).map((row) => {
+            const switchBtn = row.querySelector("[data-chat-lora-toggle]");
+            const scaleInput = row.querySelector("[data-chat-lora-scale]");
+            const enabled = switchBtn?.getAttribute("aria-checked") === "true";
+            const scale = Number(scaleInput?.value ?? 0);
+            return {
+                name: String(row.dataset.loraName || "").trim(),
+                path: String(row.dataset.loraPath || "").trim(),
+                enabled,
+                scale: Number.isFinite(scale) ? scale : (enabled ? 1 : 0),
+            };
+        });
+    };
+
+    const updateLoraTooltip = (button, modelName, loras) => {
+        if (!button) return;
+        const tooltip = button.querySelector(".maint-info-tooltip");
+        if (!tooltip) return;
+        const items = Array.isArray(loras) ? loras : [];
+        const lines = ["[LoRA setup]", "Model = " + modelName, "", "[Adapters]"];
+        items.forEach((item) => {
+            const rawName = String(item?.name || item?.path || "").trim();
+            const name = rawName ? rawName.split(/[\\/]/).pop() : "LoRA";
+            const scale = Number(item?.scale);
+            const safeScale = Number.isFinite(scale) ? Math.round(scale * 10) / 10 : 0;
+            const state = item?.enabled ? "enabled" : "disabled";
+            lines.push(name + " = scale " + safeScale + " (" + state + ")");
+        });
+        if (!items.length) lines.push("No saved LoRA data");
+        tooltip.textContent = lines.join("\n");
+        formatPresetTooltip(tooltip);
+    };
+
+    const loadLoraAdapters = async ({ reload = false } = {}) => {
+        if (!loraModal) return;
+        const modelId = activeLoraModel;
+        if (loraModelNameEl) loraModelNameEl.textContent = modelId || "selected model";
+        if (loraListEl) loraListEl.replaceChildren();
+        setLoraSaveVisible(false);
+        clearLoraStatus();
+        if (!modelId) {
+            setLoraStatus("No LoRA detected for selected model.", { error: false });
+            return;
+        }
+        setLoraStatus(reload ? "Reloading LoRA adapters…" : "Checking LoRA adapters…", { loading: true });
+        try {
+            const params = new URLSearchParams({ model: modelId });
+            if (reload) params.set("reload", "1");
+            const response = await fetch("/chat/lora_adapters?" + params.toString(), {
+                headers: { Accept: "application/json" },
+            });
+            const result = await response.json().catch(() => ({}));
+            const adapters = Array.isArray(result?.loras) ? result.loras : [];
+            if (!result?.detected || !adapters.length) {
+                if (result?.error) {
+                    setLoraStatus(String(result.error), { error: true });
+                } else {
+                    setLoraStatus("No LoRA detected for " + modelId + " model.", { error: false });
+                }
+                return;
+            }
+            renderLoraRows(adapters);
+            clearLoraStatus();
+            setLoraSaveVisible(true);
+        } catch (error) {
+            setLoraStatus("Could not load LoRA adapters. " + (error?.message || "Request failed."), { error: true });
+        }
+    };
+
+    const openLoraModal = (modelName, button) => {
+        if (!loraModal) return;
+        activeLoraModel = String(modelName || "").trim();
+        activeLoraButton = button || null;
+        loraModal.hidden = false;
+        void loadLoraAdapters({ reload: false });
+    };
+
+    const closeLoraModal = () => {
+        if (loraModal) loraModal.hidden = true;
+    };
+
+    const saveLoraSettings = async () => {
+        const modelId = activeLoraModel;
+        if (!modelId) {
+            setLoraStatus("No active model is selected.", { error: true });
+            return;
+        }
+        const loras = collectLoraSettings();
+        setLoraStatus("Saving LoRA settings…", { loading: true });
+        try {
+            const response = await fetch("/chat/lora_adapters/save", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify({ model: modelId, loras }),
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(result?.error || "Request failed (" + response.status + ")");
+            }
+            const savedLoras = Array.isArray(result?.loras) ? result.loras : loras;
+            updateLoraTooltip(activeLoraButton, modelId, savedLoras);
+            clearLoraStatus();
+            setLoraSaveVisible(true);
+            closeLoraModal();
+        } catch (error) {
+            setLoraStatus("Could not save LoRA settings. " + (error?.message || "Request failed."), { error: true });
+            setLoraSaveVisible(true);
+        }
+    };
+
+    document.querySelectorAll("[data-maint-lora-open]").forEach((button) => {
+        button.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            button.classList.remove("is-open");
+            button.classList.add("is-tooltip-suppressed");
+            button.blur();
+            const modelName = button.getAttribute("data-model-name") || "";
+            if (!modelName) return;
+            openLoraModal(modelName, button);
+        });
+    });
+    loraReloadButton?.addEventListener("click", () => { void loadLoraAdapters({ reload: true }); });
+    loraSaveButton?.addEventListener("click", () => { void saveLoraSettings(); });
+    document.querySelectorAll("[data-maint-lora-close]").forEach((btn) => btn.addEventListener("click", closeLoraModal));
+    loraModal?.addEventListener("click", (event) => {
+        if (event.target === loraModal) closeLoraModal();
     });
 
     const deleteUrl = document.querySelector("[data-maint-delete-url]")?.getAttribute("data-maint-delete-url");

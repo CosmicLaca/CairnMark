@@ -435,6 +435,36 @@
     object-fit: contain;
 }
 
+.maint-lora-badge--button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+}
+
+.maint-lora-badge--button:hover img,
+.maint-lora-badge--button:focus-visible img {
+    filter: brightness(1.08);
+}
+
+.maint-lora-badge--button:focus-visible {
+    outline: 2px solid rgba(59, 29, 107, 0.35);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.maint-lora-badge--button:hover .maint-info-tooltip,
+.maint-lora-badge--button:focus .maint-info-tooltip,
+.maint-lora-badge--button:focus-within .maint-info-tooltip,
+.maint-lora-badge--button.is-open .maint-info-tooltip {
+    display: block;
+}
+
+.maint-lora-badge--button.is-tooltip-suppressed .maint-info-tooltip {
+    display: none !important;
+}
+
 .maint-state--yes {
     color: #1f7a45;
     background: rgba(31, 122, 69, 0.1);

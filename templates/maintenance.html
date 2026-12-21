@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 
 {% block styles %}
+  {{ themed_stylesheet('workspace-components.css') }}
+  {{ themed_stylesheet('chat.css') }}
+  {{ themed_stylesheet('lora-modal.css') }}
   {{ themed_stylesheet('maintenance.css') }}
 {% endblock %}
 
@@ -220,9 +223,24 @@
                       </td>
                       <td class="maint-col-feature">
                         {% if profile.lora %}
-                        <span class="maint-lora-badge" title="LoRA data saved" aria-label="LoRA data saved">
+                        <button
+                          type="button"
+                          class="maint-lora-badge maint-lora-badge--button"
+                          aria-label="LoRA setup for {{ group.model_name }}"
+                          data-maint-preset-info
+                          data-maint-lora-open
+                          data-provider="{{ group.provider }}"
+                          data-model-name="{{ group.model_name }}"
+                        >
                           <img src="{{ url_for('static', filename='icons/lora.svg') }}" alt="" draggable="false">
-                        </span>
+                          <span class="maint-info-tooltip" role="tooltip">[LoRA setup]
+Model = {{ group.model_name }}
+
+[Adapters]
+{% for lora in group.loras -%}
+{{ lora.name or lora.path }} = scale {{ lora.scale }} ({{ 'enabled' if lora.enabled else 'disabled' }})
+{% endfor -%}</span>
+                        </button>
                         {% else %}
                         <span class="maint-row-muted" aria-label="No LoRA data">—</span>
                         {% endif %}
@@ -277,6 +295,47 @@
     <p class="maint-empty">No saved preset profiles found.</p>
   {% endif %}
 </section>
+
+<div class="modal chat-tag-modal" id="maint-lora-modal" data-maint-lora-modal hidden aria-modal="true" role="dialog" aria-labelledby="maint-lora-title">
+  <div class="modal-content chat-tag-modal-content">
+    <header class="modal-header chat-tag-modal-header">
+      <div class="chat-tag-modal-title-wrap">
+        <span class="modal-eyebrow">Model adapters</span>
+        <h2 id="maint-lora-title">LoRA setup for <span data-maint-lora-model-name>selected model</span></h2>
+        <p class="chat-tag-modal-subtitle">Inspect and toggle LoRA adapters loaded for the active model.</p>
+      </div>
+      <button type="button" class="close-modal-button" data-maint-lora-close>&times;</button>
+    </header>
+
+    <div class="modal-body chat-tag-modal-body">
+      <section class="chat-tag-card">
+        <div class="chat-tag-card-header">
+          <div>
+            <h3 class="chat-tag-card-title">Found LoRAs</h3>
+            <p class="chat-tag-card-desc">Adapters detected for the selected model.</p>
+          </div>
+          <div class="chat-lora-switch-header">
+            <span class="chat-tag-row-label">On/Off</span>
+          </div>
+        </div>
+
+        <div class="chat-tag-card-body">
+          <div class="chat-lora-status" data-maint-lora-status>
+            <span class="chat-spinner" aria-hidden="true" hidden></span>
+            <span data-maint-lora-status-text>Loading LoRA adapters…</span>
+          </div>
+          <div class="chat-lora-list" data-maint-lora-list></div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="modal-cancel-button chat-lora-reload-button" data-maint-lora-reload>Reload LoRA list</button>
+      <button type="button" class="modal-cancel-button" data-maint-lora-close>Close</button>
+      <button type="button" class="modal-save-button" data-maint-lora-save hidden>Save LoRA setting</button>
+    </footer>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}

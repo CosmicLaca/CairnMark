@@ -326,7 +326,9 @@ class MaintenanceController:
                 max_n_ctx = int(max_n_ctx)
                 if max_n_ctx <= 0:
                     max_n_ctx = None
-            has_lora = bool(ModelProviderService._normalize_saved_loras(lora_all.get(model_name)))
+            loras = ModelProviderService._normalize_saved_loras(lora_all.get(model_name))
+            has_lora = bool(loras)
+            group["loras"] = loras
             for profile_key, profile in profiles.items():
                 if not isinstance(profile, dict):
                     continue
