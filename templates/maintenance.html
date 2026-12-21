@@ -222,11 +222,12 @@
                         {% endif %}
                       </td>
                       <td class="maint-col-feature">
-                        {% if profile.lora %}
+                        {% if profile.lora and profile.active %}
                         <button
                           type="button"
                           class="maint-lora-badge maint-lora-badge--button"
                           aria-label="LoRA setup for {{ group.model_name }}"
+                          title="Open LoRA setup"
                           data-maint-preset-info
                           data-maint-lora-open
                           data-provider="{{ group.provider }}"
@@ -241,6 +242,22 @@ Model = {{ group.model_name }}
 {{ lora.name or lora.path }} = scale {{ lora.scale }} ({{ 'enabled' if lora.enabled else 'disabled' }})
 {% endfor -%}</span>
                         </button>
+                        {% elif profile.lora %}
+                        <span
+                          class="maint-lora-badge maint-lora-badge--readonly"
+                          aria-label="Saved LoRA setup for {{ group.model_name }}"
+                          tabindex="0"
+                          data-maint-preset-info
+                        >
+                          <img src="{{ url_for('static', filename='icons/lora.svg') }}" alt="" draggable="false">
+                          <span class="maint-info-tooltip" role="tooltip">[LoRA setup]
+Model = {{ group.model_name }}
+
+[Adapters]
+{% for lora in group.loras -%}
+{{ lora.name or lora.path }} = scale {{ lora.scale }} ({{ 'enabled' if lora.enabled else 'disabled' }})
+{% endfor -%}</span>
+                        </span>
                         {% else %}
                         <span class="maint-row-muted" aria-label="No LoRA data">—</span>
                         {% endif %}

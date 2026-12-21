@@ -443,6 +443,11 @@
     position: relative;
 }
 
+.maint-lora-badge--readonly {
+    position: relative;
+    cursor: help;
+}
+
 .maint-lora-badge--button:hover img,
 .maint-lora-badge--button:focus-visible img {
     filter: brightness(1.08);
@@ -457,7 +462,11 @@
 .maint-lora-badge--button:hover .maint-info-tooltip,
 .maint-lora-badge--button:focus .maint-info-tooltip,
 .maint-lora-badge--button:focus-within .maint-info-tooltip,
-.maint-lora-badge--button.is-open .maint-info-tooltip {
+.maint-lora-badge--button.is-open .maint-info-tooltip,
+.maint-lora-badge--readonly:hover .maint-info-tooltip,
+.maint-lora-badge--readonly:focus .maint-info-tooltip,
+.maint-lora-badge--readonly:focus-within .maint-info-tooltip,
+.maint-lora-badge--readonly.is-open .maint-info-tooltip {
     display: block;
 }
 
