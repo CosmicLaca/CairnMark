@@ -1,9 +1,212 @@
 """Page context for the developer maintenance workspace."""
 
+import ctypes
+import json
+import os
+import platform
+import shutil
+import subprocess
+from functools import lru_cache
+
 from flask import current_app, jsonify, request
 
 from models.parameter_storage import MODEL_PARAMETERS
 from services.model_providers import ModelProviderService
+
+
+def _windows_powershell():
+    """Return a PowerShell executable path when available."""
+    for name in ("powershell.exe", "pwsh.exe", "pwsh"):
+        found = shutil.which(name)
+        if found:
+            return found
+    fixed = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
+    if os.path.exists(fixed):
+        return fixed
+    return None
+
+
+def _run_powershell_json(script, timeout=10):
+    """Run a PowerShell script and parse JSON output."""
+    executable = _windows_powershell()
+    if not executable:
+        return None
+    try:
+        result = subprocess.run(
+            [executable, "-NoProfile", "-Command", script],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except Exception:
+        return None
+    if result.returncode != 0:
+        return None
+    text = (result.stdout or "").strip()
+    if not text:
+        return None
+    try:
+        return json.loads(text)
+    except Exception:
+        return None
+
+
+@lru_cache(maxsize=1)
+def _windows_system_snapshot():
+    """Return static Windows system details from PowerShell/CIM/registry."""
+    if platform.system() != "Windows":
+        return {}
+    script = r"""
+$cpu = Get-CimInstance Win32_Processor | Select-Object -First 1 Name,Manufacturer
+$os = Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version
+$gpu = Get-ChildItem 'HKLM:\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue |
+  ForEach-Object {
+    $p = Get-ItemProperty $_.PsPath -ErrorAction SilentlyContinue
+    if ($p.DriverDesc) {
+      [pscustomobject]@{
+        Name=$p.DriverDesc
+        DriverVersion=$p.DriverVersion
+        VRAM=$p.'HardwareInformation.qwMemorySize'
+      }
+    }
+  }
+[pscustomobject]@{ os=$os; cpu=$cpu; gpu=@($gpu) } | ConvertTo-Json -Depth 4
+"""
+    data = _run_powershell_json(script)
+    return data if isinstance(data, dict) else {}
+
+
+def _os_name():
+    """Return OS name with version."""
+    snapshot = _windows_system_snapshot()
+    os_info = snapshot.get("os") if isinstance(snapshot, dict) else None
+    if isinstance(os_info, dict):
+        caption = str(os_info.get("Caption") or "").strip()
+        version = str(os_info.get("Version") or "").strip()
+        if caption and version and version not in caption:
+            return f"{caption} ({version})"
+        if caption:
+            return caption
+    system = platform.system() or "Unknown OS"
+    release = platform.release() or ""
+    version = platform.version() or ""
+    parts = [system]
+    if release:
+        parts.append(release)
+    if version and version != release:
+        parts.append(f"({version})")
+    return " ".join(parts).strip()
+
+
+def _cpu_name():
+    """Return CPU manufacturer and type."""
+    snapshot = _windows_system_snapshot()
+    cpu = snapshot.get("cpu") if isinstance(snapshot, dict) else None
+    if isinstance(cpu, dict):
+        manufacturer = str(cpu.get("Manufacturer") or "").strip()
+        name = str(cpu.get("Name") or "").strip()
+        friendly = {"GenuineIntel": "Intel", "AuthenticAMD": "AMD"}.get(manufacturer, manufacturer)
+        if name:
+            if friendly and friendly.lower() not in name.lower():
+                return f"{friendly} {name}".strip()
+            return name
+        if friendly:
+            return friendly
+    name = platform.processor() or platform.machine() or ""
+    return name.strip() or "CPU unavailable"
+
+
+def _ram_gb():
+    """Return total physical RAM in GB."""
+    total = None
+    if platform.system() == "Windows":
+        try:
+            class MemoryStatus(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            status = MemoryStatus()
+            status.dwLength = ctypes.sizeof(MemoryStatus)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                total = int(status.ullTotalPhys)
+        except Exception:
+            total = None
+    if total is None:
+        try:
+            page_size = os.sysconf("SC_PAGE_SIZE")
+            phys_pages = os.sysconf("SC_PHYS_PAGES")
+            if isinstance(page_size, int) and isinstance(phys_pages, int):
+                total = page_size * phys_pages
+        except Exception:
+            total = None
+    if not total:
+        return "RAM unavailable"
+    gib = total / (1024 ** 3)
+    # Show a clean value (e.g. 32 GB, 31.8 GB).
+    if abs(gib - round(gib)) < 0.05:
+        value = f"{int(round(gib))}"
+    else:
+        value = f"{gib:.1f}".rstrip("0").rstrip(".")
+    return f"{value} GB"
+
+
+def _gpu_info():
+    """Return the primary GPU name, driver version, and VRAM."""
+    snapshot = _windows_system_snapshot()
+    gpus = snapshot.get("gpu") if isinstance(snapshot, dict) else None
+    items = []
+    if isinstance(gpus, dict):
+        gpus = [gpus]
+    if isinstance(gpus, list):
+        for gpu in gpus:
+            if not isinstance(gpu, dict):
+                continue
+            name = str(gpu.get("Name") or "").strip()
+            driver = str(gpu.get("DriverVersion") or "").strip()
+            vram = gpu.get("VRAM")
+            vram_bytes = None
+            if isinstance(vram, (int, float)) and vram > 0:
+                vram_bytes = int(vram)
+            if name or driver or vram_bytes:
+                items.append({"name": name, "driver": driver, "vram_bytes": vram_bytes})
+    if items:
+        # Prefer discrete GPU with real VRAM, then largest VRAM.
+        items.sort(key=lambda item: (1 if item["vram_bytes"] else 0, item["vram_bytes"] or 0), reverse=True)
+        gpu = items[0]
+        name = gpu["name"] or "GPU unavailable"
+        driver = f"(driver {gpu['driver']})" if gpu["driver"] else ""
+        vram = ""
+        if gpu["vram_bytes"]:
+            gb = gpu["vram_bytes"] / (1024 ** 3)
+            if abs(gb - round(gb)) < 0.05:
+                vram = f"{int(round(gb))} GB"
+            else:
+                vram = f"{gb:.1f}".rstrip("0").rstrip(".") + " GB"
+        return name, driver, vram
+    return "GPU unavailable", "", ""
+
+
+@lru_cache(maxsize=1)
+def system_info_line():
+    """Return a static one-line summary of the host computer."""
+    return " | ".join([_os_name(), _cpu_name(), _ram_gb(), *(_gpu_display_parts())])
+
+
+def _gpu_display_parts():
+    """Return GPU and VRAM display fields."""
+    name, driver, vram = _gpu_info()
+    gpu_part = " ".join(part for part in (name, driver) if part).strip() or "GPU unavailable"
+    return [gpu_part, vram or "VRAM unavailable"]
 
 
 class MaintenanceController:
@@ -17,6 +220,7 @@ class MaintenanceController:
         model_groups = self._model_groups()
         self._mark_active_llama_profiles(model_groups)
         return {
+            "system_info": system_info_line(),
             "model_families": self._family_groups(model_groups),
             "model_group_count": len(model_groups),
         }

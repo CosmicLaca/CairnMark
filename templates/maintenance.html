@@ -13,6 +13,13 @@
 
 {% block content %}
 
+<section class="content maint-system-info" aria-label="System information">
+  <div class="maint-system-info-header">
+    <span class="panel-kicker">System</span>
+  </div>
+  <p class="maint-system-info-line" title="{{ system_info }}">{{ system_info }}</p>
+</section>
+
 <section class="content maint-panel" data-maint-delete-url="{{ url_for('maintenance_delete_preset_profile') }}" data-maint-refresh-url="{{ url_for('maintenance_refresh_preset_profile') }}">
   <div class="maint-panel-header">
     <div>
