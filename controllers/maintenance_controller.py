@@ -10,8 +10,9 @@ from functools import lru_cache
 
 from flask import current_app, jsonify, request
 
+from models.benchmark_metadata import BENCHMARK_METADATA
 from models.parameter_storage import LORA_SETTINGS, MODEL_PARAMETERS
-from services.benchmark_documents import BenchmarkRepository, benchmark_progress_state
+from services.benchmark_documents import BenchmarkRepository, benchmark_progress_state, summarize_benchmark_topics
 from services.model_providers import ModelProviderService
 
 
@@ -293,14 +294,23 @@ class MaintenanceController:
     def _benchmark_groups(self):
         """Group benchmark files by progress state for maintenance."""
         repository = BenchmarkRepository()
+        filenames = repository.list_files()
+        metadata = BENCHMARK_METADATA.for_files(filenames)
         groups = {"created": [], "answered": [], "scored": []}
-        for filename in repository.list_files():
+        for filename in filenames:
             try:
                 content = repository.load(filename)
             except Exception:
                 continue
             state = benchmark_progress_state(content)
-            groups.setdefault(state, []).append({"name": filename})
+            summary = summarize_benchmark_topics(content)
+            file_metadata = metadata.get(filename)
+            groups.setdefault(state, []).append({
+                "name": filename,
+                "metadata": file_metadata,
+                "topics": summary.get("topics", []),
+                "item_count": summary.get("total", 0),
+            })
         return [
             {"name": "Created", "key": "created", "files": groups.get("created", [])},
             {"name": "Answered", "key": "answered", "files": groups.get("answered", [])},

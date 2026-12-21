@@ -388,14 +388,15 @@ Model = {{ group.model_name }}
       <div class="maint-family-body">
           <ol class="benchmark-file-list" aria-label="{{ group.name }} benchmark files"{% if not group.files %} hidden{% endif %}>
             {% for file in group.files %}
+            {% set group_index = loop.index %}
             <li data-maint-benchmark-row data-filename="{{ file.name }}" data-state="{{ group.key }}">
               <div class="benchmark-file-shell">
-                <span class="benchmark-file-link">
+                <span class="benchmark-file-link{% if file.metadata %} has-metadata{% endif %}"{% if file.metadata %} aria-describedby="maint-file-details-{{ group.key }}-{{ group_index }}"{% endif %}>
                   <span class="benchmark-file-index" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
                   <span class="benchmark-file-icon" aria-hidden="true">{ }</span>
                   <span class="benchmark-file-copy">
                     <strong>{{ file.name }}</strong>
-                    <small>JSON benchmark file</small>
+                    <small>{{ file.metadata.model_name if file.metadata and file.metadata.model_name else "Creator model not recorded" }}</small>
                   </span>
                   <span class="benchmark-file-type">JSON</span>
                 </span>
@@ -436,6 +437,20 @@ Model = {{ group.model_name }}
                   </button>
                 </div>
               </div>
+              {% if file.metadata %}
+              <aside class="benchmark-card-tooltip" id="maint-file-details-{{ group.key }}-{{ group_index }}" role="tooltip">
+                <span class="tooltip-kicker">Saved field notes</span>
+                <dl>
+                  <div><dt>Category</dt><dd>{{ file.metadata.category }}</dd></div>
+                  <div><dt>Difficulty</dt><dd>{{ file.metadata.difficulty }}</dd></div>
+                  {% for topic in file.topics %}
+                    <div><dt>{{ topic.name }}</dt><dd>{{ topic.count }}</dd></div>
+                  {% endfor %}
+                  <div class="benchmark-tooltip-total"><dt>Total benchmark data</dt><dd>{{ file.item_count }}</dd></div>
+                </dl>
+                <p>{{ file.metadata.notes or "No notes saved for this benchmark." }}</p>
+              </aside>
+              {% endif %}
             </li>
             {% endfor %}
           </ol>
