@@ -615,6 +615,7 @@
     const jsonSaveButton = benchPanel?.querySelector("[data-maint-json-save]");
     let jsonEditor = null;
     let jsonEditorFilename = "";
+    let jsonEditorOriginal = null;
 
     const setJsonStatus = (message, type = "") => {
         if (!jsonStatusEl) return;
@@ -648,10 +649,171 @@
         }
         jsonEditor = null;
         jsonEditorFilename = "";
+        jsonEditorOriginal = null;
         if (jsonFilenameEl) jsonFilenameEl.textContent = "Select a benchmark file";
         setJsonStatus("");
         if (jsonEditorPanel) jsonEditorPanel.hidden = true;
         benchLayout?.classList.remove("is-editor-open");
+    };
+
+    const getAtPath = (doc, path) => {
+        let cur = doc;
+        for (const key of (path || [])) {
+            if (cur == null) return undefined;
+            cur = cur[key];
+        }
+        return cur;
+    };
+
+    const setAtPath = (doc, path, value) => {
+        if (!path || !path.length) return value;
+        let cur = doc;
+        for (let i = 0; i < path.length - 1; i += 1) cur = cur[path[i]];
+        cur[path[path.length - 1]] = value;
+        return doc;
+    };
+
+    const parseEditedValue = (text, originalValue) => {
+        const trimmed = String(text ?? "").trim();
+        if (trimmed === "null") return null;
+        if (trimmed === "true") return true;
+        if (trimmed === "false") return false;
+        if (trimmed !== "" && !Number.isNaN(Number(trimmed)) && /^-?\d+(\.\d+)?$/.test(trimmed)) {
+            return Number(trimmed);
+        }
+        // Keep as string by default; allow JSON literals for objects/arrays/numbers if user typed them.
+        if ((trimmed.startsWith("{") && trimmed.endsWith("}")) || (trimmed.startsWith("[") && trimmed.endsWith("]")) || (trimmed.startsWith("\"") && trimmed.endsWith("\""))) {
+            try {
+                return JSON.parse(trimmed);
+            } catch (_error) {
+                // fall through
+            }
+        }
+        if (typeof originalValue === "string") return String(text ?? "");
+        // For non-string originals, prefer JSON parse if possible.
+        try {
+            return JSON.parse(trimmed);
+        } catch (_error) {
+            return String(text ?? "");
+        }
+    };
+
+    const valueToEditorText = (value) => {
+        if (typeof value === "string") return value;
+        if (value === null || value === undefined) return "null";
+        if (typeof value === "object") return JSON.stringify(value, null, 2);
+        return String(value);
+    };
+
+    const closeInlineEditors = () => {
+        if (!jsonEditorTree) return;
+        jsonEditorTree.querySelectorAll(".maint-json-inline-editor").forEach((el) => el.remove());
+        jsonEditorTree.querySelectorAll(".jsoneditor-value[data-maint-hidden='1']").forEach((el) => {
+            el.style.display = "";
+            delete el.dataset.maintHidden;
+        });
+        jsonEditorTree.querySelectorAll("[data-maint-json-edit-value]").forEach((el) => {
+            el.style.display = "";
+        });
+    };
+
+    const decorateEditableValues = () => {
+        if (!jsonEditorTree) return;
+        jsonEditorTree.querySelectorAll("tr").forEach((row) => {
+            const valueEl = row.querySelector(".jsoneditor-value");
+            if (!valueEl) return;
+            const isPrimitive = valueEl.classList.contains("jsoneditor-string")
+                || valueEl.classList.contains("jsoneditor-number")
+                || valueEl.classList.contains("jsoneditor-boolean")
+                || valueEl.classList.contains("jsoneditor-null");
+            const valueTd = valueEl.closest("td");
+            if (!isPrimitive || !valueTd) return;
+            if (valueTd.querySelector("[data-maint-json-edit-value]")) return;
+            if (valueTd.querySelector(".maint-json-inline-editor")) return;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "maint-json-edit-btn";
+            btn.setAttribute("data-maint-json-edit-value", "1");
+            btn.title = "Edit value";
+            btn.setAttribute("aria-label", "Edit value");
+            btn.textContent = "✎";
+            valueTd.appendChild(btn);
+        });
+    };
+
+    const beginValueEdit = (node, btn) => {
+        if (!jsonEditor || !node || !btn) return;
+        const path = Array.isArray(node.path) ? node.path.slice() : (node.getPath ? node.getPath() : null);
+        if (!path) return;
+        const td = btn.closest("td");
+        const valueEl = td ? td.querySelector(".jsoneditor-value") : null;
+        if (!td || !valueEl) return;
+        if (td.querySelector(".maint-json-inline-editor")) return;
+
+        const doc = jsonEditor.get();
+        const currentValue = getAtPath(doc, path);
+        const originalValue = jsonEditorOriginal ? getAtPath(jsonEditorOriginal, path) : currentValue;
+
+        closeInlineEditors();
+        valueEl.style.display = "none";
+        valueEl.dataset.maintHidden = "1";
+        btn.style.display = "none";
+
+        const wrap = document.createElement("div");
+        wrap.className = "maint-json-inline-editor";
+        wrap.dataset.path = JSON.stringify(path);
+
+        const input = document.createElement("textarea");
+        input.className = "maint-json-inline-input";
+        input.value = valueToEditorText(currentValue);
+        input.rows = Math.min(10, Math.max(2, input.value.split("\n").length));
+
+        const actions = document.createElement("div");
+        actions.className = "maint-json-inline-actions";
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "maint-json-inline-btn maint-json-inline-btn--save";
+        saveBtn.setAttribute("data-maint-json-save-value", "1");
+        saveBtn.textContent = "Save";
+
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "maint-json-inline-btn maint-json-inline-btn--reset";
+        resetBtn.setAttribute("data-maint-json-reset-value", "1");
+        resetBtn.textContent = "Reset";
+
+        wrap.dataset.originalValue = JSON.stringify(originalValue);
+        actions.append(saveBtn, resetBtn);
+        wrap.append(input, actions);
+        td.appendChild(wrap);
+        input.focus();
+    };
+
+    const saveValueEdit = (btn) => {
+        const wrap = btn.closest(".maint-json-inline-editor");
+        if (!wrap || !jsonEditor) return;
+        const path = JSON.parse(wrap.dataset.path || "[]");
+        const input = wrap.querySelector(".maint-json-inline-input");
+        const doc = jsonEditor.get();
+        const originalValue = getAtPath(doc, path);
+        const newValue = parseEditedValue(input ? input.value : "", originalValue);
+        setAtPath(doc, path, newValue);
+        jsonEditor.update(doc);
+        markArrayKeys();
+        decorateEditableValues();
+        setJsonStatus("Value updated (not saved to file yet).", "success");
+    };
+
+    const resetValueEdit = (btn) => {
+        const wrap = btn.closest(".maint-json-inline-editor");
+        if (!wrap) return;
+        const input = wrap.querySelector(".maint-json-inline-input");
+        const originalValue = JSON.parse(wrap.dataset.originalValue || "null");
+        if (input) {
+            input.value = valueToEditorText(originalValue);
+            input.focus();
+        }
     };
 
     const openJsonEditor = async (filename) => {
@@ -679,26 +841,52 @@
             }
 
             const options = {
-                mode: "tree",
-                modes: ["tree", "view"],
+                mode: "view",
                 mainMenuBar: false,
                 navigationBar: true,
                 statusBar: true,
                 enableSort: false,
                 enableTransform: false,
-                onEditable(node) {
-                    if (!node) return false;
-                    if (node.path && node.path.length === 0) return false;
-                    return { field: false, value: true };
+                onEditable() {
+                    return false;
                 },
-                onCreateMenu() {
-                    return [];
+                onEvent(node, event) {
+                    if (!event || event.type !== "click") return;
+                    const editBtn = event.target.closest("[data-maint-json-edit-value]");
+                    if (editBtn) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        beginValueEdit(node, editBtn);
+                        return;
+                    }
+                    const saveBtn = event.target.closest("[data-maint-json-save-value]");
+                    if (saveBtn) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        saveValueEdit(saveBtn);
+                        return;
+                    }
+                    const resetBtn = event.target.closest("[data-maint-json-reset-value]");
+                    if (resetBtn) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        resetValueEdit(resetBtn);
+                    }
                 }
             };
+            jsonEditorOriginal = JSON.parse(JSON.stringify(result.content));
             jsonEditor = new JSONEditor(jsonEditorTree, options, result.content);
             markArrayKeys();
+            decorateEditableValues();
             if (jsonEditorObserver) jsonEditorObserver.disconnect();
-            jsonEditorObserver = new MutationObserver(() => markArrayKeys());
+            let decorateTimer = 0;
+            jsonEditorObserver = new MutationObserver(() => {
+                window.clearTimeout(decorateTimer);
+                decorateTimer = window.setTimeout(() => {
+                    markArrayKeys();
+                    decorateEditableValues();
+                }, 0);
+            });
             jsonEditorObserver.observe(jsonEditorTree, { childList: true, subtree: true });
             setJsonStatus("Loaded. Edit values only, then save.", "success");
         } catch (error) {
@@ -714,11 +902,23 @@
         try {
             const content = jsonEditor.get();
             const result = await postMaintJson(saveUrl, { filename: jsonEditorFilename, content: content });
+            jsonEditorOriginal = JSON.parse(JSON.stringify(content));
             setJsonStatus("Saved " + (result.filename || jsonEditorFilename) + ".", "success");
         } catch (error) {
             setJsonStatus(error.message || "Could not save benchmark JSON.", "error");
         } finally {
             jsonSaveButton.disabled = false;
+        }
+    });
+
+    benchPanel?.querySelector("[data-maint-json-reset]")?.addEventListener("click", () => {
+        if (!jsonEditor || jsonEditorOriginal === null) return;
+        try {
+            jsonEditor.set(JSON.parse(JSON.stringify(jsonEditorOriginal)));
+            markArrayKeys();
+            setJsonStatus("Changes reset to last loaded/saved version.", "success");
+        } catch (error) {
+            setJsonStatus("Could not reset JSON editor.", "error");
         }
     });
 
