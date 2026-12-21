@@ -623,7 +623,26 @@
         jsonStatusEl.classList.toggle("is-success", type === "success");
     };
 
+    let jsonEditorObserver = null;
+    const markArrayKeys = () => {
+        if (!jsonEditorTree) return;
+        jsonEditorTree.querySelectorAll(".jsoneditor-field").forEach((field) => {
+            const row = field.closest("tr");
+            if (!row) return;
+            const isArray = Boolean(
+                row.querySelector(".jsoneditor-value.jsoneditor-array")
+                || row.querySelector(".jsoneditor-array")
+                || row.querySelector("[title='array']")
+            );
+            field.classList.toggle("jsoneditor-highlight-array", isArray);
+        });
+    };
+
     const closeJsonEditor = () => {
+        if (jsonEditorObserver) {
+            jsonEditorObserver.disconnect();
+            jsonEditorObserver = null;
+        }
         if (jsonEditor && typeof jsonEditor.destroy === "function") {
             jsonEditor.destroy();
         }
@@ -677,6 +696,10 @@
                 }
             };
             jsonEditor = new JSONEditor(jsonEditorTree, options, result.content);
+            markArrayKeys();
+            if (jsonEditorObserver) jsonEditorObserver.disconnect();
+            jsonEditorObserver = new MutationObserver(() => markArrayKeys());
+            jsonEditorObserver.observe(jsonEditorTree, { childList: true, subtree: true });
             setJsonStatus("Loaded. Edit values only, then save.", "success");
         } catch (error) {
             setJsonStatus(error.message || "Could not load benchmark JSON.", "error");
