@@ -844,6 +844,29 @@
     height: 14px;
 }
 
+.chat-user-edit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #6f7c77;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.chat-user-edit-button:hover {
+    color: #333;
+}
+
+.chat-user-edit-button svg {
+    width: 14px;
+    height: 14px;
+}
+
 .chat-user-delete-button {
     display: inline-flex;
     align-items: center;
@@ -870,6 +893,60 @@
 .chat-user-delete-button svg {
     width: 14px;
     height: 14px;
+}
+
+.chat-request-edit-wrap {
+    display: grid;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.chat-request-edit-input {
+    width: 100%;
+    min-height: 88px;
+    padding: 10px 12px;
+    border: 1px solid rgba(37, 107, 96, 0.28);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #22302b;
+    font: inherit;
+    line-height: 1.45;
+    resize: vertical;
+}
+
+.chat-request-edit-input:focus {
+    outline: 2px solid rgba(37, 107, 96, 0.18);
+    border-color: rgba(37, 107, 96, 0.45);
+}
+
+.chat-request-edit-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chat-request-edit-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid rgba(37, 107, 96, 0.2);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.8);
+    color: #5f6f69;
+    cursor: pointer;
+}
+
+.chat-request-edit-action:hover {
+    color: #22302b;
+    border-color: rgba(37, 107, 96, 0.35);
+}
+
+.chat-request-edit-action svg {
+    width: 13px;
+    height: 13px;
 }
 
 .chat-feedback {

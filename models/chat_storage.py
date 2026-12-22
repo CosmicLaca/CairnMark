@@ -516,6 +516,52 @@ class ChatRepository:
         )
         return _rowcount > 0
 
+    def update_message_content(self, message_id, content):
+        """Update content for one message."""
+        if not self.store.path().exists() or not message_id:
+            return False
+        try:
+            message_id = int(message_id)
+        except (TypeError, ValueError):
+            return False
+        rowcount, _ = self.store.execute(
+            "UPDATE chat_messages SET content = ? WHERE id = ?",
+            (str(content), message_id),
+        )
+        return rowcount > 0
+
+    def replace_response_with_message(self, target_id, source_id):
+        """Copy assistant response data from source into target, then delete source."""
+        if not self.store.path().exists() or not target_id or not source_id:
+            return False
+        try:
+            target_id = int(target_id)
+            source_id = int(source_id)
+        except (TypeError, ValueError):
+            return False
+        if target_id == source_id:
+            return False
+        copy_columns = [
+            "content", "provider", "model_name", "response_time", "input_tokens", "output_tokens",
+            "model_context_window", "saved_system_prompt_name", "system_prompt", "preview_images",
+            "has_audio", "preview_media", "request_body", "weighted_history_used", "used_tools",
+            "webpage_previews", "webpage_preview_checked", "generated_documents", "is_error",
+            "created_at", "mtp_used", "speculative_type", "mtp_draft_tokens", "mtp_accepted_tokens",
+            "compacted",
+        ]
+        select_sql = "SELECT " + ", ".join(copy_columns) + " FROM chat_messages WHERE id = ? AND role = 'assistant'"
+        with self.store.transaction() as connection:
+            row = connection.execute(select_sql, (source_id,)).fetchone()
+            if not row:
+                return False
+            set_sql = ", ".join(f"{col} = ?" for col in copy_columns)
+            connection.execute(
+                f"UPDATE chat_messages SET {set_sql} WHERE id = ? AND role = 'assistant'",
+                (*row, target_id),
+            )
+            connection.execute("DELETE FROM chat_messages WHERE id = ? AND role = 'assistant'", (source_id,))
+        return True
+
     def delete_request(self, message_id):
         """Delete one user request and its linked assistant responses."""
         if not self.store.path().exists() or not message_id:

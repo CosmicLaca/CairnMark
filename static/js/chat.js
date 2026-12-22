@@ -128,6 +128,61 @@
                     window.alert(error.message || "Delete failed.");
                     button.disabled = false;
                 });
+        } else if (action === "edit-request") {
+            const messageEl = button.closest(".chat-message");
+            if (!messageEl || messageEl.querySelector(".chat-request-edit-wrap")) return;
+            const contentEl = messageEl.querySelector(".chat-content");
+            if (!contentEl) return;
+            const raw = contentEl.getAttribute("data-raw") || contentEl.textContent || "";
+            contentEl.hidden = true;
+            const wrap = document.createElement("div");
+            wrap.className = "chat-request-edit-wrap";
+            const ta = document.createElement("textarea");
+            ta.className = "chat-request-edit-input";
+            ta.value = raw;
+            ta.rows = Math.min(12, Math.max(3, raw.split("\n").length));
+            const actions = document.createElement("div");
+            actions.className = "chat-request-edit-actions";
+            const resendBtn = document.createElement("button");
+            resendBtn.type = "button";
+            resendBtn.className = "chat-request-edit-action";
+            resendBtn.dataset.chatMessageAction = "edit-request-resend";
+            resendBtn.title = "Resend";
+            resendBtn.setAttribute("aria-label", "Resend");
+            resendBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M22 2 11 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M22 2 15 22 11 13 2 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+            const cancelBtn = document.createElement("button");
+            cancelBtn.type = "button";
+            cancelBtn.className = "chat-request-edit-action";
+            cancelBtn.dataset.chatMessageAction = "edit-request-cancel";
+            cancelBtn.title = "Cancel";
+            cancelBtn.setAttribute("aria-label", "Cancel");
+            cancelBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+            actions.append(resendBtn, cancelBtn);
+            wrap.append(ta, actions);
+            contentEl.insertAdjacentElement("afterend", wrap);
+            ta.focus();
+            ta.setSelectionRange(ta.value.length, ta.value.length);
+        } else if (action === "edit-request-cancel") {
+            const messageEl = button.closest(".chat-message");
+            if (!messageEl) return;
+            messageEl.querySelector(".chat-request-edit-wrap")?.remove();
+            const contentEl = messageEl.querySelector(".chat-content");
+            if (contentEl) contentEl.hidden = false;
+        } else if (action === "edit-request-resend") {
+            const messageEl = button.closest(".chat-message");
+            if (!messageEl) return;
+            const wrap = messageEl.querySelector(".chat-request-edit-wrap");
+            const ta = wrap?.querySelector(".chat-request-edit-input");
+            if (!ta) return;
+            const newText = ta.value;
+            if (!newText.trim()) {
+                window.alert("Request cannot be empty.");
+                return;
+            }
+            button.disabled = true;
+            Promise.resolve(window.handleEditResendRequest?.(messageEl, newText)).finally(() => {
+                if (button.isConnected) button.disabled = false;
+            });
         }
     });
     const tokenUsageEl = document.querySelector("[data-chat-token-usage]");
@@ -3784,6 +3839,19 @@
                 "</svg>";
             topRight.appendChild(forkBtn);
 
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "chat-user-edit-button";
+            editBtn.title = "Edit request";
+            editBtn.setAttribute("aria-label", "Edit request");
+            editBtn.dataset.chatMessageAction = "edit-request";
+            editBtn.innerHTML =
+                '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">' +
+                '<path d="M12 20h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+                '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                "</svg>";
+            topRight.appendChild(editBtn);
+
             const deleteBtn = document.createElement("button");
             deleteBtn.type = "button";
             deleteBtn.className = "chat-user-delete-button";
@@ -4597,6 +4665,355 @@
         }
     };
 
+     const getActiveAssistantForUser = (userMessageEl) => {
+         let assistantEl = userMessageEl ? userMessageEl.nextElementSibling : null;
+         let tabsRoot = null;
+         if (assistantEl && assistantEl.classList && assistantEl.classList.contains("chat-response-tabs")) {
+             tabsRoot = assistantEl;
+         } else {
+             while (assistantEl && !(assistantEl.classList && assistantEl.classList.contains("chat-message--assistant"))) {
+                 assistantEl = assistantEl.nextElementSibling;
+                 if (assistantEl && assistantEl.classList && assistantEl.classList.contains("chat-message--user")) {
+                     assistantEl = null;
+                     break;
+                 }
+             }
+             if (assistantEl) tabsRoot = assistantEl.closest(".chat-response-tabs");
+         }
+         if (tabsRoot) {
+             const activePanel = tabsRoot.querySelector(".chat-response-tab-panel.is-active") || tabsRoot.querySelector(".chat-response-tab-panel");
+             return activePanel ? activePanel.querySelector(".chat-message--assistant") : null;
+         }
+         return (assistantEl && assistantEl.classList && assistantEl.classList.contains("chat-message--assistant")) ? assistantEl : null;
+     };
+
+     const replaceAssistantMessageElement = (oldEl, payload) => {
+         if (!oldEl || !payload) return null;
+         const generatedDocuments = Array.isArray(payload.generated_documents) ? payload.generated_documents : [];
+         const tempContainer = document.createElement("div");
+         const prevHistory = activeChatHistory;
+         window.setActiveChatHistory(tempContainer);
+         const newEl = appendMessage("assistant", payload.response || "", {
+             provider: payload.provider,
+             model: payload.model,
+             time: payload.time,
+             input_tokens: payload.input_tokens,
+             output_tokens: payload.output_tokens,
+             model_context_window: payload.model_context_window,
+             saved_system_prompt_name: payload.saved_system_prompt_name,
+             system_prompt: payload.system_prompt,
+             request_body: payload.request_body,
+             weighted_history_used: payload.weighted_history_used === true,
+             used_tools: payload.used_tools || [],
+             mtp_used: payload.mtp_used === true,
+             speculative_type: payload.speculative_type || "",
+             mtp_draft_tokens: payload.mtp_draft_tokens || 0,
+             mtp_accepted_tokens: payload.mtp_accepted_tokens || 0,
+             generated_documents: generatedDocuments,
+             local_attachments: payload.local_attachments || [],
+             message_id: payload.message_id,
+             parent: payload.parent || oldEl.dataset.parent || 0,
+             is_error: Boolean(payload.is_error || payload.type === "error"),
+             model_quality: payload.model_quality ?? 0,
+             created_at: payload.created_at,
+             speed_tier: payload.speed_tier,
+             average_tokens_per_second: payload.average_tokens_per_second,
+             median_ratio: payload.median_ratio,
+             responses: payload.responses,
+             quality_votes: payload.quality_votes,
+             quality_score: payload.quality_score,
+             quality_level: payload.quality_level,
+             quality_average: payload.quality_average,
+             reply_speed_tps: payload.reply_speed_tps,
+             reply_speed_ref_tps: payload.reply_speed_ref_tps,
+             reply_speed_ratio: payload.reply_speed_ratio,
+             reply_speed_basis: payload.reply_speed_basis,
+             reply_speed_cold_start: payload.reply_speed_cold_start,
+             reply_speed_tier: payload.reply_speed_tier,
+             reply_speed_fill: payload.reply_speed_fill,
+             reply_speed_tooltip: payload.reply_speed_tooltip,
+             tag_status: payload.tag_status,
+             feedback: payload.feedback ?? oldEl.dataset.feedback ?? 1,
+             default_response: 0,
+         });
+         window.setActiveChatHistory(prevHistory);
+         if (!newEl) return null;
+         // preserve identity/parent/response-tab association
+         if (oldEl.dataset.parent) newEl.dataset.parent = oldEl.dataset.parent;
+         if (oldEl.dataset.responseTab) newEl.dataset.responseTab = oldEl.dataset.responseTab;
+         if (oldEl.dataset.messageId) newEl.dataset.messageId = oldEl.dataset.messageId;
+         oldEl.replaceWith(newEl);
+         return newEl;
+     };
+
+     const handleEditResendRequest = async (userMessageEl, newText) => {
+         const contentEl = userMessageEl ? userMessageEl.querySelector(".chat-content") : null;
+         const originalText = contentEl ? (contentEl.getAttribute("data-raw") || contentEl.textContent || "") : "";
+         const messageId = userMessageEl?.dataset?.messageId;
+         if (!messageId) {
+             window.alert("Cannot edit this message.");
+             return;
+         }
+         const targetAssistantEl = getActiveAssistantForUser(userMessageEl);
+         if (!targetAssistantEl || !targetAssistantEl.dataset.messageId) {
+             window.alert("No response to update for this request.");
+             return;
+         }
+
+         const settings = gatherSettings();
+         if (!settings.model) {
+             window.alert("Model is required.");
+             return;
+         }
+         if (globalToolsEnabled === null) {
+             await loadToolGlobalState();
+         }
+         let toolsAllowed;
+         if (
+             globalToolsEnabled === true
+             && enabledMcpServiceNames.length > 0
+             && globalToolSettings.tool_policy === "ask"
+         ) {
+             toolsAllowed = window.confirm("Allow the enabled tools for this response?");
+         }
+
+         const providerReservation = reserveModelProvider(settings.model, "chat-edit-resend");
+         if (!providerReservation) return;
+
+         // persist edited request text first (restore on failure)
+         try {
+             const updateResp = await fetch("/chat/update_message", {
+                 method: "POST",
+                 headers: { "Content-Type": "application/json" },
+                 body: JSON.stringify({ message_id: Number(messageId), content: newText }),
+             });
+             const updatePayload = await updateResp.json().catch(() => ({}));
+             if (!updateResp.ok || !updatePayload.updated) {
+                 throw new Error(updatePayload.error || "Could not update request.");
+             }
+         } catch (error) {
+             processCoordinator?.releaseLocalProvider(providerReservation);
+             window.alert(`Request update failed: ${error.message || error}`);
+             return;
+         }
+
+         // update UI to show edited text while sending
+         if (contentEl) {
+             contentEl.textContent = newText;
+             contentEl.setAttribute("data-raw", newText);
+             contentEl.hidden = false;
+         }
+         userMessageEl.querySelector(".chat-request-edit-wrap")?.remove();
+
+         const { modal, history: modalHistory, close: closeModal } = openForkModal("Resending edited request…");
+         const prevHistory = activeChatHistory;
+         window.setActiveChatHistory(modalHistory);
+
+         const controller = new AbortController();
+         let aborted = false;
+         const streamResponseContent = Boolean(
+             streamResponsesSwitch
+             && streamResponsesSwitch.getAttribute("aria-checked") === "true"
+         );
+         const loadingEl = showLoading(() => {
+             aborted = true;
+             controller.abort();
+         }, { streamContent: streamResponseContent });
+
+         const requestBody = {
+             message: newText,
+             ...settings,
+             video_fps: selectedVideoFps(),
+             stream_responses: streamResponseContent,
+             cache_prompt: Boolean(
+                 promptCachingSwitch
+                 && promptCachingSwitch.getAttribute("aria-checked") === "true"
+             ),
+             weighted_history: Boolean(
+                 weightedHistorySwitch
+                 && weightedHistorySwitch.getAttribute("aria-checked") === "true"
+             ),
+             threat_detection: Boolean(
+                 threatDetectionSwitch
+                 && threatDetectionSwitch.getAttribute("aria-checked") === "true"
+             ),
+             auto_compact: Boolean(
+                 compactSwitch && compactSwitch.getAttribute("aria-checked") === "true"
+             ),
+         };
+         if (globalToolSettings.automatic_tool_scope === true) {
+             requestBody.automatic_tool_scope_selection = automaticToolScopeSelection();
+         }
+         if (typeof toolsAllowed === "boolean") {
+             requestBody.tools_allowed = toolsAllowed;
+         }
+         requestBody.parent_user_id = Number(messageId);
+         requestBody.tab_uuid = window.getActiveTabUuid?.() || "";
+         if (selectedModelIsTranslation()) {
+             requestBody.translation = {
+                 source_lang_code: translationSource?.value || "",
+                 target_lang_code: translationTarget?.value || "",
+             };
+         }
+         const modelParams = collectMoreParams();
+         Object.assign(modelParams, selectedReasoningParameters());
+         if (Object.keys(modelParams).length > 0) {
+             requestBody.model_params = modelParams;
+         }
+
+         const restoreOriginal = async () => {
+             try {
+                 await fetch("/chat/update_message", {
+                     method: "POST",
+                     headers: { "Content-Type": "application/json" },
+                     body: JSON.stringify({ message_id: Number(messageId), content: originalText }),
+                 });
+             } catch (error) {}
+             if (contentEl) {
+                 contentEl.textContent = originalText;
+                 contentEl.setAttribute("data-raw", originalText);
+                 contentEl.hidden = false;
+             }
+             userMessageEl.querySelector(".chat-request-edit-wrap")?.remove();
+         };
+
+         try {
+             const bodyEl = targetAssistantEl.querySelector("[data-request-body]") || targetAssistantEl.querySelector("[data-action='request-body']");
+             const rawBody = bodyEl ? (bodyEl.getAttribute("data-request-body") || "") : "";
+             if (rawBody) {
+                 const parsed = JSON.parse(rawBody);
+                 if (parsed && typeof parsed === "object") {
+                     const keep = { ...parsed };
+                     // keep attachments/images/audio from original request body when present
+                     ["images", "audio", "model"].forEach((k) => { if (keep[k] !== undefined) requestBody[k] = requestBody[k] ?? keep[k]; });
+                 }
+             }
+         } catch (error) {}
+
+         let finalPayload = null;
+         let accumulated = "";
+         try {
+             const response = await fetch("/chat/send?stream=1", {
+                 method: "POST",
+                 headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
+                 body: JSON.stringify(requestBody),
+                 signal: controller.signal,
+             });
+             if (!response.ok) {
+                 const err = await response.json().catch(() => ({}));
+                 throw new Error(err.error || "Request failed");
+             }
+             const reader = response.body.getReader();
+             const decoder = new TextDecoder();
+             let buffer = "";
+             while (true) {
+                 const { done, value } = await reader.read();
+                 if (done) break;
+                 buffer += decoder.decode(value, { stream: true });
+                 const lines = buffer.split("\n");
+                 buffer = lines.pop() || "";
+                 for (const line of lines) {
+                     if (!line.startsWith("data:")) continue;
+                     const raw = line.slice(5).trim();
+                     if (!raw) continue;
+                     let data;
+                     try { data = JSON.parse(raw); } catch (error) { continue; }
+                     if (data.type === "status") {
+                         if (loadingEl && loadingEl.loadingText) loadingEl.loadingText.textContent = data.text || "thinking…";
+                     } else if (data.type === "chunk") {
+                         accumulated += data.text || "";
+                         if (streamResponseContent) {
+                             renderStreamingBubble(loadingEl, accumulated);
+                         } else if (loadingEl && loadingEl.tokenCount) {
+                             loadingEl.tokenCount.textContent = `${accumulated.length} chars`;
+                         }
+                     } else if (data.type === "done") {
+                         if (streamResponseContent) {
+                             renderStreamingBubble(loadingEl, accumulated, { flush: true });
+                         } else if (loadingEl && loadingEl.tokenCount) {
+                             loadingEl.tokenCount.textContent = `${accumulated.length} chars`;
+                         }
+                     } else if (data.type === "result") {
+                         finalPayload = data;
+                     } else if (data.type === "error") {
+                         throw new Error(data.error || "Request failed");
+                     }
+                 }
+             }
+         } catch (error) {
+             cancelStreamingBubble(loadingEl);
+             if (loadingEl && loadingEl.element) loadingEl.element.remove();
+             closeModal();
+             window.setActiveChatHistory(prevHistory);
+             processCoordinator?.releaseLocalProvider(providerReservation);
+             if (aborted || (error && error.name === "AbortError")) {
+                 await restoreOriginal();
+                 return;
+             }
+             await restoreOriginal();
+             window.alert(`Request failed: ${error && error.message ? error.message : error}`);
+             return;
+         }
+
+         cancelStreamingBubble(loadingEl);
+         if (loadingEl && loadingEl.element) loadingEl.element.remove();
+         closeModal();
+         window.setActiveChatHistory(prevHistory);
+         processCoordinator?.releaseLocalProvider(providerReservation);
+
+         if (!finalPayload) {
+             if (accumulated) {
+                 // no structured payload; cannot safely replace DB metadata
+                 await restoreOriginal();
+                 window.alert("No structured response received.");
+             } else {
+                 await restoreOriginal();
+                 window.alert("No response received.");
+             }
+             return;
+         }
+
+         const newAssistantId = finalPayload.message_id;
+         const targetId = Number(targetAssistantEl.dataset.messageId);
+         if (newAssistantId && targetId && Number(newAssistantId) !== targetId) {
+             try {
+                 const replaceResp = await fetch("/chat/replace_response", {
+                     method: "POST",
+                     headers: { "Content-Type": "application/json" },
+                     body: JSON.stringify({ target_id: targetId, source_id: Number(newAssistantId) }),
+                 });
+                 const replacePayload = await replaceResp.json().catch(() => ({}));
+                 if (!replaceResp.ok || !replacePayload.replaced) {
+                     throw new Error(replacePayload.error || "Could not update saved response.");
+                 }
+             } catch (error) {
+                 // keep UI consistent by restoring request; the extra response exists in DB
+                 await restoreOriginal();
+                 window.alert(`Response save failed: ${error.message || error}`);
+                 return;
+             }
+             finalPayload.message_id = targetId;
+             finalPayload.parent = finalPayload.parent || Number(messageId);
+         }
+
+         // update DOM: replace active assistant bubble content
+         const currentTarget = getActiveAssistantForUser(userMessageEl) || targetAssistantEl;
+         replaceAssistantMessageElement(currentTarget, finalPayload);
+
+         const savedChatSelect = document.querySelector("[data-chat-saved]");
+         if (savedChatSelect) savedChatSelect.value = "";
+
+         if (typeof rebuildChatContextFromDom === "function") {
+             rebuildChatContextFromDom();
+         }
+         if (typeof updateTokenUsage === "function") {
+             updateTokenUsage();
+         }
+         syncAssistantDeleteButtons();
+         syncEmptyState();
+     };
+     window.handleEditResendRequest = handleEditResendRequest;
+
      const handleForkResponse = async (userMessageEl) => {
          const contentEl = userMessageEl ? userMessageEl.querySelector(".chat-content") : null;
          const prompt = contentEl
@@ -5023,14 +5440,14 @@
          return { tabsRoot, bar, panels };
      };
 
-     const openForkModal = () => {
+     const openForkModal = (title = "Answering again…") => {
          const modal = document.createElement("div");
          modal.className = "chat-fork-modal";
          modal.innerHTML =
              '<div class="chat-fork-modal__backdrop"></div>' +
              '<div class="chat-fork-modal__panel">' +
              '  <header class="chat-fork-modal__header">' +
-             '    <span>Answering again…</span>' +
+             `    <span>${title}</span>` +
              '    <button type="button" class="chat-fork-modal__close" aria-label="Close">×</button>' +
              "  </header>" +
              '  <div class="chat-history chat-fork-modal__history"></div>' +

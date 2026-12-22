@@ -183,16 +183,19 @@ The gear icon at the left of a tab header opens **[tab name] tab related setting
 
 ### 3.3 Message actions
 
-User messages have four icons:
+User messages have five icons:
 
 - **Copy** puts the text on the clipboard.
 - **Re-use** returns the message to the message box for editing and resending.
 - **Answer again** re-sends the message with the current model and settings and adds the answer as a response tab (3.4).
+- **Edit** opens the request text in an inline editor. **Resend** sends the edited text with the current model and settings and replaces the active answer for that request. **Cancel** closes the editor without changing the request or the answer. If the edited request cannot be answered, the original request remains unchanged.
 - **Delete** removes the request and all related assistant answers from the chat. If the request has multiple response tabs, all of them are removed together. Deleting a request also resets the **Saved conversations** selection to the default value.
 
 <img src="./chat/chat-icons.jpg" width="90%" alt="User message with Copy, Re-use, and Answer again icons">
 
 Hovering over **Answer again** previews the context. Both meters show the values of the request that would be sent: history before that message, latest compaction summary, **Prev. messages** (2.3), no 👎 pairs (3.5), no unselected response tabs. Moving the pointer away restores the current values.
+
+When an edited request is resent, the response is updated in the active answer and the **Saved conversations** selection returns to the default value.
 
 Assistant bubbles have **Raw** (unformatted answer) and **Copy**.
 

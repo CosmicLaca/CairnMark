@@ -270,6 +270,18 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/update_message",
+        "chat_update_message",
+        chat_controller.update_message,
+        ("POST",),
+    ),
+    (
+        "/chat/replace_response",
+        "chat_replace_response",
+        chat_controller.replace_response,
+        ("POST",),
+    ),
+    (
         "/chat/set_default_response",
         "chat_set_default_response",
         chat_controller.set_default_response,

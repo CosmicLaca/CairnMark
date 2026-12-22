@@ -3647,6 +3647,40 @@ class ChatController:
             )
         return jsonify({"deleted": deleted})
 
+    def update_message(self):
+        """Update content for one chat message."""
+        self._bind_request_tab()
+        data = request.get_json(silent=True) or {}
+        message_id = data.get("message_id")
+        content = data.get("content")
+        try:
+            message_id = int(message_id)
+        except (TypeError, ValueError):
+            return jsonify({"error": "Invalid message id."}), 400
+        if not isinstance(content, str):
+            return jsonify({"error": "Invalid content."}), 400
+        updated = self.history.update_message_content(message_id, content)
+        return jsonify({"updated": updated})
+
+    def replace_response(self):
+        """Replace one assistant response with another generated response."""
+        self._bind_request_tab()
+        data = request.get_json(silent=True) or {}
+        target_id = data.get("target_id")
+        source_id = data.get("source_id")
+        try:
+            target_id = int(target_id)
+            source_id = int(source_id)
+        except (TypeError, ValueError):
+            return jsonify({"error": "Invalid message id."}), 400
+        self.media.ensure_backfilled(self.history)
+        replaced = self.history.replace_response_with_message(target_id, source_id)
+        if replaced:
+            self.media.replace_active_from_messages(
+                self.history.messages(), tab_uuid=self._active_tab_uuid()
+            )
+        return jsonify({"replaced": replaced})
+
     def set_default_response(self):
         self._bind_request_tab()
         data = request.get_json(silent=True) or {}
