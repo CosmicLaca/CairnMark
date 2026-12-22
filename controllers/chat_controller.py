@@ -1417,6 +1417,27 @@ class ChatController:
                 payload.update(self._model_quality_stats(provider, model))
                 payload["tag_status"] = self._tag_status_for_id(assistant_id)
                 yield f"data: {json.dumps(payload)}\n\n"
+            except (ProviderValidationError, ProviderOfflineError) as error:
+                current_app.logger.warning(
+                    "Chat stream unavailable for provider=%s model=%s: %s",
+                    provider,
+                    model,
+                    error,
+                )
+                elapsed = round(time.monotonic() - started, 2)
+                payload = self._record_failed_response(
+                    error,
+                    elapsed,
+                    provider,
+                    model,
+                    chat_request,
+                    request_body,
+                    parent=user_message_id,
+                    delete_user_message=created_user_message,
+                    weighted_history_used=weighted_history,
+                )
+                payload["local_attachments"] = self._active_attachments()
+                yield f"data: {json.dumps(payload)}\n\n"
             except Exception as error:
                 current_app.logger.exception(
                     "Chat stream failed for provider=%s model=%s", provider, model
