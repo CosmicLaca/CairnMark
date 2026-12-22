@@ -477,7 +477,7 @@ class MaintenanceController:
         if not CHAT_HISTORY.store.path().exists():
             return []
         records = CHAT_HISTORY.store.fetch(
-            "SELECT name, messages, updated_at FROM saved_chats ORDER BY updated_at DESC, name COLLATE NOCASE"
+            "SELECT name, messages, updated_at FROM saved_chats ORDER BY name COLLATE NOCASE ASC"
         )
         rows = []
         for row in records:
@@ -496,7 +496,7 @@ class MaintenanceController:
         if not folder.exists():
             return []
         items = []
-        for path in sorted(folder.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+        for path in sorted(folder.glob("*.json"), key=lambda p: p.name.casefold()):
             messages = []
             try:
                 data = json.loads(path.read_text(encoding="utf-8"))

@@ -8,7 +8,7 @@
 
 ---
 
-The Maintenance page provides developer/admin tools for inspecting local model profiles and managing benchmark JSON files. It is intended for development and troubleshooting workflows.
+The Maintenance page provides developer/admin tools for inspecting local model profiles, benchmark JSON files, and saved/exported chat conversations. It is intended for development and troubleshooting workflows.
 
 ---
 
@@ -19,7 +19,8 @@ The Maintenance page provides developer/admin tools for inspecting local model p
 3. [Model data](#3-model-data)
 4. [Benchmarks](#4-benchmarks)
 5. [JSON value editor](#5-json-value-editor)
-6. [Notes and safety](#6-notes-and-safety)
+6. [Conversations](#6-conversations)
+7. [Notes and safety](#7-notes-and-safety)
 
 **Quick find**
 
@@ -32,6 +33,8 @@ The Maintenance page provides developer/admin tools for inspecting local model p
 | Friendly preset name (instead of hash) | [3.5](#35-friendly-preset-name) |
 | Delete / remove answers / remove scores | [4.2](#42-file-actions) |
 | Edit JSON values only | [5](#5-json-value-editor) |
+| Saved chats (database) | [6.1](#61-saved) |
+| Exported chat JSON files | [6.2](#62-exported) |
 
 ---
 
@@ -41,8 +44,9 @@ The Maintenance page provides developer/admin tools for inspecting local model p
 | --- | --- |
 | **Model data** | Inspect discovered llama.cpp model families and saved preset/profile data; refresh or delete local preset data. |
 | **Benchmarks** | Inspect benchmark JSON files by progress state and perform file-level maintenance (delete, reset answers/scores, edit JSON values). |
+| **Conversations** | Inspect saved and exported chat conversations and edit their JSON content. |
 
-Use the **Features** selector to switch between **Model data** and **Benchmarks**. The page opens on **Model data** by default.
+Use the **Features** selector to switch between **Model data**, **Benchmarks**, and **Conversations**. The page opens on **Model data** by default.
 
 ---
 
@@ -176,8 +180,43 @@ The JSON editor is designed for safe data correction: it edits **values only** (
 
 ---
 
-## 6. Notes and safety
+## 6. Conversations
+
+The Conversations view provides access to chat JSON data in two groups:
+
+| Group | Source |
+| --- | --- |
+| **Saved** | Saved chats stored in the local database. |
+| **Exported** | JSON files stored in the `Exported-chat` folder. |
+
+Groups are collapsed by default. Open a group to see its items. Tab headers are sorted alphabetically (case-insensitive).
+
+### 6.1 Saved
+
+Each saved chat tab shows a summary:
+
+| Field | Meaning |
+| --- | --- |
+| **Request-response pairs** | Number of user requests in the saved chat. |
+| **Requests** | Number of user messages. |
+| **Responses** | Number of assistant messages. |
+| **Last saved** | Last saved timestamp from the local database. |
+| **First request** | Timestamp of the first user request. |
+| **Last request** | Timestamp of the last user request. |
+
+Below the summary, the **JSON file editing** editor shows the selected saved chat JSON. The editor uses the same value-editing behavior as the benchmark JSON editor (5): tree view, value-only inline edit, **Save JSON**, and **Reset**. Saving updates the saved chat record in the local database.
+
+### 6.2 Exported
+
+Each exported chat tab shows the same summary fields, with **Last exported** taken from the exported JSON file timestamp.
+
+Below the summary, the **JSON file editing** editor shows the selected exported JSON file content. Saving updates the corresponding file in `Exported-chat/`.
+
+---
+
+## 7. Notes and safety
 
 - Maintenance actions can modify or delete local files/data. Use them intentionally, especially Delete/Remove actions.
 - The JSON editor is for value fixes; it does not rename keys or restructure JSON.
+- Conversation JSON edits affect saved chat database records or exported JSON files. Use them intentionally.
 - If a destructive action was performed by mistake, restore from your own backup/copy of the benchmark or profile files.
