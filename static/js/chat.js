@@ -119,6 +119,10 @@
                         throw new Error(payload.error || "Delete failed.");
                     }
                     window.deleteAssistantResponseElement?.(messageId);
+                    const savedChatSelect = document.querySelector("[data-chat-saved]");
+                    if (savedChatSelect && savedChatSelect.value) {
+                        savedChatSelect.value = "";
+                    }
                 })
                 .catch((error) => {
                     window.alert(error.message || "Delete failed.");
@@ -3123,7 +3127,11 @@
 
     const syncAssistantDeleteButtons = (scope) => {
         const root = scope || activeChatHistory || document;
-        root.querySelectorAll(".chat-response-tabs").forEach((tabsRoot) => {
+        const tabRoots = Array.from(root.querySelectorAll(".chat-response-tabs"));
+        if (root.classList && root.classList.contains("chat-response-tabs")) {
+            tabRoots.push(root);
+        }
+        tabRoots.forEach((tabsRoot) => {
             const assistantMsgs = Array.from(
                 tabsRoot.querySelectorAll(".chat-response-tab-panel .chat-message--assistant")
             );
