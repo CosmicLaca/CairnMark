@@ -21,7 +21,7 @@
 [![Open issues](https://img.shields.io/github/issues/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/issues)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/graphs/commit-activity)
 
-Ein privater Chat-Arbeitsbereich für Localhost mit lokalen und gehosteten KI-Modellen, mit MCP-Tool-Unterstützung.
+Ein privater Chat-Arbeitsbereich für Localhost mit lokalen und gehosteten KI-Modellen und MCP-Tool-Unterstützung.
 
 **Preview-Release · Einzelbenutzer · lokale Daten**
 
@@ -53,15 +53,15 @@ Unterstützte Provider: llama.cpp, vLLM, wichtige gehostete APIs und benutzerdef
 
 Der Chat-Arbeitsbereich funktioniert mit jedem aktivierten Modell. Er bietet gespeicherte System-Prompts, Generierungssteuerungen, streamende Markdown-Antworten, Anhänge und Kontextmessung. Unterhaltungen können gespeichert, importiert und exportiert werden. Ein fehlgeschlagener Request bleibt als Diagnoseantwort mit dem vollständigen Request-Body sichtbar.
 
-- **Tabs:** parallele Unterhaltungen mit individuellen Generierungseinstellungen pro Tab. **Antwort-Tabs** enthalten wiederholte Antworten auf einen Prompt von anderen Modellen oder Einstellungen.
-- **Kontext:** manuelles Verlauf limit oder vollständiger Verlauf, manuelle und automatische Komprimierung (rückgängig machbar), Kontextmessung und 👍/👎-Verlaufskontrolle pro Antwort. Optionale **Weights** priorisieren den aktuellen Request und neueren Kontext gegenüber älteren Runden.
-- **Antworten:** code mit Syntax-Highlighting und Speicher-Schaltflächen, HTML- und SVG-Vorschau, Dokument-Download-Karten, Inline-Vorschau für Bilder, Audio und Video sowie Screenshots von Webseit-Links. Antworten werden als `.txt`, `.md`, `.rtf` und `.pdf` exportiert.
+- **Tabs:** Parallele Unterhaltungen mit individuellen Generierungseinstellungen pro Tab. **Antwort-Tabs** enthalten wiederholte Antworten auf einen Prompt von anderen Modellen oder Einstellungen.
+- **Kontext:** Manuelles Verlaufslimit oder vollständiger Verlauf, manuelle und automatische Komprimierung (rückgängig machbar), Kontextmessung und 👍/👎-Verlaufskontrolle pro Antwort. Optionale **Weights** priorisieren den aktuellen Request und neueren Kontext gegenüber älteren Runden.
+- **Antworten:** Code mit Syntax-Highlighting und Speicher-Schaltflächen, HTML- und SVG-Vorschau, Dokument-Download-Karten, Inline-Vorschau für Bilder, Audio und Video sowie Screenshots von Webseit-Links. Antworten werden als `.txt`, `.md`, `.rtf` und `.pdf` exportiert.
 - **Modellliste:** Capability-Flags (Medien, Tools, Reasoning) und relative Geschwindigkeitsbewertungen, beide als Filter nutzbar.
-- **Anhänge:** Bilder, Dokumente, Audio und Video, mit FPS-Steuerung und separater Audioanalyse für Video. Dokumente werden lokal oder von einer Remote-MinerU-Instanz verarbeitet. Ein Akkordeon „Chat-Anhänge“ listet die Dateien eines Tabs auf.
-- **Suche:** automatische oder manuelle Antwort-`#tags`, Stichwortsuche und optionale semantische Suche mit einem lokalen oder Remote-Embedding-Modell.
-- **LoRA:** über llama.cpp konfigurierte LoRA-Adapter können in der Anwendung aktiviert oder deaktiviert werden.
+- **Anhänge:** Bilder, Dokumente, Audio und Video, mit FPS-Steuerung und separater Audioanalyse für Video. Dokumente werden lokal oder von einer Remote-MinerU-Instanz verarbeitet. Ein Akkordeon „Chat-Anhänge" listet die Dateien eines Tabs auf.
+- **Suche:** Automatische oder manuelle Antwort-`#tags`, Stichwortsuche und optionale semantische Suche mit einem lokalen oder Remote-Embedding-Modell.
+- **LoRA:** Über llama.cpp konfigurierte LoRA-Adapter können in der Anwendung aktiviert oder deaktiviert werden.
 - **Spekulatives Decoding:** **MTP** (einschließlich integriertem MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** und **n-gram**.
-- **Safety Guard für Antworten:** erkennt verdächtige Befehls- und Tag-Muster in Modellantworten und blockiert markierte Antworten. In-App registrierte MCP-Tools und der Update-Flow bleiben erlaubt. Der rote Schalter **Thr. Det.** auf der Startseite ist standardmäßig aktiviert. Er wird beim Senden eines Requests pro Modell gespeichert und gilt für jeden Antwort-Workflow dieses Modells, einschließlich Chat und Benchmarks. Seiten ohne den Schalter zeigen seinen Zustand als Shield-Badge an. Details: [Chat-Handbuch](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Safety Guard für Antworten:** Erkennt verdächtige Befehls- und Tag-Muster in Modellantworten und blockiert markierte Antworten. In-App registrierte MCP-Tools und der Update-Flow bleiben erlaubt. Der rote Schalter **Thr. Det.** auf der Startseite ist standardmäßig aktiviert. Er wird beim Senden eines Requests pro Modell gespeichert und gilt für jeden Antwort-Workflow dieses Modells, einschließlich Chat und Benchmarks. Seiten ohne den Schalter zeigen seinen Zustand als Shield-Badge an. Details: [Chat-Handbuch](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
 - **Tiefgreifende Wartung auf Datenebene** für Modelleigenschaften, Benchmarks und Chats.
 
 **[Chat, Anhänge, Kontext und gespeicherte Unterhaltungen →](manual/chat.md)**
@@ -72,9 +72,9 @@ Der Chat-Arbeitsbereich funktioniert mit jedem aktivierten Modell. Er bietet ges
 
 Der **Template**-Selektor in der Nähe des unteren Bereichs der linken Seitenleiste ändert das Interface sofort. Die Auswahl wird für spätere Seiten und Browser-Sitzungen gespeichert.
 
-- **Default:** das ursprüngliche CairnMark-Design.
-- **Minimalist:** ein zurückhaltender, kontrastreicher Arbeitsbereich.
-- **Modern:** ein dunkler Arbeitsbereich mit deutlich abgegrenzten Panels und Steuerelementen.
+- **Default:** Das ursprüngliche CairnMark-Design.
+- **Minimalist:** Ein zurückhaltender, kontrastreicher Arbeitsbereich.
+- **Modern:** Ein dunkler Arbeitsbereich mit deutlich abgegrenzten Panels und Steuerelementen.
 
 Alle Vorlagen bieten dieselben Seiten und Steuerelemente.
 
