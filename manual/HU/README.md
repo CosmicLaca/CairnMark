@@ -27,7 +27,7 @@ Privát, localhost chat munkaterület helyi és felhős (hosted) AI modellekhez,
 
 Készítette a **Primere Development** · [GitHub tároló](https://github.com/CosmicLaca/CairnMark) · [MIT License](LICENSE)
 
-A CairnMark egyetlen böngészős felületet biztosít helyi és felhős modellszolgáltatókhoz. A kéréstörzsek, a chat kontextus, a beállítások és a chat előzmények a helyi gépen tárolódnak, és ott tekinthetők meg. A felhős modellekhez küldött kérések a szolgáltató feltételeire és adatvédelmi szabályzataira vonatkoznak.
+A CairnMark egyetlen böngészőalapú felületet biztosít helyi és felhős modellszolgáltatókhoz. A kéréstörzsek, a chat kontextus, a beállítások és a chat előzmények a helyi gépen tárolódnak, és ott tekinthetők meg. A felhős modellekhez küldött kérések a szolgáltató feltételeire és adatvédelmi szabályzataira vonatkoznak.
 
 ---
 
@@ -53,15 +53,15 @@ Támogatott szolgáltatók: llama.cpp, vLLM, a nagy szolgáltatók API-i, valami
 
 A chat munkaterület bármely engedélyezett modellel működik. Elmentett rendszerpromptokat, generálásvezérlőket, streamelt Markdown-válaszokat, csatolmányokat és kontextus-mérést nyújt. A beszélgetések menthetők, importálhatók és exportálhatók. A sikertelen kérés diagnosztikus válaszként, a teljes kéréstörzzel együtt látható marad.
 
-- **Fülek:** párhuzamos beszélgetések, fülönként egyedi generálási beállításokkal. A **válaszfülek** ugyanarra a promptra egy másik modelltől vagy más beállításoktól származóismételt válaszokat tartják.
+- **Fülek:** párhuzamos beszélgetések, fülönként egyedi generálási beállításokkal. A **válaszfülek** ugyanarra a promptra egy másik modelltől vagy más beállításoktól származó ismételt válaszokat tartják.
 - **Kontextus:** kézi előzménykorlát vagy teljes előzmény, kézi és automatikus tömörítés (visszavonható), kontextus-mérés, valamint 👍/👎 előzmény-vezérlés válaszonként. A **Weights** (súlyok) opció a jelenlegi kérést és az újabb kontextust helyezi előtérbe a régebbi fordulatokhoz képest.
-- **Válaszok:** szintaxiskiemelt kód mentésgombokkal, HTML- és SVG-előnézet, dokumentumletöltő kártyák, beágyazott kép-, hang- és videóelőnézetek, valamint weboldal-link képernyőképek. A válaszok `.txt`, `.md`, `.rtf` és `.pdf` formátumban exportálhatók.
+- **Válaszok:** szintaxiskiemelt kód mentés gombokkal, HTML- és SVG-előnézet, dokumentumletöltő kártyák, beágyazott kép-, hang- és videóelőnézetek, valamint weboldal-link képernyőképek. A válaszok `.txt`, `.md`, `.rtf` és `.pdf` formátumban exportálhatók.
 - **Modelllista:** képességbélyegek (média, eszközök, érvelés) és relatív sebességértékelések, mindkettő szűrésként használható.
-- **Csatolmányok:** képek, dokumentumok, hang- és videó, FPS-vezérléssel és külön hangelemzéssel videónál. A dokumentumok helyben vagy egy távoli MinerU példány által dolgozódnak fel. A chat csatolmány-akkordeon egy fül fájljait sorolja fel.
+- **Csatolmányok:** képek, dokumentumok, hang- és videó, FPS-vezérléssel és külön hangelemzéssel videónál. A dokumentumok helyben vagy egy távoli MinerU-példány által dolgozódnak fel. A chat csatolmány-akkordeon egy fül fájljait sorolja fel.
 - **Keresés:** automatikus vagy kézi `#tag`-ek a válaszokon, kulcsszavas keresés, és opcionális szemantikus keresés helyi vagy távoli embedding modellel.
 - **LoRA:** a llama.cpp-n keresztül konfigurált LoRA adapterek az alkalmazásban be- és kikapcsolhatók.
 - **Spekulatív dekódolás:** **MTP** (beépített MTP-vel együtt), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** és **n-gram**.
-- **Válaszbiztonsági őr:** gyanús parancs- és cimkemintázatokat érzékel a modellválaszokban, és letiltja a megjelölt válaszokat. A regisztrált alkalmazáson belüli MCP-eszközök és a frissítési folyamat engedélyezve marad. A Kezdőlapon található piros **Thr. Det.** kapcsoló alapértelmezetten be van kapcsolva. Kérés elküldésekor modellenként mentődik, és a modell minden válasz-folyamatra érvényes, beleértve a chatet és a benchmarkokat is. A kapcsoló nélküli oldalak pajzs-jelvényként mutatják az állapotát. Részletek: [chat kézikönyv](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Válaszbiztonsági őr:** gyanús parancs- és címkemintázatokat érzékel a modellválaszokban, és letiltja a megjelölt válaszokat. A regisztrált alkalmazáson belüli MCP-eszközök és a frissítési folyamat engedélyezve marad. A Kezdőlapon található piros **Thr. Det.** kapcsoló alapértelmezetten be van kapcsolva. Kérés elküldésekor modellenként mentődik, és a modell minden válasz-folyamatra érvényes, beleértve a chatet és a benchmarkokat is. A kapcsoló nélküli oldalak pajzs-jelvényként mutatják az állapotát. Részletek: [chat kézikönyv](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
 
 **[Chat, csatolmányok, kontextus és mentett beszélgetések →](manual/chat.md)**
 
@@ -83,7 +83,7 @@ Minden sablon ugyanazokat az oldalakat és vezérlőket használja.
 
 <img src="manual/tools/tool-setting.jpg" width="50%" alt="MCP eszközbeállítás">
 
-A llama.cpp és a CairnMark által kezelt MCP-szerverek egymás mellett érhetők el. A szerverek importálhatók az OpenCode-ból. A helyi végpontok automatikusan indulnak és állnak le. A globális, szolgáltatás- és alműveleti kapcsolatok korlátozzák, mit hívhat meg egy modell, az eszközkör pedig kéréssént állítható be. A futtatási korlátok, az eszközhasználati szabályzat és a weboldal-előnézet beállításai helyben mentődnek. Minden válasz megjeleníti a használt eszközöket.
+A llama.cpp és a CairnMark által kezelt MCP-szerverek egymás mellett érhetők el. A szerverek importálhatók az OpenCode-ból. A helyi végpontok automatikusan indulnak és állnak le. A globális, szolgáltatás- és alműveleti kapcsolatok korlátozzák, mit hívhat meg egy modell, az eszköz pedig kérésenként állítható be. A futtatási korlátok, az eszközhasználati szabályzat és a weboldal-előnézet beállításai helyben mentődnek. Minden válasz megjeleníti a használt eszközöket.
 
 **[MCP-eszközök kezelése →](manual/mcp-tools.md)**
 
@@ -95,7 +95,7 @@ A beállítási útmutatók és példák a [Kézikönyv](#manual) alatt találha
 
 <img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark létrehozója">
 
-A benchmark-folyamat témákból és egyedi promptokból JSON benchmarkfájlokat generál, és kategória serta nehezsség szerint szervezi őket. A metaadat szerkeszthető. Minden elem engedélyezett modell ellen fut le. A rögzített válaszok pontozása diagramokon és táblázatokon összehasonlítható.
+A benchmark-folyamat témákból és egyedi promptokból JSON benchmarkfájlokat generál, és kategória, szett és nehézség szerint szervezi őket. A metaadat szerkeszthető. Minden elem engedélyezett modell ellen fut le. A rögzített válaszok pontozása diagramokon és táblázatokon összehasonlítható.
 
 **[Benchmark létrehozása, böngészése, futtatása, kiértékelése és eredményei →](manual/benchmarks.md)**
 
@@ -160,7 +160,7 @@ A beállítások, a chat előzmények és a benchmarkfájlok a helyi gépen mara
 
 A felső sáv a **Local workspace** felirat mellett megjeleníti a kiadás jelzését és verzióját. A Git ikon a tárolót nyitja meg. A verziók `Major.Minor.Patch` formátumúak. A patch szám a Git commit-okat követi.
 
-A `git clone`-nal telepített változatoknál a CairnMark naponta egyszer összehasonlítja a helyi `main` ágat a nyilvános tárolóval. Ha újabb commit létezik, egy **Update** (frissítés) gomb jelenik meg. A frissítés fast-forward manneri gyorsítótár a tárolót, majd a `run.bat` vagy `run.sh` segítségével újraindítja a kiszolgálót. A `--dev` kapcsolóval indított kiszolgáló fejlesztési módban indul újra.
+A `git clone`-nal telepített változatoknál a CairnMark naponta egyszer összehasonlítja a helyi `main` ágat a nyilvános tárolóval. Ha újabb commit létezik, egy **Update** (frissítés) gomb jelenik meg. A frissítés fast-forward módon gyorsítótárazza a GIT repó-t, majd a `run.bat` vagy `run.sh` segítségével újraindítja az applikációt. A `--dev` kapcsolóval indított kiszolgáló fejlesztési módban indul újra.
 
 A frissítés letiltott, ha a telepítés nem a `main` ágon van, ha a nyomon követett fájloknak helyi módosításai vannak, vagy ha a telepítés nem Git clone. A frissítés kimenete és az újraindítási hibák az `instance/application-update.log` fájlba íródnak.
 
@@ -188,3 +188,16 @@ A frissítés letiltott, ha a telepítés nem a `main` ágon van, ha a nyomon k�
 ## Licenc
 
 A CairnMark az [MIT License](LICENSE) alatt jelent meg. Copyright (c) 2026 Primere Development.
+
+---
+
+**Végrehajtott javítások:**
+
+- „böngészős felületet” → „böngészőalapú felületet”
+- „promptra” → „promptra”; „származóismételt” → „származó ismételt” (hiányzó szóköz)
+- „mentésgombokkal” → „mentés gombokkal”
+- „MinerU példány” → „MinerU-példány” (kötőjel idegen név és köznév között)
+- „cimkemintázatokat” → „címkemintázatokat”
+- „kéréssént” → „kérésszenként”
+- „kategória serta nehezsség szerint” → „kategória, szett és nehézség szerint”
+- „fast-forward manneri gyorsítótár a tárolót” → „fast-forward módon gyorsítótáazza a tárolót” (ANGOL szó és igei ragozás javítása)
