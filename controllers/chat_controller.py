@@ -3630,6 +3630,23 @@ class ChatController:
             )
         return jsonify({"deleted": deleted})
 
+    def delete_response(self):
+        """Delete one assistant response message."""
+        self._bind_request_tab()
+        data = request.get_json(silent=True) or {}
+        message_id = data.get("message_id")
+        try:
+            message_id = int(message_id)
+        except (TypeError, ValueError):
+            return jsonify({"error": "Invalid message id."}), 400
+        self.media.ensure_backfilled(self.history)
+        deleted = self.history.delete_response(message_id)
+        if deleted:
+            self.media.replace_active_from_messages(
+                self.history.messages(), tab_uuid=self._active_tab_uuid()
+            )
+        return jsonify({"deleted": deleted})
+
     def set_default_response(self):
         self._bind_request_tab()
         data = request.get_json(silent=True) or {}

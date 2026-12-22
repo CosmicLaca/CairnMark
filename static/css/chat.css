@@ -1038,6 +1038,46 @@
     gap: 6px;
 }
 
+.chat-assistant-topright {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+
+.chat-response-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #6f7c77;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.chat-response-delete-button:hover {
+    color: #333;
+}
+
+.chat-response-delete-button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.chat-response-delete-button svg {
+    width: 14px;
+    height: 14px;
+}
+
+.chat-response-delete-button[hidden] {
+    display: none !important;
+}
+
 .chat-use-model-button {
     position: relative;
     display: inline-grid;

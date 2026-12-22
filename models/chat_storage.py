@@ -502,6 +502,20 @@ class ChatRepository:
         )
         return _rowcount > 0
 
+    def delete_response(self, message_id):
+        """Delete one assistant response by id."""
+        if not self.store.path().exists() or not message_id:
+            return False
+        try:
+            message_id = int(message_id)
+        except (TypeError, ValueError):
+            return False
+        _rowcount, _lastrowid = self.store.execute(
+            "DELETE FROM chat_messages WHERE id = ? AND role = 'assistant'",
+            (message_id,),
+        )
+        return _rowcount > 0
+
     def delete_request(self, message_id):
         """Delete one user request and its linked assistant responses."""
         if not self.store.path().exists() or not message_id:

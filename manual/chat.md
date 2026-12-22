@@ -207,6 +207,7 @@ Each **Answer again** adds a **Response n** tab below the message, up to 10 per 
 - A click on a tab switches the answer. The tooltip names the model.
 - The last clicked tab is the default of the request and stays active after a reload.
 - A later request sends only the default answer of each earlier message (the first if none was chosen), within the **Prev. messages** limit (2.3).
+- When more than one response exists, each response bubble shows a small trash icon in its top-right corner. It deletes only that response. If deleting leaves one response, that remaining response stays and its delete icon is hidden; the last remaining response can be removed only with the user request's delete icon.
 - **Answer again** reuses the original attachments and drops the types the selected model cannot handle (image, audio, video).
 
 ### 3.5 History feedback

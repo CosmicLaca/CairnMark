@@ -103,6 +103,27 @@
                     window.alert(error.message || "Delete failed.");
                     button.disabled = false;
                 });
+        } else if (action === "delete-response") {
+            const messageEl = button.closest(".chat-message");
+            const messageId = messageEl?.dataset.messageId;
+            if (!messageId) return;
+            button.disabled = true;
+            fetch("/chat/delete_response", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({message_id: Number(messageId)}),
+            })
+                .then((response) => response.json().catch(() => ({})).then((payload) => ({response, payload})))
+                .then(({response, payload}) => {
+                    if (!response.ok || !payload.deleted) {
+                        throw new Error(payload.error || "Delete failed.");
+                    }
+                    window.deleteAssistantResponseElement?.(messageId);
+                })
+                .catch((error) => {
+                    window.alert(error.message || "Delete failed.");
+                    button.disabled = false;
+                });
         }
     });
     const tokenUsageEl = document.querySelector("[data-chat-token-usage]");
@@ -3100,6 +3121,134 @@
         });
     };
 
+    const syncAssistantDeleteButtons = (scope) => {
+        const root = scope || activeChatHistory || document;
+        root.querySelectorAll(".chat-response-tabs").forEach((tabsRoot) => {
+            const assistantMsgs = Array.from(
+                tabsRoot.querySelectorAll(".chat-response-tab-panel .chat-message--assistant")
+            );
+            const show = assistantMsgs.length > 1;
+            assistantMsgs.forEach((msg) => {
+                const btn = msg.querySelector(".chat-response-delete-button");
+                if (btn) btn.hidden = !show;
+            });
+        });
+        const standalone = Array.from(root.querySelectorAll(".chat-message--assistant[data-parent]"))
+            .filter((msg) => !msg.closest(".chat-response-tabs"));
+        const byParent = new Map();
+        standalone.forEach((msg) => {
+            const parent = String(msg.dataset.parent || "0");
+            if (!parent || parent === "0") {
+                const btn = msg.querySelector(".chat-response-delete-button");
+                if (btn) btn.hidden = true;
+                return;
+            }
+            if (!byParent.has(parent)) byParent.set(parent, []);
+            byParent.get(parent).push(msg);
+        });
+        byParent.forEach((msgs) => {
+            const show = msgs.length > 1;
+            msgs.forEach((msg) => {
+                const btn = msg.querySelector(".chat-response-delete-button");
+                if (btn) btn.hidden = !show;
+            });
+        });
+        root.querySelectorAll(".chat-message--assistant:not([data-parent]), .chat-message--assistant[data-parent='0'], .chat-message--assistant[data-parent='']").forEach((msg) => {
+            const btn = msg.querySelector(".chat-response-delete-button");
+            if (btn) btn.hidden = true;
+        });
+    };
+    window.syncAssistantDeleteButtons = syncAssistantDeleteButtons;
+
+    const deleteAssistantResponseElement = (messageId) => {
+        if (!activeChatHistory) return;
+        const id = String(messageId);
+        const msg = activeChatHistory.querySelector(`.chat-message--assistant[data-message-id="${CSS.escape(id)}"]`);
+        if (!msg) return;
+        const panel = msg.closest(".chat-response-tab-panel");
+        const tabsRoot = msg.closest(".chat-response-tabs");
+
+        if (panel && tabsRoot) {
+            const bar = tabsRoot.querySelector(".chat-response-tab-bar");
+            const panels = tabsRoot.querySelector(".chat-response-tab-panels");
+            const idx = panel.dataset.responseTab;
+            const tabBtn = bar?.querySelector(`.chat-response-tab[data-response-tab="${CSS.escape(String(idx))}"]`);
+            panel.remove();
+            if (tabBtn) tabBtn.remove();
+
+            const remainingPanels = Array.from(panels?.querySelectorAll(".chat-response-tab-panel") || []);
+            if (remainingPanels.length <= 1) {
+                const remainingPanel = remainingPanels[0];
+                const remainingMsg = remainingPanel?.querySelector(".chat-message--assistant");
+                if (remainingMsg && tabsRoot.parentNode) {
+                    tabsRoot.parentNode.insertBefore(remainingMsg, tabsRoot);
+                    tabsRoot.remove();
+                    // keep default response in sync
+                    const userId = remainingMsg.dataset.parent || tabsRoot.dataset.userMessageId;
+                    const assistantId = remainingMsg.dataset.messageId;
+                    if (userId && assistantId) {
+                        const userMsgEl = activeChatHistory.querySelector(`.chat-message--user[data-message-id="${CSS.escape(String(userId))}"]`);
+                        if (userMsgEl) userMsgEl.dataset.defaultResponse = String(assistantId);
+                        fetch("/chat/set_default_response", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ user_message_id: userId, assistant_id: assistantId }),
+                        }).catch(() => {});
+                    }
+                } else {
+                    tabsRoot.remove();
+                }
+            } else {
+                // renumber
+                remainingPanels.forEach((p, i) => {
+                    p.dataset.responseTab = String(i);
+                    const a = p.querySelector(".chat-message--assistant");
+                    if (a) a.dataset.responseTab = String(i);
+                });
+                const remainingTabs = Array.from(bar?.querySelectorAll(".chat-response-tab") || []);
+                remainingTabs.forEach((t, i) => {
+                    t.dataset.responseTab = String(i);
+                    t.textContent = `Response ${i + 1}`;
+                });
+                // ensure one active
+                let activePanel = remainingPanels.find((p) => p.classList.contains("is-active"));
+                if (!activePanel) {
+                    activePanel = remainingPanels[remainingPanels.length - 1];
+                    activePanel.classList.add("is-active");
+                }
+                const activeIdx = activePanel.dataset.responseTab;
+                remainingTabs.forEach((t) => t.classList.toggle("is-active", t.dataset.responseTab === activeIdx));
+                remainingPanels.forEach((p) => p.classList.toggle("is-active", p.dataset.responseTab === activeIdx));
+                // update default response to active
+                const activeMsg = activePanel.querySelector(".chat-message--assistant");
+                const userId = tabsRoot.dataset.userMessageId || activeMsg?.dataset?.parent;
+                const assistantId = activeMsg?.dataset?.messageId;
+                if (userId && assistantId) {
+                    const userMsgEl = activeChatHistory.querySelector(`.chat-message--user[data-message-id="${CSS.escape(String(userId))}"]`);
+                    if (userMsgEl) userMsgEl.dataset.defaultResponse = String(assistantId);
+                    fetch("/chat/set_default_response", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ user_message_id: userId, assistant_id: assistantId }),
+                    }).catch(() => {});
+                }
+            }
+        } else {
+            msg.remove();
+        }
+
+        syncAssistantDeleteButtons();
+        if (typeof rebuildChatContextFromDom === "function") {
+            rebuildChatContextFromDom();
+        }
+        if (typeof updateTokenUsage === "function") {
+            updateTokenUsage();
+        }
+        syncEmptyState();
+        updateChatSearchSubmitState();
+    };
+    window.deleteAssistantResponseElement = deleteAssistantResponseElement;
+
     const deleteChatRequestElements = (messageId) => {
         if (!activeChatHistory) return;
         const id = String(messageId);
@@ -3243,6 +3392,27 @@
             });
             topRight.appendChild(trashBtn);
             div.appendChild(topRight);
+        } else if (role === "assistant") {
+            const topRight = document.createElement("div");
+            topRight.className = "chat-assistant-topright";
+            const ts = header.querySelector(".chat-message-timestamp");
+            if (ts) topRight.appendChild(ts);
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "chat-response-delete-button";
+            deleteBtn.dataset.chatMessageAction = "delete-response";
+            deleteBtn.title = "Delete this response";
+            deleteBtn.setAttribute("aria-label", "Delete this response");
+            deleteBtn.hidden = true;
+            deleteBtn.innerHTML =
+                '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">' +
+                '<path d="M3 6h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+                '<path d="M8 6V4h8v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M7 6l1 14h8l1-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+                "</svg>";
+            topRight.appendChild(deleteBtn);
+            header.appendChild(topRight);
         }
         div.appendChild(header);
         if (role === "assistant" && meta) {
@@ -3825,6 +3995,7 @@
         if (typeof rebuildChatContextFromDom === "function") {
             rebuildChatContextFromDom();
         }
+        syncAssistantDeleteButtons();
         window.syncChatSearchAvailability?.();
     };
 
@@ -4767,6 +4938,7 @@
          panels.querySelectorAll(".chat-response-tab-panel").forEach((p) => {
              p.classList.toggle("is-active", p === newPanel);
          });
+         syncAssistantDeleteButtons(tabsRoot || activeChatHistory);
      };
 
      const convertAssistantToResponseTabs = (assistantEl, userMessageId) => {
@@ -10494,6 +10666,7 @@
         });
     };
     groupPersistedResponseTabs();
+    syncAssistantDeleteButtons();
     if (typeof rebuildChatContextFromDom === "function") {
         rebuildChatContextFromDom();
         updateTokenUsage();

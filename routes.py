@@ -264,6 +264,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/delete_response",
+        "chat_delete_response",
+        chat_controller.delete_response,
+        ("POST",),
+    ),
+    (
         "/chat/set_default_response",
         "chat_set_default_response",
         chat_controller.set_default_response,
