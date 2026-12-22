@@ -31,7 +31,7 @@ A CairnMark egyetlen böngészőalapú felületet biztosít helyi és felhős mo
 
 ---
 
-<img src="./manual/homepage.jpg" width="98%" alt="Irányítópult">
+<img src="../homepage.jpg" width="98%" alt="Irányítópult">
 
 ---
 
@@ -39,7 +39,7 @@ A CairnMark egyetlen böngészőalapú felületet biztosít helyi és felhős mo
 
 ### Modellbeállítás
 
-<img src="manual/setup/setup-models.jpg" width="50%" alt="Modellbeállítási munkaterület">
+<img src="../setup/setup-models.jpg" width="50%" alt="Modellbeállítási munkaterület">
 
 Támogatott szolgáltatók: llama.cpp, vLLM, a nagy szolgáltatók API-i, valamint egyedi, OpenAI-kompatibilis végpontok. Az oldal felfedezi a modellkatalógusokat, a modelleket egyenként be- és kikapcsolja, valamint élő elérhetőséget ellenőriz. A felhős API-kulcsok titkosítva tárolódnak.
 
@@ -49,7 +49,7 @@ Támogatott szolgáltatók: llama.cpp, vLLM, a nagy szolgáltatók API-i, valami
 
 ### Chat munkaterület
 
-<img src="./manual/chat/chat-main.jpg" width="50%" alt="Chat munkaterület">
+<img src="../chat/chat-main.jpg" width="50%" alt="Chat munkaterület">
 
 A chat munkaterület bármely engedélyezett modellel működik. Elmentett rendszerpromptokat, generálásvezérlőket, streamelt Markdown-válaszokat, csatolmányokat és kontextus-mérést nyújt. A beszélgetések menthetők, importálhatók és exportálhatók. A sikertelen kérés diagnosztikus válaszként, a teljes kéréstörzzel együtt látható marad.
 
@@ -82,7 +82,7 @@ Minden sablon ugyanazokat az oldalakat és vezérlőket használja.
 
 ### MCP eszközök
 
-<img src="manual/tools/tool-setting.jpg" width="50%" alt="MCP eszközbeállítás">
+<img src="../tools/tool-setting.jpg" width="50%" alt="MCP eszközbeállítás">
 
 A llama.cpp és a CairnMark által kezelt MCP-szerverek egymás mellett érhetők el. A szerverek importálhatók az OpenCode-ból. A helyi végpontok automatikusan indulnak és állnak le. A globális, szolgáltatás- és alműveleti kapcsolatok korlátozzák, mit hívhat meg egy modell, az eszköz pedig kérésenként állítható be. A futtatási korlátok, az eszközhasználati szabályzat és a weboldal-előnézet beállításai helyben mentődnek. Minden válasz megjeleníti a használt eszközöket.
 
@@ -94,7 +94,7 @@ A beállítási útmutatók és példák a [Kézikönyv](#manual) alatt találha
 
 ### Benchmark létrehozása és futtatása
 
-<img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark létrehozója">
+<img src="../benchmark/create-benchmark.jpg" width="50%" alt="Benchmark létrehozója">
 
 A benchmark-folyamat témákból és egyedi promptokból JSON benchmarkfájlokat generál, és kategória, szett és nehézség szerint szervezi őket. A metaadat szerkeszthető. Minden elem engedélyezett modell ellen fut le. A rögzített válaszok pontozása diagramokon és táblázatokon összehasonlítható.
 

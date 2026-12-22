@@ -31,7 +31,7 @@ CairnMark bietet eine Browser-Oberfläche für lokale und gehostete Modell-Provi
 
 ---
 
-<img src="./manual/homepage.jpg" width="98%" alt="Dashboard">
+<img src="../homepage.jpg" width="98%" alt="Dashboard">
 
 ---
 
@@ -39,7 +39,7 @@ CairnMark bietet eine Browser-Oberfläche für lokale und gehostete Modell-Provi
 
 ### Modelleinrichtung
 
-<img src="manual/setup/setup-models.jpg" width="50%" alt="Arbeitsbereich für die Modelleinrichtung">
+<img src="../setup/setup-models.jpg" width="50%" alt="Arbeitsbereich für die Modelleinrichtung">
 
 Unterstützte Provider: llama.cpp, vLLM, wichtige gehostete APIs und benutzerdefinierte OpenAI-kompatible Endpunkte. Die Seite erkennt Modellkataloge, schaltet Modelle einzeln ein und aus und prüft die Live-Erreichbarkeit. Gehostete API-Keys werden verschlüsselt gespeichert.
 
@@ -49,7 +49,7 @@ Unterstützte Provider: llama.cpp, vLLM, wichtige gehostete APIs und benutzerdef
 
 ### Chat-Arbeitsbereich
 
-<img src="./manual/chat/chat-main.jpg" width="50%" alt="Chat-Arbeitsbereich">
+<img src="../chat/chat-main.jpg" width="50%" alt="Chat-Arbeitsbereich">
 
 Der Chat-Arbeitsbereich funktioniert mit jedem aktivierten Modell. Er bietet gespeicherte System-Prompts, Generierungssteuerungen, streamende Markdown-Antworten, Anhänge und Kontextmessung. Unterhaltungen können gespeichert, importiert und exportiert werden. Ein fehlgeschlagener Request bleibt als Diagnoseantwort mit dem vollständigen Request-Body sichtbar.
 
@@ -82,7 +82,7 @@ Alle Vorlagen bieten dieselben Seiten und Steuerelemente.
 
 ### MCP-Tools
 
-<img src="manual/tools/tool-setting.jpg" width="50%" alt="MCP-Tool-Einstellung">
+<img src="../tools/tool-setting.jpg" width="50%" alt="MCP-Tool-Einstellung">
 
 MCP-Server, die von llama.cpp und von CairnMark verwaltet werden, stehen nebeneinander zur Verfügung. Server können aus OpenCode importiert werden. Lokale Endpunkte werden automatisch gestartet und gestoppt. Globale Schalter, Service-Schalter und Subtool-Schalter begrenzen, was ein Modell aufrufen kann, und der Tool-Umfang kann pro Request festgelegt werden. Ausführungslimits, Tool-Use-Policy und Einstellungen für die Webseitenvorschau werden lokal gespeichert. Jede Antwort zeigt die von ihr verwendeten Tools an.
 
@@ -94,7 +94,7 @@ Einrichtungsanleitungen und Beispiele sind unter [Handbuch](#manual) aufgeführt
 
 ### Benchmark-Erstellung und -Prüfung
 
-<img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark-Ersteller">
+<img src="../benchmark/create-benchmark.jpg" width="50%" alt="Benchmark-Ersteller">
 
 Der Benchmark-Workflow erzeugt Benchmark-JSON-Dateien aus Themen und benutzerdefinierten Prompts und organisiert sie nach Kategorie und Schwierigkeit. Metadaten sind bearbeitbar. Jedes Element wird gegen ein aktiviertes Modell ausgeführt. Aufgezeichnete Antworten werden bewertet und in Diagrammen und Tabellen verglichen.
 
