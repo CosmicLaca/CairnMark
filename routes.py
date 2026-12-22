@@ -78,6 +78,30 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/maintenance/saved_chat_json",
+        "maintenance_load_saved_chat_json",
+        maintenance_controller.load_saved_chat_json,
+        ("GET",),
+    ),
+    (
+        "/maintenance/save_saved_chat_json",
+        "maintenance_save_saved_chat_json",
+        maintenance_controller.save_saved_chat_json,
+        ("POST",),
+    ),
+    (
+        "/maintenance/exported_chat_json",
+        "maintenance_load_exported_chat_json",
+        maintenance_controller.load_exported_chat_json,
+        ("GET",),
+    ),
+    (
+        "/maintenance/save_exported_chat_json",
+        "maintenance_save_exported_chat_json",
+        maintenance_controller.save_exported_chat_json,
+        ("POST",),
+    ),
+    (
         "/contact/access-key",
         "contact_access_key",
         contact_controller.access_key,

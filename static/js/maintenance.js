@@ -937,10 +937,10 @@
                     valueEl.style.display = "";
                     delete valueEl.dataset.maintHidden;
                 }
-                //                 // Render real line breaks in view mode for string values.
+                // Render real line breaks in view mode for string values.
                 if (typeof value === "string" && (value.includes("\n") || value.includes("\t"))) {
-                    const rendered = JSON.stringify(value).replace(/\n/g, "\n").replace(/\t/g, "\t");
-                    if (valueEl.textContent !== rendered) valueEl.textContent = rendered;
+                    valueEl.style.whiteSpace = "pre-wrap";
+                    valueEl.textContent = value;
                 }
             }
 
@@ -1436,4 +1436,426 @@
             input.addEventListener("blur", () => finish(true));
         });
     });
+
+    const setupConversationEditors = () => {
+        const panel = document.querySelector("#maint-feature-conversations");
+        if (!panel || !window.JSONEditor) return;
+        const loadSavedUrl = panel.getAttribute("data-maint-saved-chat-load-url");
+        const saveSavedUrl = panel.getAttribute("data-maint-saved-chat-save-url");
+        const loadExportedUrl = panel.getAttribute("data-maint-exported-chat-load-url");
+        const saveExportedUrl = panel.getAttribute("data-maint-exported-chat-save-url");
+
+        const postJson = async (url, payload) => {
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {"Content-Type": "application/json", "Accept": "application/json"},
+                body: JSON.stringify(payload),
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(result.error || "Request failed.");
+            return result;
+        };
+
+        const setupOne = (editorWrap, kind, name) => {
+            const treeEl = editorWrap.querySelector("[data-maint-conversation-json-tree]");
+            const filenameEl = editorWrap.querySelector("[data-maint-conversation-json-filename]");
+            const statusEl = editorWrap.querySelector("[data-maint-conversation-json-status]");
+            const saveBtn = editorWrap.querySelector("[data-maint-conversation-json-save]");
+            const resetBtn = editorWrap.querySelector("[data-maint-conversation-json-reset]");
+            if (!treeEl) return;
+            let editor = null;
+            let original = null;
+            let currentName = name;
+
+            const setStatus = (message, type = "") => {
+                if (!statusEl) return;
+                statusEl.textContent = message || "";
+                statusEl.classList.toggle("is-error", type === "error");
+                statusEl.classList.toggle("is-success", type === "success");
+            };
+
+            const markArrayKeys = () => {
+                treeEl.querySelectorAll(".jsoneditor-field").forEach((field) => {
+                    const row = field.closest("tr");
+                    if (!row) return;
+                    const isArray = Boolean(row.querySelector(".jsoneditor-value.jsoneditor-array") || row.querySelector(".jsoneditor-array") || row.querySelector("[title='array']"));
+                    field.classList.toggle("jsoneditor-highlight-array", isArray);
+                });
+            };
+
+            const getAtPath = (doc, path) => {
+                let cur = doc;
+                for (const key of (path || [])) {
+                    if (cur == null) return undefined;
+                    cur = cur[key];
+                }
+                return cur;
+            };
+
+            const setAtPath = (doc, path, value) => {
+                if (!Array.isArray(path) || path.length === 0) return value;
+                let cur = doc;
+                for (let i = 0; i < path.length - 1; i += 1) {
+                    cur = cur[path[i]];
+                    if (cur == null) return doc;
+                }
+                cur[path[path.length - 1]] = value;
+                return doc;
+            };
+
+            const collectJsonEditorNodes = (node, out = []) => {
+                if (!node) return out;
+                out.push(node);
+                const children = node.childs || node.children || [];
+                for (const child of children) collectJsonEditorNodes(child, out);
+                return out;
+            };
+
+            const getPathFromEditorNodeDom = (el) => {
+                if (!editor || !el) return null;
+                const root = editor.node || null;
+                if (!root) return null;
+                const nodes = collectJsonEditorNodes(root, []);
+                for (const node of nodes) {
+                    const dom = node.dom || {};
+                    const valueEl = dom.value || dom.valueLabel || null;
+                    const tr = dom.tr || null;
+                    if (valueEl === el || (tr && tr.contains(el) && valueEl && (valueEl === el || el.closest('.jsoneditor-value') === valueEl))) {
+                        if (typeof node.getPath === "function") return node.getPath();
+                        const p = [];
+                        let cur = node;
+                        while (cur && cur.parent) {
+                            if (cur.field !== undefined) p.unshift(cur.field);
+                            else if (cur.index !== undefined) p.unshift(cur.index);
+                            cur = cur.parent;
+                        }
+                        return p;
+                    }
+                }
+                return null;
+            };
+
+            const getPathFromValueElement = (el) => {
+                const byNode = getPathFromEditorNodeDom(el);
+                if (byNode && Array.isArray(byNode)) return byNode;
+                const path = [];
+                let row = el.closest("tr");
+                while (row) {
+                    let rowField = null;
+                    const tds = Array.from(row.children || []);
+                    for (const td of tds) {
+                        if (!td.classList || !td.classList.contains("jsoneditor-tree")) continue;
+                        const candidate = Array.from(td.children || []).find((child) =>
+                            child.classList && (child.classList.contains("jsoneditor-field") || child.classList.contains("jsoneditor-readonly"))
+                        );
+                        if (candidate) { rowField = candidate; break; }
+                    }
+                    if (rowField) {
+                        const raw = (rowField.textContent || "").trim();
+                        if (raw !== "") {
+                            if (/^\d+$/.test(raw) && rowField.classList.contains("jsoneditor-readonly")) {
+                                path.unshift(Number(raw));
+                            } else {
+                                path.unshift(raw);
+                            }
+                        }
+                    }
+                    const table = row.parentElement ? row.parentElement.closest("table.jsoneditor-tree") : null;
+                    const parentTd = table ? table.closest("td.jsoneditor-tree") : null;
+                    row = parentTd ? parentTd.closest("tr") : null;
+                }
+                return path;
+            };
+
+            const closeInlineEditors = () => {
+                treeEl.querySelectorAll(".maint-json-inline-editor").forEach((el) => el.remove());
+                treeEl.querySelectorAll(".maint-json-code-preview").forEach((el) => {
+                    const td = el.closest("td");
+                    const val = td?.querySelector(".jsoneditor-value");
+                    if (val) { val.style.display = ""; delete val.dataset.maintHidden; }
+                    el.remove();
+                });
+            };
+
+            const getCodeRenderInfo = (path, value) => {
+                if (typeof value !== "string") return null;
+                const looksLikeCode = value.includes("```") || (value.includes("\n") && (value.includes("def ") || value.includes("function ") || value.includes("class ") || value.includes("<") || value.includes("{")));
+                if (!looksLikeCode) return null;
+                const fence = value.match(/```([\w+-]*)\n([\s\S]*?)```/);
+                if (fence) return { language: fence[1] || "", code: fence[2] };
+                return { language: "", code: value };
+            };
+
+            const renderCodeBlock = (valueEl, info) => {
+                let preview = valueEl.parentElement.querySelector(".maint-json-code-preview");
+                if (!preview) {
+                    preview = document.createElement("pre");
+                    preview.className = "maint-json-code-preview";
+                    const code = document.createElement("code");
+                    preview.appendChild(code);
+                    valueEl.parentElement.insertBefore(preview, valueEl);
+                }
+                const codeEl = preview.querySelector("code");
+                codeEl.textContent = info.code;
+                preview.dataset.lang = info.language || "";
+                valueEl.style.display = "none";
+                valueEl.dataset.maintHidden = "1";
+            };
+
+            const decorateEditableValues = () => {
+                if (!editor) return;
+                let doc;
+                try { doc = editor.get(); } catch (_error) { return; }
+                treeEl.querySelectorAll("tr").forEach((row) => {
+                    const valueEl = row.querySelector(".jsoneditor-value");
+                    if (!valueEl) return;
+                    const isPrimitive = valueEl.classList.contains("jsoneditor-string")
+                        || valueEl.classList.contains("jsoneditor-number")
+                        || valueEl.classList.contains("jsoneditor-boolean")
+                        || valueEl.classList.contains("jsoneditor-null");
+                    const valueTd = valueEl.closest("td");
+                    if (!isPrimitive || !valueTd) return;
+                    if (valueTd.querySelector(".maint-json-inline-editor")) return;
+
+                    const path = getPathFromValueElement(valueEl);
+                    const value = getAtPath(doc, path);
+                    const codeInfo = getCodeRenderInfo(path, value);
+                    if (codeInfo) {
+                        renderCodeBlock(valueEl, codeInfo);
+                    } else {
+                        const existing = valueTd.querySelector(".maint-json-code-preview");
+                        if (existing) existing.remove();
+                        if (valueEl.dataset.maintHidden === "1" && !valueTd.querySelector(".maint-json-inline-editor")) {
+                            valueEl.style.display = "";
+                            delete valueEl.dataset.maintHidden;
+                        }
+                        if (typeof value === "string" && (value.includes("\n") || value.includes("\t"))) {
+                            // Display real line breaks in tree view.
+                            valueEl.style.whiteSpace = "pre-wrap";
+                            valueEl.textContent = value;
+                        }
+                    }
+
+                    let btn = valueTd.querySelector("[data-maint-json-edit-value]");
+                    if (!btn) {
+                        btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "maint-json-edit-btn";
+                        btn.setAttribute("data-maint-json-edit-value", "1");
+                        btn.title = "Edit value";
+                        btn.setAttribute("aria-label", "Edit value");
+                        btn.textContent = "✎";
+                        valueTd.appendChild(btn);
+                    }
+                    btn.dataset.path = JSON.stringify(path);
+                });
+            };
+
+            const openInlineEditor = (valueEl) => {
+                if (!editor || !valueEl) return;
+                const td = valueEl.closest("td");
+                if (!td || td.querySelector(".maint-json-inline-editor")) return;
+                const path = getPathFromValueElement(valueEl);
+                let doc;
+                try { doc = editor.get(); } catch (_error) { return; }
+                const current = getAtPath(doc, path);
+                if (current === undefined || (current !== null && typeof current === "object")) return;
+                const codePreview = td.querySelector('.maint-json-code-preview');
+                const rawValue = typeof current === "string" ? current : (JSON.stringify(current) ?? String(current));
+                const wrap = document.createElement("div");
+                wrap.className = "maint-json-inline-editor";
+                wrap.innerHTML = `
+                    <textarea class="maint-json-inline-input" rows="6"></textarea>
+                    <div class="maint-json-inline-actions">
+                        <button type="button" class="maint-json-inline-btn maint-json-inline-btn--save" data-maint-inline-save title="Save value" aria-label="Save value">💾</button>
+                        <button type="button" class="maint-json-inline-btn maint-json-inline-btn--reset" data-maint-inline-reset title="Reset value" aria-label="Reset value">↺</button>
+                        <button type="button" class="maint-json-inline-btn" data-maint-inline-cancel title="Cancel" aria-label="Cancel">✕</button>
+                    </div>
+                `;
+                const textarea = wrap.querySelector("textarea");
+                textarea.value = rawValue;
+                textarea.rows = Math.min(24, Math.max(6, String(rawValue).split("\n").length + 1));
+                valueEl.style.display = "none";
+                valueEl.dataset.maintHidden = "1";
+                if (codePreview) codePreview.style.display = "none";
+                td.appendChild(wrap);
+                textarea.focus();
+
+                wrap.querySelector("[data-maint-inline-cancel]").addEventListener("click", () => {
+                    wrap.remove();
+                    if (codePreview) { codePreview.style.display = ""; }
+                    else { valueEl.style.display = ""; delete valueEl.dataset.maintHidden; }
+                });
+                wrap.querySelector("[data-maint-inline-reset]").addEventListener("click", () => {
+                    textarea.value = rawValue;
+                });
+                wrap.querySelector("[data-maint-inline-save]").addEventListener("click", () => {
+                    let nextValue = textarea.value;
+                    if (typeof current === "number") {
+                        const num = Number(nextValue);
+                        if (!Number.isFinite(num)) { setStatus("Invalid number value.", "error"); return; }
+                        nextValue = num;
+                    } else if (typeof current === "boolean") {
+                        if (nextValue !== "true" && nextValue !== "false") { setStatus("Boolean value must be true or false.", "error"); return; }
+                        nextValue = nextValue === "true";
+                    } else if (current === null) {
+                        if (nextValue !== "null") { setStatus("Null value must be null.", "error"); return; }
+                        nextValue = null;
+                    }
+                    try {
+                        const docNow = editor.get();
+                        setAtPath(docNow, path, nextValue);
+                        editor.set(docNow);
+                        markArrayKeys();
+                        decorateEditableValues();
+                        setStatus("Value updated in editor. Click Save JSON to persist.", "success");
+                    } catch (error) {
+                        setStatus("Could not update value.", "error");
+                    }
+                });
+            };
+
+            let observer = null;
+            const initEditor = (content) => {
+                if (observer) { observer.disconnect(); observer = null; }
+                if (editor && typeof editor.destroy === "function") editor.destroy();
+                treeEl.innerHTML = "";
+                editor = new window.JSONEditor(treeEl, {
+                    mode: "tree",
+                    modes: ["tree", "view"],
+                    mainMenuBar: false,
+                    navigationBar: false,
+                    statusBar: false,
+                    onChangeJSON: () => { markArrayKeys(); decorateEditableValues(); }
+                });
+                editor.set(content);
+                original = JSON.parse(JSON.stringify(content));
+                const decorateAll = () => {
+                    if (observer) observer.disconnect();
+                    markArrayKeys();
+                    decorateEditableValues();
+                    if (observer) observer.observe(treeEl, { childList: true, subtree: true });
+                };
+                observer = new MutationObserver(() => { decorateAll(); });
+                decorateAll();
+                treeEl.onclick = (event) => {
+                    const editBtn = event.target.closest("[data-maint-json-edit-value]");
+                    if (editBtn) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        const row = editBtn.closest("tr");
+                        const valueEl = row?.querySelector(".jsoneditor-value");
+                        if (valueEl) openInlineEditor(valueEl);
+                        return;
+                    }
+                    const valueEl = event.target.closest(".jsoneditor-value.jsoneditor-string, .jsoneditor-value.jsoneditor-number, .jsoneditor-value.jsoneditor-boolean, .jsoneditor-value.jsoneditor-null");
+                    if (valueEl && treeEl.contains(valueEl)) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        openInlineEditor(valueEl);
+                    }
+                };
+            };
+
+            const load = async () => {
+                const url = kind === "saved" ? loadSavedUrl : loadExportedUrl;
+                if (!url) return;
+                setStatus("Loading...");
+                try {
+                    const q = kind === "saved" ? `name=${encodeURIComponent(currentName)}` : `filename=${encodeURIComponent(currentName)}`;
+                    const response = await fetch(`${url}?${q}`, { headers: { "Accept": "application/json" } });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok) throw new Error(result.error || "Could not load JSON.");
+                    initEditor(result.content);
+                    if (filenameEl) filenameEl.textContent = currentName;
+                    setStatus("");
+                } catch (error) {
+                    setStatus(error.message || "Could not load JSON.", "error");
+                }
+            };
+
+            saveBtn?.addEventListener("click", async () => {
+                if (!editor) return;
+                const url = kind === "saved" ? saveSavedUrl : saveExportedUrl;
+                if (!url) return;
+                setStatus("Saving...");
+                saveBtn.disabled = true;
+                try {
+                    const content = editor.get();
+                    const payload = kind === "saved"
+                        ? { name: currentName, content }
+                        : { filename: currentName, content };
+                    await postJson(url, payload);
+                    original = JSON.parse(JSON.stringify(content));
+                    setStatus("Saved " + currentName + ".", "success");
+                } catch (error) {
+                    setStatus(error.message || "Could not save JSON.", "error");
+                } finally {
+                    saveBtn.disabled = false;
+                }
+            });
+
+            resetBtn?.addEventListener("click", () => {
+                if (!editor || original === null) return;
+                try {
+                    editor.set(JSON.parse(JSON.stringify(original)));
+                    markArrayKeys();
+                    decorateEditableValues();
+                    setStatus("Changes reset to last loaded/saved version.", "success");
+                } catch (error) {
+                    setStatus("Could not reset JSON editor.", "error");
+                }
+            });
+
+            return { load, setName: (n) => { currentName = n; if (filenameEl) filenameEl.textContent = n; }, hasEditor: () => Boolean(editor) };
+        };
+
+        panel.querySelectorAll("[data-maint-conversation-editor]").forEach((wrap) => {
+            const kind = wrap.getAttribute("data-maint-conversation-editor");
+            const tabPanel = wrap.closest("[data-maint-tab-panel]");
+            const tabId = tabPanel?.getAttribute("aria-labelledby");
+            const tab = tabId ? panel.querySelector(`#${CSS.escape(tabId)}`) : null;
+            const name = tab?.getAttribute("data-conversation-name") || wrap.querySelector("[data-maint-conversation-json-tree]")?.getAttribute("data-conversation-name") || "";
+            const api = setupOne(wrap, kind, name);
+            if (!api) return;
+            wrap._maintJsonApi = api;
+            // Load when tab is active/visible initially.
+            if (tabPanel && !tabPanel.hidden) {
+                void api.load();
+            }
+        });
+
+        // Load editor when a conversation tab becomes active.
+        panel.querySelectorAll("[data-maint-conversation-tab]").forEach((tab) => {
+            tab.addEventListener("click", () => {
+                const panelId = tab.getAttribute("aria-controls");
+                const tabPanel = panelId ? panel.querySelector(`#${CSS.escape(panelId)}`) : null;
+                const editorWrap = tabPanel?.querySelector("[data-maint-conversation-editor]");
+                const api = editorWrap?._maintJsonApi;
+                const name = tab.getAttribute("data-conversation-name") || "";
+                if (api) {
+                    api.setName(name);
+                    void api.load();
+                }
+            });
+        });
+
+        panel.querySelectorAll("details.maint-family[data-maint-conversation-group]").forEach((details) => {
+            details.addEventListener("toggle", () => {
+                if (!details.open) return;
+                const activeTab = details.querySelector("[data-maint-conversation-tab].is-active") || details.querySelector("[data-maint-conversation-tab]");
+                const panelId = activeTab?.getAttribute("aria-controls");
+                const tabPanel = panelId ? panel.querySelector(`#${CSS.escape(panelId)}`) : null;
+                const editorWrap = tabPanel?.querySelector("[data-maint-conversation-editor]");
+                const api = editorWrap?._maintJsonApi;
+                const name = activeTab?.getAttribute("data-conversation-name") || "";
+                if (api && name && !api.hasEditor()) {
+                    api.setName(name);
+                    void api.load();
+                }
+            });
+        });
+    };
+
+    setupConversationEditors();
 })();

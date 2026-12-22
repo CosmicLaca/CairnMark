@@ -6,11 +6,14 @@ import os
 import platform
 import shutil
 import subprocess
+from datetime import datetime
 from functools import lru_cache
+from pathlib import Path
 
 from flask import current_app, jsonify, request
 
 from models.benchmark_metadata import BENCHMARK_METADATA
+from models.chat_storage import CHAT_HISTORY
 from models.parameter_storage import LORA_SETTINGS, MODEL_PARAMETERS
 from services.benchmark_documents import BenchmarkRepository, benchmark_progress_state, summarize_benchmark_topics
 from services.model_providers import ModelProviderService
@@ -222,12 +225,16 @@ class MaintenanceController:
         model_groups = self._model_groups()
         self._mark_active_llama_profiles(model_groups)
         benchmark_groups = self._benchmark_groups()
+        saved_conversations = self._saved_conversation_summaries()
+        exported_conversations = self._exported_conversation_summaries()
         return {
             "system_info": system_info_line(),
             "model_families": self._family_groups(model_groups),
             "model_group_count": len(model_groups),
             "benchmark_groups": benchmark_groups,
             "benchmark_file_count": sum(len(group["files"]) for group in benchmark_groups),
+            "saved_conversations": saved_conversations,
+            "exported_conversations": exported_conversations,
         }
 
     def set_preset_name(self):
@@ -350,6 +357,158 @@ class MaintenanceController:
         except Exception:
             return jsonify({"error": "Could not save benchmark file."}), 500
         return jsonify({"ok": True, "filename": filename, "state": benchmark_progress_state(content)})
+
+    def load_saved_chat_json(self):
+        """Load one saved chat as JSON for editing."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        name = str(request.args.get("name") or "").strip()
+        if not name:
+            return jsonify({"error": "Missing saved chat name."}), 400
+        if not CHAT_HISTORY.store.path().exists():
+            return jsonify({"error": "Saved chat not found."}), 404
+        row = CHAT_HISTORY.store.fetch(
+            "SELECT messages, tab_setup_json FROM saved_chats WHERE name = ?",
+            (name,),
+            one=True,
+        )
+        if not row:
+            return jsonify({"error": "Saved chat not found."}), 404
+        try:
+            messages = json.loads(row[0])
+        except (TypeError, ValueError):
+            messages = []
+        try:
+            tab_setup = json.loads(row[1]) if row[1] else None
+        except (TypeError, ValueError):
+            tab_setup = None
+        content = {"name": name, "messages": messages, "tab_setup": tab_setup}
+        return jsonify({"ok": True, "name": name, "content": content})
+
+    def save_saved_chat_json(self):
+        """Save edited saved-chat JSON."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        data = request.get_json(silent=True) or {}
+        name = str(data.get("name") or "").strip()
+        content = data.get("content")
+        if not name:
+            return jsonify({"error": "Missing saved chat name."}), 400
+        if not isinstance(content, dict):
+            return jsonify({"error": "Saved chat JSON content must be an object."}), 400
+        messages = content.get("messages")
+        if not isinstance(messages, list):
+            return jsonify({"error": "Saved chat JSON must contain a messages array."}), 400
+        tab_setup = content.get("tab_setup")
+        tab_setup_json = json.dumps(tab_setup, ensure_ascii=False) if tab_setup is not None else None
+        with CHAT_HISTORY.store.transaction() as connection:
+            row = connection.execute("SELECT id FROM saved_chats WHERE name = ?", (name,)).fetchone()
+            if not row:
+                return jsonify({"error": "Saved chat not found."}), 404
+            connection.execute(
+                "UPDATE saved_chats SET messages = ?, tab_setup_json = ?, updated_at = CURRENT_TIMESTAMP WHERE name = ?",
+                (json.dumps(messages, ensure_ascii=False), tab_setup_json, name),
+            )
+        return jsonify({"ok": True, "name": name})
+
+    def load_exported_chat_json(self):
+        """Load one exported chat JSON file for editing."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        filename = str(request.args.get("filename") or "").strip()
+        if not filename:
+            return jsonify({"error": "Missing exported chat filename."}), 400
+        folder = Path(current_app.root_path) / "Exported-chat"
+        path = (folder / filename).resolve()
+        if path.parent != folder.resolve() or path.suffix.lower() != ".json":
+            return jsonify({"error": "Invalid exported chat filename."}), 400
+        if not path.exists():
+            return jsonify({"error": "Exported chat file not found."}), 404
+        try:
+            content = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            return jsonify({"error": "Could not read exported chat file."}), 400
+        return jsonify({"ok": True, "filename": filename, "content": content})
+
+    def save_exported_chat_json(self):
+        """Save one exported chat JSON file."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        data = request.get_json(silent=True) or {}
+        filename = str(data.get("filename") or "").strip()
+        content = data.get("content")
+        if not filename:
+            return jsonify({"error": "Missing exported chat filename."}), 400
+        if not isinstance(content, (dict, list)):
+            return jsonify({"error": "Exported chat JSON content must be an object or array."}), 400
+        folder = Path(current_app.root_path) / "Exported-chat"
+        path = (folder / filename).resolve()
+        if path.parent != folder.resolve() or path.suffix.lower() != ".json":
+            return jsonify({"error": "Invalid exported chat filename."}), 400
+        if not path.exists():
+            return jsonify({"error": "Exported chat file not found."}), 404
+        path.write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return jsonify({"ok": True, "filename": filename})
+
+    @staticmethod
+    def _conversation_summary(name, messages, *, last_saved="", filename=""):
+        """Build a compact summary for a saved or exported conversation."""
+        user_messages = [m for m in messages if isinstance(m, dict) and m.get("role") == "user"]
+        assistant_messages = [m for m in messages if isinstance(m, dict) and m.get("role") == "assistant"]
+        request_dates = [
+            str(message.get("created_at") or "").strip()
+            for message in user_messages
+            if str(message.get("created_at") or "").strip()
+        ]
+        return {
+            "name": name,
+            "filename": filename or name,
+            "request_count": len(user_messages),
+            "response_count": len(assistant_messages),
+            "pair_count": len(user_messages),
+            "message_count": len([m for m in messages if isinstance(m, dict)]),
+            "last_saved": str(last_saved or "").strip(),
+            "first_request_at": request_dates[0] if request_dates else "",
+            "last_request_at": request_dates[-1] if request_dates else "",
+        }
+
+    def _saved_conversation_summaries(self):
+        """Return summaries for saved chats from local DB."""
+        if not CHAT_HISTORY.store.path().exists():
+            return []
+        records = CHAT_HISTORY.store.fetch(
+            "SELECT name, messages, updated_at FROM saved_chats ORDER BY updated_at DESC, name COLLATE NOCASE"
+        )
+        rows = []
+        for row in records:
+            name = row[0]
+            try:
+                messages = json.loads(row[1])
+            except (TypeError, ValueError):
+                messages = []
+            messages = [m for m in messages if isinstance(m, dict)] if isinstance(messages, list) else []
+            rows.append(self._conversation_summary(name, messages, last_saved=row[2] or ""))
+        return rows
+
+    def _exported_conversation_summaries(self):
+        """Return summaries for exported chat JSON files."""
+        folder = Path(current_app.root_path) / "Exported-chat"
+        if not folder.exists():
+            return []
+        items = []
+        for path in sorted(folder.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+            messages = []
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                data = None
+            if isinstance(data, dict) and isinstance(data.get("messages"), list):
+                messages = [m for m in data["messages"] if isinstance(m, dict)]
+            elif isinstance(data, list):
+                messages = [m for m in data if isinstance(m, dict)]
+            last_exported = datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d %H:%M:%S")
+            items.append(self._conversation_summary(path.name, messages, last_saved=last_exported, filename=path.name))
+        return items
 
     def _benchmark_groups(self):
         """Group benchmark files by progress state for maintenance."""

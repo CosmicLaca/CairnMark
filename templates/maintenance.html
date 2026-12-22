@@ -57,6 +57,20 @@
       <strong>Benchmarks</strong>
       <small>Status</small>
     </button>
+    <button
+      id="maint-feature-tab-conversations"
+      class="category-tab"
+      type="button"
+      role="tab"
+      aria-selected="false"
+      aria-controls="maint-feature-conversations"
+      tabindex="-1"
+      data-maint-feature-trigger="maint-feature-conversations"
+    >
+      <span aria-hidden="true">03</span>
+      <strong>Conversations</strong>
+      <small>Saved / exported</small>
+    </button>
   </div>
 </nav>
 
@@ -523,6 +537,182 @@ Model = {{ group.model_name }}
         </button>
       </div>
     </aside>
+  </div>
+</section>
+
+<section
+  id="maint-feature-conversations"
+  class="content maint-panel"
+  role="tabpanel"
+  aria-labelledby="maint-feature-tab-conversations"
+  data-maint-feature-panel
+  data-maint-saved-chat-load-url="{{ url_for('maintenance_load_saved_chat_json') }}"
+  data-maint-saved-chat-save-url="{{ url_for('maintenance_save_saved_chat_json') }}"
+  data-maint-exported-chat-load-url="{{ url_for('maintenance_load_exported_chat_json') }}"
+  data-maint-exported-chat-save-url="{{ url_for('maintenance_save_exported_chat_json') }}"
+  hidden
+>
+  <div class="maint-panel-header">
+    <div>
+      <span class="panel-kicker">Conversations</span>
+      <h2 class="maint-panel-title">Saved and exported conversations</h2>
+      <p class="maint-panel-lede">Saved chats are stored in the local database. Exported chats are JSON files in the <code>Exported-chat</code> folder.</p>
+    </div>
+    <span class="maint-panel-count">{{ saved_conversations|length }} saved · {{ exported_conversations|length }} exported</span>
+  </div>
+
+  <div class="maint-family-list">
+    <details class="maint-family" data-maint-conversation-group="saved">
+      <summary class="maint-preset-summary maint-family-summary">
+        <span class="maint-preset-disclosure" aria-hidden="true"></span>
+        <span class="maint-family-name">Saved</span>
+        <span class="maint-preset-meta">{{ saved_conversations|length }} chat{{ '' if saved_conversations|length == 1 else 's' }}</span>
+      </summary>
+      <div class="maint-family-body">
+        {% if saved_conversations %}
+        <div class="maint-model-tabs" data-maint-tabs>
+          <div class="maint-tab-list" role="tablist" aria-label="Saved chats">
+            {% for chat in saved_conversations %}
+            {% set tab_id = "maint-saved-tab-" ~ loop.index %}
+            {% set panel_id = "maint-saved-panel-" ~ loop.index %}
+            <button
+              type="button"
+              role="tab"
+              class="maint-tab{% if loop.first %} is-active{% endif %}"
+              id="{{ tab_id }}"
+              aria-controls="{{ panel_id }}"
+              aria-selected="{{ 'true' if loop.first else 'false' }}"
+              tabindex="{{ '0' if loop.first else '-1' }}"
+              data-maint-tab
+              data-maint-conversation-tab="saved"
+              data-conversation-name="{{ chat.name }}"
+            >
+              <span class="maint-tab-name">{{ chat.name }}</span>
+            </button>
+            {% endfor %}
+          </div>
+
+          {% for chat in saved_conversations %}
+          {% set tab_id = "maint-saved-tab-" ~ loop.index %}
+          {% set panel_id = "maint-saved-panel-" ~ loop.index %}
+          <div
+            class="maint-tab-panel"
+            role="tabpanel"
+            id="{{ panel_id }}"
+            aria-labelledby="{{ tab_id }}"
+            data-maint-tab-panel
+            {% if not loop.first %}hidden{% endif %}
+          >
+            <div class="maint-conversation-summary">
+              <dl class="maint-conversation-stats">
+                <div class="maint-conversation-stat"><dt>Request-response pairs</dt><dd>{{ chat.pair_count }}</dd></div>
+                <div class="maint-conversation-stat"><dt>Requests</dt><dd>{{ chat.request_count }}</dd></div>
+                <div class="maint-conversation-stat"><dt>Responses</dt><dd>{{ chat.response_count }}</dd></div>
+                <div class="maint-conversation-stat"><dt>Last saved</dt><dd>{{ chat.last_saved or "—" }}</dd></div>
+                <div class="maint-conversation-stat"><dt>First request</dt><dd>{{ chat.first_request_at or "—" }}</dd></div>
+                <div class="maint-conversation-stat"><dt>Last request</dt><dd>{{ chat.last_request_at or "—" }}</dd></div>
+              </dl>
+              <p class="maint-conversation-source">Source: local database (<code>saved chat</code>)</p>
+
+              <div class="maint-json-editor maint-conversation-json-editor" data-maint-conversation-editor="saved">
+                <div class="maint-json-editor-header">
+                  <span class="maint-json-label">JSON file editing</span>
+                  <span class="maint-json-filename" data-maint-conversation-json-filename>{{ chat.name }}</span>
+                  <span class="maint-json-status" data-maint-conversation-json-status aria-live="polite"></span>
+                </div>
+                <div class="maint-json-tree" data-maint-conversation-json-tree data-conversation-name="{{ chat.name }}"></div>
+                <div class="maint-json-editor-footer">
+                  <button type="button" class="modal-cancel-button" data-maint-conversation-json-reset>Reset</button>
+                  <button type="button" class="modal-save-button" data-maint-conversation-json-save>
+                    <span aria-hidden="true">✓</span> Save JSON
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+          <p class="maint-empty">No saved chats found.</p>
+        {% endif %}
+      </div>
+    </details>
+
+    <details class="maint-family" data-maint-conversation-group="exported">
+      <summary class="maint-preset-summary maint-family-summary">
+        <span class="maint-preset-disclosure" aria-hidden="true"></span>
+        <span class="maint-family-name">Exported</span>
+        <span class="maint-preset-meta">{{ exported_conversations|length }} file{{ '' if exported_conversations|length == 1 else 's' }}</span>
+      </summary>
+      <div class="maint-family-body">
+        {% if exported_conversations %}
+        <div class="maint-model-tabs" data-maint-tabs>
+          <div class="maint-tab-list" role="tablist" aria-label="Exported chats">
+            {% for chat in exported_conversations %}
+            {% set tab_id = "maint-exported-tab-" ~ loop.index %}
+            {% set panel_id = "maint-exported-panel-" ~ loop.index %}
+            <button
+              type="button"
+              role="tab"
+              class="maint-tab{% if loop.first %} is-active{% endif %}"
+              id="{{ tab_id }}"
+              aria-controls="{{ panel_id }}"
+              aria-selected="{{ 'true' if loop.first else 'false' }}"
+              tabindex="{{ '0' if loop.first else '-1' }}"
+              data-maint-tab
+              data-maint-conversation-tab="exported"
+              data-conversation-name="{{ chat.filename }}"
+            >
+              <span class="maint-tab-name">{{ chat.filename }}</span>
+            </button>
+            {% endfor %}
+          </div>
+
+          {% for chat in exported_conversations %}
+          {% set tab_id = "maint-exported-tab-" ~ loop.index %}
+          {% set panel_id = "maint-exported-panel-" ~ loop.index %}
+          <div
+            class="maint-tab-panel"
+            role="tabpanel"
+            id="{{ panel_id }}"
+            aria-labelledby="{{ tab_id }}"
+            data-maint-tab-panel
+            {% if not loop.first %}hidden{% endif %}
+          >
+            <div class="maint-conversation-summary">
+              <dl class="maint-conversation-stats">
+                <div class="maint-conversation-stat"><dt>Request-response pairs</dt><dd>{{ chat.pair_count }}</dd></div>
+                <div class="maint-conversation-stat"><dt>Requests</dt><dd>{{ chat.request_count }}</dd></div>
+                <div class="maint-conversation-stat"><dt>Responses</dt><dd>{{ chat.response_count }}</dd></div>
+                <div class="maint-conversation-stat"><dt>Last exported</dt><dd>{{ chat.last_saved or "—" }}</dd></div>
+                <div class="maint-conversation-stat"><dt>First request</dt><dd>{{ chat.first_request_at or "—" }}</dd></div>
+                <div class="maint-conversation-stat"><dt>Last request</dt><dd>{{ chat.last_request_at or "—" }}</dd></div>
+              </dl>
+              <p class="maint-conversation-source">Source: <code>Exported-chat/{{ chat.filename }}</code></p>
+
+              <div class="maint-json-editor maint-conversation-json-editor" data-maint-conversation-editor="exported">
+                <div class="maint-json-editor-header">
+                  <span class="maint-json-label">JSON file editing</span>
+                  <span class="maint-json-filename" data-maint-conversation-json-filename>{{ chat.filename }}</span>
+                  <span class="maint-json-status" data-maint-conversation-json-status aria-live="polite"></span>
+                </div>
+                <div class="maint-json-tree" data-maint-conversation-json-tree data-conversation-name="{{ chat.filename }}"></div>
+                <div class="maint-json-editor-footer">
+                  <button type="button" class="modal-cancel-button" data-maint-conversation-json-reset>Reset</button>
+                  <button type="button" class="modal-save-button" data-maint-conversation-json-save>
+                    <span aria-hidden="true">✓</span> Save JSON
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+          <p class="maint-empty">No exported chat JSON files found in <code>Exported-chat</code>.</p>
+        {% endif %}
+      </div>
+    </details>
   </div>
 </section>
 
