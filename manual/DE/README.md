@@ -13,7 +13,7 @@
 [![Status: preview](https://img.shields.io/badge/status-preview-orange)](#version-and-updates)
 [![Platform: Windows | Linux | macOS](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#quick-start)
 [![Local first](https://img.shields.io/badge/data-local%20only-informational)](#main-features)
-[![MCP tools](https://img.shields.io/badge/MCP-supported-8A2BE2)](manual/mcp-tools.md)
+[![MCP tools](https://img.shields.io/badge/MCP-supported-8A2BE2)](./mcp-tools.md)
 [![Last commit](https://img.shields.io/github/last-commit/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/commits/main)
 [![GitHub stars](https://img.shields.io/github/stars/CosmicLaca/CairnMark?style=flat)](https://github.com/CosmicLaca/CairnMark/stargazers)
 [![Repository size](https://img.shields.io/github/repo-size/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark)
@@ -43,7 +43,7 @@ CairnMark bietet eine Browser-Oberfläche für lokale und gehostete Modell-Provi
 
 Unterstützte Provider: llama.cpp, vLLM, wichtige gehostete APIs und benutzerdefinierte OpenAI-kompatible Endpunkte. Die Seite erkennt Modellkataloge, schaltet Modelle einzeln ein und aus und prüft die Live-Erreichbarkeit. Gehostete API-Keys werden verschlüsselt gespeichert.
 
-**[Einrichtung von Modell-Providern und Fehlerbehebung →](manual/model-setup.md)**
+**[Einrichtung von Modell-Providern und Fehlerbehebung →](./model-setup.md)**
 
 ---
 
@@ -61,10 +61,10 @@ Der Chat-Arbeitsbereich funktioniert mit jedem aktivierten Modell. Er bietet ges
 - **Suche:** Automatische oder manuelle Antwort-`#tags`, Stichwortsuche und optionale semantische Suche mit einem lokalen oder Remote-Embedding-Modell.
 - **LoRA:** Über llama.cpp konfigurierte LoRA-Adapter können in der Anwendung aktiviert oder deaktiviert werden.
 - **Spekulatives Decoding:** **MTP** (einschließlich integriertem MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** und **n-gram**.
-- **Safety Guard für Antworten:** Erkennt verdächtige Befehls- und Tag-Muster in Modellantworten und blockiert markierte Antworten. In-App registrierte MCP-Tools und der Update-Flow bleiben erlaubt. Der rote Schalter **Thr. Det.** auf der Startseite ist standardmäßig aktiviert. Er wird beim Senden eines Requests pro Modell gespeichert und gilt für jeden Antwort-Workflow dieses Modells, einschließlich Chat und Benchmarks. Seiten ohne den Schalter zeigen seinen Zustand als Shield-Badge an. Details: [Chat-Handbuch](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Safety Guard für Antworten:** Erkennt verdächtige Befehls- und Tag-Muster in Modellantworten und blockiert markierte Antworten. In-App registrierte MCP-Tools und der Update-Flow bleiben erlaubt. Der rote Schalter **Thr. Det.** auf der Startseite ist standardmäßig aktiviert. Er wird beim Senden eines Requests pro Modell gespeichert und gilt für jeden Antwort-Workflow dieses Modells, einschließlich Chat und Benchmarks. Seiten ohne den Schalter zeigen seinen Zustand als Shield-Badge an. Details: [Chat-Handbuch](./chat.md#21-streaming-cache-threat-detection-and-abort).
 - **Tiefgreifende Wartung auf Datenebene** für Modelleigenschaften, Benchmarks und Chats.
 
-**[Chat, Anhänge, Kontext und gespeicherte Unterhaltungen →](manual/chat.md)**
+**[Chat, Anhänge, Kontext und gespeicherte Unterhaltungen →](./chat.md)**
 
 ---
 
@@ -86,7 +86,7 @@ Alle Vorlagen bieten dieselben Seiten und Steuerelemente.
 
 MCP-Server, die von llama.cpp und von CairnMark verwaltet werden, stehen nebeneinander zur Verfügung. Server können aus OpenCode importiert werden. Lokale Endpunkte werden automatisch gestartet und gestoppt. Globale Schalter, Service-Schalter und Subtool-Schalter begrenzen, was ein Modell aufrufen kann, und der Tool-Umfang kann pro Request festgelegt werden. Ausführungslimits, Tool-Use-Policy und Einstellungen für die Webseitenvorschau werden lokal gespeichert. Jede Antwort zeigt die von ihr verwendeten Tools an.
 
-**[MCP-Tool-Verarbeitung →](manual/mcp-tools.md)**
+**[MCP-Tool-Verarbeitung →](./mcp-tools.md)**
 
 Einrichtungsanleitungen und Beispiele sind unter [Handbuch](#manual) aufgeführt.
 
@@ -98,7 +98,7 @@ Einrichtungsanleitungen und Beispiele sind unter [Handbuch](#manual) aufgeführt
 
 Der Benchmark-Workflow erzeugt Benchmark-JSON-Dateien aus Themen und benutzerdefinierten Prompts und organisiert sie nach Kategorie und Schwierigkeit. Metadaten sind bearbeitbar. Jedes Element wird gegen ein aktiviertes Modell ausgeführt. Aufgezeichnete Antworten werden bewertet und in Diagrammen und Tabellen verglichen.
 
-**[Benchmark-Erstellung, Durchsuchen, Ausführung, Auswertung und Ergebnisse →](manual/benchmarks.md)**
+**[Benchmark-Erstellung, Durchsuchen, Ausführung, Auswertung und Ergebnisse →](./benchmarks.md)**
 
 In dieser Preview nicht implementiert: Benchmark-Ergebnisverlauf, Konten und Multi-User-Hosting.
 
@@ -143,7 +143,7 @@ python -m pip install -r requirements.txt
 
 Die Anwendung ist unter [http://127.0.0.1:5000](http://127.0.0.1:5000) verfügbar. CairnMark bindet nur an `127.0.0.1`.
 
-**[Installation, Backups, Fehlerbehebung und Entwicklung →](manual/getting-started.md)**
+**[Installation, Backups, Fehlerbehebung und Entwicklung →](./getting-started.md)**
 
 ---
 
@@ -171,27 +171,27 @@ Updates werden blockiert, wenn die Installation nicht auf `main` ist, wenn verfo
 
 Prüft und korrigiert lokale Daten: gespeicherte llama.cpp-Preset-Profile (Aktualisieren, Löschen, sprechende Namen), Benchmark-JSON-Dateien (Antworten oder Bewertungen zurücksetzen, löschen) sowie gespeicherte oder exportierte Chats. Ein JSON-Editor für Werte allein ändert Benchmark- und Chat-Dateien, ohne deren Struktur zu verändern.
 
-**[Wartungsseite →](manual/maintenance.md)**
+**[Wartungsseite →](./maintenance.md)**
 
 ---
 
 ## Handbuch
 
-- [Installation, lokale Daten, Backups und Entwicklung](manual/getting-started.md)
-- [Einrichtung von Modell-Providern](manual/model-setup.md)
-- [Chat-Arbeitsbereich](manual/chat.md)
-- [MCP-Tool-Verarbeitung](manual/mcp-tools.md)
-- [Einrichtung von MCP-Tools und lokalem SearXNG](manual/tool-setup.md)
-- [Beispiele für Weather, Stock, AntV Chart und LibreOffice](manual/mcp-tools-examples.md)
-- [MCP-Beispiele für Wikipedia und Yahoo Finance](manual/mcp-tools-examples-2.md)
-- [MCP-Beispiel für Official Time](manual/mcp-tools-examples-3.md)
-- [MinerU-MCP-Installation und Tests](manual/mcp-tools-examples-mineru.md)
-- [ComfyUI-MCP-Einstellungen und Verwendung](manual/mcp-tools-examples-comfyui.md)
-- [OS-Info-MCP-Einstellungen und Verwendung](manual/mcp-tools-examples-os.md)
-- [ffmpeg-MCP-Einstellungen und Verwendung](manual/mcp-tools-example-ffmpeg.md)
-- [LanguageTool-MCP-Installation und Einrichtung](manual/mcp-tools-examples-languagetool.md)
-- [Benchmark-Workflow](manual/benchmarks.md)
-- [Wartung](manual/maintenance.md)
+- [Installation, lokale Daten, Backups und Entwicklung](./getting-started.md)
+- [Einrichtung von Modell-Providern](./model-setup.md)
+- [Chat-Arbeitsbereich](./chat.md)
+- [MCP-Tool-Verarbeitung](./mcp-tools.md)
+- [Einrichtung von MCP-Tools und lokalem SearXNG](./tool-setup.md)
+- [Beispiele für Weather, Stock, AntV Chart und LibreOffice](./mcp-tools-examples.md)
+- [MCP-Beispiele für Wikipedia und Yahoo Finance](./mcp-tools-examples-2.md)
+- [MCP-Beispiel für Official Time](./mcp-tools-examples-3.md)
+- [MinerU-MCP-Installation und Tests](./mcp-tools-examples-mineru.md)
+- [ComfyUI-MCP-Einstellungen und Verwendung](./mcp-tools-examples-comfyui.md)
+- [OS-Info-MCP-Einstellungen und Verwendung](./mcp-tools-examples-os.md)
+- [ffmpeg-MCP-Einstellungen und Verwendung](./mcp-tools-example-ffmpeg.md)
+- [LanguageTool-MCP-Installation und Einrichtung](./mcp-tools-examples-languagetool.md)
+- [Benchmark-Workflow](./benchmarks.md)
+- [Wartung](./maintenance.md)
 
 ---
 
