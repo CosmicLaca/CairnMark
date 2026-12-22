@@ -13,7 +13,7 @@
 [![Status: preview](https://img.shields.io/badge/status-preview-orange)](#version-and-updates)
 [![Platform: Windows | Linux | macOS](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#quick-start)
 [![Local first](https://img.shields.io/badge/data-local%20only-informational)](#main-features)
-[![MCP tools](https://img.shields.io/badge/MCP-supported-8A2BE2)](manual/mcp-tools.md)
+[![MCP tools](https://img.shields.io/badge/MCP-supported-8A2BE2)](./mcp-tools.md)
 [![Last commit](https://img.shields.io/github/last-commit/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/commits/main)
 [![GitHub stars](https://img.shields.io/github/stars/CosmicLaca/CairnMark?style=flat)](https://github.com/CosmicLaca/CairnMark/stargazers)
 [![Repository size](https://img.shields.io/github/repo-size/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark)
@@ -43,7 +43,7 @@ A CairnMark egyetlen böngészőalapú felületet biztosít helyi és felhős mo
 
 Támogatott szolgáltatók: llama.cpp, vLLM, a nagy szolgáltatók API-i, valamint egyedi, OpenAI-kompatibilis végpontok. Az oldal felfedezi a modellkatalógusokat, a modelleket egyenként be- és kikapcsolja, valamint élő elérhetőséget ellenőriz. A felhős API-kulcsok titkosítva tárolódnak.
 
-**[Modellszolgáltató beállítása és hibaelhárítás →](manual/model-setup.md)**
+**[Modellszolgáltató beállítása és hibaelhárítás →](./model-setup.md)**
 
 ---
 
@@ -61,10 +61,10 @@ A chat munkaterület bármely engedélyezett modellel működik. Elmentett rends
 - **Keresés:** automatikus vagy kézi `#tag`-ek a válaszokon, kulcsszavas keresés, és opcionális szemantikus keresés helyi vagy távoli embedding modellel.
 - **LoRA:** a llama.cpp-n keresztül konfigurált LoRA adapterek az alkalmazásban be- és kikapcsolhatók.
 - **Spekulatív dekódolás:** **MTP** (beépített MTP-vel együtt), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** és **n-gram**.
-- **Válaszbiztonsági őr:** gyanús parancs- és címkemintázatokat érzékel a modellválaszokban, és letiltja a megjelölt válaszokat. A regisztrált alkalmazáson belüli MCP-eszközök és a frissítési folyamat engedélyezve marad. A Kezdőlapon található piros **Thr. Det.** kapcsoló alapértelmezetten be van kapcsolva. Kérés elküldésekor modellenként mentődik, és a modell minden válasz-folyamatra érvényes, beleértve a chatet és a benchmarkokat is. A kapcsoló nélküli oldalak pajzs-jelvényként mutatják az állapotát. Részletek: [chat kézikönyv](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Válaszbiztonsági őr:** gyanús parancs- és címkemintázatokat érzékel a modellválaszokban, és letiltja a megjelölt válaszokat. A regisztrált alkalmazáson belüli MCP-eszközök és a frissítési folyamat engedélyezve marad. A Kezdőlapon található piros **Thr. Det.** kapcsoló alapértelmezetten be van kapcsolva. Kérés elküldésekor modellenként mentődik, és a modell minden válasz-folyamatra érvényes, beleértve a chatet és a benchmarkokat is. A kapcsoló nélküli oldalak pajzs-jelvényként mutatják az állapotát. Részletek: [chat kézikönyv](./chat.md#21-streaming-cache-threat-detection-and-abort).
 - **Adat szintű karbantartás** model presetek, benchmarkok, és chatek adatbázis szintű editálási lehetősége.
 
-**[Chat, csatolmányok, kontextus és mentett beszélgetések →](manual/chat.md)**
+**[Chat, csatolmányok, kontextus és mentett beszélgetések →](./chat.md)**
 
 ---
 
@@ -86,7 +86,7 @@ Minden sablon ugyanazokat az oldalakat és vezérlőket használja.
 
 A llama.cpp és a CairnMark által kezelt MCP-szerverek egymás mellett érhetők el. A szerverek importálhatók az OpenCode-ból. A helyi végpontok automatikusan indulnak és állnak le. A globális, szolgáltatás- és alműveleti kapcsolatok korlátozzák, mit hívhat meg egy modell, az eszköz pedig kérésenként állítható be. A futtatási korlátok, az eszközhasználati szabályzat és a weboldal-előnézet beállításai helyben mentődnek. Minden válasz megjeleníti a használt eszközöket.
 
-**[MCP-eszközök kezelése →](manual/mcp-tools.md)**
+**[MCP-eszközök kezelése →](./mcp-tools.md)**
 
 A beállítási útmutatók és példák a [Kézikönyv](#manual) alatt találhatók.
 
@@ -98,7 +98,7 @@ A beállítási útmutatók és példák a [Kézikönyv](#manual) alatt találha
 
 A benchmark-folyamat témákból és egyedi promptokból JSON benchmarkfájlokat generál, és kategória, szett és nehézség szerint szervezi őket. A metaadat szerkeszthető. Minden elem engedélyezett modell ellen fut le. A rögzített válaszok pontozása diagramokon és táblázatokon összehasonlítható.
 
-**[Benchmark létrehozása, böngészése, futtatása, kiértékelése és eredményei →](manual/benchmarks.md)**
+**[Benchmark létrehozása, böngészése, futtatása, kiértékelése és eredményei →](./benchmarks.md)**
 
 Ebben az előzetes kiadásban nem valósult meg: benchmark-eredmény-előzmények, fiókok és többfelhasználós üzemeltetés.
 
@@ -143,7 +143,7 @@ python -m pip install -r requirements.txt
 
 Az alkalmazás a [http://127.0.0.1:5000](http://127.0.0.1:5000) címen érhető el. A CairnMark csak a `127.0.0.1`-hez köt.
 
-**[Telepítés, biztonsági mentések, hibaelhárítás és fejlesztés →](manual/getting-started.md)**
+**[Telepítés, biztonsági mentések, hibaelhárítás és fejlesztés →](./getting-started.md)**
 
 ---
 
@@ -171,27 +171,27 @@ A frissítés letiltott, ha a telepítés nem a `main` ágon van, ha a nyomon k�
 
 Ellenőrzi és javítja a helyi adatokat: a llama.cpp fájlban mentett előre beállított profilokat (frissítés, törlés, barátságos nevek), a benchmark JSON-fájlokat (válaszok vagy pontszámok visszaállítása, törlés), valamint a mentett vagy exportált csevegéseket. Egy kizárólag értékeket szerkesztő JSON-szerkesztő a benchmark- és csevegési fájlokat a szerkezetük megváltoztatása nélkül módosítja.
 
-**[Karbantartási oldal →](manual/maintenance.md)**
+**[Karbantartási oldal →](./maintenance.md)**
 
 ---
 
 ## Kézikönyv
 
-- [Telepítés, helyi adatok, biztonsági mentések és fejlesztés](manual/getting-started.md)
-- [Modellszolgáltató beállítása](manual/model-setup.md)
-- [Chat munkaterület](manual/chat.md)
-- [MCP-eszközök kezelése](manual/mcp-tools.md)
-- [MCP-eszköz és helyi SearXNG beállítása](manual/tool-setup.md)
-- [Weather, Stock, AntV Chart, LibreOffice példák](manual/mcp-tools-examples.md)
-- [Wikipedia és Yahoo Finance MCP példák](manual/mcp-tools-examples-2.md)
-- [Official Time MCP példa](manual/mcp-tools-examples-3.md)
-- [MinerU MCP telepítés és tesztek](manual/mcp-tools-examples-mineru.md)
-- [ComfyUI MCP beállítások és használat](manual/mcp-tools-examples-comfyui.md)
-- [OS info MCP beállítások és használat](manual/mcp-tools-examples-os.md)
-- [ffmpeg MCP beállítások és használat](manual/mcp-tools-example-ffmpeg.md)
-- [LanguageTool MCP telepítés és beállítás](manual/mcp-tools-examples-languagetool.md)
-- [Benchmark munkafolyamat](manual/benchmarks.md)
-- [Karbantartás](manual/maintenance.md)
+- [Telepítés, helyi adatok, biztonsági mentések és fejlesztés](./getting-started.md)
+- [Modellszolgáltató beállítása](./model-setup.md)
+- [Chat munkaterület](./chat.md)
+- [MCP-eszközök kezelése](./mcp-tools.md)
+- [MCP-eszköz és helyi SearXNG beállítása](./tool-setup.md)
+- [Weather, Stock, AntV Chart, LibreOffice példák](./mcp-tools-examples.md)
+- [Wikipedia és Yahoo Finance MCP példák](./mcp-tools-examples-2.md)
+- [Official Time MCP példa](./mcp-tools-examples-3.md)
+- [MinerU MCP telepítés és tesztek](./mcp-tools-examples-mineru.md)
+- [ComfyUI MCP beállítások és használat](./mcp-tools-examples-comfyui.md)
+- [OS info MCP beállítások és használat](./mcp-tools-examples-os.md)
+- [ffmpeg MCP beállítások és használat](./mcp-tools-example-ffmpeg.md)
+- [LanguageTool MCP telepítés és beállítás](./mcp-tools-examples-languagetool.md)
+- [Benchmark munkafolyamat](./benchmarks.md)
+- [Karbantartás](./maintenance.md)
 
 ---
 
