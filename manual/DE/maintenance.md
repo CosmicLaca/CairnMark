@@ -4,7 +4,7 @@
 
 | <a href="../maintenance.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="maintenance.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/maintenance.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:-------------------------------------------------------------------------------------------------------------------------------:|:------------------------------------------------------------------------------------------------------------------:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:----------------------------------------------------------------------------------------------------------------------:|
-|                                                         <sub>ENG</sub>                                                          |                                                 <ins>**DEU**</ins>                                                 | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> |                                                     <sub>HUN</sub>                                                     | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+|                                                         <sub>ENG</sub>                                                          |                                                 <ins>**DEU**</ins>                                                 | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -31,7 +31,7 @@ Die Seite **Wartung** prüft und korrigiert lokale Daten: Modellprofile, Benchma
 | LoRA-Badge und LoRA-Setup | [3.3](#33-lora) |
 | Fehlgeschlagene/inkompatible Preset-Zeilen | [3.4](#34-fehlgeschlagene-presets) |
 | Lesbarer Preset-Name (statt Hash) | [3.5](#35-lesbarer-preset-name) |
-| Löschen / Antworten entfernen / Bewertungen entfernen | [4.2](#42-Dateiaktionen) |
+| Löschen / Antworten entfernen / Bewertungen entfernen | [4.2](#42-dateiaktionen) |
 | Nur JSON-Werte bearbeiten | [5](#5-json-werteditor) |
 | Gespeicherte Chats (Datenbank) | [6.1](#61-gespeichert) |
 | Exportierte Chat-JSON-Dateien | [6.2](#62-exportiert) |
@@ -46,7 +46,7 @@ Die Auswahl **Features** wechselt zwischen drei Ansichten. Die Seite öffnet sic
 | --- | --- |
 | **Modelldaten** | Listet die erkannten llama.cpp-Modellfamilien und ihre gespeicherten Preset-/Profildaten auf. Presets können aktualisiert oder gelöscht werden. |
 | **Benchmarks** | Listet Benchmark-JSON-Dateien nach Fortschrittsstatus. Wartung auf Dateiebene: löschen, Antworten oder Bewertungen zurücksetzen, JSON-Werte bearbeiten. |
-| **Unterhaltungen** | Listet gespeicherte und exportierte Chat-Unterhaltungen und bearbeitet deren JSON-Inhalt. |
+| **Unterhaltungen** | Listet gespeicherte und exportierte Chat-Unterhaltungen auf und bearbeitet deren JSON-Inhalt. |
 
 ---
 
@@ -62,11 +62,11 @@ Die Werte sind schreibgeschützt. Die Leiste dokumentiert die Laufzeitumgebung, 
 
 ## 3. Modelldaten
 
-Modelldaten sind nach Modellfamilie gruppiert. Das Ausklappen einer Familie zeigt ihre gespeicherten Preset-/Profilzeilen.
+Modelldaten sind nach Modellfamilie gruppiert. Das Ausklappen einer Familie zeigt ihre gespeicherten Preset-/Profilzeilen an.
 
 | Spalte | Bedeutung |
 | --- | --- |
-| **Preset** | Hash des gespeicherten Presets/Profils oder der lesbare Preset-Name, wenn einer festgelegt ist. Das Info-Symbol öffnet einen Tooltip mit ProfilDetails. Beim Bewegen über einen lesbaren Namen wird der ursprüngliche Hash angezeigt. |
+| **Preset** | Hash des gespeicherten Presets/Profils oder der lesbare Preset-Name, wenn einer festgelegt ist. Das Info-Symbol öffnet einen Tooltip mit den Profil-Details. Beim Bewegen über einen lesbaren Namen wird der ursprüngliche Hash angezeigt. |
 | **Size** | Dateigröße des Modells, falls verfügbar. |
 | **VRAM (MiB)** | Geschätzter oder aufzeichneter VRAM-Wert, falls verfügbar. |
 | **Ctx.** | Kontextgröße. |
@@ -81,9 +81,9 @@ Modelldaten sind nach Modellfamilie gruppiert. Das Ausklappen einer Familie zeig
 
 ### 3.1 Preset-Tooltip
 
-Das Info-Symbol neben einem Preset zeigt die gespeicherten ProfilDetails: Modellname, VRAM, Kontext, Flags, spekulatives Decoding und weitere Werte. Der Tooltip scrollt, wenn der Inhalt lang ist.
+Das Info-Symbol neben einem Preset zeigt die gespeicherten Profil-Details an: Modellname, VRAM, Kontext, Flags, spekulatives Decoding und weitere Werte. Der Tooltip scrollt, wenn der Inhalt lang ist.
 
-### 3.2 Presetaktionen
+### 3.2 Preset-Aktionen
 
 | Aktion | Verfügbarkeit | Wirkung |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ Preset-Hashes bleiben für die exakte Preset-Zuordnung bestehen. Neben ihnen kan
 Wenn ein lesbarer Name festgelegt ist:
 
 - Zeigt Wartung den lesbaren Namen anstelle des Hashes an.
-- Zeigt Chat ihn im Modell-Preset-Label, zum Beispiel `fit_on::<preset_name>`.
+- Zeigt Chat ihn im Modell-Preset-Label an, zum Beispiel `fit_on::<preset_name>`.
 - Zeigt ein Tooltip über den Namen den ursprünglichen Hash an.
 
 ---
@@ -135,11 +135,11 @@ Die Ansicht Benchmarks gruppiert die JSON-Dateien aus `Benchmark-prompts/` nach 
 
 Die Gruppen sind standardmäßig zugeklappt und werden zum Anzeigen ihrer Dateien geöffnet.
 
-Eine DateiZeile zeigt den Dateinamen, das Label des erstellenden Modells („Creator model not recorded“, falls nicht vorhanden) und die AktionsSymbole. Beim Bewegen über eine Zeile werden die gespeicherten Metadaten angezeigt: Kategorie, Schwierigkeitsgrad, Themenanzahl, Gesamtzahl der Einträge und Notizen.
+Eine Datei-Zeile zeigt den Dateinamen, das Label des erstellenden Modells („Creator model not recorded“, falls nicht vorhanden) und die Aktionssymbole an. Beim Bewegen über eine Zeile werden die gespeicherten Metadaten angezeigt: Kategorie, Schwierigkeitsgrad, Themenanzahl, Gesamtzahl der Einträge und Notizen.
 
 ### 4.1 JSON-Editor öffnen
 
-Das Symbol **Edit JSON values** in einer DateiZeile öffnet das EditorPanel rechts. Die Dateiliste bleibt links.
+Das Symbol **Edit JSON values** in einer Datei-Zeile öffnet das Editor-Panel rechts. Die Dateiliste bleibt links.
 
 ### 4.2 Dateiaktionen
 
@@ -168,9 +168,9 @@ Der Editor ändert **nur Werte**. Schlüssel und Struktur sind schreibgeschützt
 
 ### 5.2 Verhalten
 
-- **Save** und **Revert** pro Wertänderung ändern nur den EditorStatus. Die Datei bleibt unverändert, bis **Save JSON** ausgeführt wird.
-- **Reset** in der Fußzeile stellt im Editor den zuletzt geladenen oder gespeicherten DateiInhalt wieder her.
-- **Close** in der Fußzeile schließt das EditorPanel.
+- **Save** und **Revert** pro Wertänderung ändern nur den Editor-Status. Die Datei bleibt unverändert, bis **Save JSON** ausgeführt wird.
+- **Reset** in der Fußzeile stellt im Editor den zuletzt geladenen oder gespeicherten Datei-Inhalt wieder her.
+- **Close** in der Fußzeile schließt das Editor-Panel.
 - String-Werte mit Zeilenumbrüchen zeigen ihre Umbrüche im Ansichtsmodus an.
 - Eingezäunte Code-Block-Strings und Antwortwerte mit `answer_type: "code"` werden im Ansichtsmodus als Codeblöcke dargestellt. Beim Bearbeiten wird auf Rohtext umgeschaltet.
 
@@ -189,7 +189,7 @@ Die Gruppen sind standardmäßig zugeklappt und werden zum Anzeigen ihrer Eintr�
 
 ### 6.1 Gespeichert
 
-Jede Registerkarte für einen gespeicherten Chat zeigt eine Zusammenfassung:
+Jede Registerkarte für einen gespeicherten Chat zeigt eine Zusammenfassung an:
 
 | Feld | Bedeutung |
 | --- | --- |
@@ -200,11 +200,11 @@ Jede Registerkarte für einen gespeicherten Chat zeigt eine Zusammenfassung:
 | **First request** | Zeitstempel der ersten Nutzeranfrage |
 | **Last request** | Zeitstempel der letzten Nutzeranfrage |
 
-Unter der Zusammenfassung zeigt der Editor **JSON file editing** das JSON des ausgewählten gespeicherten Chats. Er funktioniert wie der Benchmark-JSON-Editor (Abschnitt 5): Baumansicht, Inline-Bearbeitung nur von Werten, **Save JSON** und **Reset**. **Save JSON** aktualisiert den Datensatz des gespeicherten Chats in der lokalen Datenbank.
+Unter der Zusammenfassung zeigt der Editor **JSON file editing** das JSON des ausgewählten gespeicherten Chats an. Er funktioniert wie der Benchmark-JSON-Editor (Abschnitt 5): Baumansicht, Inline-Bearbeitung nur von Werten, **Save JSON** und **Reset**. **Save JSON** aktualisiert den Datensatz des gespeicherten Chats in der lokalen Datenbank.
 
 ### 6.2 Exportiert
 
-Eine Registerkarte für einen exportierten Chat zeigt dieselben Zusammenfassungsfelder. **Last exported** übernimmt den Wert des Zeitstempels der exportierten JSON-Datei.
+Eine Registerkarte für einen exportierten Chat zeigt dieselben Zusammenfassungsfelder an. **Last exported** übernimmt den Wert des Zeitstempels der exportierten JSON-Datei.
 
 Unter der Zusammenfassung zeigt der Editor **JSON file editing** den Inhalt der ausgewählten exportierten JSON-Datei an. **Save JSON** aktualisiert die entsprechende Datei in `Exported-chat/`.
 
