@@ -62,6 +62,7 @@ The chat workspace works with any enabled model. It provides saved system prompt
 - **LoRA:** LoRA adapters configured through llama.cpp can be enabled or disabled in the application.
 - **Speculative decoding:** **MTP** (including integrated MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr**, and **n-gram**.
 - **Response safety guard:** detects suspicious command and tag patterns in model responses and blocks flagged replies. Registered in-app MCP tools and the update flow stay allowed. The red **Thr. Det.** switch on the Home page is on by default. It is saved per model when a request is sent and applies to every response workflow of that model, including chat and benchmarks. Pages without the switch show its state as a shield badge. Details: [chat manual](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Deep, data level maintenance** for model properties, benchmarks and chats.
 
 **[Chat, attachments, context, and saved conversations →](manual/chat.md)**
 
@@ -166,6 +167,14 @@ Updates are blocked when the installation is not on `main`, when tracked files h
 
 ---
 
+### Maintenance
+
+Inspects and corrects local data: saved llama.cpp preset profiles (refresh, delete, friendly names), benchmark JSON files (reset answers or scores, delete), and saved or exported chats. A value-only JSON editor changes benchmark and chat files without altering their structure.
+
+**[Maintenance page →](manual/maintenance.md)**
+
+---
+
 ## Manual
 
 - [Installation, local data, backups, and development](manual/getting-started.md)
@@ -182,6 +191,7 @@ Updates are blocked when the installation is not on `main`, when tracked files h
 - [ffmpeg MCP settings and usage](manual/mcp-tools-example-ffmpeg.md)
 - [LanguageTool MCP installation and setup](manual/mcp-tools-examples-languagetool.md)
 - [Benchmark workflow](manual/benchmarks.md)
+- [Maintenance](manual/maintenance.md)
 
 ---
 

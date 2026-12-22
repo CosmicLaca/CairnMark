@@ -8,7 +8,7 @@
 
 ---
 
-The Maintenance page provides developer/admin tools for inspecting local model profiles, benchmark JSON files, and saved/exported chat conversations. It is intended for development and troubleshooting workflows.
+The Maintenance page inspects and corrects local data: model profiles, benchmark JSON files, and saved or exported chat conversations. It serves troubleshooting.
 
 ---
 
@@ -40,117 +40,115 @@ The Maintenance page provides developer/admin tools for inspecting local model p
 
 ## 1. Overview
 
+The **Features** selector switches between three views. The page opens on **Model data**.
+
 | Area | Purpose |
 | --- | --- |
-| **Model data** | Inspect discovered llama.cpp model families and saved preset/profile data; refresh or delete local preset data. |
-| **Benchmarks** | Inspect benchmark JSON files by progress state and perform file-level maintenance (delete, reset answers/scores, edit JSON values). |
-| **Conversations** | Inspect saved and exported chat conversations and edit their JSON content. |
-
-Use the **Features** selector to switch between **Model data**, **Benchmarks**, and **Conversations**. The page opens on **Model data** by default.
+| **Model data** | Lists discovered llama.cpp model families and their saved preset/profile data. Presets can be refreshed or deleted. |
+| **Benchmarks** | Lists benchmark JSON files by progress state. File-level maintenance: delete, reset answers or scores, edit JSON values. |
+| **Conversations** | Lists saved and exported chat conversations and edits their JSON content. |
 
 ---
 
 ## 2. System info
 
-The top **System** strip shows a static snapshot of the local machine:
+The **System** strip at the top shows a static snapshot of the local machine:
 
 `OS | CPU | RAM | GPU | VRAM`
 
-Use it to confirm the runtime environment before comparing model/profile behavior. Values are read-only.
+The values are read-only. The strip documents the runtime environment for comparing model and profile behavior.
 
 ---
 
 ## 3. Model data
 
-Model data is grouped by model family. Expand a family to see saved preset/profile rows.
+Model data is grouped by model family. Expanding a family shows its saved preset/profile rows.
 
 | Column | Meaning |
 | --- | --- |
-| **Preset** | Saved preset/profile hash (or friendly preset name, if set). The info icon opens a tooltip with profile details. Hover a friendly name to see the original hash. |
-| **Size** | Model file size (when available). |
-| **VRAM (MiB)** | Estimated/recorded VRAM value (when available). |
+| **Preset** | Saved preset/profile hash, or the friendly preset name when one is set. The info icon opens a tooltip with profile details. Hovering a friendly name shows the original hash. |
+| **Size** | Model file size, when available. |
+| **VRAM (MiB)** | Estimated or recorded VRAM value, when available. |
 | **Ctx.** | Context size. |
 | **Inp.** | Input-related setting. |
 | **Flash Att.** | Flash attention state. |
 | **MMap** | Memory-map state. |
 | **Kv. off.** | KV offload state. |
 | **LoRA** | Saved LoRA configuration indicator. |
-| **Spec. dec.** | Speculative decoding support/state. |
-| **Refresh** | Re-read active preset data from the local model endpoint. |
-| **Delete** | Delete the saved preset/profile row. |
+| **Spec. dec.** | Speculative decoding support and state. |
+| **Refresh** | Re-reads the active preset data from the local model endpoint. |
+| **Delete** | Deletes the saved preset/profile row. |
 
 ### 3.1 Preset tooltip
 
-Hover the info icon next to a preset to view saved profile details (model name, VRAM, context, flags, speculative decoding, etc.). The tooltip is scrollable for long content.
+The info icon next to a preset shows the saved profile details: model name, VRAM, context, flags, speculative decoding, and further values. The tooltip scrolls when the content is long.
 
 ### 3.2 Preset actions
 
 | Action | Availability | Effect |
 | --- | --- | --- |
-| **Refresh active preset** | Active llama.cpp preset row only | Reads current model properties and updates the saved preset/profile data. |
-| **Delete preset** | Rows where delete is allowed | Permanently removes the saved preset/profile JSON file after confirmation. |
+| **Refresh active preset** | Active llama.cpp preset row only | Reads the current model properties and updates the saved preset/profile data. |
+| **Delete preset** | Rows where deletion is allowed | Removes the saved preset/profile JSON file permanently, after confirmation. |
 
 ### 3.3 LoRA
 
-- `-` means no saved LoRA data for that row.
-- A LoRA badge means saved LoRA setup exists.
-- Hover the badge to inspect the saved LoRA configuration.
-- Click the badge only on the **active** preset row to open the LoRA setup modal (same LoRA setup flow as Chat). Non-active rows are view-only.
+- `-` means that the row has no saved LoRA data.
+- A LoRA badge means that a saved LoRA setup exists. Hovering the badge shows the saved LoRA configuration.
+- On the **active** preset row, the badge opens the LoRA setup modal, which follows the same flow as in Chat. Other rows are view-only.
 
 ### 3.4 Failed presets
 
-Failed/incompatible preset rows appear when a saved llama.cpp preset/profile could not be loaded for the current model/setup (this is a model/preset compatibility situation, not an application error).
+A failed preset row appears when a saved llama.cpp preset/profile could not be loaded for the current model or setup. The cause is a model/preset compatibility situation and not an application error.
 
-| What you see | Meaning |
+| Appearance | Meaning |
 | --- | --- |
-| **Greyed row** | The saved preset/profile is marked as failed/incompatible. |
-| **`-` in service and n_ctx columns** | No usable capability/context data is available for that failed preset. |
+| **Greyed row** | The saved preset/profile is marked as failed or incompatible. |
+| **`-` in service and n_ctx columns** | No usable capability or context data exists for that preset. |
 | **Delete** | Removes the saved failed preset/profile data. |
-| **Refresh** | Available only when the failed preset is the current active llama.cpp preset; re-reads preset/model data from the running model. |
+| **Refresh** | Available only when the failed preset is the current active llama.cpp preset. Re-reads preset and model data from the running model. |
 
 ### 3.5 Friendly preset name
 
-Preset hashes are kept for exact preset matching, but you can add a readable friendly name.
+Preset hashes stay in place for exact preset matching. A readable friendly name can be added beside them:
 
-1. On the Maintenance page, double-click the preset hash/name in the **Preset** column.
-2. Type the friendly name.
-3. Press **Enter** or click outside to save. Press **Esc** to cancel.
-4. Clear the value and save to remove the friendly name.
+- A double click on the preset hash or name in the **Preset** column starts editing.
+- **Enter** or a click elsewhere saves the name. **Esc** cancels.
+- An empty value, saved, removes the friendly name.
 
-When a friendly name exists:
+With a friendly name set:
 
 - Maintenance shows the friendly name instead of the hash.
-- Chat shows the friendly name in the model preset label (for example `fit_on::<preset_name>`).
-- Hover the friendly name to see the original hash in a tooltip.
+- Chat shows it in the model preset label, for example `fit_on::<preset_name>`.
+- A tooltip on the name shows the original hash.
 
 ---
 
 ## 4. Benchmarks
 
-The Benchmarks view groups JSON files from `Benchmark-prompts/` by progress state:
+The Benchmarks view groups the JSON files from `Benchmark-prompts/` by progress state:
 
 | Group | Meaning |
 | --- | --- |
-| **Created** | Benchmark file has no `answers` yet. |
-| **Answered** | Benchmark items contain answers, but no scores. |
-| **Scored** | Benchmark answers contain score data. |
+| **Created** | The benchmark file has no `answers` yet. |
+| **Answered** | The benchmark items contain answers but no scores. |
+| **Scored** | The benchmark answers contain score data. |
 
-Groups are collapsed by default. Open a group to see its files.
+Groups are collapsed by default and open to show their files.
 
-Each file row shows the filename, creator model label (or "Creator model not recorded"), and action icons. Hover a file row to see saved metadata (category, difficulty, topic counts, total items, notes).
+A file row shows the filename, the creator model label ("Creator model not recorded" when missing), and action icons. Hovering a row shows the saved metadata: category, difficulty, topic counts, total items, and notes.
 
 ### 4.1 Open JSON editor
 
-Click the **Edit JSON values** icon on a file row to open the editor panel on the right. The file list remains on the left.
+The **Edit JSON values** icon on a file row opens the editor panel on the right. The file list stays on the left.
 
 ### 4.2 File actions
 
 | Action | Where shown | Effect |
 | --- | --- | --- |
-| **Edit JSON values** | All groups | Opens the JSON value editor for the selected file. |
-| **Remove scores** | Scored | Removes `score`, `evaluation_status`, and `scoring_method` from all answers after confirmation. File moves to **Answered**. |
-| **Remove answers** | Answered, Scored | Removes all `answers` from benchmark items after confirmation. File moves to **Created**. |
-| **Delete** | All groups | Permanently deletes the benchmark JSON file after confirmation. |
+| **Edit JSON values** | All groups | Opens the JSON value editor for the file. |
+| **Remove scores** | Scored | Removes `score`, `evaluation_status`, and `scoring_method` from all answers, after confirmation. The file moves to **Answered**. |
+| **Remove answers** | Answered, Scored | Removes all `answers` from the benchmark items, after confirmation. The file moves to **Created**. |
+| **Delete** | All groups | Deletes the benchmark JSON file permanently, after confirmation. |
 
 Destructive actions require confirmation.
 
@@ -158,38 +156,36 @@ Destructive actions require confirmation.
 
 ## 5. JSON value editor
 
-The JSON editor is designed for safe data correction: it edits **values only** (keys/structure remain read-only).
+The editor changes **values only**. Keys and structure are read-only.
 
 ### 5.1 Editing workflow
 
-1. Open a file with **Edit JSON values**.
-2. Expand/collapse the JSON tree as needed.
-3. Click the **pen** icon next to a value.
-4. Edit the raw value in the multiline input.
-5. Click **Save (floppy)** to apply the value in the editor, or **Revert (arrow)** to cancel that value edit.
-6. Click **Save JSON** in the editor footer to write changes to the file.
+1. **Edit JSON values** opens the file.
+2. The JSON tree expands and collapses.
+3. The **pen** icon next to a value opens it for editing as raw text in a multiline input.
+4. **Save (floppy)** applies the value in the editor. **Revert (arrow)** cancels that value edit.
+5. **Save JSON** in the editor footer writes the changes to the file.
 
-### 5.2 Behavior notes
+### 5.2 Behavior
 
-- Per-value **Save/Revert** updates only the current editor state (not the file).
-- Footer **Save JSON** writes the file.
-- Footer **Reset** restores the last loaded/saved file content in the editor.
-- Footer **Close** closes the editor panel.
-- String values containing newlines are shown with line breaks in view mode.
-- Fenced code-block strings and `answer_type: "code"` response values are rendered as code blocks in view mode; editing switches to raw text.
+- **Save** and **Revert** per value change the editor state only. The file stays unchanged until **Save JSON**.
+- **Reset** in the footer restores the last loaded or saved file content in the editor.
+- **Close** in the footer closes the editor panel.
+- String values with newlines show their line breaks in view mode.
+- Fenced code-block strings and `answer_type: "code"` response values render as code blocks in view mode. Editing switches to raw text.
 
 ---
 
 ## 6. Conversations
 
-The Conversations view provides access to chat JSON data in two groups:
+The Conversations view gives access to chat JSON data in two groups:
 
 | Group | Source |
 | --- | --- |
-| **Saved** | Saved chats stored in the local database. |
-| **Exported** | JSON files stored in the `Exported-chat` folder. |
+| **Saved** | Saved chats stored in the local database |
+| **Exported** | JSON files in the `Exported-chat` folder |
 
-Groups are collapsed by default. Open a group to see its items. Tab headers are sorted alphabetically (case-insensitive).
+Groups are collapsed by default and open to show their items. Tab headers are sorted alphabetically, ignoring case.
 
 ### 6.1 Saved
 
@@ -197,26 +193,26 @@ Each saved chat tab shows a summary:
 
 | Field | Meaning |
 | --- | --- |
-| **Request-response pairs** | Number of user requests in the saved chat. |
-| **Requests** | Number of user messages. |
-| **Responses** | Number of assistant messages. |
-| **Last saved** | Last saved timestamp from the local database. |
-| **First request** | Timestamp of the first user request. |
-| **Last request** | Timestamp of the last user request. |
+| **Request-response pairs** | Number of user requests in the saved chat |
+| **Requests** | Number of user messages |
+| **Responses** | Number of assistant messages |
+| **Last saved** | Last saved timestamp from the local database |
+| **First request** | Timestamp of the first user request |
+| **Last request** | Timestamp of the last user request |
 
-Below the summary, the **JSON file editing** editor shows the selected saved chat JSON. The editor uses the same value-editing behavior as the benchmark JSON editor (5): tree view, value-only inline edit, **Save JSON**, and **Reset**. Saving updates the saved chat record in the local database.
+Below the summary, the **JSON file editing** editor shows the JSON of the selected saved chat. It works like the benchmark JSON editor (section 5): tree view, value-only inline editing, **Save JSON**, and **Reset**. **Save JSON** updates the saved chat record in the local database.
 
 ### 6.2 Exported
 
-Each exported chat tab shows the same summary fields, with **Last exported** taken from the exported JSON file timestamp.
+An exported chat tab shows the same summary fields. **Last exported** takes its value from the timestamp of the exported JSON file.
 
-Below the summary, the **JSON file editing** editor shows the selected exported JSON file content. Saving updates the corresponding file in `Exported-chat/`.
+Below the summary, the **JSON file editing** editor shows the content of the selected exported JSON file. **Save JSON** updates the corresponding file in `Exported-chat/`.
 
 ---
 
 ## 7. Notes and safety
 
-- Maintenance actions can modify or delete local files/data. Use them intentionally, especially Delete/Remove actions.
-- The JSON editor is for value fixes; it does not rename keys or restructure JSON.
-- Conversation JSON edits affect saved chat database records or exported JSON files. Use them intentionally.
-- If a destructive action was performed by mistake, restore from your own backup/copy of the benchmark or profile files.
+- Maintenance actions modify or delete local files and data. Delete and Remove actions are irreversible.
+- The JSON editor corrects values. It renames no keys and restructures no JSON.
+- Conversation edits change saved chat database records or exported JSON files.
+- A mistaken destructive action is undone only from a backup or copy of the benchmark or profile files.
