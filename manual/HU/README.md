@@ -62,6 +62,7 @@ A chat munkaterület bármely engedélyezett modellel működik. Elmentett rends
 - **LoRA:** a llama.cpp-n keresztül konfigurált LoRA adapterek az alkalmazásban be- és kikapcsolhatók.
 - **Spekulatív dekódolás:** **MTP** (beépített MTP-vel együtt), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** és **n-gram**.
 - **Válaszbiztonsági őr:** gyanús parancs- és címkemintázatokat érzékel a modellválaszokban, és letiltja a megjelölt válaszokat. A regisztrált alkalmazáson belüli MCP-eszközök és a frissítési folyamat engedélyezve marad. A Kezdőlapon található piros **Thr. Det.** kapcsoló alapértelmezetten be van kapcsolva. Kérés elküldésekor modellenként mentődik, és a modell minden válasz-folyamatra érvényes, beleértve a chatet és a benchmarkokat is. A kapcsoló nélküli oldalak pajzs-jelvényként mutatják az állapotát. Részletek: [chat kézikönyv](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Adat szintű karbantartás** model presetek, benchmarkok, és chatek adatbázis szintű editálási lehetősége.
 
 **[Chat, csatolmányok, kontextus és mentett beszélgetések →](manual/chat.md)**
 
@@ -166,6 +167,14 @@ A frissítés letiltott, ha a telepítés nem a `main` ágon van, ha a nyomon k�
 
 ---
 
+### Karbantartás
+
+Ellenőrzi és javítja a helyi adatokat: a llama.cpp fájlban mentett előre beállított profilokat (frissítés, törlés, barátságos nevek), a benchmark JSON-fájlokat (válaszok vagy pontszámok visszaállítása, törlés), valamint a mentett vagy exportált csevegéseket. Egy kizárólag értékeket szerkesztő JSON-szerkesztő a benchmark- és csevegési fájlokat a szerkezetük megváltoztatása nélkül módosítja.
+
+**[Karbantartási oldal →](manual/maintenance.md)**
+
+---
+
 ## Kézikönyv
 
 - [Telepítés, helyi adatok, biztonsági mentések és fejlesztés](manual/getting-started.md)
@@ -182,6 +191,7 @@ A frissítés letiltott, ha a telepítés nem a `main` ágon van, ha a nyomon k�
 - [ffmpeg MCP beállítások és használat](manual/mcp-tools-example-ffmpeg.md)
 - [LanguageTool MCP telepítés és beállítás](manual/mcp-tools-examples-languagetool.md)
 - [Benchmark munkafolyamat](manual/benchmarks.md)
+- [Karbantartás](manual/maintenance.md)
 
 ---
 
