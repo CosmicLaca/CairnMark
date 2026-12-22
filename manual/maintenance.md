@@ -28,6 +28,8 @@ The Maintenance page provides developer/admin tools for inspecting local model p
 | OS/CPU/RAM/GPU/VRAM strip | [2](#2-system-info) |
 | Preset/profile details and refresh | [3.2](#32-preset-actions) |
 | LoRA badge and LoRA setup | [3.3](#33-lora) |
+| Failed/incompatible preset rows | [3.4](#34-failed-presets) |
+| Friendly preset name (instead of hash) | [3.5](#35-friendly-preset-name) |
 | Delete / remove answers / remove scores | [4.2](#42-file-actions) |
 | Edit JSON values only | [5](#5-json-value-editor) |
 
@@ -60,7 +62,7 @@ Model data is grouped by model family. Expand a family to see saved preset/profi
 
 | Column | Meaning |
 | --- | --- |
-| **Preset** | Saved preset/profile filename. The info icon opens a tooltip with profile details. |
+| **Preset** | Saved preset/profile hash (or friendly preset name, if set). The info icon opens a tooltip with profile details. Hover a friendly name to see the original hash. |
 | **Size** | Model file size (when available). |
 | **VRAM (MiB)** | Estimated/recorded VRAM value (when available). |
 | **Ctx.** | Context size. |
@@ -90,6 +92,32 @@ Hover the info icon next to a preset to view saved profile details (model name, 
 - A LoRA badge means saved LoRA setup exists.
 - Hover the badge to inspect the saved LoRA configuration.
 - Click the badge only on the **active** preset row to open the LoRA setup modal (same LoRA setup flow as Chat). Non-active rows are view-only.
+
+### 3.4 Failed presets
+
+Failed/incompatible preset rows appear when a saved llama.cpp preset/profile could not be loaded for the current model/setup (this is a model/preset compatibility situation, not an application error).
+
+| What you see | Meaning |
+| --- | --- |
+| **Greyed row** | The saved preset/profile is marked as failed/incompatible. |
+| **`-` in service and n_ctx columns** | No usable capability/context data is available for that failed preset. |
+| **Delete** | Removes the saved failed preset/profile data. |
+| **Refresh** | Available only when the failed preset is the current active llama.cpp preset; re-reads preset/model data from the running model. |
+
+### 3.5 Friendly preset name
+
+Preset hashes are kept for exact preset matching, but you can add a readable friendly name.
+
+1. On the Maintenance page, double-click the preset hash/name in the **Preset** column.
+2. Type the friendly name.
+3. Press **Enter** or click outside to save. Press **Esc** to cancel.
+4. Clear the value and save to remove the friendly name.
+
+When a friendly name exists:
+
+- Maintenance shows the friendly name instead of the hash.
+- Chat shows the friendly name in the model preset label (for example `fit_on::<preset_name>`).
+- Hover the friendly name to see the original hash in a tooltip.
 
 ---
 

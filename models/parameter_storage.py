@@ -158,6 +158,34 @@ class ModelParameterRepository(JsonObjectRepository):
         )
         return rowcount > 0
 
+    def set_profile_name(self, parameter_key, profile_key, preset_name):
+        """Save or clear a friendly name for one preset profile."""
+        record = self.value(parameter_key)
+        if not isinstance(record, dict):
+            return False
+        name = str(preset_name or "").strip()
+        if len(name) > 80:
+            raise ValueError("Preset name is too long (max 80 characters).")
+        updated_record = dict(record)
+        for field in ("n_ctx_profiles", "invalid_ctx_profiles"):
+            profiles = record.get(field)
+            if not isinstance(profiles, dict) or profile_key not in profiles:
+                continue
+            profile = profiles.get(profile_key)
+            if not isinstance(profile, dict):
+                continue
+            updated_profiles = dict(profiles)
+            updated_profile = dict(profile)
+            if name:
+                updated_profile["preset_name"] = name
+            else:
+                updated_profile.pop("preset_name", None)
+            updated_profiles[profile_key] = updated_profile
+            updated_record[field] = updated_profiles
+            self.value(parameter_key, updated_record)
+            return True
+        return False
+
     def delete_profile(self, parameter_key, profile_key):
         """Remove one saved preset profile from a model parameter record."""
         record = self.value(parameter_key)

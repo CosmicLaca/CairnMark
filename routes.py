@@ -30,6 +30,12 @@ CREATE_BENCHMARK_PAGE = next(
 
 APPLICATION_ROUTES = (
     (
+        "/maintenance/set_preset_name",
+        "maintenance_set_preset_name",
+        maintenance_controller.set_preset_name,
+        ("POST",),
+    ),
+    (
         "/maintenance/delete_preset_profile",
         "maintenance_delete_preset_profile",
         maintenance_controller.delete_preset_profile,

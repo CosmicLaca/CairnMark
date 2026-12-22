@@ -230,6 +230,30 @@ class MaintenanceController:
             "benchmark_file_count": sum(len(group["files"]) for group in benchmark_groups),
         }
 
+    def set_preset_name(self):
+        """Save or clear a friendly name for one preset profile."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        data = request.get_json(silent=True) or {}
+        provider = str(data.get("provider") or "").strip()
+        model_name = str(data.get("model_name") or "").strip()
+        profile_key = str(data.get("profile_key") or "").strip()
+        preset_name = str(data.get("preset_name") or "").strip()
+        if not provider or not model_name or not profile_key:
+            return jsonify({"error": "Missing preset profile identifier."}), 400
+        if len(preset_name) > 80:
+            return jsonify({"error": "Preset name is too long (max 80 characters)."}), 400
+        parameter_key = f"{provider}::{model_name}"
+        try:
+            saved = self.parameters.set_profile_name(
+                parameter_key, profile_key, preset_name
+            )
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+        if not saved:
+            return jsonify({"error": "Preset profile not found."}), 404
+        return jsonify({"ok": True, "preset_name": preset_name})
+
     def delete_preset_profile(self):
         """Delete one saved preset profile for a model."""
         if not current_app.config.get("DEV_MODE"):
@@ -382,6 +406,8 @@ class MaintenanceController:
         if isinstance(profile, dict):
             preset_text = profile.get("preset")
             preset_text = preset_text.strip() if isinstance(preset_text, str) else ""
+            preset_name = profile.get("preset_name")
+            preset_name = preset_name.strip() if isinstance(preset_name, str) else ""
             capabilities = profile.get("capabilities")
             if not isinstance(capabilities, dict):
                 capabilities = {}
@@ -404,6 +430,7 @@ class MaintenanceController:
                     "hash": self._profile_hash(profile_key),
                     "label": self._profile_label(profile_key),
                     "preset": preset_text,
+                    "preset_name": preset_name,
                     "n_ctx": n_ctx,
                     "max_n_ctx": max_n_ctx,
                     "n_ctx_percent": n_ctx_percent,
@@ -418,6 +445,8 @@ class MaintenanceController:
         if isinstance(invalid_entry, dict):
             preset_text = invalid_entry.get("preset")
             preset_text = preset_text.strip() if isinstance(preset_text, str) else ""
+            preset_name = invalid_entry.get("preset_name")
+            preset_name = preset_name.strip() if isinstance(preset_name, str) else ""
             max_n_ctx = record.get("max_n_ctx")
             if isinstance(max_n_ctx, bool) or not isinstance(max_n_ctx, (int, float)):
                 max_n_ctx = None
@@ -433,6 +462,7 @@ class MaintenanceController:
                     "hash": self._profile_hash(profile_key),
                     "label": self._profile_label(profile_key),
                     "preset": preset_text,
+                    "preset_name": preset_name,
                     "n_ctx": None,
                     "max_n_ctx": max_n_ctx,
                     "n_ctx_percent": None,
@@ -482,6 +512,10 @@ class MaintenanceController:
                     preset_text = (
                         preset_text.strip() if isinstance(preset_text, str) else ""
                     )
+                    preset_name = profile.get("preset_name")
+                    preset_name = (
+                        preset_name.strip() if isinstance(preset_name, str) else ""
+                    )
                     capabilities = profile.get("capabilities")
                     if not isinstance(capabilities, dict):
                         capabilities = {}
@@ -495,6 +529,7 @@ class MaintenanceController:
                             "hash": self._profile_hash(profile_key),
                             "label": self._profile_label(profile_key),
                             "preset": preset_text,
+                            "preset_name": preset_name,
                             "n_ctx": n_ctx,
                             "max_n_ctx": max_n_ctx,
                             "n_ctx_percent": n_ctx_percent,
@@ -510,6 +545,10 @@ class MaintenanceController:
                     preset_text = (
                         preset_text.strip() if isinstance(preset_text, str) else ""
                     )
+                    preset_name = invalid_entry.get("preset_name")
+                    preset_name = (
+                        preset_name.strip() if isinstance(preset_name, str) else ""
+                    )
                     message = invalid_entry.get("message")
                     message = str(message).strip() if message else ""
                     group["profiles"].append(
@@ -518,6 +557,7 @@ class MaintenanceController:
                             "hash": self._profile_hash(profile_key),
                             "label": self._profile_label(profile_key),
                             "preset": preset_text,
+                            "preset_name": preset_name,
                             "n_ctx": None,
                             "max_n_ctx": max_n_ctx,
                             "n_ctx_percent": None,

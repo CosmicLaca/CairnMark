@@ -198,7 +198,19 @@
         row.removeAttribute("title");
         const cells = Array.from(row.children);
         const hashText = row.querySelector(".maint-hash-text");
-        if (hashText) hashText.textContent = profile.hash || "";
+        if (hashText) {
+            const presetName = profile.preset_name || "";
+            hashText.textContent = presetName || profile.hash || "";
+            hashText.setAttribute("data-profile-name", presetName);
+            hashText.setAttribute("data-profile-hash", profile.hash || "");
+            if (presetName) {
+                hashText.classList.add("is-named");
+                hashText.title = `Hash: ${profile.hash || ""} (double-click to edit name)`;
+            } else {
+                hashText.classList.remove("is-named");
+                hashText.title = "Double-click to add a friendly preset name";
+            }
+        }
 
         const hashCell = row.querySelector(".maint-hash-cell");
         const existingMax = row.querySelector(".maint-max-ctx");
@@ -1351,6 +1363,77 @@
                 window.alert(error.message || "Delete failed.");
                 button.disabled = false;
             }
+        });
+    });
+
+    const restorePresetName = (el, name, hash) => {
+        el.textContent = name || hash;
+        if (name) {
+            el.classList.add("is-named");
+            el.title = `Hash: ${hash} (double-click to edit name)`;
+        } else {
+            el.classList.remove("is-named");
+            el.title = "Double-click to add a friendly preset name";
+        }
+    };
+
+    const presetNameUrl = document.querySelector("[data-maint-preset-name-url]")?.getAttribute("data-maint-preset-name-url");
+    document.querySelectorAll("[data-maint-preset-name]").forEach((el) => {
+        el.addEventListener("dblclick", () => {
+            if (el.querySelector("input")) return;
+            const provider = el.getAttribute("data-provider") || "";
+            const modelName = el.getAttribute("data-model-name") || "";
+            const profileKey = el.getAttribute("data-profile-key") || "";
+            const profileHash = el.getAttribute("data-profile-hash") || "";
+            const currentName = el.getAttribute("data-profile-name") || "";
+            if (!presetNameUrl || !provider || !modelName || !profileKey) return;
+
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "maint-hash-input";
+            input.maxLength = 80;
+            input.value = currentName;
+            input.placeholder = profileHash;
+            el.textContent = "";
+            el.appendChild(input);
+            input.focus();
+            input.select();
+
+            let done = false;
+            const finish = async (save) => {
+                if (done) return;
+                done = true;
+                const newName = input.value.trim();
+                if (!save) {
+                    restorePresetName(el, currentName, profileHash);
+                    return;
+                }
+                try {
+                    const payload = await postJson(presetNameUrl, {
+                        provider,
+                        model_name: modelName,
+                        profile_key: profileKey,
+                        preset_name: newName,
+                    });
+                    const savedName = (payload && payload.preset_name) || "";
+                    el.setAttribute("data-profile-name", savedName);
+                    restorePresetName(el, savedName, profileHash);
+                } catch (error) {
+                    window.alert(error.message || "Could not save preset name.");
+                    restorePresetName(el, currentName, profileHash);
+                }
+            };
+
+            input.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    input.blur();
+                } else if (event.key === "Escape") {
+                    event.preventDefault();
+                    finish(false);
+                }
+            });
+            input.addEventListener("blur", () => finish(true));
         });
     });
 })();

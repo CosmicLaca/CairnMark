@@ -8355,6 +8355,8 @@
                 payload?.threat_detection === false ? "false" : "true"
             );
             const resolvedMode = (payload && payload.ctx_mode) || null;
+            const displayMode = (payload && payload.ctx_profile_display) || resolvedMode;
+            const profileName = typeof payload?.ctx_profile_name === "string" ? payload.ctx_profile_name.trim() : "";
             chatContext.setMaxTokens(payload && payload.n_ctx);
             sessionCtxMode = resolvedMode;
             contextStatus = payload && payload.n_ctx != null ? "available" : "missing";
@@ -8366,13 +8368,19 @@
                 if (payload && payload.n_ctx != null && resolvedMode) {
                     const maxCtx = Number(payload.max_n_ctx);
                     const ctxLabel = Number.isFinite(maxCtx) && maxCtx > 0
-                        ? `| N ctx: ${payload.n_ctx} / ${Math.trunc(maxCtx)} | ${resolvedMode} `
-                        : `| N ctx: ${payload.n_ctx} | ${resolvedMode} `;
+                        ? `| N ctx: ${payload.n_ctx} / ${Math.trunc(maxCtx)} | ${displayMode} `
+                        : `| N ctx: ${payload.n_ctx} | ${displayMode} `;
                     modelNctxEl.append(document.createTextNode(ctxLabel));
                     const presetText = typeof payload.ctx_profile_preset === "string"
                         ? payload.ctx_profile_preset.trim()
                         : "";
-                    if (presetText) {
+                    if (profileName && resolvedMode && displayMode !== resolvedMode) {
+                        modelNctxEl.title = `Hash: ${resolvedMode}`;
+                    } else {
+                        modelNctxEl.removeAttribute("title");
+                    }
+                    const showHash = profileName && resolvedMode && displayMode !== resolvedMode;
+                    if (presetText || showHash) {
                         const info = document.createElement("span");
                         info.className = "chat-info chat-model-nctx-info";
                         info.tabIndex = 0;
@@ -8388,7 +8396,10 @@
                         const tooltip = document.createElement("span");
                         tooltip.className = "chat-info-tooltip chat-model-nctx-tooltip";
                         tooltip.setAttribute("role", "tooltip");
-                        tooltip.textContent = presetText;
+                        const tooltipParts = [];
+                        if (showHash) tooltipParts.push(`Hash: ${resolvedMode}`);
+                        if (presetText) tooltipParts.push(presetText);
+                        tooltip.textContent = tooltipParts.join("\n\n");
                         info.append(icon, tooltip);
                         modelNctxEl.append(info);
                     }

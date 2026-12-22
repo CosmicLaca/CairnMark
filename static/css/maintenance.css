@@ -389,6 +389,23 @@
     font-weight: 700;
     color: var(--ink);
     word-break: break-all;
+    cursor: text;
+}
+
+.maint-hash-text.is-named {
+    color: #244f45;
+}
+
+.maint-hash-input {
+    width: min(18rem, 100%);
+    min-width: 10rem;
+    padding: 0.15rem 0.35rem;
+    border: 1px solid #7ea89a;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.82rem;
 }
 
 .maint-hash-sep {

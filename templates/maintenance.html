@@ -68,6 +68,7 @@
   data-maint-feature-panel
   data-maint-delete-url="{{ url_for('maintenance_delete_preset_profile') }}"
   data-maint-refresh-url="{{ url_for('maintenance_refresh_preset_profile') }}"
+  data-maint-preset-name-url="{{ url_for('maintenance_set_preset_name') }}"
 >
   <div class="maint-panel-header">
     <div>
@@ -189,7 +190,16 @@
                     <tr class="{% if profile.active %}is-active-preset{% endif %}{% if profile.invalid %} is-invalid-preset{% endif %}"{% if profile.invalid_message %} title="{{ profile.invalid_message }}"{% endif %}>
                       <th scope="row" class="maint-model-name">
                         <span class="maint-hash-cell">
-                          <span class="maint-hash-text">{{ profile.hash }}</span>
+                          <span
+                            class="maint-hash-text{% if profile.preset_name %} is-named{% endif %}"
+                            data-maint-preset-name
+                            data-provider="{{ group.provider }}"
+                            data-model-name="{{ group.model_name }}"
+                            data-profile-key="{{ profile.key }}"
+                            data-profile-hash="{{ profile.hash }}"
+                            data-profile-name="{{ profile.preset_name }}"
+                            title="{% if profile.preset_name %}Hash: {{ profile.hash }} (double-click to edit name){% else %}Double-click to add a friendly preset name{% endif %}"
+                          >{{ profile.preset_name if profile.preset_name else profile.hash }}</span>
                           {% if profile.preset %}
                           <span class="maint-info" tabindex="0" role="button" aria-label="Preset details" data-maint-preset-info>
                             <span class="maint-info-icon" aria-hidden="true">i</span>

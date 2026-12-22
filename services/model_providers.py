@@ -3154,6 +3154,13 @@ class ModelProviderService:
         else:
             state = "complete"
         display_params = self._display_params(saved) if (params_saved or provider != "llama.cpp") else {}
+        ctx_profile_name = self._display_ctx_profile_name(saved, ctx_mode) if provider == "llama.cpp" else ""
+        ctx_profile_display = ctx_mode or ""
+        if ctx_profile_name and isinstance(ctx_mode, str) and "::" in ctx_mode:
+            prefix = ctx_mode.split("::", 1)[0]
+            ctx_profile_display = f"{prefix}::{ctx_profile_name}"
+        elif ctx_profile_name:
+            ctx_profile_display = ctx_profile_name
         return {
             "state": state,
             "params_saved": params_saved,
@@ -3166,6 +3173,8 @@ class ModelProviderService:
             "mtp": self._display_mtp(cap_source),
             "speculative_type": self._display_speculative_type(cap_source),
             "ctx_mode": ctx_mode,
+            "ctx_profile_display": ctx_profile_display,
+            "ctx_profile_name": ctx_profile_name,
             "ctx_profile_preset": ctx_profile_preset,
             "n_ctx": n_ctx,
             "max_n_ctx": max_n_ctx,
@@ -3404,6 +3413,22 @@ class ModelProviderService:
         elif isinstance(value, str) and value.strip():
             return value
         return None
+
+    @staticmethod
+    def _display_ctx_profile_name(saved_params, mode=None):
+        """Return saved friendly preset name for a context profile key."""
+        if not isinstance(saved_params, dict) or not mode:
+            return ""
+        for field in ("n_ctx_profiles", "invalid_ctx_profiles"):
+            profiles = saved_params.get(field)
+            if not isinstance(profiles, dict):
+                continue
+            value = profiles.get(mode)
+            if isinstance(value, dict):
+                name = value.get("preset_name")
+                if isinstance(name, str) and name.strip():
+                    return name.strip()
+        return ""
 
     @staticmethod
     def _display_n_ctx(saved_params, mode=None):
