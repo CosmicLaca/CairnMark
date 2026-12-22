@@ -349,6 +349,29 @@
     background: rgba(111, 214, 195, 0.22);
 }
 
+.maint-table tbody tr.is-invalid-preset,
+.maint-table tbody tr.is-invalid-preset:nth-child(even) {
+    background: #efeeea;
+    color: #8a8f8d;
+}
+
+.maint-table tbody tr.is-invalid-preset .maint-hash-text,
+.maint-table tbody tr.is-invalid-preset .maint-model-provider,
+.maint-table tbody tr.is-invalid-preset .maint-ctx-cell,
+.maint-table tbody tr.is-invalid-preset .maint-max-ctx {
+    color: #8a8f8d;
+}
+
+.maint-table tbody tr.is-invalid-preset:hover {
+    background: #e8e7e2;
+}
+
+.maint-table tbody tr.is-invalid-preset.is-active-preset,
+.maint-table tbody tr.is-invalid-preset.is-active-preset:nth-child(even) {
+    background: #f3ece8;
+    box-shadow: inset 4px 0 0 #c47a5a;
+}
+
 .maint-model-name {
     min-width: 12rem;
 }

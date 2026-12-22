@@ -379,40 +379,71 @@ class MaintenanceController:
         record = self.parameters.value(parameter_key) or {}
         profiles = record.get("n_ctx_profiles")
         profile = profiles.get(profile_key) if isinstance(profiles, dict) else None
-        if not isinstance(profile, dict):
-            return jsonify({"error": "Preset profile was not restored from provider."}), 502
-
-        preset_text = profile.get("preset")
-        preset_text = preset_text.strip() if isinstance(preset_text, str) else ""
-        capabilities = profile.get("capabilities")
-        if not isinstance(capabilities, dict):
-            capabilities = {}
-        max_n_ctx = record.get("max_n_ctx")
-        if isinstance(max_n_ctx, bool) or not isinstance(max_n_ctx, (int, float)):
-            max_n_ctx = None
-        else:
-            max_n_ctx = int(max_n_ctx)
-            if max_n_ctx <= 0:
+        if isinstance(profile, dict):
+            preset_text = profile.get("preset")
+            preset_text = preset_text.strip() if isinstance(preset_text, str) else ""
+            capabilities = profile.get("capabilities")
+            if not isinstance(capabilities, dict):
+                capabilities = {}
+            max_n_ctx = record.get("max_n_ctx")
+            if isinstance(max_n_ctx, bool) or not isinstance(max_n_ctx, (int, float)):
                 max_n_ctx = None
-        n_ctx = ModelProviderService._display_n_ctx(record, profile_key)
-        n_ctx_percent = None
-        if isinstance(n_ctx, (int, float)) and max_n_ctx:
-            n_ctx_percent = int(round((float(n_ctx) / max_n_ctx) * 100))
+            else:
+                max_n_ctx = int(max_n_ctx)
+                if max_n_ctx <= 0:
+                    max_n_ctx = None
+            n_ctx = ModelProviderService._display_n_ctx(record, profile_key)
+            n_ctx_percent = None
+            if isinstance(n_ctx, (int, float)) and max_n_ctx:
+                n_ctx_percent = int(round((float(n_ctx) / max_n_ctx) * 100))
 
-        return jsonify({
-            "ok": True,
-            "profile": {
-                "key": profile_key,
-                "hash": self._profile_hash(profile_key),
-                "label": self._profile_label(profile_key),
-                "preset": preset_text,
-                "n_ctx": n_ctx,
-                "max_n_ctx": max_n_ctx,
-                "n_ctx_percent": n_ctx_percent,
-                "active": True,
-                **self._capability_values(capabilities),
-            },
-        })
+            return jsonify({
+                "ok": True,
+                "profile": {
+                    "key": profile_key,
+                    "hash": self._profile_hash(profile_key),
+                    "label": self._profile_label(profile_key),
+                    "preset": preset_text,
+                    "n_ctx": n_ctx,
+                    "max_n_ctx": max_n_ctx,
+                    "n_ctx_percent": n_ctx_percent,
+                    "active": True,
+                    "invalid": False,
+                    **self._capability_values(capabilities),
+                },
+            })
+
+        invalid_profiles = record.get("invalid_ctx_profiles")
+        invalid_entry = invalid_profiles.get(profile_key) if isinstance(invalid_profiles, dict) else None
+        if isinstance(invalid_entry, dict):
+            preset_text = invalid_entry.get("preset")
+            preset_text = preset_text.strip() if isinstance(preset_text, str) else ""
+            max_n_ctx = record.get("max_n_ctx")
+            if isinstance(max_n_ctx, bool) or not isinstance(max_n_ctx, (int, float)):
+                max_n_ctx = None
+            else:
+                max_n_ctx = int(max_n_ctx)
+                if max_n_ctx <= 0:
+                    max_n_ctx = None
+            message = invalid_entry.get("message")
+            return jsonify({
+                "ok": True,
+                "profile": {
+                    "key": profile_key,
+                    "hash": self._profile_hash(profile_key),
+                    "label": self._profile_label(profile_key),
+                    "preset": preset_text,
+                    "n_ctx": None,
+                    "max_n_ctx": max_n_ctx,
+                    "n_ctx_percent": None,
+                    "active": True,
+                    "invalid": True,
+                    "invalid_message": str(message).strip() if message else "",
+                    **self._empty_capability_values(),
+                },
+            })
+
+        return jsonify({"error": "Preset profile was not restored from provider."}), 502
 
     def _model_groups(self):
         """Group saved preset profiles by model name."""
@@ -421,7 +452,10 @@ class MaintenanceController:
         for parameter_key, record in self.parameters.all().items():
             provider, model_name = self._split_parameter_key(parameter_key)
             profiles = record.get("n_ctx_profiles")
-            if not isinstance(profiles, dict) or not profiles:
+            invalid_profiles = record.get("invalid_ctx_profiles")
+            has_profiles = isinstance(profiles, dict) and bool(profiles)
+            has_invalid = isinstance(invalid_profiles, dict) and bool(invalid_profiles)
+            if not has_profiles and not has_invalid:
                 continue
             group = groups.setdefault(
                 parameter_key,
@@ -438,36 +472,60 @@ class MaintenanceController:
                 max_n_ctx = int(max_n_ctx)
                 if max_n_ctx <= 0:
                     max_n_ctx = None
-            loras = ModelProviderService._normalize_saved_loras(lora_all.get(model_name))
-            has_lora = bool(loras)
-            group["loras"] = loras
-            for profile_key, profile in profiles.items():
-                if not isinstance(profile, dict):
-                    continue
-                preset_text = profile.get("preset")
-                preset_text = (
-                    preset_text.strip() if isinstance(preset_text, str) else ""
-                )
-                capabilities = profile.get("capabilities")
-                if not isinstance(capabilities, dict):
-                    capabilities = {}
-                n_ctx = ModelProviderService._display_n_ctx(record, profile_key)
-                n_ctx_percent = None
-                if isinstance(n_ctx, (int, float)) and max_n_ctx:
-                    n_ctx_percent = int(round((float(n_ctx) / max_n_ctx) * 100))
-                group["profiles"].append(
-                    {
-                        "key": profile_key,
-                        "hash": self._profile_hash(profile_key),
-                        "label": self._profile_label(profile_key),
-                        "preset": preset_text,
-                        "n_ctx": n_ctx,
-                        "max_n_ctx": max_n_ctx,
-                        "n_ctx_percent": n_ctx_percent,
-                        "lora": has_lora,
-                        **self._capability_values(capabilities),
-                    }
-                )
+            seen_keys = set()
+            if has_profiles:
+                for profile_key, profile in profiles.items():
+                    if not isinstance(profile, dict):
+                        continue
+                    seen_keys.add(profile_key)
+                    preset_text = profile.get("preset")
+                    preset_text = (
+                        preset_text.strip() if isinstance(preset_text, str) else ""
+                    )
+                    capabilities = profile.get("capabilities")
+                    if not isinstance(capabilities, dict):
+                        capabilities = {}
+                    n_ctx = ModelProviderService._display_n_ctx(record, profile_key)
+                    n_ctx_percent = None
+                    if isinstance(n_ctx, (int, float)) and max_n_ctx:
+                        n_ctx_percent = int(round((float(n_ctx) / max_n_ctx) * 100))
+                    group["profiles"].append(
+                        {
+                            "key": profile_key,
+                            "hash": self._profile_hash(profile_key),
+                            "label": self._profile_label(profile_key),
+                            "preset": preset_text,
+                            "n_ctx": n_ctx,
+                            "max_n_ctx": max_n_ctx,
+                            "n_ctx_percent": n_ctx_percent,
+                            "invalid": False,
+                            **self._capability_values(capabilities),
+                        }
+                    )
+            if has_invalid:
+                for profile_key, invalid_entry in invalid_profiles.items():
+                    if profile_key in seen_keys or not isinstance(invalid_entry, dict):
+                        continue
+                    preset_text = invalid_entry.get("preset")
+                    preset_text = (
+                        preset_text.strip() if isinstance(preset_text, str) else ""
+                    )
+                    message = invalid_entry.get("message")
+                    message = str(message).strip() if message else ""
+                    group["profiles"].append(
+                        {
+                            "key": profile_key,
+                            "hash": self._profile_hash(profile_key),
+                            "label": self._profile_label(profile_key),
+                            "preset": preset_text,
+                            "n_ctx": None,
+                            "max_n_ctx": max_n_ctx,
+                            "n_ctx_percent": None,
+                            "invalid": True,
+                            "invalid_message": message,
+                            **self._empty_capability_values(),
+                        }
+                    )
 
         ordered = sorted(
             groups.values(),
@@ -518,6 +576,20 @@ class MaintenanceController:
                 key=lambda item: (item["model_name"].casefold(), item["provider"])
             )
         return ordered
+
+    @staticmethod
+    def _empty_capability_values():
+        """Return empty capability columns for an invalid preset profile."""
+        return {
+            "vision": False,
+            "video": False,
+            "audio": False,
+            "tool_call": "no",
+            "reasoning": False,
+            "translation": False,
+            "moe": 0,
+            "speculative": "",
+        }
 
     def _capability_values(self, capabilities):
         """Return normalized capability columns for one preset profile."""

@@ -186,7 +186,7 @@
                   </thead>
                   <tbody>
                     {% for profile in group.profiles %}
-                    <tr class="{% if profile.active %}is-active-preset{% endif %}">
+                    <tr class="{% if profile.active %}is-active-preset{% endif %}{% if profile.invalid %} is-invalid-preset{% endif %}"{% if profile.invalid_message %} title="{{ profile.invalid_message }}"{% endif %}>
                       <th scope="row" class="maint-model-name">
                         <span class="maint-hash-cell">
                           <span class="maint-hash-text">{{ profile.hash }}</span>
@@ -211,56 +211,72 @@
                         {% endif %}
                       </td>
                       <td class="maint-col-feature">
-                        {% if profile.vision %}
+                        {% if profile.invalid %}
+                        <span class="maint-row-muted" aria-label="Unavailable">—</span>
+                        {% elif profile.vision %}
                         <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
                         {% else %}
                         <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
                         {% endif %}
                       </td>
                       <td class="maint-col-feature">
-                        {% if profile.video %}
+                        {% if profile.invalid %}
+                        <span class="maint-row-muted" aria-label="Unavailable">—</span>
+                        {% elif profile.video %}
                         <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
                         {% else %}
                         <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
                         {% endif %}
                       </td>
                       <td class="maint-col-feature">
-                        {% if profile.audio %}
+                        {% if profile.invalid %}
+                        <span class="maint-row-muted" aria-label="Unavailable">—</span>
+                        {% elif profile.audio %}
                         <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
                         {% else %}
                         <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
                         {% endif %}
                       </td>
                       <td class="maint-col-feature">
-                        {% if profile.tool_call != 'no' %}
+                        {% if profile.invalid %}
+                        <span class="maint-row-muted" aria-label="Unavailable">—</span>
+                        {% elif profile.tool_call != 'no' %}
                         <span class="maint-state maint-state--yes" title="{{ profile.tool_call|capitalize }} tool support" aria-label="{{ profile.tool_call|capitalize }} tool support">✓</span>
                         {% else %}
                         <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
                         {% endif %}
                       </td>
                       <td class="maint-col-feature">
-                        {% if profile.reasoning %}
+                        {% if profile.invalid %}
+                        <span class="maint-row-muted" aria-label="Unavailable">—</span>
+                        {% elif profile.reasoning %}
                         <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
                         {% else %}
                         <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
                         {% endif %}
                       </td>
                       <td class="maint-col-feature">
-                        {% if profile.translation %}
+                        {% if profile.invalid %}
+                        <span class="maint-row-muted" aria-label="Unavailable">—</span>
+                        {% elif profile.translation %}
                         <span class="maint-state maint-state--yes" title="Supported" aria-label="Supported">✓</span>
                         {% else %}
                         <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
                         {% endif %}
                       </td>
                       <td class="maint-col-feature">
-                        {% if profile.moe %}
+                        {% if profile.invalid %}
+                        <span class="maint-row-muted" aria-label="Unavailable">—</span>
+                        {% elif profile.moe %}
                         <span class="maint-state maint-state--yes" title="{{ profile.moe }} experts" aria-label="{{ profile.moe }} experts">✓</span>
                         {% else %}
                         <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>
                         {% endif %}
                       </td>
                       <td class="maint-col-feature">
-                        {% if profile.speculative %}
+                        {% if profile.invalid %}
+                        <span class="maint-row-muted" aria-label="Unavailable">—</span>
+                        {% elif profile.speculative %}
                         <span class="maint-state maint-state--yes" title="{{ profile.speculative }}" aria-label="{{ profile.speculative }}">✓</span>
                         {% else %}
                         <span class="maint-state maint-state--no" title="Not supported" aria-label="Not supported">✕</span>

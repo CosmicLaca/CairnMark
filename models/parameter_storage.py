@@ -163,16 +163,32 @@ class ModelParameterRepository(JsonObjectRepository):
         record = self.value(parameter_key)
         if not isinstance(record, dict):
             return False
-        profiles = record.get("n_ctx_profiles")
-        if not isinstance(profiles, dict) or profile_key not in profiles:
-            return False
-        updated_profiles = dict(profiles)
-        del updated_profiles[profile_key]
+
         updated_record = dict(record)
-        if updated_profiles:
-            updated_record["n_ctx_profiles"] = updated_profiles
-        else:
-            updated_record.pop("n_ctx_profiles", None)
+        changed = False
+
+        profiles = record.get("n_ctx_profiles")
+        if isinstance(profiles, dict) and profile_key in profiles:
+            updated_profiles = dict(profiles)
+            del updated_profiles[profile_key]
+            if updated_profiles:
+                updated_record["n_ctx_profiles"] = updated_profiles
+            else:
+                updated_record.pop("n_ctx_profiles", None)
+            changed = True
+
+        invalid_profiles = record.get("invalid_ctx_profiles")
+        if isinstance(invalid_profiles, dict) and profile_key in invalid_profiles:
+            updated_invalid = dict(invalid_profiles)
+            del updated_invalid[profile_key]
+            if updated_invalid:
+                updated_record["invalid_ctx_profiles"] = updated_invalid
+            else:
+                updated_record.pop("invalid_ctx_profiles", None)
+            changed = True
+
+        if not changed:
+            return False
         self.value(parameter_key, updated_record)
         return True
 

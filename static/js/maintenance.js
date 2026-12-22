@@ -194,6 +194,8 @@
     };
 
     const updateRowFromProfile = (row, profile) => {
+        row.classList.remove("is-invalid-preset");
+        row.removeAttribute("title");
         const cells = Array.from(row.children);
         const hashText = row.querySelector(".maint-hash-text");
         if (hashText) hashText.textContent = profile.hash || "";
@@ -223,6 +225,23 @@
         if (tooltip && profile.preset) {
             tooltip.textContent = profile.preset;
             formatPresetTooltip(tooltip);
+        }
+
+        if (profile.invalid) {
+            row.classList.add("is-invalid-preset");
+            if (profile.invalid_message) row.title = profile.invalid_message;
+            const nctxCell = cells[1];
+            if (nctxCell) nctxCell.textContent = "—";
+            for (let i = 2; i <= 9; i += 1) {
+                const cell = cells[i];
+                if (!cell) continue;
+                const span = document.createElement("span");
+                span.className = "maint-row-muted";
+                span.setAttribute("aria-label", "Unavailable");
+                span.textContent = "—";
+                cell.replaceChildren(span);
+            }
+            return;
         }
 
         const nctxCell = cells[1];
