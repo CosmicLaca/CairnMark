@@ -4,7 +4,7 @@
 
 | <a href="../../README.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/README.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="README.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="34"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> |
 
 ---
 
@@ -41,7 +41,7 @@ A CairnMark egyetlen böngészőalapú felületet biztosít helyi és felhős mo
 
 <img src="manual/setup/setup-models.jpg" width="50%" alt="Modellbeállítási munkaterület">
 
-Támogatott szolgáltatók: llama.cpp, vLLM, a nagy szolgáltatók API-i, valamint egyedi, OpenAI-kompatibilis végpontok. Az oldal felfedezi a modellkatalógusokat, modelleket egyenként be- és kikapcsol, valamint élő elérhetőséget ellenőriz. A felhős API-kulcsok titkosítva tárolódnak.
+Támogatott szolgáltatók: llama.cpp, vLLM, a nagy szolgáltatók API-i, valamint egyedi, OpenAI-kompatibilis végpontok. Az oldal felfedezi a modellkatalógusokat, a modelleket egyenként be- és kikapcsolja, valamint élő elérhetőséget ellenőriz. A felhős API-kulcsok titkosítva tárolódnak.
 
 **[Modellszolgáltató beállítása és hibaelhárítás →](manual/model-setup.md)**
 
@@ -53,7 +53,7 @@ Támogatott szolgáltatók: llama.cpp, vLLM, a nagy szolgáltatók API-i, valami
 
 A chat munkaterület bármely engedélyezett modellel működik. Elmentett rendszerpromptokat, generálásvezérlőket, streamelt Markdown-válaszokat, csatolmányokat és kontextus-mérést nyújt. A beszélgetések menthetők, importálhatók és exportálhatók. A sikertelen kérés diagnosztikus válaszként, a teljes kéréstörzzel együtt látható marad.
 
-- **Fülek:** párhuzamos beszélgetések, fülönként egyedi generálási beállításokkal. A **válaszfülek** ugyanarra a promptra egy másik modelltől vagy más beállításoktól származó ismételt válaszokat tartják.
+- **Fülek:** párhuzamos beszélgetések, fülönként egyedi generálási beállításokkal. A **válaszfülek** ugyanarra a promptra egy másik modelltől vagy más beállításoktól származó ismételt válaszokat tartalmazzák.
 - **Kontextus:** kézi előzménykorlát vagy teljes előzmény, kézi és automatikus tömörítés (visszavonható), kontextus-mérés, valamint 👍/👎 előzmény-vezérlés válaszonként. A **Weights** (súlyok) opció a jelenlegi kérést és az újabb kontextust helyezi előtérbe a régebbi fordulatokhoz képest.
 - **Válaszok:** szintaxiskiemelt kód mentés gombokkal, HTML- és SVG-előnézet, dokumentumletöltő kártyák, beágyazott kép-, hang- és videóelőnézetek, valamint weboldal-link képernyőképek. A válaszok `.txt`, `.md`, `.rtf` és `.pdf` formátumban exportálhatók.
 - **Modelllista:** képességbélyegek (média, eszközök, érvelés) és relatív sebességértékelések, mindkettő szűrésként használható.
@@ -160,7 +160,7 @@ A beállítások, a chat előzmények és a benchmarkfájlok a helyi gépen mara
 
 A felső sáv a **Local workspace** felirat mellett megjeleníti a kiadás jelzését és verzióját. A Git ikon a tárolót nyitja meg. A verziók `Major.Minor.Patch` formátumúak. A patch szám a Git commit-okat követi.
 
-A `git clone`-nal telepített változatoknál a CairnMark naponta egyszer összehasonlítja a helyi `main` ágat a nyilvános tárolóval. Ha újabb commit létezik, egy **Update** (frissítés) gomb jelenik meg. A frissítés fast-forward módon gyorsítótárazza a GIT repó-t, majd a `run.bat` vagy `run.sh` segítségével újraindítja az applikációt. A `--dev` kapcsolóval indított kiszolgáló fejlesztési módban indul újra.
+A `git clone`-nal telepített változatoknál a CairnMark naponta egyszer összehasonlítja a helyi `main` ágat a nyilvános tárolóval. Ha újabb commit létezik, egy **Update** (frissítés) gomb jelenik meg. A frissítés fast-forward módon gyorsítótáazza a Git tárolót, majd a `run.bat` vagy `run.sh` segítségével újraindítja az alkalmazást. A `--dev` kapcsolóval indított kiszolgáló fejlesztési módban indul újra.
 
 A frissítés letiltott, ha a telepítés nem a `main` ágon van, ha a nyomon követett fájloknak helyi módosításai vannak, vagy ha a telepítés nem Git clone. A frissítés kimenete és az újraindítási hibák az `instance/application-update.log` fájlba íródnak.
 
@@ -188,16 +188,3 @@ A frissítés letiltott, ha a telepítés nem a `main` ágon van, ha a nyomon k�
 ## Licenc
 
 A CairnMark az [MIT License](LICENSE) alatt jelent meg. Copyright (c) 2026 Primere Development.
-
----
-
-**Végrehajtott javítások:**
-
-- „böngészős felületet” → „böngészőalapú felületet”
-- „promptra” → „promptra”; „származóismételt” → „származó ismételt” (hiányzó szóköz)
-- „mentésgombokkal” → „mentés gombokkal”
-- „MinerU példány” → „MinerU-példány” (kötőjel idegen név és köznév között)
-- „cimkemintázatokat” → „címkemintázatokat”
-- „kéréssént” → „kérésszenként”
-- „kategória serta nehezsség szerint” → „kategória, szett és nehézség szerint”
-- „fast-forward manneri gyorsítótár a tárolót” → „fast-forward módon gyorsítótáazza a tárolót” (ANGOL szó és igei ragozás javítása)
