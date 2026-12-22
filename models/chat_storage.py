@@ -502,6 +502,28 @@ class ChatRepository:
         )
         return _rowcount > 0
 
+    def delete_request(self, message_id):
+        """Delete one user request and its linked assistant responses."""
+        if not self.store.path().exists() or not message_id:
+            return False
+        try:
+            message_id = int(message_id)
+        except (TypeError, ValueError):
+            return False
+        with self.store.transaction() as connection:
+            row = connection.execute(
+                "SELECT id, role FROM chat_messages WHERE id = ?",
+                (message_id,),
+            ).fetchone()
+            if not row or row[1] != "user":
+                return False
+            connection.execute(
+                "DELETE FROM chat_messages WHERE role = 'assistant' AND parent = ?",
+                (message_id,),
+            )
+            connection.execute("DELETE FROM chat_messages WHERE id = ?", (message_id,))
+        return True
+
     def set_default_response(self, user_message_id, assistant_id):
         """Store the preferred assistant variant for a user request."""
         if not self.store.path().exists():

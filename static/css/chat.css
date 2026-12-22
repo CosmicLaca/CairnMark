@@ -844,6 +844,34 @@
     height: 14px;
 }
 
+.chat-user-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #6f7c77;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.chat-user-delete-button:hover {
+    color: #333;
+}
+
+.chat-user-delete-button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.chat-user-delete-button svg {
+    width: 14px;
+    height: 14px;
+}
+
 .chat-feedback {
     display: flex;
     justify-content: flex-end;

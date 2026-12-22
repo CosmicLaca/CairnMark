@@ -183,11 +183,12 @@ The gear icon at the left of a tab header opens **[tab name] tab related setting
 
 ### 3.3 Message actions
 
-User messages have three icons:
+User messages have four icons:
 
 - **Copy** puts the text on the clipboard.
 - **Re-use** returns the message to the message box for editing and resending.
 - **Answer again** re-sends the message with the current model and settings and adds the answer as a response tab (3.4).
+- **Delete** removes the request and all related assistant answers from the chat. If the request has multiple response tabs, all of them are removed together. Deleting a request also resets the **Saved conversations** selection to the default value.
 
 <img src="./chat/chat-icons.jpg" width="90%" alt="User message with Copy, Re-use, and Answer again icons">
 

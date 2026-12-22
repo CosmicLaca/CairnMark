@@ -80,6 +80,29 @@
             inputEl.focus();
         } else if (action === "delete-compacted") {
             window.deleteLastCompacted?.();
+        } else if (action === "delete-request") {
+            const messageEl = button.closest(".chat-message");
+            const messageId = messageEl?.dataset.messageId;
+            if (!messageId) return;
+            button.disabled = true;
+            fetch("/chat/delete_request", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({message_id: Number(messageId)}),
+            })
+                .then((response) => response.json().catch(() => ({})).then((payload) => ({response, payload})))
+                .then(({response, payload}) => {
+                    if (!response.ok || !payload.deleted) {
+                        throw new Error(payload.error || "Delete failed.");
+                    }
+                    window.deleteChatRequestElements?.(messageId);
+                    const savedChatSelect = document.querySelector("[data-chat-saved]");
+                    if (savedChatSelect) savedChatSelect.value = "";
+                })
+                .catch((error) => {
+                    window.alert(error.message || "Delete failed.");
+                    button.disabled = false;
+                });
         }
     });
     const tokenUsageEl = document.querySelector("[data-chat-token-usage]");
@@ -3077,6 +3100,40 @@
         });
     };
 
+    const deleteChatRequestElements = (messageId) => {
+        if (!activeChatHistory) return;
+        const id = String(messageId);
+        const userEl = activeChatHistory.querySelector(`.chat-message--user[data-message-id="${CSS.escape(id)}"]`);
+        const assistantEls = Array.from(
+            activeChatHistory.querySelectorAll(`.chat-message--assistant[data-parent="${CSS.escape(id)}"]`)
+        );
+
+        const removedContainers = new Set();
+        assistantEls.forEach((el) => {
+            const tabs = el.closest(".chat-response-tabs");
+            if (tabs) {
+                if (!removedContainers.has(tabs)) {
+                    removedContainers.add(tabs);
+                    tabs.remove();
+                }
+                return;
+            }
+            el.remove();
+        });
+
+        if (userEl) {
+            const prev = userEl.previousElementSibling;
+            if (prev && prev.classList.contains("chat-turn-separator")) {
+                prev.remove();
+            }
+            userEl.remove();
+        }
+
+        syncEmptyState();
+        updateChatSearchSubmitState();
+    };
+    window.deleteChatRequestElements = deleteChatRequestElements;
+
     const appendMessage = (role, content, meta) => {
         if (!activeChatHistory) return;
         const div = document.createElement("div");
@@ -3549,6 +3606,21 @@
                 "</svg>";
             topRight.appendChild(forkBtn);
 
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "chat-user-delete-button";
+            deleteBtn.title = "Delete request and answers";
+            deleteBtn.setAttribute("aria-label", "Delete request and answers");
+            deleteBtn.dataset.chatMessageAction = "delete-request";
+            deleteBtn.innerHTML =
+                '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">' +
+                '<path d="M3 6h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+                '<path d="M8 6V4h8v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M7 6l1 14h8l1-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+                "</svg>";
+            topRight.appendChild(deleteBtn);
+
             div.appendChild(topRight);
         }
         activeChatHistory.appendChild(div);
@@ -3788,6 +3860,7 @@
             generated_documents: generatedDocuments,
             local_attachments: payload.local_attachments || [],
             message_id: payload.message_id,
+            parent: payload.parent || 0,
             is_error: Boolean(payload.is_error || payload.type === "error"),
             model_quality: payload.model_quality ?? 0,
             created_at: payload.created_at,
@@ -4291,10 +4364,14 @@
             if (finalPayload && finalPayload.user_message_id && userMessageEl) {
                 userMessageEl.dataset.messageId = String(finalPayload.user_message_id);
             }
+            const parentUserMessageId = finalPayload?.user_message_id || userMessageEl?.dataset?.messageId || 0;
             if (finalPayload) {
+                if (!finalPayload.parent && parentUserMessageId) {
+                    finalPayload.parent = parentUserMessageId;
+                }
                 completedResponse = appendAssistantPayload(finalPayload);
             } else if (accumulated) {
-                appendMessage("assistant", accumulated, {});
+                appendMessage("assistant", accumulated, { parent: parentUserMessageId || 0 });
             }
             pendingAttachments.forEach((attachment) => {
                 if (attachment.audioUrl) {
@@ -4635,6 +4712,7 @@
                      generated_documents: generatedDocuments,
                      local_attachments: finalPayload.local_attachments || [],
                      message_id: finalPayload.message_id,
+                     parent: finalPayload.parent || parentUserId || 0,
                      is_error: Boolean(finalPayload.is_error || finalPayload.type === "error"),
                      model_quality: finalPayload.model_quality ?? 0,
                      created_at: finalPayload.created_at,
@@ -4657,7 +4735,7 @@
                  });
              }
          } else if (accumulated) {
-             newAssistantEl = appendMessage("assistant", accumulated, {});
+             newAssistantEl = appendMessage("assistant", accumulated, { parent: parentUserId || 0 });
          }
          window.setActiveChatHistory(prevHistory);
 
