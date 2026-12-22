@@ -10230,6 +10230,7 @@
         syncWeightedHistoryState();
         if (typeof updateTokenUsage === "function") updateTokenUsage();
         updateCompactButtonVisibility();
+        void refreshEffectiveModelState();
     });
     document.addEventListener("click", (event) => {
         if (event.target?.closest?.(".chat-tab")) {
@@ -10238,6 +10239,7 @@
                 syncWeightedHistoryState();
                 if (typeof updateTokenUsage === "function") updateTokenUsage();
                 updateCompactButtonVisibility();
+                void refreshEffectiveModelState();
             }, 0);
         }
     });
@@ -10654,18 +10656,34 @@
     saveSpOpenBtn?.addEventListener("click", openSaveSpModal);
     saveSpConfirmBtn?.addEventListener("click", handleSaveSystemPrompt);
     saveSpCloseBtns.forEach((b) => b.addEventListener("click", closeSaveSpModal));
+    const effectiveModelSelection = () => {
+        const tabSetup = window.CairnmarkChatTabSetup?.activeEnabledSetup?.();
+        const setup = tabSetup?.setup || {};
+        const tabModel = String(setup.model || "").trim();
+        if (tabSetup && tabModel) return tabModel;
+        return String(modelSelect?.value || "").trim();
+    };
+
+    const refreshEffectiveModelState = async () => {
+        const effectiveValue = effectiveModelSelection();
+        const parts = effectiveValue.split("::");
+        const provider = (parts[0] || "").trim();
+        const model = parts.slice(1).join("::").trim();
+        await refreshSavedModelState(provider, model);
+    };
+
     const updateMoreParamsButtonState = async () => {
         resetMoreParamsModal();
 
-        const modelValue = modelSelect?.value || "";
-        const parts = modelValue.split("::");
-        const provider = (parts[0] || "").trim();
-        const model = parts.slice(1).join("::").trim();
+        const globalValue = modelSelect?.value || "";
+        const globalParts = globalValue.split("::");
+        const globalProvider = (globalParts[0] || "").trim();
+        const globalModel = globalParts.slice(1).join("::").trim();
 
-        await refreshSavedModelState(provider, model);
+        await refreshEffectiveModelState();
 
-        const isLocal = provider === "llama.cpp" || provider === "vllm";
-        if (!isLocal || !model) {
+        const isLocal = globalProvider === "llama.cpp" || globalProvider === "vllm";
+        if (!isLocal || !globalModel) {
             if (moreParamsBtn) moreParamsBtn.disabled = true;
             if (moreParamsDisabledSign) moreParamsDisabledSign.hidden = false;
             updateMoreParamsSign();
