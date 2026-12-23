@@ -4,7 +4,7 @@
 
 | <a href="../benchmarks.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/benchmarks.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="benchmarks.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="34"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> |
 
 ---
 
@@ -89,7 +89,7 @@ A benchmark kérdéseinek és válaszainak halmaza lokális (JSON) fájlként t�
 | Művelet | Mi történik |
 | --- | --- |
 | A fájl ismételt futtatása | Új válaszok adódnak hozzá. A korábbi válaszok megmaradnak. |
-| Újraértékelés | Csak those válaszok értékelődnek, amelyeknek nincs `score` értéke. A meglévő pontszámok megmaradnak, beleértve az üreset is. |
+| Újraértékelés | Csak azok a válaszok értékelődnek, amelyeknek nincs `score` értéke. A meglévő pontszámok megmaradnak, beleértve az üreset is. |
 | Kiértékelés megszakítása | A már írt pontszámok megmaradnak. A későbbi kiértékelés a fennmaradó válaszokkal folytatódik. |
 | Elem automatikus áttekintése | Nem érhető el, ha az elem bármely válaszához tartozik `score`, vagy ha az elem áttekintése már teljesült. |
 | Áttekintés alkalmazása | Elmenti az áttekintési állapotot. A javasolt mezőmódosítások csak a nézetben maradnak, amíg az elem **Save** gombja el nem menti őket. |
@@ -215,7 +215,7 @@ A **Create benchmark setup** (bal oldalt) a modellt és a promptot tartalmazza. 
 
 - Az oldalsáv tartalmazza a Temperature, Top P, Top K, Seed és Min P értékeket, valamint egy kapcsolót a seed véletlenszerűsítéséhez.
 - A **Save setup** elmenti ezeket az értékeket és a **Create log** választ a következő látogatásra. Ezek a Chat és Create benchmark beállításoktól elkülönülnek.
-- A **Set more parameters** olyan kiegészítő, támogatott paramétereket biztosít, amelyekre certain modelleknek lehet szükségük. A **Set** hozzáadja a párbeszédpanel értékeit a futtatási kérésekhez. Az **Unset** eltávolítja őket.
+- A **Set more parameters** olyan kiegészítő, támogatott paramétereket biztosít, amelyekre bizonyos modelleknek lehet szükségük. A **Set** hozzáadja a párbeszédpanel értékeit a futtatási kérésekhez. Az **Unset** eltávolítja őket.
 - A **Use LoRA** (llama.cpp) akkor jelenik meg, ha a kiválasztott modellnek mentett LoRA beállításai vannak. Be: a futtatás során a mentett adapter-skálák kerülnek használatra. Ki: az adapterek inaktívak maradnak. A beállítás az oldal beállításával együtt mentődik.
 - A **Quick tool setting** kiválasztja, hogy a modell a futtatás során mely globálisan engedélyezett MCP-eszközöket használhatja. Egy egész szolgáltatás vagy egyes eszközök is kiválaszthatók. A kiválasztás az oldal beállításával együtt mentődik.
 - A **Create log** bekapcsolva naplókat ír a `Benchmark-prompts/logs/` mappába.
@@ -461,7 +461,7 @@ Azok a mezők, amelyek nem vonatkoznak egy elemre, üres értékkel a fájlban m
 
 Minden rögzített válasz tartalmazza a `model_name`, `model_answer` és `response_time` mezőket. A kiértékelés hozzáadja a `score`, `evaluation_status` és `scoring_method` mezőket, valamint az áttekintést igénylő válaszoknál a `review_reason`-t.
 
-A fájlokból és modellekből származó tartalom nyers szövegként jelenik meg, és a böngészőben semmit nem futtat.
+A fájlokból és modellekből származó tartalom nyers szövegként jelenik meg, és a böngészőben semmit sem futtat.
 
 ---
 
@@ -481,7 +481,7 @@ A fájlokból és modellekből származó tartalom nyers szövegként jelenik me
 | Az áttekintési módosítások eltűntek a fájl újbóli megnyitása után | Az **Apply** nem írja a fájlt. Az elem **Save** gombja igen ([5.2](#52-az-áttekintés-eredménye)). |
 | A szerkesztett elemmezők eltűntek | A mentetlen módosítások elvesznek, amikor az előnézet bezárul vagy újratöltődik. Előbb meg kell nyomni a **Save** gombot ([3.3](#33-elem-szerkesztése)). |
 | Az **Apply** letiltott | Az áttekintés sikertelen volt. A hibakereső (szem) gomb megjeleníti a nyers választ. |
-| Az **Auto review** egy elemnél letiltott | Az elemnek van pontszáma, vagy zöld **Review passed** állapota. A kiértékel, vagy teljesített hivatkozási válaszok zárolva vannak egy újabb automatikus áttekintéssel szemben. |
+| Az **Auto review** egy elemnél letiltott | Az elemnek van pontszáma, vagy zöld **Review passed** állapota. A kiértékelt, vagy teljesített hivatkozási válaszok zárolva vannak egy újabb automatikus áttekintéssel szemben. |
 | A **Use LoRA** hiányzik | A kiválasztott modellnek nincs mentett LoRA beállítása. Ezeket a chatben lehet beállítani (lásd chat.md, 1.4. szakasz). |
 | A kiértékelés kihagy egy választ | Minden meglévő `score` feldolgozottnak számít, beleértve az üreset is. |
 | Egy elem kiértékeletlen marad | A választípus, kulcspontok és tűrés kombinációja nem támogatott ([6.2](#62-hogyan-történik-a-kiértékelés)). Az értékek a [3.3](#33-elem-szerkesztése) szakaszban szerkeszthetők. |
