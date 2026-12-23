@@ -91,6 +91,12 @@ CairnMark listens only on `127.0.0.1`. It is a single-user local application, no
 
 A complete backup copies `instance/`, `.secret/`, `Benchmark-prompts/`, `System-prompts/`, `Exported-chat/`, and `services/mcp.json` together, with CairnMark stopped. These items can contain credentials, private prompts, attachments, and model responses, and are not suitable for publication.
 
+---
+
+> Local llama.cpp unicersal setup: (https://github.com/CosmicLaca/local_llama) 
+
+---
+
 ## Troubleshooting
 
 | Problem | Cause and fix |
