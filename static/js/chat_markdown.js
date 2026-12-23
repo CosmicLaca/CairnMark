@@ -179,8 +179,15 @@
                 .replace(/&amp;/g, "&")
                 .replace(/&quot;/g, "\"")
                 .replace(/&#39;/g, "'");
+            const localRelative = isLocalRelativeRef(decodedHref);
             const url = new URL(decodedHref, window.location.origin);
             if (!["http:", "https:", "mailto:"].includes(url.protocol)) {
+                return label;
+            }
+            if (localRelative) {
+                if (previewImage && IMAGE_PATH_PATTERN.test(url.pathname)) {
+                    return localImagePlaceholder(label);
+                }
                 return label;
             }
             const remoteHttp = isRemoteHttpUrl(url);
@@ -401,6 +408,80 @@
         .replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, "")
         .replace(/<thinking\b[^>]*>[\s\S]*?<\/thinking>/gi, "");
 
+    const isLocalRelativeRef = (value) => {
+        const ref = String(value || "").trim();
+        if (!ref) return false;
+        if (/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(ref)) return false;
+        if (ref.startsWith("//") || ref.startsWith("#")) return false;
+        return /^(?:\.{1,2}[\\/]|[^\\/]+[\\/])|^(?:\.{1,2}$)/.test(ref) || ref.startsWith(".") || (!ref.startsWith("/") && !ref.includes("://"));
+    };
+
+    const decodeEscapedAttr = (value) => String(value || "")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&amp;/g, "&");
+
+    const parseDimensionAttr = (attrs, name, fallback = 30) => {
+        const match = String(attrs || "").match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s]+))`, "i"));
+        const raw = decodeEscapedAttr(match ? (match[1] ?? match[2] ?? match[3] ?? "") : "").trim();
+        if (!raw) return fallback;
+        const num = Number.parseFloat(raw);
+        if (!Number.isFinite(num) || num <= 0) return fallback;
+        return Math.max(16, Math.round(num));
+    };
+
+    const localImagePlaceholder = (altText, attrs = "") => {
+        const label = String(altText || "Local image").trim() || "Local image";
+        const safeLabel = escapeHtml(label);
+        const width = parseDimensionAttr(attrs, "width", 30);
+        const height = parseDimensionAttr(attrs, "height", 30);
+        return `<span class="chat-local-image-placeholder" style="width:${width}px;height:${height}px;" title="${safeLabel} (local path unavailable in chat)" aria-label="${safeLabel} (local path unavailable in chat)">`
+            + `<svg viewBox="0 0 24 24" width="${Math.max(14, Math.min(width, height) - 6)}" height="${Math.max(14, Math.min(width, height) - 6)}" aria-hidden="true" focusable="false">`
+            + `<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>`
+            + `<circle cx="8.5" cy="9" r="1.2" fill="currentColor"/>`
+            + `<path d="M6 17l4-4 2.2 2.2L15 12l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`
+            + `<path d="M7 7l10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`
+            + `</svg>`
+            + `</span>`;
+    };
+
+    const replaceEscapedLocalHtml = (html) => {
+        let out = String(html || "");
+        const protectedBlocks = [];
+        const protectBlock = (match) => {
+            const index = protectedBlocks.length;
+            protectedBlocks.push(match);
+            return `@@LOCALHTML${index}@@`;
+        };
+        out = out.replace(/<pre\b[\s\S]*?<\/pre>/gi, protectBlock);
+        out = out.replace(/<code\b[\s\S]*?<\/code>/gi, protectBlock);
+
+        // Escaped local <img ...> tags
+        out = out.replace(/&lt;img\b([^&]*(?:&(?!gt;)[^&]*)*)&gt;/gi, (match, attrs) => {
+            const srcMatch = String(attrs).match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+))/i);
+            const src = decodeEscapedAttr(srcMatch ? (srcMatch[1] ?? srcMatch[2] ?? srcMatch[3] ?? "") : "");
+            if (!isLocalRelativeRef(src)) return match;
+            const altMatch = String(attrs).match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+))/i);
+            const alt = decodeEscapedAttr(altMatch ? (altMatch[1] ?? altMatch[2] ?? altMatch[3] ?? "") : "");
+            return localImagePlaceholder(alt, attrs);
+        });
+
+        // Escaped local <a ...>...</a> tags: keep inner content only
+        out = out.replace(/&lt;a\b([^&]*(?:&(?!gt;)[^&]*)*)&gt;([\s\S]*?)&lt;\/a&gt;/gi, (match, attrs, inner) => {
+            const hrefMatch = String(attrs).match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+))/i);
+            const href = decodeEscapedAttr(hrefMatch ? (hrefMatch[1] ?? hrefMatch[2] ?? hrefMatch[3] ?? "") : "");
+            if (!isLocalRelativeRef(href)) return match;
+            return inner;
+        });
+
+        // Allow safe inline formatting tags that were escaped.
+        out = out.replace(/&lt;(sub|ins)&gt;([\s\S]*?)&lt;\/\1&gt;/gi, "<$1>$2</$1>");
+
+        return out.replace(/@@LOCALHTML(\d+)@@/g, (_match, index) => protectedBlocks[Number(index)] || "");
+    };
+
     const render = (text) => {
         if (!text) return "";
         const codeBlocks = [];
@@ -522,6 +603,12 @@
                 output.push(line.trim());
                 continue;
             }
+            if (/^-{3,}$/.test(line.trim())) {
+                flushParagraph();
+                closeList();
+                output.push("<hr class=\"chat-markdown-hr\">");
+                continue;
+            }
             const heading = line.match(/^(#{1,6})\s+(.*)$/);
             if (heading) {
                 flushParagraph();
@@ -624,7 +711,7 @@
         }
         flushParagraph();
         closeList();
-        return output.join("\n").replace(
+        return replaceEscapedLocalHtml(output.join("\n")).replace(
             /@@CODEBLOCK(\d+)@@/g,
             (_match, index) => codeBlocks[Number(index)] || ""
         );

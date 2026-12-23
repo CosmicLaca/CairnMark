@@ -6632,3 +6632,30 @@
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
+
+/* Local relative image placeholder in markdown */
+.chat-local-image-placeholder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    min-height: 30px;
+    padding: 2px;
+    border: 1px dashed #9aa8a3;
+    border-radius: 4px;
+    background: #f6f8f7;
+    color: #667874;
+    vertical-align: middle;
+    box-sizing: border-box;
+}
+
+.chat-local-image-placeholder svg {
+    flex: 0 0 auto;
+    display: block;
+}
+
+.chat-markdown-hr {
+    border: 0;
+    border-top: 1px solid #d5ddda;
+    margin: 0.7em 0;
+}
