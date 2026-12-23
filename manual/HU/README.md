@@ -100,8 +100,6 @@ A benchmark-folyamat témákból és egyedi promptokból JSON benchmarkfájlokat
 
 **[Benchmark létrehozása, böngészése, futtatása, kiértékelése és eredményei →](./benchmarks.md)**
 
-Ebben az előzetes kiadásban nem valósult meg: benchmark-eredmény-előzmények, fiókok és többfelhasználós üzemeltetés.
-
 ---
 
 ### Gyors indítás

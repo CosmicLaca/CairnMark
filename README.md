@@ -100,8 +100,6 @@ The benchmark workflow generates benchmark JSON files from topics and custom pro
 
 **[Benchmark creation, browsing, execution, evaluation, and results →](manual/benchmarks.md)**
 
-Not implemented in this preview: benchmark result history, accounts, and multi-user hosting.
-
 ---
 
 ## Quick start

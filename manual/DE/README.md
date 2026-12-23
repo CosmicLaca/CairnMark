@@ -100,8 +100,6 @@ Der Benchmark-Workflow erzeugt Benchmark-JSON-Dateien aus Themen und benutzerdef
 
 **[Benchmark-Erstellung, Durchsuchen, Ausführung, Auswertung und Ergebnisse →](./benchmarks.md)**
 
-In dieser Preview nicht implementiert: Benchmark-Ergebnisverlauf, Konten und Multi-User-Hosting.
-
 ---
 
 ## Schnellstart
