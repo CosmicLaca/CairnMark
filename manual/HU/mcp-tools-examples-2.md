@@ -8,15 +8,15 @@
 
 ---
 
-Ez a útmutató három, kulcs nélküli MCP-szolgáltatást telepít és konfigurál közvetlenül a CairnMarkban:
+Ez az útmutató három, kulcs nélküli MCP-szolgáltatást telepít és konfigurál közvetlenül a CairnMarkban:
 
 - Wikipedia MCP: cikkkeresés, összefoglalók, szekciók, hivatkozások, legfontosabb tények és kapcsolódó témák
 - `yfmcp`: a sok funkcióval rendelkező Yahoo Finance-kiszolgáló
 - `yahoo-finance-mcp-server`: egy kisebb, alternatív Yahoo Finance-kiszolgáló
 
-Mindhárom **Custom** CairnMark-szolgáltatás, és nem kerül hozzáadása az OpenCode-hoz vagy a llama.cpp-hoz. A telepített csomagok, a uv-gyorsítótárak és a privát `services/mcp.json` helyi adatok. A repozitórium friss klónjánál ezeket újra kell hozni.
+Mindkettő **Custom** CairnMark-szolgáltatás, és nem kerül hozzáadása az OpenCode-hoz vagy a llama.cpp-hoz. A telepített csomagok, a uv-gyorsítótárak és a privát `services/mcp.json` helyi adatok. A repozitórium friss klónjánál ezeket újra kell hozni.
 
-A Wikipédiához nincs szükség API-kulcsra. Mindkét pénzügyi kiszolgáló nem hivatalos Yahoo Finance-végpontokat használ a `yfinance`-en keresztül. Érvényesek a Yahoo feltételei, valamint a rendelkezésre állásra, az adatkésleltetésre és a kéréskorlátozásokra vonatkozó szabályok. A kimenet tájékoztató jellegű, és nem pénzügyi tanácsadás.
+A Wikipédiához nincs szükség API-kulcsra. Mindkét pénzügyi kiszolgáló nem hivatalos Yahoo Finance-végpontokat használ a `yfinance`-en keresztül. Érvényesek a Yahoo feltételei, valamint a rendelkezésre állásra, az adatkésleltetésre és a kéréskorlátozásokra vonatkozó szabályok. A kimenet tájékoztató jellegű, és nem minősül pénzügyi tanácsadásnak.
 
 ---
 
@@ -34,7 +34,7 @@ Mindegyik kiszolgálót a **Add new custom MCP service** ponton adható hozzá, 
 1. Be van kapcsolva a Custom szülőkapcsoló.
 2. A szolgáltatás ki van bontva, és a szükséges alműveletek be vannak kapcsolva.
 3. A **Save** az MCP-beállításokban elmenti a konfigurációt.
-4. Az eszközikon jobb egérgombos kattintása az globális eszközhossz-use-t engedélyezi, ezt mentés követi.
+4. Az eszközikon jobb egérgombos kattintása a globális eszközhossz-use-t engedélyezi, ezt mentés követi.
 5. A **Refresh** csak olyan verzió telepítése után lép érvénybe, amely megváltoztatja az eszközlistát.
 
 Az első felfedezés hosszabb ideig tarthat, mert a pipx vagy a uv elkülönített Python-környezetet hoz létre. A **Command** mező abszolút futtathatófájl-útvonalat, az **Args** pedig érvényes JSON-tömböt kap.
@@ -45,7 +45,7 @@ Az első felfedezés hosszabb ideig tarthat, mert a pipx vagy a uv elkülöníte
 
 ### Funkciók és forrás
 
-A [Wikipedia MCP](https://github.com/Rudra-ravi/wikipedia-mcp) a Wikipédia-keresést, a teljes cikkeket, az összefoglalókat, a szekciókat, a hivatkozásokat, a koordinátákat, a legfontosabb tényeket és a kapcsolódó témákat teszi elérhetővé. Több Wikipédia-language-t és opcionális válaszgyorsítótárazást támogat.
+A [Wikipedia MCP](https://github.com/Rudra-ravi/wikipedia-mcp) a Wikipédia-keresést, a teljes cikkeket, az összefoglalókat, a szekciókat, a hivatkozásokat, a koordinátákat, a legfontosabb tényeket és a kapcsolódó témákat teszi elérhetővé. Több Wikipédia-nyelvet és opcionális válaszgyorsítótárazást támogat.
 
 ### Python és pipx telepítése
 
@@ -57,7 +57,7 @@ py -m pip install --user pipx
 py -m pipx ensurepath
 ```
 
-Az `ensurepath` PowerShell újraindítását kérheti. A lenti parancsok a `py -m pipx` szintaxis használják, és működnek akkor is, ha az újraindított shell még nem találja be a `pipx.exe` fájlt.
+Az `ensurepath` PowerShell újraindítását kérheti. A lenti parancsok a `py -m pipx` szintaxist használják, és működnek akkor is, ha az újraindított shell még nem találja be a `pipx.exe` fájlt.
 
 Létrejön egy alkalmazáshelyi pipx-home, majd a kiszolgáló telepítése megtörténik:
 
@@ -77,7 +77,7 @@ $WikipediaCommand
 Test-Path $WikipediaCommand
 ```
 
-Az utolsó ellenőrzés `True` értéket ad vissza. A négy `PIPX_*` változó beállítva marad a `py -m pipx upgrade wikipedia-mcp` parancshoz, valamint a helyi másol eltávolításához.
+Az utolsó ellenőrzés `True` értéket ad vissza. A négy `PIPX_*` változó beállítva marad a `py -m pipx upgrade wikipedia-mcp` parancshoz, valamint a helyi másolat eltávolításához.
 
 ### A Custom szolgáltatás hozzáadása
 
@@ -85,7 +85,7 @@ Az utolsó ellenőrzés `True` értéket ad vissza. A négy `PIPX_*` változó b
 | --- | --- |
 | Name | `Wikipedia` |
 | Timeout (ms) | `30000` |
-| Command | A `$WikipediaCommand`ként kiírt érték |
+| Command | A `$WikipediaCommand`-ként kiírt érték |
 | Args | `[]` |
 
 A végpont, a felhasználónév és a jelszó üresen marad. A `--language` és az `--enable-cache` nincs belekódolva az **Args** mezőbe. A konfigurációs űrlap lehetőséget ad:
@@ -95,7 +95,7 @@ A végpont, a felhasználónév és a jelszó üresen marad. A `--language` és 
 
 A CairnMark ezeket a két mentett mezőt a kiszolgáló `--language` és `--enable-cache` argumentumaivá alakítja. A nyelvváltáshoz csak a **Set up**, a nyelv kiválasztása és a **Save** szükséges.
 
-A felső szintű kiszolgáló minden műveletet egy rövid néven és egy második, `wikipedia_` előtaggal ellátott alias néven is közzétesz. Mindkettő egyenértékű nyilvános MCP-eszköz. Csak az egyik sorozat van engedélyezve. A rövidebb nevek easier a modell számára a kiválasztás, ezért az előtaggal ellátott aliasok kikapcsolva maradnak.
+A felső szintű kiszolgáló minden műveletet egy rövid néven és egy második, `wikipedia_` előtaggal ellátott alias néven is közzétesz. Mindkettő egyenértékű nyilvános MCP-eszköz. Csak az egyik sorozat van engedélyezve. A rövidebb nevek a modell számára könnyebben választhatók ki, ezért az előtaggal ellátott aliasok kikapcsolva maradnak.
 
 ### Wikipedia-tesztpromptok
 
@@ -103,20 +103,20 @@ A felső szintű kiszolgáló minden műveletet egy rövid néven és egy másod
 > suggest three related Wikipedia topics. Answer in English and list the exact
 > tools you called.
 > 
-> <img src="./tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
 
 Ha a konfiguráció nyelve magyarra változik, és mentésre kerül:
 
 > Search for “Béla Bartók,” summarize the article in Hungarian, list five important facts, 
 > and then list three related topics. At the end, list the tools you used.
 > 
-> <img src="./tools/tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 ### Wikipedia-hibaelhárítás
 
 | Probléma | Ok és megoldás |
 | --- | --- |
-| `spawn ... ENOENT` vagy offline szolgáltatás | A **Command** nem az abszolút útvonal a `mcp_tools/wikipedia-mcp/bin/wikipedia-mcp.exe` fájhoz. |
+| `spawn ... ENOENT` vagy offline szolgáltatás | A **Command** nem az abszolút útvonal a `mcp_tools/wikipedia-mcp/bin/wikipedia-mcp.exe` fájlhoz. |
 | Üres vagy érvénytelen **Args** | Az érték javítása a `[]` JSON-tömbbé. |
 | Válasz a rossz Wikipédia-kiadásból | A **Set up** újranyitása, a nyelv megerősítése, majd a szolgáltatásbeállítások mentése. |
 | Egyértelműtlen cikkcím | Először keresés történik. A visszatért pontos cím kerül az összefoglaló vagy cikk-eszközökbe. |
@@ -165,7 +165,7 @@ New-Item -ItemType Directory -Path $YfmcpCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $YfmcpCache "yfmcp@latest"
 ```
 
-Az utolsó parancs elindítja a stdio MCP-kiszolgálót, és vars a kliensre. A `Ctrl+C` leállítja azt a letöltés befejezése és a kiszolgáló elindulása után. A gyorsítótárazott telepítés megmarad.
+Az utolsó parancs elindítja a stdio MCP-kiszolgálót, és a kliensre vár. A `Ctrl+C` leállítja azt a letöltés befejezése és a kiszolgáló elindulása után. A gyorsítótárazott telepítés megmarad.
 
 A CairnMark számára használt JSON argumentumtömb:
 
@@ -194,7 +194,7 @@ A végpont, a felhasználónév és a jelszó üresen marad. Az `--offline` argu
 A konfigurációs űrlap alapértelmezéseket biztosít a következőkhez:
 
 - történeti időszak és árintervallum
-- pre-market és post-market adatok inclusion
+- pre-market és post-market adatok
 - éves, negyedéves vagy utolsó 12 hónapra vonatkozó pénzügyi adatok
 - call, put vagy mindkét opciótípus
 - quote/news-keresési típus
@@ -209,19 +209,19 @@ Ezek eszközhívás-alapértelmezések, és nem uvx-indítási argumentumok. A m
 > information, latest news, and five-day daily price history. Present the
 > prices in a Markdown table and list every tool called.
 > 
-> <img src="./tools/tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Retrieve AAPL option expiration dates, select the nearest
 > available date, and summarize both calls and puts for that date. Clearly show
 > the expiration date and identify the tools used.
 > 
-> <img src="./tools/tool-yfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Show the ten largest Technology-sector companies and then
 > retrieve detailed ticker information for the first company. State that the
 > Yahoo Finance source is unofficial.
 > 
-> <img src="./tools/tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 ### yfmcp-hibaelhárítás
 
@@ -250,7 +250,7 @@ New-Item -ItemType Directory -Path $YahooServerCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $YahooServerCache "yahoo-finance-mcp-server"
 ```
 
-A `Ctrl+C` leállítja a kiszolgálót, miután az jelenti az elindulásról. Az űrlap argumentumai:
+A `Ctrl+C` leállítja a kiszolgálót, miután az elindulásáról jelent. Az űrlap argumentumai:
 
 ```powershell
 $YahooServerArgs = @(
@@ -289,19 +289,19 @@ A `yfmcp`-hez hasonlóan egy alapértelmezés csak akkor adódik hozzá, ha a h�
 > one-month daily history, recent news, corporate actions, and analyst
 > recommendations from the last six months. List every tool called.
 > 
-> <img src="./tools/tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Retrieve NVIDIA's quarterly income
 > statement and institutional holders. Summarize the important values without
 > presenting them as investment advice.
 > 
-> <img src="./tools/tool-jfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-jfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Find the available SPY option expiration
 > dates, select the nearest date, and retrieve its call option chain. State the
 > selected expiration date and the exact tools used.
 > 
-> <img src="./tools/tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 ### Alternatív-kiszolgáló-hibaelhárítás
 
@@ -316,7 +316,7 @@ A `yfmcp`-hez hasonlóan egy alapértelmezés csak akkor adódik hozzá, ha a h�
 
 ## 6. A két Yahoo Finance-kiszolgáló összehasonlítása
 
-Mindkét kiszolgáló a `yfinance`-t használja, így a szolgáltatások átfedik egymást. Az MCP-felszüleik azonban eltérnek. A `yfmcp` szélesebb körű, és tartalmaz ticker-keresést, alapokat, szűrőket, valamint részletesebb elemzői műveleteket. A `yahoo-finance-mcp-server` kisebb, és easier a modell számára a navigálása.
+Mindkét kiszolgáló a `yfinance`-t használja, így a szolgáltatások átfedik egymást. Az MCP-felszíneik azonban eltérnek. A `yfmcp` szélesebb körű, és tartalmaz ticker-keresést, alapokat, szűrőket, valamint részletesebb elemzői műveleteket. A `yahoo-finance-mcp-server` kisebb, és a modell számára könnyebben navigálható.
 
 A normál csevegés egy pénzügyi szolgáltatást használ, ami csökkenti az eszközök egyértelműtlenségét. Mindkettő engedélyezve marad sémák összehasonlításakor, annak ellenőrzésekor, hogy melyik kiszolgáló kezel jobban egy tickert, vagy egyenértékű források bemutatásakor.
 
@@ -327,7 +327,7 @@ A normál csevegés egy pénzügyi szolgáltatást használ, ami csökkenti az e
 > label which service supplied each result, report any differences, and list
 > every tool called. Do not provide investment advice.
 > 
-> <img src="./tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
 
 A két válasz eltérhet, mert a kiszolgálók eltérő `yfinance`-mezőket, formázást, függőségverziókat vagy kérésidőpontokat választhatnak. A két wrapper megegyezése nem független megerősítés, mert mindkettő a Yahoo Finance-t használja.
 

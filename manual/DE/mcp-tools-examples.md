@@ -102,13 +102,13 @@ Die erste Ausgabe kommt in **Command**, das JSON-Array in **Args**. Endpunkt, Be
 > Include observation time, temperature, apparent temperature, humidity,
 > precipitation, wind speed, and source.
 > 
-> <img src="./tools/mcp-weather.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
+> <img src="../tools/mcp-weather.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
 
 > Use the Weather forecast tool for a five-day forecast for London, United
 > Kingdom. Return a Markdown table with date, conditions, minimum and maximum
 > temperature, and maximum precipitation probability.
 > 
-> <img src="./tools/mcp-weather-1.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
+> <img src="../tools/mcp-weather-1.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
 
 ---
 
@@ -176,7 +176,7 @@ Endpunkt und Benutzername bleiben leer. Der API-Schlüssel kommt nur in **Passwo
 > trading date, open, high, low, price, previous close, change, change percent,
 > volume, data freshness, and source.
 > 
-> <img src="./tools/mcp-stock.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
+> <img src="../tools/mcp-stock.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
 
 > Use the Stock tool to retrieve the ten most recent daily prices for MSFT and
 > present date, open, high, low, close, and volume in a table.
@@ -233,13 +233,13 @@ Endpunkt, Benutzername und Passwort bleiben leer. **Add tool** fügt den Dienst 
 > February 14500, March 13200, April 17800, May 19300, June 22100. Title it
 > “First Half Revenue”, label the Y axis “USD”, and return the generated chart.
 > 
-> <img src="./tools/mcp-antv.jpg" width="82%" alt="CairnMark-Chat-Arbeitsbereich">
+> <img src="../tools/mcp-antv.jpg" width="82%" alt="CairnMark-Chat-Arbeitsbereich">
 
 > Use AntV Chart to create a dual-axis chart. Months: Jan, Feb, Mar, Apr, May.
 > Sales: 120, 150, 135, 180, 210. Profit-margin percentages: 12, 15, 14, 18, 21. 
 > Use columns for sales and a line for profit margin.
 > 
-> <img src="./tools/mcp-antv-1.jpg" width="82%" alt="CairnMark-Chat-Arbeitsbereich">
+> <img src="../tools/mcp-antv-1.jpg" width="82%" alt="CairnMark-Chat-Arbeitsbereich">
 
 ### Chart-Antworten und Downloads
 
@@ -341,7 +341,7 @@ Dokumentkarten werden wiederhergestellt, wenn ein aktiver Chat neu geladen wird,
 > Efficiency, Main Advantage, Main Challenge, and Outlook. Add a conclusion.
 > Save the document as `renewable-energy-outlook-2035.docx`, then close it.
 > 
-> <img src="./tools/mcp-libre.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
+> <img src="../tools/mcp-libre.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
 
 Der Server unterstützt Absatzformate und strukturierte Tabellen. Sein Tool `writer_insert_table` bietet keine detaillierte Hintergrundfarbe für einzelne Zellen und keine Fettformatierung einzelner Zellen. Das Modell meldet nicht unterstützte Formatierungen und behauptet nicht, sie angewendet zu haben.
 

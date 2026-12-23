@@ -102,13 +102,13 @@ Az első kimenet a **Command** (Parancs) mezőbe kerül, a JSON-tömb az **Args*
 > Include observation time, temperature, apparent temperature, humidity,
 > precipitation, wind speed, and source.
 > 
-> <img src="./tools/mcp-weather.jpg" width="80%" alt="A CairnMark csevegő munkaterülete">
+> <img src="../tools/mcp-weather.jpg" width="80%" alt="A CairnMark csevegő munkaterülete">
 
 > Use the Weather forecast tool for a five-day forecast for London, United
 > Kingdom. Return a Markdown table with date, conditions, minimum and maximum
 > temperature, and maximum precipitation probability.
 > 
-> <img src="./tools/mcp-weather-1.jpg" width="80%" alt="A CairnMark csevegő munkaterülete">
+> <img src="../tools/mcp-weather-1.jpg" width="80%" alt="A CairnMark csevegő munkaterülete">
 
 ---
 
@@ -176,7 +176,7 @@ A **Add tool** (Eszköz hozzáadása) hozzáadja a szolgáltatást. A szülő-sz
 > trading date, open, high, low, price, previous close, change, change percent,
 > volume, data freshness, and source.
 > 
-> <img src="./tools/mcp-stock.jpg" width="80%" alt="A CairnMark csevegő munkaterülete">
+> <img src="../tools/mcp-stock.jpg" width="80%" alt="A CairnMark csevegő munkaterülete">
 
 > Use the Stock tool to retrieve the ten most recent daily prices for MSFT and
 > present date, open, high, low, close, and volume in a table.
@@ -233,13 +233,13 @@ Az endpoint, a username (felhasználónév) és a password (jelszó) üresen mar
 > February 14500, March 13200, April 17800, May 19300, June 22100. Title it
 > “First Half Revenue”, label the Y axis “USD”, and return the generated chart.
 > 
-> <img src="./tools/mcp-antv.jpg" width="82%" alt="A CairnMark csevegő munkaterülete">
+> <img src="../tools/mcp-antv.jpg" width="82%" alt="A CairnMark csevegő munkaterülete">
 
 > Use AntV Chart to create a dual-axis chart. Months: Jan, Feb, Mar, Apr, May.
 > Sales: 120, 150, 135, 180, 210. Profit-margin percentages: 12, 15, 14, 18, 21. 
 > Use columns for sales and a line for profit margin.
 > 
-> <img src="./tools/mcp-antv-1.jpg" width="82%" alt="A CairnMark csevegő munkaterülete">
+> <img src="../tools/mcp-antv-1.jpg" width="82%" alt="A CairnMark csevegő munkaterülete">
 
 ### Diagramválaszok és letöltések
 
@@ -341,7 +341,7 @@ A dokumentumkártyák helyreállnak, amikor egy aktív csevegés újratöltésre
 > Efficiency, Main Advantage, Main Challenge, and Outlook. Add a conclusion.
 > Save the document as `renewable-energy-outlook-2035.docx`, then close it.
 > 
-> <img src="./tools/mcp-libre.jpg" width="80%" alt="A CairnMark csevegő munkaterülete">
+> <img src="../tools/mcp-libre.jpg" width="80%" alt="A CairnMark csevegő munkaterülete">
 
 A kiszolgáló támogatja a bekezdésstílusokat és a strukturált táblázatokat. A `writer_insert_table` eszköz nem biztosít cellaháttérszíneket és egyes cellák félkövér formázását. A modell jelzi a nem támogatott formázást, és nem állítja, hogy azt alkalmazta volna.
 

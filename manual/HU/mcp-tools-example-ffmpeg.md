@@ -161,7 +161,7 @@ A tesztek akkor alkalmazhatók, ha a szolgáltatás elérhető és a szükséges
 > inspect it and report duration, resolution, fps, and codec. List the exact MCP
 > tools you called.
 > 
-> <img src="./tools/tool-ffmpeg.jpg" width="90%" alt="Os Doctor MCP">
+> <img src="../tools/tool-ffmpeg.jpg" width="90%" alt="Os Doctor MCP">
 
 **Várt eredmény:** `find_video_path`, followed by `get_video_info`, with a clear path and metadata summary. Több egyező fájlnál a modell jelenti, hogy melyiket választotta.
 

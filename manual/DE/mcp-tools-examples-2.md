@@ -14,7 +14,7 @@ In diesem Leitfaden werden drei MCP-Dienste ohne API-Key direkt in CairnMark ins
 - `yfmcp`: der funktionsreiche Yahoo-Finance-Server
 - `yahoo-finance-mcp-server`: ein kleinerer alternativer Yahoo-Finance-Server
 
-Alle drei sind **Custom**-Dienste von CairnMark und werden nicht zu OpenCode oder llama.cpp hinzugefügt. Die installierten Pakete, die uv-Caches und die private Datei `services/mcp.json` sind lokale Daten. Für einen neuen Klon des Repositorys müssen sie erneut erstellt werden.
+Alle drei sind **benutzerdefinierte** Dienste von CairnMark und werden nicht zu OpenCode oder llama.cpp hinzugefügt. Die installierten Pakete, die uv-Caches und die private Datei `services/mcp.json` sind lokale Daten. Für einen neuen Klon des Repositorys müssen sie erneut erstellt werden.
 
 Für Wikipedia ist kein API-Key erforderlich. Beide Finanzserver verwenden inoffizielle Yahoo-Finance-Endpunkte über `yfinance`. Es gelten die Yahoo-Bedingungen, die Verfügbarkeit, Datenverzögerungen und Anfragebegrenzungen. Die Ausgaben dienen der Information und sind keine Anlageberatung.
 
@@ -31,7 +31,7 @@ $ProjectRoot = (Get-Location).Path
 
 Jeder Server wird über **Add new custom MCP service** hinzugefügt, unter dem Tool-Symbol unterhalb der Chat-Eingabe auf **Home**. Nachdem ein Dienst bestätigt wurde:
 
-1. Der Custom-Eltern-Schalter wird aktiviert.
+1. Der übergeordnete Schalter für benutzerdefinierte Dienste wird aktiviert.
 2. Der Dienst wird erweitert und die erforderlichen Subtools werden aktiviert.
 3. **Save** in den MCP-Einstellungen speichert das Setup.
 4. Ein Rechtsklick auf das Tool-Symbol aktiviert die globale Tool-Nutzung, gefolgt von einer Speicherung.
@@ -79,7 +79,7 @@ Test-Path $WikipediaCommand
 
 Die abschließende Prüfung gibt `True` zurück. Die vier `PIPX_*`-Variablen bleiben gesetzt für `py -m pipx upgrade wikipedia-mcp` und für die Deinstallation der lokalen Kopie.
 
-### Den Custom-Dienst hinzufügen
+### Den benutzerdefinierten Dienst hinzufügen
 
 | Feld | Wert |
 | --- | --- |
@@ -103,14 +103,14 @@ Der Upstream-Server veröffentlicht jeden Vorgang unter einem kurzen Namen und e
 > suggest three related Wikipedia topics. Answer in English and list the exact
 > tools you called.
 > 
-> <img src="./tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
 
 Nachdem die Setup-Sprache auf Ungarisch geändert und gespeichert wurde:
 
 > Search for “Béla Bartók,” summarize the article in Hungarian, list five important facts, 
 > and then list three related topics. At the end, list the tools you used.
 > 
-> <img src="./tools/tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 ### Wikipedia-Fehlerbehebung
 
@@ -180,7 +180,7 @@ $YfmcpArgs = @(
 ConvertTo-Json -InputObject $YfmcpArgs -Compress
 ```
 
-### Den Custom-Dienst hinzufügen
+### Den benutzerdefinierten Dienst hinzufügen
 
 | Feld | Wert |
 | --- | --- |
@@ -209,19 +209,19 @@ Dies sind Standardwerte für Tool-Aufrufe und keine Startargumente von uvx. Ein 
 > information, latest news, and five-day daily price history. Present the
 > prices in a Markdown table and list every tool called.
 > 
-> <img src="./tools/tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Retrieve AAPL option expiration dates, select the nearest
 > available date, and summarize both calls and puts for that date. Clearly show
 > the expiration date and identify the tools used.
 > 
-> <img src="./tools/tool-yfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Show the ten largest Technology-sector companies and then
 > retrieve detailed ticker information for the first company. State that the
 > Yahoo Finance source is unofficial.
 > 
-> <img src="./tools/tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 ### yfmcp-Fehlerbehebung
 
@@ -263,7 +263,7 @@ $YahooServerArgs = @(
 ConvertTo-Json -InputObject $YahooServerArgs -Compress
 ```
 
-### Den Custom-Dienst hinzufügen
+### Den benutzerdefinierten Dienst hinzufügen
 
 | Feld | Wert |
 | --- | --- |
@@ -289,19 +289,19 @@ Wie bei `yfmcp` wird ein Standardwert nur dann hinzugefügt, wenn das aufgerufen
 > one-month daily history, recent news, corporate actions, and analyst
 > recommendations from the last six months. List every tool called.
 > 
-> <img src="./tools/tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Retrieve NVIDIA's quarterly income
 > statement and institutional holders. Summarize the important values without
 > presenting them as investment advice.
 > 
-> <img src="./tools/tool-jfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-jfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Find the available SPY option expiration
 > dates, select the nearest date, and retrieve its call option chain. State the
 > selected expiration date and the exact tools used.
 > 
-> <img src="./tools/tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 ### Fehlerbehebung für den alternativen Server
 
@@ -327,7 +327,7 @@ Vergleichsprompt:
 > label which service supplied each result, report any differences, and list
 > every tool called. Do not provide investment advice.
 > 
-> <img src="./tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
 
 Die beiden Antworten können abweichen, weil die Server unterschiedliche `yfinance`-Felder, Formatierungen, Abhängigkeitsversionen oder Anfragezeitpunkte auswählen können. Übereinstimmung zwischen den beiden Wrappern ist keine unabhängige Bestätigung, da beide Yahoo Finance verwenden.
 
@@ -346,7 +346,7 @@ $env:PIPX_SHARED_LIBS = Join-Path $WikipediaRoot "shared"
 py -m pipx upgrade wikipedia-mcp
 ```
 
-Einer der beiden uv-Caches wird aktualisiert, indem der zugehörige Online-Aufwärm Befehl mit `--refresh` erneut ausgeführt und nach dem Start mit `Ctrl+C` beendet wird:
+Einer der beiden uv-Caches wird aktualisiert, indem der zugehörige Online-Aufwärm-Befehl mit `--refresh` erneut ausgeführt und nach dem Start mit `Ctrl+C` beendet wird:
 
 ```powershell
 & $Uvx --refresh --isolated --cache-dir $YfmcpCache "yfmcp@latest"
