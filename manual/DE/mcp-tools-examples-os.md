@@ -16,9 +16,9 @@ Zwei schreibgeschützte Windows-Diagnose-MCP-Server sind direkt in CairnMark ins
 
 Beide sind **Custom**-Dienste in CairnMark und werden nicht zu OpenCode oder llama.cpp hinzugefügt. Die installierten Dateien und die privaten Deklarationen in `services/mcp.json` sind lokale Daten. Für einen frischen Klon des Repositorys müssen sie neu erstellt werden.
 
-> **Sicherheit und Umfang:** Beide Tools sind für lokale, schreibgeschützte Diagnosen bestimmt. CairnMark und die MCP-Server dürfen nicht an nicht vertrauenswürdigen Schnittstellen bereitgestellt werden. Quelle und Lizenz jedes Tools werden geprüft, bevor es aktiviert wird.
+> **Sicherheit und Umfang:** Beide Tools sind für lokale, schreibgeschützte Diagnosen bestimmt. CairnMark und die MCP-Server dürfen nicht an nicht vertrauenswürdigen Schnittstellen bereitgestellt werden. Quelle und Lizenz jedes Tools werden vor der Aktivierung geprüft.
 
-> **Hinweis zur Lizenz:** Beide Upstream-Projekte stellen derzeit eine GPL-3.0-Lizenzdatei bereit. CairnMark bevorzugt permmissive Abhängigkeiten, daher muss die GPL-3.0-Lizenz als für die beabsichtigte Nutzung akzeptabel bestätigt werden, bevor die Tools in einer lokalen Installation verbleiben. Die README von `windows-mcp-server` enthält zwar einen MIT-Text im Footer, ihre `LICENSE.md` ist jedoch GPL-3.0. Das Projekt wird als GPL-3.0 behandelt, sofern der Upstream-Autor nichts anderes klarstellt.
+> **Hinweis zur Lizenz:** Beide Upstream-Projekte stellen derzeit eine GPL-3.0-Lizenzdatei bereit. CairnMark bevorzugt permissive Abhängigkeiten, daher muss die GPL-3.0-Lizenz als für die beabsichtigte Nutzung akzeptabel bestätigt werden, bevor die Tools in einer lokalen Installation verbleiben. Die README von `windows-mcp-server` enthält zwar einen MIT-Text im Footer, ihre `LICENSE.md` ist jedoch GPL-3.0. Das Projekt wird als GPL-3.0 behandelt, sofern der Upstream-Autor nichts anderes klarstellt.
 
 ---
 
@@ -35,7 +35,7 @@ $ProjectRoot = (Get-Location).Path
 Jeder Dienst wird über **Add new custom MCP service** hinzugefügt, unter dem Tool-Symbol unterhalb der Chat-Eingabe auf **Home**, oder über die entsprechende manuelle Einrichtung. Nachdem ein Dienst bestätigt wurde:
 
 1. Der zugehörige Custom-Eltern-Schalter wird aktiviert.
-2. Der Dienst wirdexpanded und die erforderlichen Subtools werden aktiviert.
+2. Der Dienst wird erweitert und die erforderlichen Subtools werden aktiviert.
 3. **Save** in den MCP-Einstellungen speichert die Einrichtung.
 4. Ein Rechtsklick auf das Tool-Symbol aktiviert die globale Tool-Nutzung, gefolgt von einem Speichern.
 5. **Refresh** wirkt erst nach der Installation einer Version, die die Tool-Liste ändert.
@@ -56,7 +56,7 @@ Die Pfade zu den ausführbaren Dateien und Skripten sind absolut, und **Args** i
 | --- | --- |
 | `get_capabilities` | Meldet verfügbare Tools, Plattform, Elevation-Status und Parameterhinweise |
 | `query_system_log` | Durchsucht Windows-Ereignisprotokoll-Einträge nach Zeit, Schweregrad, Quelle und Schlagwörtern |
-| `list_log_sources` | Listet verfügbare Ereignissebenachrichtigungsquellen auf |
+| `list_log_sources` | Listet verfügbare Ereignisprotokollquellen auf |
 | `get_service_status` | Fragt Windows-Dienste nach Name, Muster oder Status ab |
 | `list_top_processes` | Listet die Top-Prozesse nach CPU- oder Speichernutzung auf |
 | `get_system_info` | Gibt Hardware- und Betriebssystem-Snapshot-Informationen zurück |
@@ -149,7 +149,7 @@ Entsprechende Deklaration in `services/mcp.json`:
 | Problem | Ursache und Lösung |
 | --- | --- |
 | Der Dienst ist offline | **Command** muss der absolute Pfad zu `McpOsDoctor.Server.exe` sein. |
-| Ereignisprotokollquellen oder Sensordaten sind unvollständig | Einige Quellen und vollständige Sensordaten erfordern Administratorrechte. Der Server wird elevated ausgeführt (zum Beispiel über `gsudo`), und der Custom-Befehl wird entsprechend aktualisiert. |
+| Ereignisprotokollquellen oder Sensordaten sind unvollständig | Einige Quellen und vollständige Sensordaten erfordern Administratorrechte. Der Server muss mit erhöhten Rechten ausgeführt werden (zum Beispiel über `gsudo`), und der Custom-Befehl wird entsprechend aktualisiert. |
 | `get_gpu_info` oder `get_directx_info` gibt nichts zurück | `get_gpu_info` ist von `nvidia-smi` und `get_directx_info` von `dxdiag` abhängig. Systeme ohne diese Komponenten melden sie als fehlend. |
 | Sensordaten sind nach einem Neustart noch vorhanden | Die Sensorüberwachung ist während der Serverlaufzeit zustandsbehaftet. Der Server speichert erhobene Daten unter `%TEMP%/mcp-os-doctor/`. |
 | Die Tool-Liste hat sich nach einem Upgrade geändert | **Refresh** in den MCP-Einstellungen lädt sie neu. |
@@ -170,8 +170,8 @@ Entsprechende Deklaration in `services/mcp.json`:
 | `Windows-last-boot-time` | Zeitstempel des letzten Boots |
 | `Windows-uptime` | Betriebszeit seit dem letzten Boot |
 | `Windows-drives` | Verfügbare Laufwerksbuchstaben |
-| `Windows-drive-status` | Belegter/free Speicher für ein Laufwerk |
-| `Windows-drives-status-simple` | Belegter/free Speicher für kommagetrennte Laufwerke |
+| `Windows-drive-status` | Belegter und freier Speicher für ein Laufwerk |
+| `Windows-drives-status-simple` | Belegter und freier Speicher für kommagetrennte Laufwerke |
 | `Windows-memory-info` | Gesamter, verfügbarer und belegter RAM |
 | `Windows-network-info` | IPv4-Adressen pro Schnittstelle |
 | `Windows-cpu-info` | CPU-Modell, logische Anzahl, Taktfrequenz |
