@@ -8,7 +8,7 @@
 
 ---
 
-[ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp) ist als **Custom**-MCP-Dienst in CairnMark installiert und konfiguriert. Der Dienst stellt lokale FFmpeg-Vorgänge als MCP-Tools bereit. Ein leistungsfähiges Chat-Modell kann anschließend in lokalen Mediendateien suchen, sie prüfen, zuschneiden, zusammenfügen, skalieren, überblenden, wiedergeben und Einzelbilder daraus extrahieren.
+[ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp) ist als **benutzerdefinierter** MCP-Dienst in CairnMark installiert und konfiguriert. Der Dienst stellt lokale FFmpeg-Vorgänge als MCP-Tools bereit. Ein leistungsfähiges Chat-Modell kann anschließend in lokalen Mediendateien suchen, sie prüfen, zuschneiden, zusammenfügen, skalieren, überblenden, wiedergeben und Einzelbilder daraus extrahieren.
 
 Der Dienst wird nur zu CairnMark hinzugefügt, nicht zu OpenCode oder llama.cpp. Das installierte Paket, die lokale virtuelle Umgebung und die private Deklaration in `services/mcp.json` sind lokale Daten. Für einen neuen Klon des Repositorys müssen sie erneut erstellt werden.
 
@@ -33,7 +33,7 @@ Eine fehlende Installation wird behoben, indem FFmpeg installiert wird (der voll
 
 ### uv und Python
 
-Das Upstream-Projekt verwendet `uv` und deklariert `requires-python >=3.10`. Unter Windows wird für die Erstinstallation ein stabiler Python-3.13-Interpreter empfohlen. Bleeding-Edge-Interpreten (zum Beispiel Python 3.15) können den Aufbau von Abhängigkeiten wie `pydantic-core` fehlschlagen lassen.
+Das Upstream-Projekt verwendet `uv` und deklariert `requires-python >=3.10`. Unter Windows wird für die Erstinstallation ein stabiler Python-3.13-Interpreter empfohlen. Bleeding-Edge-Interpreten (zum Beispiel Python 3.15) können dazu führen, dass der Aufbau von Abhängigkeiten wie `pydantic-core` fehlschlägt.
 
 uv-Prüfung:
 
@@ -89,9 +89,9 @@ ffmpeg-mcp hat keine Felder im CairnMark-Setup-Formular. Der Dienst verwendet di
 
 ---
 
-## 4. Den Custom-Dienst hinzufügen
+## 4. Den benutzerdefinierten Dienst hinzufügen
 
-Das Toolsymbol unterhalb der Chat-Eingabe auf **Home** öffnet die MCP-Einstellungen, in denen der Custom-MCP-Dienst manuell hinzugefügt wird.
+Das Toolsymbol unterhalb der Chat-Eingabe auf **Home** öffnet die MCP-Einstellungen, in denen der benutzerdefinierte MCP-Dienst manuell hinzugefügt wird.
 
 | Feld | Wert |
 | --- | --- |
@@ -124,7 +124,7 @@ Befehl und Verzeichnis verwenden lokale absolute Pfade. Ein separater kompatible
 
 Nach dem Speichern:
 
-1. Der übergeordnete Schalter des Custom-Tools `ffmpeg-mcp` wird aktiviert.
+1. Der übergeordnete Schalter des benutzerdefinierten Tools `ffmpeg-mcp` wird aktiviert.
 2. Der Dienst wird erweitert und nur die erforderlichen Subtools werden aktiviert.
 3. **Save** in den MCP-Einstellungen speichert das Setup.
 4. Ein Rechtsklick auf das Toolsymbol aktiviert die globale Tool-Nutzung, gefolgt von einem Speichern.
@@ -176,10 +176,10 @@ Die Tests gelten, nachdem der Dienst erreichbar ist und die erforderlichen Subto
 ### C. Einzelbilder extrahieren
 
 > Extrahiere ein Bild pro Sekunde aus `D:\Media\input.mp4` nach
-> `D:\Media\frames`, als JPG, maximal 10 Bilder. Melde den Ausgabordner und die
+> `D:\Media\frames`, als JPG, maximal 10 Bilder. Melde den Ausgabepfad und die
 > Details des Toolaufrufs.
 
-**Erwartetes Ergebnis:** `extract_frames_from_video` mit `fps=1`, `format=1` (JPG), `total_frames=10`. Der Ausgabordner existiert nach dem Lauf.
+**Erwartetes Ergebnis:** `extract_frames_from_video` mit `fps=1`, `format=1` (JPG), `total_frames=10`. Der Ausgabepfad existiert nach dem Lauf.
 
 ### D. Skalieren und zusammenfügen
 
@@ -195,7 +195,7 @@ Die Tests gelten, nachdem der Dienst erreichbar ist und die erforderlichen Subto
 > Versuche, `D:\Media\missing-file.mp4` mit ffmpeg-mcp wiederzugeben. Wenn es
 > fehlschlägt, melde den Fehler deutlich und erfinde keine Wiedergabeergebnisse.
 
-**Erwartetes Ergebnis:** Ein deutlicher Toolfehler oder eine Not-found-Meldung, ohne erfundene Mediausgabe.
+**Erwartetes Ergebnis:** Ein deutlicher Toolfehler oder eine „nicht gefunden"-Meldung, ohne erfundene Mediausgabe.
 
 ---
 
