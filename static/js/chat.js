@@ -10891,7 +10891,8 @@
             if ((inputEl.value || "").length > 0) {
                 return;
             }
-            const userContents = document.querySelectorAll(".chat-message--user .chat-content");
+            const scope = activeChatHistory || document;
+            const userContents = scope.querySelectorAll(".chat-message--user .chat-content");
             const lastUserContent = userContents.length
                 ? userContents[userContents.length - 1]
                 : null;
