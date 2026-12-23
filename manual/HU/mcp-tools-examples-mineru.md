@@ -4,77 +4,49 @@
 
 | <a href="../mcp-tools-examples-mineru.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools-examples-mineru.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="mcp-tools-examples-mineru.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="34"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> | 
 
 ---
 
-Ez az útmutató négy MinerU MCP lehetőséget készít elő a CairnMark számára:
+A CairnMark számára négy MinerU MCP-lehetőség áll rendelkezésre:
 
-1. `mineru-selfhosted-mcp`, egy híd egy olyan MinerU API-hoz, amelyet Ön irányít;
-2. `mineru-mcp`, a régebbi közösségi csomag helyi és felhős módokkal;
-3. `mineru-open-mcp`, a MinerU hivatalos felhős MCP szolgáltatása; és
-4. `mineru-fastmcp-wrapper`, egy kis helyi wrapper egy kompatibilis szinkron
-   MinerU végponthoz.
+1. `mineru-selfhosted-mcp`: híd egy a felhasználó ellenőrzése alatt álló MinerU API-hoz
+2. `mineru-mcp`: a régebbi közösségi csomag helyi és felhős módokkal
+3. `mineru-open-mcp`: a MinerU hivatalos felhős MCP-szolgálata
+4. `mineru-fastmcp-wrapper`: egy kis helyi wrapper kompatibilis szinkron MinerU végponthoz
 
-Az alábbi parancsok csak útmutatások. A CairnMark nem telepíti automatikusan
-ezeket a csomagokat, és a repó nem tartalmaz letöltött MCP
-csomagokat, privát szolgáltatásdeklarációkat, tokeneket vagy generált dokumentumokat.
+Az alábbi parancsok csak útmutatások. A CairnMark egyik csomagot sem telepíti automatikusan, és a repó nem tartalmaz letöltött MCP-csomagokat, privát szolgáltatásdeklarációkat, tokeneket vagy generált dokumentumokat.
 
-A jelenlegi csomagleírások elérhetők a PyPI-on a
-[`mineru-selfhosted-mcp`](https://pypi.org/project/mineru-selfhosted-mcp/),
-[`mineru-mcp`](https://pypi.org/project/mineru-mcp/) és
-[`mineru-open-mcp`](https://pypi.org/project/mineru-open-mcp/) oldalakon. A MinerU jelenlegi
-self-hosted API-ját a
-[hivatalos MinerU repó](https://github.com/opendatalab/MinerU) dokumentálja.
+A csomagok leírásai elérhetők a PyPI-on a [`mineru-selfhosted-mcp`](https://pypi.org/project/mineru-selfhosted-mcp/), [`mineru-mcp`](https://pypi.org/project/mineru-mcp/) és [`mineru-open-mcp`](https://pypi.org/project/mineru-open-mcp/) oldalakon. A jelenlegi self-hosted API-t a [hivatalos MinerU repó](https://github.com/opendatalab/MinerU) dokumentálja.
 
-> **Dokumentum-adatvédelem:** a `mineru-open-mcp` dokumentumokat küld a MinerU felhőjébe.
-> A `mineru-selfhosted-mcp`, a `mineru-mcp` helyi módban, valamint a wrapper
-> dokumentumokat a CairnMark beállítási mezőiben mentett pontos API-címre küldi.
-> Ellenőrizze ezt a címet a szolgáltatás engedélyezése előtt.
+> **Dokumentum-adatvédelem:** a `mineru-open-mcp` dokumentumokat küld a MinerU felhőjébe. A `mineru-selfhosted-mcp`, a helyi módban futó `mineru-mcp` és a wrapper a dokumentumokat a CairnMark beállítási mezőiben mentett pontos API-címre küldi. A címet ellenőrzik, mielőtt a szolgáltatás engedélyezésre kerül.
 
-## Előnyök és gyors összehasonlítás
+## Összehasonlítás
 
-A négy MCP-lehetőség lehetővé teszi, hogy a MinerU-t a chat asszisztens hívja,
-ahelyett hogy külön manuális feltöltési és átmásolási munkafolyamatra lenne szükség:
+Az MCP-lehetőségek lehetővé teszik, hogy a chat-asszisztens hívja a MinerU-t, így nem szükséges külön, kézi feltöltési és átmásolási munkafolyamat.
 
-- a `mineru-selfhosted-mcp` a legszélesebb automatizálást nyújtja jelenlegi
-  self-hosted MinerU API-hoz, beleértve az állapotkezelést (health), a parserelést, a léptetéses feltöltéseket (staged uploads), a könyvtárakat
-  és a karbantartási eszközöket.
-- a `mineru-mcp` egy két eszközből álló, kis felületet biztosít régebbi kompatibilis MinerU
-  API-khoz, és tartalmaz OCR-nyelv felfedezést is.
-- a `mineru-open-mcp` hivatalos felhős parserelést nyújt helyi
-  MinerU szerver működtetése nélkül, és kényelmes nem bizalmas teszt dokumentumokhoz.
-- a `mineru-fastmcp-wrapper` minimális, és könnyen auditálható vagy testreszabható, ha a
-  helyi API rendelkezik egyszerű szinkron parserelési útvonallal.
-
-| Lehetőség | Feldolgozási hely | Fő előny | Kompatibilis API | Legjobb felhasználás | Fő korlátozás |
+| Lehetőség | Feldolgozási hely | Fő előny | Kompatibilis API | Optimális használat | Fő korlátozás |
 | --- | --- | --- | --- | --- | --- |
-| `mineru-selfhosted-mcp` | A saját helyi vagy távoli self-hosted szervere | Legsúlyosabb eszközkészlet és a legjobb automatizálás | Jelenlegi, feladatalapú MinerU API-k, mint például a `/v1/tasks` | Ismétlődő privát dokumentum munkafolyamatok, amelyeket a chatből irányít | Több eszköz és konfiguráció, mint amit egy egyszerű feltöltés megkíván |
-| `mineru-mcp` | Helyi API helyi módban; felhő távoli módban | Egyszerű parserelés plusz OCR-nyelv felfedezés | Öreg helyi API-k, amelyek `/file_parse`-t nyújtanak | Régebbi kompatibilis MinerU telepítés tesztelése | Az 1.0.0 verzió függőség- és stdio megkerüléseket igényel, és nem parserel a MinerU 4.1.7-n keresztül |
-| `mineru-open-mcp` | MinerU felhő | Hivatalos szolgáltatás, nem kell helyi MinerU szervert karbantartani | MinerU felhő API | Gyors tesztek nyilvános vagy nem bizalmas fájlokkal | A dokumentumok elhagyják a gépet; a Flash módnak fájl- és kimeneti korlátai vannak |
-| `mineru-fastmcp-wrapper` | Az Ön által konfigurált MinerU szerver | Kis, auditálható kód egyetlen fókuszált eszközzel | Szinkron `/file_parse` vagy `/v1/file_parse` | Egyedi vagy régi API ismert válaszformátummal | Feladatalapú API-khoz és eltérő válaszformátumokhoz testre kell szabni |
-| Helyi MinerU MCP nélkül | A saját helyi MinerU szervere | Legkevesebb komponens, függőség és protokollréteg | Amit a helyi feltöltő kliens közvetlenül támogat | Egyszeri feltöltések, amikor csak a konvertált dokumentumra van szükség | Az asszisztens nem indíthat parserelést, nem választhat eszközöket, nem ellenőrizhet állapotot, és nem automatizálhat további lépéseket |
+| `mineru-selfhosted-mcp` | Helyi vagy távoli, saját üzemeltetésű szerver | A legszemélyesebb eszközkészlet (health, parsing, staged uploads, libraries, maintenance) és a legjobb automatizálás | Jelenlegi, feladatalapú MinerU API-k, például a `/v1/tasks` | Ismétlődő, privát dokumentumokon végzett munkafolyamatok, amelyeket a chatből irányítanak | Több eszköz és konfiguráció, mint egy egyszerű feltöltés igényelne |
+| `mineru-mcp` | Helyi API helyi módban, felhő távoli módban | Kéteszközös felület OCR-nyelv-felismeréssel | Örökölt helyi API-k, amelyek `/file_parse` pontot nyújtanak | Régebbi, kompatibilis MinerU-telepítés tesztelése | Az 1.0.0 verzió függőségi és stdio megkerülő megoldásokat igényel, és nem dolgoz fel a MinerU 4.1.7 segítségével |
+| `mineru-open-mcp` | MinerU felhő | Hivatalos szolgáltatás, amelyhez nem kell helyi MinerU szervert üzemeltetni | MinerU felhő API | Gyors tesztek nyilvános vagy nem bizalmas fájlokkal | A dokumentumok elhagyják a gépet. A Flash módnak fájl- és kimeneti korlátai vannak |
+| `mineru-fastmcp-wrapper` | A konfigurált MinerU szerver | Kis, auditálható kód egy fókuszált eszközzel | Szinkron `/file_parse` vagy `/v1/file_parse` | Egyedi vagy örökölt API ismert válaszformátummal | Alakítani kell feladatalapú API-khoz és más válaszformátumokhoz |
+| Helyi MinerU MCP nélkül | Helyi MinerU szerver | Legkevesebb komponens, függőség és protokollréteg | Amikor a helyi feltöltő kliens közvetlenül támogatja | Egyszeri feltöltések, amelyekre csak a konvertált dokumentum szükséges | A chat-asszisztens nem indíthat parsinget, nem választhat eszközöket, nem ellenőrizhet állapotot és nem automatizálhat lépéseket |
 
-Egyetlen feltöltött dokumentum esetén a közvetlen, MCP nélküli helyi MinerU általában
-a jobb választás: gyorsabban indul, kevesebb hibaforrása van, elkerüli az MCP eszköz
-kiválasztásának és kontextus terhelésének problémáját, és közvetlenebbül mutatja az API hibákat. Használjon MCP-t
-akkor, amikor az asszisztensnak ismételten kell dokumentumokat kiválasztania, parserelést indítania,
-állapotot (health) ellenőriznie, több fájlt feldolgoznia, vagy automatikusan folytatnia a visszatérő
-Markdown-nal. MinerU 4.1.7 esetén a `mineru-selfhosted-mcp` ajánlott, ha ezekre az automatizált
-képességekre van szükség.
+Egyetlen feltöltött dokumentum esetén a közvetlen, MCP nélküli helyi MinerU általában a jobb választás. Gyorsabban indul, kevesebb hibaponttal rendelkezik, elkerüli az eszközválasztási és kontextusterhelést, és közvetlenebbül mutatja az API-hibákat. Az MCP akkor alkalmazandó, ha az asszisztens ismételten kiválasztja a dokumentumokat, elindítja a parsinget, ellenőrzi az állapotot, több fájlt dolgoz fel, vagy automatikusan folytatja a visszatért Markdown-nal. A MinerU 4.1.7 esetén a `mineru-selfhosted-mcp` látja el ezeket az automatizált képességeket.
 
 ---
 
 ## 1. PowerShell és uv előkészítése
 
-Nyisson meg PowerShell-t a CairnMark repó gyökerében:
+A PowerShell a CairnMark repó gyökerében nyílik meg:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Ellenőrizze a Pythont és az uv-t:
+A Python és az uv ellenőrzése:
 
 ```powershell
 py --version
@@ -82,14 +54,13 @@ uv --version
 uvx --version
 ```
 
-Ha az uv hiányzik, telepítse, nyissa meg újra a PowerShell-t, és hozza létre újra a `$ProjectRoot`-ot:
+A hiányzó uv-t így telepíti, ezután a PowerShell újraindítása és a `$ProjectRoot` újbóli létrehozása követi:
 
 ```powershell
 winget install --id=astral-sh.uv -e
 ```
 
-Jegyezze fel az abszolút futtathatófájl-utakat. A CairnMark **Command** mezőjében
-mindig abszolút utat kell használni:
+A CairnMark **Command** mezője mindig abszolút útvonalat kap:
 
 ```powershell
 $Uvx = (Get-Command uvx).Source
@@ -98,21 +69,15 @@ $Uvx
 $Python
 ```
 
-A CairnMarkban nyissa meg a **Home → MCP settings → Add new custom MCP service** menetet.
-Adja meg a szolgáltatás nevét pontosan úgy, ahogy ez az útmutató megjeleníti. A pontos név
-választja ki a hozzá tartozó, verziókezelt `static/tool-setup-*.json` beállítási panelt. Egy új
-szolgáltatás mentése után frissítse az eszközeit, engedélyezze a szükséges aleszközöket,
-mentse az MCP beállításokat.
+A **Home → MCP settings → Add new custom MCP service** lehetőséggel adható hozzá az egyes szolgáltatások. A szolgáltatás nevét pontosan úgy kell megadni, ahogy ez az útmutató megjeleníti, mert a név választja ki a hozzá tartozó beállítási panelt. Egy új szolgáltatás mentése után a **Refresh** betölti az eszközeit, az szükséges alműködtetők engedélyezésre kerülnek, majd az MCP-beállítások mentésre kerülnek.
 
 ---
 
 ## 2. Self-hosted híd: `mineru-selfhosted-mcp`
 
-Ez a javasolt lehetőség, amikor a MinerU API a saját gépén, vagy egy
-ön által irányított szerveren fut. A jelenlegi csomag állapotkezelési (health), dokumentum-,
-könyvtár-, léptetéses feltöltési (staged-upload), OCR-nyelv- és takarítási eszközöket nyújt.
+Ez a javasolt lehetőség akkor, ha a MinerU API a helyi gépen, vagy a felhasználó ellenőrzése alatt álló szerveren fut. A jelenlegi csomag health, dokumentum, könyvtár, staged-upload, OCR-nyelv és takarítási eszközöket nyújt.
 
-### A uv cache előkészítése
+### Az uv gyorsítótár előkészítése
 
 ```powershell
 $SelfHostedCache = Join-Path $ProjectRoot "mcp_tools\mineru-selfhosted-mcp\cache"
@@ -121,8 +86,7 @@ New-Item -ItemType Directory -Path $SelfHostedCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $SelfHostedCache "mineru-selfhosted-mcp"
 ```
 
-Miután a csomag letöltődött és a stdio szerver elindult, nyomja meg a `Ctrl+C`-t.
-Nyomtassa ki az offline Args értéket:
+A `Ctrl+C` leállítja a szervert, miután a csomag letöltődött és a stdio szerver elindult. Az offline Args-érték:
 
 ```powershell
 ConvertTo-Json -InputObject @(
@@ -134,61 +98,56 @@ ConvertTo-Json -InputObject @(
 ) -Compress
 ```
 
-### CairnMark szolgáltatás értékek
+### CairnMark szolgáltatás-értékek
 
 | Mező | Érték |
 | --- | --- |
 | Name | `mineru-selfhosted-mcp` |
 | Timeout (ms) | `1800000` |
-| Command | Az `$Uvx`ként kinyomtatott abszolút út |
-| Args | Fent kiíratott teljes egy soros JSON |
+| Command | Az `$Uvx`ként kiíratott abszolút útvonal |
+| Args | Fent kiíratott, teljes egy soros JSON |
 
-A beállítási panel a következő folyamat-környezeti értékeket supply-álja (szolgáltatja):
+A beállítási panel ezeket az értékeket adja át az elindított folyamatnak:
 
-| Beállítási mező | Helyi teszt érték | Távoli self-hosted teszt érték |
+| Beállítási mező | Helyi tesztérték | Távoli, saját üzemeltetésű tesztérték |
 | --- | --- | --- |
 | MinerU API base URL | `http://127.0.0.1:8000` | `http://YOUR-SERVER:8000` |
-| MinerU API key (current releases) | Üres, hacsak nem szükséges | Szerver token, ha szükséges |
-| MinerU API token (legacy releases) | Üres | Csak olyan kiadásnál, amely dokumentálja a `MINERU_API_TOKEN`-t |
+| MinerU API key (current releases) | Üres, hacsak nem szükséges | Szerver-token, ha szükséges |
+| MinerU API token (legacy releases) | Üres | Csak olyan kiadásnál, amely dokumentál egy tokent |
 | API timeout (seconds) | `1800` | `1800` |
-| Inherit proxy environment | Ki | Ki, hacsak a hídnak kell használnia egy konfigurált proxyt |
-| Log directory | Opcionális helyi abszolút út | Opcionális helyi abszolút út |
-| Published download directory | Üres a helyi stdiohoz | Csak hostolt HTTP módban állítsa be |
-| Published download base URL | Üres a helyi stdiohoz | Nyilvános letöltési URL hostolt HTTP módban |
+| Inherit proxy environment | Ki | Ki, hacsak a hídnak kell egy konfigurált proxyt használnia |
+| Log directory | Opcionális helyi abszolút útvonal | Opcionális helyi abszolút útvonal |
+| Published download directory | Helyi stdio esetén üres | Csak távoli HTTP módban kell beállítani |
+| Published download base URL | Helyi stdio esetén üres | Nyilvános letöltési URL távoli HTTP módbhoz |
 | Temporary ZIP lifetime | `10800` | `10800` |
 | MCP transport | `stdio` | `stdio`, amikor a CairnMark indítja a hidat |
-| HTTP bind host / port | Hagyja az alapértelmezéseket | Csak akkor használatos, ha az MCP szervert külön hostolja |
-| Staged upload directory | Opcionális | Szerver oldali könyvtár hostolt HTTP módban |
+| HTTP bind host / port | Alapértelmezett | Csak akkor használatos, ha a MCP-szervert külön üzemeltetik |
+| Staged upload directory | Opcionális | Szerveroldali könyvtár távoli HTTP módban |
 
-**Mindig állítsa be explicit a MinerU API base URL-t.** Néhány közzétett kiadás
-alapértelmezetten egy külső IP-címet használ. Soha ne támaszkodjon erre az alapértelmezésre:
-az elhagyott cím olyan szerverre küldhet dokumentumokat, amelyet nem Ön irányít. A jelenlegi kiadások
-dokumentálják a `MINERU_API_KEY`-t; a régebbi kiadások a `MINERU_API_TOKEN`-t használták. Csak azt a mezőt
-állítsa be, amelyet a telepített kiadás támogat.
+**A MinerU API base URL-t mindig kifejezetten kell beállítani.** Néhány közzétett kiadás alapértelmezett külső IP-címet használ, és az elmaradt cím a dokumentumokat a felhasználó ellenőrzése alatti szerverre küldheti. A jelenlegi kiadások API key-t, a régebbiek API token-t használnak. Csak azt a mezőt kell beállítani, amelyet a telepített kiadás támogat.
 
-Távoli teszteléshez először Ön maga ellenőrizze a távoli API-t dokumentum feltöltése nélkül:
+A távoli API-t először ellenőrizni kell, dokumentum feltöltése nélkül:
 
 ```powershell
 Invoke-RestMethod "http://YOUR-SERVER:8000/v1/health"
 ```
 
-Reszeljen VPN-t, SSH alagutat vagy HTTPS reverse proxy-t. Ne tegye ki
-hitelesítés nélküli MinerU API-t közvetlenül a nyilvános internet felé.
+VPN, SSH-alagút vagy HTTPS reverse proxy javasolt. A hitelesítés nélküli MinerU API-t nem szabad közvetlenül a nyilvános interneten kitenni.
 
-### Teszt promptok
+### Tesztpromptok
 
-Csak állapotkezelési (health) teszt:
+Csak health-teszt:
 
 > Call `mineru_health`. Report the configured API address, response status, and
 > service version or capabilities. Do not upload or parse a document.
 
-Helyi parserelési teszt:
+Helyi parsing-teszt:
 
 > Parse the local document at `C:/absolute/path/test.pdf`. Return Markdown,
 > preserve headings and tables, and report the exact MinerU tool called,
 > elapsed time, completed file count, and failed file count.
 
-Távoli híd teszt:
+Távoli híd-teszt:
 
 > Use the configured self-hosted MinerU service to parse
 > `C:/absolute/path/test.pdf`. Return only the first two headings and the first
@@ -204,13 +163,9 @@ Takarítási teszt:
 
 ## 3. Közösségi csomag: `mineru-mcp`
 
-Ez a csomag a `parse_documents` és `get_ocr_languages` eszközöket nyújtja. A helyi
-módot a `USE_LOCAL_API=true` irányítja. A PyPI-on hasonló nevű csomagok és forkok
-vannak, ezért győződjön meg róla, hogy a telepített csomag pontosan
-a [`mineru-mcp`](https://pypi.org/project/mineru-mcp/), és privát fájlok feldolgozása előtt
-tekintse át a karbantartóját és az útvonalait.
+A csomag a `parse_documents` és `get_ocr_languages` funkciókat nyújtja. A helyi módot a **Use local MinerU API** beállítási mező kapcsolja be. A PyPI-on hasonló nevű csomagok és forkok találhatók. A telepített csomagot pontosan a [`mineru-mcp`](https://pypi.org/project/mineru-mcp/)-ként kell ellenőrizni, és a karbantartóját és útvonalait át kell vizsgálni, mielőtt privát fájlokat dolgoznának fel.
 
-### Telepítés izolált, alkalmazáshelyi (application-local) környezetbe
+### Telepítés elkülönített, alkalmazáshelyi környezetbe
 
 ```powershell
 $CommunityRoot = Join-Path $ProjectRoot "mcp_tools\mineru-mcp"
@@ -224,53 +179,38 @@ $CommunityPython = Join-Path $CommunityVenv "Scripts\python.exe"
 & $CommunityPython -m mineru.cli --help
 ```
 
-A help kimenet megerősíti, hogy a csomag sikeresen betöltődik a szerver
-elindítása nélkül.
+A help kimenet megerősíti, hogy a csomag sikeresen betöltődik, a szerver indítása nélkül.
 
-### CairnMark szolgáltatás értékek
+### CairnMark szolgáltatás-értékek
 
 | Mező | Érték |
 | --- | --- |
 | Name | `mineru-mcp` |
 | Timeout (ms) | `1800000` |
-| Command | A `$CommunityPython`-ben tárolt abszolút út |
+| Command | A `$CommunityPython`-ben tárolt abszolút útvonal |
 | Args | `["-c","from mineru.server import run_server; run_server('stdio')"]` |
 
-Használja ezeket a beállítási értékeket a helyi szolgáltatásához:
+Beállítási értékek helyi szolgáltatáshoz:
 
 | Beállítási mező | Érték |
 | --- | --- |
 | Use local MinerU API | Be |
-| Local MinerU API base URL | `http://127.0.0.1:8100` a helyi MinerU 4.1.7 példához |
-| Remote MinerU API base URL | Hagyja az alapértelmezést; helyi módban figyelmen kívül hagyott |
+| Local MinerU API base URL | `http://127.0.0.1:8100` a helyi MinerU 4.1.7-es példához |
+| Remote MinerU API base URL | Alapértelmezett. Helyi módban figyelmen kívül hagyott |
 | MinerU API key or local placeholder | `local` |
 | Output directory | `mcp_tools/mineru-mcp/output` |
 
-A csomag CLI-je elindító szalagokat (banner) ír a szabványos kimenetre (standard output),
-ami rontja a stdio MCP protokollt. A fenti alternatív Args érték közvetlenül indítja a szervert,
-és a szabványos kimenetet az MCP üzenetek számára tartja fenn. A 1.0.0 verzió
-emellett a `MINERU_API_KEY` nélkül megtagadja az indulást, helyi módban is; a nem üres
-`local` placeholder kielégíti ezt az indulási ellenőrzést, és nem kerül elküldésre a helyi
-`/file_parse` útvonalra.
+A csomag CLI elindító szalagokat ír a standard outputra, ami rontja a stdio MCP-protokollt. A fenti alternatív Args-érték közvetlenül indítja a szervert, és a standard outputt az MCP-üzeneteknek tartja fenn. A 1.0.0 verzió API key nélkül megtagadja az indulást, még helyi módban is. A nem üres `local` helyőrző kielégíti ezt az indulási ellenőrzést, és nem kerül továbbításra a helyi `/file_parse` útvonalra.
 
-A `mineru-mcp==1.0.0` jelenleg egy régebbi MCP SDK-ot telepít, amely nem kompatibilis
-a Pydantic 2.14-gyel. A Pydantic 2.13.5-ra rögzítése megakadályozza, hogy az MCP folyamat
-a betöltés (import) közben hibázzon. Egy meglévő alkalmazáshelyi környezet javításához
-futtassa:
+A `mineru-mcp==1.0.0` egy régebbi MCP SDK-t telepít, amely nem kompatibilis a Pydantic 2.14-gyel. A Pydantic 2.13.5-ra rögzítése megakadályozza a betöltési hibát. Egy meglévő alkalmazáshelyi környezetet így javítható:
 
 ```powershell
 & $CommunityPython -m pip install --upgrade "pydantic==2.13.5"
 ```
 
-Ez a függőség-rögzítés csak a folyamat elindulását javítja. A közösségi csomag
-dokumentumokat küld a `/file_parse` útvonalra, míg a MinerU 4.1.7 feldolgozási munkafolyamatát
-a `/v1/tasks` útvonalon nyújtja. Ezért a közösségi csomag nem tud dokumentumokat parserelni
-a `http://127.0.0.1:8100` MinerU 4.1.7 API-val, még akkor sem, ha a
-`/v1/health` egészségesnek jelenti. Ehhez az API-hoz használja a `mineru-selfhosted-mcp`-et,
-vagy futtasson egy régi MinerU API-t, amely megvalósítja a `/file_parse`-t, amikor a közösségi
-csomagot teszteli.
+A rögzítés csak a folyamat indulását javítja. A közösségi csomag a dokumentumokat a `/file_parse` útvonalra küldi, míg a MinerU 4.1.7 feldolgozási munkafolyamatát a `/v1/tasks` útvonalon nyújtja. Ezért a közösségi csomag nem tud dokumentumokat feldolgozni a `http://127.0.0.1:8100` MinerU 4.1.7 API-val, akkor sem, ha a `/v1/health` egészségesnek jelenti. Ezt az API-t a `mineru-selfhosted-mcp` látja el. A közösségi csomag teszteléséhez örekölt MinerU API szükséges, amely megvalósítja a `/file_parse`-t.
 
-Teszt promptok:
+Tesztpromptok:
 
 > Call `get_ocr_languages` and show five language codes, including English if
 > available. Do not parse a document.
@@ -281,15 +221,11 @@ Teszt promptok:
 
 ---
 
-## 4. Hivatalos felhős szolgáltatás: `mineru-open-mcp`
+## 4. Hivatalos felhő-szolgáltatás: `mineru-open-mcp`
 
-Ez a MinerU hivatalos MCP csomagja, de nem self-hosted. A kiválasztott dokumentumot
-a MinerU felhőszolgáltatásába küldi. Token nélkül Flash módot használ: csak Markdown kimenetelt,
-maximum 20 oldallal és 10 MB-mal. A jelenlegi
-[MinerU API dokumentáció](https://mineru.net/apiManage/docs) leírja ezeket a
-Flash korlátokat. Ne használja ezt a módot bizalmas dokumentumokhoz.
+Ez a MinerU hivatalos MCP-csomaga. Nem self-hosted, és a kiválasztott dokumentumot a MinerU felhőjébe küldi. Token nélkül Flash módot használ: csak Markdown-kimenettel, maximum 20 oldallal és 10 MB-tal. A [MinerU API dokumentáció](https://mineru.net/apiManage/docs) leírja ezeket a Flash-korlátokat. A mód nem alkalmas bizalmas dokumentumokhoz.
 
-### A uv cache előkészítése
+### Az uv gyorsítótár előkészítése
 
 ```powershell
 $OpenCache = Join-Path $ProjectRoot "mcp_tools\mineru-open-mcp\cache"
@@ -298,7 +234,7 @@ New-Item -ItemType Directory -Path $OpenCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $OpenCache "mineru-open-mcp"
 ```
 
-Nyomja meg a `Ctrl+C`-t, majd nyomtassa ki az offline Args értéket:
+A `Ctrl+C` leállítja a szervert. Az offline Args-érték:
 
 ```powershell
 ConvertTo-Json -InputObject @(
@@ -310,29 +246,29 @@ ConvertTo-Json -InputObject @(
 ) -Compress
 ```
 
-### CairnMark szolgáltatás értékek
+### CairnMark szolgáltatás-értékek
 
 | Mező | Érték |
 | --- | --- |
 | Name | `mineru-open-mcp` |
 | Timeout (ms) | `1800000` |
-| Command | Az `$Uvx`ként kinyomtatott abszolút út |
-| Args | Fent kiíratott teljes egy soros JSON |
+| Command | Az `$Uvx`ként kiíratott abszolút útvonal |
+| Args | Fent kiíratott, teljes egy soros JSON |
 
 | Beállítási mező | Érték |
 | --- | --- |
-| MinerU cloud API token | Üres a Flash módban; egyébként az Ön tokenje |
+| MinerU cloud API token | Üres Flash módbhoz, egyébként a személyes token |
 | Output directory | `C:/mineru-out` |
 | MCP transport | `stdio` |
-| HTTP transport port | stdio módban figyelmen kívül hagyott |
+| HTTP transport port | Stdio módban figyelmen kívül hagyott |
 
-Flash módozat tesztelése nem bizalmas dokumentummal:
+Flash-módi teszt nem bizalmas dokumentummal:
 
 > Parse pages 1-2 of `C:/absolute/path/public-test.pdf` using MinerU Flash mode.
 > Return the Markdown headings, identify the called tool, and report any cloud
 > URL or locally saved output path.
 
-Távoli URL teszt:
+Távoli URL-teszt:
 
 > Parse the first two pages of this public PDF URL into Markdown. Preserve
 > tables and formulas and list the exact MinerU tool called: `PUBLIC_PDF_URL`.
@@ -341,12 +277,9 @@ Távoli URL teszt:
 
 ## 5. Minimális FastMCP wrapper: `mineru-fastmcp-wrapper`
 
-Ezt csak akkor használja, ha a self-hosted API-ja szinkron multipart útvonalat nyújt,
-amely kompatibilis a `/file_parse` vagy `/v1/file_parse` útvonallal. A MinerU 4.x általános
-`/v1/tasks` API-ja create, upload, poll és download lépéseket használ; ehhez az API-hoz
-reszelje a `mineru-selfhosted-mcp`-et ennek a könnyű wrappernek a bővítése helyett.
+A wrapper akkor alkalmazandó, ha egy self-hosted API szinkron multipart útvonalat nyújt, amely kompatibilis a `/file_parse` vagy `/v1/file_parse` ponttal. A MinerU 4.x általános `/v1/tasks` API-ja create, upload, poll és download lépéseket használ. Ezt az API-t a `mineru-selfhosted-mcp` látja el, és a könnyű wrapper fejlesztetlenül marad.
 
-Hozzon létre egy izolált környezetet:
+Létrejön egy elkülönített környezet:
 
 ```powershell
 $WrapperRoot = Join-Path $ProjectRoot "mcp_tools\mineru-fastmcp-wrapper"
@@ -359,18 +292,15 @@ $WrapperPython = Join-Path $WrapperVenv "Scripts\python.exe"
 & $WrapperPython -m pip install fastmcp httpx "pydantic==2.13.5"
 ```
 
-Ha a wrapper környezetet már Pydantic 2.14-gyel hozták létre, javítsa meg, mielőtt elindítja a
-szervert:
+A Pydantic 2.14-gyel létrehozott wrapper-környezetet a szerver indulása előtt javítani kell:
 
 ```powershell
 & $WrapperPython -m pip install --upgrade "pydantic==2.13.5"
 ```
 
-A FastMCP 2.11.2 az MCP SDK 1.10.1-et telepíti, amely egy olyan Pydantic belső segédfüggvényt
-importál, amelyet a Pydantic 2.14-ben eltávolítottak. A 2.13.5-ös rögzítés tartható beimportálhatóvá
-az SDK-t.
+A FastMCP 2.11.2 MCP SDK 1.10.1-et telepít, amely egy olyan Pydantic belső segédprogramot importál, amelyet a Pydantic 2.14 eltávolított. A 2.13.5-re rögzítés tartható be az SDK betölthetőségéhez.
 
-Mentse a következőt `mcp_tools/mineru-fastmcp-wrapper/server.py` néven:
+A wrappert `mcp_tools/mineru-fastmcp-wrapper/server.py` néven kell menteni:
 
 ```python
 import io
@@ -425,23 +355,23 @@ if __name__ == "__main__":
     mcp.run()
 ```
 
-Indítsa el egyszer, és nyomja meg a `Ctrl+C`-t, miután elérte a stdio várakozási állapotot:
+A wrapper egy indítása, majd miután elérte a stdio várakozási állapotot, egy `Ctrl+C`:
 
 ```powershell
 $WrapperServer = Join-Path $WrapperRoot "server.py"
 & $WrapperPython $WrapperServer
 ```
 
-### CairnMark szolgáltatás értékek
+### CairnMark szolgáltatás-értékek
 
 | Mező | Érték |
 | --- | --- |
 | Name | `mineru-fastmcp-wrapper` |
 | Timeout (ms) | `1800000` |
-| Command | A `$WrapperPython`-ben tárolt abszolút út |
-| Args | JSON tömb, amely tartalmazza az abszolút `server.py` utat |
+| Command | A `$WrapperPython`-ben tárolt abszolút útvonal |
+| Args | JSON tömb, amely tartalmazza az abszolút `server.py` útvonalat |
 
-Generálja le az Args mezőt, ahelyett, hogy escape-elt backslash-eket gépelne be:
+A PowerShell előállítja az Args mezőt, elkerülve az escape-elt backslash-ek begépelését:
 
 ```powershell
 ConvertTo-Json -InputObject @((Join-Path $WrapperRoot "server.py")) -Compress
@@ -450,12 +380,12 @@ ConvertTo-Json -InputObject @((Join-Path $WrapperRoot "server.py")) -Compress
 | Beállítási mező | Érték |
 | --- | --- |
 | MinerU API base URL | `http://127.0.0.1:8000` |
-| MinerU API token | Üres, hacsak a szolgáltatása igényli |
-| Synchronous parse route | Eggyeztesse az API-jával: `/file_parse` vagy `/v1/file_parse` |
+| MinerU API token | Üres, hacsak a szolgáltatás nem igényli |
+| Synchronous parse route | Megfelel az API-nak: `/file_parse` vagy `/v1/file_parse` |
 | Output directory | `C:/mineru-out` |
 | API timeout | `1800` |
 
-Wrapper teszt:
+Wrapper-teszt:
 
 > Use `parse_document` on `C:/absolute/path/test.pdf`. Return the Markdown
 > title, the first paragraph, and the absolute saved Markdown path.
@@ -464,31 +394,16 @@ Wrapper teszt:
 
 ## 6. Frissítés, titkok és hibaelhárítás
 
-- A belsőleg `env:` előtaggal ellátott beállítási mezők csak az indított
-  MCP folyamathozadódnak át. A jelszó típusú mezők a CairnMark titkosított
-  titokkezelését (secret handling) használva tárolódnak, és nem kerülnek az Args-hoz,
-  illetve mentés után nem jelennek meg újra.
-- A CairnMark-ban az időtúllépés (timeout) ezredmásodpercben van mérve. A `1800000`
-  a csomagok gyakori 1800 másodperces parserelési időtúllépésének felel meg.
-- A `spawn ... ENOENT` azt jelenti, hogy a **Command** nem abszolút futtathatófájl-út.
-- A **Args must be a JSON array of strings** azt jelenti, hogy az egy soros JSON tömb
-  hibás, vagy egy PowerShell változó neve lett beillesztve annak kimenete helyett.
-- A sikeres állapotkezelési (health) ellenőrzés nem bizonyítja az API kompatibilitását.
-  Ellenőrizze a telepített MCP csomag elvárt útvonalait a MinerU szerver verziójához képest.
-- Ha egy offline uv indítás sikertelen, futtassa újra az online cache parancsot, hagyja
-  elindulni, nyomja meg a `Ctrl+C`-t, és állítsa vissza az `--offline` Args-ot.
-- Csomagfrissítés után válassza a **Refresh** lehetőséget az MCP beállításokban, és
-  tekintse át az újonnan felfedezett eszköz neveket az engedélyezés előtt.
+A beállítási értékek csak az elindított MCP-folyamatnak adódnak át. A jelszó típusú mezők titkosítva tárolódnak, és mentés után sem jelennek meg sem az Args-ban, sem az űrlapon.
 
-Ne commit-olja ezeket a generált helyeket:
+A CairnMark időtúllépési ideje milliszekundumban van megadva. A `1800000` a csomagok gyakori, 1800 másodperces parsing-időtúllépésének felel meg.
 
-| Hely | Ok |
+| Probléma | Ok és megoldás |
 | --- | --- |
-| `mcp_tools/mineru-*/` | Letöltött környezetek, cache-ek, wrapper és kimenet |
-| `services/custom_mcp.json` | Gépspecifikus parancsok és argumentumok |
-| `instance/tools.db` | Helyi kapcsolók, titkosított beállítási értékek és cache-elt eszközök |
-| `C:/mineru-out` | Parserelt dokumentum tartalom |
+| `spawn ... ENOENT` | A **Command** nem abszolút futtatható útvonal. |
+| **Args must be a JSON array of strings** | Az egy soros JSON-tömb hibás, vagy egy PowerShell-változó neve került beillesztésre a kimenete helyett. |
+| A health-ellenőrzés sikeres, de a parsing sikertelen | A sikeres health-ellenőrzés nem bizonyítja az API-kompatibilitást. A telepített MCP-csomag által várt útvonalakat össze kell vetni a MinerU szerver verziójával. |
+| Egy offline uv-indítás sikertelen | Az online gyorsítótár-parancs ismét lefut, és elindulhasson, ezután `Ctrl+C`. Ezután az `--offline` Args visszaállítása történik. |
+| Eszközök változtak egy csomagfrissítés után | Az MCP-beállításokban a **Refresh** újratölti az eszközlistát. Az újonnan felfedezett eszközneveket engedélyezésük előtt át kell vizsgálni. |
 
-A globális eszközkapcsolókhoz, a gyors automatikus hatókörhöz (quick automatic scope), a végrehajtási
-korlátokhoz és a szolgáltatás frissítési viselkedéshez ugorjon vissza a **[MCP tool handling](./mcp-tools.md)**
-oldalra.
+Az globális eszközkapcsolókról, a gyors automatikus hatókörről, a futtatási korlátozásokról és a szolgáltatás-frissítési viselkedésről a **[MCP tool handling](./mcp-tools.md)** fejezetet lásd.
