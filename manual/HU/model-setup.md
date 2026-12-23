@@ -5,7 +5,7 @@
 
 | <a href="../model-setup.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/model-setup.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="model-setup.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="34"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> |
 
 ---
 
@@ -20,12 +20,12 @@ Egy szolgáltatói munkaterület lefedi a helyi szervereket, a felhős API-kat �
 <a id="supported-provider-types"></a>
 ## Támogatott szolgáltatótípusok
 
-| Típus | Szolgáltatók | Felfedezési viselkedés |
-| --- | --- | --- |
-| Helyi, többmodell | llama.cpp | Elolvassa az aktuális katalógust, és elmenti az egyes modellkapcsolókat |
-| Helyi, egymodell | vLLM | Elmenti a végpontot, és az aktuálisan betöltött modellt valós időben olvassa |
-| Felhős API-k | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | API-kulccsal elolvassa a szolgáltató katalógusát, és elmenti a modellkapcsolókat. Kiválasztott szolgáltatók helyette telepelt CLI-t használhatnak |
-| Egyedi | Bármely kompatibilis helyi végpont | OpenAI-kompatibilis modellkatalógust olvas be |
+| Típus | Szolgáltatók | Viselkedés                                                                                                                                           |
+| --- | --- |------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Helyi, többmodell | llama.cpp | Elolvassa az aktuális katalógust, és elmenti az egyes modellkapcsolókat                                                                              |
+| Helyi, egymodell | vLLM | Elmenti a végpontot, és az aktuálisan betöltött modellt valós időben olvassa                                                                         |
+| Felhős API-k | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | API-kulccsal elolvassa a szolgáltató katalógusát, és elmenti a modellkapcsolókat. A kiválasztott szolgáltatók helyett telepített CLI-t használhatnak |
+| Egyedi | Bármely kompatibilis helyi végpont | OpenAI-kompatibilis modellkatalógust olvas be                                                                                                        |
 
 A **Model providers** választó a beállítókártyákat szűri. A kiválasztott szűrő azonnal elmentődik, és a következő látogatáskor visszaáll. A **Show all providers** törli a szűrőt. Az **Add custom provider** megnyitja az egyedi szolgáltató párbeszédpaneljét, a szűrőt változatlanul hagyva.
 
@@ -60,7 +60,7 @@ A beállítási folyamat a **Setup models** oldalon:
 1. Kiválasztásra kerül egy szolgáltató, az **Open setup** pedig megnyitja a párbeszédpaneljét.
 2. Megadható a helyi cím és port, vagy a felhős szolgáltató API-kulcsa.
 3. A **Read Models** betölti a katalógust.
-4. Engedélyezhető a katalógus those bejegyzései, amelyeket meg kíván tartani.
+4. Engedélyezhetők a katalógus azon bejegyzései, amelyeket meg kíván tartani.
 5. A **Save Configuration** elmenti a beállítást.
 6. A szolgáltató bekapcsolása az állapot online jelzését követően történik.
 
@@ -69,9 +69,9 @@ Az új szolgáltató-konfigurációk letiltva indulnak. Az elérhetetlenné vál
 <img src="./setup/setup-models-04.jpg" width="600px" alt="Modellbeállítási munkaterület">
 
 <a id="use-an-installed-provider-cli"></a>
-### Telepelt szolgáltató-CLI használata
+### Telepített szolgáltató-CLI használata
 
-Az OpenAI, az Anthropic, a Google Gemini, az OpenCode és a Grok futatható a helyben telepelt parancssori klienseken. A CairnMark ilyenkor nem küld közvetlen API-kéréseket. A parancsok rendre: `codex`, `claude`, `gemini`, `opencode` és `grok`.
+Az OpenAI, az Anthropic, a Google Gemini, az OpenCode és a Grok futtatható a helyben telepített parancssori klienseken. A CairnMark ilyenkor nem küld közvetlen API-kéréseket. A parancsok rendre: `codex`, `claude`, `gemini`, `opencode` és `grok`.
 
 A CLI-t a CairnMarkon kívül telepítik, hitelesítik és konfigurálják. A **Configure provider** párbeszédpanelen a **Read Models** területen a **Via CLI** kapcsoló engedélyezi a CLI-átvitelt. A **Read Models** kilistázza a CLI által szolgáltatott modellbejegyzéseket, a **Save Configuration** elmenti őket, a szolgáltató pedig a szokásos módon engedélyezhető.
 
@@ -82,7 +82,7 @@ A kapcsoló **CLI installed** feliratot mutat, ha a futtatható fájl megtalálh
 Bekapcsolt **Via CLI** esetén:
 
 - Az API-kulcs mező figyelmen kívül marad. A CLI saját hitelesítést és konfigurációt használ. A korábban elmentett CairnMark API-kulcs a későbbi, közvetlen API-használatra megmarad, és nem kerül átadásra a CLI-folyamatnak.
-- A **Read Models** a telepelt kliensből olvas. A Codex, a Claude és a Gemini a helyi konfigurációjában megtalált modellt használja, vagy a **Client-configured default** feliratot mutatja, ha nincs explicit modell. Az OpenCode és a Grok visszaadhatja a CLI-jükben elérhető modelllistákat.
+- A **Read Models** a telepített kliensből olvas. A Codex, a Claude és a Gemini a helyi konfigurációjában megtalált modellt használja, vagy a **Client-configured default** feliratot mutatja, ha nincs explicit modell. Az OpenCode és a Grok visszaadhatja a CLI-jükben elérhető modelllistákat.
 - A visszaadott bejegyzések a szokásos modellkapcsolókat használják. A **Client-configured default** a szolgáltató-kliens teljes egészében kezelt modellválasztást jelenti.
 - A modellválasztók megnevezik az átvitelt, például `OpenCode.CLI::model-name` vagy `OpenAI.CLI::Client-configured default` alakban.
 - A chat, a benchmark létrehozása, a benchmark-futtatások és a modellalapú kiértékelés a CLI-átvitelt használja, ha a kiválasztott szolgáltató CLI módban van elmentve.
@@ -100,7 +100,7 @@ Tipikus helyi értékek:
 - vLLM: `http://127.0.0.1` és `8001` port
 - egy asztali, OpenAI-kompatibilis szerver: a megjelenített host és port, gyakran `http://127.0.0.1:1234`
 
-Az futó szerver által megadott értékek az érvényesek. A CairnMark maga localhoston marad kötve, miközben egy másik helyi végpontot ér el.
+A futó szerver által megadott értékek az érvényesek. A CairnMark maga localhoston marad kötve, miközben egy másik helyi végpontot ér el.
 
 ---
 
@@ -138,16 +138,16 @@ Egy helyi modell gyorsítótárazott sorának törlése esetén az ablak követk
 <a id="model-setup-and-capabilities"></a>
 ## Modellbeállítás és képességek
 
-A szolgáltató-beállítás minden modell soránál található egy **Model setup** gomb. Ez megnyitja a **Model settings** modális ablakot, amelyben a kontextusméret és a képességjelölők akkor határozhatók meg, ha a szolgáltató nem adja őket API-n keresztül (felhős szolgáltatók).
+A szolgáltató-beállítás minden modellnél található egy **Model setup** gomb. Ez megnyitja a **Model settings** modális ablakot, amelyben a kontextusméret és a képességjelölők akkor határozhatók meg, ha a szolgáltató nem adja őket API-n keresztül (felhős szolgáltatók).
 
 <img src="./setup/model-setup.jpg" width="400px" alt="Modellbeállítási munkaterület">
 
 - **n_ctx**: a kontextusméret tokenben. A llama.cpp esetén a kiszűrt kiindulási módot követi (`n_ctx`, `fit_off` vagy `fit_on`). Felhős szolgáltatóknál a kiválasztott API-szinthez tartozóan tárolódik (alapértelmezés: `Free`).
 - **Modalities**: kép-, videó- és hangbemenet támogatása. A mentett értékek irányítják a chaten a médiafeltöltés gombjait.
-- **Chat template capabilities**: eszköshívás- és eszköztámogatási jelölők. A mentett értékek irányítják az eszközképességet jelző ikont és az eszközsimbólumot a modellválasztókban.
+- **Chat template capabilities**: eszköshívás- és eszköztámogatási jelölők. A mentett értékek irányítják az eszközképességet jelző ikont és az eszközszimbólumot a modellválasztókban.
 - **API tier**: csak felhős szolgáltatóknál. A szint a hozzáférési kulcshoz illik, a kontextusméret szintenként kerül mentésre. A chat állapotsora az `API::<tier>` formátumot mutatja (például `API::Plus`).
 
-Alapértelmezések: `4096` token az `n_ctx` esetén, minden modális- és eszközkapcsoló kikapcsolva, szint: `Free`. A mentett képességadatok ikonként is megjelennek a modellnevek mellett a beállítási listában, valamint az alkalmazás throughout az modellválasztó-legördítőiben.
+Alapértelmezések: `4096` token az `n_ctx` esetén, minden modális- és eszközkapcsoló kikapcsolva, szint: `Free`. A mentett képességadatok ikonként is megjelennek a modellnevek mellett a beállítási listában, valamint az alkalmazás egészében a modellválasztó-legördítőkben.
 
 ---
 
