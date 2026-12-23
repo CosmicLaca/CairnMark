@@ -31,7 +31,7 @@ A Home (kezdő) oldal a csevegő munkaterület. Tartalmazza a modellválasztót,
 | LoRA-adapterek | [1.4](#14-lora-adapters-llamacpp) |
 | Spekulatív dekódolás | [1.5](#15-speculative-decoding-llamacpp) |
 | A kontextusméret korlátozása | [2.3](#23-context-and-compaction), [3.5](#35-history-feedback) |
-| Fülekenkénti separate beállítások | [3.2](#32-per-tab-setup) |
+| Fülekenkénti külön beállítások | [3.2](#32-per-tab-setup) |
 | Modellek összehasonlítása egyetlen prompttal | [3.4](#34-response-tabs), [4.5](#45-speed), [4.6](#46-model-quality) |
 | Válasz fenyegetésérzékelés | [2.1](#21-streaming-cache-threat-detection-and-abort) |
 | Régi üzenetek megtalálása | [7](#7-search-and-tags) |
@@ -67,7 +67,7 @@ A szolgáltató, a képesség, a sebesség, a minőség és a név szerinti kere
 
 ### 1.3 Mentett beállítás
 
-A **Save setup** elmenti a kiválasztott modellt, a rendszerpromptot, a temperature, top p, top k, min p, seed és a legutóbbi üzenetek korlátjának értékét. A további paraméterek modálja nincs benne.
+A **Save setup** elmenti a kiválasztott modellt, a rendszerpromptot, a temperature, top p, top k, min p, seed és a legutóbbi üzenetek korlátjának értékét. A további paraméterek a modellhez tartozók nincsenek benne.
 
 <img src="../chat/chat-setup.jpg" width="30%" alt="Save setup gomb és a mentett űrlapértékek">
 
@@ -80,7 +80,7 @@ A modellválasztó alatti **LoRA setup** a kiválasztott llama.cpp modell LoRA-a
 | Művelet | Viselkedés |
 | --- | --- |
 | Open | Ellenőrzi, hogy a modell biztosít-e LoRA-adatot. LoRA-adat nélkül a modál üzenetet jelenít meg. |
-| Load | Alkalmazza a modell mentett LoRA-beállításait. Mentett beállítás nélkül a llama.cpp-ben jelenleg betöltött adapterek listázódik. |
+| Load | Alkalmazza a modell mentett LoRA-beállításait. Mentett beállítás nélkül a llama.cpp-ben jelenleg betöltött adapterek listázódnak. |
 | Reload LoRA list | Újra beolvassa az adapterlistát a llama.cpp-ből, és kicseréli a modálban szereplő listát. |
 | Adapter sora | Be/Ki kapcsoló és `scale` (lépés `0.1`). A Ki a scale-t `0`-ra állítja és letiltja a mezőt. A Be alapértelmezés szerint a `1` scale értékkel engedi engedélyezi a mezőt. |
 | Save LoRA setting | Elmenteri a kapcsolókat és a scale-értékeket modellenként. |
@@ -91,7 +91,7 @@ A válasz a kérés-törzs ikonja mellett LoRA-ikonot mutat, ha a használt scal
 
 ### 1.5 Spekulatív dekódolás (llama.cpp)
 
-A spekulatív dekódolás felgyorsítja a generálást. Egy draft-mechanizmus több tokent javasol, a fő modell pedig a elfogadottakat tartja meg. A CairnMark felismeri a konfigurált **MTP**-t (az integrált MTP-t is), a **DFlash/DFlash2**-t, az **EAGLE-3**-at, a **DSpark**-ot, a **LiLiCorr**-t és az **n-gram** spekulációt. Minden mechanizmus egyetlen képességikonhoz tartozik. Az eszköztooltip a felismert mechanizmus nevét írja ki.
+A spekulatív dekódolás felgyorsítja a generálást. Egy draft-mechanizmus több tokent javasol, a fő modell pedig az elfogadottakat tartja meg. A CairnMark felismeri a konfigurált **MTP**-t (az integrált MTP-t is), a **DFlash/DFlash2**-t, az **EAGLE-3**-at, a **DSpark**-ot, a **LiLiCorr**-t és az **n-gram** spekulációt. Minden mechanizmus egyetlen képességikonhoz tartozik. Az eszköztooltip a felismert mechanizmus nevét írja ki.
 
 A helyi llama.cpp modellnél a **Set more parameters** megnyitása felderíti és elmenteri a spekulatív dekódolás támogatását. A mentett eredmény, beleértve az „unsupported” értéket is, a későbbi megnyitásoknál újra felhasználásra kerül. A llama.cpp indítási konfigurációjának megváltoztatása után a **Delete from local DB**, majd a modál újbóli megnyitása ismételi a felderítést.
 
@@ -130,7 +130,7 @@ A llama.cpp által az aktuális presettel be nem tölthető modell a modelllist�
 | **Stream responses** | A választ Markdownként jeleníti meg, miközben az keletkezik. Kikapcsolva egy töltési buborék mutatja a karakterek előrehaladását. Elküldéskor mentődik. |
 | **Cache** | Promptgyorsítótárazás. Bekapcsolva: a beszélgetés változatlan eleme újra felhasználásra kerül, így a folytatások általában gyorsabban indulnak. Kikapcsolva: minden kérés a nulláról feldolgozásra kerül, ami összemérhető időket ad. |
 | **Weights** | Az aktuális kérést és az újabb kontextust helyezi előtérbe a régebbi fordulatokhoz képest. Több felhasználói kéréssel rendelkező csevegéseknél releváns. Kikapcsolva (alapértelmezett): a történet súlyozás nélkül kerül elküldésre. A globális beállítás elküldéskor mentődik. |
-| **Thr. Det.** | Fenyegetés- és rejtett kártyoltavas-érzékelés a modellválaszokhoz. Alapértelmezetten be van kapcsolva. Kikapcsolva szűretlen válaszok adódnak, például biztonsági kutatáshoz. |
+| **Thr. Det.** | Fenyegetés- és rejtett kártyázás-érzékelés a modellválaszokhoz. Alapértelmezetten be van kapcsolva. Kikapcsolva szűretlen válaszok adódnak, például biztonsági kutatáshoz. |
 | **Abort** | Leállítja az aktív kérést, és eltávolítja a váratlanul maradt utolsó üzenetet. A befejeződött asszisztens-üzenetek megmaradnak. |
 
 A piros **Thr. Det.** kapcsoló a **Cache** mellett helyezkedik el, a többi vezérlőtől függőleges vonal választja el. A beállítása modellenként mentődik a **Send** gombbal. A kapcsoló elküldés nélküli megváltoztatása nem mentődik. Egy másik modell kiválasztása annak mentett beállítását tölti be, vagy **On**, ha nincs ilyen.
@@ -193,7 +193,7 @@ A felhasználói üzeneteknek öt ikonja van:
 
 <img src="../chat/chat-icons.jpg" width="90%" alt="Felhasználói üzenet Copy, Re-use és Answer again ikonokkal">
 
-Az **Answer again** fölé vitve azmutatja a kontextust. Mindkét mérő annak a kérésnek az értékeit mutatná, amely el lenne küldve: az adott üzenet előtti történet, a legutóbbi compaction-összefoglaló, a **Prev. messages** (2.3), nincs 👎 pár (3.5), nincsenek ki nem választott válaszfülek. A mutató elmozdítása helyreállítja az aktuális értékeket.
+Az **Answer again** fölé vitve mutatja a kontextust. Mindkét mérő annak a kérésnek az értékeit mutatná, amely el lenne küldve: az adott üzenet előtti történet, a legutóbbi compaction-összefoglaló, a **Prev. messages** (2.3), nincs 👎 pár (3.5), nincsenek ki nem választott válaszfülek. A mutató elmozdítása helyreállítja az aktuális értékeket.
 
 Szerkesztett kérés újbóli elküldésekor a válasz az aktív válaszban frissül, és a **Saved conversations** kiválasztása visszatér az alapértelmezett értékhez.
 
@@ -203,7 +203,7 @@ Az üzenetdoboz felett felsorolt gyorsbillentyűk: az `Enter` elküld, a `Shift+
 
 ### 3.4 Válaszfülek
 
-Minden **Answer again** a üzenet alá egy **Response n** fület ad, kérésenként legfeljebb 1-et.
+Minden **Answer again** üzenet alá egy **Response n** fület ad, kérésenként legfeljebb 1-et.
 
 <img src="../chat/chat-responses.jpg" width="90%" alt="Válaszfülek egy felhasználói üzenet alatt">
 
@@ -222,7 +222,7 @@ Minden asszisztens-válasznak két hüvelykujj-ikonja van az alsó sor jobb vég
 
 <img src="../chat/chat-history.jpg" width="90%" alt="Sor egy válasz alatt Raw, Copy, értékelőcsillagokkal és történet-hüvelykujjakkal">
 
-A hüvelykujj bármikor megváltoztatható. Az aktív hüvelykujj kék, a inaktív szürke. A mérők azonnal frissülnek.
+A hüvelykujj bármikor megváltoztatható. Az aktív hüvelykujj kék, az inaktív szürke. A mérők azonnal frissülnek.
 
 ### 3.6 Mentés, betöltés, import és export
 
@@ -259,7 +259,7 @@ A válaszok Markdownként jelennek meg, szintaxiskiemelt kódblokkokkal.
 | Összes kód | **Copy** | A kódot másolja. |
 | Összes kód | **Save** | Megnyitja a rendszer mentési párbeszédpaneljét, és csak a kódot tárolja, a nyelvnek megfelelő kiterjesztéssel. |
 | Összes kód | Harmonika nyíl | Összecsukja vagy kinyitja a forrást. A blokkok 400 px-nél összecsukva indulnak, függőleges görgetősávval. |
-| HTML | **Show** / **Code** | Szedelt előnézet és forrás között vált, sandboxolt keretben. |
+| HTML | **Show** / **Code** | Szűrt előnézet és forrás között vált, sandboxolt keretben. |
 | HTML | Földgömb ikon | A nyers HTML-t új böngészőfülben nyitja meg. |
 | HTML | Kép ikon (**Preview HTML**) | Lebegő előnézetben mutatja az egész oldalt, ha fölé viszik a mutatót. Egy kattintás a JPEG-képhez megnyitja a mentési párbeszédpaneljét. |
 | SVG (` ```svg `) | **Show** / **Code** | A megjelenített vektoros kép és a forrás között vált. |
@@ -274,7 +274,7 @@ A megjelenített HTML- vagy SVG-előnézet a teljes magasságát megtartja. A ha
 
 ### 4.2 Táblázat export
 
-A megjelenített Markdown-táblázatok export-lábrészt tartalmaznak. Minden ikon csak azt a táblázatot exportálja:
+A megjelenített Markdown-táblázatok export-lábészt tartalmaznak. Minden ikon csak azt a táblázatot exportálja:
 
 | Ikon | Kimenet |
 | --- | --- |
@@ -306,7 +306,7 @@ Minden ikon megnyitja a standard mentési párbeszédpaneljét, vagy böngésző
 
 A buborék fejlécében két vékony vonal jelenik meg:
 
-- **Felső vonal:** a csere bemeneti + kimeneti tokenjei a modell maximális kontextusméretéhez képest. A szín zöldtől kéken és narancson át pirosig halad, ahogy a vonal kitöltődik.
+- **Felső vonal:** a kérés bemeneti + kimeneti tokenjei a modell maximális kontextusméretéhez képest. A szín zöldtől kéken és narancson át pirosig halad, ahogy a vonal kitöltődik.
 - **Alsó vonal:** a válasz sebessége a modell szokásos sebességéhez képest (4.5).
 
 <img src="../chat/assistant-icons.jpg" width="85%" alt="Asszisztens-buborék fejléc kontextus- és sebességmérő vonalakkal, valamint eszközzel">
@@ -326,9 +326,9 @@ A sebesség másodpercenkénti kimeneti token. A sikertelen válaszok, a 30 kime
 | Szint | Sebesség a mediánhoz képest |
 | --- | --- |
 | Nagyon gyors | 2.0× vagy annál több |
-| Gyors | 1.3× és 2.0× alatti között |
-| Átlagos | 0.77× és 1.3× alatti között |
-| Lassú | 0.5× és 0.77× alatti között |
+| Gyors | 1.3× és 2.0× között |
+| Átlagos | 0.77× és 1.3× között |
+| Lassú | 0.5× és 0.77× között |
 | Nagyon lassú | 0.5× alatt |
 
 Az eszköztooltip a tokens/s értéket, a mediánhoz viszonyított arányt és a válaszok számát mutatja. A szintek eltolódnak, amíg több válasz nincs mérve. A modelllista sebességszűrője (1.2) ezeket a szinteket használja.
@@ -397,7 +397,7 @@ Az előnézetek LibreOffice nélkül működnek. A letöltött eredeti pontos ol
 
 <img src="../chat/chat-attachments-01.jpg" width="70%" alt="Csatolmány gomb a csevegés-összeállítóban">
 
-A támogatott fájlokat ellenőrzés alá vonják, mielőtt szolgáltatóhoz lennék küldve.
+A támogatott fájlokat ellenőrzés alá vonják, mielőtt a szolgáltatóhoz lennének küldve.
 
 | Típus | Kezelés |
 | --- | --- |
@@ -564,9 +564,9 @@ A címkék ponttal és szóközzel elválasztott normalizált kulcsszavak, péld
 | --- | --- |
 | A kontextusmérőnek nincs maximuma | A kontextusméret ismeretlen. A helyi modell **Set more parameters** beolvassa. A llama.cpp esetén a paraméterek az indítási preset megváltoztatása után újra beolvassra kerülnek. A hosztolt modellek esetleg nem jeleznek méretet. |
 | Nem-MTP llama.cpp preset indítása után MTP jelenik meg | A llama.cpp router automatikusan felfedezheti a fő modell melletti `mtp-*.gguf` sidecar fájlt. A sidecar áthelyezése egy külön könyvtárba, csak az MTP presetből való hivatkozás, és a llama.cpp újraindítása ezt megakadályozza. A CairnMark-ben a modell mentett helyi paraméteradatainak törlése, majd a **Set more parameters** újbóli megnyitása frissíti a felderítést. |
-| A spekulatív támogatás hiányzik, vagy régi típust mutat | A felderítés az első ellenőrzés után gyorsítótárazásra kerül, beleértve a nem támogatott eredményt is. A **Delete from local DB** a **Set more parameters**-ben, majd a szándékos llama.cpp preset aktív közbeni újbóli megnyitása ismételi a felderítést. |
+| A spekulatív támogatás hiányzik, vagy régi típust mutat | A felderítés az első ellenőrzés után gyorsítótárazásra kerül, beleértve a nem támogatott eredményt is. A **Delete from local DB** a **Set more parameters**-ben, majd a szándékosan llama.cpp preset aktív közbeni újbóli megnyitása ismételi a felderítést. |
 | A média konvertálása sikertelen | Az `ffmpeg`-nek elérhetőnek kell lennie abban a terminálban, amely elindította a CairnMark-ot. Egy kisebb fájl vagy alacsonyabb videós FPS segíthet. |
 | Az importált csevegést elutasítják | Csak a CairnMark által exportált JSON-fájlokat fogadja el. Az érvénytelen vagy túl nagy tartalmat elutasítja, és a jelenlegi beszélgetés változatlan marad. |
 | A **Semantic search** kapcsoló letiltott | Az aktív csevegésnek nincs címke-embeddingje. Engedélyezze az embeddingeket (7.2), és generáljon címkéket (7.3). |
-| A **#Tags** kapcsoló letiltott | Az aktív csevegésnek nincs mentett címkéje. Generáljon és menten címkéket (7.3). |
+| A **#Tags** kapcsoló letiltott | Az aktív csevegésnek nincs mentett címkéje. Generáljon és mentse a címkéket (7.3). |
 | A szemantikus keresés kihagy egyes válaszokat | Ezeknek a válaszoknak nincs használható embeddingjük, és őket a szavas kereséssel keresi. Generáljon címkéket, vagy generálja újra az embeddinget (7.3). |
