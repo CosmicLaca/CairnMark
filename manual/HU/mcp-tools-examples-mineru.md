@@ -12,8 +12,8 @@ A CairnMark számára négy MinerU MCP-lehetőség áll rendelkezésre:
 
 1. `mineru-selfhosted-mcp`: híd egy a felhasználó ellenőrzése alatt álló MinerU API-hoz
 2. `mineru-mcp`: a régebbi közösségi csomag helyi és felhős módokkal
-3. `mineru-open-mcp`: a MinerU hivatalos felhős MCP-szolgálata
-4. `mineru-fastmcp-wrapper`: egy kis helyi wrapper kompatibilis szinkron MinerU végponthoz
+3. `mineru-open-mcp`: a MinerU hivatalos felhő-MCP-szolgálata
+4. `mineru-fastmcp-wrapper`: egy kis helyi wrapper, amely kompatibilis a szinkron MinerU-végponttal
 
 Az alábbi parancsok csak útmutatások. A CairnMark egyik csomagot sem telepíti automatikusan, és a repó nem tartalmaz letöltött MCP-csomagokat, privát szolgáltatásdeklarációkat, tokeneket vagy generált dokumentumokat.
 
@@ -104,7 +104,7 @@ ConvertTo-Json -InputObject @(
 | --- | --- |
 | Name | `mineru-selfhosted-mcp` |
 | Timeout (ms) | `1800000` |
-| Command | Az `$Uvx`ként kiíratott abszolút útvonal |
+| Command | Az `$Uvx`-be elmentett abszolút útvonal |
 | Args | Fent kiíratott, teljes egy soros JSON |
 
 A beállítási panel ezeket az értékeket adja át az elindított folyamatnak:
@@ -118,7 +118,7 @@ A beállítási panel ezeket az értékeket adja át az elindított folyamatnak:
 | Inherit proxy environment | Ki | Ki, hacsak a hídnak kell egy konfigurált proxyt használnia |
 | Log directory | Opcionális helyi abszolút útvonal | Opcionális helyi abszolút útvonal |
 | Published download directory | Helyi stdio esetén üres | Csak távoli HTTP módban kell beállítani |
-| Published download base URL | Helyi stdio esetén üres | Nyilvános letöltési URL távoli HTTP módbhoz |
+| Published download base URL | Helyi stdio esetén üres | Nyilvános letöltési URL távoli HTTP módban |
 | Temporary ZIP lifetime | `10800` | `10800` |
 | MCP transport | `stdio` | `stdio`, amikor a CairnMark indítja a hidat |
 | HTTP bind host / port | Alapértelmezett | Csak akkor használatos, ha a MCP-szervert külön üzemeltetik |
@@ -187,7 +187,7 @@ A help kimenet megerősíti, hogy a csomag sikeresen betöltődik, a szerver ind
 | --- | --- |
 | Name | `mineru-mcp` |
 | Timeout (ms) | `1800000` |
-| Command | A `$CommunityPython`-ben tárolt abszolút útvonal |
+| Command | A `$CommunityPython`-be elmentett abszolút útvonal |
 | Args | `["-c","from mineru.server import run_server; run_server('stdio')"]` |
 
 Beállítási értékek helyi szolgáltatáshoz:
@@ -208,7 +208,7 @@ A `mineru-mcp==1.0.0` egy régebbi MCP SDK-t telepít, amely nem kompatibilis a 
 & $CommunityPython -m pip install --upgrade "pydantic==2.13.5"
 ```
 
-A rögzítés csak a folyamat indulását javítja. A közösségi csomag a dokumentumokat a `/file_parse` útvonalra küldi, míg a MinerU 4.1.7 feldolgozási munkafolyamatát a `/v1/tasks` útvonalon nyújtja. Ezért a közösségi csomag nem tud dokumentumokat feldolgozni a `http://127.0.0.1:8100` MinerU 4.1.7 API-val, akkor sem, ha a `/v1/health` egészségesnek jelenti. Ezt az API-t a `mineru-selfhosted-mcp` látja el. A közösségi csomag teszteléséhez örekölt MinerU API szükséges, amely megvalósítja a `/file_parse`-t.
+A rögzítés csak a folyamat indulását javítja. A közösségi csomag a dokumentumokat a `/file_parse` útvonalra küldi, míg a MinerU 4.1.7 feldolgozási munkafolyamatát a `/v1/tasks` útvonalon nyújtja. Ezért a közösségi csomag nem tud dokumentumokat feldolgozni a `http://127.0.0.1:8100` MinerU 4.1.7 API-val, akkor sem, ha a `/v1/health` egészségesnek jelenti. Ezt az API-t a `mineru-selfhosted-mcp` látja el. A közösségi csomag teszteléséhez örökölt MinerU API szükséges, amely megvalósítja a `/file_parse`-t.
 
 Tesztpromptok:
 
@@ -252,12 +252,12 @@ ConvertTo-Json -InputObject @(
 | --- | --- |
 | Name | `mineru-open-mcp` |
 | Timeout (ms) | `1800000` |
-| Command | Az `$Uvx`ként kiíratott abszolút útvonal |
+| Command | Az `$Uvx`-be elmentett abszolút útvonal |
 | Args | Fent kiíratott, teljes egy soros JSON |
 
 | Beállítási mező | Érték |
 | --- | --- |
-| MinerU cloud API token | Üres Flash módbhoz, egyébként a személyes token |
+| MinerU cloud API token | Üres Flash módban, egyébként a személyes token |
 | Output directory | `C:/mineru-out` |
 | MCP transport | `stdio` |
 | HTTP transport port | Stdio módban figyelmen kívül hagyott |
@@ -355,7 +355,7 @@ if __name__ == "__main__":
     mcp.run()
 ```
 
-A wrapper egy indítása, majd miután elérte a stdio várakozási állapotot, egy `Ctrl+C`:
+A wrappert elindítja, majd miután elérte a stdio várakozási állapotot, `Ctrl+C`-vel leállítja:
 
 ```powershell
 $WrapperServer = Join-Path $WrapperRoot "server.py"
@@ -368,7 +368,7 @@ $WrapperServer = Join-Path $WrapperRoot "server.py"
 | --- | --- |
 | Name | `mineru-fastmcp-wrapper` |
 | Timeout (ms) | `1800000` |
-| Command | A `$WrapperPython`-ben tárolt abszolút útvonal |
+| Command | A `$WrapperPython`-be elmentett abszolút útvonal |
 | Args | JSON tömb, amely tartalmazza az abszolút `server.py` útvonalat |
 
 A PowerShell előállítja az Args mezőt, elkerülve az escape-elt backslash-ek begépelését:
@@ -403,7 +403,7 @@ A CairnMark időtúllépési ideje milliszekundumban van megadva. A `1800000` a 
 | `spawn ... ENOENT` | A **Command** nem abszolút futtatható útvonal. |
 | **Args must be a JSON array of strings** | Az egy soros JSON-tömb hibás, vagy egy PowerShell-változó neve került beillesztésre a kimenete helyett. |
 | A health-ellenőrzés sikeres, de a parsing sikertelen | A sikeres health-ellenőrzés nem bizonyítja az API-kompatibilitást. A telepített MCP-csomag által várt útvonalakat össze kell vetni a MinerU szerver verziójával. |
-| Egy offline uv-indítás sikertelen | Az online gyorsítótár-parancs ismét lefut, és elindulhasson, ezután `Ctrl+C`. Ezután az `--offline` Args visszaállítása történik. |
+| Egy offline uv-indítás sikertelen | Az online gyorsítótár-parancs ismét lefut, és elindulhat a szerver, ezután `Ctrl+C`. Ezután az `--offline` Args visszaállítása történik. |
 | Eszközök változtak egy csomagfrissítés után | Az MCP-beállításokban a **Refresh** újratölti az eszközlistát. Az újonnan felfedezett eszközneveket engedélyezésük előtt át kell vizsgálni. |
 
 Az globális eszközkapcsolókról, a gyors automatikus hatókörről, a futtatási korlátozásokról és a szolgáltatás-frissítési viselkedésről a **[MCP tool handling](./mcp-tools.md)** fejezetet lásd.
