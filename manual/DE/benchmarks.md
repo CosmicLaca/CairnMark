@@ -40,7 +40,7 @@ Benchmark-Fragesätze werden als einfache JSON-Dateien gespeichert, die dem Benu
 | Bewertungsmethode pro Antwort | [6.2](#62-wie-eine-jede-antwort-bewertet-wird) |
 | „Needs review“-Markierungen | [6.3](#63-bewertungen-und-review-markierungen) |
 | Modelle in Diagrammen oder Tabellen vergleichen | [7](#7-ergebnisse-anzeigen) |
-| Wirkung von Wiederholungen und Auswertungen | [1.5](#15-wiederholungen-und-sperren) |
+| Wirkung von Wiederholungen und Sperren | [1.5](#15-wiederholungen-und-sperren) |
 | Fehlende Dateien | [10](#10-fehlerbehebung) |
 
 ---
@@ -72,7 +72,7 @@ Benchmark-Fragesätze werden als einfache JSON-Dateien gespeichert, die dem Benu
 | **Akzeptierte Antworten** | Andere richtige Schreibweisen derselben Antwort, z. B. `x = 10` für `10`. |
 | **Antworttyp** | `exact`: ein richtiger Wert oder Name. `numeric`: eine Zahl, die innerhalb einer Toleranz gerundet sein darf. `open`: eine Erläuterung mit vielen gültigen Formulierungen. `code`: eine Quellcode-Implementierung, deren Syntax und Verhalten geprüft werden. |
 | **Numerische Toleranz** | Die erlaubte Abweichung einer numerischen Antwort, als Bruchteil (`0.01` bedeutet 1 %). Leer bedeutet keine Toleranz. |
-| **Key Points** | Kurzformulierungen, die eine gute `open`-Antwort enthalten. Sie messen, wie viel des erwarteten Inhalts eine Antwort abdeckt. |
+| **Key Points** | Kurzformulierungen, die eine gute `open`-Antwort enthalten sollte. Sie messen, wie viel des erwarteten Inhalts eine Antwort abdeckt. |
 | **Bewertung (Score)** | Eine ganze Zahl von `0` bis `100`, die der Modellantwort durch die Auswertung hinzugefügt wird. |
 | **Needs review** | Eine unsichere Bewertung. Sie bleibt verwendbar und trägt eine Markierung für die manuelle Prüfung ([6.3](#63-bewertungen-und-review-markierungen)). |
 
@@ -201,13 +201,13 @@ In der Vorschau zeigt jedes Element unterhalb seiner Frage und Referenzantwort b
 Der Lauf folgt dieser Reihenfolge:
 
 1. Eine Datei wird ausgewählt und **Create benchmark** angeklickt. Trotz seiner Beschriftung öffnet die Schaltfläche das Lauf-Setup für die Datei.
-2. Ein Modell wird im linken Panel **Create benchmark setup** gewählt. Nur aktivierte Modelle werden gelistet.
+2. Ein Modell im linken Panel **Create benchmark setup** wird gewählt. Nur aktivierte Modelle werden gelistet.
 3. Der System-Prompt wird geprüft.
 4. Die rechte Seitenleiste **Benchmark setup** wird angepasst.
 5. Logging ist optional.
 6. **Run benchmark** startet den Lauf.
 
-Die Fortschrittsmeldung über dem Setup zeigt das aktuelle Element. **Abort** stoppt den Lauf.
+Die Fortschrittsmeldung über dem Setup zeigt das aktuelle Element an. **Abort** stoppt den Lauf.
 
 **Create benchmark setup** (links) enthält Modell und Prompt. **Benchmark setup** (rechts) enthält die Generierungsparameter und Optionen, die nur für Läufe gelten.
 
@@ -251,7 +251,7 @@ Die Zahnrad-Schaltfläche öffnet **Auto review settings**.
 | **Auto review system prompt** | Bearbeitbar. **Reset to default** stellt den ursprünglichen Prompt wieder her. |
 | **Auto review user prompt** | Eine bearbeitbare Vorschau, gefüllt mit dem Element (Frage, andere Felder, Kategorie, Thema, Schwierigkeitsgrad). Sie wird nicht gespeichert. |
 | **Set review generation parameters** | Parameter nur für Reviews. |
-| **Use LoRA** | Wird nur angezeigt, wenn das Review-Modell gespeicherte LoRA-Einstellungen hat (siehe [chat.md, Abschnitt 1.4](chat.md#14-lora-adapters-llamacpp)). Standardmäßig deaktiviert. Der Icon-Tooltip listet die gespeicherten Namen und Scales. LoRA wird nur angewendet, wenn das laufende llama.cpp-Modell es unterstützt. |
+| **Use LoRA** | Wird nur angezeigt, wenn das Review-Modell gespeicherte LoRA-Einstellungen hat (siehe [chat.md, Abschnitt 1.4](chat.md#14-lora-adapters-llamacpp)). Standardmäßig deaktiviert. Der Icon-Tooltip listet die gespeicherten Namen und Scales auf. LoRA wird nur angewendet, wenn das laufende llama.cpp-Modell es unterstützt. |
 
 **Save settings** behält das Review-Modell, den System-Prompt, die Parameter und die LoRA-Wahl. Element-Review und Themen-Review teilen sich diese Einstellungen. Das Zahnrad in beiden Headern öffnet dasselbe Setup.
 
@@ -260,7 +260,7 @@ Die Zahnrad-Schaltfläche öffnet **Auto review settings**.
 Auto-Review öffnet **Check the review**.
 
 1. **Abort** stoppt das Review, während das Modell antwortet.
-2. Ein abgeschlossenes Review zeigt eine kurze Erläuterung und die vorgeschlagene Änderung als Diff mit Zeilennummern.
+2. Ein abgeschlossenes Review zeigt eine kurze Erläuterung und die vorgeschlagene Änderung als Diff mit Zeilennummern an.
 3. Das Anfrage-Icon zeigt die gestellte Anfrage an. Sie wird nicht gespeichert.
 4. **Edit**, **Save** und **Cancel** ändern den Vorschlag nur innerhalb des Dialogs.
 5. **Apply** aktualisiert das Element in der Ansicht, einschließlich der Referenzantwort. Es schreibt die Datei nicht.
@@ -283,7 +283,7 @@ Ein fehlgeschlagenes Review zeigt den Fehler an und deaktiviert **Apply**. Die D
 
 Während des Laufs sind die Seite und Seitenleiste gesperrt. **Abort** stoppt die verbleibenden Elemente und lässt den Dialog offen, um das letzte Ergebnis zu prüfen.
 
-Das Themen-Review speichert niemals vorgeschlagene Referenzfelder. Es zeichnet nur den Review-Status im JSON auf. Jede vorgeschlagene Inhaltsänderung bleibt eine nicht gespeicherte Bearbeitung, bis **Save** des Elements.
+Das Themen-Review speichert niemals vorgeschlagene Referenzfelder. Es zeichnet nur den Review-Status im JSON auf. Jede vorgeschlagene Inhaltsänderung bleibt eine nicht gespeicherte Bearbeitung, bis **Save** des Elements sie schreibt.
 
 ### 5.4 Statusleuchten
 
@@ -407,10 +407,10 @@ Eine Antwort mit einem `score` wird übersprungen, einschließlich einer leeren 
 | **Fancy table** | Eine Vergleichsmatrix nach Aufgabe und Modell. Zellen verwenden Farbcodes für Bewertungen und zeigen die Bewertung, eine Antwortvorschau, Antwortzeit oder Geschwindigkeit, Auswertungsstatus und Bewertungsmethode. Durchschnitts- oder Medianwerte erscheinen über und unter den Aufgabenzeilen. |
 | **Results scope** | Kategoriezusammenfassung, ein oder mehrere Themen oder beides. Zusammenfassungswerte bleiben visuell von Themenwerten unterschieden. |
 | **Answer types** | Enthält nur `exact`, `numeric`, `open`- oder `code`-Elemente. Typen, die in der Datei fehlen, sind ausgegraut. |
-| **Method** | Filtert nach der aufgezeichneten Bewertungsmethode. Modellbasierte Methoden verwenden kompakte Bezeichnungen wie **LLM**, **Embedding** und **AST + LLM** (die Python-Syntaxprüfung plus das Sprachmodell). Der Tooltip zeigt den Modellnamen. Nur Methoden, die in der Datei vorkommen, werden angezeigt. |
-| **Evaluation status** | Zeigt Antworten mit einem oder mehreren Auswertungsstatus, z. B. **Scored** oder **Needs review**. Nur Status, die in der ausgewählten Datei vorkommen, werden angezeigt. |
+| **Method** | Filtert nach der aufgezeichneten Bewertungsmethode. Modellbasierte Methoden verwenden kompakte Bezeichnungen wie **LLM**, **Embedding** und **AST + LLM** (die Python-Syntaxprüfung plus das Sprachmodell). Der Tooltip zeigt den Modellnamen an. Nur Methoden, die in der Datei vorkommen, werden angezeigt. |
+| **Evaluation status** | Zeigt Antworten mit einem oder mehreren Auswertungsstatus an, z. B. **Scored** oder **Needs review**. Nur Status, die in der ausgewählten Datei vorkommen, werden angezeigt. |
 | **Score banding** | Rundet angezeigte Prozentwerte auf Bereiche ein: **None** (exakte Werte), **Tens**, **15-point** (0, 15, 30, 45, 60, 75, 90, 100), **Fifths**, **Quarters**, **Thirds** oder **Halves**. Ein Modus ist aktiv. Banding ändert nur die Anzeige. Bewertungen in der Datei bleiben unverändert. |
-| **Merge** | Solange die Ergebnisse eines Benchmarks geöffnet sind, zeigen andere Dateien derselben Sammlung einen **Merge**-Schalter. Ein: Die Ergebnisse dieser Datei fügen sich in die aktuelle Diagramm- und Tabellenansicht ein. Mehrere Dateien derselben Sammlung können zusammengeführt werden. Die Ansicht aktualisiert sich sofort, wenn ein Merge umgeschaltet wird. Zusammengeführte Ergebnisse werden nicht als neue Datei gespeichert. Wenn zusammengeführte Dateien unterschiedliche Schwierigkeitsgrade verwenden, erscheint ein **Difficulty**-Filter für die kombinierten Ergebnisse. |
+| **Merge** | Solange die Ergebnisse eines Benchmarks geöffnet sind, zeigen andere Dateien derselben Sammlung einen **Merge**-Schalter an. Ein: Die Ergebnisse dieser Datei fügen sich in die aktuelle Diagramm- und Tabellenansicht ein. Mehrere Dateien derselben Sammlung können zusammengeführt werden. Die Ansicht aktualisiert sich sofort, wenn ein Merge umgeschaltet wird. Zusammengeführte Ergebnisse werden nicht als neue Datei gespeichert. Wenn zusammengeführte Dateien unterschiedliche Schwierigkeitsgrade verwenden, erscheint ein **Difficulty**-Filter für die kombinierten Ergebnisse. |
 | **Quality / Speed** | Quality zeigt Bewertungen an. Speed wird als relativer Prozentsatz (`%`, schnellstes Ergebnis = `100 %`) oder als Tokens pro Sekunde (`t/sec`) angezeigt, ausgewählt mit dem kleinen Schalter neben **Speed**. Entweder oder beides kann angezeigt werden. Der gewählte Modus `%` / `t/sec` wird für die nächste geöffnete Ergebnisansicht gemerkt. |
 | **Speed weight** | Die kleine Zahl unter **Speed** legt fest, wie stark die Geschwindigkeit in das kombinierte Quality + Speed-Ergebnis eingeht. `100` ist die normale Balance. Niedrigere Werte verringern den Einfluss der Geschwindigkeit. `0` entfernt die Geschwindigkeit aus dem kombinierten Ranking, sodass ein schnelles, aber minderwertigeres Modell nicht bessere Antworten übertrifft. Der Wert wird für die nächste geöffnete Benchmark-Ansicht gemerkt. |
 | **Average / Median** | Wählt die Aggregation. Die Tabelle verwendet denselben Bereich, dieselben Metriken und dieselbe Aggregation wie die Diagramme. |
@@ -425,7 +425,7 @@ Eine Antwort mit einem `score` wird übersprungen, einschließlich einer leeren 
 
 **Filterklicks.** Ein normaler Klick schaltet Werte in **Results scope**, **Answer types**, **Method** und **Evaluation status** um. **Ctrl+Click** macht den geklickten Wert zum einzigen aktiven in seiner Gruppe. Jede Gruppe behält mindestens einen ausgewählten Wert. Filter gelten für Diagramme, Tabellen, Exporte sowie für Qualitäts- und Geschwindigkeitsdaten.
 
-**Lesen der Tabellen.** In der Standardtabelle sind Qualitätsieger fett dunkelrot und Geschwindigkeitsieger fett dunkelblau. Beste Werte in der Zusammenfassungsspalte sind unterstrichen. In der **Fancy table** ist jede Zeile eine Benchmark-Aufgabe und jedes Modell hat eine eigene Spalte. Ein Hover über einer Aufgabe oder Antwortvorschau zeigt deren vollständigen Inhalt. Die Vorschau wird nur auf dem Bildschirm gekürzt. Exporte enthalten die vollständige Originalfrage und Modellantwort.
+**Lesen der Tabellen.** In der Standardtabelle sind Qualitätsieger fett dunkelrot und Geschwindigkeitsieger fett dunkelblau. Beste Werte in der Zusammenfassungsspalte sind unterstrichen. In der **Fancy table** ist jede Zeile eine Benchmark-Aufgabe und jedes Modell hat eine eigene Spalte. Ein Hover über einer Aufgabe oder Antwortvorschau zeigt deren vollständigen Inhalt an. Die Vorschau wird nur auf dem Bildschirm gekürzt. Exporte enthalten die vollständige Originalfrage und Modellantwort.
 
 ### 7.2 Export
 
@@ -435,7 +435,7 @@ Exporte verwenden die aktuellen Themen, Zusammenfassung, Metriken und Aggregatio
 | --- | --- |
 | **SVG** | Das Diagramm als Vektorgrafik mit bearbeitbarem Text, in der angezeigten Größe und Anordnung |
 | **JPG** | Ein Bild mit 2048 Pixeln Breite im Seitenverhältnis des Diagramms |
-| **PDF**, **DOC**, **XLS**, **MD** | Die Daten des Diagramms als Tabelle, ohne zuvor zur Tabellenansicht zu wechseln. Fancy-table-PDF- und DOC-Exporte behalten ihre Bewertungsfarben und visuelle Hierarchie auf querformatigen A4-Seiten. DOC verwendet das weit verbreitete RTF-Format. |
+| **PDF**, **DOC**, **XLS**, **MD** | Die Daten des Diagramms als Tabelle, ohne zuvor zur Tabellenansicht zu wechseln. Fancy-table-PDF- und DOC-Exporte behalten ihre Bewertungsfarben und visuelle Hierarchie auf querformatigen A4-Seiten bei. DOC verwendet das weit verbreitete RTF-Format. |
 
 <img src="../benchmark/benchmark-chart-export.jpg" width="96%" alt="Seite Benchmark ausführen">
 
