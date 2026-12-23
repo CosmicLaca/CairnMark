@@ -4,31 +4,17 @@
 
 | <a href="../mcp-tools-example-ffmpeg.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="mcp-tools-example-ffmpeg.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-example-ffmpeg.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>ENG</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
-Dieser Leitfaden beschreibt die Installation und Konfiguration von [ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp)
-als **Custom**-MCP-Dienst in CairnMark. Er stellt lokale FFmpeg-Vorgänge über
-MCP-Tools bereit, damit ein leistungsfähiges Chat-Modell in lokalen Mediendateien
-suchen, sie prüfen, zuschneiden, zusammenfügen, skalieren, überblenden, abspielen
-und Frames daraus extrahieren kann.
+[ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp) ist als **Custom**-MCP-Dienst in CairnMark installiert und konfiguriert. Der Dienst stellt lokale FFmpeg-Vorgänge als MCP-Tools bereit. Ein leistungsfähiges Chat-Modell kann anschließend in lokalen Mediendateien suchen, sie prüfen, zuschneiden, zusammenfügen, skalieren, überblenden, wiedergeben und Einzelbilder daraus extrahieren.
 
-Dies ist ein Custom-Dienst von CairnMark. Die Anleitung fügt ihn nicht zu OpenCode
-oder llama.cpp hinzu. Das Setup-Schema kann im Repository versioniert werden, aber
-das installierte Paket, die lokale virtuelle Umgebung, die private Deklaration in
-`services/mcp.json` und die Einträge in `instance/tools.db` sind lokale Daten und
-müssen nach einem frischen Clone erneut erstellt werden.
+Der Dienst wird nur zu CairnMark hinzugefügt, nicht zu OpenCode oder llama.cpp. Das installierte Paket, die lokale virtuelle Umgebung und die private Deklaration in `services/mcp.json` sind lokale Daten. Für einen neuen Klon des Repositorys müssen sie erneut erstellt werden.
 
-> **Sicherheit und Umfang:** ffmpeg-mcp kann lokale Mediendateien lesen und schreiben
-> und lokale FFmpeg-/FFplay-Binaries aufrufen. Aktivieren Sie nur die Subtools, die
-> Sie benötigen, verwenden Sie es mit vertrauenswürdigen Prompts und stellen Sie
-> CairnMark oder den MCP-Server nicht auf nicht vertrauenswürdigen Schnittstellen
-> bereit.
+> **Sicherheit und Umfang:** ffmpeg-mcp liest und schreibt lokale Mediendateien und ruft lokale FFmpeg-/FFplay-Binärdateien auf. Es sollten nur die erforderlichen Subtools aktiviert sein, und es sollten vertrauenswürdige Prompts verwendet werden. CairnMark und der MCP-Server dürfen nicht über nicht vertrauenswürdige Schnittstellen bereitgestellt werden.
 
-> **Hinweis zur Lizenz:** ffmpeg-mcp ist upstream unter der MIT-Lizenz lizenziert,
-> was mit der von CairnMark bevorzugten Richtlinie für Abhängigkeiten mit
-> permissiver Lizenz kompatibel ist.
+> **Hinweis zur Lizenz:** ffmpeg-mcp steht upstream unter der MIT-Lizenz, was mit der Lizenzrichtlinie für permissive Lizenzen von CairnMark kompatibel ist.
 
 ---
 
@@ -36,28 +22,20 @@ müssen nach einem frischen Clone erneut erstellt werden.
 
 ### FFmpeg / FFplay
 
-ffmpeg-mcp setzt voraus, dass `ffmpeg` und `ffplay` installiert sind und in
-`PATH` verfügbar sind.
-
-Prüfung in PowerShell:
+ffmpeg-mcp erfordert `ffmpeg` und `ffplay` im `PATH`. PowerShell-Prüfung:
 
 ```powershell
 ffmpeg -version
 ffplay -version
 ```
 
-Falls sie fehlen, installieren Sie FFmpeg (vollständiger Build empfohlen, enthält
-`ffplay`) und öffnen Sie PowerShell erneut. Unter Windows sind gängige Optionen
-winget, Chocolatey oder ein manuell abgelegter statischer Build im `PATH`.
+Eine fehlende Installation wird behoben, indem FFmpeg installiert wird (der vollständige Build enthält `ffplay`) und PowerShell anschließend neu geöffnet wird. Unter Windows sind winget, Chocolatey oder ein manueller statischer Build im `PATH` gängige Optionen.
 
 ### uv und Python
 
-Das Upstream-Projekt verwendet `uv` und deklariert `requires-python >=3.10`.
-Unter Windows sollten Sie für die Erstinstallation einen stabilen Python-3.13-Interpreter
-verwenden; sehr aktuelle Interpreter (zum Beispiel Python 3.15) können den Build
-von Abhängigkeiten wie `pydantic-core` zum Scheitern bringen.
+Das Upstream-Projekt verwendet `uv` und deklariert `requires-python >=3.10`. Unter Windows wird für die Erstinstallation ein stabiler Python-3.13-Interpreter empfohlen. Bleeding-Edge-Interpreten (zum Beispiel Python 3.15) können den Aufbau von Abhängigkeiten wie `pydantic-core` fehlschlagen lassen.
 
-uv prüfen:
+uv-Prüfung:
 
 ```powershell
 uv --version
@@ -65,26 +43,26 @@ $Uv = (Get-Command uv).Source
 $Uv
 ```
 
-Wenn `uv` fehlt:
+Installation eines fehlenden `uv`:
 
 ```powershell
 winget install --id=astral-sh.uv -e
 ```
 
-Schließen Sie PowerShell nach der Installation und öffnen Sie es erneut.
+PowerShell wird nach der Installation geschlossen und erneut geöffnet.
 
 ---
 
-## 2. ffmpeg-mcp im In-App-Ordner installieren
+## 2. ffmpeg-mcp im App-Ordner installieren
 
-Öffnen Sie PowerShell im Stammverzeichnis des CairnMark-Repositorys:
+PowerShell wird im Stammverzeichnis des CairnMark-Repositorys geöffnet:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Klonen Sie den Quellcode in den In-App-MCP-Ordner:
+Der Quellcode wird in den MCP-Ordner der App geklont:
 
 ```powershell
 $FfmpegMcpRoot = Join-Path $ProjectRoot "mcp_tools\ffmpeg-mcp"
@@ -93,51 +71,43 @@ if (-not (Test-Path $FfmpegMcpRoot)) {
 }
 ```
 
-Optionales Aufwärmen (empfohlen, vermeidet ein Timeout beim ersten Probeaufruf).
-Dadurch wird ein lokales `.venv` erstellt und die Abhängigkeiten installiert:
+Ein optionales Pre-Warming erstellt eine lokale `.venv`, installiert die Abhängigkeiten und vermeidet ein Timeout beim ersten Testaufruf:
 
 ```powershell
 & $Uv --directory $FfmpegMcpRoot run --python 3.13 ffmpeg-mcp
 ```
 
-Der Befehl startet einen MCP-stdio-Server und wartet auf einen Client. Sobald er
-ohne Abhängigkeitsfehler gestartet ist, drücken Sie `Ctrl+C`.
+Der Befehl startet einen MCP-stdio-Server, der auf einen Client wartet. `Ctrl+C` beendet ihn, nachdem er ohne Abhängigkeitsfehler gestartet wurde.
 
-> Wenn Sie `--python 3.13` weglassen, kann uv einen neueren installierten
-> Interpreter auswählen. Schlägt der Build von Abhängigkeiten fehl, führen Sie den
-> Befehl erneut mit `--python 3.13` oder einem anderen kompatiblen Python-3.10- bis
-> 3.13-Interpreter aus.
+> Ohne `--python 3.13` kann uv einen neueren installierten Interpreter auswählen. Wenn der Aufbau von Abhängigkeiten fehlschlägt, wird das Problem durch `--python 3.13` oder einen anderen kompatiblen Python-Interpreter der Version 3.10–3.13 behoben.
 
 ---
 
 ## 3. Setup-Schema
 
-Das versionierte Schema ist `static/tool-setup-ffmpeg-mcp.json`. Es ist leer (`{}`),
-weil ffmpeg-mcp keine Felder für ein CairnMark-Setup-Formular hat; es verwendet
-lokale FFmpeg-Binaries aus `PATH`.
+ffmpeg-mcp hat keine Felder im CairnMark-Setup-Formular. Der Dienst verwendet die lokalen FFmpeg-Binärdateien aus `PATH`.
 
 ---
 
 ## 4. Den Custom-Dienst hinzufügen
 
-Öffnen Sie **Home**, wählen Sie das Tool-Symbol unter der Chat-Eingabe und fügen
-Sie den Custom-MCP-Dienst manuell hinzu bzw. konfigurieren Sie ihn.
+Das Toolsymbol unterhalb der Chat-Eingabe auf **Home** öffnet die MCP-Einstellungen, in denen der Custom-MCP-Dienst manuell hinzugefügt wird.
 
 | Feld | Wert |
 | --- | --- |
 | Name | `ffmpeg-mcp` |
-| Timeout (ms) | `60000` (für den ersten Lauf ohne vorheriges Aufwärmen `120000` verwenden) |
+| Timeout (ms) | `60000` (`120000` für den ersten Lauf ohne Pre-Warming) |
 | Command | Der als `$Uv` ausgegebene Wert (zum Beispiel `C:\Users\<you>\.local\bin\uv.exe`) |
 | Args | JSON-Array: `["--directory","E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\ffmpeg-mcp","run","--python","3.13","ffmpeg-mcp"]` |
 
-Lassen Sie Endpunkt, Benutzername und Passwort leer.
+Endpunkt, Benutzername und Passwort bleiben leer.
 
 Entsprechende Deklaration in `services/mcp.json`:
 
 ```json
 "ffmpeg-mcp": {
   "type": "local",
-  "command": "C:\\Users\\Primere\\.local\\bin\\uv.exe",
+  "command": "C:\\Users\\[username]\\.local\\bin\\uv.exe",
   "args": [
     "--directory",
     "E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\ffmpeg-mcp",
@@ -150,19 +120,15 @@ Entsprechende Deklaration in `services/mcp.json`:
 }
 ```
 
-Passen Sie Befehl und Verzeichnis an Ihre lokalen absoluten Pfade an. Wenn Sie einen
-dedizierten kompatiblen Python-Pfad haben, können Sie `3.13` durch den absoluten Pfad
-zu diesem Interpreter ersetzen.
+Befehl und Verzeichnis verwenden lokale absolute Pfade. Ein separater kompatibler Python-Interpreter kann `3.13` durch den absoluten Pfad seines Interpreters ersetzt werden.
 
 Nach dem Speichern:
 
-1. Aktivieren Sie den übergeordneten Schalter des Custom-Dienstes `ffmpeg-mcp`.
-2. Klappen Sie ihn aus und aktivieren Sie nur die Subtools, die Sie benötigen.
-3. Wählen Sie in den MCP-Einstellungen **Save**.
-4. Klicken Sie mit der rechten Maustaste auf das Tool-Symbol, aktivieren Sie die
-   globale Tool-Nutzung und speichern Sie.
-5. Verwenden Sie **Refresh** erst nach einem Upgrade von ffmpeg-mcp auf eine Version,
-   die Tool-Namen oder Schemas ändert.
+1. Der übergeordnete Schalter des Custom-Tools `ffmpeg-mcp` wird aktiviert.
+2. Der Dienst wird erweitert und nur die erforderlichen Subtools werden aktiviert.
+3. **Save** in den MCP-Einstellungen speichert das Setup.
+4. Ein Rechtsklick auf das Toolsymbol aktiviert die globale Tool-Nutzung, gefolgt von einem Speichern.
+5. **Refresh** wird nur nach einem Upgrade von ffmpeg-mcp angewendet, das Toolnamen oder Schemas ändert.
 
 ---
 
@@ -175,112 +141,74 @@ Upstream-ffmpeg-mcp stellt derzeit diese Tools bereit:
 | `find_video_path` | Sucht rekursiv in einem Verzeichnis nach einer Videodatei anhand des vollständigen oder teilweisen Namens |
 | `get_video_info` | Gibt Videometadaten wie Dauer, fps, Codec, Breite und Höhe zurück |
 | `clip_video` | Schneidet ein Video anhand von Start-/Endzeit oder Dauer zurecht |
-| `concat_videos` | Fügt Videos zusammen; kann den schnellen Modus verwenden, wenn die Formate kompatibel sind |
-| `play_video` | Spielt Video/Audio über `ffplay` ab |
+| `concat_videos` | Fügt Videos zusammen. Verwendet den schnellen Modus, wenn die Formate kompatibel sind |
+| `play_video` | Gibt Video/Audio über `ffplay` wieder |
 | `overlay_video` | Blendet ein Video mit Position/Versatz in ein anderes ein |
-| `scale_video` | Skaliert ein Video; `-2` kann das Seitenverhältnis beibehalten |
-| `extract_frames_from_video` | Extrahiert Frames in einem gewählten Intervall als PNG/JPG/WEBP |
+| `scale_video` | Skaliert ein Video. `-2` behält das Seitenverhältnis bei |
+| `extract_frames_from_video` | Extrahiert Einzelbilder in einem gewählten Intervall als PNG/JPG/WEBP |
 
-> Die Upstream-README weist auf macOS-Unterstützung hin. Unter Windows können die
-> Tools weiterhin funktionieren, wenn `ffmpeg`/`ffplay` installiert und zugreifbar
-> sind, aber prüfen Sie das Verhalten in Ihrer Umgebung, bevor Sie sich für
-> wichtige Workflows darauf verlassen.
+> Die Upstream-README weist auf die Unterstützung von macOS hin. Unter Windows können die Tools funktionieren, wenn `ffmpeg`/`ffplay` installiert und verfügbar sind. Das Verhalten muss vor der Verwendung in wichtigen Workflows in der Zielumgebung überprüft werden.
 
 ---
 
 ## 6. Testbeispiele
 
-Verwenden Sie diese, sobald der Dienst erreichbar ist und die erforderlichen
-Subtools aktiviert sind. Bitten Sie das Modell, die exakt aufgerufenen Tools zu
-nennen.
+Die Tests gelten, nachdem der Dienst erreichbar ist und die erforderlichen Subtools aktiviert wurden. Jeder Prompt bittet das Modell, die exakt aufgerufenen Tools zu benennen.
 
 ### A. Ein Video finden und prüfen
 
-> Find a video named `sample.mp4` under `D:\Media` (or my chosen folder), then
-> inspect it and report duration, resolution, fps, and codec. List the exact MCP
-> tools you called.
+> Finde ein Video mit dem Namen `sample.mp4` unter `D:\Media` (oder in meinem
+> gewählten Ordner), prüfe es dann und melde Dauer, Auflösung, fps und Codec.
+> Liste die exakten MCP-Tools auf, die du aufgerufen hast.
 > 
 > <img src="../tools/tool-ffmpeg.jpg" width="90%" alt="Os Doctor MCP">
 
-**Erwartetes Ergebnis:** zuerst `find_video_path`, dann `get_video_info`, mit einem
-klaren Pfad und einer Metadaten-Zusammenfassung. Wenn mehrere Dateien passen, sollte
-das Modell angeben, welche es ausgewählt hat.
+**Erwartetes Ergebnis:** `find_video_path` gefolgt von `get_video_info`, mit einem klaren Pfad und einer Zusammenfassung der Metadaten. Bei mehreren passenden Dateien meldet das Modell, welche es ausgewählt hat.
 
 ### B. Ein Segment zuschneiden
 
-> Use ffmpeg-mcp to clip `D:\Media\input.mp4` from 00:00:10 to 00:00:25 and
-> return the output file path. Tell me which tool you used and the parameters
-> you passed.
+> Verwende ffmpeg-mcp, um `D:\Media\input.mp4` von 00:00:10 bis 00:00:25
+> abzuschneiden, und gib den Pfad der Ausgabedatei zurück. Teile mir mit, welches
+> Tool verwendet wurde und welche Parameter übergeben wurden.
 
-**Erwartetes Ergebnis:** Aufruf von `clip_video` mit Start-/Ende oder Dauer; der
-zurückgegebene Ausgabepfad sollte exakt gemeldet werden.
+**Erwartetes Ergebnis:** Ein `clip_video`-Aufruf mit Start-/Endzeit oder Dauer. Der Ausgabepfad wird exakt gemeldet.
 
-### C. Frames extrahieren
+### C. Einzelbilder extrahieren
 
-> Extract one frame per second from `D:\Media\input.mp4` into
-> `D:\Media\frames`, as JPG, maximum 10 frames. Report the output folder and the
-> tool call details.
+> Extrahiere ein Bild pro Sekunde aus `D:\Media\input.mp4` nach
+> `D:\Media\frames`, als JPG, maximal 10 Bilder. Melde den Ausgabordner und die
+> Details des Toolaufrufs.
 
-**Erwartetes Ergebnis:** `extract_frames_from_video` mit `fps=1`, `format=1` (JPG),
-`total_frames=10`. Bestätigen Sie, dass der Ausgabordner nach dem Lauf existiert.
+**Erwartetes Ergebnis:** `extract_frames_from_video` mit `fps=1`, `format=1` (JPG), `total_frames=10`. Der Ausgabordner existiert nach dem Lauf.
 
 ### D. Skalieren und zusammenfügen
 
-> Scale `D:\Media\a.mp4` to width 1280 while preserving aspect ratio, then
-> concatenate the scaled output with `D:\Media\b.mp4` into
-> `D:\Media\joined.mp4`. List each tool call in order.
+> Skaliere `D:\Media\a.mp4` auf eine Breite von 1280 unter Beibehaltung des
+> Seitenverhältnisses und füge die skalierte Ausgabe anschließend mit
+> `D:\Media\b.mp4` zu `D:\Media\joined.mp4` zusammen. Liste jeden Toolaufruf der
+> Reihenfolge nach auf.
 
-**Erwartetes Ergebnis:** `scale_video` gefolgt von `concat_videos`. Wenn die
-Eingaben für einen schnellen Concat nicht kompatibel sind, sollte das Modell das
-Tool-Ergebnis/den Fehler melden, ohne zu raten.
+**Erwartetes Ergebnis:** `scale_video` gefolgt von `concat_videos`. Wenn die Eingaben für einen schnellen Concat nicht kompatibel sind, meldet das Modell das Toolergebnis oder den Fehler, ohne zu raten.
 
-### E. Sicherer Grenzfalltest
+### E. Sicherer Grensfalltest
 
-> Try to play `D:\Media\missing-file.mp4` with ffmpeg-mcp. If it fails, report
-> the error clearly and do not fabricate playback results.
+> Versuche, `D:\Media\missing-file.mp4` mit ffmpeg-mcp wiederzugeben. Wenn es
+> fehlschlägt, melde den Fehler deutlich und erfinde keine Wiedergabeergebnisse.
 
-**Erwartetes Ergebnis:** ein klarer Tool-Fehler oder ein "nicht gefunden"-Ergebnis.
-Kein erfundenes Media-Output.
+**Erwartetes Ergebnis:** Ein deutlicher Toolfehler oder eine Not-found-Meldung, ohne erfundene Mediausgabe.
 
 ---
 
 ## 7. Fehlerbehebung
 
-- **`MCP service is not accessible` / Timeout beim ersten Probeaufruf:** mit
-  `uv --directory ... run --python 3.13 ffmpeg-mcp` aufwärmen und danach nach dem
-  Start `Ctrl+C` drücken. Erhöhen Sie das Timeout auf `120000` ms.
-- **Abhängigkeits-Build schlägt bei Python 3.15+ fehl:** mit einem kompatiblen
-  Interpreter erneut ausführen, z. B. `--python 3.13`. Entfernen Sie das defekte
-  `.venv` vor dem erneuten Versuch.
-- **`ffmpeg` oder `ffplay` nicht gefunden:** installieren Sie FFmpeg und stellen Sie
-  sicher, dass beide Binaries im `PATH` liegen. Öffnen Sie CairnMark nach dem Ändern
-  des PATH erneut.
-- **Datei nicht gefunden / falsche Ausgabe:** verwenden Sie absolute Pfade in den
-  Prompts. Bestätigen Sie, dass das Modell das vorgesehene Verzeichnis durchsucht hat.
-- **`play_video` öffnet kein Fenster oder schlägt in einer Remote-/Headless-Sitzung
-  fehl:** FFplay erfordert eine lokale Sitzung mit GUI-Fähigkeit.
-- **Tool-Liste hat sich nach dem Upgrade geändert:** öffnen Sie die MCP-Einstellungen
-  und verwenden Sie **Refresh**.
-- **Firewall-Abfrage:** erlauben Sie bei Bedarf die lokale `uv.exe`/Python-Executable.
-  Der MCP-Server selbst läuft über stdio; uv benötigt ausgehenden Zugriff möglicherweise
-  nur während der Installation der Abhängigkeiten.
-
----
-
-## 8. Dateien, die zu versionieren sind, und Dateien, die lokal bleiben
-
-Versionieren Sie wiederverwendbare Integrationsdateien:
-
-- `static/tool-setup-ffmpeg-mcp.json`
-- `manual/mcp-tools-example-ffmpeg.md`
-- alle Navigations-/Index-Links, die Sie für dieses Handbuch hinzufügen
-
-Halten Sie lokale/Laufzeitdaten von Git fern, außer Sie vendoren sie bewusst:
-
-| Speicherort | Grund |
+| Problem | Ursache und Behebung |
 | --- | --- |
-| `mcp_tools/ffmpeg-mcp/` | geklonter Quellcode und lokale `.venv`-/Build-Artefakte |
-| `services/mcp.json` | rechner specificspezifische absolute Befehle und Argumente |
-| `instance/tools.db` | lokale Schalter, gecachte Tool-Definitionen und Einstellungen |
+| `MCP service is not accessible` / Timeout beim ersten Testaufruf | Behebung durch Pre-Warming mit `uv --directory ... run --python 3.13 ffmpeg-mcp`, gefolgt von `Ctrl+C` nach dem Start. Das Timeout wird auf `120000` ms erhöht. |
+| Der Aufbau der Abhängigkeiten schlägt bei Python 3.15+ fehl | Es wird ein kompatibler Interpreter verwendet, z. B. `--python 3.13`. Die defekte `.venv` wird vor dem erneuten Versuch entfernt. |
+| `ffmpeg` oder `ffplay` wurde nicht gefunden | Beide Binärdateien müssen im `PATH` liegen. CairnMark wird nach einer PATH-Änderung neu geöffnet. |
+| Datei nicht gefunden / falsche Ausgabe | Die Prompts verwenden absolute Pfade. Das Modell muss im beabsichtigten Verzeichnis gesucht haben. |
+| `play_video` öffnet kein Fenster oder schlägt in einer Remote-/Headless-Sitzung fehl | FFplay erfordert eine lokale Sitzung mit GUI-Fähigkeit. |
+| Die Toolliste hat sich nach einem Upgrade geändert | **Refresh** in den MCP-Einstellungen aktualisiert die Liste. |
+| Firewall-Abfrage | Die lokale `uv.exe`/Python-Executable wird bei Bedarf zugelassen. Der MCP-Server selbst läuft über stdio. uv benötigt nur während der Installation der Abhängigkeiten ausgehenden Zugriff. |
 
-Für das globale MCP-Verhalten kehren Sie zu **[MCP-Tool-Handhabung](./mcp-tools.md)** zurück.
+Zum globalen MCP-Verhalten siehe **[MCP-Tool-Verarbeitung](./mcp-tools.md)**.
