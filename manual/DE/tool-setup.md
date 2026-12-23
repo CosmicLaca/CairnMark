@@ -5,7 +5,7 @@
 
 | <a href="../tool-setup.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="tool-setup.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/tool-setup.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>ENG</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | 
 
 ---
 
@@ -16,7 +16,7 @@ Alle Dienste bleiben an localhost gebunden. Die Einrichtung ist auf die Einzelbe
 <a id="1-configure-local-searxng"></a>
 ## 1. Lokales SearXNG konfigurieren
 
-Es gilt die `settings.yml` des laufenden SearXNG-Prozesses. Sie kann von der Datei im geladenen Quellverzeichnis oder Installationsverzeichnis abweichen. Der Launcher oder die Umgebungsvariable `SEARXNG_SETTINGS_PATH` benennt die aktive Datei. SearXNG wird nach jeder Änderung neu gestartet.
+Es gilt die `settings.yml` des laufenden SearXNG-Prozesses. Sie kann von der Datei im geladenen Quell- oder Installationsverzeichnis abweichen. Der Launcher oder die Umgebungsvariable `SEARXNG_SETTINGS_PATH` benennt die aktive Datei. SearXNG wird nach jeder Änderung neu gestartet.
 
 Ein praktikabler lokaler Ausgangspunkt:
 
@@ -80,7 +80,7 @@ Der Platzhalter-Geheimniswert wird durch einen eindeutigen Wert ersetzt, zum Bei
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Die Engine-Liste ist ein konservativer Ausgangspunkt. Öffentliche Engines können ihr Verhalten ändern, automatisierten Traffic ablehnen, regionale Beschränkungen anwenden oder Anfragen vorübergehend aussetzen. Ein kleiner, nach dem Testen angepasster funktionierender Satz ist zuverlässiger, als jede Engine zu aktivieren.
+Die Engine-Liste ist ein konservativer Ausgangspunkt. Öffentliche Engines können ihr Verhalten ändern, automatisierten Traffic ablehnen, regionale Beschränkungen anwenden oder Anfragen vorübergehend aussetzen. Ein kleiner, nach dem Testen angepasster, funktionierender Satz ist zuverlässiger als das Aktivieren aller Engines.
 
 `safe_search: 0` bedeutet uneingeschränkt/aus, `1` moderat, `2` strikt. Das Deaktivieren des Limiters ist nur für eine private localhost-Instanz geeignet.
 
@@ -102,7 +102,7 @@ Die Suchantwort enthält eine nicht leere Liste `results`. Eine Engine in `unres
 
 Die Bildersuche von SearXNG ist eine **Bildersuche mit Textanfrage**. Das MCP-Tool empfängt eine Anfrage wie `Axel Rudi Pell concert` und liefert passende Quellseiten, Thumbnail-URLs und Direktbild-URLs. Es empfängt keine hochgeladenen Bildbytes und führt keine pixelbasierte Umkehrbild-Zuordnung durch.
 
-Die aktive `settings.yml` behält das JSON-Antwortformat und mindestens eine funktionierende Bild-Engine bei. Mit `keep_only` werden die Bild-Engine neben den erforderlichen allgemeinen Engines aufgeführt. Minimales Beispiel:
+Die aktive `settings.yml` behält das JSON-Antwortformat und mindestens eine funktionierende Bild-Engine bei. Mit `keep_only` werden die Bild-Engines neben den erforderlichen allgemeinen Engines aufgeführt. Minimales Beispiel:
 
 ```yaml
 use_default_settings:
@@ -133,7 +133,7 @@ $result.unresponsive_engines
 
 Eine funktionierende Antwort enthält eine nicht leere Liste `results`. Leere Direkstantworten und gemeldete `unresponsive_engines` werden in SearXNG behoben, bevor CairnMark getestet wird.
 
-In den **MCP settings** wird der SearXNG-Overdienst und dessen Subtool für die Bildersuche aktiviert. Eine leere Engine-Auswahl lässt den Server alle Bild-Engine seiner aktiven Konfiguration verwenden, was für den ersten Test geeignet ist. Beispielhafte Chat-Anfrage:
+In den **MCP settings** wird der SearXNG-Overdienst und dessen Subtool für die Bildersuche aktiviert. Eine leere Engine-Auswahl lässt den Server alle Bild-Engines seiner aktiven Konfiguration verwenden, was für den ersten Test geeignet ist. Beispielhafte Chat-Anfrage:
 
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
@@ -149,7 +149,7 @@ Die Umkehrbildsuche verwendet das Suchsymbol auf dem Thumbnail des hochgeladenen
 
 SearXNG teilt Mediensuchen in Kategorien auf. Video-Tools fragen normalerweise die Kategorie `videos` ab. Musik- und Radio-Tools fragen normalerweise `music` ab. Eine allgemeine Websuch-Engine liefert in keiner der beiden Medienkategorien Ergebnisse.
 
-Mit `keep_only` werden die Medien-Engine in die aktive `settings.yml` aufgenommen. Ein praktikabler Ausgangspunkt, der mit den bereits verwendeten allgemeinen und Bild-Engine kombiniert wird:
+Mit `keep_only` werden die Medien-Engines in die aktive `settings.yml` aufgenommen. Ein praktikabler Ausgangspunkt, der mit den bereits verwendeten allgemeinen und Bild-Engines kombiniert wird:
 
 ```yaml
 use_default_settings:
