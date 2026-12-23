@@ -12,7 +12,7 @@ A CairnMark a már futó helyi LanguageTool szerverhez kapcsolódik a nem hivata
 
 A LanguageTool elérhetővé tétele feltételezett a `http://127.0.0.1:8081` címen. A szerver saját telepítése és konfigurálása nem tartozik jelen útmutató hatályára.
 
-> **Helyi feldolgozási követelmény:** A beállítási űrlapban a LanguageTool API alap URL-je kifejezetten a `http://127.0.0.1:8081/v2` értékre van állítva. A wrapper alapértelmezett végpontja egy külső LanguageTool szerver. A helyi URL esetén az ellenőrzött szöveg a gépen marad, és nem szükséges API-kulcs.
+> **Helyi feldolgozási követelmény:** A beállítási űrlapon a LanguageTool API alap URL-je kifejezetten a `http://127.0.0.1:8081/v2` értékre van állítva. A wrapper alapértelmezett végpontja egy külső LanguageTool szerver. A helyi URL esetén az ellenőrzött szöveg a gépen marad, és nem szükséges API-kulcs.
 
 A LanguageTool a helyesírást, a nyelvtant, az írásjeleket és a stílust ellenőrzi. Szöveget nem fordít.
 
@@ -87,7 +87,7 @@ A **Home → MCP settings → Add new custom MCP service** művelet a következ�
 
 A nevet pontosan a megadott alakban kell beírni, mert a CairnMark ezt használja a hozzá tartozó beállítási űrlap betöltésére.
 
-A PowerShell előállítja az Args értéket, így elkerülhetőek az idézett Windows-visszaperjelek:
+A PowerShell előállítja az Args értéket, így elkerülhetők az idézett Windows-perjelek:
 
 ```powershell
 ConvertTo-Json -InputObject @($Server) -Compress
@@ -125,7 +125,7 @@ A szolgáltatás beállításának mentése után:
 3. A **Save** elmenti a beállítást.
 4. A csevegőeszköz gombon a jobb kattintás engedélyezi a globális eszközhasonlatot, ezt újabb mentés követi.
 
-A **Status check** a helyi LanguageTool szerver indítása vagy leállítása után alkalmazandó. A **Refresh** csak akkor szükséges, ha a wrapper eszközt ad hozzá, vesz el át, vagy nevez át újra.
+A **Status check** a helyi LanguageTool szerver indítása vagy leállítása után alkalmazandó. A **Refresh** csak akkor szükséges, ha a wrapper eszközt ad hozzá, vesz el, vagy nevez át újra.
 
 A wrapper jelenleg a következő eszközöket teszi elérhetővé:
 
