@@ -116,7 +116,7 @@ search:
     - json
 ```
 
-A motorok nevei és elérhetőségei a telepített SearXNG verziótól függnek. Más kiadások a `duckduckgo images` vagy `openverse` motorokat is elérhetik. Csak az érvényesek, amelyeket a futó szerver `http://127.0.0.1:8888/config` URL-je jelez. Egy motor továbbra is blokkolt, sebességkorlátozott vagy felfüggesztett lehet, így a további nevek nem guaranteeálják a további találatokat.
+A motorok nevei és elérhetőségei a telepített SearXNG verziótól függnek. Más kiadások a `duckduckgo images` vagy `openverse` motorokat is elérhetik. Csak az érvényesek, amelyeket a futó szerver `http://127.0.0.1:8888/config` URL-je jelez. Egy motor továbbra is blokkolt, sebességkorlátozott vagy felfüggesztett lehet, így a további nevek nem garantálják a további találatokat.
 
 A `settings.yml` módosítása és a SearXNG újraindítása után közvetlen képkeresési teszt:
 
@@ -134,7 +134,7 @@ A **MCP settings** ablakban a SearXNG szülőszolgáltatás és a képkereső al
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
 > 
-> <img src="../tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
+> <img src="./tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
 
 A segéd buborékban megjelenő SearXNG eszköz-hívás állapot megerősíti, hogy az eszköz lefutott. Az olyan kifejezések, mint a „szimulált találatok”, vagy eszköz-hívás nélküli példa-URL-ek azt jelentik, hogy a modell döntött amellett, hogy ne hívja meg az eszközt. Az ilyen találatok nem bizonyíték sikeres keresésre.
 
@@ -208,7 +208,7 @@ $music.results | Select-Object -First 10 title, url, engine, content
 $music.unresponsive_engines
 ```
 
-A nem üres válasz megerősíti, hogy a SearXNG média találatokat adott vissza. Egy találat URL-je továbbra is lehet weboldal, nem közvetlenül lejátszható stream vagy médiafájl. A Radio Browser az adók felfedezésére szolgál. Egy visszatett lejátszási listás oldal esetleg required crawl, vagy egy másik SearXNG alművelet, hogy egy adó közvetlen stream URL-jét lehessen lekérni.
+A nem üres válasz megerősíti, hogy a SearXNG média találatokat adott vissza. Egy találat URL-je továbbra is lehet weboldal, nem közvetlenül lejátszható stream vagy médiafájl. A Radio Browser az adók felfedezésére szolgál. Egy visszatett lejátszási listás oldal esetleg indexelést igényel, vagy egy másik SearXNG alműveletre van szükség ahhoz, hogy egy adó közvetlen stream URL-jét lehessen lekérni.
 
 A **MCP settings** ablakban:
 
@@ -216,7 +216,7 @@ A **MCP settings** ablakban:
 2. A videAKERESŐ és/vagy zeneKERESŐ alműveletek engedélyezve vannak. Az eszköznevek a csatlakoztatott MCP szolgáltatástól származnak, és viselhetik a `searxng_` előtagot.
 3. A **Search engine names** mező az első tesztben üresen marad, így a SearXNG a kért kategóriára engedélyezett összes motort használja.
 4. Sikeres teszt után néhány pontos motornevet ki lehet választani. A mező több értéket is elfogad, és listaként küldi el őket.
-5. A **Response Format** az eszközhasználathoz JSON-n marad. A SafeSearch szintet kiválasztják, a modált elmentik, és a globális eszközhasználat engedélyezve van.
+5. A **Response Format** az eszközhasználathoz JSON-n marad. A SafeSearch szintet kiválasztják, a modellt elmentik, és a globális eszközhasználat engedélyezve van.
 
 Példa videós kérésre:
 
@@ -225,7 +225,7 @@ Példa videós kérésre:
 > title, publication date, channel name, and direct YouTube watch URL. Do not
 > invent or simulate results.
 > 
-> <img src="../tools/tool-example-06.jpg" width="600px" alt="MCP tool example">
+> <img src="./tools/tool-example-06.jpg" width="600px" alt="MCP tool example">
 
 Példa zenei kérésre:
 
@@ -233,7 +233,7 @@ Példa zenei kérésre:
 > Return the track title, provider, source-page URL, and direct playable URL when the search result supplies one. 
 > Do not replace missing URLs with examples.
 > 
-> <img src="../tools/tool-example-07.jpg" width="600px" alt="MCP tool example">
+> <img src="./tools/tool-example-07.jpg" width="600px" alt="MCP tool example">
 
 Példa rádiós kérésre:
 
@@ -241,16 +241,16 @@ Példa rádiós kérésre:
 > Return station name, codec, bitrate, source page, and the direct stream URL in
 > a table whose final column is named Stream URL.
 > 
-> <img src="../tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
+> <img src="./tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
 
-A felismert közvetlen stream linkek lusta hangvezérlőkké válnak. Egy közvetlen linket egy commonly used hang kiterjesztés, vagy egy explicit címke, például a **Stream URL** azonosít. A lejátszási listák és a szokásos weboldal linkek linkként maradnak. A YouTube és Vimeo videóoldal URL-ek beágyazott lejátszókká válnak. A többi videószolgáltató külső link marad, hacsak nem adnak vissza támogatott közvetlen média URL-t.
+A felismert közvetlen stream linkek lusta hangvezérlőkké válnak. Egy közvetlen linket egy commonly használt hang kiterjesztés, vagy egy explicit címke, például a **Stream URL** azonosít. A lejátszási listák és a szokásos weboldal linkek linkként maradnak. A YouTube és Vimeo videóoldal URL-ek beágyazott lejátszókká válnak. A többi videószolgáltató külső link marad, hacsak nem adnak vissza támogatott közvetlen média URL-t.
 
 ## 5. A két CairnMark-csatlakozási típus
 
 A CairnMark egy MCP szolgáltatást két független szolgáltatókon keresztül is megjeleníthet:
 
 - A **llama.cpp** eszközöket az aktív llama.cpp szolgáltatóból fedezik fel. A llama.cpp szervernek már el kell indulnia a saját MCP konfigurációjával, például `--mcp-servers-config <path-to-mcp.json>`.
-- A **Custom** eszközöket a `services/mcp.json` fájlban declarationolják, és a CairnMark indítja el vagy veszi fel velük a kapcsolatot.
+- A **Custom** eszközöket a `services/mcp.json` fájlban deklarálják, és a CairnMark indítja el vagy veszi fel velük a kapcsolatot.
 
 A két bejegyzés egymás mellett létezhet, és külön mentett beállításaik vannak. A fő oldalon a tooltip azonosítja őket `[provider]::[service]` alakban, például `llama.cpp::searxng` és `custom::searxng`. A módosítások a használt szolgáltató bejegyzésére vonatkoznak.
 
@@ -264,13 +264,13 @@ A csevegés oldalon a tool ikon megnyitja a **MCP settings** ablakot a SearXNG s
 | Page | `1` szokásos keresésekhez. |
 | Time range | **Any time**, hacsak a kérdés nem igényel dátumtartományt. |
 | SafeSearch | `0` korlátozás nélküli/ki. |
-| Engine selection | Kezdetben üres. Az üres kiválasztás az aktív SearXNG konfiguráció által engedélyezett motorokat használja. A motorok csak azután választatók ki, hogy pontos nevük és elérhetőségük megerősítésre került. |
-| Service and subtool switches | A fő szolgáltatáskapcsoló, és csak azok az alműveletek, amelyekre a modellnek szüksége van, például a `search`. A modált elmentik. |
+| Engine selection | Kezdetben üres. Az üres kiválasztás az aktív SearXNG konfiguráció által engedélyezett motorokat használja. A motorok csak azután választhatók ki, hogy pontos nevük és elérhetőségük megerősítésre került. |
+| Service and subtool switches | A fő szolgáltatáskapcsoló, és csak azok az alműveletek, amelyekre a modellnek szüksége van, például a `search`. A modellt elmentik. |
 | Global tool use | A fő oldal tool ikonjának jobb egérgombos kattintásával engedélyezhető. Az ikon akkor is kattintható marad, amikor az eszközhasználat globálisan ki van kapcsolva. |
 
 Ha egy beállítási mező több értéket támogat, a CairnMark a kiválasztást listaként küldi el. Több motor kiválasztása nem telepíti és nem aktiválja őket a SearXNG-ben. Csak arra korlátozza a kérést, hogy a szerveren már elérhető nevek szerepeljenek.
 
-A **Status check** ismétli a végpont-ellenőrzéseket, anélkül, hogy minden MCP eszközt újfederalmain. A **Refresh** akkor alkalmazandó, ha szolgáltatásokat vagy alműveleteket adtak hozzá, távolítottak el, vagy neveztek át. A Cache-elt Custom eszköz-metaadatokat frissíti.
+A **Status check** ismétli a végpont-ellenőrzéseket, anélkül, hogy minden MCP eszközt újraterjesztene. A **Refresh** akkor alkalmazandó, ha szolgáltatásokat vagy alműveleteket adtak hozzá, távolítottak el, vagy neveztek át. A cache-elt Custom eszköz-metaadatokat frissíti.
 
 ## 7. Az eszközhasználat tesztelése a csevegésben
 
