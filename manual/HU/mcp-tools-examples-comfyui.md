@@ -8,15 +8,15 @@
 
 ---
 
-A CairnMark a `comfyui-mcp` serviceszerkezeteken keresztül kapcsolódik meglévő ComfyUI-telepítéshez. A ComfyUI, a modellek, az egyedi csomópontok (custom node) és a MCP csomag telepítése nem tartozik jelen útmutató hatályára, és a CairnMark konfigurálása előtt fejeződik be.
+A CairnMark a `comfyui-mcp` MCP-szerven keresztül kapcsolódik meglévő ComfyUI-telepítéshez. A ComfyUI, a modellek, az egyedi csomópontok (custom node) és az MCP csomag telepítése nem tartozik jelen útmutató hatályára, és a CairnMark konfigurálása előtt fejeződik be.
 
 A ComfyUI a helyi API-ját, általában a `http://127.0.0.1:8188` címen teszi elérhetővé. A CairnMark ezt a végpontot használja állapotellenőrzéshez, generáláskövetéshez és képkinyeréshez.
 
 > **Helyi hozzáférés:** A helyi ComfyUI-végpont a localhosthoz kötve marad, hacsak nem konfigurálják tudatosan a hitelesítést és a biztonságos távoli hozzáférést. A távoli végpont promptokat, munkafolyamatokat, feltöltött bemeneteket és generált médiafájlokat kap.
 
-## Alkalmazásszintű serviceszabályok
+## Alkalmazásszintű MCP-szabályok
 
-A **Home → MCP settings** menüpont a `comfyui` serviceszinteket az alábbi alkalmazásszintű értékekkel listázza:
+A **Home → MCP settings** menüpont a `comfyui` MCP-szinteket az alábbi alkalmazásszintű értékekkel listázza:
 
 | Mező | Érték |
 | --- | --- |
@@ -37,18 +37,18 @@ A ComfyUI beállítási panel a következő mezőket tartalmazza:
 
 A start és stop parancsok abszolút útvonalakat használnak. A perjes és a Windows-os fordított perjel egyaránt elfogadott.
 
-A MCP-időtúllépés és a képgenerálás várakoztatása egymástól független. A `comfyui-mcp` általában gyorsan prompt-azonosítót ad vissza, így egy 10 másodperces MCP-időtúllépés elegendő. A CairnMark ezután legfeljebb 300 másodpercet vár a beküldött ComfyUI-promptra, beolvassa annak kimenetét a ComfyUI előzményeiből, majd letölti a képet.
+Az MCP-időtúllépés és a képgenerálás várakoztatása egymástól független. A `comfyui-mcp` általában gyorsan prompt-azonosítót ad vissza, így egy 10 másodperces MCP-időtúllépés elegendő. A CairnMark ezután legfeljebb 300 másodpercet vár a beküldött ComfyUI-promptra, beolvassa annak kimenetét a ComfyUI előzményeiből, majd letölti a képet.
 
 ## Automatikus indítás és leállítás
 
 A start és stop parancsok opcionálisak. A CairnMark ellenőrzi a végpontot, ha egy engedélyezett ComfyUI-eszköz van hívva:
 
 - **Végpont online:** A ComfyUI-t külsőleg elindítottnak tekinti. A CairnMark nem futtatja a start parancsot, nem veszi birtokba a folyamatot, és később sem állítja le azt.
-- **Végpont offline, mentett start command:** A CairnMark elindítja a ComfyUI-t anélkül, hogy új terminálablakot nyitana meg. A asszisztens tevékenységcímke a **Starting ComfyUI...** feliratot mutatja. Az MCP-eszköshívás az API válaszának megjelenése után következik.
+- **Végpont offline, mentett start command:** A CairnMark elindítja a ComfyUI-t anélkül, hogy új terminálablakot nyitana meg. Az asszisztens tevékenységcímke a **Starting ComfyUI...** feliratot mutatja. Az MCP-eszköshívás az API válaszának megjelenése után következik.
 - **Élettartam:** egy kéréshez indított függőség az adott kérés összes eszköshívési körében elérhető marad. Az asszisztens válaszának vagy egy hibának bekövetkeztekor áll le. Csak azt a folyamatot állítja le, amelyet a CairnMark indított az adott kéréshez. Az már online lévő service érintetlen marad.
 - **Leállítás:** a mentett API stop command a CairnMark saját folyamatfájának befejezése előtt fut le. Üres stop mező esetén a CairnMark Ctrl+C-szerű megszakítást küld a folyamatcsoportnak, a kényszerű befejezést csak tartalék megoldásként használja.
 
-Az automatic-tool-scope gyorstervben az offline service, amelyhez start command van rendelve, kiválasztható marad, és megjeleníti az automatikus indítás állapotát. A start command nélküli offline service addig nem érhető el, amíg a végpontja el nem érihető.
+Az automatic-tool-scope gyorstervben az offline service, amelyhez start command van rendelve, kiválasztható marad, és megjeleníti az automatikus indítás állapotát. A start command nélküli offline service addig nem érhető el, amíg a végpontja el nem érhető.
 
 ## ComfyUI-al-eszközök kiválasztása
 
@@ -68,7 +68,7 @@ Ajánlott kis profilok:
 | Képből kép vagy hivatkozási bemenet | `upload_image`, `generate_image` | A bemenetet előbb feltöltik, majd a ComfyUI-fájlnév hivatkozik rá |
 | Telepített modellfájlok áttekintése | `list_local_models`, `model_metadata` | A metaadat-ellenőrzés drágább. A jelöltlista kicsi marad |
 
-A destruktív vagy adminisztratív eszközök (modell törlése, sor ürítése, újraindítás, egyedi csomópont telepítése, manifest alkalmazása) csak az adott kérésre engedélyezendők, amely szükségeli őket. A pontos argumentumokat a hívás engedélyezése előtt át kell vizsgálni.
+A destruktív vagy adminisztratív eszközök (modell törlése, sor ürítése, újraindítás, egyedi csomópont telepítése, manifest alkalmazása) csak az adott kérésre engedélyezendők, amelyek szükséglik őket. A pontos argumentumokat a hívás engedélyezése előtt át kell vizsgálni.
 
 Az **Automatic tool scope** bekapcsolása esetén a chatbevitel alatti gyors accordionban lehet kiválasztani az aktuális profilt. A piros LED a belefoglalt al-eszközt, a szürke LED a kizártat jelöli. A kiválasztás az üzenet elküldésekor mentődik el, és oldaltöltés után áll vissza. Egy LEDre kattintás önmagában nem ment.
 
@@ -83,7 +83,7 @@ SD 1.x-es teszt pontos checkpointtal:
 > scheduler, and seed 12345. Prompt: “a small stone lighthouse on a moonlit
 > coast, cinematic photograph.” Wait for completion and display the resulting image.
 > 
-> <img src="./tools/tool-comfy-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 Különböző seeddel végzett teszt:
 
@@ -93,7 +93,7 @@ Különböző seeddel végzett teszt:
 > coast at sunset, cinematic photograph.” Wait for completion and display the
 > resulting image.
 > 
-> <img src="./tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 SDXL-es teszt, ahol a helyőrzőt pontosan telepített fájlnév váltja fel:
 
@@ -103,13 +103,13 @@ SDXL-es teszt, ahol a helyőrzőt pontosan telepített fájlnév váltja fel:
 > cinematic architectural photograph.” Wait for completion and display the
 > resulting image.
 > 
-> <img src="./tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat workspace">
 
-A explicit seed ismétlődővé teszi a generálást. Ugyanaz a gráf, prompt, checkpoint és seed lehetővé teszi a ComfyUI számára, hogy újra felhasználja gyorsítótárazott csomópontjait. Ezért a `0.01 seconds` körüli terminálfutási idő sikeres gyorsítótárazott eredmény, nem pedig hiba. A megváltozott seed új futást eredményez.
+Az explicit seed ismétlődővé teszi a generálást. Ugyanaz a gráf, prompt, checkpoint és seed lehetővé teszi a ComfyUI számára, hogy újra felhasználja gyorsítótárazott csomópontjait. Ezért a `0.01 seconds` körüli terminálfutási idő sikeres gyorsítótárazott eredmény, nem pedig hiba. A megváltozott seed új futást eredményez.
 
 ## Modellek listázása a válasz elárasztása nélkül
 
-Ezekhez a promptokhoz csak az `list_local_models` szükséges, ideiglenesen engedélyezve.
+Ezekhez a promptokhoz csak a `list_local_models` szükséges, ideiglenesen engedélyezve.
 
 SDXL-jelöltek:
 
@@ -118,14 +118,14 @@ SDXL-jelöltek:
 > sorted alphabetically. Do not list LoRAs, VAEs, embeddings, or other model
 > types. Do not generate an image.
 > 
-> <img src="./tools/tool-comfy-04.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-04.jpg" width="90%" alt="CairnMark chat workspace">
 
 SD 1.x-jelöltek:
 
 > List at most 5 installed ComfyUI checkpoints that appear to use the Stable Diffusion 1.5 architecture from the Photo folder. 
 > Small ~2 GB files only. Return exact checkpoint filenames only. Do not generate anything.
 > 
-> <img src="./tools/tool-comfy-05.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-05.jpg" width="90%" alt="CairnMark chat workspace">
 
 Csoportosított jelöltek:
 
@@ -134,7 +134,7 @@ Csoportosított jelöltek:
 > filenames per group. Do not include LoRAs or other model types and do not
 > generate anything.
 > 
-> <img src="./tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat workspace">
 
 Az `list_local_models` elsősorban fájneveket és modellkategóriákat ad vissza. A fájlnévből következtetett architektúra csak valószínű besorolás. Kicsi jelöltkészlet esetén a `model_metadata` ideiglenesen engedélyezve van, és az asszisztens legfeljebb öt pontos fájnevet ellenőriz.
 
@@ -146,11 +146,11 @@ A `get_defaults` ideiglenesen engedélyezett, hogy gyakran használt checkpointo
 > width 768, height 512, 25 steps, CFG 6, Euler sampler, and normal scheduler. 
 > Show the saved values and do not generate an image.
 > 
-> <img src="./tools/tool-comfy-07.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-07.jpg" width="90%" alt="CairnMark chat workspace">
 >
 > ---
 > 
-> <img src="./tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat workspace">
 
 
 A későbbi `generate_image`-hívásban megadott explicit értékek felülírják a mentett alapértékeket.
@@ -200,4 +200,4 @@ MCP tool access is enabled. Use only the tools listed below:
 {tools}
 ```
 
-Az globális eszközkapcsolókról, a futtatási korlátozásokról és az automatikus-hatókör viselkedéséről a **[MCP tool handling](./mcp-tools.md)** leírásban olvasható.
+A globális eszközkapcsolókról, a futtatási korlátozásokról és az automatikus-hatókör viselkedéséről a **[MCP tool handling](./mcp-tools.md)** leírásban olvasható.
