@@ -125,7 +125,7 @@ Custom MCP service manually.
 | Name | `ffmpeg-mcp` |
 | Timeout (ms) | `60000` (use `120000` for first run if not pre-warmed) |
 | Command | Value printed as `$Uv` (for example `C:\Users\<you>\.local\bin\uv.exe`) |
-| Args | JSON array: `["--directory","E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\ffmpeg-mcp","run","--python","3.13","ffmpeg-mcp"]` |
+| Args | JSON array: `["--directory","[path to ClairnMark]\\mcp_tools\\ffmpeg-mcp","run","--python","3.13","ffmpeg-mcp"]` |
 
 Leave endpoint, username, and password empty.
 
@@ -137,7 +137,7 @@ Equivalent `services/mcp.json` declaration:
   "command": "C:\\Users\\Primere\\.local\\bin\\uv.exe",
   "args": [
     "--directory",
-    "E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\ffmpeg-mcp",
+    "[path to ClairnMark]\\mcp_tools\\ffmpeg-mcp",
     "run",
     "--python",
     "3.13",

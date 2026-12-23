@@ -108,7 +108,7 @@ Entsprechende Deklaration in `services/mcp.json`:
 ```json
 "mcp-os-doctor": {
   "type": "local",
-  "command": "E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\mcp-os-doctor\\McpOsDoctor.Server.exe",
+  "command": "[path to ClairnMark]\\mcp_tools\\mcp-os-doctor\\McpOsDoctor.Server.exe",
   "args": [],
   "timeout_ms": 30000
 }
@@ -204,7 +204,7 @@ Das eingecheckte Schema ist `static/tool-setup-windows-mcp-server.json`. Es ist 
 | Name | `windows-mcp-server` |
 | Timeout (ms) | `60000` |
 | Command | Als `$Uv` ausgegebener Wert (zum Beispiel `C:\Users\<you>\.local\bin\uv.exe`) |
-| Args | JSON-Array: `["--directory","E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\windows-mcp-server","run","mcp","run","main.py"]` |
+| Args | JSON-Array: `["--directory","[path to ClairnMark]\\mcp_tools\\windows-mcp-server","run","mcp","run","main.py"]` |
 
 Lassen Sie Endpunkt, Benutzername und Passwort leer.
 
@@ -216,7 +216,7 @@ Entsprechende Deklaration in `services/mcp.json`:
   "command": "C:\\Users\\Primere\\.local\\bin\\uv.exe",
   "args": [
     "--directory",
-    "E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\windows-mcp-server",
+    "[path to ClairnMark]\\mcp_tools\\windows-mcp-server",
     "run",
     "mcp",
     "run",

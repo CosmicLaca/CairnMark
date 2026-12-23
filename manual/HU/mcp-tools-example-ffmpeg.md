@@ -124,7 +124,7 @@ Nyisd meg a **Home**-t, válaszd a chat beviteli mező alatti eszköz ikont,
 | Name | `ffmpeg-mcp` |
 | Timeout (ms) | `60000` (első futáskor, ha nincs előmelegítve, `120000`) |
 | Command | Az `$Uv` által kiírt érték (például `C:\Users\<you>\.local\bin\uv.exe`) |
-| Args | JSON tömb: `["--directory","E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\ffmpeg-mcp","run","--python","3.13","ffmpeg-mcp"]` |
+| Args | JSON tömb: `["--directory","[path to ClairnMark]\\mcp_tools\\ffmpeg-mcp","run","--python","3.13","ffmpeg-mcp"]` |
 
 Hagyd üresen a végpontot, a felhasználónevet és a jelszót.
 
@@ -136,7 +136,7 @@ Ekvivalens `services/mcp.json` deklaráció:
   "command": "C:\\Users\\Primere\\.local\\bin\\uv.exe",
   "args": [
     "--directory",
-    "E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\ffmpeg-mcp",
+    "[path to ClairnMark]\\mcp_tools\\ffmpeg-mcp",
     "run",
     "--python",
     "3.13",

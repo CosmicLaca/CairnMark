@@ -98,7 +98,7 @@ Das Toolsymbol unterhalb der Chat-Eingabe auf **Home** öffnet die MCP-Einstellu
 | Name | `ffmpeg-mcp` |
 | Timeout (ms) | `60000` (`120000` für den ersten Lauf ohne Pre-Warming) |
 | Command | Der als `$Uv` ausgegebene Wert (zum Beispiel `C:\Users\<you>\.local\bin\uv.exe`) |
-| Args | JSON-Array: `["--directory","E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\ffmpeg-mcp","run","--python","3.13","ffmpeg-mcp"]` |
+| Args | JSON-Array: `["--directory","[path to ClairnMark]\\mcp_tools\\ffmpeg-mcp","run","--python","3.13","ffmpeg-mcp"]` |
 
 Endpunkt, Benutzername und Passwort bleiben leer.
 
@@ -110,7 +110,7 @@ Entsprechende Deklaration in `services/mcp.json`:
   "command": "C:\\Users\\[username]\\.local\\bin\\uv.exe",
   "args": [
     "--directory",
-    "E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\ffmpeg-mcp",
+    "[path to ClairnMark]\\mcp_tools\\ffmpeg-mcp",
     "run",
     "--python",
     "3.13",

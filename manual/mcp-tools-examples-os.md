@@ -104,7 +104,7 @@ Equivalent `services/mcp.json` declaration:
 ```json
 "mcp-os-doctor": {
   "type": "local",
-  "command": "E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\mcp-os-doctor\\McpOsDoctor.Server.exe",
+  "command": "[path to ClairnMark]\\mcp_tools\\mcp-os-doctor\\McpOsDoctor.Server.exe",
   "args": [],
   "timeout_ms": 30000
 }
@@ -208,7 +208,7 @@ The server has no setup-form fields.
 | Name | `windows-mcp-server` |
 | Timeout (ms) | `60000` |
 | Command | Value printed as `$Uv` (for example `C:\Users\<you>\.local\bin\uv.exe`) |
-| Args | JSON array: `["--directory","E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\windows-mcp-server","run","mcp","run","main.py"]` |
+| Args | JSON array: `["--directory","[path to ClairnMark]\\mcp_tools\\windows-mcp-server","run","mcp","run","main.py"]` |
 
 Endpoint, username, and password stay empty.
 
@@ -220,7 +220,7 @@ Equivalent `services/mcp.json` declaration:
   "command": "C:\\Users\\Primere\\.local\\bin\\uv.exe",
   "args": [
     "--directory",
-    "E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\windows-mcp-server",
+    "[path to ClairnMark]\\mcp_tools\\windows-mcp-server",
     "run",
     "mcp",
     "run",

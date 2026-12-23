@@ -137,7 +137,7 @@ Egyenértékű `services/mcp.json` deklaráció:
 ```json
 "mcp-os-doctor": {
   "type": "local",
-  "command": "E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\mcp-os-doctor\\McpOsDoctor.Server.exe",
+  "command": "[path to ClairnMark]\\mcp_tools\\mcp-os-doctor\\McpOsDoctor.Server.exe",
   "args": [],
   "timeout_ms": 30000
 }
@@ -259,7 +259,7 @@ mivel a kiszolgálónak nincs konfigurálható setup mezője.
 | Name | `windows-mcp-server` |
 | Timeout (ms) | `60000` |
 | Command | Az `$Uv`-ként kiírt érték (például `C:\Users\<you>\.local\bin\uv.exe`) |
-| Args | JSON tomb: `["--directory","E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\windows-mcp-server","run","mcp","run","main.py"]` |
+| Args | JSON tomb: `["--directory","[path to ClairnMark]\\mcp_tools\\windows-mcp-server","run","mcp","run","main.py"]` |
 
 Hagyja üresen az endpoint, username, és password mezőket.
 
@@ -271,7 +271,7 @@ Egyenértékű `services/mcp.json` deklaráció:
   "command": "C:\\Users\\Primere\\.local\\bin\\uv.exe",
   "args": [
     "--directory",
-    "E:\\!Works\\AI\\!Applications\\ClairnMark\\mcp_tools\\windows-mcp-server",
+    "[path to ClairnMark]\\mcp_tools\\windows-mcp-server",
     "run",
     "mcp",
     "run",
