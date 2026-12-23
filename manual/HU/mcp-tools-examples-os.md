@@ -149,7 +149,7 @@ A `services/mcp.json` megfelelő deklarációja:
 | --- | --- |
 | A szolgáltatás offline | A **Command** mező az `McpOsDoctor.Server.exe` abszolút útvonala legyen. |
 | Az event log source-ok vagy a szenzoradat hiányos | Néhány source-höz és a teljes szenzoradathoz Administrator jogok kellenek. A kiszolgálót emelt jogon futtatják (például `gsudo`-val), és a Custom command ehhez igazítva van. |
-| A `get_gpu_info` vagy a `get_directx_info` nem ad vissza semmit | A `get_gpu_info` az `nvidia-smi`-re, a `get_directx_info` a `dxdiag`-re támaszkodik. Az olyan rendszerek, ahol ezek nincsenek, hiányként jelzik be őket. |
+| A `get_gpu_info` vagy a `get_directx_info` nem ad vissza semmit | A `get_gpu_info` az `nvidia-smi`-re, a `get_directx_info` a `dxdiag`-re támaszkodik. Az olyan rendszereken, ahol ezek nincsenek, hiányként jelzik őket. |
 | A szenzoradat restart után is megmarad | A szenzor-megfigyelés state-elt a kiszolgáló futása alatt. A kiszolgáló a begyűjtött adatokat a `%TEMP%/mcp-os-doctor/` alatt tárolja. |
 | Az eszközlista megváltozott egy frissítés után | Az MCP settings-ben a **Refresh** tölti be újra. |
 
@@ -342,7 +342,7 @@ A tesztek akkor alkalmazhatók, mindkét Custom szolgáltatás engedélyezve van
 > hostname, uptime, drives and C: free space, network IPv4 addresses, GPU info,
 > and top 5 memory-consuming processes. Format it as Markdown.
 
-**Várt eredmény:** csak windows-mcp-server-eszköz-hívások, drive-, memory-, network- és process-részletekkel tartalmazó tömör jelentéssel.
+**Várt eredmény:** csak windows-mcp-server-eszköz-hívások, drive-, memory-, network- és process-részleteket tartalmazó tömör jelentéssel.
 
 <a id="e-safe-negativeedge-case-test"></a>
 ### E. Biztonságos negatív/edge-case teszt
