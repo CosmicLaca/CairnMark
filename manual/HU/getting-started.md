@@ -11,7 +11,7 @@
 ## Rendszerkövetelmények
 
 - Python 3.14
-- Git a repozitórium klónozásához
+- Git a repó klónozásához
 - Futó helyi modellkísérő (server) vagy egy hosztolt szolgáltató API-kulcsa
 - FFmpeg a `PATH`-on, videó- és audiókonverzióhoz
 
@@ -69,7 +69,7 @@ A CairnMark csak a `127.0.0.1` címen figyel. Egyfelhasználós, helyi alkalmaz�
 
 ## Első munkamenet
 
-1. A **Setup models** lapon egy szolgáltató being configured and enabled.
+1. A **Setup models** lapon egy szolgáltatót be kell állítani és engedélyezni.
 2. A **Home** lapon ki van választva egy engedélyezett modell, és elküldésre kerül egy tesztüzenet.
 3. Készül egy kis méretű benchmark JSON.
 4. A fájl előnézete a **Run benchmark** lapon tekinthető meg.

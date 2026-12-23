@@ -89,7 +89,7 @@ CairnMark lauscht nur auf `127.0.0.1`. Es handelt sich um eine lokale Einzelbenu
 | `Exported-chat/` | Importfertige Konversations-Exporte |
 | `services/mcp.json` | Private Custom-MCP-Deklarationen |
 
-Ein vollständiges Backup kopiert `instance/`, `.secret/`, `Benchmark-prompts/`, `System-prompts/`, `Exported-chat/` und `services/mcp.json` zusammen, wobei CairnMark beendet sein muss. Diese Elemente können Zugangsdaten, private Prompts, Anhänge und Modellantworten enthalten und sind nicht zur Veröffentlichung geeignet.
+Zum Erstellen eines vollständigen Backups werden `instance/`, `.secret/`, `Benchmark-prompts/`, `System-prompts/`, `Exported-chat/` und `services/mcp.json` kopiert, wobei CairnMark beendet sein muss. Diese Elemente können Zugangsdaten, private Prompts, Anhänge und Modellantworten enthalten und sind nicht zur Veröffentlichung geeignet.
 
 ---
 
