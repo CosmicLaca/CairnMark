@@ -45,7 +45,7 @@ A Home (kezdő) oldal a csevegő munkaterület. Tartalmazza a modellválasztót,
 
 ### 1.1 Első üzenet
 
-Az üzenethez engedélyezett modell szükséges. A szolgáltatókat és modelleket a **[Setup models](model-setup.md)** oldalon lehet engedélyezni. A modell a **Active model for the chat** beállításnál választható. A rendszerprompt és a generálási beállítások opcionálisak. A **Send** gomb beküldi az üzenetet.
+Az üzenethez engedélyezett modell szükséges. A szolgáltatókat és modelleket a **[Setup models](model-setup.md)** oldalon lehet engedélyezni. A modellt a **Active model for the chat** beállításnál lehet kiválasztani. A rendszerprompt és a generálási beállítások opcionálisak. A **Send** gomb beküldi az üzenetet.
 
 Minden asszisztens-buborék megjeleníti a szolgáltatót, a modellt, a válaszidőt, a tokenszámokat és a kérés törzsét (**Show API request body**). A **Use this model** újra kiválasztja a buborék modelljét, ha az továbbra is elérhető.
 
@@ -53,7 +53,7 @@ Minden asszisztens-buborék megjeleníti a szolgáltatót, a modellt, a válaszi
 
 ### 1.2 Modelllista-szűrők
 
-A választó feletti szolgáltatógombok a listát egyetlen szolgáltatóra szűkítik. A lenti ikonok sor képesség, sebesség és minőség szerint szűr. Az ikon zölddé válik, amikor a szűrő be van kapcsolva, és szürkévé, amikor ki van kapcsolva.
+A választó feletti szolgáltatógombok a listát egyetlen szolgáltatóra szűkítik. A lenti ikonok sor capability, speed és quality szerint szűrnek. Az ikon zölddé válik, amikor a szűrő be van kapcsolva, és szürkévé, amikor ki van kapcsolva.
 
 | Szűrő | Szintek | Logika |
 | --- | --- | --- |
@@ -67,9 +67,9 @@ A szolgáltató, a képesség, a sebesség, a minőség és a név szerinti kere
 
 ### 1.3 Mentett beállítás
 
-A **Save setup** elmenti a kiválasztott modellt, a rendszerpromptot, a temperature, top p, top k, min p, seed és a legutóbbi üzenetek korlátjának értékét. A további paraméterek a modellhez tartozók nincsenek benne.
+A **Save setup** elmenti a kiválasztott modellt, a rendszerpromptot, a temperature, top p, top k, min p, seed és a legutóbbi üzenetek korlátjának értékét. A modellhez tartozó további paraméterek nincsenek benne.
 
-<img src="../chat/chat-setup.jpg" width="30%" alt="Save setup gomb és a mentett űrlapértékek">
+<img src="../chat/chat-setup.jpg" width="30%" alt="Save setup gomb és a mentett \&#363;rlapértékek">
 
 ### 1.4 LoRA-adapterek (llama.cpp)
 
@@ -79,11 +79,11 @@ A modellválasztó alatti **LoRA setup** a kiválasztott llama.cpp modell LoRA-a
 
 | Művelet | Viselkedés |
 | --- | --- |
-| Open | Ellenőrzi, hogy a modell biztosít-e LoRA-adatot. LoRA-adat nélkül a modál üzenetet jelenít meg. |
+| Open | Ellenőrzi, hogy a modell biztosít-e LoRA-adatot. LoRA-adat nélkül a modál hibaüzenetet jelenít meg. |
 | Load | Alkalmazza a modell mentett LoRA-beállításait. Mentett beállítás nélkül a llama.cpp-ben jelenleg betöltött adapterek listázódnak. |
 | Reload LoRA list | Újra beolvassa az adapterlistát a llama.cpp-ből, és kicseréli a modálban szereplő listát. |
 | Adapter sora | Be/Ki kapcsoló és `scale` (lépés `0.1`). A Ki a scale-t `0`-ra állítja és letiltja a mezőt. A Be alapértelmezés szerint a `1` scale értékkel engedi engedélyezi a mezőt. |
-| Save LoRA setting | Elmenteri a kapcsolókat és a scale-értékeket modellenként. |
+| Save LoRA setting | Elmenti a kapcsolókat és a scale-értékeket modellenként. |
 
 A csevegési kérés akkor tartalmazza a LoRA-beállításokat, ha a modellnél a LoRA engedélyezve van és léteznek mentett beállítások. Az engedélyezett adapterek a mentett scale-értéküket használják, a letiltottak a `0`-t.
 
@@ -93,7 +93,7 @@ A válasz a kérés-törzs ikonja mellett LoRA-ikonot mutat, ha a használt scal
 
 A spekulatív dekódolás felgyorsítja a generálást. Egy draft-mechanizmus több tokent javasol, a fő modell pedig az elfogadottakat tartja meg. A CairnMark felismeri a konfigurált **MTP**-t (az integrált MTP-t is), a **DFlash/DFlash2**-t, az **EAGLE-3**-at, a **DSpark**-ot, a **LiLiCorr**-t és az **n-gram** spekulációt. Minden mechanizmus egyetlen képességikonhoz tartozik. Az eszköztooltip a felismert mechanizmus nevét írja ki.
 
-A helyi llama.cpp modellnél a **Set more parameters** megnyitása felderíti és elmenteri a spekulatív dekódolás támogatását. A mentett eredmény, beleértve az „unsupported” értéket is, a későbbi megnyitásoknál újra felhasználásra kerül. A llama.cpp indítási konfigurációjának megváltoztatása után a **Delete from local DB**, majd a modál újbóli megnyitása ismételi a felderítést.
+A helyi llama.cpp modellnél a **Set more parameters** megnyitása felderíti és elmenti a spekulatív dekódolás támogatását. A mentett eredmény, beleértve az „unsupported” értéket is, a későbbi megnyitásoknál újra felhasználásra kerül. A llama.cpp indítási konfigurációjának megváltoztatása után a **Delete from local DB**, majd a modál újbóli megnyitása ismételi a felderítést.
 
 <img src="../chat/model-params.jpg" width="80%" alt="Csevegővezérlők: streaming, reasoning, context és compaction beállítások">
 
@@ -107,9 +107,9 @@ A llama.cpp automatikusan fel tudja venni a fő modell mellett tárolt `mtp-*.gg
 
 ### 1.6 Kontextus és paraméterek llama.cpp presetenként
 
-Egy llama.cpp modell kontextusmérete az aktív indítási presettől (memory, GPU, cache vagy spekulatív beállítások) függ. A CairnMark a kontextust és a modellparamétereket presetenként külön ment.
+Egy llama.cpp modell kontextusmérete az aktív indítási presettől (memory, GPU, cache vagy spekulatív beállítások) függ. A CairnMark a kontextust és a modellparamétereket presetenként külön menti.
 
-A **Set more parameters** beolvassa és elmenteri a kiválasztott helyi modell aktuális kontextusméretét és paramétereit. A modellcímke az aktív presetre mentett kontextust mutatja. A preset azonosítója melletti info ikon a preset részleteit jeleníti meg.
+A **Set more parameters** beolvassa és elmenti a kiválasztott helyi modell aktuális kontextusméretét és paramétereit. A modellcímke az aktív presetre mentett kontextust mutatja. A preset azonosítója melletti info ikon a preset részleteit jeleníti meg.
 
 Különböző preset esetében a beállítás eltérőnek minősül. A kontextusmérő ekkor ismeretlen kontextust mutat, és a **Set more parameters** jelzője pirosra válik, amíg a paramétereket arra a presetre újra be nem olvassa.
 
@@ -230,7 +230,7 @@ Minden művelet az aktív fülre vonatkozik.
 
 | Művelet | Hatás |
 | --- | --- |
-| **Save chat** | Elmenter egy nevezett másolatot. A fül címe az alapértelmezett név. |
+| **Save chat** | Elment egy nevezett másolatot. A fül címe az alapértelmezett név. |
 | **Load** | A kiválasztott mentett csevegést a fülbe helyezi, és átnevezi a fület. |
 | **Replace** | Felülírja a kiválasztott mentett csevegést a fül beszélgetésével. |
 | **Delete** | Eltávolítja a kiválasztott mentett csevegést, és kitisztítja a fület. |
@@ -301,8 +301,8 @@ Minden ikon megnyitja a standard mentési párbeszédpaneljét, vagy böngésző
 ### 4.4 Válasz részletei
 
 - Egy sikertelen kérés piros hiba-buborékot ad hozzá, ugyanazokkal a részletekkel, mint egy sikeres válasz: szolgáltató, modell, rendszerprompt, kérés törzse, idő.
-- A **Show API request body** melletti eszközikon azokat a válaszokat jelöli, amelyek MCP-eszközöket használtak. Az eszköztooltip a `provider::tool` alakban fel sorolja a hívott eszközöket.
-- A spekulatív dekódolás ikonja azokat a válaszokat jelöli, amelyek támogatott draft-mechanizmust használtak. Az eszköztooltip a típusát, valamint a draftolt-token, elfogadott-token és elfogadási részleteket mutatja.
+- A **Show API request body** melletti eszközikon azokat a válaszokat jelöli, amelyek MCP-eszközöket használtak. Az eszköztípus a `provider::tool` alakban sorolja fel a hívott eszközöket.
+- A spekulatív dekódolás ikonja azokat a válaszokat jelöli, amelyek támogatott draft-mechanizmust használtak. Az eszköz a típusát, valamint a draftolt-token, elfogadott-token és elfogadási részleteket mutatja.
 
 A buborék fejlécében két vékony vonal jelenik meg:
 
@@ -315,7 +315,7 @@ Minden vonalon az eszköztooltip pontos értékeket ad. A kontextus-vonal szürk
 
 ### 4.5 Sebesség
 
-A sebesség másodpercenkénti kimeneti token. A sikertelen válaszok, a 30 kimeneti token alatti válaszok és az MCP-eszközöket használó válaszok nincs figurebe véve.
+A sebesség másodpercenkénti kimeneti token. A sikertelen válaszok, a 30 kimeneti token alatti válaszok és az MCP-eszközöket használó válaszok nincs figyelembe véve.
 
 **Modell-sebességmérő.** A modell neve mellett sebességmérő jelenik meg az asszisztens-buborékokban és a modell-legördítőmenükben.
 
@@ -352,7 +352,7 @@ Ha a modellnek a válasz nélkül 1000 kimeneti tokennél kevesebb van, a jogosu
 Minden asszisztens-válasz, kivéve a sikertelent, ötcsillagos értékeléssel rendelkezik az alsó sorban. A **Raw** és **Copy** bal oldalon, a történet-hüvelykujjak és a **#** címkéikon jobb oldalon van.
 
 - A csillagok szürkék, és hover esetén kékre válnak. Az értékek 0.5-től 5-ig 0.5 lépésekkel haladnak.
-- Egy kattintás elmenteri az értékelést. Ugyanarra az értékelésre kattintva az törlődik.
+- Egy kattintás elmenti az értékelést. Ugyanarra az értékelésre kattintva az törlődik.
 
 <img src="../chat/qualitymeters.jpg" width="50%" alt="Sebességmérő ikonok a relatív modell-sebességi szinteket mutatva">
 
@@ -539,18 +539,18 @@ Az új válaszok ezután automatikusan kapnak címkéket és embeddingeket. A me
 
 ### 7.3 Válasz-címkék
 
-Az asszisztens-válaszok **#** címkéikonja a történet-hüvelykujjak mellett jelenik meg. Az ikon a válasz címkéinek és embeddingjének állapotával változik.
+Az asszisztens-válaszok **#** címkeikonja a történet-hüvelykujjak mellett jelenik meg. Az ikon a válasz címkéinek és embeddingjének állapotával változik.
 
 - **Bal kattintás** címkéket generál a válaszhoz. Pörgető jelzi az előrehaladást.
 - **Jobb kattintás** megnyitja a **Response tags** menüpontot:
 
-| Művelet | Hatás |
-| --- | --- |
-| Címkelista | A címkék kézi szerkesztése. |
-| **Generate tags** | Az új címkéket csak előnézetként mutatja. |
-| **Save tags** | Elmenteri őket, bezárja a párbeszédpanel, és ha az embeddingek engedélyezve vannak, létrehozza az embeddinget. |
-| **Regenerate embedding** | A mentett címkékből az aktuális embedding-beállításokkal újraépíti az embeddinget. Mentett címkéket igényel. |
-| **Delete tags** | Eltávolítja a címkéket és az embeddinget. |
+| Művelet | Hatás                                                                                                         |
+| --- |---------------------------------------------------------------------------------------------------------------|
+| Címkelista | A címkék kézi szerkesztése.                                                                                   |
+| **Generate tags** | Az új címkéket csak előnézetként mutatja.                                                                     |
+| **Save tags** | Elmenti őket, bezárja a párbeszédpanelt, és ha az embeddingek engedélyezve vannak, létrehozza az embeddinget. |
+| **Regenerate embedding** | A mentett címkékből az aktuális embedding-beállításokkal újraépíti az embeddinget. Mentett címkéket igényel.  |
+| **Delete tags** | Eltávolítja a címkéket és az embeddinget.                                                                     |
 
 <img src="../chat/search-assistant-tags.jpg" width="90%" alt="Válasz-címkék párbeszédpanel címkelistával, valamint Generate tags, Regenerate embedding, Save tags és Delete tags gombokkal">
 
