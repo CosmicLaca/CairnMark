@@ -2,15 +2,15 @@
 
 ---
 
-| <a href="../mcp-tools-examples-3.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="mcp-tools-examples-3.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples-3.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="mcp-tools-examples-3.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-3.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-3.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>ENG</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 Der offizielle [Time MCP Server](https://github.com/modelcontextprotocol/servers/tree/main/src/time) ist direkt in CairnMark installiert und konfiguriert. Er gibt die aktuelle Uhrzeit in einer IANA-Zeitzone zurück und rechnet eine Zeit zwischen zwei IANA-Zeitonen um. Dafür werden weder ein API-Key noch ein externes Konto benötigt. Die beiden Tools verursachen nur geringe Prompt-Kosten.
 
-Es handelt sich um einen **Custom**-CairnMark-Dienst, der nicht zu OpenCode oder llama.cpp hinzugefügt wird. Der uv-Cache und die private `services/mcp.json` sind lokale Daten. Für einen frischen Klon des Repositorys müssen sie neu erstellt werden.
+Es handelt sich um einen **benutzerdefinierten** CairnMark-Dienst, der nicht zu OpenCode oder llama.cpp hinzugefügt wird. Der uv-Cache und die private `services/mcp.json` sind lokale Daten. Für einen frischen Klon des Repositorys müssen sie neu erstellt werden.
 
 ---
 
@@ -25,7 +25,7 @@ $ProjectRoot = (Get-Location).Path
 
 Der Dienst wird über **Add new custom MCP service** hinzugefügt, unter dem Tool-Symbol unterhalb der Chat-Eingabe auf **Home**. Nach dem Bestätigen des Dienstes:
 
-1. Der Custom-Eltern-Schalter wird aktiviert.
+1. Der benutzerdefinierte Elternschalter wird aktiviert.
 2. Der Dienst wird erweitert, und `get_current_time` und `convert_time` werden aktiviert.
 3. **Save** in den MCP-Einstellungen speichert die Einrichtung.
 4. Ein Rechtsklick auf das Tool-Symbol aktiviert die globale Tool-Nutzung, gefolgt von einem Speichern.
@@ -98,7 +98,7 @@ Der Server wird nicht in die Haupt-Virtual-Umgebung von CairnMark installiert. P
 
 ---
 
-## 4. Den Custom-Dienst hinzufügen
+## 4. Den benutzerdefinierten Dienst hinzufügen
 
 | Feld | Wert |
 | --- | --- |
@@ -123,14 +123,14 @@ Test der aktuellen Zeit:
 > their UTC offsets, whether daylight saving time is active, and list the exact
 > tools you called.
 > 
-> <img src="../tools/tool-time-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-time-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 Test der Umrechnung:
 
 > Convert 09:30 from `Europe/Budapest` to `America/New_York`. Report the source time, converted time, and time
 > difference. List the exact tool called.
 > 
-> <img src="../tools/tool-time-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-time-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 Test der lokalen Zeitzone:
 
@@ -138,7 +138,7 @@ Test der lokalen Zeitzone:
 > timezone? State the timezone name, ISO timestamp, UTC offset, and whether
 > daylight saving time is active.
 > 
-> <img src="../tools/tool-time-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="./tools/tool-time-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 Wenn **Local IANA timezone** auf `America/New_York` geändert und der Dienst gespeichert wird, gibt der Test der lokalen Zeitzone die neue Zeitzone zurück. Das **Args**-Feld in seiner Basisform bleibt unverändert.
 
@@ -152,7 +152,7 @@ Wenn **Local IANA timezone** auf `America/New_York` geändert und der Dienst ges
 | **Args must be a JSON array of strings** | Das Feld enthält eine PowerShell-Variable, einen Befehl, einen reinen Pfad oder fehlerhaftes JSON. Es wird das vollständige einzeilige Array aus Abschnitt 3 eingefügt, und jedes Element verwendet doppelte Anführungszeichen. |
 | Offline-uv-Fehler | Der Cache ist unvollständig. `--offline` wird vorübergehend entfernt, der Dienst einmal erfolgreich gestartet und das Argument wiederhergestellt. Der vorübergehende Online-**Args**-Wert beginnt mit `"--isolated"`. |
 | Zeitzonenfehler | Der Einrichtungswert ist kein gültiger IANA-Zeitzonenname. Namen wie `Europe/Budapest` sind gültig, Anzeigenamen und Abkürzungen nicht. |
-| Unerwartete Zeitdifferenz | Zeitzonenverschiebungen ändern sich mit den rules zur Sommerzeit. Es gilt das Tool-Ergebnis, nicht eine feste Differenz zwischen zwei Orten. |
+| Unerwartete Zeitdifferenz | Zeitzonenverschiebungen ändern sich mit den Regeln zur Sommerzeit. Es gilt das Tool-Ergebnis, nicht eine feste Differenz zwischen zwei Orten. |
 
 ---
 

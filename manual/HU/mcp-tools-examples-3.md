@@ -4,7 +4,7 @@
 
 | <a href="../mcp-tools-examples-3.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools-examples-3.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="mcp-tools-examples-3.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="34"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> |
 
 ---
 
@@ -28,7 +28,7 @@ A szolgáltatás a **Add new custom MCP service** ponton keresztül adható hozz
 1. A Custom szülőkapcsoló be van kapcsolva.
 2. A szolgáltatás ki van bontva, a `get_current_time` és a `convert_time` engedélyezve.
 3. A **Save** az MCP beállításokban elmenti a konfigurációt.
-4. Az eszközikon jobb egérgombos kattintása az globális eszközhasználatot kapcsol be, ezt mentés követi.
+4. Az eszközikon jobb egérgombos kattintása globális eszközhasználatot kapcsol be, ezt mentés követi.
 
 A **Command** egy abszolút futtathatófájl-útvonalat, a **Args** pedig egy érvényes JSON-tömböt kap.
 
@@ -50,7 +50,7 @@ A hiányzó uv vagy uvx a Windows Package Managerrel telepíthető:
 winget install --id=astral-sh.uv -e
 ```
 
-A telepítés után a PowerShell bezárásra és újbóli megnyitásra kerül, a repozitórium gyökere újból megnyílik, és a `$ProjectRoot` újra létrehozásra kerül. A futtató abszolút útvonala:
+A telepítés után a PowerShell bezárásra és újbóli megnyitásra kerül, a repozitórium gyökerére visszalépés történik, és a `$ProjectRoot` újra létrehozásra kerül. A futtató abszolút útvonala:
 
 ```powershell
 $Uvx = (Get-Command uvx).Source
@@ -84,7 +84,7 @@ ConvertTo-Json -InputObject @(
 ) -Compress
 ```
 
-A teljes kimeneti sort, az induló és záró szögletes zárójelekkel együtt, át kell másolni. A mező csak sztringekből álló JSON-tömböt fogad el, ezért a `$TimeArgs`, a `$TimeCache` és más PowerShell-változónevek nem érvényes bejegyzések.
+A teljes kimeneti sort, az induló és záró szögletes zárójelekkel együtt, át kell másolni. A mező csak sztringekből álló JSON-tömböt fogad el, ezért a `$TimeArgs`, a `$TimeCache` és más PowerShell-változónév nem érvényes bejegyzés.
 
 `E:\!Works\AI\!Applications\ClairnMark` helyen lévő CairnMark-telepítésnél a **Args** a következőt tartalmazza:
 
@@ -104,7 +104,7 @@ A szerver nincs a CairnMark fő virtuális környezetébe telepítve. A csomag �
 | --- | --- |
 | Name | `Time` |
 | Timeout (ms) | `30000` |
-| Command | A `$Uvx`ként kiírt érték |
+| Command | Az `$Uvx`-ként kiírt érték |
 | Args | A 3. szakaszbeli parancs által kiírt teljes egy soros JSON |
 
 Az endpoint, a felhasználónév és a jelszó üresen marad. A `--offline` argumentum miatt a normál indítások az alkalmazás-helyi cache-t használják, és kihagyják a PyPI-ellenőrzést.
@@ -148,7 +148,7 @@ Ha a **Local IANA timezone** értéke `America/New_York`-ra változik, és a szo
 
 | Probléma | Ok és javítás |
 | --- | --- |
-| `spawn ... ENOENT` | A **Command** nem az `$Uvx`ként kiírt abszolút útvonal. |
+| `spawn ... ENOENT` | A **Command** nem az `$Uvx`-ként kiírt abszolút útvonal. |
 | **Args must be a JSON array of strings** | A mező PowerShell-változót, parancsot, sima útvonalat vagy hibás JSON-t tartalmaz. A 3. szakaszbeli teljes egy soros tömböt be kell illeszteni, és minden elem dupla idézőjeleket használ. |
 | Offline uv hiba | A cache hiányos. A `--offline` argumentumot ideiglenesen el kell távolítani, a szolgáltatást egyszer sikeresen el kell indítani, majd az argumentumot vissza kell állítani. Az ideiglenes online **Args** érték `"--isolated"`-nal kezdődik. |
 | Időzóna hiba | A beállított érték nem érvényes IANA időzónanév. Az `Europe/Budapest` típusú nevek érvényesek, a megjelenítendő nevek és rövidítések nem. |
