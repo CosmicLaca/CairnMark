@@ -93,7 +93,7 @@ A complete backup copies `instance/`, `.secret/`, `Benchmark-prompts/`, `System-
 
 ---
 
-> Local llama.cpp unicersal setup: (https://github.com/CosmicLaca/local_llama) 
+> Local llama.cpp universal setup: (https://github.com/CosmicLaca/local_llama) 
 
 ---
 
