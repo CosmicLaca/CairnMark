@@ -10,14 +10,14 @@
 
 Ez az útmutató négy MCP-szolgáltatást konfigurál közvetlenül a CairnMarkban:
 
-- a tartalmilag mellékelt Python időjárási példa
-- a tartalmilag mellékelt Python részvénypélda
+- a tartalommal mellékelt Python időjárási példa
+- a tartalommal mellékelt Python részvénypélda
 - egy helyben telepített AntV Chart MCP-kiszolgáló
 - egy helyben telepített LibreOffice MCP-kiszolgáló
 
-Mind a négy **Custom** (egyedi) CairnMark-szolgáltatás. Nem szükséges hozzájuk llama.cpp MCP-konfiguráció, és a llama.cpp-n belül nem konfigurálható eszköz.
+Mind a négy **Custom** (egyedi) CairnMark-szolgáltatás. Nem szükséges hozzájuk llama.cpp MCP-konfiguráció, és a llama.cpp-n belül nem konfigurálható eszközök.
 
-Az MCP-adatbázis, a mentett kapcsolók, a hitelesítő adatok, a telepített Node-csomagok és a privát `services/mcp.json` helyi adatok. A telepítésenként a szolgáltatásokat az alkalmazáson keresztül adják hozzá, és a saját beállításaikat mentik.
+Az MCP-adatbázis, a mentett kapcsolók, a hitelesítő adatok, a telepített Node-csomagok és a privát `services/mcp.json` helyi adatok. Telepítésenként a szolgáltatásokat az alkalmazáson keresztül kell hozzáadni, és a saját beállításokat kell menteni.
 
 ---
 
@@ -30,7 +30,7 @@ Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-A fő Python-környezet már tartalmazza azt MCP Python-csomagot, amelyet a `weather_server.py` és a `stock_server.py` használ. A két pelda nem igényel külön virtuális környezetet.
+A fő Python-környezet már tartalmazza azt MCP Python-csomagot, amelyet a `weather_server.py` és a `stock_server.py` használ. A két példa nem igényel külön virtuális környezetet.
 
 A **Add new custom MCP service** (Új egyedi MCP-szolgáltatás hozzáadása) a **Home** (Kezdőlap) oldalon a csevegőbeviteli mező alatti eszközikon alatt található. A helyi stdio-szolgáltatás esetén a mezők a következők:
 
@@ -41,7 +41,7 @@ A **Add new custom MCP service** (Új egyedi MCP-szolgáltatás hozzáadása) a 
 | Command (Parancs) | Abszolút útvonal a Pythonhoz, a Node.jshez vagy egy másik futtatható fájlhoz |
 | Args (JSON array) (Argumentumok (JSON tömb)) | JSON-tömb, amely a kiszolgáló szkriptet és argumentumait tartalmazza |
 
-Az endpoint (végpont), a username (felhasználónév) és a password (jelszó) mezők alapértelmezés szerint is jelen vannak. A négy stdio-kiszolgáló nem használ endpointot és felhasználónevet, ezért az endpoint üresen marad. A részvénypelda a jelszó mezőt használja az API-kulcsához.
+Az endpoint (végpont), a username (felhasználónév) és a password (jelszó) mezők alapértelmezés szerint is jelen vannak. A négy stdio-kiszolgáló nem használ endpointot és felhasználónevet, ezért az endpoint üresen marad. A részvénypélda a jelszó mezőt használja az API-kulcsához.
 
 A **Add tool** (Eszköz hozzáadása) elindítja a parancsot, MCP-felfedezést hajt végre, és csak akkor adja hozzá a szolgáltatást, ha az elérhető. Ezután:
 
@@ -62,7 +62,7 @@ A `mcp_tools/weather_server.py` egy helyi Python stdio MCP-kiszolgáló. HTTPS-e
 
 | Eszköz | Cél |
 | --- | --- |
-| `get_current_weather` | A megadott helyhely jelenlegi időjárási viszonyai |
+| `get_current_weather` | A megadott hely jelenlegi időjárási viszonyai |
 | `get_weather_forecast` | Egy–hét napos napi előrejelzés |
 
 A jelenlegi időjáráshoz Celsius vagy Fahrenheit, valamint a `kmh`, `mph`, `ms` és `kn` szélsebesség-egységek tartoznak. Az előrejelzési kérések egytől hét napig támogatottak.
@@ -116,14 +116,14 @@ Az első kimenet a **Command** (Parancs) mezőbe kerül, a JSON-tömb az **Args*
 
 | Probléma | Ok és megoldás |
 | --- | --- |
-| Egyértelműtlen helynév | A promptban megadásra kerül az ország vagy a régió. |
+| Egyértelműtlen helynév | A promptban meg kell adni az országot vagy a régiót. |
 | `No location was found` (Nem található hely) | Az Open-Meteo geokódolása nem adott találatot. |
 | Elérhetőségi hiba | Általában internet-, DNS-, proxy- vagy tűzfal-probléma, nem MCP-konfigurációs hiba. |
 | Előrejelzési hiba | A `days` (napok) értékének 1 és 7 közé kell esnie. |
 
 ---
 
-## 3. A részvénypelda
+## 3. A részvénypélda
 
 ### Mit használ
 
@@ -133,9 +133,9 @@ A `mcp_tools/stock_server.py` egy helyi Python stdio MCP-kiszolgáló, amely az 
 | --- | --- |
 | `search_stock_symbols` | Részvény-, ETF- vagy befektetési alap-jelkódok keresése |
 | `get_stock_quote` | A legfrissebb elérhető napi záróárfolyam lekérése |
-| `get_daily_stock_prices` | Egytől 100-igdarab közeli napi OHLCV-sor lekérése |
+| `get_daily_stock_prices` | Egytől 100-ig darab közeli napi OHLCV-sor lekérése |
 
-Az ingyenes API-szint késleltetett vagy napi záró adatokat adhat vissza, és kérlelhet Corlámaindítási korlátokat. A CairnMark a szolgáltatói hibákat jelzi, és nem talál ki értékeket.
+Az ingyenes API-szint késleltetett vagy napi záró adatokat adhat vissza, és tarthat alkalmi korlátokat. A CairnMark a szolgáltatói hibákat jelzi, és nem talál ki értékeket.
 
 ### A fájlok ellenőrzése
 
@@ -181,7 +181,7 @@ A **Add tool** (Eszköz hozzáadása) hozzáadja a szolgáltatást. A szülő-sz
 > Use the Stock tool to retrieve the ten most recent daily prices for MSFT and
 > present date, open, high, low, close, and volume in a table.
 
-### A részvénypelda hibaelhárítása
+### A részvénypélda hibaelhárítása
 
 | Probléma | Ok és megoldás |
 | --- | --- |
@@ -243,7 +243,7 @@ Az endpoint, a username (felhasználónév) és a password (jelszó) üresen mar
 
 ### Diagramválaszok és letöltések
 
-A MCP-folyamat helyben fut, és a diagram eredménye külső képhelyen (URL-en) is kiszolgálható. A CairnMark ellenőrzi a válasz MIME-típusát. Amikor az URL képet ad vissza – fájlkiterjesztéssel vagy anélkül –, a asszisztens-buborék képelőnézetet, fordított képkeresési műveletet és letöltés gombot jelenít meg.
+Az MCP-folyamat helyben fut, és a diagram eredménye külső képhelyen (URL-en) is kiszolgálható. A CairnMark ellenőrzi a válasz MIME-típusát. Amikor az URL képet ad vissza – fájlkiterjesztéssel vagy anélkül –, az asszisztens-buborék képelőnézetet, fordított képkeresési műveletet és letöltés gombot jelenít meg.
 
 Amikor a távoli kiszolgáló később lejárja az URL-t vagy letiltja azt, a mentett csevegés megőrzi a hivatkozást, miközben a kép eltűnik. A fontos diagramképek letöltésre kerülnek, amíg elérhetők.
 
@@ -313,9 +313,9 @@ A Calc, Impress, Draw, konverziós, képes és dokumentumolvasó eszközök csak
 
 ### Állapotmegőrző dokumentum-munkafolyamatok
 
-Az `lo_new` vagy `lo_open` dokumentum-azonosítót ad vissza. A CairnMark az egész asszisztens-eszközciklusban életben tartja a Custom stdio MCP-folyamatot, így ugyanaz az azonosító érvényes a függelékre, táblázatra, mentésre és bezárásra. A munkamenet az asszisztens válaszát követően bezárul. Egy prompt tehát egy válasszon belül hozza létre, szerkessze, mentse és zárja be a dokumentumot.
+Az `lo_new` vagy `lo_open` dokumentum-azonosítót ad vissza. A CairnMark az egész asszisztens-eszközciklusban életben tartja a Custom stdio MCP-folyamatot, így ugyanaz az azonosító érvényes a függelékre, táblázatra, mentésre és bezárásra. A munkamenet az asszisztens válaszát követően bezárul. Egy prompt tehát egy válaszban hozza létre, szerkessze, mentse és zárja be a dokumentumot.
 
-A javasolt 15 kör és 30 összhívás hosszabb Writer-munkafolyamatot tesz lehetővé. Ha a végrehajtás a `lo_save` előtt leáll, a globális korlátok, a egymást követő hibák beállítása és az asszisztens eszköshívási naplója mutatja meg az okot.
+A javasolt 15 kör és 30 összhívás hosszabb Writer-munkafolyamatot tesz lehetővé. Ha a végrehajtás a `lo_save` előtt leáll, a globális korlátok, az egymást követő hibák beállítása és az asszisztens eszköshívási naplója mutatja meg az okot.
 
 ### Kimenet, ütközésbiztos nevek és letöltések
 
@@ -328,9 +328,9 @@ renewable-energy-outlook-2035-01.docx
 renewable-energy-outlook-2035-01-2026-11-23_16-37-53.docx
 ```
 
-A ugyanazon másodpercen belüli második ütközés egy további numerikus utótagot kap. Az eszköz eredménye a tényleges útvonalat adja vissza. A CairnMark ezt a fájlnév az asszisztens-buborékban dokumentumkártyaként, letöltési nyíllal jeleníti meg.
+Az ugyanazon másodpercen belüli második ütközés egy további numerikus utótagot kap. Az eszköz eredménye a tényleges útvonalat adja vissza. A CairnMark ezt a fájlnévvel ellátott asszisztens-buborékban dokumentumkártyaként, letöltési nyíllal jeleníti meg.
 
-A dokumentumkártyák helyreállnak, amikor egy aktív csevegés újratöltésre kerül, egy mentett beszélgetés folytatásra, vagy egy CairnMark-csevegésexport importálásra kerül, amennyiben a hivatkozott fájl létezik a `Generated-documents` mappán belül. A csevegés JSON-ja nem ágyazza be a dokumentum bájtjait. Egy beszélgetés másik telepítésre való áthelyezése esetén a `Generated-documents` mappát külön kell átmásolni.
+A dokumentumkártyák helyreállnak, amikor egy aktív csevegés újratöltésre kerül, egy mentett beszélgetés folytatásra, vagy egy CairnMark-csevegés-export importálásra kerül, amennyiben a hivatkozott fájl létezik a `Generated-documents` mappán belül. A csevegés JSON-ja nem ágyazza be a dokumentum bájtjait. Egy beszélgetés másik telepítésre való áthelyezése esetén a `Generated-documents` mappát külön kell átmásolni.
 
 ### Writer-tesztprompt
 
@@ -343,7 +343,7 @@ A dokumentumkártyák helyreállnak, amikor egy aktív csevegés újratöltésre
 > 
 > <img src="./tools/mcp-libre.jpg" width="80%" alt="A CairnMark csevegő munkaterülete">
 
-A kiszolgáló támogatja a bekezdésstílusokat és a strukturált táblázatokat. A `writer_insert_table` eszköz nem biztosít reszes cellaháttérszíneket és egyes cellák félkövér formázását. A modell jelzi a nem támogatott formázást, és nem állítja, hogy azt alkalmazta volna.
+A kiszolgáló támogatja a bekezdésstílusokat és a strukturált táblázatokat. A `writer_insert_table` eszköz nem biztosít cellaháttérszíneket és egyes cellák félkövér formázását. A modell jelzi a nem támogatott formázást, és nem állítja, hogy azt alkalmazta volna.
 
 ### A LibreOffice hibaelhárítása
 
@@ -364,6 +364,6 @@ A kiszolgáló támogatja a bekezdésstílusokat és a strukturált táblázatok
 | A **Add tool** (Eszköz hozzáadása) elutasítja a szolgáltatást | A parancs útvonala abszolút kell legyen. Az **Args** (Argumentumok) érvényes JSON-tömb kell legyen sztringekből, nem PowerShell-tömb és nem sima parancssor. A JSON-útvonalak perjeleket vagy kikapcsolt fordított perjeleket használnak. A `Test-Path` parancsok a futtatható fájlt és a kiszolgáló belépési pontját ellenőrzik. A lassú LibreOffice-induláshoz hosszabb időtúllépés szükséges. |
 | A szolgáltatás online van, de a modell nem használja | A globális eszközhasználatot, a Custom szülőkapcsolót és az egyes alműveletek kapcsolóját is engedélyezni kell. A **Refresh** (Frissítés) alkalmazandó egy másik csomagverzió telepítése vagy a kiszolgált eszközök megváltoztatása után. A tesztprompt kifejezetten megnevezi az eszközt. |
 | Nyers eszköshívás-szöveg jelenik meg az asszisztens válaszában | A modellnek megbízható eszköshívás-támogatásra van szüksége. A CairnMark a támogatott llama.cpp nyers-hívás-sablonokat helyreállítja, többek közt a több soros Writer-szöveget is. A végrehajtás ekkor is a konfigurált kör-, összhívás- vagy hibakorlátnál áll meg. |
-| Egy mentett vagy importált csevegésben nincs letöltés | A dokumentumkártyák ellenőrzött LibreOffice-mentési eredményekből épülnek újra. A hivatkozott fájlnak léteznie kell a `Generated-documents` mappában. A beszélgetés nyilvántartása nem tartalék a dokumentumnak. |
+| Egy mentett vagy importált csevegésben nincs letöltés | A dokumentumkártyák ellenőrzött LibreOffice-mentési eredményekből épülnek újra. A hivatkozott fájlnak léteznie kell a `Generated-documents` mappában. A beszélgetés nyilvántartása nem tartalmazza a dokumentumot. |
 
 A globális kapcsolóról, a végrehajtási policyról, a szolgáltatás-állapotokról és a frissítési viselkedésről lásd: **[MCP tool handling](./mcp-tools.md)** (MCP-eszközök kezelése). A SearXNG-nek saját **[local SearXNG setup guide](./tool-setup.md)** (Helyi SearXNG-beállítási útmutató) van.

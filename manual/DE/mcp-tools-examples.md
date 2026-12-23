@@ -45,7 +45,7 @@ Die Felder für Endpunkt, Benutzername und Passwort sind standardmäßig vorhand
 
 **Add tool** startet den Befehl, führt die MCP-Erkennung durch und fügt den Dienst nur hinzu, wenn er erreichbar ist. Danach:
 
-1. Der Custom-Übergeordneter Dienst wird aktiviert.
+1. Der übergeordnete Custom-Dienst wird aktiviert.
 2. Der Dienst wird erweitert und nur die erforderlichen Subtools werden aktiviert.
 3. **Save** in den MCP-Einstellungen speichert die Einrichtung.
 4. Ein Rechtsklick auf das Tool-Symbol aktiviert die globale Tool-Nutzung, gefolgt von einem Speichern der globalen Einstellungen.
@@ -319,7 +319,7 @@ Die empfohlenen 15 Runden und 30 Aufrufe insgesamt ermöglichen einen längeren 
 
 ### Ausgabe, kollisionssichere Namen und Downloads
 
-Relative Speicher Namen werden innerhalb von `Generated-documents` geschrieben. Der Launcher beschränkt den LibreOffice-Dateizugriff auf dieses Ausgabeverzeichnis.
+Relative Speicherpfade werden innerhalb von `Generated-documents` geschrieben. Der Launcher beschränkt den LibreOffice-Dateizugriff auf dieses Ausgabeverzeichnis.
 
 LibreOffice „Speichern unter“ überschreibt niemals ein vorhandenes Ziel. Das erste Speichern behält den angeforderten Namen bei. Wenn der Name bereits existiert, fügt der Server das lokale Datum und die Uhrzeit bis zur Sekunde an:
 
@@ -343,7 +343,7 @@ Dokumentkarten werden wiederhergestellt, wenn ein aktiver Chat neu geladen wird,
 > 
 > <img src="./tools/mcp-libre.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
 
-Der Server unterstützt Absatzformate und strukturierte Tabellen. Sein Tool `writer_insert_table` bietet keine detaillierte Hintergrundfarbe für einzelne Zellen und keine Fettpformatierung einzelner Zellen. Das Modell meldet nicht unterstützte Formatierungen und behauptet nicht, sie angewendet zu haben.
+Der Server unterstützt Absatzformate und strukturierte Tabellen. Sein Tool `writer_insert_table` bietet keine detaillierte Hintergrundfarbe für einzelne Zellen und keine Fettformatierung einzelner Zellen. Das Modell meldet nicht unterstützte Formatierungen und behauptet nicht, sie angewendet zu haben.
 
 ### Fehlerbehebung bei LibreOffice
 
@@ -362,7 +362,7 @@ Der Server unterstützt Absatzformate und strukturierte Tabellen. Sein Tool `wri
 | Problem | Ursache und Lösung |
 | --- | --- |
 | Der Dienst wird von **Add tool** abgelehnt | Der Befehlspfad muss absolut sein. **Args** muss ein gültiges JSON-Array aus Zeichenfolgen sein, kein PowerShell-Array und keine einfache Befehlszeile. JSON-Pfade verwenden Vorwärtsschrägstriche oder maskierte Rückwärtsschrägstriche. Die `Test-Path`-Befehle überprüfen die ausführbare Datei und den Server-Einstiegspunkt. Ein langsamer LibreOffice-Start erfordert ein längeres Timeout. |
-| Der Dienst ist online, aber das Modell verwendet ihn nicht | Globale Tool-Nutzung, der Custom-Übergeordneter-Schalter und der einzelne Subtool-Schalter müssen alle aktiviert sein. **Refresh** wird nach der Installation einer anderen Paketversion oder nach dem Ändern der bereitgestellten Tools angewendet. Der Test-Prompt benennt das Tool ausdrücklich. |
+| Der Dienst ist online, aber das Modell verwendet ihn nicht | Globale Tool-Nutzung, der übergeordnete Custom-Schalter und der einzelne Subtool-Schalter müssen alle aktiviert sein. **Refresh** wird nach der Installation einer anderen Paketversion oder nach dem Ändern der bereitgestellten Tools angewendet. Der Test-Prompt benennt das Tool ausdrücklich. |
 | Roher Tool-Aufruftext erscheint in der Assistentenantwort | Das Modell benötigt zuverlässige Unterstützung für Tool-Aufrufe. CairnMark nutzt unterstützte llama.cpp-Rohaufruf-Vorlagen, einschließlich mehrzeiliger Writer-Texte. Die Ausführung stoppt weiterhin beim konfigurierten Runden-, Gesamtaufruf- oder Fehlschlaglimit. |
 | Ein gespeicherter oder importierter Chat bietet keinen Download | Dokumentkarten werden aus verifizierten LibreOffice-Speicherergebnissen rekonstruiert. Die referenzierte Datei muss in `Generated-documents` existieren. Der Unterhaltungsdatensatz ist kein Backup des Dokuments. |
 
