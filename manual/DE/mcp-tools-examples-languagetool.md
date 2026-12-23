@@ -40,7 +40,7 @@ $Body = @{
 Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8081/v2/check" -Body $Body
 ```
 
-Der API-Test liefert eine JSON-Antwort mit einer `matches`-Sammlung. Eine Browseranfrage an `http://127.0.0.1:8081/`, die „Missing arguments“ zurückgibt, ist normal, da die Root-Adresse keine API-Operation ist.
+Der API-Test liefert eine JSON-Antwort mit einer `matches`-Auflistung. Eine Browseranfrage an `http://127.0.0.1:8081/`, die „Missing arguments“ zurückgibt, ist normal, da die Root-Adresse keine API-Operation ist.
 
 ---
 
@@ -60,7 +60,7 @@ npm audit fix
 npm run build
 ```
 
-`npm audit fix` Wendet kompatible Sicherheitsaktualisierungen für Abhängigkeiten an. `npm audit fix --force` erfordert zuerst eine Prüfung und Test der breakenden Änderungen an den Abhängigkeiten.
+`npm audit fix` wendet kompatible Sicherheitsaktualisierungen für Abhängigkeiten an. `npm audit fix --force` erfordert zuerst eine Prüfung der durchbrechenden Änderungen an den Abhängigkeiten und deren Testung.
 
 Prüfung des kompilierten stdio-Servers und von Node.js:
 
@@ -145,7 +145,7 @@ Der Wrapper stellt derzeit diese Tools bereit:
 <a id="5-test-from-chat"></a>
 ## 5. Test aus dem Chat
 
-Zunächst wird dieermittlung überprüft, ohne ein Dokument zu senden:
+Zunächst wird die Tool-Ermittlung überprüft, ohne ein Dokument zu senden:
 
 > Call `lt_list_languages`. Confirm whether `en-US`, `de-DE`, and `hu-HU` are
 > available from my local LanguageTool server.
