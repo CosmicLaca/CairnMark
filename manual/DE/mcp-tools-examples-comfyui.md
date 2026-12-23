@@ -24,7 +24,7 @@ ComfyUI stellt seine lokale API bereit, normalerweise unter `http://127.0.0.1:81
 | Type | Local MCP service |
 | Command | Der vorhandene Befehl, der `comfyui-mcp` startet, üblicherweise `npx` |
 | Args | Die vorhandenen Argumente für `comfyui-mcp`, üblicherweise `["-y","comfyui-mcp"]` |
-| Timeout (ms) | `10000` ist für ordinary MCP calls ausreichend |
+| Timeout (ms) | `10000` ist für normale MCP-Aufrufe ausreichend |
 
 Das ComfyUI-Setup-Panel enthält diese Felder:
 
@@ -52,7 +52,7 @@ Im Schnellmenü des automatischen Tool-Umfangs bleibt ein offlineer Dienst mit k
 
 ## Auswahl von ComfyUI-Subtools
 
-`comfyui-mcp` stellt viele Tools bereit. Es wird nicht empfohlen, alle davon für die ordinary Bildgenerierung zu aktivieren, da jedes aktivierte Schema Modell-Kontext verbraucht und dem Modell zusätzliche Auswahlhandlungen bietet.
+`comfyui-mcp` stellt viele Tools bereit. Es wird nicht empfohlen, alle davon für die normale Bildgenerierung zu aktivieren, da jedes aktivierte Schema Modell-Kontext verbraucht und dem Modell zusätzliche Auswahlhandlungen bietet.
 
 Empfohlene kleine Profile:
 
@@ -68,7 +68,7 @@ Empfohlene kleine Profile:
 | Image-to-image oder Referenzeingabe | `upload_image`, `generate_image` | Die Eingabe wird zuerst hochgeladen und anschließend über ihren ComfyUI-Dateinamen referenziert |
 | Installierte Modelldateien prüfen | `list_local_models`, `model_metadata` | Die Metadatenprüfung ist aufwendiger. Die Kandidatenliste bleibt klein |
 
-Destruktive oder administrativen Tools (Modellentfernung, Queue-Löschung, Neustart, Custom-Node-Installation, Manifest-Anwendung) werden nur für die Anfrage aktiviert, die sie benötigt. Die exakten Argumente werden überprüft, bevor der Aufruf zugelassen wird.
+Destruktive oder administrative Tools (Modellentfernung, Queue-Löschung, Neustart, Custom-Node-Installation, Manifest-Anwendung) werden nur für die Anfrage aktiviert, die sie benötigt. Die exakten Argumente werden überprüft, bevor der Aufruf zugelassen wird.
 
 Bei aktivierter Option **Automatic tool scope** wählt das Schnell-Akkordeon unter der Chat-Eingabe das aktuelle Profil aus. Eine rote LED kennzeichnet ein eingeschlossenes Subtool, eine graue LED ein ausgeschlossenes. Die Auswahl wird beim Senden der Nachricht gespeichert und nach einem Neuladen der Seite wiederhergestellt. Ein Klick nur auf eine LED speichert nichts.
 
@@ -169,7 +169,7 @@ Ein gespeicherter Workflow erfordert `get_workflow` und `enqueue_workflow`:
 > summarize its checkpoint and output nodes, then enqueue it once. Do not alter
 > the workflow and do not submit it more than once.
 
-Workflow-Tools dienen der Steuerung auf Node-Ebene. Für ordinary Text-to-image-Anfragen hat `generate_image` eine kleinere und zuverlässigere Aufrufsequenz.
+Workflow-Tools dienen der Steuerung auf Node-Ebene. Für normale Text-to-image-Anfragen hat `generate_image` eine kleinere und zuverlässigere Aufrufsequenz.
 
 ## Ergebnisanzeige und lokale Dateien
 
@@ -189,7 +189,7 @@ Die Assistentenblase zeigt die Vorschau mit den Steuerelementen für die größe
 | Dienst ist grau und nicht verfügbar | Es ist kein Start-Befehl gespeichert und der konfigurierte Endpunkt ist offline. ComfyUI wird manuell gestartet, oder es wird ein absoluter Pfad zum Start-Befehl gespeichert. |
 | **Starting ComfyUI...** bleibt sichtbar | ComfyUI hat innerhalb des Startfensters nicht geantwortet. Sein Terminal zeigt Start- oder Custom-Node-Fehler. Endpunkt und Port werden überprüft. |
 | Prompt wurde in 0,01 Sekunden ausgeführt | Die History wird geprüft, bevor sie als Fehler behandelt wird. Bei derselben festen Seed und demselben Workflow können alle Nodes gecacht sein, und die vorherige Ausgabe wird sofort zurückgegeben. |
-| Der Assistent reicht dieselbe Generierung wiederholt ein | Für die basic Generierung ist nur `generate_image` aktiviert, und CairnMark wird neu gestartet. |
+| Der Assistent reicht dieselbe Generierung wiederholt ein | Für die normale Generierung ist nur `generate_image` aktiviert, und CairnMark wird neu gestartet. |
 | Checkpoint nicht gefunden | Es wird der exakte relative Dateiname verwendet, den `list_local_models` meldet, einschließlich Unterordner und der Erweiterung `.safetensors`. |
 | Es wird kein Bild angezeigt | Die ComfyUI-History muss eine Bildausgabe enthalten, die abgerufen werden kann. Die Ausgabe muss PNG, JPEG, WebP oder GIF sein. |
 | Großer Tool-Kontext | Discovery-, Queue-, Workflow-, Modellverwaltungs- und Diagnose-Tools werden nach der Verwendung deaktiviert. Die Schnell-Auswahl des automatischen Umfangs enthält nur die Tools, die der nächste Prompt erfordert. |
