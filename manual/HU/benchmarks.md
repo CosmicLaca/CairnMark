@@ -8,7 +8,7 @@
 
 ---
 
-A benchmark kérdés-válaszai lokális (JSON) fájlként tárolódnak, amelyeket a felhasználó birtokol. A munkafolyamat magában foglalja egy adatlak létrehozását, böngészését és szerkesztését, futtatását modellek ellen, a rögzített válaszok kiértékelését, valamint az eredmények összehasonlítását.
+A benchmark kérdéseinek és válaszainak halmaza lokális (JSON) fájlként tárolódnak, amelyeket a felhasználó birtokol. A munkafolyamat magában foglalja egy adatlak létrehozását, böngészését és szerkesztését, futtatását modellek ellen, a rögzített válaszok kiértékelését, valamint az eredmények összehasonlítását.
 
 <img src="../benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark böngésző és előnézet">
 
@@ -31,13 +31,13 @@ A benchmark kérdés-válaszai lokális (JSON) fájlként tárolódnak, amelyeke
 
 | Téma | Szakasz |
 | --- | --- |
-| Fogalmak és válszastípusok | [1.3](#13-kulcsfogalmak) |
-| Kérdésadlak generálása | [2.1](#21-lépések) |
+| Fogalmak és választípusok | [1.3](#13-kulcsfogalmak) |
+| Kérdéshalmaz generálása | [2.1](#21-lépések) |
 | Várt válasz vagy elembeállítás módosítása | [3.3](#33-elem-szerkesztése) |
 | Fájl futtatása modellel | [4.1](#41-lépések) |
 | Modellalapú elem-ellenőrzés | [5](#5-automatikus-áttekintés-opcionális) |
 | A rögzített válaszok kiértékelése | [6.1](#61-lépések) |
-| Kiértékelési módszer válszonként | [6.2](#62-hogyan-történik-a-kiértékelés) |
+| Kiértékelési módszer válaszonként | [6.2](#62-hogyan-történik-a-kiértékelés) |
 | „Áttekintést igényel” jelölések | [6.3](#63-pontszámok-és-áttekintési-jelölések) |
 | Modellek összehasonlítása diagramokban vagy táblázatokban | [7](#7-eredmények-megjelenítése) |
 | Ismételt futtatások és kiértékelések hatása | [1.5](#15-ismételt-futtatások-és-zárolások) |
@@ -71,7 +71,7 @@ A benchmark kérdés-válaszai lokális (JSON) fájlként tárolódnak, amelyeke
 | **Hivatkozási válasz (reference answer)** | A hitelesített helyes válasz (a `response` mező). Soha nem kerül küldésre a tesztelt modellnek. |
 | **Elfogadott válaszok (accepted answers)** | Egyéb helyes megfogalmazások ugyanazra a válaszra, például `x = 10` a `10` helyett. |
 | **Választípus (answer type)** | `exact`: egy helyes érték vagy név. `numeric`: egy szám, amely megengedett eltérésen belül kerekíthető. `open`: magyarázat, amelynek sok érvényes megfogalmazása lehet. `code`: forráskód-implementáció, amelynek szintaxisa és viselkedése ellenőrzésre kerül. |
-| **Numerikus tűrés (numeric tolerance)** | Egy numerikus válasz megengedett eltérése, törtként megadva (`0.01` az 1%-ot jelenti). Üres érték means nincs tűrés. |
+| **Numerikus tűrés (numeric tolerance)** | Egy numerikus válasz megengedett eltérése, törtként megadva (`0.01` az 1%-ot jelenti). Üres érték esetén nincs tűrés. |
 | **Kulcspontok (key points)** | Rövid állítások, amelyeket egy jó `open` válasz tartalmaz. Megmutatják, hogy a válasz mennyi várható tartalmat fed le. |
 | **Pontszám (score)** | Egész szám `0`-tól `100`-ig, amelyet a kiértékelés fűz a modellválaszhoz. |
 | **Áttekintést igényel (needs review)** | Bizonytalan pontszám. Használható marad, és jelölést kap a kézi ellenőrzéshez ([6.3](#63-pontszámok-és-áttekintési-jelölések)). |
@@ -108,7 +108,7 @@ A létrehozási oldal a következő bemeneteket kéri, sorrendben:
 1. Egy meglévő kategória vagy egy új.
 2. Nehézségi szint: Easy, Normal vagy Hard.
 3. Egy engedélyezett modell.
-4. A megengedett válszastípusok, valamint hogy a részletes `open` válaszok használhatnak-e kulcspontokat.
+4. A megengedett választípusok, valamint hogy a részletes `open` válaszok használhatnak-e kulcspontokat.
 5. Egy vagy több téma, mindegyikhez kérdés-válasz párok száma.
 6. A rendszer- és felhasználói prompt. A módosítások csak a jelenlegi létrehozásra vonatkoznak.
 7. A **Benchmark setup** oldalsáv ([2.2](#22-beállítások)).
@@ -209,7 +209,7 @@ A futtatás a következő sorrendben zajlik:
 
 A beállítások feletti haladási jelzés megjeleníti az aktuális elemet. A **Abort** leállítja a futtatást.
 
-A **Create benchmark setup** (bal oldalt) a modellt és a promptot tartalmazza. A **Benchmark setup** (jobb oldalt) a csak a futtatásokra vonatkozó generálási paramétereket és opciókat tartalmazza.
+A **Create benchmark setup** (bal oldalt) a modellt és a promptot tartalmazza. A **Benchmark setup** (jobb oldalt) csak a futtatásokra vonatkozó generálási paramétereket és opciókat tartalmazza.
 
 ### 4.2 Futtatási beállítások
 
@@ -484,8 +484,8 @@ A fájlokból és modellekből származó tartalom nyers szövegként jelenik me
 | Az **Auto review** egy elemnél letiltott | Az elemnek van pontszáma, vagy zöld **Review passed** állapota. A kiértékel, vagy teljesített hivatkozási válaszok zárolva vannak egy újabb automatikus áttekintéssel szemben. |
 | A **Use LoRA** hiányzik | A kiválasztott modellnek nincs mentett LoRA beállítása. Ezeket a chatben lehet beállítani (lásd chat.md, 1.4. szakasz). |
 | A kiértékelés kihagy egy választ | Minden meglévő `score` feldolgozottnak számít, beleértve az üreset is. |
-| Egy elem kiértékeletlen marad | A válszastípus, kulcspontok és tűrés kombinációja nem támogatott ([6.2](#62-hogyan-történik-a-kiértékelés)). Az értékek a [3.3](#33-elem-szerkesztése) szakaszban szerkeszthetők. |
+| Egy elem kiértékeletlen marad | A választípus, kulcspontok és tűrés kombinációja nem támogatott ([6.2](#62-hogyan-történik-a-kiértékelés)). Az értékek a [3.3](#33-elem-szerkesztése) szakaszban szerkeszthetők. |
 | A kulcspont-kiértékelés kalibrálatlan modellt jelez | A `Qwen3-Embedding-0.6B` a kalibrált modell. A kalibráció nem osztható meg beágyazó modellek között. |
 | A kiértékelés leáll a **Abort** után | Elvárt viselkedés. A már írt pontszámok a fájlban maradnak, és a későbbi kiértékelés a többel folytatódik. |
 | Egy fájl hiányzik a **Show benchmarks** listából | Csak a kiértékelt válaszokat tartalmazó fájlok listázódnak. Előbb egy kiértékelés le kell fusson. |
-| Egy szűrőgomb szürke | A válszastípus nem fordul elő a kiválasztott fájlban. Az állapot- és módszer-gombok csak akkor jelennek meg, ha az értékeik előfordulnak a fájlban. |
+| Egy szűrőgomb szürke | A választípus nem fordul elő a kiválasztott fájlban. Az állapot- és módszer-gombok csak akkor jelennek meg, ha az értékeik előfordulnak a fájlban. |
