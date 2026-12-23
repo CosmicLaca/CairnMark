@@ -1,4 +1,4 @@
-# MinerU MCP: Installation und Testsbeispiele
+# MinerU MCP: Installation und Testbeispiele
 
 ---
 
@@ -27,7 +27,7 @@ Die MCP-Optionen machen MinerU für den Chat-Assistenten aufrufbar, sodass kein 
 
 | Option | Verarbeitungsort | Hauptvorteil | Kompatible API | Bester Einsatz | Hauptbegrenzung |
 | --- | --- | --- | --- | --- | --- |
-| `mineru-selfhosted-mcp` | Lokaler oder Remote-Server mit Self-Hosting | Vollständigster Satzung von Tools (Health, Parsing, gestaffelte Uploads, Bibliotheken, Wartung) und beste Automatisierung | Aktuelle task-basierte MinerU-APIs wie `/v1/tasks` | Wiederholte Abläufe mit privaten Dokumenten, gesteuert aus dem Chat | Mehr Tools und Konfiguration, als ein einfacher Upload erfordert |
+| `mineru-selfhosted-mcp` | Lokaler oder Remote-Server mit Self-Hosting | Vollständigster Satz an Tools (Health, Parsing, gestaffelte Uploads, Bibliotheken, Wartung) und beste Automatisierung | Aktuelle task-basierte MinerU-APIs wie `/v1/tasks` | Wiederholte Abläufe mit privaten Dokumenten, gesteuert aus dem Chat | Mehr Tools und Konfiguration, als ein einfacher Upload erfordert |
 | `mineru-mcp` | Lokale API im lokalen Modus, Cloud im Remote-Modus | Zwei-Tool-Schnittstelle mit OCR-Spracherkennung | Legacy-Lokale APIs, die `/file_parse` bereitstellen | Testen einer älteren kompatiblen MinerU-Bereitstellung | Version 1.0.0 erfordert Workarounds für Abhängigkeiten und stdio und parst nicht über MinerU 4.1.7 |
 | `mineru-open-mcp` | MinerU-Cloud | Offizieller Dienst ohne lokalen MinerU-Server, der gewartet werden muss | MinerU-Cloud-API | Schnelle Tests mit öffentlichen oder nicht vertraulichen Dateien | Dokumente verlassen die Maschine. Der Flash-Modus hat Datei- und Ausgabelimits |
 | `mineru-fastmcp-wrapper` | Der konfigurierte MinerU-Server | Kleiner, auditierbarer Code mit einem fokussierten Tool | Synchrones `/file_parse` oder `/v1/file_parse` | Eine eigene oder Legacy-API mit bekanntem Antwortformat | Erfordert Anpassung für task-basierte APIs und andere Antwortformate |
