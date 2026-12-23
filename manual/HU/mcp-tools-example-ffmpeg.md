@@ -8,11 +8,11 @@
 
 ---
 
-A [ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp) egy **Custom** (egyedi) CairnMark MCP-ként van telepítve és konfigurálva. Helyi FFmpeg-műveleteket tesz MCP-eszközökké available. Képes chat modell ezt követően a helyi médiafájlok keresésére, vizsgálatára, vágására, fűzésére, átméretezésére, fedésére, lejátszására és képkivágásaira.
+A [ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp) **Custom** (egyedi) MCP-ként van telepítve és konfigurálva a CairnMarkban. Helyi FFmpeg-műveleteket tesz MCP-eszközként elérhetővé. A chat modell ezt követően képes a helyi médiafájlok keresésére, vizsgálatára, vágására, fűzésére, átméretezésére, fedésére, lejátszására és képkivágására.
 
-A szolgáltatás csak a CairnMark-hoz van hozzáadva, nem az OpenCode-hoz vagy a llama.cpp-hez. A telepített csomag, a helyi virtuális környezet és a privát `services/mcp.json` deklaráció helyi adat. A repozitórium friss klónozása esetén ezek újrakészítése szükséges.
+A szolgáltatás csak a CairnMarkhoz van hozzáadva, nem az OpenCode-hoz vagy a llama.cpp-hez. A telepített csomag, a helyi virtuális környezet és a privát `services/mcp.json` deklaráció helyi adat. A repozitórium friss klónozása esetén ezek újrakészítése szükséges.
 
-> **Biztonság és hatókör:** az ffmpeg-mcp helyi médiafájlokat olvas és ír, valamint helyi FFmpeg/FFplay binárisokat hív meg. Csak a szükséges alműködések engedélyezendők, megbízható promptokkal. A CairnMark és a MCP-kiszolgáló nem tehető ki nem megbízható interfészekre.
+> **Biztonság és hatókör:** az ffmpeg-mcp helyi médiafájlokat olvas és ír, valamint helyi FFmpeg/FFplay binárisokat hív meg. Csak a szükséges alműködések engedélyezendők, megbízható promptokkal. A CairnMark és az MCP-kiszolgáló nem tehető ki nem megbízható interfészeknek.
 
 > **Licencjegyzet:** az ffmpeg-mcp a felső szinten MIT licenc alatt áll, ami összhangban van a CairnMark engedékeny licencű függőségre vonatkozó politikájával.
 
@@ -91,7 +91,7 @@ Az ffmpeg-mcp-nak nincs CairnMark setup-form mezője. A `PATH`-on elérhető hel
 
 ## 4. Az Custom szolgáltatás hozzáadása
 
-Az eszközikon a chat input alatt a **Home** oldalon nyitja meg a MCP beállításokat, ahol a Custom MCP szolgáltatás manuálisan adható hozzá.
+Az eszközikon a chat input alatt a **Home** oldalon nyitja meg az MCP beállításokat, ahol a Custom MCP szolgáltatás manuálisan adható hozzá.
 
 | Mező | Érték |
 | --- | --- |
@@ -120,13 +120,13 @@ Ekvivalens `services/mcp.json` deklaráció:
 }
 ```
 
-A Command és a directory a helyi abszolút utakat használja. Egy dedikált kompatibilis Python a `3.13` helyettesíthető az interpreter abszolút útjával.
+A Command és a directory a helyi abszolút utakat használja. Egy dedikált kompatibilis Python esetén a `3.13` helyettesíthető az interpreter abszolút útjával.
 
 A mentés után:
 
 1. A Custom `ffmpeg-mcp` szülőkapcsoló engedélyezve van.
 2. A szolgáltatás kibontva, és csak a szükséges alműködések engedélyezve.
-3. A **Save** a MCP beállításokban elmenti a setupot.
+3. A **Save** az MCP beállításokban elmenti a setupot.
 4. Az eszközikon jobb klikkje engedélyezi a globális eszközhasználatot, ezt mentés követi.
 5. A **Refresh** csak ffmpeg-mcp frissítése után alkalmazandó, ha az eszköznevek vagy sémák változtak.
 
@@ -203,11 +203,11 @@ A tesztek akkor alkalmazhatók, ha a szolgáltatás elérhető és a szükséges
 | Probléma | Ok és megoldás |
 | --- | --- |
 | `MCP service is not accessible` / első próbálkozás időtúllépés | Előmelegítés a `uv --directory ... run --python 3.13 ffmpeg-mcp` paranccsal, followed by `Ctrl+C` after startup, resolves it. Az időtúllépés `120000` ms-ra növelve. |
-| Dependency build fails on Python 3.15+ | Kompatibilis interpreter használata, pl. `--python 3.13`. A hibás `.venv` eltávolítra újrapróbálkozás előtt. |
+| Dependency build fails on Python 3.15+ | Kompatibilis interpreter használata, pl. `--python 3.13`. A hibás `.venv` eltávolítandó újrapróbálkozás előtt. |
 | `ffmpeg` or `ffplay` not found | Mindkét binárisnak a `PATH`-on kell lennie. A CairnMark újranyitása PATH-változtatás után. |
 | File not found / wrong output | A promptok abszolút utakat használnak. A modellnek a szándékozott könyvtárban kellett keresnie. |
 | `play_video` opens no window or fails on a remote/headless session | Az FFplay helyi, GUI-képes munkamenetet igényel. |
-| Tool list changed after an upgrade | A **Refresh** a MCP beállításokban frissíti a listát. |
-| Firewall prompt | A helyi `uv.exe`/Python executable engedélyezve, amennyiben szükséges. A MCP-kiszolgáló maga stdio felett fut. Az uv-nak csak a függőségek telepítése alatt van szüksége kimenő hozzáférésre. |
+| Tool list changed after an upgrade | A **Refresh** az MCP beállításokban frissíti a listát. |
+| Firewall prompt | A helyi `uv.exe`/Python executable engedélyezve, amennyiben szükséges. Az MCP-kiszolgáló maga stdio felett fut. Az uv-nak csak a függőségek telepítése alatt van szüksége kimenő hozzáférésre. |
 
 A globális MCP viselkedéshez ld. **[MCP tool handling](./mcp-tools.md)**.
