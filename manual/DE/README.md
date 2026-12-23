@@ -4,7 +4,7 @@
 
 | <a href="../../README.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="README.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/README.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>ENG</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -51,7 +51,7 @@ Unterstützte Provider: llama.cpp, vLLM, wichtige gehostete APIs und benutzerdef
 
 <img src="../chat/chat-main.jpg" width="50%" alt="Chat-Arbeitsbereich">
 
-Der Chat-Arbeitsbereich funktioniert mit jedem aktivierten Modell. Er bietet gespeicherte System-Prompts, Generierungssteuerungen, streamende Markdown-Antworten, Anhänge und Kontextmessung. Unterhaltungen können gespeichert, importiert und exportiert werden. Ein fehlgeschlagener Request bleibt als Diagnoseantwort mit dem vollständigen Request-Body sichtbar.
+Der Chat-Arbeitsbereich funktioniert mit jedem aktivierten Modell. Er bietet gespeicherte System-Prompts, Generierungssteuerungen, Markdown-Antworten im Streaming-Betrieb, Anhänge und Kontextmessung. Unterhaltungen können gespeichert, importiert und exportiert werden. Ein fehlgeschlagener Request bleibt als Diagnoseantwort mit dem vollständigen Request-Body sichtbar.
 
 - **Tabs:** Parallele Unterhaltungen mit individuellen Generierungseinstellungen pro Tab. **Antwort-Tabs** enthalten wiederholte Antworten auf einen Prompt von anderen Modellen oder Einstellungen.
 - **Kontext:** Manuelles Verlaufslimit oder vollständiger Verlauf, manuelle und automatische Komprimierung (rückgängig machbar), Kontextmessung und 👍/👎-Verlaufskontrolle pro Antwort. Optionale **Weights** priorisieren den aktuellen Request und neueren Kontext gegenüber älteren Runden.
@@ -70,7 +70,7 @@ Der Chat-Arbeitsbereich funktioniert mit jedem aktivierten Modell. Er bietet ges
 
 ### Interface-Vorlagen
 
-Der **Template**-Selektor in der Nähe des unteren Bereichs der linken Seitenleiste ändert das Interface sofort. Die Auswahl wird für spätere Seiten und Browser-Sitzungen gespeichert.
+Der **Template**-Selektor in der Nähe des unteren Bereichs der linken Seitenleiste ändert das Interface sofort. Die Auswahl wird für spätere Seitenladungen und Browser-Sitzungen gespeichert.
 
 - **Default:** Das ursprüngliche CairnMark-Design.
 - **Minimalist:** Ein zurückhaltender, kontrastreicher Arbeitsbereich.
