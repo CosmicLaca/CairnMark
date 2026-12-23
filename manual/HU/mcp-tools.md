@@ -3,9 +3,9 @@
 
 ---
 
-| <a href="mcp-tools.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <a href="../mcp-tools.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="mcp-tools.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="34"></a> |
+|:-----------------------------------------------------------------------------------------------------------------------------:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+|                                                        <sub>ENG</sub>                                                         | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <ins>**HUN**</ins> |
 
 ---
 
@@ -15,7 +15,7 @@ Az engedélyezett MCP-eszközök kompatibilis chat-modellek számára elérhető
 
 | Főeszköz-beállítások                                                                   | Eszközbeállítások                                                                   | Végpontbeállítás                                                                      |
 |----------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| <img src="./tools/tool-setting-01.jpg" height="300px" alt="MCP-eszköz beállítása"> | <img src="./tools/tool-setting-02.jpg" height="300px" alt="MCP-eszköz beállítása"> | <img src="./tools/tool-setting-03.jpg" height="300px" alt="MCP-eszköz beállítása"> |
+| <img src="../tools/tool-setting-01.jpg" height="300px" alt="MCP-eszköz beállítása"> | <img src="../tools/tool-setting-02.jpg" height="300px" alt="MCP-eszköz beállítása"> | <img src="../tools/tool-setting-03.jpg" height="300px" alt="MCP-eszköz beállítása"> |
 
 ---
 
@@ -43,7 +43,7 @@ A Kezdőlap eszköz gombja megnyitja az **MCP settings** (MCP-beállításokat).
 5. A **Save** elmenti a beállítást.
 6. Az eszköz gombra jobb kattintással bekapcsolható a globális eszközhasználat, ezt újabb mentés követi.
 
-<img src="./tools/first-mcp.jpg" height="400px" alt="MCP-eszköz beállítása">
+<img src="../tools/first-mcp.jpg" height="400px" alt="MCP-eszköz beállítása">
 
 Az OpenCode-import csak az első beállításkor van felkínálva, és soha nem fut automatikusan. A privát kapcsolási deklarációk a `services/mcp.json` fájlban maradnak.
 
@@ -66,7 +66,7 @@ A jelszómezők titkosítva tárolódnak. Az értékeket csak service-hívásokh
 - A **Refresh** újra felfedezi a Custom alműveleteket, és kicseréli az adott service gyorsítótárazott definícióit.
 - A **Cancel** mentés nélkül zárja be a modult, és elveti a szerkesztett mezőket.
 
-<img src="./tools/tool-setup.jpg" height="400px" alt="MCP-eszköz globális beállítása">
+<img src="../tools/tool-setup.jpg" height="400px" alt="MCP-eszköz globális beállítása">
 
 A **Status check** elérhetőségi problémák esetén szolgál. A **Refresh** akkor alkalmazzuk, ha a service hozzáad, eltávolít vagy átnevez eszközöket.
 
@@ -91,7 +91,7 @@ A chatbeviteli mező alatti ikonra jobb kattintással megnyílik a **Tool status
 | Capture webpage preview (Weboldal-előnép rögzítése) | On | Egyszerű, nyilvános oldalhivatkozásokhoz hover képernyőkép-készítést a asszisztens-válaszokban |
 | Webpage preview timeout (Weboldal-előnép idejétúllépése) | 2 másodperc | Korlátozza az egyes oldalrögzítéseket; tartomány 1–30 másodperc |
 
-<img src="./tools/tool-global.jpg" height="550px" alt="MCP-eszköz globális beállítása">
+<img src="../tools/tool-global.jpg" height="550px" alt="MCP-eszköz globális beállítása">
 
 A globális kapcsoló a service- és alművelet-kiválasztásokat változatlanul hagyja. Az Off felfüggeszti őket. Az On visszaállítja a korábban kiválasztott halmazt.
 
@@ -106,7 +106,7 @@ Az a service, amelynek négynél több alművelete van, az első legördítősor
 
 A gyors hatókör a **MCP settings** (MCP-beállítások) tetején működő kérésengedélyezési listaként funkcionál:
 
-<img src="./tools/tool-autoscope.jpg" width="95%" alt="MCP-eszköz globális beállítása">
+<img src="../tools/tool-autoscope.jpg" width="95%" alt="MCP-eszköz globális beállítása">
 
 - Soha nem kapcsol be olyan service-t vagy alműveletet, amely az MCP settingsben tiltott.
 - A főservice automatikusan szürkére válik, ha minden alművelete ki van kapcsolva.
@@ -125,7 +125,7 @@ Available tools:
 
 Ez az irányítás a kimenő rendszerprompthoz fűződik, és csak azok az eszközök válnak elérhetővé, amelyeknek a `Service: tool` nevei szerepelnek a generált listában. A felhasználói prompt megfogalmazása nincs hatással az eszközök kiválasztására. A modellnek látható sémák és a rendszerirányítás így megegyezik a harmonikával.
 
-<img src="./tools/auto-scope.jpg" width="95%" alt="MCP-eszköz globális beállítása">
+<img src="../tools/auto-scope.jpg" width="95%" alt="MCP-eszköz globális beállítása">
 
 Ha az **Automatic tool scope** ki van kapcsolva, a harmonika rejtve marad, és a teljes engedélyezett eszközhalmaz aktív marad. Ekkor a `{tools}` a minősített azonosítókat tartja meg, például a `custom::Time::get_current_time` formában.
 
@@ -170,11 +170,11 @@ A helyi SearXNG-telepítést, a motor konfigurációját, a közvetlen API-ellen
 
 | Rádióállomás keresése (lejátszó az eredménnyel)                           | Valós idejű információ keresése                                         |
 |-----------------------------------------------------------------------------|-----------------------------------------------------------------------------|
-| <img src="./tools/tool-example-01.jpg" height="400px" alt="MCP-eszköz példa"> | <img src="./tools/tool-example-02.jpg" height="400px" alt="MCP-eszköz példa"> |
+| <img src="../tools/tool-example-01.jpg" height="400px" alt="MCP-eszköz példa"> | <img src="../tools/tool-example-02.jpg" height="400px" alt="MCP-eszköz példa"> |
 
 | Tartalom olvasása helyről és a webről                                    | Összefoglalás webkeresés alapján                                         |
 |-----------------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| <img src="./tools/tool-example-03.jpg" height="400px" alt="MCP-eszköz példa"> | <img src="./tools/tool-example-04.jpg" height="400px" alt="MCP-eszköz példa"> |
+| <img src="../tools/tool-example-03.jpg" height="400px" alt="MCP-eszköz példa"> | <img src="../tools/tool-example-04.jpg" height="400px" alt="MCP-eszköz példa"> |
 
 <a id="troubleshooting"></a>
 ## Hibaelhárítás
