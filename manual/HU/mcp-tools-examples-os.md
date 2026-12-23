@@ -1,4 +1,4 @@
-# Egyedi MCP eszköz példák: Windows OS diagnosztika
+# Egyedi MCP-eszközök példái: Windows OS diagnosztika
 
 ---
 
@@ -8,93 +8,70 @@
 
 ---
 
-Ez az útmutató két csak olvasható Windows diagnosztikai MCP
-kiszolgálót telepít és konfigurál közvetlenül a CairnMarkban:
+Két csak olvasható Windows-diagnosztikai MCP-kiszolgáló van telepítve és konfigurálva közvetlenül a CairnMark-ban:
 
-- **mcp-os-doctor** a Windows eszonaplókhoz, szolgáltatásokhoz, folyamatokhoz,
-  boot historyhoz, GPU/DirectX információkhoz, és opcionális hardver sensor
-  figyeléshez; valamint
-- **windows-mcp-server** a rendszerre, uptime-ra, meghajtókra, memóriára, CPU-ra,
-  GPU-ra, hálózatra és top process információkra.
+- **mcp-os-doctor:** Windows-eseménynaplók, services, processes, boot history, GPU/DirectX-információk, és opcionális hardverszenzor-megfigyelés
+- **windows-mcp-server:** rendszer-, uptime-, drive-, memory-, CPU-, GPU-, network- és top-process-információk
 
-Mindkettő **Custom** CairnMark service. Az utasítások nem adják hozzá őket az
-OpenCode-hoz vagy a llama.cpp-hez. A telepítési sémáik a repóhoz vannak
-hozzáadva, de a telepített fájlok, a privát `services/mcp.json`
-deklarációk, és az `instance/tools.db` rekordok helyi adatok, és újrakészítésre
-vannak utalva egy friss klónozás után.
+Mindkettő **Custom** CairnMark-szolgáltatás, és nincs hozzáadva az OpenCode-hoz vagy a llama.cpp-höz. A telepített fájlok és a privát `services/mcp.json` deklarációk helyi adatok. A repó friss klónjánál ezeket újra kell hozni.
 
-> **Biztonság és hatókör:** mindkét eszköz helyi, csak olvasható
-> diagnosztikára való. Ne tegye ki a CairnMarkot vagy ezeket az MCP
-> kiszolgálókat nem megbízható interfészekre. Tekintse át minden eszköz
-> forráskódját és licencét, mielőtt engedélyezi azt.
+> **Biztonság és hatókör:** Mindkét eszköz helyi, csak olvasható diagnosztikára való. A CairnMark-ot és az MCP-kiszolgálókat nem szabad nem megbízható interfészekhez exponálni. Az egyes eszközök forrását és licencét ellenőrzik, mielőtt engedélyezik őket.
 
-> **Licencjegyzet:** mindkét upstream projekt jelenleg GPL-3.0 licenc
-> fájlt tartalmaz. A CairnMark a megengedőbb függőségeket részesíti
-> előnyben; győződjön meg róla, hogy a GPL-3.0 licenc
-> elfogadható az Ön használatához, mielőtt megtartja ezeket az eszközöket a
-> helyi telepítésében. A `windows-mcp-server` MIT footer szöveget is
-> tartalmaz a README-jében, de a `LICENSE.md` GPL-3.0; kezelje GPL-3.0-ként,
-> hacsak az upstream szerző másképp nem pontosítja.
+> **Licencjegyzet:** Mindkét upstream projekt jelenleg GPL-3.0 licencfájlt tartalmaz. A CairnMark a megengedőbb függőségeket részesíti előnyben, ezért a GPL-3.0 licencet a tervezett használatra elfogadhatónak kell erősíteni, mielőtt az eszközök a helyi telepítésben maradnak. A `windows-mcp-server` README-jében MIT lábrész-szöveg is szerepel, de a `LICENSE.md` fájl GPL-3.0. A projektet GPL-3.0-ként kezelik, hacsak az upstream szerző mást nem pontosít.
 
 ---
 
-## 1. Készítse elő a CairnMarkot
+<a id="1-prepare-cairnmark"></a>
+## 1. A CairnMark előkészítése
 
-Először fejezze be a normális CairnMark telepítést. Nyisson meg PowerShell-t a
-repó gyökerében, és jegyezze fel az abszolút projekt utat:
+Először a szokásos CairnMark-telepítés történik. A PowerShell a repó gyökerében nyílik, és a projekt abszolút útvonala megmarad:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Nyissa meg a **Home**-t, válassza a chat input alatti tool ikont, és használja
-a **Add new custom MCP service** opciót (vagy a használt egyenértékű manuális
-beállítást). Miután egy service el van fogadva:
+Minden szolgáltatást a **Add new custom MCP service** ponton adnak hozzá, az eszközikon alatt a chat input alatt a **Home** lapon, vagy a megfelelő manuális beállítással. Miután egy szolgáltatást elfogadnak:
 
-1. engedélyezze a Custom parent switch-et;
-2. bontsa ki, és engedélyezze a szükséges subtool-okat;
-3. válassza a **Save**-t az MCP settings-ben;
-4. jobb klikk a tool ikonnál, engedélyezze a global tool use-ot, és mentse; és
-5. csak egy olyan verzió telepítése után használja a **Refresh**-et, amely
-   megváltoztatja a tool listát.
+1. A Custom parent switch engedélyezve van.
+2. A szolgáltatás ki van bontva, és a szükséges subtools engedélyezve vannak.
+3. A **Save** az MCP settings-ben elmenti a beállítást.
+4. Az eszközikonra jobb kattintással engedélyezhető a globális eszközhasználat, ezt mentés követi.
+5. A **Refresh** csak egy olyan verzió telepítése után alkalmazandó, amely megváltoztatja az eszközlistát.
 
-Használjon abszolút executable/script utakat és egy érvényes JSON tombot a
-**Args** mezőben.
+A futtatható fájlok és script-ek útvonalai abszolútak, az **Args** pedig érvényes JSON tömb.
 
 ---
 
+<a id="2-mcp-os-doctor"></a>
 ## 2. mcp-os-doctor
 
+<a id="features-and-source"></a>
 ### Funkciók és forrás
 
-[mcp-os-doctor](https://github.com/brenordv/mcp-os-doctor) egy csak olvasható
-.NET MCP kiszolgáló Windows diagnosztikához. Az alábbi eszközöket teszi
-elérhetővé:
+A [mcp-os-doctor](https://github.com/brenordv/mcp-os-doctor) egy csak olvasható .NET MCP-kiszolgáló Windows-diagnosztikához. A következő eszközöket bocsátja available:
 
 | Eszköz | Cél |
 | --- | --- |
-| `get_capabilities` | Jelenti az elérhető eszközöket, platformot, elevation state-et, és parameter hint-eket |
-| `query_system_log` | Keres a Windows Event Log bejegyzésekben idő, severity, source, és kulcsszavak alapján |
-| `list_log_sources` | Kilistázza az elérhető event log source-okat |
-| `get_service_status` | Lekérdezi a Windows service-eket név, minta, vagy state alapján |
-| `list_top_processes` | Kilistázza a top process-eket CPU vagy memória használat szerint |
-| `get_system_info` | Visszaad hardver és OS snapshot információt |
-| `get_boot_history` | Jelenti a boot, shutdown, crash, és sleep/wake eseményeket |
-| `get_gpu_info` | Jelenti az NVIDIA GPU infót `nvidia-smi`-n keresztül, ha elérhető |
-| `get_directx_info` | Jelenti a DirectX/display/sound infót `dxdiag`-on keresztül, ha elérhető |
-| `start_sensor_monitoring` | Elindítja a háttérbeli hardver sensor polling-ot |
-| `stop_sensor_monitoring` | Leállítja a sensor monitoring-ot; a begyűjtött adat elérhető marad |
-| `get_sensor_data` | Lekéri a begyűjtött sensor statisztikákat |
+| `get_capabilities` | Az available eszközöket, platformot, elevation state-öt és paraméter-hinteket adja meg |
+| `query_system_log` | Windows Event Log bejegyzéseket keres idő, severity, source és kulcsszavak alapján |
+| `list_log_sources` | Felsorolja az available event log source-okat |
+| `list_top_processes` | A top process-eket sorolja fel CPU- vagy memory-használat szerint |
+| `get_service_status` | Windows services-t keres név, minta vagy state alapján |
+| `get_system_info` | Hardware és OS snapshot-információt ad vissza |
+| `get_boot_history` | Boot, shutdown, crash, valamint sleep/wake eseményeket ad meg |
+| `get_gpu_info` | NVIDIA GPU info-t ad meg `nvidia-smi` segítségével, ha available |
+| `get_directx_info` | DirectX/display/sound info-t ad meg `dxdiag` segítségével, ha available |
+| `start_sensor_monitoring` | Elindítja a háttérben futó hardverszenzor-pollingot |
+| `stop_sensor_monitoring` | Leállítja a szenzor-megfigyelést. A begyűjtött adatok available-ek maradnak |
+| `get_sensor_data` | Lekéri a begyűjtött szenzorstatisztikákat |
 
-Opcionális függőségek: `nvidia-smi` a GPU részletekhez, `dxdiag` a DirectX
-részletekhez, és Administrator jogok a teljes sensor/event-log lefedettséghez.
-A kiszolgáló csak Windows-on fut, és stdio felett működik.
+Opcionális függőségek: `nvidia-smi` a GPU részletekhez, `dxdiag` a DirectX részletekhez, valamint Administrator jogok a teljes szenzor- és event-log lefedettséghez. A kiszolgáló csak Windows-on fut, és stdio felett működik.
 
+<a id="install-the-release-binary"></a>
 ### A release bináris telepítése
 
-Töltse le a hivatalos Windows x64 release-t, és csomagolja ki az app-on belüli
-MCP mappába:
+A hivatalos Windows x64 release-öt letöltik és kicsomagolják az app-on belüli MCP mappába:
 
 ```powershell
 $OsDoctorRoot = Join-Path $ProjectRoot "mcp_tools\mcp-os-doctor"
@@ -113,15 +90,10 @@ $OsDoctorCommand
 Test-Path $OsDoctorCommand
 ```
 
-Az utolsó ellenőrzésnek `True`-t kell visszaadnia. A prebuilt self-contained
-release-hez nincs szükség .NET SDK-ra.
+Az utolsó ellenőrzés `True` értéket ad vissza. A prebuilt, self-contained release nem igényel .NET SDK-t. A kiszolgálónak nincs setup-form mezője.
 
-### Setup séma
-
-A hozzáadott séma a `static/tool-setup-mcp-os-doctor.json`. Üres (`{}`),
-mivel a kiszolgálónak nincs konfigurálható setup mezője.
-
-### Adja hozzá a Custom service-t
+<a id="add-the-custom-service"></a>
+### A Custom szolgáltatás hozzáadása
 
 | Mező | Érték |
 | --- | --- |
@@ -130,9 +102,9 @@ mivel a kiszolgálónak nincs konfigurálható setup mezője.
 | Command | Az `$OsDoctorCommand`-ként kiírt érték |
 | Args | `[]` |
 
-Hagyja üresen az endpoint, username, és password mezőket.
+Az Endpoint, username és password üresen marad.
 
-Egyenértékű `services/mcp.json` deklaráció:
+A `services/mcp.json` megfelelő deklarációja:
 
 ```json
 "mcp-os-doctor": {
@@ -143,7 +115,8 @@ Egyenértékű `services/mcp.json` deklaráció:
 }
 ```
 
-### mcp-os-doctor teszt promptok
+<a id="mcp-os-doctor-test-prompts"></a>
+### mcp-os-doctor tesztpromptok
 
 > What diagnostic capabilities does the OS doctor MCP have available right now?
 > Call `get_capabilities` and summarize the platform, elevation status, and the
@@ -169,54 +142,48 @@ Egyenértékű `services/mcp.json` deklaráció:
 > 
 > <img src="../tools/tool-osdoctor-02.jpg" width="90%" alt="Os Doctor MCP">
 
+<a id="mcp-os-doctor-troubleshooting"></a>
 ### mcp-os-doctor hibaelhárítás
 
-- Ha a service offline, ellenőrizze, hogy a **Command** az
-  `McpOsDoctor.Server.exe` abszolút útjára mutat-e.
-- Egyes event log source-okhoz és teljes sensor adatokhoz Administrator
-  jogok kellenek. Szükség esetén futtassa a kiszolgálót emelt
-  jogkörben (például `gsudo`-on keresztül), és frissítse a Custom command-t
-  ennek megfelelően.
-- A `get_gpu_info` a `nvidia-smi`-től függ; a `get_directx_info` a
-  `dxdiag`-től függ. A hiányzó eszközök elvártak azokon a rendszereken,
-  amelyek nem tartalmazzák ezeket a komponenseket.
-- A sensor monitoring state-ful a kiszolgáló futása alatt; a begyűjtött
-  adatokat a kiszolgáló a `%TEMP%/mcp-os-doctor/` alatt tárolja.
-- Ha a tool lista megváltozik a frissítés után, használja a **Refresh**-et az
-  MCP settings-ben.
+| Probléma | Ok és javítás |
+| --- | --- |
+| A szolgáltatás offline | A **Command** mező az `McpOsDoctor.Server.exe` abszolút útvonala legyen. |
+| Az event log source-ok vagy a szenzoradat hiányos | Néhány source-höz és a teljes szenzoradathoz Administrator jogok kellenek. A kiszolgálót emelt jogon futtatják (például `gsudo`-val), és a Custom command ehhez igazítva van. |
+| A `get_gpu_info` vagy a `get_directx_info` nem ad vissza semmit | A `get_gpu_info` az `nvidia-smi`-re, a `get_directx_info` a `dxdiag`-re támaszkodik. Az olyan rendszerek, ahol ezek nincsenek, hiányként jelzik be őket. |
+| A szenzoradat restart után is megmarad | A szenzor-megfigyelés state-elt a kiszolgáló futása alatt. A kiszolgáló a begyűjtött adatokat a `%TEMP%/mcp-os-doctor/` alatt tárolja. |
+| Az eszközlista megváltozott egy frissítés után | Az MCP settings-ben a **Refresh** tölti be újra. |
 
 ---
 
+<a id="3-windows-mcp-server"></a>
 ## 3. windows-mcp-server
 
+<a id="features-and-source-1"></a>
 ### Funkciók és forrás
 
-[windows-mcp-server](https://github.com/carlosedp/windows-mcp-server) egy
-kis Python MCP kiszolgáló, amely Windows rendszerinformációs eszközöket tesz
-elérhetővé:
+A [windows-mcp-server](https://github.com/carlosedp/windows-mcp-server) egy kis Python MCP-kiszolgáló, amely Windows rendszerinformációs eszközöket bocsát available:
 
 | Eszköz | Cél |
 | --- | --- |
 | `Windows-system-info` | OS, release, version, architecture, hostname |
-| `Windows-last-boot-time` | Utolsó boot timestamp |
+| `Windows-last-boot-time` | Utolsó boot időbélyege |
 | `Windows-uptime` | Uptime az utolsó boot óta |
-| `Windows-drives` | Elérhető drive letter-ek |
-| `Windows-drive-status` | Használt/szabad hely egy drive-hoz |
+| `Windows-drives` | Available drive-lextringek |
+| `Windows-drive-status` | Használt/szabad hely egy drive-on |
 | `Windows-drives-status-simple` | Használt/szabad hely vesszővel elválasztott drive-okhoz |
-| `Windows-memory-info` | Teljes, elérhető, és használt RAM |
-| `Windows-network-info` | IPv4 címek interfészenként |
-| `Windows-cpu-info` | CPU model, logikai szám, frequency |
-| `Windows-gpu-info` | GPU nevek és driver verziók |
-| `Windows-top-processes-by-memory` | Top process-ek memória használat szerint |
-| `Windows-top-processes-by-cpu` | Top process-ek CPU használat szerint |
+| `Windows-memory-info` | Összes, available és használt RAM |
+| `Windows-network-info` | IPv4-címek interfészenként |
+| `Windows-cpu-info` | CPU modell, logikai darabszám, frekvencia |
+| `Windows-gpu-info` | GPU-nevek és driver-verziók |
+| `Windows-top-processes-by-memory` | Top process-ek memory-használat szerint |
+| `Windows-top-processes-by-cpu` | Top process-ek CPU-használat szerint |
 
-Könnyűsúlyú, és hasznos gyors gépsnapshotokhoz, de nem nyújt event log-okat,
-service control/state lekérdezéseket, boot-crash history-t, vagy sensor
-monitoring-ot az mcp-os-doctor-hoz hasonlóan.
+A kiszolgáló lightweight, és gyors gépsnapshotokhoz való. Nem nyújt event logokat, service state-lekérdezést, boot-crash history-t vagy szenzor-megfigyelést. Ezek az mcp-os-doctor hatókörébe tartoznak.
 
+<a id="install-the-source"></a>
 ### A forrás telepítése
 
-Klónozza vagy másolja a forrást az app-on belüli MCP mappába:
+A forrást klónozzák vagy másolják az app-on belüli MCP mappába:
 
 ```powershell
 $WindowsMcpRoot = Join-Path $ProjectRoot "mcp_tools\windows-mcp-server"
@@ -225,45 +192,38 @@ if (-not (Test-Path $WindowsMcpRoot)) {
 }
 ```
 
-A projekt Python 3.13+ -t igényel, és a függőségeket a
-`pyproject.toml`-ban deklarálja (`mcp[cli]`, `psutil`, `pydantic`).
-A legegyszerűbb mód a CairnMark-ból való futtatására a `uv`, amely az első
-futtatáskor feloldhatja a függőségeket.
+A projekt Python 3.13 vagy újabb verziót igényel. A `uv` az első futáskor oldja fel a függőségeket, ami a legegyszerűbb mód a CairnMark-ból való futtatásra.
 
-Ellenőrizze a uv-t:
+Az uv ellenőrzése:
 
 ```powershell
 $Uv = (Get-Command uv).Source
 $Uv
 ```
 
-Ha a `uv` hiányzik, telepítse, és nyissa meg újra a PowerShell-t:
+A hiányzó `uv`-t így telepítik, majd a PowerShell-t újraindítják:
 
 ```powershell
 winget install --id=astral-sh.uv -e
 ```
 
-> Az első indítás Python csomagokat tölthet le. Ha a környezetnek nincs
-> Internetelérése, telepítse előre a függőségeket a projekt környezetbe a
-> service hozzáadása előtt.
+> Az első indítás Python csomagokat tölthet le. Egy internet-hozzáférés nélküli környezetben a függőségeket elő kell telepíteni a projekt környezetébe, mielőtt a szolgáltatást hozzáadják.
 
-### Setup séma
+A kiszolgálónak nincs setup-form mezője.
 
-A hozzáadott séma a `static/tool-setup-windows-mcp-server.json`. Üres (`{}`),
-mivel a kiszolgálónak nincs konfigurálható setup mezője.
-
-### Adja hozzá a Custom service-t
+<a id="add-the-custom-service-1"></a>
+### A Custom szolgáltatás hozzáadása
 
 | Mező | Érték |
 | --- | --- |
 | Name | `windows-mcp-server` |
 | Timeout (ms) | `60000` |
-| Command | Az `$Uv`-ként kiírt érték (például `C:\Users\<you>\.local\bin\uv.exe`) |
-| Args | JSON tomb: `["--directory","[path to ClairnMark]\\mcp_tools\\windows-mcp-server","run","mcp","run","main.py"]` |
+| Command | A `$Uv`-ként kiírt érték (például `C:\Users\<you>\.local\bin\uv.exe`) |
+| Args | JSON tömb: `["--directory","[path to ClairnMark]\\mcp_tools\\windows-mcp-server","run","mcp","run","main.py"]` |
 
-Hagyja üresen az endpoint, username, és password mezőket.
+Az Endpoint, username és password üresen marad.
 
-Egyenértékű `services/mcp.json` deklaráció:
+A `services/mcp.json` megfelelő deklarációja:
 
 ```json
 "windows-mcp-server": {
@@ -281,9 +241,10 @@ Egyenértékű `services/mcp.json` deklaráció:
 }
 ```
 
-Állítsa a command-t és a directory-t a helyi abszolút útra.
+A Command és a directory a helyi abszolút útvonalakat használja.
 
-### windows-mcp-server teszt promptok
+<a id="windows-mcp-server-test-prompts"></a>
+### windows-mcp-server tesztpromptok
 
 > Give me a compact Windows system snapshot: OS version, hostname, uptime, CPU, GPU,
 > total/used RAM, and all drive letters. List the exact MCP tools you called.
@@ -302,54 +263,48 @@ Egyenértékű `services/mcp.json` deklaráció:
 > 
 > <img src="../tools/tool-wmcp-02.jpg" width="90%" alt="Windows MCP">
 
+<a id="windows-mcp-server-troubleshooting"></a>
 ### windows-mcp-server hibaelhárítás
 
-- Az `ENOENT` vagy offline state általában azt jelenti, hogy a **Command** nem
-  az `uv.exe` abszolút útja, vagy a `--directory` út helytelen.
-- Az első indítás lassú lehet, amíg a `uv` feloldja a függőségeket. Növelje a
-  timeout-ot `120000` ms-ra, ha szükséges.
-- Ha a függőség letöltése nem sikerül, futtassa a command-t manuálisan
-  PowerShell-ben a teljes hiba megtekintéséhez:
+| Probléma | Ok és javítás |
+| --- | --- |
+| `ENOENT` vagy offline state | A **Command** nem az `uv.exe` abszolút útvonala, vagy a `--directory` útvonal hibás. |
+| Lassú első indítás | A `uv` az első futáskor oldja fel a függőségeket. A timeoutot `120000` ms-ra növelik. |
+| A függőség letöltése nem sikerül | A parancsot manuálisan futtatják PowerShell-ben a teljes hiba megjelenítéséhez, `Ctrl+C`-vel a kiindulás után. Lásd a lenti parancsot. |
+| Rendszerinformáció exponálása | A kiszolgáló helyi rendszerinformációt ad meg, és nincs exponálva nem megbízható kliensek felé. |
+| Az eszköznevek megváltoztak egy frissítés után | Az MCP settings-ben a **Refresh** tölti be őket újra. Csak a szükséges subtools-okat engedélyezik újra. |
 
-  ```powershell
-  uv --directory "$ProjectRoot\mcp_tools\windows-mcp-server" run mcp run main.py
-  ```
-
-  Nyomja meg a `Ctrl+C`-t, miután elindul.
-- A kiszolgáló helyi rendszerinformációt jelent; ne tegye ki nem megbízható
-  kliensek felé.
-- Ha az upstream tool nevek megváltoznak egy frissítés után, használja a
-  **Refresh**-et az MCP settings-ben, és engedélyezze újra csak a szükséges
-  subtool-okat.
+```powershell
+uv --directory "$ProjectRoot\mcp_tools\windows-mcp-server" run mcp run main.py
+```
 
 ---
 
-## 4. Válasszon a két eszköz között
+<a id="4-choosing-between-the-two-tools"></a>
+## 4. Választás a két eszköz között
 
 | Igény | mcp-os-doctor | windows-mcp-server |
 | --- | --- | --- |
-| Gyors rendszer/drive/memória/CPU snapshot | Igen | Igen |
+| Gyors rendszer/drive/memory/CPU snapshot | Igen | Igen |
 | Windows Event Log lekérdezések | Igen | Nem |
 | Windows service state | Igen | Nem |
 | Boot/shutdown/crash history | Igen | Nem |
-| GPU/DirectX diagnosztika | Igen (nvidia-smi/dxdiag függő) | Csak GPU nevek/driverek |
-| Hardver sensor monitoring | Igen | Nem |
+| GPU/DirectX diagnosztika | Igen (nvidia-smi/dxdiag-függő) | Csak GPU-nevek/driverek |
+| Hardverszenzor-megfigyelés | Igen | Nem |
 | Egyszerű Python/uv telepítés | Nem (.NET bináris) | Igen |
 | A legjobb mélyebb hibaelhárításhoz | Igen | Csak alap snapshot |
 
-A normál chathez engedélyezze csak azt az eszközt, amelyre szüksége van.
-Engedélyezze mindkettőt, ha a lefedettséget hasonlítja össze, vagy ha gyors
-snapshot-ot plusz mélyebb Windows diagnosztikát szeretne.
+A normál chathez csak az adott eszköz engedélyezett. Mindkettő engedélyezett akkor, ha a lefedettséget hasonlítják össze, vagy ha gyors snapshot és mélyebb Windows-diagnosztika kell egyszerre.
 
 ---
 
-## 5. Teszt példák mindkét eszközhöz
+<a id="5-test-examples-for-both-tools"></a>
+## 5. Tesztpéldák mindkét eszközhöz
 
-Ezeket akkor használja, mindkét Custom service engedélyezve van, és a szükséges
-subtool-ok ki vannak választva. A CairnMarkban preferable, ha a modellt kéri
-meg, hogy nevezze meg az exact tool-okat, amelyeket hívott.
+A tesztek akkor alkalmazhatók, mindkét Custom szolgáltatás engedélyezve van, és a szükséges subtools-jai ki vannak választva. Minden prompt arra kéri a modellt, hogy nevezze meg az pontosan hívott eszközöket.
 
-### A. Képesség és snapshot összehasonlítás
+<a id="a-capability-and-snapshot-comparison"></a>
+### A. Képesség- és snapshot-összehasonlítás
 
 > Use both `mcp-os-doctor` and `windows-mcp-server` to produce a Windows
 > diagnostics snapshot. From mcp-os-doctor, call `get_capabilities` and
@@ -358,72 +313,46 @@ meg, hogy nevezze meg az exact tool-okat, amelyeket hívott.
 > overlapping fields, label which service provided each value, and list every
 > tool called.
 
-**Várt eredmény:** a modell egyértelműen szétválasztja a
-`custom::mcp-os-doctor::*` és `custom::windows-mcp-server::*` hívásokat,
-jelenti az átfedő rendszer adatokat, és megjegyzi a formátum vagy részlet
-különbségeit.
+**Várt eredmény:** a modell szétválasztja a `custom::mcp-os-doctor::*` és a `custom::windows-mcp-server::*` hívásokat, megadja a átfedő rendszeradatat, és jelzi a formátumban vagy részletekben lévő eltéréseket.
 
-### B. Process és resource pressure ellenőrzés
+<a id="b-process-and-resource-pressure-check"></a>
+### B. Process- és erőforrás-nyomás ellenőrzése
 
 > I want to know what is using system resources right now. Use mcp-os-doctor to
 > list top processes by memory and CPU. Use windows-mcp-server to get memory
 > info and top processes by CPU. Summarize the top offenders, include PIDs where
 > available, and state which tool produced each list.
 
-**Várt eredmény:** két független process snapshot egyértelmű
-hozzárendeléssel. Kisebb eltérések normálisak, mivel a CPU sampling
-időérzékeny.
+**Várt eredmény:** két független process-snapshot egyértelmű forrásjelöléssel. A kis eltérések normálisak, mert a CPU-mintavétel időérzékeny.
 
-### C. Mélyebb Windows hibaelhárítás (mcp-os-doctor fókusz)
+<a id="c-deep-windows-troubleshooting-mcp-os-doctor-focused"></a>
+### C. Mély Windows-hibaelhárítás (mcp-os-doctor-fókusz)
 
 > Diagnose possible recent Windows instability. Use mcp-os-doctor to inspect
 > boot history, query recent Critical/Error system events, check the status of
 > Windows Update and Event Log services, and summarize anything that looks
 > abnormal. Do not make destructive recommendations.
 
-**Várt eredmény:** csak mcp-os-doctor tool hívások; timestamp-ek, service
-state-ek, és log-ból származó bizonyítékok. A modellnek el kell kerülnie a
-találgatást, ha egy log source vagy jogosultság nem elérhető.
+**Várt eredmény:** csak mcp-os-doctor-eszköz-hívások, időbélyegekkel, service-llapotokkal és naplókból származó bizonyítékokkal. A modell nem találgat, ha egy log source vagy engedély nem available.
 
-### D. Gyors helyi inventory (windows-mcp-server fókusz)
+<a id="d-quick-local-inventory-windows-mcp-server-focused"></a>
+### D. Gyors helyi inventory (windows-mcp-server-fókusz)
 
 > Create a short local machine inventory. Use windows-mcp-server to report OS,
 > hostname, uptime, drives and C: free space, network IPv4 addresses, GPU info,
 > and top 5 memory-consuming processes. Format it as Markdown.
 
-**Várt eredmény:** csak windows-mcp-server tool hívások; egy kompakt
-jelentés drive, memória, hálózat, és process részletekkel.
+**Várt eredmény:** csak windows-mcp-server-eszköz-hívások, drive-, memory-, network- és process-részletekkel tartalmazó tömör jelentéssel.
 
+<a id="e-safe-negativeedge-case-test"></a>
 ### E. Biztonságos negatív/edge-case teszt
 
 > Check GPU temperature and sensor readings. If the required tools or
 > privileges are unavailable, explain what is missing and do not fabricate
 > values.
 
-**Várt eredmény:** az mcp-os-doctor egyértelműen jelezze a nem elérhető
-függőségeket (`nvidia-smi`, elevation, sensor support); a
-windows-mcp-server-t ne használjuk sensor reading-ek kitalálására.
+**Várt eredmény:** az mcp-os-doctor egyértelműen jelenti a nem available függőségeket (`nvidia-smi`, elevation, szenzortámogatás). A windows-mcp-server-t nem használják szenzorértékek kitalálására.
 
 ---
 
-## 6. Fájlok, amelyeket commitelni kell, és fájlok, amelyeket helyben kell tartani
-
-Commitelje a újra felhasználható integrációs fájlokat:
-
-- `static/tool-setup-mcp-os-doctor.json`
-- `static/tool-setup-windows-mcp-server.json`
-- `manual/mcp-tool-os.md`
-- minden navigációs/index linket, amelyet ehhez a kézikönyvhöz ad
-
-Tartsa távol a helyi/runtime adatokat a Gitből, hacsak szándékosan nem
-vendorez:
-
-| Hely | Ok |
-| --- | --- |
-| `mcp_tools/mcp-os-doctor/` | letöltött release binárisok vagy helyi build output |
-| `mcp_tools/windows-mcp-server/` | klónozott forrás és bármely helyi uv/venv artifact |
-| `services/mcp.json` | gépspecifikus abszolút command-ok és argumentumok |
-| `instance/tools.db` | helyi switch-ek, cache-elt tool definíciók, és beállítások |
-
-A globális MCP viselkedéshez térjen vissza a **[MCP tool handling](./mcp-tools.md)**
-oldalra.
+A globális MCP-viselkedéshez lásd: **[MCP tool handling](./mcp-tools.md)**.
