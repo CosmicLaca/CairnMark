@@ -70,7 +70,7 @@ Anbieter, Fähigkeit, Geschwindigkeit, Qualität und Namenssuche werden mit **UN
 
 ### 1.3 Gespeichertes Setup
 
-**Save setup** speichert das ausgewählte Modell, den System-Prompt, temperature, top p, top k, min p, seed und das Limit für aktuelle Nachrichten. Das zusätzliche Parameter-Modal ist nicht Teil davon.
+**Save setup** speichert das ausgewählte Modell, den System-Prompt, temperature, top p, top k, min p, seed und das Limit für vorherige Nachrichten. Das zusätzliche Parameter-Modal ist nicht Teil davon.
 
 <img src="../chat/chat-setup.jpg" width="30%" alt="Schaltfläche Save setup und gespeicherte Formularwerte">
 

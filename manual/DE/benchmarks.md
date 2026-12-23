@@ -4,7 +4,7 @@
 
 | <a href="../benchmarks.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="benchmarks.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/benchmarks.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>ENG</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -51,7 +51,7 @@ Benchmark-Fragesätze werden als einfache JSON-Dateien gespeichert, die dem Benu
 
 | Schritt | Seite | Ergebnis |
 | --- | --- | --- |
-| 1. Erstellen | **Create benchmark JSON** | Eine neue `.json`-Datei |
+| 1. Erstellen | **Create benchmark** | Eine neue `.json`-Datei |
 | 2. Durchsuchen und bearbeiten | **Run benchmark** | Vorschau, Dateidetails, bearbeitete Element-Einstellungen |
 | 3. Ausführen | **Run benchmark** | Modellantworten und Antwortzeiten werden in der Datei gespeichert |
 | 4. Review (optional) | **Run benchmark**, Element-Header | Vorgeschlagene Korrekturen für ein Element |
@@ -130,7 +130,7 @@ Die rechte Seitenleiste **Benchmark setup** gilt nur für das Erstellen von Benc
 | **Allow detailed, long answers** | Verfügbar bei `open`. Ein: open-Elemente können Key Points enthalten. Aus: open-Elemente haben keine Key Points. Ist standardmäßig aktiviert. |
 | **Generation parameters** | Temperature, Top P, Top K und Min P. Jeder Versuch verwendet einen neuen zufälligen Seed. |
 | **More variants** | Ein: Jeder Versuch zieht Temperature, Top P, Top K und Min P zufällig aus Bereichen ([siehe unten](#zufällige-parameterbereiche)). Aus: Die eingegebenen Werte werden exakt verwendet. |
-| **Similarity cutoff** | `0.1` bis `1.0`, Standard `0.8`. Ein neues Element, das zu ähnlich zu einem früheren Element desselben Themas ist, wird erneut versucht. Niedrigere Werte sind strenger. Bleiben drei Versuche über dem Cutoff, wird das am wenigsten ähnliche Kandidat beibehalten und die Generierung fortgesetzt. |
+| **Similarity cutoff** | `0.1` bis `1.0`, Standard `0.8`. Ein neues Element, das zu ähnlich zu einem früheren Element desselben Themas ist, wird erneut versucht. Niedrigere Werte sind strenger. Bleiben nach drei Versuchen alle Kandidaten über dem Cutoff, wird das am wenigsten ähnliche Kandidat beibehalten und die Generierung fortgesetzt. |
 | **Set more parameters** | Öffnet den Dialog *Additional model parameters*. **Set** fügt dessen Werte den Erstellungsanfragen hinzu. **Unset** entfernt sie. |
 | **Use LoRA** (llama.cpp) | Wird angezeigt, wenn das ausgewählte Modell gespeicherte LoRA-Einstellungen hat. Ein: Die gespeicherten Scales werden verwendet. Aus: Die Adapter bleiben mit Scale `0` geladen. |
 | **Quick tool setting** | Wählt die Tools aus, die das Modell während der Generierung verwenden darf. Es werden nur Tools gelistet, die systemweit aktiviert sind. Ein Dienst kann als Ganzes oder pro Tool ausgewählt werden. Ist standardmäßig deaktiviert. |
@@ -251,7 +251,7 @@ Die Zahnrad-Schaltfläche öffnet **Auto review settings**.
 | **Auto review system prompt** | Bearbeitbar. **Reset to default** stellt den ursprünglichen Prompt wieder her. |
 | **Auto review user prompt** | Eine bearbeitbare Vorschau, gefüllt mit dem Element (Frage, andere Felder, Kategorie, Thema, Schwierigkeitsgrad). Sie wird nicht gespeichert. |
 | **Set review generation parameters** | Parameter nur für Reviews. |
-| **Use LoRA** | Wird nur angezeigt, wenn das Review-Modell gespeicherte LoRA-Einstellungen hat (siehe [chat.md, Abschnitt 1.4](chat.md#14-lora-adapters-llamacpp)). Standardmäßig deaktiviert. Der Icon-Tooltip listet die gespeicherten Namen und Scales auf. LoRA wird nur angewendet, wenn das laufende llama.cpp-Modell es unterstützt. |
+| **Use LoRA** | Wird nur angezeigt, wenn das Review-Modell gespeicherte LoRA-Einstellungen hat (siehe chat.md, Abschnitt 1.4). Standardmäßig deaktiviert. Der Icon-Tooltip listet die gespeicherten Namen und Scales auf. LoRA wird nur angewendet, wenn das laufende llama.cpp-Modell es unterstützt. |
 
 **Save settings** behält das Review-Modell, den System-Prompt, die Parameter und die LoRA-Wahl. Element-Review und Themen-Review teilen sich diese Einstellungen. Das Zahnrad in beiden Headern öffnet dasselbe Setup.
 
