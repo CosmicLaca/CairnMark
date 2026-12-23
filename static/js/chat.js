@@ -2714,6 +2714,41 @@
         return "saved";
     };
 
+    const getExportBaseName = (button) => {
+        const pendingDoc = [...pendingAttachments].reverse().find(
+            (attachment) => attachment && attachment.type === "document" && String(attachment.name || "").trim()
+        );
+        let uploadedName = String(pendingDoc?.name || "").trim();
+
+        if (!uploadedName && button) {
+            const assistantMsg = button.closest(".chat-message--assistant");
+            const history = assistantMsg?.closest(".chat-history") || activeChatHistory || document;
+            let userMsg = null;
+            const parentId = String(assistantMsg?.dataset?.parent || "").trim();
+            if (parentId) {
+                userMsg = history.querySelector(`.chat-message--user[data-message-id="${CSS.escape(parentId)}"]`);
+            }
+            if (!userMsg) {
+                const tabsRoot = assistantMsg?.closest(".chat-response-tabs");
+                let prev = (tabsRoot || assistantMsg)?.previousElementSibling || null;
+                while (prev && !prev.classList?.contains("chat-message--user")) {
+                    prev = prev.previousElementSibling;
+                }
+                userMsg = prev || null;
+            }
+            const docIcon = userMsg?.querySelector(".chat-document-icon[data-document-name], .chat-document-icon[title]");
+            uploadedName = String(docIcon?.dataset?.documentName || docIcon?.getAttribute("title") || "").trim();
+        }
+
+        if (!uploadedName) {
+            uploadedName = String(activeChatHistory?.dataset?.lastUploadedDocumentName || "").trim();
+        }
+
+        const base = uploadedName || (document.querySelector("[data-chat-tab].is-active .chat-tab-label")?.textContent || "").trim() || "response";
+        const withoutExt = base.replace(/\.[^.\\/:*?"<>|\s]+$/, "");
+        return (withoutExt || base).replace(/[\/:*?"<>|]+/g, "_").replace(/\s+/g, " ").trim() || "response";
+    };
+
     const exportResponseContent = async (format, content, button) => {
         const fmt = String(format || "").toLowerCase();
         const map = {
@@ -2743,8 +2778,7 @@
                 }
                 blob = await response.blob();
             }
-            const tabLabel = (document.querySelector("[data-chat-tab].is-active .chat-tab-label")?.textContent || "").trim();
-            const safeName = (tabLabel || "response").replace(/[\/:*?"<>|]+/g, "_").replace(/\s+/g, " ").trim() || "response";
+            const safeName = getExportBaseName(button);
             await saveResponseBlob(blob, `${safeName}.${spec.ext}`, [{
                 description: spec.label,
                 accept: { [spec.mime]: [`.${spec.ext}`] },
@@ -3731,6 +3765,7 @@
                     icon.className = "chat-document-icon";
                     icon.textContent = documentIconFor(name);
                     icon.title = name;
+                    icon.dataset.documentName = name;
                     previews.appendChild(icon);
                 });
                 body.appendChild(previews);
@@ -4619,6 +4654,16 @@
                 completedResponse = appendAssistantPayload(finalPayload);
             } else if (accumulated) {
                 appendMessage("assistant", accumulated, { parent: parentUserMessageId || 0 });
+            }
+            const sentDocument = [...pendingAttachments].reverse().find((attachment) => (
+                attachment && attachment.type === "document" && String(attachment.name || "").trim()
+            ));
+            if (activeChatHistory) {
+                if (sentDocument?.name) {
+                    activeChatHistory.dataset.lastUploadedDocumentName = String(sentDocument.name);
+                } else {
+                    delete activeChatHistory.dataset.lastUploadedDocumentName;
+                }
             }
             pendingAttachments.forEach((attachment) => {
                 if (attachment.audioUrl) {
@@ -9678,6 +9723,17 @@
                     try { URL.revokeObjectURL(attachment.videoUrl); } catch (error) {}
                 }
                 pendingAttachments.splice(index, 1);
+                if (attachment.type === "document" && activeChatHistory) {
+                    const hasRemainingDocument = pendingAttachments.some((item) => item && item.type === "document" && item.name);
+                    if (!hasRemainingDocument) {
+                        delete activeChatHistory.dataset.lastUploadedDocumentName;
+                    } else {
+                        const lastDoc = [...pendingAttachments].reverse().find((item) => item && item.type === "document" && item.name);
+                        if (lastDoc?.name) {
+                            activeChatHistory.dataset.lastUploadedDocumentName = String(lastDoc.name);
+                        }
+                    }
+                }
                 renderAttachments();
             };
 
@@ -9838,6 +9894,9 @@
                     const attachment = await processSelectedFile(file, icon.attachmentType);
                     if (attachment) {
                         pendingAttachments.push(attachment);
+                        if (attachment.type === "document" && attachment.name && activeChatHistory) {
+                            activeChatHistory.dataset.lastUploadedDocumentName = String(attachment.name);
+                        }
                         renderAttachments();
                     }
                 }
