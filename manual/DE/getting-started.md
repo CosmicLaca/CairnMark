@@ -10,10 +10,10 @@
 
 ## Voraussetzungen
 
-- Python 3.14;
-- Git beim Klonen des Repository;
-- ein laufender lokaler Model-Server oder ein API-Key eines Hosted-Providers; und
-- FFmpeg im `PATH` für Video- und Audio-Konvertierung.
+- Python 3.14
+- Git, zum Klonen des Repository
+- Ein laufender lokaler Model-Server oder ein API-Key eines Hosted-Providers
+- FFmpeg im `PATH`, für Video- und Audio-Konvertierung
 
 ## Windows 11
 
@@ -37,10 +37,24 @@ python -m pip install -r requirements.txt
 ./run.sh
 ```
 
-Öffnen Sie [http://127.0.0.1:5000](http://127.0.0.1:5000). Lassen Sie das Launcher-Terminal
-offen und drücken Sie **Ctrl+C**, um CairnMark zu beenden.
+## macOS
 
-Um einen anderen Port zu verwenden:
+```bash
+git clone https://github.com/CosmicLaca/CairnMark.git
+cd CairnMark
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements.txt
+./run.sh
+```
+
+Ohne `python3` ist Python 3.14 von python.org oder über Homebrew verfügbar (`brew install python@3.14`).
+
+## Starten
+
+Die Anwendung ist unter [http://127.0.0.1:5000](http://127.0.0.1:5000) verfügbar. Das Launcher-Terminal bleibt geöffnet, solange CairnMark läuft. **Ctrl+C** beendet es.
+
+Die Umgebungsvariable `PORT` legt einen anderen Port fest:
 
 ```powershell
 $env:PORT = "5050"
@@ -51,60 +65,55 @@ $env:PORT = "5050"
 PORT=5050 ./run.sh
 ```
 
-CairnMark lauscht absichtlich nur auf `127.0.0.1`. Es ist kein gehosteter Dienst
-und kein Multi-Benutzer-Service.
+CairnMark lauscht nur auf `127.0.0.1`. Es handelt sich um eine lokale Einzelbenutzer-Anwendung, nicht um einen gehosteten Dienst oder einen Dienst für mehrere Benutzer.
 
 ## Erste Sitzung
 
-1. Konfigurieren Sie einen Provider unter **Setup models** und aktivieren Sie ihn.
-2. Wählen Sie auf **Home** ein aktiviertes Modell aus und senden Sie eine Testnachricht.
-3. Erstellen Sie ein kleines Benchmark-JSON.
-4. Sehen Sie es unter **Run benchmark** in der Vorschau an.
-5. Führen Sie es aus, sobald der Inhalt korrekt ist, und zwar gegen ein aktiviertes Modell.
+1. Auf **Setup models** wird ein Provider konfiguriert und aktiviert.
+2. Auf **Home** wird ein aktiviertes Modell ausgewählt und eine Testnachricht gesendet.
+3. Eine kleine Benchmark-JSON-Datei wird erstellt.
+4. Die Datei wird auf **Run benchmark** in der Vorschau angezeigt.
+5. Nach der Überprüfung des Inhalts wird die Datei gegen ein aktiviertes Modell ausgeführt.
 
 ## Lokale Daten
 
 | Speicherort | Inhalt |
 | --- | --- |
-| `instance/cairnmark.db` | Provider-Konfiguration, Benchmark-Metadaten, Kategorien und Chat-Setup |
+| `instance/cairnmark.db` | Provider-Konfiguration, Benchmark-Metadaten, Kategorien und Chat-Einrichtung |
 | `instance/chathistory.db` | Aktiver Verlauf, gespeicherte Chats und gespeicherte System-Prompts |
 | `instance/parameters.db` | Zwischengespeicherte lokale Generierungsparameter |
 | `instance/tools.db` | MCP-Schalter, Einstellungen, verschlüsselte Passwörter und zwischengespeicherte Definitionen |
 | `.secret/` | Verschlüsselungsschlüssel für Provider- und MCP-Zugangsdaten |
-| `Benchmark-prompts/` | Benchmark-JSON-Dateien des Benutzers und optionale Protokolle |
-| `System-prompts/` | Editierbare Prompts für Generierung, Ausführung, Auswertung und Kompaktierung |
+| `Benchmark-prompts/` | Benchmark-JSON-Dateien und optionale Protokolle |
+| `System-prompts/` | Bearbeitbare Prompts für Generierung, Ausführung, Auswertung und Kompaktierung |
 | `Exported-chat/` | Importfertige Konversations-Exporte |
 | `services/mcp.json` | Private Custom-MCP-Deklarationen |
 
-Beenden Sie CairnMark vor einem vollständigen Backup. Kopieren Sie `instance/`, `.secret/`,
-`Benchmark-prompts/`, `System-prompts/`, `Exported-chat/` und
-`services/mcp.json` zusammen. Veröffentlichen Sie diese nicht; sie können Zugangsdaten,
-private Prompts, Anhänge und Modellantworten enthalten.
+Ein vollständiges Backup kopiert `instance/`, `.secret/`, `Benchmark-prompts/`, `System-prompts/`, `Exported-chat/` und `services/mcp.json` zusammen, wobei CairnMark beendet sein muss. Diese Elemente können Zugangsdaten, private Prompts, Anhänge und Modellantworten enthalten und sind nicht zur Veröffentlichung geeignet.
+
+---
+
+> Lokale llama.cpp-Universal-Einrichtung: (https://github.com/CosmicLaca/local_llama) 
+
+---
 
 ## Fehlerbehebung
 
-### Port 5000 ist belegt
-
-Beenden Sie den Prozess, der ihn verwendet, oder legen Sie vor dem Start einen anderen `PORT` fest.
-
-### Eine Benchmark-Datei fehlt
-
-Stellen Sie sicher, dass sie eine gültige `.json`-Datei direkt in `Benchmark-prompts/` ist.
-
-### Es werden weitere Diagnose-Protokolle benötigt
-
-Starten Sie mit `CAIRNMARK_LOG_LEVEL=DEBUG`. Provider-Keys und Anfrageinhalte
-sind von den Anwendungsprotokollen ausgeschlossen.
+| Problem | Ursache und Lösung |
+| --- | --- |
+| Port 5000 ist belegt | Ein anderer Prozess verwendet den Port. Das Beenden dieses Prozesses oder das Festlegen eines anderen `PORT` vor dem Start behebt den Konflikt. |
+| Eine Benchmark-Datei fehlt | Die Datei muss gültig sein und direkt in `Benchmark-prompts/` liegen. |
+| Es werden weitere Diagnose-Protokolle benötigt | Der Start mit `CAIRNMARK_LOG_LEVEL=DEBUG` erhöht die Protokolldetails. Provider-Keys und Anfrageinhalte sind von den Anwendungsprotokollen ausgeschlossen. |
 
 ## Entwicklung
 
-Seiten anzeigen, die nur für die Entwicklung bestimmt sind (Platzhalterseiten):
+`--dev` zeigt ausschließlich für die Entwicklung bestimmte Platzhalterseiten an:
 
 ```powershell
 .\venv\Scripts\python.exe app.py --dev
 ```
 
-Die isolierte automatisierte Suite ausführen:
+Die automatisierte Testsuite:
 
 ```powershell
 .\venv\Scripts\python.exe -m pytest -q
@@ -114,5 +123,4 @@ Die isolierte automatisierte Suite ausführen:
 venv/bin/python -m pytest -q
 ```
 
-Automatisierte Tests verwenden isolierte temporäre Datenbanken und gemockte Provider. Sie
-erfordern keine aktiven llama.cpp-, vLLM-, MCP- oder gehosteten API-Dienste.
+Die Tests verwenden isolierte temporäre Datenbanken und gemockte Provider. Es ist kein aktiver llama.cpp-, vLLM-, MCP- oder gehosteter API-Dienst erforderlich.
