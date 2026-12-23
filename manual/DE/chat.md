@@ -1,3 +1,4 @@
+<a id="chat-workspace"></a>
 # Chat-Arbeitsbereich
 
 ---
@@ -8,14 +9,15 @@
 
 ---
 
-Die Startseite kombiniert Modellauswahl, System-Prompt, Generierungssteuerung, Anhänge, Chat-Tabs, gespeicherte Konversationen, Suche und MCP-Tools.
+Die Startseite ist der Chat-Arbeitsbereich. Sie enthält die Modellauswahl, den System-Prompt, die Generierungssteuerungen, Anhänge, Chat-Tabs, gespeicherte Konversationen, die Suche und MCP-Tools.
 
-<img src="../chat/chat-main.jpg" width="82%" alt="CairnMark-Startseite mit Chat-Arbeitsbereich, Modellauswahl und Composer">
+<img src="./chat/chat-main.jpg" width="82%" alt="Startseite von CairnMark mit dem Chat-Arbeitsbereich, der Modellauswahl und dem Composer">
 
+<a id="contents"></a>
 ## Inhalt
 
 1. [Erste Schritte](#1-getting-started)
-2. [Generierungssteuerung](#2-generation-controls)
+2. [Generierungssteuerungen](#2-generation-controls)
 3. [Konversationen](#3-conversations)
 4. [Antworten](#4-replies)
 5. [Anhänge](#5-attachments)
@@ -23,194 +25,226 @@ Die Startseite kombiniert Modellauswahl, System-Prompt, Generierungssteuerung, A
 7. [Suche und Tags](#7-search-and-tags)
 8. [Fehlerbehebung](#8-troubleshooting)
 
-**Schnell finden**
+**Schnellfundstelle**
 
-| Ich möchte | Gehe zu |
+| Thema | Abschnitt |
 | --- | --- |
-| Ein Modell nach Fähigkeit, Geschwindigkeit oder Qualität finden | [1.2](#12-model-list-filters) |
-| Einen LoRA-Adapter verwenden | [1.4](#14-lora-adapters-llamacpp) |
-| Speculative Decoding verwenden oder überprüfen | [1.5](#15-speculative-decoding-llamacpp) |
-| Den Kontext klein halten | [2.3](#23-context-and-compaction), [3.5](#35-history-feedback) |
-| Unterschiedliche Einstellungen pro Chat verwenden | [3.2](#32-per-tab-setup) |
-| Modelle bei einem Prompt vergleichen | [3.4](#34-response-tabs), [4.5](#45-speed), [4.6](#46-model-quality) |
-| Bedrohungserkennung für Antworten ein- oder ausschalten | [2.1](#21-streaming-cache-threat-detection-and-abort) |
-| Eine alte Nachricht finden | [7](#7-search-and-tags) |
-| Einen Chat sichern oder verschieben | [3.6](#36-save-load-import-and-export) |
-| Grammatik in einem Text-/Markdown-Anhang prüfen | [5.2](#52-grammar-check-languagetool) |
-| Die Tools begrenzen, die ein Modell sieht | [6](#6-mcp-tools) |
+| Modellauswahl nach Fähigkeit, Geschwindigkeit oder Qualität | [1.2](#12-model-list-filters) |
+| LoRA-Adapter | [1.4](#14-lora-adapters-llamacpp) |
+| Speculative Decoding | [1.5](#15-speculative-decoding-llamacpp) |
+| Kontextgröße begrenzen | [2.3](#23-context-and-compaction), [3.5](#35-history-feedback) |
+| Eigene Einstellungen pro Chat | [3.2](#32-per-tab-setup) |
+| Modelle mit einem Prompt vergleichen | [3.4](#34-response-tabs), [4.5](#45-speed), [4.6](#46-model-quality) |
+| Bedrohungserkennung für Antworten | [2.1](#21-streaming-cache-threat-detection-and-abort) |
+| Alte Nachrichten finden | [7](#7-search-and-tags) |
+| Sicherung und Übertragung von Chats | [3.6](#36-save-load-import-and-export) |
+| Rechtschreibprüfung von Text-/Markdown-Anhängen | [5.2](#52-grammar-check-languagetool) |
+| Begrenzung der einem Modell angebotenen Tools | [6](#6-mcp-tools) |
 
 ---
 
+<a id="1-getting-started"></a>
 ## 1. Erste Schritte
 
+<a id="11-first-message"></a>
 ### 1.1 Erste Nachricht
 
-1. Aktivieren Sie Anbieter und Modelle unter **[Setup models](model-setup.md)**.
-2. Wählen Sie ein Modell unter **Active model for the chat**.
-3. Geben Sie einen optionalen System-Prompt und Generierungseinstellungen ein.
-4. Tippen Sie eine Nachricht ein und wählen Sie **Send**.
+Für eine Nachricht ist ein aktiviertes Modell erforderlich. Anbieter und Modelle werden unter **[Setup models](model-setup.md)** aktiviert. Das Modell wird unter **Active model for the chat** ausgewählt. System-Prompt und Generierungseinstellungen sind optional. **Send** übermittelt die Nachricht.
 
-Jede Assistenten-Blase zeigt Anbieter, Modell, Antwortzeit, Token-Zählungen und den Request-Body (**Show API request body**). **Use this model** wählt das Modell der Blase erneut aus, sofern es noch verfügbar ist.
+Jede Assistenten-Blase zeigt Anbieter, Modell, Antwortzeit, Token-Zahlen und den Request-Body (**Show API request body**). **Use this model** wählt das Modell der Blase erneut aus, sofern es noch verfügbar ist.
 
-<img src="../chat/dialog-01.jpg" width="82%" alt="Chat-Konversation mit Details zur Assistenten-Antwort">
+<img src="./chat/dialog-01.jpg" width="82%" alt="Chat-Konversation mit Details zur Assistenten-Antwort">
 
+<a id="12-model-list-filters"></a>
 ### 1.2 Filter der Modellliste
 
-Die Anbieter-Schaltflächen über der Auswahl zeigen jeweils einen Anbieter an. Die Symbolreihe darunter filtert nach Fähigkeit, Geschwindigkeit und Qualität. Wählen Sie ein Symbol aus, um den Filter zu aktivieren (grün), und wählen Sie es erneut aus, um ihn zu deaktivieren.
+Anbieter-Schaltflächen über der Auswahl begrenzen die Liste auf einen Anbieter. Die Symbolreihe darunter filtert nach Fähigkeit, Geschwindigkeit und Qualität. Ein Symbol wird grün, wenn sein Filter aktiv ist, und grau, wenn er inaktiv ist.
 
 | Filter | Stufen | Logik |
 | --- | --- | --- |
-| Fähigkeit | image, video, audio, tools, reasoning, speculative decoding | **UND**: image + speculative decoding listet nur Modelle mit beiden auf |
-| Geschwindigkeit | fünf Stufen (4.5) | **ODER**: keine Auswahl oder alle fünf deaktivieren den Filter |
-| Qualität | fröhliches Gesicht über 4, neutrales Gesicht 3 bis 4, trauriges Gesicht unter 3 (4.6) | **ODER**: Modelle ohne Qualitätswert werden ausgeblendet, solange ein Symbol aktiv ist. Alle drei Symbole listen jedes Modell mit einem Qualitätswert auf. Keine Auswahl deaktiviert den Filter |
+| Fähigkeit | image, video, audio, tools, reasoning, speculative decoding | **UND**: image + speculative decoding listet nur Modelle mit beiden |
+| Geschwindigkeit | fünf Stufen (4.5) | **ODER**: keine Auswahl oder alle fünf ausgewählt schaltet den Filter aus |
+| Qualität | fröhliches Gesicht über 4, neutrales Gesicht 3 bis 4, trauriges Gesicht unter 3 (4.6) | **ODER**: Modelle ohne Qualitätswert werden ausgeblendet, solange ein beliebiges Symbol aktiv ist. Alle drei Symbole listen jedes Modell mit einem Qualitätswert. Keine Auswahl schaltet den Filter aus |
 
-<img src="../chat/model-filter-01.jpg" width="50%" alt="Modellliste gefiltert nach Anbieter-, Fähigkeits-, Geschwindigkeits- und Qualitätssymbolen">
+<img src="./chat/model-filter-01.jpg" width="50%" alt="Modellliste, gefiltert nach Anbieter sowie nach den Symbolen für Fähigkeit, Geschwindigkeit und Qualität">
 
-Anbieter, Fähigkeit, Geschwindigkeit, Qualität und Namenssuche werden mit **UND** verknüpft. Ein leeres Ergebnis ist möglich.
+Anbieter, Fähigkeit, Geschwindigkeit, Qualität und Namenssuche werden mit **UND** verknüpft. Das Ergebnis kann leer sein.
 
+<a id="13-saved-setup"></a>
 ### 1.3 Gespeichertes Setup
 
-**Save setup** speichert das ausgewählte Modell, den System-Prompt, temperature, top p, top k, min p, seed und das Limit für vorherige Nachrichten. Das zusätzliche Parameter-Modal ist nicht Teil davon.
+**Save setup** speichert das ausgewählte Modell, den System-Prompt, temperature, top p, top k, min p, seed und die Begrenzung der letzten Nachrichten. Das Modal für zusätzliche Parameter ist ausgenommen.
 
-<img src="../chat/chat-setup.jpg" width="30%" alt="Schaltfläche Save setup und gespeicherte Formularwerte">
+<img src="./chat/chat-setup.jpg" width="30%" alt="Schaltfläche Save setup und gespeicherte Formularwerte">
 
+<a id="14-lora-adapters-llamacpp"></a>
 ### 1.4 LoRA-Adapter (llama.cpp)
 
 **LoRA setup** unter der Modellauswahl verwaltet die LoRA-Adapter des ausgewählten llama.cpp-Modells.
 
-<img src="../chat/chat-lora.jpg" width="40%" alt="Chat-Steuerungen: Streaming-, Reasoning-, Kontext- und Kompaktierungsoptionen">
+<img src="./chat/chat-lora.jpg" width="40%" alt="Chat-Steuerungen: Streaming-, Reasoning-, Kontext- und Kompaktierungsoptionen">
 
 | Aktion | Verhalten |
 | --- | --- |
-| Open | Prüft das Modell auf dem llama.cpp-Server (`/v1/models`) auf LoRA-Daten. Ohne LoRA-Daten zeigt das Modal eine Meldung an und sendet keine Anfrage an den langsameren Adapter-Endpunkt. |
-| Load | Verwendet die gespeicherten LoRA-Einstellungen des Modells. Ohne gespeicherte Einstellungen liest es die geladenen Adapter von llama.cpp (`/lora-adapters?model=...`). |
-| Reload LoRA list | Liest die Adapterliste erneut von llama.cpp und ersetzt die Liste im Modal. |
-| Adapter-Zeile | Ein-/Ausschalter und `scale` (Schrittweite `0.1`). Off setzt scale auf `0` und deaktiviert die Eingabe. On aktiviert die Eingabe standardmäßig mit scale `1`. |
+| Open | Prüft, ob das Modell LoRA-Daten bereitstellt. Ohne LoRA-Daten zeigt das Modal eine Meldung. |
+| Load | Wendet die gespeicherten LoRA-Einstellungen des Modells an. Ohne gespeicherte Einstellungen werden die aktuell in llama.cpp geladenen Adapter aufgeführt. |
+| Reload LoRA list | Liest die Adapterliste aus llama.cpp neu ein und ersetzt die Liste im Modal. |
+| Adapterzeile | Ein-/Ausschalter und `scale` (Schrittweite `0.1`). Off setzt scale auf `0` und deaktiviert die Eingabe. On aktiviert die Eingabe standardmäßig mit scale `1`. |
 | Save LoRA setting | Speichert die Schalter und scales pro Modell. |
 
-Jede Chat-Anfrage prüft den Runtime-Status `--lora` auf `/v1/models`. Der Request-Body erhält nur dann einen `lora`-Schlüssel, wenn LoRA bestätigt ist und gespeicherte Einstellungen existieren. Aktivierte Adapter senden ihren gespeicherten scale, deaktivierte senden `0`.
+Eine Chat-Anfrage enthält die LoRA-Einstellungen, wenn für das Modell LoRA aktiviert ist und gespeicherte Einstellungen vorhanden sind. Aktivierte Adapter verwenden ihren gespeicherten scale, deaktivierte Adapter `0`.
 
-Eine Antwort zeigt ein LoRA-Symbol neben dem Request-Body-Symbol an, wenn ein verwendeter scale über `0` liegt. Der Tooltip listet Namen und scales auf. Der LoRA-Setup-Rahmen zeigt dasselbe Symbol an, wenn gespeicherte Einstellungen existieren.
+Eine Antwort zeigt ein LoRA-Symbol neben dem Symbol für den Request-Body, wenn ein verwendeten scale über `0` liegt. Der Tooltip listet Namen und scales auf. Der Rahmen von LoRA setup zeigt dasselbe Symbol, wenn gespeicherte Einstellungen vorhanden sind.
 
+<a id="15-speculative-decoding-llamacpp"></a>
 ### 1.5 Speculative Decoding (llama.cpp)
 
-Speculative Decoding kann die Generierung beschleunigen, indem mehrere Token entworfen und die vom Hauptmodell akzeptierten beibehalten werden. CairnMark erkennt konfiguriertes **MTP** (einschließlich integriertem MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** und **n-gram**-Spekulation. Diese Mechanismen teilen sich ein Fähigkeits-Symbol; dessen Tooltip identifiziert den erkannten Mechanismus.
+Speculative Decoding beschleunigt die Generierung. Ein Draft-Mechanismus schlägt mehrere Tokens vor, und das Hauptmodell behält die akzeptierten. CairnMark erkennt konfigurierte **MTP** (einschließlich integriertem MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** und **n-gram**-Spekulation. Alle Mechanismen teilen ein Fähigkeitssymbol. Der Tooltip nennt den erkannten Mechanismus.
 
-Öffnen Sie **Set more parameters** einmalig für ein lokales llama.cpp-Modell, um dessen Unterstützung für Speculative Decoding zu erkennen und zu speichern. Das gespeicherte Ergebnis wird bei späteren Öffnungen wiederverwendet, auch ein gespeichertes Ergebnis „nicht unterstützt“, damit CairnMark den Server nicht wiederholt abfragt. Wenn sich die Startkonfiguration von llama.cpp ändert, verwenden Sie **Delete from local DB** und öffnen dann erneut das Modal, um das Modell erneut zu erkennen.
+Beim Öffnen von **Set more parameters** für ein lokales llama.cpp-Modell wird dessen Unterstützung für Speculative Decoding erkannt und gespeichert. Das gespeicherte Ergebnis, einschließlich „unsupported", wird beim späteren Öffnen wiederverwendet. Nach einer Änderung der llama.cpp-Startkonfiguration wiederholt **Delete from local DB** gefolgt vom erneuten Öffnen des Modals die Erkennung.
 
-<img src="../chat/model-params.jpg" width="80%" alt="Chat-Steuerungen: Streaming-, Reasoning-, Kontext- und Kompaktierungsoptionen">
+<img src="./chat/model-params.jpg" width="80%" alt="Chat-Steuerungen: Streaming-, Reasoning-, Kontext- und Kompaktierungsoptionen">
 
-Das gemeinsame Symbol erscheint neben unterstützten Modellen, im Header **Additional model parameters** und als Filter unter der Chat-Modellauswahl. Wählen Sie den Filter aus, um nur Modelle mit erkannter Speculative-Decoding-Unterstützung aufzulisten. Das Symbol zeigt an, dass das geladene Modell für Spekulation konfiguriert ist; es garantiert jedoch nicht, dass eine bestimmte Antwort Entwurfs-Token akzeptiert hat.
+Das Symbol erscheint bei unterstützten Modellen, im Kopf **Additional model parameters** und als Filter unter der Chat-Modellauswahl. Der Filter listet nur Modelle mit erkannter Unterstützung. Das Symbol zeigt an, dass das geladene Modell für Spekulation konfiguriert ist. Es zeigt nicht an, dass eine bestimmte Antwort Draft-Tokens akzeptiert hat.
 
-Wenn eine Antwort tatsächlich Spekulation verwendet, zeigt ihre Assistenten-Blase dasselbe Symbol an. Bewegen Sie den Zeiger darüber, um den Mechanismnamen und die verfügbaren Details pro Anfrage zu sehen, etwa Anzahl der Entwurfs-Token, Anzahl der akzeptierten Token und den von llama.cpp gemeldeten Akzeptanzprozentsatz.
+Eine Assistenten-Blase zeigt das Symbol, wenn ihre Antwort Spekulation verwendet hat. Der Tooltip nennt den Mechanismennamen und die von llama.cpp gemeldeten Details: Anzahl der Draft-Tokens, Anzahl der akzeptierten Tokens und Akzeptanzprozentsatz.
 
-Einige Entwurfsmodelle sind für ein bestimmtes Basismodell oder LoRA ausgelegt. Verwenden Sie nur eine dokumentierte kompatible Kombination; für ein gepaartes LoRA und MTP laden Sie beide im selben llama.cpp-Preset mit dem empfohlenen LoRA-Scale. Das Entwurfsmodell wird beim Start der Modellinstanz festgelegt, auch wenn LoRA-Scales pro Anfrage geändert werden können.
+Einige Draft-Modelle funktionieren nur mit einem bestimmten Basismodell oder LoRA. Nur dokumentierte Kombinationen sind kompatibel. Ein zugeordnetes LoRA und MTP werden im selben llama.cpp-Preset geladen, mit dem empfohlenen LoRA-scale. Das Draft-Modell wird beim Start der Modellinstanz festgelegt. LoRA-scales können sich pro Anfrage ändern.
 
-Der Router von llama.cpp kann automatisch eine `mtp-*.gguf`-Sidecar-Datei neben dem Hauptmodell entdecken, auch wenn das aktive Preset sie nicht explizit benennt. Um getrennte spekulative und nicht-spekulative Startkonfigurationen zu behalten, speichern Sie Sidecars außerhalb des Hauptmodellverzeichnisses und referenzieren sie nur aus dem spekulativen Preset. Spekulation kann derzeit für eine einzelne Chat-Anfrage nicht zuverlässig deaktiviert werden; verwenden Sie eine llama.cpp-Konfiguration, die ohne den Entwurfsmechanismus gestartet wurde, wenn ein garantiert nicht-spekulativer Lauf erforderlich ist.
+llama.cpp kann automatisch eine `mtp-*.gguf`-Sidecar-Datei aufnehmen, die neben dem Hauptmodell gespeichert ist, auch wenn das aktive Preset sie nicht benennt. Für getrennte spekulative und nicht-spekulative Konfigurationen müssen die Sidecars außerhalb des Hauptmodellverzeichnisses gespeichert und nur aus dem spekulativen Preset referenziert werden. Spekulation kann für eine einzelne Anfrage nicht zuverlässig abgeschaltet werden. Für einen garantiert nicht-spekulativen Lauf ist eine llama.cpp-Konfiguration erforderlich, die ohne den Draft-Mechanismus gestartet wird.
+
+<a id="16-context-and-parameters-per-llamacpp-preset"></a>
+### 1.6 Kontext und Parameter pro llama.cpp-Preset
+
+Die Kontextgröße eines llama.cpp-Modells hängt vom aktiven Startpreset ab (Speicher-, GPU-, Cache- oder spekulative Einstellungen). CairnMark speichert Kontext und Modellparameter getrennt für jedes Preset.
+
+**Set more parameters** liest die aktuelle Kontextgröße und die Parameter des ausgewählten lokalen Modells ein und speichert sie. Die Modellbeschriftung zeigt den gespeicherten Kontext für das aktive Preset. Das Info-Symbol neben der Preset-ID zeigt die Preset-Details.
+
+Ein anderes Preset gilt als anderes Setup. Der Kontext-Meter zeigt dann einen unbekannten Kontext, und der Indikator von **Set more parameters** wird rot, bis die Parameter für dieses Preset erneut eingelesen werden.
+
+In der Chat-Modellliste kennzeichnen ein roter Punkt und ein warmer Hintergrund Modelle, deren Parameter für das aktuelle Preset ungelesen sind. Die Kennzeichnung verschwindet nach dem Einlesen.
+
+Ein Modell, das llama.cpp mit dem aktuellen Preset nicht laden kann, wird in der Modellliste als nicht verfügbar gekennzeichnet. Die kleine Entriegelungstaste neben dem Modell hebt die Kennzeichnung auf. Die Parameter werden dann erneut eingelesen.
 
 ---
 
-## 2. Generierungssteuerung
+<a id="2-generation-controls"></a>
+## 2. Generierungssteuerungen
 
-<img src="../chat/chat-controls.jpg" width="80%" alt="Chat-Steuerungen: Streaming-, Reasoning-, Kontext- und Kompaktierungsoptionen">
+<img src="./chat/chat-controls.jpg" width="80%" alt="Chat-Steuerungen: Streaming-, Reasoning-, Kontext- und Kompaktierungsoptionen">
 
+<a id="21-streaming-cache-threat-detection-and-abort"></a>
 ### 2.1 Streaming, Cache, Weights, Bedrohungserkennung und Abbruch
 
 | Steuerung | Wirkung |
 | --- | --- |
-| **Stream responses** | Rendert die Antwort als Markdown, während sie generiert wird. Aus: Eine Lade-Blase zeigt den Zeichenfortschritt. Wird gespeichert, wenn Sie eine Anfrage senden. |
-| **Cache** | Prompt-Caching. Ein: Der Server verwendet den unveränderten Anfang der Konversation wieder, sodass Folgeanfragen üblicherweise schneller starten. Aus: Jede Anfrage wird von Grund auf verarbeitet, was faire Messwerte ergibt. |
-| **Weights** | Hilft dem Modell, die aktuelle Anfrage und den neueren Konversationskontext gegenüber älteren Runden zu priorisieren. Betrifft Chats mit mehreren Nutzeranfragen. Aus (Standard): sendet den Konversationsverlauf ohne Gewichtung. Die globale Einstellung wird gespeichert, wenn Sie eine Anfrage senden. |
-| **Thr. Det.** | Erkennung von Bedrohungen und versteckter Malware in Modellantworten. Ist standardmäßig aktiv. Deaktivieren Sie sie nur, wenn Sie für Sicherheitsforschung absichtlich eine ungefilterte Antwort benötigen. |
-| **Abort** | Stoppt die aktive Anfrage und entfernt Ihre unbeantwortete letzte Nachricht. Abgeschlossene Assistenten-Meldungen bleiben erhalten. |
+| **Stream responses** | Rendert die Antwort als Markdown, während sie generiert wird. Aus: Eine Lade-Blase zeigt den Zeichenfortschritt. Wird beim Senden gespeichert. |
+| **Cache** | Prompt-Caching. Ein: Der unveränderte Anfang der Konversation wird wiederverwendet, sodass Folgeanfragen üblicherweise schneller starten. Aus: Jede Anfrage wird von Grund auf verarbeitet, was vergleichbare Laufzeiten ergibt. |
+| **Weights** | Priorisiert die aktuelle Anfrage und neueren Kontext gegenüber älteren Runden. Relevant für Chats mit mehreren Nutzeranfragen. Aus (Standard): Der Verlauf wird ungewichtet gesendet. Die globale Einstellung wird beim Senden gespeichert. |
+| **Thr. Det.** | Erkennung von Bedrohungen und versteckter Malware in Modellantworten. Standardmäßig ein. Aus liefert ungefilterte Antworten, zum Beispiel für Sicherheitsforschung. |
+| **Abort** | Bricht die aktive Anfrage ab und entfernt die unbeantwortete letzte Nachricht. Abgeschlossene Assistenten-Nachrichten bleiben erhalten. |
 
-Der rote **Thr. Det.**-Schalter befindet sich neben **Cache**, getrennt von den anderen Steuerungen durch eine vertikale Linie. Seine Einstellung wird nur für das ausgewählte Modell gespeichert, wenn Sie **Send** auswählen; das Ändern des Schalters ohne Senden speichert ihn nicht. Beim Auswählen eines anderen Modells wird die gespeicherte Einstellung dieses Modells geladen oder der Standardzustand **On** verwendet, wenn sie nie gespeichert wurde.
+Der rote **Thr. Det.**-Schalter befindet neben **Cache**, getrennt von den anderen Steuerungen durch eine vertikale Linie. Seine Einstellung wird pro Modell bei **Send** gespeichert. Eine Änderung des Schalters ohne Senden wird nicht gespeichert. Bei der Auswahl eines anderen Modells wird dessen gespeicherte Einstellung geladen, sonst **On**.
 
-Die gespeicherte Einstellung gilt für dieses Modell in ganz CairnMark, einschließlich Chat, Benchmark-Erstellung, Benchmark-Läufen und anderen Workflows mit Modellantworten. Seiten ohne den Schalter zeigen in der Nähe ihrer Modellauswahl ein Schild-Abzeichen an: das angekreuzte Schild bedeutet, dass die Erkennung aktiv ist, das durchgestrichene Schild bedeutet, dass sie deaktiviert ist. Die Erkennung verringert das Risiko durch verdächtige Antwortinhalte, ist jedoch keine Garantie, dass jede bösartige Antwort identifiziert wird.
+Die gespeicherte Einstellung gilt für das Modell in ganz CairnMark: Chat, Benchmark-Erstellung, Benchmark-Läufe und andere Workflows mit Modellantworten. Seiten ohne den Schalter zeigen ein Schutzsymbol in der Nähe der Modellauswahl. Ein angehaktes Schutzsymbol bedeutet, dass die Erkennung aktiv ist; ein durchgestrichenes Schutzsymbol bedeutet, dass sie inaktiv ist. Die Erkennung verringert das Risiko durch verdächtigen Antwortinhalt. Sie identifiziert nicht jede bösartige Antwort.
 
+<a id="22-reasoning"></a>
 ### 2.2 Reasoning
 
-Für llama.cpp-Modelle, die Reasoning-Effort unterstützen, erscheint ein **Reasoning**-Schalter neben **Stream responses**. Ein: Wählen Sie eine vom Modell angebotene Stufe (zum Beispiel **low**, **medium**, **xhigh**). Aus: Das Denken ist für die Anfrage deaktiviert. Der Schalter ist nach jedem Seiten-Reload aus.
+Für llama.cpp-Modelle, die Reasoning-Effort unterstützen, erscheint neben **Stream responses** ein Schalter **Reasoning**. Ein: Eine vom Modell angebotene Stufe (zum Beispiel **low**, **medium**, **xhigh**) ist wählbar. Aus: Thinking ist für die Anfrage deaktiviert. Der Schalter ist nach jedem Seitenneuladen aus.
 
-Reasoning-Effort steuert das versteckte Denken. Begrenzen Sie die Antwortlänge mit einem Maximum-Token-Parameter.
+Reasoning-Effort steuert das versteckte Thinking. Die Antwortlänge wird mit einem Maximum-Token-Parameter begrenzt.
 
+<a id="23-context-and-compaction"></a>
 ### 2.3 Kontext und Kompaktierung
 
-Der Kontext-Messer schätzt Eingabe- und Ausgabetoken im Verhältnis zur Kontextgröße des Modells.
+Der Kontext-Meter schätzt Eingabe- und Ausgabetokens im Verhältnis zur Kontextgröße des Modells. Bei einem lokalen llama.cpp-Modell wird die Größe pro Startpreset gespeichert (1.6).
 
-- **Prev. messages** behält so viele aktuelle Nutzer-/Assistenten-Paare, wie festgelegt. **Send all previous** entfernt das Limit.
-- **Compact** fasst die Konversation mit dem Modell zusammen. Die Zusammenfassung wird zum neuen Ausgangspunkt. Die automatische Kompaktierung läuft bei einem gewählten Prozentsatz ab, wenn die Kontextgröße bekannt ist. Bearbeiten Sie die Prompts in `System-prompts/compress_system.md` und `compress_user.md`.
-- Das Papierkorb-Symbol auf einer Zusammenfassungs-Blase löscht die Zusammenfassung. Die früheren Nachrichten werden wieder zum aktiven Kontext, und beide Messer werden mit dem aktuellen **Prev. messages**-Wert neu berechnet.
+- **Prev. messages** behält die angegebene Anzahl der letzten Nutzer-/Assistenten-Paare. **Send all previous** entfernt die Begrenzung.
+- **Compact** fasst die Konversation mit dem Modell zusammen. Die Zusammenfassung wird zum neuen Ausgangspunkt. Die automatische Kompaktierung läuft bei einem gewählten Prozentsatz, wenn die Kontextgröße bekannt ist. Die Prompts werden in `System-prompts/compress_system.md` und `compress_user.md` bearbeitet.
+- Das Papierkorbsymbol auf einer Zusammenfassungs-Blase löscht die Zusammenfassung. Die früheren Nachrichten werden wieder aktiver Kontext, und beide Meter werden mit dem aktuellen Wert von **Prev. messages** neu berechnet.
 
 ---
 
+<a id="3-conversations"></a>
 ## 3. Konversationen
 
+<a id="31-chat-tabs"></a>
 ### 3.1 Chat-Tabs
 
-Jeder Tab ist eine unabhängige Konversation mit eigenen Nachrichten, eigenem Kontext-Messer und eigener Anhangsliste.
+Jeder Tab ist eine unabhängige Konversation mit eigenen Nachrichten, eigenem Kontext-Meter und eigener Anhangsliste.
 
-<img src="../chat/chat-tabs.jpg" width="90%" alt="Chat-Tabs über der Konversation mit der Schaltfläche zum Hinzufügen eines Tabs">
+<img src="./chat/chat-tabs.jpg" width="90%" alt="Chat-Tabs über der Konversation mit der Schaltfläche zum Hinzufügen eines Tabs">
 
-- **+** erstellt einen leeren Tab (`Chat 1`, `Chat 2`, …). Es können bis zu 10 Tabs geöffnet sein.
-- Doppelklicken Sie einen Titel, um ihn umzubenennen. `Enter` oder ein Klick anderswo speichert.
-- Tabs und ihre Konversationen überstehen einen Reload. Ein Tab ohne Nachrichten wird nicht beibehalten. Ein leerer Tab wird angezeigt, wenn kein Tab Nachrichten enthält.
+- **+** erstellt einen leeren Tab (`Chat 1`, `Chat 2`, …). Bis zu 10 Tabs können geöffnet sein.
+- Ein Doppelklick auf einen Titel benennt den Tab um. `Enter` oder ein Klick anderswo speichert.
+- Tabs und ihre Konversationen überstehen ein Neuladen. Ein Tab ohne Nachrichten wird verworfen. Wenn kein Tab Nachrichten enthält, wird ein einziger leerer Tab angezeigt.
 - Der erste Tab kann nicht geschlossen werden. **×** auf anderen Tabs löscht den Tab und seine Nachrichten. **Clear chat** tut dasselbe für den aktiven Tab.
 
-Suche (7), das Anhang-Akkordeon (5.2), die Kontextwerte und die Aktionen für gespeicherte Chats (3.6) folgen dem aktiven Tab.
+Die Suche (7), das Anhangs-Akkordeon (5.3), die Kontextwerte und die Aktionen für gespeicherte Chats (3.6) beziehen sich auf den aktiven Tab.
 
+<a id="32-per-tab-setup"></a>
 ### 3.2 Setup pro Tab
 
-Das Zahnrad-Symbol links im Tab-Header öffnet **[tab name] tab related settings**.
+Das Zahnrad-Symbol links im Tab-Kopf öffnet **[tab name] tab related settings**.
 
-<img src="../chat/per-tab-setup.jpg" width="40%" alt="Nutzernachricht mit Symbolen für Copy, Re-use und Answer again">
+<img src="./chat/per-tab-setup.jpg" width="40%" alt="Nutzernachricht mit den Symbolen Copy, Re-use und Answer again">
 
-- **Enable tab setup:** ein = der Tab verwendet sein eigenes Setup, aus = er verwendet das globale **Chat setup** in der rechten Seitenleiste.
+- **Enable tab setup:** Ein: Der Tab verwendet sein eigenes Setup. Aus: Der Tab verwendet das globale **Chat setup** in der rechten Seitenleiste.
 - Das Tab-Setup enthält Modell, LoRA (ein/aus und scale, aus den gespeicherten LoRA-Einstellungen des Modells), System-Prompt, Generierungsparameter und zusätzliche Modellparameter.
-- **Prev. messages** / **Send all previous messages** überschreiben die globale Verlaufs-Einstellung für den Tab. Die globalen Verlaufs-Steuerungen sind gesperrt, solange ein Tab-Setup aktiv ist, und der Kontextzähler verwendet den Tab-Wert.
-- **Weights** unter **Generation parameters** überschreibt den globalen **Weights**-Schalter, solange das Tab-Setup aktiviert ist.
+- **Prev. messages** / **Send all previous messages** überschreiben die globale Verlaufs-Einstellung für den Tab. Die globalen Verlaufssteuerungen sind gesperrt, solange ein Tab-Setup aktiv ist. Der Kontext-Zähler verwendet den Tab-Wert.
+- **Weights** unter **Generation parameters** überschreibt den globalen Schalter **Weights**, solange das Tab-Setup aktiviert ist.
 - **Set more parameters** startet von den global gespeicherten Modellparametern. **Set** speichert tab-lokale Werte, **Unset** löscht sie. Globale Parameter bleiben unverändert.
 - **Save setup** speichert das Setup mit dem Tab. Das Löschen des Tabs löscht auch sein Setup.
 
+<a id="33-message-actions"></a>
 ### 3.3 Nachrichtenaktionen
 
-Ihre Nachrichten haben drei Symbole:
+Nutzernachrichten haben fünf Symbole:
 
 - **Copy** legt den Text in die Zwischenablage.
-- **Re-use** legt die Nachricht zurück in das Nachrichtenfeld zum Bearbeiten und erneuten Senden.
+- **Re-use** gibt die Nachricht in das Nachrichtenfeld zurück zum Bearbeiten und erneuten Senden.
 - **Answer again** sendet die Nachricht mit dem aktuellen Modell und den aktuellen Einstellungen erneut und fügt die Antwort als Response-Tab hinzu (3.4).
+- **Edit** öffnet den Anfragetext in einem Inline-Editor. **Resend** sendet den bearbeiteten Text mit dem aktuellen Modell und den aktuellen Einstellungen und ersetzt die aktive Antwort für diese Anfrage. **Cancel** schließt den Editor, ohne die Anfrage oder die Antwort zu ändern. Kann die bearbeitete Anfrage nicht beantwortet werden, bleibt die ursprüngliche Anfrage unverändert.
+- **Delete** entfernt die Anfrage und alle zugehörigen Assistenten-Antworten aus dem Chat. Hat die Anfrage mehrere Response-Tabs, werden alle zusammen entfernt. Das Löschen einer Anfrage setzt auch die Auswahl bei **Saved conversations** auf den Standardwert zurück.
 
-<img src="../chat/chat-icons.jpg" width="90%" alt="Nutzernachricht mit Symbolen für Copy, Re-use und Answer again">
+<img src="./chat/chat-icons.jpg" width="90%" alt="Nutzernachricht mit den Symbolen Copy, Re-use und Answer again">
 
-Beim Bewegen des Zeigers über **Answer again** wird der Kontext als Vorschau angezeigt: Beide Messer zeigen die Werte der Anfrage, die gesendet würde (Verlauf vor dieser Nachricht, letzte Kompaktierungs-Zusammenfassung, **Prev. messages** (2.3), keine 👎-Paare (3.5), keine nicht ausgewählten Response-Tabs). Bewegt der Zeiger weg, werden die aktuellen Werte wiederhergestellt.
+Beim Bewegen des Zeigers über **Answer again** wird der Kontext als Vorschau angezeigt. Beide Meter zeigen die Werte der Anfrage, die gesendet würde: Verlauf vor dieser Nachricht, letzte Kompaktierungszusammenfassung, **Prev. messages** (2.3), keine 👎-Paare (3.5), keine nicht ausgewählten Response-Tabs. Beim Entfernen des Zeigers werden die aktuellen Werte wiederhergestellt.
+
+Wenn eine bearbeitete Anfrage erneut gesendet wird, wird die Antwort in der aktiven Antwort aktualisiert, und die Auswahl bei **Saved conversations** kehrt zum Standardwert zurück.
 
 Assistenten-Blasen haben **Raw** (unformatierte Antwort) und **Copy**.
 
 Tastenkürzel, aufgeführt über dem Nachrichtenfeld: `Enter` sendet, `Shift+Enter` fügt eine neue Zeile ein, `↑` bearbeitet die letzte Nachricht.
 
+<a id="34-response-tabs"></a>
 ### 3.4 Response-Tabs
 
-Jedes **Answer again** fügt unter der Nachricht einen **Response n**-Tab hinzu, bis zu 10 pro Anfrage.
+Jedes **Answer again** fügt unter der Nachricht einen Tab **Response n** hinzu, bis zu 10 pro Anfrage.
 
-<img src="../chat/chat-responses.jpg" width="90%" alt="Response-Tabs unter einer Nutzernachricht">
+<img src="./chat/chat-responses.jpg" width="90%" alt="Response-Tabs unter einer Nutzernachricht">
 
-- Klicken Sie einen Tab an, um die Antworten zu wechseln. Der Tooltip nennt das Modell.
-- Der zuletzt angeklickte Tab ist der Standard der Anfrage und bleibt nach einem Reload aktiv.
-- Eine spätere Anfrage sendet für jede frühere Nachricht nur die Standardantwort (die erste, wenn keine ausgewählt wurde), innerhalb des **Prev. messages**-Limits (2.3).
+- Ein Klick auf einen Tab wechselt die Antwort. Der Tooltip nennt das Modell.
+- Der zuletzt angeklickte Tab ist der Standardwert der Anfrage und bleibt nach einem Neuladen aktiv.
+- Eine spätere Anfrage sendet nur die Standardantwort jeder früheren Nachricht (die erste, wenn keine ausgewählt wurde), innerhalb der Begrenzung von **Prev. messages** (2.3).
+- Wenn mehr als eine Antwort vorhanden ist, zeigt jede Antwort-Blase in ihrer oberen rechten Ecke ein kleines Papierkorbsymbol. Es löscht nur diese Antwort. Bleibt nach dem Löschen eine Antwort übrig, bleibt diese erhalten und ihr Löschsymbol ist ausgeblendet; die letzte verbleibende Antwort kann nur mit dem Löschsymbol der Nutzernachricht entfernt werden.
 - **Answer again** verwendet die ursprünglichen Anhänge erneut und verwirft die Typen, die das ausgewählte Modell nicht verarbeiten kann (image, audio, video).
 
+<a id="35-history-feedback"></a>
 ### 3.5 Verlaufs-Feedback
 
-Jede Assistenten-Antwort hat zwei Daumen-Symbole am rechten Ende der unteren Reihe, neben dem **#**-Tag-Symbol (7.3):
+Jede Assistenten-Antwort hat am rechten Ende der unteren Zeile zwei Daumen neben dem Tag-Symbol **#** (7.3):
 
 - **👍 Use in history** (Standard) behält die Antwort im Verlauf und in der Kontextberechnung.
-- **👎 Exclude from history** entfernt die Antwort und ihre Nutzernachricht aus dem an das Modell gesendeten Verlauf und aus den Kontext-Messern.
+- **👎 Exclude from history** entfernt die Antwort und ihre Nutzernachricht aus dem an das Modell gesendeten Verlauf und aus den Kontext-Metern.
 
-<img src="../chat/chat-history.jpg" width="90%" alt="Reihe unter einer Antwort mit Raw, Copy, Bewertungsternen und Verlaufs-Daumen">
+<img src="./chat/chat-history.jpg" width="90%" alt="Zeile unter einer Antwort mit Raw, Copy, Bewertungsternen und Verlaufs-Daumen">
 
-Ein Daumen kann jederzeit geändert werden. Der aktive Daumen ist blau, der inaktive grau, und die Messer werden sofort aktualisiert.
+Ein Daumen kann jederzeit geändert werden. Der aktive Daumen ist blau, der inaktive grau. Die Meter werden sofort aktualisiert.
 
-### 3.6 Speichern, laden, importieren und exportieren
+<a id="36-save-load-import-and-export"></a>
+### 3.6 Speichern, Laden, Importieren und Exportieren
 
 Alle Aktionen beziehen sich auf den aktiven Tab.
 
@@ -220,47 +254,50 @@ Alle Aktionen beziehen sich auf den aktiven Tab.
 | **Load** | Legt den ausgewählten gespeicherten Chat in den Tab und benennt den Tab um. |
 | **Replace** | Überschreibt den ausgewählten gespeicherten Chat mit der Konversation des Tabs. |
 | **Delete** | Entfernt den ausgewählten gespeicherten Chat und leert den Tab. |
-| **Export** | Schreibt eine importierbare JSON-Datei nach `Exported-chat/`. |
+| **Export** | Schreibt eine importfertige JSON-Datei nach `Exported-chat/`. |
 | **Import** | Validiert eine exportierte Datei und ersetzt dann den Verlauf des Tabs. |
 
-Fehler-Blasen, Link-Screenshots (4.8) und Dokumentkarten (4.9) bleiben über Reload, Load, Export und Import hinweg erhalten.
+Fehlerblasen, Link-Screenshots (4.8) und Dokumentkarten (4.9) bleiben über Neuladen, Laden, Export und Import hinweg erhalten.
 
-Um ein Beispiel auszuprobieren, wählen Sie **Import** und öffnen Sie `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json`.
+Die Datei `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json` ist ein Beispiel für **Import**.
 
-<img src="../chat/chat-controls.jpg" width="70%" alt="Schaltflächen Save chat, Load, Replace, Delete, Export und Import">
-<img src="../chat/chat-controls-02.jpg" width="70%" alt="Auswahl gespeicherter Chats und Dialog zum Importieren oder Exportieren">
+<img src="./chat/chat-controls.jpg" width="70%" alt="Schaltflächen Save chat, Load, Replace, Delete, Export und Import">
+<img src="./chat/chat-controls-02.jpg" width="70%" alt="Auswahl gespeicherter Chats und Dialog zum Importieren oder Exportieren">
 
 ---
 
+<a id="4-replies"></a>
 ## 4. Antworten
 
+<a id="41-code-html-and-svg"></a>
 ### 4.1 Code, HTML und SVG
 
-Antworten rendern Markdown mit syntaxhervorgehobenen Code-Blöcken.
+Antworten rendern Markdown mit codeblöcken mit Syntax-Hervorhebung.
 
-<img src="../chat/codeblock-header.jpg" width="90%" alt="Header eines Code-Blocks mit Sprachbezeichnung, Copy, Save und Akkordeon-Pfeil">
+<img src="./chat/codeblock-header.jpg" width="90%" alt="Kopfzeile eines Codeblocks mit Sprachbezeichnung, Copy, Save und Akkordeon-Pfeil">
 
 | Block | Steuerung | Wirkung |
 | --- | --- | --- |
 | Alle Codes | **Copy** | Kopiert den Code. |
-| Alle Codes | **Save** | Öffnet den System-Speicherdialog und speichert nur den Code, mit einer Endung, die zur Sprache passt. |
-| Alle Codes | Akkordeon-Pfeil | Klappt die Quelle ein oder aus. Blöcke starten eingeklappt bei 400 px mit vertikaler Rollleiste. |
-| HTML | **Show** / **Code** | Rendert eine bereinigte Vorschau in einem Sandbox-Rahmen oder kehrt zur Quelle zurück. |
+| Alle Codes | **Save** | Öffnet den System-Speichern-Dialog und speichert nur den Code, mit einer Endung passend zur Sprache. |
+| Alle Codes | Akkordeon-Pfeil | Klappt den Quellcode ein oder aus. Blöcke starten bei 400 px eingeklappt mit vertikaler Rollleiste. |
+| HTML | **Show** / **Code** | Wechselt zwischen einer bereinigten Vorschau in einem Sandbox-Rahmen und dem Quellcode. |
 | HTML | Globus-Symbol | Öffnet das rohe HTML in einem neuen Browser-Tab. |
-| HTML | Bild-Symbol (**Preview HTML**) | Zeigt die gesamte Seite beim Hover als schwebende Vorschau an. Ein Klick öffnet den Speicherdialog für ein JPEG davon. |
-| SVG (` ```svg `) | **Show** / **Code** | Rendert das SVG als Vektorgrafik oder kehrt zur Quelle zurück. |
+| HTML | Bildsymbol (**Preview HTML**) | Zeigt die gesamte Seite beim Überfahren als schwebende Vorschau. Ein Klick öffnet den Speichern-Dialog für ein JPEG der Seite. |
+| SVG (` ```svg `) | **Show** / **Code** | Wechselt zwischen dem gerenderten Vektorbild und dem Quellcode. |
 
-Eine gerenderte HTML- oder SVG-Vorschau behält ihre volle Höhe. Der Akkordeon-Pfeil ist deaktiviert, bis Sie zu **Code** zurückkehren.
+Eine gerenderte HTML- oder SVG-Vorschau behält ihre volle Höhe. Der Akkordeon-Pfeil ist deaktiviert, bis **Code** erneut angezeigt wird.
 
-<img src="../chat/html-preview.jpg" width="90%" alt="HTML-Codeblock mit Show, Save, Copy, open-in-new-tab- und Preview-HTML-Steuerungen und einer schwebenden Seitenvorschau">
+<img src="./chat/html-preview.jpg" width="90%" alt="HTML-Codeblock mit den Steuerungen Show, Save, Copy, open-in-new-tab und Preview HTML sowie einer schwebenden Seitenvorschau">
 
-<img src="../chat/chat-code02.jpg" width="90%" alt="HTML-Antwort als gerenderte Vorschau in der Chat-Blase">
+<img src="./chat/chat-code02.jpg" width="90%" alt="HTML-Antwort als gerenderte Vorschau in der Chat-Blase">
 
-<img src="../chat/chat-code01.jpg" width="90%" alt="HTML-Antwort als hervorgehobener Quellcode in der Chat-Blase">
+<img src="./chat/chat-code01.jpg" width="90%" alt="HTML-Antwort als hervorgehobener Quellcode in der Chat-Blase">
 
+<a id="42-table-export"></a>
 ### 4.2 Tabellenexport
 
-Gerenderte Markdown-Tabellen haben einen Export-Footer. Er exportiert nur diese Tabelle:
+Gerenderte Markdown-Tabellen haben eine Export-Fußzeile. Jedes Symbol exportiert nur diese Tabelle:
 
 | Symbol | Ausgabe |
 | --- | --- |
@@ -269,11 +306,12 @@ Gerenderte Markdown-Tabellen haben einen Export-Footer. Er exportiert nur diese 
 | **XLS** | Excel SpreadsheetML (`.xls`) |
 | **MD** | Markdown-Tabelle (`.md`) |
 
-Jedes Symbol öffnet den Standard-Speicherdialog oder einen Browser-Download, wenn der Dialog nicht verfügbar ist. Der PDF-Export erfordert das Python-Paket `fpdf2`.
+Jedes Symbol öffnet den Standard-Speichern-Dialog oder einen Browser-Download, wenn der Dialog nicht verfügbar ist. Der PDF-Export erfordert das Python-Paket `fpdf2`.
 
+<a id="43-response-export"></a>
 ### 4.3 Antwort-Export
 
-Der Footer der Assistenten-Antwort enthält ebenfalls vier Export-Symbole (links von **Use history** / **Exclude history**):
+Die Fußzeile der Assistenten-Antwort hat vier Export-Symbole, links von **Use history** / **Exclude history**:
 
 | Symbol | Ausgabe |
 | --- | --- |
@@ -282,48 +320,50 @@ Der Footer der Assistenten-Antwort enthält ebenfalls vier Export-Symbole (links
 | **PDF** | PDF im A4-Hochformat (`.pdf`) |
 | **RTF** | Word-kompatibles RTF (`.rtf`) |
 
-Jedes Symbol öffnet den Standard-Speicherdialog oder einen Browser-Download, wenn der Dialog nicht verfügbar ist. Der Dateiname verwendet den Namen des aktiven Chat-Tabs. PDF-/RTF-Exporte behalten eine lesbare Struktur (Überschriften, Listen, Zitate, Code-Blöcke) bei, ohne Markdown-/HTML-Tags. Der PDF-Export erfordert das Python-Paket `fpdf2`.
+Jedes Symbol öffnet den Standard-Speichern-Dialog oder einen Browser-Download, wenn der Dialog nicht verfügbar ist. Der Dateiname ist der Name des aktiven Chat-Tabs. PDF- und RTF-Exporte behalten Überschriften, Listen, Zitate und Codeblöcke ohne Markdown-/HTML-Tags bei. Der PDF-Export erfordert das Python-Paket `fpdf2`.
 
+<a id="44-response-details"></a>
 ### 4.4 Antwortdetails
 
-- Eine fehlgeschlagene Anfrage fügt eine rote Fehler-Blase mit denselben Details wie eine erfolgreiche Antwort hinzu (Anbieter, Modell, System-Prompt, Request-Body, Zeit).
-- Ein Tool-Symbol neben **Show API request body** erscheint an, wenn eine Antwort MCP-Tools verwendet. Bewegen Sie den Zeiger hin, um die aufgerufenen Tools in der Form `provider::tool` aufzulisten.
-- Ein Speculative-Decoding-Symbol erscheint an, wenn diese Antwort einen unterstützten Entwurfsmechanismus verwendet. Bewegen Sie den Zeiger hin, um Typ und die verfügbaren Details zu Entwurfs-Token, akzeptierten Token und Akzeptanz zu sehen.
+- Eine fehlgeschlagene Anfrage fügt eine rote Fehler-Blase mit denselben Details wie eine erfolgreiche Antwort hinzu: Anbieter, Modell, System-Prompt, Request-Body, Zeit.
+- Ein Tool-Symbol neben **Show API request body** kennzeichnet Antworten, die MCP-Tools verwendet haben. Der Tooltip listet die aufgerufenen Tools in der Form `provider::tool` auf.
+- Ein Speculative-Decoding-Symbol kennzeichnet Antworten, die einen unterstützten Draft-Mechanismus verwendet haben. Der Tooltip zeigt dessen Typ und die verfügbaren Details zu Draft-Tokens, akzeptierten Tokens und Akzeptanz.
 
-Zwei dünne Linien im Blasen-Header zeigen an:
+Zwei dünne Linien im Blasen-Kopf zeigen an:
 
-- **Obere Linie:** Eingabe- + Ausgabetoken dieses Austauschs im Verhältnis zur maximalen Kontextgröße des Modells. Sie verläuft von grün über blau und orange zu rot, wenn sie sich füllt.
-- **Untere Linie:** Geschwindigkeit dieser Antwort im Vergleich zur üblichen Geschwindigkeit ihres Modells (4.5).
+- **Obere Zeile:** Eingabe- + Ausgabetokens des Austauschs im Verhältnis zur maximalen Kontextgröße des Modells. Die Farbe verläuft von Grün über Blau und Orange zu Rot, während sich die Zeile füllt.
+- **Untere Zeile:** Geschwindigkeit der Antwort im Vergleich zur üblichen Geschwindigkeit ihres Modells (4.5).
 
-<img src="../chat/assistant-icons.jpg" width="85%" alt="Header der Assistenten-Blase mit Kontext- und Geschwindigkeits-Messern und Tool-Symbol">
+<img src="./chat/assistant-icons.jpg" width="85%" alt="Kopfzeile einer Assistenten-Blase mit Kontext- und Geschwindigkeits-Meter-Linien und Tool-Symbol">
 
-Bewegen Sie den Zeiger über eine Linie, um genaue Werte zu sehen. Die Kontextlinie ist grau, wenn die Kontextgröße unbekannt ist. Öffnen Sie **Set more parameters** einmalig, um sie von einem lokalen Modell zu lesen.
+Ein Tooltip auf jeder Zeile liefert genaue Werte. Die Kontextzeile ist grau, wenn die Kontextgröße unbekannt ist. **Set more parameters** liest die Größe von einem lokalen Modell ein.
 
+<a id="45-speed"></a>
 ### 4.5 Geschwindigkeit
 
-Geschwindigkeit ist Ausgabetoken pro Sekunde. Fehlgeschlagene Antworten, Antworten unter 30 Ausgabetoken und Antworten, die MCP-Tools verwendet haben, werden nicht gezählt.
+Geschwindigkeit ist die Anzahl der Ausgabetokens pro Sekunde. Fehlgeschlagene Antworten, Antworten unter 30 Ausgabetokens und Antworten, die MCP-Tools verwendet haben, sind ausgeschlossen.
 
-**Modell-Tachometer.** Ein Tachometer erscheint neben dem Modellnamen in Assistenten-Blasen und Modell-Dropdowns an.
+**Modell-Tachometer.** Ein Tachometer erscheint neben dem Modellnamen in Assistenten-Blasen und Modell-Dropdowns.
 
-- Modellgeschwindigkeit = gesamte Ausgabetoken / gesamte Antwortzeit.
-- Ein Modell ist berechtigt, sobald es mindestens 1.000 gesamte Ausgabetoken hat. Stufen erscheinen, sobald mindestens drei Modelle berechtigt sind. Davor zeigt der Tooltip nur Token/s an.
-- Die Stufe vergleicht das Modell mit der Median-Geschwindigkeit der berechtigten Modelle:
+- Modellgeschwindigkeit = gesamte Ausgabetokens / gesamte Antwortzeit.
+- Ein Modell ist ab 1.000 gesamten Ausgabetokens berücksichtigungsfähig. Stufen werden angezeigt, wenn mindestens drei Modelle berücksichtigungsfähig sind. Davor zeigt der Tooltip nur Tokens/s an.
+- Die Stufe vergleicht das Modell mit der Median-Geschwindigkeit der berücksichtigungsfähigen Modelle:
 
 | Stufe | Geschwindigkeit im Vergleich zum Median |
 | --- | --- |
-| Sehr schnell | 2,0× oder mehr |
-| Schnell | 1,3× bis unter 2,0× |
-| Durchschnittlich | 0,77× bis unter 1,3× |
-| Langsam | 0,5× bis unter 0,77× |
-| Sehr langsam | unter 0,5× |
+| Very fast | 2,0× oder mehr |
+| Fast | 1,3× bis unter 2,0× |
+| Average | 0,77× bis unter 1,3× |
+| Slow | 0,5× bis unter 0,77× |
+| Very slow | unter 0,5× |
 
-Der Tooltip zeigt Token/s, das Verhältnis zum Median und die Antwortzahl an. Die Stufen verschieben sich, bis mehr Antworten gemessen wurden. Der Geschwindigkeitsfilter der Modellliste (1.2) verwendet diese Stufen.
+Der Tooltip zeigt Tokens/s, das Verhältnis zum Median und die Anzahl der Antworten an. Die Stufen verschieben sich, bis mehr Antworten gemessen wurden. Der Geschwindigkeitsfilter der Modellliste (1.2) verwendet diese Stufen.
 
-<img src="../chat/speedomaters.jpg" width="50%" alt="Tachometer-Symbole, die relative Modellgeschwindigkeitsstufen anzeigen">
+<img src="./chat/speedomaters.jpg" width="50%" alt="Tachometer-Symbole, die relative Modellgeschwindigkeitsstufen anzeigen">
 
-**Antwort-Geschwindigkeitslinie.** Die untere Header-Linie vergleicht eine Antwort mit der üblichen Geschwindigkeit ihres Modells (die Gesamtsummen des Modells ohne diese Antwort):
+**Antwortgeschwindigkeits-Linie.** Die untere Kopfzeile vergleicht eine Antwort mit der üblichen Geschwindigkeit ihres Modells (die Modell-Gesamtzahlen ohne diese Antwort):
 
-| Antwortgeschwindigkeit vs. üblich | Linienfüllung |
+| Antwortgeschwindigkeit im Vergleich zur üblichen | Füllung der Linie |
 | --- | --- |
 | 0,25× | leer |
 | 0,5× | 25 % |
@@ -331,145 +371,158 @@ Der Tooltip zeigt Token/s, das Verhältnis zum Median und die Antwortzahl an. Di
 | 2× | 75 % |
 | 4× oder mehr | 100 % |
 
-Wenn das Modell ohne die Antwort weniger als 1.000 Ausgabetoken hat, ist der Median der berechtigten Modelle die Referenz. Der Tooltip zeigt Token/s, das Verhältnis, die Referenz sowie die Token und Zeit der Antwort an. Nach einem Modellwechsel kann „Includes model load.“ hinzukommen.
+Wenn das Modell ohne die Antwort weniger als 1.000 Ausgabetokens hat, ist der Median der berücksichtigungsfähigen Modelle die Referenz. Der Tooltip zeigt Tokens/s, das Verhältnis, die Referenz sowie die Tokens und die Zeit der Antwort an. Nach einem Modellwechsel kann „Includes model load." hinzukommen.
 
+<a id="46-model-quality"></a>
 ### 4.6 Modellqualität
 
-Jede Assistenten-Antwort außer einer fehlgeschlagenen hat eine Fünf-Sterne-Bewertung in der unteren Reihe. **Raw** und **Copy** befinden sich links, die Verlaufs-Daumen und das **#**-Tag-Symbol rechts.
+Jede Assistenten-Antwort außer einer fehlgeschlagenen hat in der unteren Zeile eine Fünf-Sterne-Bewertung. **Raw** und **Copy** befinden sich links, die Verlaufs-Daumen und das Tag-Symbol **#** rechts.
 
-- Sterne sind grau und werden beim Hover blau. Werte laufen von 0,5 bis 5 in 0,5er-Schritten.
+- Die Sterne sind grau und werden beim Überfahren blau. Die Werte laufen in 0,5er-Schritten von 0,5 bis 5.
 - Ein Klick speichert die Bewertung. Ein Klick auf dieselbe Bewertung löscht sie.
 
-Ein Qualitätsring erscheint neben dem Tachometer an, sobald ein Modell mindestens 3 Bewertungen hat. Er füllt sich proportional zum Score und zeigt den gerundeten Score in der Mitte an.
+<img src="./chat/qualitymeters.jpg" width="50%" alt="Tachometer-Symbole, die relative Modellgeschwindigkeitsstufen anzeigen">
 
-- **Score:** gewichteter Durchschnitt. Jedes Modell zählt so, als hätte es drei zusätzliche Bewertungen von 3,5, damit eine einzelne Bewertung ein Modell nicht am besten oder am schlechtesten aussehen lässt. Echte Bewertungen überstimmen sie, wenn sie sich ansammeln.
+Ein Qualitätsring erscheint neben dem Tachometer, sobald ein Modell mindestens 3 Bewertungen hat. Er füllt sich proportional zum Score und zeigt den gerundeten Score in der Mitte.
+
+- **Score:** gewichteter Durchschnitt. Jedes Modell zählt so, als hätte es drei zusätzliche Bewertungen von 3,5, damit eine einzelne Bewertung nicht zwischen dem besten und dem schlechtesten Modell entscheidet. Echte Bewertungen überwiegen die zusätzlichen, sobald sie sich ansammeln.
 - **Filter:** Die Modellliste verwendet drei Smiley-Gesichter: über 4, 3 bis 4, unter 3 (1.2).
-- **Gesamtsummen:** Bewertungen bleiben in den Modell-Gesamtsummen erhalten, auch nachdem ein Chat gelöscht wurde. Beim Importieren eines Chats werden dessen Bewertungen nicht erneut hinzugefügt.
+- **Gesamtzahlen:** Bewertungen bleiben in den Modell-Gesamtzahlen erhalten, nachdem ein Chat gelöscht wurde. Beim Importieren eines Chats werden dessen Bewertungen nicht erneut hinzugefügt.
 
+<a id="47-images-audio-and-video-in-answers"></a>
 ### 4.7 Bilder, Audio und Video in Antworten
 
-- **Bilder:** direkte öffentliche Bild-URLs werden als Vorschaubilder angezeigt und behalten ihren Link (Download-Limit 25 MB). Ziele in privaten Netzen und Seiten, die einen Login, CAPTCHA, Hotlink-Erlaubnis oder ein ablaufendes Token erfordern, bleiben normale Links.
+- **Bilder:** direkte öffentliche Bild-URLs werden als Vorschauen angezeigt und behalten ihren Link (Download-Limit 25 MB). Ziele in privaten Netzen und Seiten, die einen Login, ein CAPTCHA, eine Hotlink-Genehmigung oder ein ablaufendes Token erfordern, bleiben gewöhnliche Links.
 - **Audio und Video:** direkte Audio-URLs werden zu kompakten Playern. Unterstützte YouTube- und Vimeo-Watch-URLs werden zu Video-Playern. Suchseiten und nicht unterstützte Hosts bleiben Links.
-- **Rückwärtssuche:** hochgeladene Bildvorschauen bieten **Google Lens**, **TinEye** und **Yandex** an. CairnMark öffnet die Upload-Seite des Anbieters und Sie senden das Bild. Bei öffentlichen externen Bildern übergibt CairnMark die Bild-URL an den Anbieter.
+- **Rückwärtssuche:** hochgeladene Bildvorschauen bieten **Google Lens**, **TinEye** und **Yandex**. Bei hochgeladenen Bildern öffnet CairnMark die Upload-Seite des Anbieters, und das Bild wird dorthin gesendet. Bei öffentlichen externen Bildern übergibt CairnMark die Bild-URL an den Anbieter.
 
-<img src="../chat/embedd-images.jpg" width="80%" alt="Bildvorschau in einer Antwort mit Download- und Rückwärtssuche-Schaltflächen">
+<img src="./chat/embedd-images.jpg" width="80%" alt="Bildvorschau in einer Antwort mit Download- und Rückwärtssuche-Schaltflächen">
 
-### 4.8 Screenshots von Webseit-Links
+<a id="48-webpage-link-screenshots"></a>
+### 4.8 Screenshots von Webseiten-Links
 
-Beim Bewegen des Zeigers über einen öffentlichen HTTP/HTTPS-Link kann ein 320 Pixel hoher Screenshot angezeigt werden. CairnMark erfasst bis zu fünf verschiedene Seiten pro Antwort und überspringt Seiten, die kein HTTP 200 zurückgeben, keine sicheren öffentlichen Ziele sind oder zu langsam laden.
+Beim Überfahren eines öffentlichen HTTP-/HTTPS-Links kann ein Screenshot mit 320 Pixel Höhe angezeigt werden. CairnMark erfasst bis zu fünf verschiedene Seiten pro Antwort. Seiten, die nicht HTTP 200 zurückgeben, keine sicheren öffentlichen Ziele sind oder zu langsam laden, werden übersprungen.
 
-<img src="../chat/link-screenshot.jpg" width="80%" alt="Screenshot-Vorschau, die beim Bewegen über einen Webseit-Link angezeigt wird">
+<img src="./chat/link-screenshot.jpg" width="80%" alt="Screenshot-Vorschau, die beim Überfahren eines Webseiten-Links angezeigt wird">
 
-Klicken Sie mit der rechten Maustaste auf das Chat-Tool-Symbol an, um **Capture webpage preview** ein- oder auszuschalten und dessen Timeout festzulegen (1–30 Sekunden, standardmäßig ein und 2 Sekunden). Die anderen Optionen dieses Dialogs finden Sie unter **[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)**.
+Ein Rechtsklick auf das Chat-Tool-Symbol schaltet **Capture webpage preview** ein oder aus und legt dessen Timeout fest (1–30 Sekunden, standardmäßig ein und 2 Sekunden). Die anderen Optionen dieses Dialogs sind unter **[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)** beschrieben.
 
+<a id="49-generated-documents"></a>
 ### 4.9 Generierte Dokumente
 
-Wenn ein MCP-Tool ein Dokument in `Generated-documents/` erstellt, zeigt die Antwort eine Karte mit dem Dateinamen und einer Download-Aktion an. Inhalt und Karten erscheinen über einem Trenner, **Raw** und **Copy** darunter.
+Ein von einem MCP-Tool in `Generated-documents/` erstelltes Dokument erscheint in der Antwort als Karte mit dem Dateinamen und einer Download-Aktion. Inhalt und Karten werden über einem Trenner angezeigt, **Raw** und **Copy** darunter.
 
-Beim Bewegen des Zeigers über eine Karte oder über ein Dokument im Anhang-Akkordeon (5.2) öffnet sich eine schwebende Vorschau bis zu 480 × 600 Pixel. Bewegen Sie den Zeiger in das Panel, um zu scrollen. Es schließt sich, wenn der Zeiger sowohl den Namen als auch das Panel verlässt.
+Beim Überfahren einer Karte oder eines Dokuments im Anhangs-Akkordeon (5.3) öffnet sich eine schwebende Vorschau bis 480 × 600 Pixel. Der Zeiger kann in das Panel bewegt werden, um zu scrollen. Die Vorschau schließt, wenn der Zeiger sowohl den Namen als auch das Panel verlässt.
 
 - **PDF** wird direkt angezeigt.
 - **DOCX, ODT, Text, Markdown, JSON und CSV** werden als einfache HTML-Ansicht mit Überschriften, Textformatierung, Listen und Tabellen angezeigt.
 
-Vorschauen benötigen kein LibreOffice. Laden Sie das Original herunter für exakte Seitenaufteilung, eingebettete Medien, erweiterte Stile oder Legacy-Formate wie `.doc`.
+Vorschauen funktionieren ohne LibreOffice. Das heruntergeladene Original bietet exakte Seitennummerierung, eingebettete Medien, erweiterte Stile und Legacy-Formate wie `.doc`.
 
 ---
 
+<a id="5-attachments"></a>
 ## 5. Anhänge
 
+<a id="51-attaching-files"></a>
 ### 5.1 Dateien anhängen
 
-<img src="../chat/chat-attachments-01.jpg" width="70%" alt="Anhängen-Schaltfläche im Chat-Composer">
+<img src="./chat/chat-attachments-01.jpg" width="70%" alt="Anhängen-Schaltfläche im Chat-Composer">
 
 Unterstützte Dateien werden geprüft, bevor sie an einen Anbieter gesendet werden.
 
-| Typ | Behandlung |
+| Typ | Verarbeitung |
 | --- | --- |
 | Bilder | Für die Anfrage skaliert. Eine lokale Vorschau kann beibehalten werden. |
-| Video | Konvertiert in die von Ihnen gewählte FPS. Optionale Audioanalyse wird als zweite Anfrage gesendet. |
+| Video | Konvertiert bei den gewählten FPS. Optionale Audioanalyse wird als zweite Anfrage gesendet. |
 | Audio | In ein anbieterkompatibles Format konvertiert. |
-| Dokumente | Als extrahierter Text gesendet. MinerU liest unterstützte Binärdokumente, wenn sein Endpunkt konfiguriert ist. |
+| Dokumente | Als extrahierter Text gesendet. MinerU liest unterstützte Binärdokumente, wenn dessen Endpunkt konfiguriert ist. |
 
-`ffmpeg` muss in `PATH` sein, damit Audio- und Videokonvertierung funktioniert.
+Die Audio- und Videokonvertierung erfordert `ffmpeg` im `PATH`.
 
-Medien-Präferenz-Schalter werden separat gespeichert. Das Abbrechen des Parameter-Modals verwirft seine temporären Felder. Speichern behält sie, bis die Seite neu geladen wird.
+Medien-Präferenzschalter werden getrennt gespeichert. Das Abbrechen des Parameter-Modals verwirft seine temporären Felder. Speichern behält sie, bis die Seite neu geladen wird.
 
 **Bild**
 
-<img src="../chat/media-01.jpg" width="70%" alt="An ein Chat-Nachricht angehängtes Bild">
-<img src="../chat/media-01a.jpg" width="70%" alt="Analyse des angehängten Bildes durch das Modell">
+<img src="./chat/media-01.jpg" width="70%" alt="An ein Chat-Nachricht angehängtes Bild">
+<img src="./chat/media-01a.jpg" width="70%" alt="Analyse des angehängten Bildes durch das Modell">
 
 **Video**
 
-<img src="../chat/media-02.jpg" width="70%" alt="Mit FPS-Einstellung angehängtes Video">
-<img src="../chat/media-02a.jpg" width="70%" alt="Analyse des angehängten Videos durch das Modell">
+<img src="./chat/media-02.jpg" width="70%" alt="Mit FPS-Einstellung angehängtes Video">
+<img src="./chat/media-02a.jpg" width="70%" alt="Analyse des angehängten Videos durch das Modell">
 
 **Audio**
 
-<img src="../chat/media-03.jpg" width="70%" alt="An eine Chat-Nachricht angehängte Audiodatei">
-<img src="../chat/media-03a.jpg" width="70%" alt="Analyse des angehängten Audios durch das Modell">
+<img src="./chat/media-03.jpg" width="70%" alt="An eine Chat-Nachricht angehängte Audiodatei">
+<img src="./chat/media-03a.jpg" width="70%" alt="Analyse des angehängten Audios durch das Modell">
 
-### 5.2 Grammatikprüfung (LanguageTool)
+<a id="52-grammar-check-languagetool"></a>
+### 5.2 Rechtschreibprüfung (LanguageTool)
 
-Wenn eine `.txt`- oder `.md`-Datei angehängt ist und der konfigurierte LanguageTool-Endpunkt erreichbar ist, erscheint in der Nähe der Anhang-Steuerungen eine Auswahl **Grammar check**.
+Eine Auswahl **Grammar check** erscheint in der Nähe der Anhangsteuerungen, wenn eine `.txt`- oder `.md`-Datei angehängt ist und der konfigurierte LanguageTool-Endpunkt erreichbar ist.
 
-- **None** (Standard): keine Grammatikprüfung.
-- **Auto**: Sprache automatisch erkennen.
-- **Sprachcode**: Prüfung mit der ausgewählten Sprache.
+- **None** (Standard): keine Rechtschreibprüfung.
+- **Auto**: erkennt die Sprache automatisch.
+- **Sprachcode**: prüft mit der gewählten Sprache.
 
-<img src="../chat/language-tool01.jpg" width="40%" alt="Language-Tool">
+<img src="./chat/language-tool01.jpg" width="40%" alt="Language-Tool">
 
-Verwenden Sie den **Level**-Schalter für eine strengere Prüfung (`picky`). Lassen Sie ihn aus für die normale Prüfung, die für technische Texte üblicherweise besser ist.
+Der Schalter **Level** aktiviert eine strengere Prüfung (`picky`). Die normale Prüfung, der Standard, geeignet sich in der Regel für technische Texte.
 
-Klicken Sie auf die Zahnrad-Schaltfläche, um **LanguageTool settings** zu öffnen:
+Die Zahnrad-Schaltfläche öffnet **LanguageTool settings**:
 
-- **API access:** legen Sie die **Endpoint URL** fest (erforderlich). **Username** und **Access token** sind optional und nur für ein offizielles LanguageTool-API-Konto erforderlich. Gespeicherte Einstellungen werden verwendet, wenn Sie das nächste Mal eine Grammatikprüfung öffnen oder ausführen.
-- **Request parameters:** optionale Prüfungen wie **Mother tongue**, **Preferred variants**, **Disabled/Enabled categories**, **Disabled/Enabled rules**, **Enabled only** und **Dictionary**. Für technische Handbücher kann das Deaktivieren von `TYPOS` Fehlpositive bei Produktnamen und codeähnlichen Begriffen reduzieren.
+- **API access**: **Endpoint URL** (erforderlich). **Username** und **Access token** sind optional und gelten für ein offizielles LanguageTool-API-Konto. Gespeicherte Einstellungen werden für spätere Rechtschreibprüfungen verwendet.
+- **Request parameters**: optionale Prüfungen wie **Mother tongue**, **Preferred variants**, **Disabled/Enabled categories**, **Disabled/Enabled rules**, **Enabled only** und **Dictionary**. Für technische Handbücher reduziert das Deaktivieren von `TYPOS` Fehlalarme bei Produktnamen und codeähnlichen Begriffen.
 
-<img src="../chat/language-tool02.jpg" width="50%" alt="Language-Tool">
+<img src="./chat/language-tool02.jpg" width="50%" alt="Language-Tool">
 
-Wenn eine andere Sprache als **None** ausgewählt ist, wird die angehängte Text-/Markdown-Datei vor dem Senden geprüft. Der korrigierte Text wird für die Anfrage verwendet, und die korrigierte Datei wird gespeichert und in der Antwort als herunterladbares Dokument angeboten.
+Mit einer anderen Sprache als **None** wird die angehängte Text-/Markdown-Datei vor dem Senden geprüft. Der korrigierte Text wird für die Anfrage verwendet. Die korrigierte Datei wird gespeichert und in der Antwort als herunterladbares Dokument angeboten.
 
-### 5.3 Anhang-Akkordeon des Chats
+<a id="53-chat-attachments-accordion"></a>
+### 5.3 Akkordeon der Chat-Anhänge
 
-Wenn der aktive Tab Dateien oder Links enthält, erscheint über der Konversation eine eingeklappte Zeile **Chat attachments**. Sie listet **Images**, **Audios**, **Videos**, **Documents** und **External links** auf.
+Eine eingeklappte Zeile **Chat attachments** erscheint über der Konversation, wenn der aktive Tab Dateien oder Links enthält. Sie listet **Images**, **Audios**, **Videos**, **Documents** und **External links** auf.
 
-- Lokale Elemente zeigen den Dateinamen und eine Download-Aktion an.
-- Bewegen Sie den Zeiger über einen Bildnamen, wird eine schwebende Vorschau angezeigt.
-- Eine verschobene oder gelöschte Datei behält ihren Namen mit einem Hinweis **Missing** bei.
+- Lokale Elemente zeigen den Dateinamen und eine Download-Aktion.
+- Beim Überfahren eines Bild-Dateinamens wird eine schwebende Vorschau angezeigt.
+- Eine verschobene oder gelöschte Datei behält ihren Namen mit einem Hinweis **Missing**.
 
-<img src="../chat/chat-attachments.jpg" width="70%" alt="Anhang-Akkordeon des Chats mit Bildern, Dokumenten und Links">
+<img src="./chat/chat-attachments.jpg" width="70%" alt="Akkordeon der Chat-Anhänge mit Bildern, Dokumenten und Links">
 
-Das Löschen oder Leeren eines Tabs entfernt nur die Vorschaukopien, die von keinem anderen Tab und keinem gespeicherten Chat verwendet werden. Dateien in `Generated-documents/` werden niemals mit einem Chat gelöscht. Verwalten Sie diesen Ordner selbst.
+Das Löschen oder Leeren eines Tabs entfernt nur die Vorschaokopien, die von keinem anderen Tab und keinem gespeicherten Chat verwendet werden. Dateien in `Generated-documents/` werden niemals mit einem Chat gelöscht. Der Ordner wird manuell verwaltet.
 
 ---
 
+<a id="6-mcp-tools"></a>
 ## 6. MCP-Tools
 
-Die Tool-Schaltfläche erscheint an für Modelle, die Tool-Calls unterstützen. Mit aktivem **Automatic tool scope** listet eine Schnellleiste daneben jeden aktivierten Dienst auf. Wählen Sie einen Dienst aus, um seine Tools zu öffnen, und schalten Sie dann einzelne Tools für die nächste Anfrage ein (rote LED) oder aus (graue LED). Nur die ausgewählten Tools werden an das Modell gesendet, was die Tool-Definitionen klein hält.
+Die Tool-Schaltfläche erscheint für Modelle, die Tool-Aufrufe unterstützen. Bei aktivem **Automatic tool scope** listet eine Schnellleiste neben der Schaltfläche jeden aktivierten Dienst auf. Ein Dienst öffnet seine Tool-Liste. Einzelne Tools werden für die nächste Anfrage ein- (rote LED) oder ausgeschaltet (graue LED). Nur die ausgewählten Tools werden an das Modell gesendet, was die Tool-Definitionen klein hält.
 
-<img src="../tools/tool-connect.jpg" width="35%" alt="Chat-Tool-Schaltfläche zum Verbinden von MCP-Tools">
+<img src="./tools/tool-connect.jpg" width="35%" alt="Chat-Tool-Schaltfläche zum Verbinden von MCP-Tools">
 
-<img src="../chat/mcp-quick.jpg" width="70%" alt="Schnelle-Tool-Leiste unter dem Nachrichtenfeld mit Service-LEDs und einem Tool-Dropdown">
+<img src="./chat/mcp-quick.jpg" width="70%" alt="Schnelle-Tool-Leiste unter dem Nachrichtenfeld mit Dienst-LEDs und einem Tool-Dropdown">
 
-- **[MCP tool handling](mcp-tools.md)**: Schalter, Status und globale Richtlinie
+- **[MCP tool handling](mcp-tools.md)**: Schalter, Status und globale Policy
 - **[Automatic tool scope](mcp-tools.md#automatic-tool-scope)**: die Schnellleiste im Detail
 - **[Local SearXNG setup](tool-setup.md)**
-- **[Beispiele für Weather, Stock, AntV Chart und LibreOffice](mcp-tools-examples.md)**
+- **[Weather, Stock, AntV Chart, and LibreOffice examples](mcp-tools-examples.md)**
 
 ---
 
+<a id="7-search-and-tags"></a>
 ## 7. Suche und Tags
 
-Die Suchleiste über den Chat-Tabs durchsucht den aktiven Tab. **Word search** entspricht dem eingegebenen Text. **Semantic search** entspricht der Bedeutung der Antwort-Tags.
+Die Suchleiste über den Chat-Tabs durchsucht den aktiven Tab. **Word search** findet den eingegebenen Text. **Semantic search** findet die Bedeutung der Antwort-Tags.
 
-<img src="../chat/searchbar.jpg" width="90%" alt="Suchleiste mit Schaltern für semantische Suche, Body, Tags, Nutzer, Groß-/Kleinschreibung und Match sowie Ergebniszähler">
+<img src="./chat/searchbar.jpg" width="90%" alt="Suchleiste mit Schaltern für semantische Suche, Body, Tags, Nutzer, Groß-/Kleinschreibung und Wortübereinstimmung sowie Ergebniszähler">
 
+<a id="71-searching-a-chat"></a>
 ### 7.1 Einen Chat durchsuchen
 
-1. Geben Sie eine Abfrage ein und wählen Sie **Search**, oder drücken Sie `Enter`. Die Suche wird nicht während der Eingabe ausgeführt.
-2. Navigieren Sie zwischen Treffern mit **▲** und **▼** (sie zeigen die Position an, zum Beispiel 3/5) oder mit `Enter` und `Shift+Enter`.
-3. Drücken Sie `Escape` oder leeren Sie die Eingabe, um den vollständigen Chat wiederherzustellen. Solange eine Suche aktiv ist, werden Nutzer-/Assistenten-Paare ohne Treffer ausgeblendet.
+1. **Search** oder `Enter` führt die Abfrage aus. Die Suche wird nicht während der Eingabe ausgeführt.
+2. **▲** und **▼** (mit der Positionsanzeige, zum Beispiel 3/5) oder `Enter` und `Shift+Enter` wechseln zwischen den Treffern.
+3. `Escape` oder das Leeren der Eingabe stellt den vollständigen Chat wieder her. Solange eine Suche aktiv ist, werden Nutzer-/Assistenten-Paare ohne Treffer ausgeblendet.
 
 Syntax der Wortsuche: einfache Begriffe müssen alle zutreffen (UND), `-term` schließt aus, `"phrase"` muss exakt zutreffen. Treffer werden hervorgehoben. Die Suche ist nicht verfügbar, wenn die Abfrage leer ist oder wenn **Body**, **#Tags** und **User** alle aus sind.
 
@@ -478,37 +531,38 @@ Syntax der Wortsuche: einfache Begriffe müssen alle zutreffen (UND), `-term` sc
 | Schalter **Semantic search** | Ein: findet Antworten anhand der Bedeutung ihrer Tags. Aus: Wortsuche. Deaktiviert, wenn der aktive Chat keine Tag-Embeddings hat. Wenn Embeddings vorhanden sind, wird der letzte Zustand wiederhergestellt. |
 | **Body** | Durchsucht den Text der Assistenten-Antworten. |
 | **#Tags** | Durchsucht gespeicherte Antwort-Tags. Deaktiviert, wenn der aktive Chat keine gespeicherten Tags hat. Wenn Tags vorhanden sind, wird der letzte Zustand wiederhergestellt. |
-| **User** | Bezieht Ihre eigenen Nachrichten ein (nur Wörter und Phrasen). |
+| **User** | Bezieht die eigenen Nachrichten des Nutzers ein (nur Wörter und Phrasen). |
 | **C. Sens.** | Groß-/Kleinschreibungssensible Übereinstimmung. |
 | **Match** | Übereinstimmung ganzer Wörter. |
 | **▲ ▼** und Zähler | Vorheriger oder nächster Treffer und die Position unter allen Treffern. |
 | Zahnrad-Schaltfläche | Öffnet **Tag and search settings** (7.2). |
 
-Die semantische Suche vergleicht die Abfrage mit den Tags jeder Assistenten-Antwort, sodass eine Antwort mit anderen Wörtern übereinstimmen kann. Sie durchsucht nur Tags. Antworten ohne verwertbares Embedding veranlassen einen Hinweis (zum Beispiel „Semantic partial: 1 assistant responses missing/stale embeddings; body word fallback used“) und werden über Body-Wörter durchsucht. Generieren Sie Tags oder generieren Sie das Embedding neu (7.3), um sie einzubeziehen.
+Die semantische Suche vergleicht die Abfrage mit den Tags jeder Assistenten-Antwort, sodass eine Antwort mit anderen Wörtern übereinstimmen kann. Sie durchsucht nur Tags. Antworten ohne verwendbares Embedding veranlassen einen Hinweis (zum Beispiel „Semantic partial: 1 assistant responses missing/stale embeddings; body word fallback used") und werden nach Body-Wörtern durchsucht. Das Generieren von Tags oder das Neuberechnen des Embeddings (7.3) bezieht sie ein.
 
-<img src="../chat/search-results.jpg" width="90%" alt="Suchergebnisse mit ausgeblendeten nicht übereinstimmenden Nachrichtenpaaren und einem Trefferzähler">
+<img src="./chat/search-results.jpg" width="90%" alt="Suchergebnisse mit ausgeblendeten nicht übereinstimmenden Nachrichtenpaaren und einem Trefferzähler">
 
+<a id="72-tag-and-search-settings"></a>
 ### 7.2 Tag- und Suchoinstellungen
 
 Die Zahnrad-Schaltfläche rechts in der Suchleiste öffnet **Tag and search settings**. **Save settings** speichert und schließt den Dialog.
 
-<img src="../chat/search-global-setup.jpg" width="70%" alt="Dialog Tag and search settings mit Optionen für Tag-Generierung und Embeddings">
+<img src="./chat/search-global-setup.jpg" width="70%" alt="Dialog Tag and search settings mit Optionen für Tag-Generierung und Embeddings">
 
-So richten Sie die semantische Suche ein:
+Für die semantische Suche sind drei Schritte erforderlich:
 
-1. Aktivieren Sie **Auto-generate tags** und wählen Sie ein **Tag model**.
-2. Aktivieren Sie **Enable embeddings** und wählen Sie ein **Embedding model**.
-3. Wählen Sie **Save settings**.
+1. **Auto-generate tags** aktivieren und ein **Tag model** auswählen.
+2. **Enable embeddings** aktivieren und ein **Embedding model** auswählen.
+3. **Save settings** auswählen.
 
-Neue Antworten erhalten automatisch Tags und Embeddings. Vorhandene Antworten erhalten sie über das Tag-Symbol (7.3).
+Neue Antworten erhalten dann automatisch Tags und Embeddings. Bestehende Antworten erhalten sie über das Tag-Symbol (7.3).
 
 **Tag-Generierung**
 
 | Einstellung | Wirkung |
 | --- | --- |
-| **Auto-generate tags** | Erstellt Tags nach jeder neuen Assistenten-Antwort. Erfordert ein Tag-Modell. Aus: Tags werden nur auf Abruf erstellt (7.3). |
-| **Tag model** | Das Modell, das die Tags schreibt. Jedes Chat-Modell in der Liste funktioniert, und ein kleines, schnelles reicht aus. |
-| **Set tag generation parameters** | Parameter nur für die Tag-Generierung. llama.cpp listet alle Parameter auf, die der Server meldet; andere Anbieter zeigen temperature, top p, top k, min p und max tokens an. Die Tag-Generierung läuft ohne Reasoning, Streaming oder MCP-Tools und mit aktiviertem Prompt-Caching. |
+| **Auto-generate tags** | Erstellt nach jeder neuen Assistenten-Antwort Tags. Erfordert ein Tag-Modell. Aus: Tags werden nur auf Abruf erstellt (7.3). |
+| **Tag model** | Das Modell, das die Tags schreibt. Jedes Chat-Modell in der Liste ist verwendbar. Ein kleines, schnelles Modell genügt. |
+| **Set tag generation parameters** | Parameter nur für die Tag-Generierung. llama.cpp listet alle Parameter, die der Server meldet. Andere Anbieter zeigen temperature, top p, top k, min p und max tokens. Die Tag-Generierung läuft ohne Reasoning, Streaming oder MCP-Tools und mit aktiviertem Prompt-Caching. |
 | **Tag generation prompt** | Anweisungen, die an das Tag-Modell gesendet werden. Der Standard bittet um 3 bis 30 prägnante, normalisierte Schlüsselwörter im Format `keyword1; keyword2; keyword3;`. |
 
 **Embeddings und semantische Suche**
@@ -516,41 +570,43 @@ Neue Antworten erhalten automatisch Tags und Embeddings. Vorhandene Antworten er
 | Einstellung | Wirkung |
 | --- | --- |
 | **Enable embeddings** | Generiert und speichert Embeddings für Antwort-Tags. Bleibt aus, bis ein Embedding-Modell ausgewählt ist. |
-| **Embedding model** | Listet die Modelle im Ordner `embedding/` auf. Sie verwalten den Ordner selbst. Ein kleines Modell wie Qwen3-Embedding-0.6B funktioniert gut. |
+| **Embedding model** | Listet die Modelle im Ordner `embedding/` auf. Der Ordner wird manuell verwaltet. Ein kleines Modell wie Qwen3-Embedding-0.6B genügt. |
 | **Similarity threshold** | Mindest-Score (0 bis 1) für eine semantische Übereinstimmung. Höhere Werte liefern weniger, aber nähere Treffer. |
-| **Max semantic results** | Limit für semantische Treffer (1 bis 100). |
-| **Normalize embeddings** | Normalisiert Vektoren vor dem Vergleich. |
+| **Max semantic results** | Begrenzung der semantischen Treffer (1 bis 100). |
+| **Normalize embeddings** | Normalisiert die Vektoren vor dem Vergleich. |
 
+<a id="73-response-tags"></a>
 ### 7.3 Antwort-Tags
 
-Assistenten-Antworten zeigen ein **#**-Tag-Symbol neben den Verlaufs-Daumen an. Das Symbol ändert sich mit dem Zustand der Tags und des Embeddings der Antwort.
+Assistenten-Antworten zeigen ein **#**-Tag-Symbol neben den Verlaufs-Daumen. Das Symbol ändert sich je nach Zustand der Tags und des Embeddings der Antwort.
 
-- **Linksklick** generiert Tags für die Antwort. Ein Spinner wird angezeigt, solange es arbeitet.
+- **Linksklick** generiert Tags für die Antwort. Ein Spinner zeigt den Fortschritt an.
 - **Rechtsklick** öffnet **Response tags**:
 
 | Aktion | Wirkung |
 | --- | --- |
-| Tag-Liste | Die Tags von Hand bearbeiten. |
+| Tag-Liste | Manuelle Bearbeitung der Tags. |
 | **Generate tags** | Zeigt neue Tags nur als Vorschau an. |
 | **Save tags** | Speichert sie, schließt den Dialog und erstellt das Embedding, wenn Embeddings aktiviert sind. |
 | **Regenerate embedding** | Erstellt das Embedding aus den gespeicherten Tags mit den aktuellen Embedding-Einstellungen neu. Erfordert gespeicherte Tags. |
 | **Delete tags** | Entfernt die Tags und das Embedding. |
 
-<img src="../chat/search-assistant-tags.jpg" width="90%" alt="Dialog Response tags mit Tag-Liste und Schaltflächen Generate tags, Regenerate embedding, Save tags und Delete tags">
+<img src="./chat/search-assistant-tags.jpg" width="90%" alt="Dialog Response tags mit Tag-Liste sowie den Schaltflächen Generate tags, Regenerate embedding, Save tags und Delete tags">
 
-Tags sind normalisierte Schlüsselwörter, getrennt durch ein Semikolon und ein Leerzeichen, zum Beispiel `python; async-io; error-handling;`. Gespeicherte Tags dienen beiden Suchen: ihre Embeddings ermöglichen die semantische Suche, und der Tag-Text wird per Stichwort durchsucht, wenn **#Tags** aktiv ist (7.1).
+Tags sind normalisierte Schlüsselwörter, getrennt durch ein Semikolon und ein Leerzeichen, zum Beispiel `python; async-io; error-handling;`. Gespeicherte Tags dienen beiden Sucharten: ihre Embeddings ermöglichen die semantische Suche, und der Tag-Text wird bei aktivem **#Tags** als Stichwort durchsucht (7.1).
 
 ---
 
+<a id="8-troubleshooting"></a>
 ## 8. Fehlerbehebung
 
 | Problem | Ursache und Lösung |
 | --- | --- |
-| Der Kontext-Messer hat keinen Maximalwert | Die Kontextgröße ist unbekannt. Öffnen Sie das Parameter-Modal des lokalen Modells einmalig, um sie zu lesen. Gehostete Modelle melden möglicherweise keine. |
-| MTP erscheint nach dem Start eines Nicht-MTP-llama.cpp-Presets | Der llama.cpp-Router kann automatisch eine `mtp-*.gguf`-Sidecar-Datei neben dem Hauptmodell entdecken. Verschieben Sie die Sidecar-Datei in ein separates Verzeichnis, referenzieren Sie sie nur aus dem MTP-Preset und starten Sie llama.cpp neu. Löschen Sie in CairnMark die gespeicherten lokalen Parameterdaten des Modells und öffnen Sie **Set more parameters** erneut, um die Erkennung zu aktualisieren. |
-| Speculative-Decoding-Unterstützung fehlt oder zeigt einen alten Typ an | Die Erkennung wird nach der ersten Prüfung zwischengespeichert, auch ein Ergebnis „nicht unterstützt“. Verwenden Sie **Delete from local DB** in **Set more parameters** und öffnen Sie sie dann erneut, während das beabsichtigte llama.cpp-Preset aktiv ist. |
-| Medienkonvertierung schlägt fehl | Prüfen Sie, ob `ffmpeg` im Terminal verfügbar ist, das CairnMark gestartet hat. Versuchen Sie es mit einer kleineren Datei oder einer niedrigeren Video-FPS erneut. |
-| Importierter Chat wird abgelehnt | Importieren Sie eine von CairnMark exportierte JSON-Datei. Ungültige oder zu große Inhalte werden abgelehnt und die aktuelle Konversation bleibt unverändert. |
-| Der Schalter **Semantic search** ist deaktiviert | Der aktive Chat hat keine Tag-Embeddings. Aktivieren Sie Embeddings (7.2) und generieren Sie Tags (7.3). |
-| Der Schalter **#Tags** ist deaktiviert | Der aktive Chat hat keine gespeicherten Tags. Generieren und speichern Sie Tags (7.3). |
-| Die semantische Suche überspringt einige Antworten | Diese Antworten haben kein verwertbares Embedding und werden über Body-Wörter durchsucht. Generieren Sie Tags oder generieren Sie das Embedding neu (7.3). |
+| Der Kontext-Meter hat keinen Maximalwert | Die Kontextgröße ist unbekannt. **Set more parameters** des lokalen Modells liest sie ein. Bei llama.cpp werden die Parameter nach einer Änderung des Startpresets erneut eingelesen. Gehostete Modelle geben möglicherweise keine Größe an. |
+| MTP erscheint nach dem Start eines Nicht-MTP-llama.cpp-Presets | Der llama.cpp-Router kann automatisch eine `mtp-*.gguf`-Sidecar-Datei neben dem Hauptmodell entdecken. Wenn die Sidecar-Datei in ein separates Verzeichnis verschoben, nur aus dem MTP-Preset referenziert und llama.cpp neu gestartet wird, wird dies verhindert. In CairnMark werden die Erkennung aktualisiert, indem die gespeicherten lokalen Parameterdaten des Modells gelöscht und **Set more parameters** erneut geöffnet wird. |
+| Die spekulative Unterstützung fehlt oder zeigt einen alten Typ an | Die Erkennung wird nach der ersten Prüfung zwischengespeichert, einschließlich eines Ergebnisses „unsupported". **Delete from local DB** in **Set more parameters**, gefolgt vom erneuten Öffnen, während das vorgesehene llama.cpp-Preset aktiv ist, wiederholt die Erkennung. |
+| Die Medienkonvertierung schlägt fehl | `ffmpeg` muss im Terminal verfügbar sein, das CairnMark gestartet hat. Eine kleinere Datei oder eine niedrigere Video-FPS kann helfen. |
+| Importierter Chat wird abgelehnt | Nur JSON-Dateien, die von CairnMark exportiert wurden, werden akzeptiert. Ungültige oder zu große Inhalte werden abgelehnt, und die aktuelle Konversation bleibt unverändert. |
+| Der Schalter **Semantic search** ist deaktiviert | Der aktive Chat hat keine Tag-Embeddings. Embeddings aktivieren (7.2) und Tags generieren (7.3). |
+| Der Schalter **#Tags** ist deaktiviert | Der aktive Chat hat keine gespeicherten Tags. Tags generieren und speichern (7.3). |
+| Die semantische Suche überspringt einige Antworten | Diese Antworten haben kein verwendbares Embedding und werden nach Body-Wörtern durchsucht. Tags generieren oder das Embedding neu erstellen (7.3). |

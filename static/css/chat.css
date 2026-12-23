@@ -6659,3 +6659,20 @@
     border-top: 1px solid #d5ddda;
     margin: 0.7em 0;
 }
+
+/* Chat tab request/response counts tooltip */
+.chat-tab-counts-tooltip {
+    position: fixed;
+    transform: translateX(-50%);
+    z-index: 1200;
+    padding: 6px 10px;
+    border: 1px solid #cfdad6;
+    border-radius: 6px;
+    background: #f7faf9;
+    color: #41514d;
+    font-size: 0.74rem;
+    line-height: 1.3;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    white-space: nowrap;
+    pointer-events: none;
+}

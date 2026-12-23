@@ -2464,6 +2464,14 @@ class ChatController:
         self.history.rename_tab(tab_uuid, name)
         return jsonify({"message": "Tab renamed.", "tab_uuid": tab_uuid, "name": name})
 
+    def tab_counts(self):
+        """Return request/response counts for a chat tab from the local database."""
+        tab_uuid = str(request.args.get("tab_uuid") or "").strip()
+        if not tab_uuid:
+            return jsonify({"error": "tab_uuid is required."}), 400
+        counts = self.history.count_messages(tab_uuid)
+        return jsonify({"tab_uuid": tab_uuid, **counts})
+
     def get_tab_setup(self):
         """Return saved per-tab setup settings."""
         tab_uuid = str(request.args.get("tab_uuid") or "").strip()

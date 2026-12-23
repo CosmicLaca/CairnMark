@@ -350,6 +350,31 @@ class ChatRepository:
             messages.append(message)
         return messages
 
+    def count_messages(self, tab_uuid=""):
+        normalized_tab = str(tab_uuid or "").strip()
+        if not self.store.path().exists():
+            return {"requests": 0, "responses": 0}
+        if normalized_tab == "0":
+            where = "WHERE tab_uuid IN (?, '')"
+            params = (normalized_tab,)
+        elif normalized_tab:
+            where = "WHERE tab_uuid = ?"
+            params = (normalized_tab,)
+        else:
+            where = ""
+            params = ()
+        rows = self.store.fetch(
+            "SELECT role, COUNT(*) FROM chat_messages "
+            + where
+            + " GROUP BY role",
+            params,
+        )
+        counts = {str(row[0]): int(row[1] or 0) for row in rows}
+        return {
+            "requests": counts.get("user", 0),
+            "responses": counts.get("assistant", 0),
+        }
+
     def request_history(
         self,
         messages,

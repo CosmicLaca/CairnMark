@@ -252,6 +252,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/tab_counts",
+        "chat_tab_counts",
+        chat_controller.tab_counts,
+        ("GET",),
+    ),
+    (
         "/chat/tab_setup",
         "chat_tab_setup_get",
         chat_controller.get_tab_setup,

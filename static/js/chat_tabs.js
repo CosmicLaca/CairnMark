@@ -155,6 +155,88 @@
             input.addEventListener("blur", () => finish(true));
         });
 
+        const countsTooltip = document.createElement("div");
+        countsTooltip.className = "chat-tab-counts-tooltip";
+        countsTooltip.hidden = true;
+        document.body.appendChild(countsTooltip);
+        const countsCache = new Map();
+        let countsHoverUuid = "";
+
+        const hideCountsTooltip = () => {
+            countsHoverUuid = "";
+            countsTooltip.hidden = true;
+            countsTooltip.dataset.forUuid = "";
+        };
+
+        const positionCountsTooltip = (tab) => {
+            const rect = tab.getBoundingClientRect();
+            const left = Math.round(rect.left + (rect.width / 2));
+            const top = Math.round(rect.bottom + 8);
+            countsTooltip.style.left = `${left}px`;
+            countsTooltip.style.top = `${top}px`;
+        };
+
+        const showCountsTooltip = async (tab) => {
+            const uuid = String(tab?.dataset?.chatTabIndex || "").trim();
+            if (!uuid) return;
+            countsHoverUuid = uuid;
+            countsTooltip.dataset.forUuid = uuid;
+            positionCountsTooltip(tab);
+            countsTooltip.textContent = "Requests: … | Responses: …";
+            countsTooltip.hidden = false;
+
+            const cached = countsCache.get(uuid);
+            const now = Date.now();
+            if (cached && (now - cached.at) < 5000) {
+                if (countsHoverUuid !== uuid) return;
+                countsTooltip.textContent = `Requests: ${cached.requests} | Responses: ${cached.responses}`;
+                return;
+            }
+
+            try {
+                const response = await fetch(`/chat/tab_counts?tab_uuid=${encodeURIComponent(uuid)}`, {
+                    headers: { "Accept": "application/json" },
+                });
+                const payload = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(payload.error || "Count failed");
+                }
+                const data = {
+                    at: Date.now(),
+                    requests: Number(payload.requests || 0),
+                    responses: Number(payload.responses || 0),
+                };
+                countsCache.set(uuid, data);
+                if (countsHoverUuid !== uuid) return;
+                countsTooltip.textContent = `Requests: ${data.requests} | Responses: ${data.responses}`;
+            } catch (_error) {
+                if (countsHoverUuid !== uuid) return;
+                countsTooltip.textContent = "Requests/responses: unavailable";
+            }
+        };
+
+        bar.addEventListener("pointerover", (event) => {
+            const tab = event.target.closest("[data-chat-tab]");
+            if (!tab || !bar.contains(tab)) return;
+            if (tab.querySelector(".chat-tab-rename-input")) {
+                hideCountsTooltip();
+                return;
+            }
+            const uuid = String(tab.dataset.chatTabIndex || "");
+            if (countsHoverUuid === uuid && !countsTooltip.hidden) return;
+            void showCountsTooltip(tab);
+        });
+        bar.addEventListener("pointerleave", hideCountsTooltip);
+        bar.addEventListener("pointerdown", hideCountsTooltip);
+        bar.addEventListener("focusin", (event) => {
+            const tab = event.target.closest("[data-chat-tab]");
+            if (tab) void showCountsTooltip(tab);
+        });
+        bar.addEventListener("focusout", (event) => {
+            const tab = event.target.closest("[data-chat-tab]");
+            if (tab) hideCountsTooltip();
+        });
+
         const updateAddVisibility = () => {
             addButton.hidden = tabs().length >= MAX_TABS;
         };
