@@ -4,96 +4,68 @@
 
 | <a href="../mcp-tools-examples.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="mcp-tools-examples.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="34"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>ENG</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <ins>**DEU**</ins> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
-Dieser Leitfaden konfiguriert vier MCP-Dienste direkt in CairnMark:
+In diesem Leitfaden werden vier MCP-Dienste direkt in CairnMark konfiguriert:
 
-- das enthaltene Python-Wetterbeispiel;
-- das enthaltene Python-Beispiel für Börsenkursinformationen;
-- einen lokal installierten AntV Chart MCP-Server; und
-- einen lokal installierten LibreOffice MCP-Server.
+- das enthaltene Python-Wetterbeispiel
+- das enthaltene Python-Beispiel für Aktieninformationen
+- ein lokal installierter AntV Chart MCP-Server
+- ein lokal installierter LibreOffice MCP-Server
 
-Dies sind **benutzerdefinierte** (Custom) CairnMark-Dienste. Sie erfordern keine
-llama.cpp MCP-Konfiguration, und dieser Leitfaden konfiguriert keine Tools
-innerhalb von llama.cpp.
+Alle vier sind **Custom**-Dienste von CairnMark. Sie benötigen keine llama.cpp MCP-Konfiguration, und es werden auch keine Tools innerhalb von llama.cpp konfiguriert.
 
-Das Repository kann den Beispiel-Quellcode und Paketmanifeste enthalten, aber
-es enthält absichtlich nicht die lokale MCP-Datenbank, gespeicherte Schalter,
-Zugangsdaten, installierte Node-Pakete oder die private `services/mcp.json`.
-Jede Installation muss die Dienste über die Anwendung hinzufügen und ihre
-eigenen Einstellungen speichern.
-
-<!-- Screenshot placeholder: Custom MCP examples in the MCP settings modal. -->
+Die MCP-Datenbank, gespeicherte Schalter, Zugangsdaten, installierte Node-Pakete und die private `services/mcp.json` sind lokale Daten. Jede Installation fügt die Dienste über die Anwendung hinzu und speichert ihre eigenen Einstellungen.
 
 ---
 
 ## 1. CairnMark vorbereiten
 
-Schließen Sie zuerst die normale CairnMark-Installation ab. Die folgenden
-Befehle gehen von einem PowerShell-Terminal aus, das im Repository-Stammverzeichnis
-geöffnet wurde:
+Zunächst erfolgt die reguläre CairnMark-Installation. Die Befehle gehen von einem PowerShell-Terminal aus, das im Repository-Stammverzeichnis geöffnet wurde:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Die Haupt-Python-Umgebung stellt bereits das MCP-Python-Paket bereit, das von
-`weather_server.py` und `stock_server.py` verwendet wird. Erstellen Sie für
-diese beiden Beispiele keine separaten virtuellen Umgebungen.
+Die Haupt-Python-Umgebung stellt bereits das MCP-Python-Paket bereit, das von `weather_server.py` und `stock_server.py` verwendet wird. Für diese beiden Beispiele sind keine separaten virtuellen Umgebungen erforderlich.
 
-Öffnen Sie **Home**, wählen Sie das Tool-Symbol unterhalb der Chat-Eingabe und
-suchen Sie **Add new custom MCP service**. Ein lokaler stdio-Dienst benötigt:
+**Add new custom MCP service** befindet sich unter dem Tool-Symbol unterhalb der Chat-Eingabe auf **Home**. Für einen lokalen stdio-Dienst werden folgende Felder verwendet:
 
 | Feld | Zweck |
 | --- | --- |
 | Name | Eindeutiger Dienstname, der in CairnMark angezeigt wird |
 | Timeout (ms) | Maximale Dauer für Start, Erkennung und Aufruf |
 | Command | Absoluter Pfad zu Python, Node.js oder einer anderen ausführbaren Datei |
-| Args (JSON array) | JSON-Array mit dem Serverskript und den Argumenten |
+| Args (JSON array) | JSON-Array mit dem Server-Skript und den Argumenten |
 
-Die Standardfelder für Endpunkt, Benutzername und Passwort stammen aus dem
-Fallback-Einrichtungsschema von CairnMark. Endpunkt und Benutzername werden von
-diesen vier stdio-Servern nicht verwendet. Leeren Sie den Endpunkt, wenn er
-nicht benötigt wird. Das Aktienbeispiel verwendet das Passwortfeld für seinen
-API-Schlüssel.
+Die Felder für Endpunkt, Benutzername und Passwort sind standardmäßig vorhanden. Die vier stdio-Server verwenden weder Endpunkt noch Benutzername, daher bleibt der Endpunkt leer. Das Aktienbeispiel verwendet das Passwortfeld für seinen API-Schlüssel.
 
-Wählen Sie nach dem Eingeben eines Dienstes **Add tool**. CairnMark startet den
-Befehl, führt die MCP-Erkennung durch und fügt den Dienst nur hinzu, wenn er
-erreichbar ist. Danach:
+**Add tool** startet den Befehl, führt die MCP-Erkennung durch und fügt den Dienst nur hinzu, wenn er erreichbar ist. Danach:
 
-1. aktivieren Sie den übergeordneten Custom-Dienst;
-2. klappen Sie ihn aus und aktivieren Sie nur die benötigten Subtools;
-3. wählen Sie **Save** in den MCP-Einstellungen; und
-4. klicken Sie mit der rechten Maustaste auf das Tool-Symbol, aktivieren Sie die
-   globale Tool-Nutzung und speichern Sie die globalen Einstellungen.
+1. Der Custom-Übergeordneter Dienst wird aktiviert.
+2. Der Dienst wird erweitert und nur die erforderlichen Subtools werden aktiviert.
+3. **Save** in den MCP-Einstellungen speichert die Einrichtung.
+4. Ein Rechtsklick auf das Tool-Symbol aktiviert die globale Tool-Nutzung, gefolgt von einem Speichern der globalen Einstellungen.
 
-Für Dokument-Workflows ist eine sinnvolle Startkonfiguration 15 Tool-Call-Runden,
-30 Aufrufe insgesamt und zwei aufeinanderfolgende Fehlschläge. Kurze Wetter- und
-Aktienanforderungen benötigen normalerweise nur ein oder zwei Aufrufe.
+Für Dokument-Workflows ist eine sinnvolle Ausgangskonfiguration 15 Tool-Aufrundungen, 30 Aufrufe insgesamt und zwei aufeinanderfolgende Fehlschläge. Kurze Wetter- und Aktienanforderungen benötigen in der Regel ein oder zwei Aufrufe.
 
 ---
 
 ## 2. Wetterbeispiel
 
-### Was es verwendet
+### Was verwendet wird
 
-`mcp_tools/weather_server.py` ist ein lokaler Python-stdio-MCP-Server. Er stellt
-die Verbindung zu den öffentlichen Open-Meteo-Geocoding- und Vorhersage-APIs über
-HTTPS her. Er benötigt Internetzugang, erfordert jedoch keinen API-Schlüssel.
-
-Er stellt bereit:
+`mcp_tools/weather_server.py` ist ein lokaler Python-stdio-MCP-Server. Er kontaktiert die öffentlichen Open-Meteo-Geocoding- und Vorhersage-APIs über HTTPS. Er benötigt Internetzugang und keinen API-Schlüssel.
 
 | Tool | Zweck |
 | --- | --- |
 | `get_current_weather` | Aktuelle Bedingungen für einen benannten Ort |
 | `get_weather_forecast` | Eine Tagesvorhersage für ein bis sieben Tage |
 
-Aktuelles Wetter unterstützt Celsius oder Fahrenheit sowie die Einheiten `kmh`,
-`mph`, `ms` und `kn` für die Windgeschwindigkeit. Vorhersageanfragen unterstützen
-ein bis sieben Tage.
+Aktuelles Wetter unterstützt Celsius oder Fahrenheit sowie die Einheiten `kmh`, `mph`, `ms` und `kn` für die Windgeschwindigkeit. Vorhersageanforderungen unterstützen ein bis sieben Tage.
 
 ### Dateien überprüfen
 
@@ -102,12 +74,9 @@ Test-Path .\mcp_tools\weather_server.py
 Test-Path .\mcp_tools\http_client.py
 ```
 
-Beide Befehle sollten `True` zurückgeben. Nach der Installation der normalen
-Anforderungen von CairnMark ist keine zusätzliche Paketinstallation erforderlich.
+Beide Befehle geben `True` zurück. Nach den regulären CairnMark-Anforderungen ist keine weitere Paketinstallation erforderlich.
 
 ### Den Custom-Dienst hinzufügen
-
-Verwenden Sie diese Werte:
 
 | Feld | Wert |
 | --- | --- |
@@ -116,7 +85,7 @@ Verwenden Sie diese Werte:
 | Command | `<project>/venv/Scripts/python.exe` |
 | Args | `["<project>/mcp_tools/weather_server.py"]` |
 
-Erzeugen Sie die exakten lokalen Werte in PowerShell:
+PowerShell erzeugt die exakten lokalen Werte:
 
 ```powershell
 $Python = (Resolve-Path .\venv\Scripts\python.exe).Path
@@ -125,9 +94,7 @@ $Python
 "[`"$Weather`"]"
 ```
 
-Fügen Sie die erste Ausgabe in **Command** und das JSON-Array in **Args** ein.
-Lassen Sie Endpunkt, Benutzername und Passwort leer. Wählen Sie **Add tool**,
-aktivieren Sie beide Wetter-Subtools und speichern Sie.
+Die erste Ausgabe kommt in **Command**, das JSON-Array in **Args**. Endpunkt, Benutzername und Passwort bleiben leer. **Add tool** fügt den Dienst hinzu. Beide Wetter-Subtools werden aktiviert und die Einrichtung wird gespeichert.
 
 ### Test-Prompts
 
@@ -135,47 +102,40 @@ aktivieren Sie beide Wetter-Subtools und speichern Sie.
 > Include observation time, temperature, apparent temperature, humidity,
 > precipitation, wind speed, and source.
 > 
-> <img src="../tools/mcp-weather.jpg" width="80%" alt="CairnMark chat workspace">
+> <img src="./tools/mcp-weather.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
 
 > Use the Weather forecast tool for a five-day forecast for London, United
 > Kingdom. Return a Markdown table with date, conditions, minimum and maximum
 > temperature, and maximum precipitation probability.
 > 
-> <img src="../tools/mcp-weather-1.jpg" width="80%" alt="CairnMark chat workspace">
+> <img src="./tools/mcp-weather-1.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
 
 ---
 
-### Wetter-Fehlerbehebung
+### Fehlerbehebung beim Wetter
 
-- Ein Ortsname kann mehrdeutig sein. Fügen Sie dem Prompt das Land oder die Region hinzu.
-- `No location was found` bedeutet, dass das Open-Meteo-Geocoding keinen Treffer geliefert hat.
-- Ein Erreichbarkeitsfehler weist meist auf Probleme mit Internet, DNS, Proxy oder Firewall hin, nicht auf ein MCP-Konfigurationsproblem.
-- Der Wert `days` für die Vorhersage muss zwischen 1 und 7 liegen.
-
-<!-- Screenshot placeholder: Weather Custom service and response. -->
+| Problem | Ursache und Lösung |
+| --- | --- |
+| Mehrdeutiger Ortsname | Dem Prompt das Land oder die Region hinzufügen. |
+| `No location was found` | Das Open-Meteo-Geocoding hat keinen Treffer geliefert. |
+| Erreichbarkeitsfehler | Meist ein Internet-, DNS-, Proxy- oder Firewall-Problem, kein MCP-Konfigurationsproblem. |
+| Vorhersagefehler | Der Wert für `days` muss zwischen 1 und 7 liegen. |
 
 ---
 
-## 3. Beispiel für Börsenkursinformationen
+## 3. Beispiel für Aktieninformationen
 
-### Was es verwendet
+### Was verwendet wird
 
-`mcp_tools/stock_server.py` ist ein lokaler Python-stdio-MCP-Server mit Alpha
-Vantage als Datenquelle. Er erfordert Internetzugang und einen Alpha Vantage
-API-Schlüssel. Die von diesem Beispiel gelieferten Finanzdaten dienen der
-Information und sind keine Anlageberatung.
-
-Er stellt bereit:
+`mcp_tools/stock_server.py` ist ein lokaler Python-stdio-MCP-Server mit Anbindung an Alpha Vantage. Er erfordert Internetzugang und einen Alpha Vantage API-Schlüssel. Die zurückgegebenen Finanzdaten dienen der Information und sind keine Anlageberatung.
 
 | Tool | Zweck |
 | --- | --- |
-| `search_stock_symbols` | Ticker-Symbole für Aktien, ETFs oder Investmentfonds finden |
-| `get_stock_quote` | Den zuletzt verfügbaren Schlusskurs abrufen |
-| `get_daily_stock_prices` | Ein bis 100 aktuelle tägliche OHLCV-Zeilen abrufen |
+| `search_stock_symbols` | Findet Ticker-Symbole für Aktien, ETFs oder Investmentfonds |
+| `get_stock_quote` | Ruft den zuletzt verfügbaren Schlusskurs ab |
+| `get_daily_stock_prices` | Ruft ein bis 100 aktuelle tägliche OHLCV-Zeilen ab |
 
-Die kostenlose API-Stufe kann verzögerte oder Schlusskursdaten liefern und
-Anforderungslimits durchsetzen. CairnMark meldet Anbieterfehler, anstatt
-schweigend Werte zu erfinden.
+Die kostenlose API-Stufe kann verzögerte Daten oder Schlusskursdaten liefern und kann Anforderungslimits durchsetzen. CairnMark meldet Anbieterfehler und erfindet keine Werte.
 
 ### Dateien überprüfen
 
@@ -186,17 +146,15 @@ Test-Path .\mcp_tools\http_client.py
 
 ### Den Custom-Dienst hinzufügen
 
-Verwenden Sie diese Werte:
-
 | Feld | Wert |
 | --- | --- |
 | Name | `Stock` |
 | Timeout (ms) | `15000` |
 | Command | `<project>/venv/Scripts/python.exe` |
 | Args | `["<project>/mcp_tools/stock_server.py"]` |
-| Password | Ihr Alpha Vantage API-Schlüssel |
+| Password | Der Alpha Vantage API-Schlüssel |
 
-Erzeugen Sie die Befehls- und Argumentwerte:
+PowerShell erzeugt die Werte für Befehl und Argumente:
 
 ```powershell
 $Python = (Resolve-Path .\venv\Scripts\python.exe).Path
@@ -205,14 +163,9 @@ $Python
 "[`"$Stock`"]"
 ```
 
-Leeren Sie die Felder für Endpunkt und Benutzername. Geben Sie den API-Schlüssel
-nur in **Password** ein. CairnMark verschlüsselt Passwortfelder in
-`instance/tools.db` und übergibt diesen Wert an den Serverprozess als
-`MCP_SERVICE_PASSWORD`; er wird nicht im Befehl, in den Argumenten, in der URL
-oder in der Chat-Antwort platziert.
+Endpunkt und Benutzername bleiben leer. Der API-Schlüssel kommt nur in **Password**. CairnMark speichert Passwortfelder verschlüsselt und stellt den Wert dem Serverprozess bereit. Der Schlüssel wird weder in den Befehl, noch in die Argumente, noch in die URL oder die Chat-Antwort geschrieben.
 
-Wählen Sie **Add tool**, aktivieren Sie den übergeordneten Dienst und die
-gewünschten Aktien-Subtools und speichern Sie anschließend.
+**Add tool** fügt den Dienst hinzu. Der übergeordnete Dienst und die erforderlichen Aktien-Subtools werden aktiviert und die Einrichtung wird gespeichert.
 
 ### Test-Prompts
 
@@ -223,20 +176,19 @@ gewünschten Aktien-Subtools und speichern Sie anschließend.
 > trading date, open, high, low, price, previous close, change, change percent,
 > volume, data freshness, and source.
 > 
-> <img src="../tools/mcp-stock.jpg" width="80%" alt="CairnMark chat workspace">
+> <img src="./tools/mcp-stock.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
 
 > Use the Stock tool to retrieve the ten most recent daily prices for MSFT and
 > present date, open, high, low, close, and volume in a table.
 
 ### Fehlerbehebung bei Aktien
 
-- `An Alpha Vantage API key is required` bedeutet, dass das Passwortfeld leer ist
-  oder nicht gespeichert wurde.
-- Antworten des Anbieters mit `Information` oder `Note` deuten typischerweise auf API-Limits hin.
-- Suchen Sie nach einem Symbol, bevor Sie einen Kurs anfordern, wenn der Ticker unsicher ist.
-- Geben Sie den API-Schlüssel nicht in den Endpunkt oder den Prompt ein.
-
-<!-- Screenshot placeholder: Stock Custom service and response. -->
+| Problem | Ursache und Lösung |
+| --- | --- |
+| `An Alpha Vantage API key is required` | Das Passwortfeld ist leer oder wurde nicht gespeichert. |
+| `Information`- oder `Note`-Antworten des Anbieters | Meist ein API-Limit. |
+| Unsicherer Ticker | Eine Symbol-Suche vor der Kursanforderung löst das Problem. |
+| API-Schlüssel im Endpunkt oder Prompt | Der Schlüssel gehört nur in **Password**. |
 
 ---
 
@@ -244,9 +196,7 @@ gewünschten Aktien-Subtools und speichern Sie anschließend.
 
 ### Lokale Installation
 
-Das Repository speichert ein festes Paketmanifest in `mcp_tools/antv-chart`.
-`node_modules` ist lokale Installationsdaten und wird absichtlich von Git
-ignoriert. Node.js 18 oder neuer ist erforderlich.
+Ein fixiertes Paket-Manifest befindet sich in `mcp_tools/antv-chart`. Der Ordner `node_modules` ist lokale Installationsdaten. Node.js 18 oder neuer ist erforderlich.
 
 ```powershell
 node --version
@@ -255,12 +205,9 @@ npm install --prefix .\mcp_tools\antv-chart --ignore-scripts
 Test-Path .\mcp_tools\antv-chart\node_modules\@antv\mcp-server-chart\build\index.js
 ```
 
-Der letzte Befehl sollte `True` zurückgeben. Das eingecheckte Manifest bindet
-`@antv/mcp-server-chart` derzeit auf Version `0.9.10` ein.
+Der letzte Befehl gibt `True` zurück. Das Manifest fixiert `@antv/mcp-server-chart` auf die Version `0.9.10`.
 
 ### Den Custom-Dienst hinzufügen
-
-Verwenden Sie diese Werte:
 
 | Feld | Wert |
 | --- | --- |
@@ -269,7 +216,7 @@ Verwenden Sie diese Werte:
 | Command | Absoluter Pfad, zurückgegeben von `(Get-Command node).Source` |
 | Args | Pfad zum Chart-Server, gefolgt von `--transport`, `stdio` |
 
-Erzeugen Sie Werte, die für das Formular geeignet sind:
+PowerShell erzeugt die Werte für das Formular:
 
 ```powershell
 $Node = (Get-Command node).Source
@@ -278,9 +225,7 @@ $Node
 "[`"$AntV`",`"--transport`",`"stdio`"]"
 ```
 
-Lassen Sie Endpunkt, Benutzername und Passwort leer. Wählen Sie **Add tool**,
-aktivieren Sie den übergeordneten Dienst und aktivieren Sie nur die Chart-Generatoren,
-die Sie verwenden möchten.
+Endpunkt, Benutzername und Passwort bleiben leer. **Add tool** fügt den Dienst hinzu. Der übergeordnete Dienst und nur die geplanten Chart-Generatoren werden aktiviert.
 
 ### Test-Prompts
 
@@ -288,35 +233,28 @@ die Sie verwenden möchten.
 > February 14500, March 13200, April 17800, May 19300, June 22100. Title it
 > “First Half Revenue”, label the Y axis “USD”, and return the generated chart.
 > 
-> <img src="../tools/mcp-antv.jpg" width="82%" alt="CairnMark chat workspace">
+> <img src="./tools/mcp-antv.jpg" width="82%" alt="CairnMark-Chat-Arbeitsbereich">
 
 > Use AntV Chart to create a dual-axis chart. Months: Jan, Feb, Mar, Apr, May.
 > Sales: 120, 150, 135, 180, 210. Profit-margin percentages: 12, 15, 14, 18, 21. 
 > Use columns for sales and a line for profit margin.
 > 
-> <img src="../tools/mcp-antv-1.jpg" width="82%" alt="CairnMark chat workspace">
+> <img src="./tools/mcp-antv-1.jpg" width="82%" alt="CairnMark-Chat-Arbeitsbereich">
 
 ### Chart-Antworten und Downloads
 
-Der MCP-Prozess läuft lokal, aber ein Chart-Ergebnis kann dennoch unter einer
-externen Bild-URL gehostet werden. CairnMark prüft den MIME-Typ der Antwort.
-Wenn die URL ein Bild ist – auch dann, wenn sie keine Dateiendung hat –, zeigt
-die Assistentenblase eine Bildvorschau, eine Aktion für die Rückwärtssuche nach
-Bildern und eine Download-Schaltfläche an.
+Der MCP-Prozess läuft lokal, und ein Chart-Ergebnis kann auf einer externen Bild-URL gehostet werden. CairnMark prüft den MIME-Typ der Antwort. Wenn die URL ein Bild zurückgibt, mit oder ohne Dateiendung, zeigt die Assistentenblase eine Bildvorschau, eine Aktion zur bildbasierten Suche und eine Download-Schaltfläche an.
 
-Wenn der Remote-Host die URL später ablaufen lässt oder blockiert, kann ein
-früher gespeicherter Chat den Link behalten, während das Remote-Bild selbst
-nicht mehr verfügbar ist. Laden Sie wichtige Chart-Bilder herunter, solange sie
-noch zugänglich sind.
+Wenn der Remote-Host die URL später nicht mehr bereitstellt oder blockiert, behält ein gespeicherter Chat den Link, während das Bild fehlt. Wichtige Chart-Bilder werden heruntergeladen, solange sie zugänglich sind.
 
 ### Fehlerbehebung bei AntV
 
-- Wenn **Add tool** fehlschlägt, überprüfen Sie die absoluten Pfade zu Node und `build/index.js`.
-- Führen Sie `npm install --prefix .\mcp_tools\antv-chart --ignore-scripts` nach einem frischen Klon oder nach dem Löschen des `node_modules`-Verzeichnisses erneut aus.
-- Ein normaler Hyperlink anstelle eines Bildes bedeutet in der Regel, dass die URL keinen Bild-MIME-Typ zurückgegeben hat oder nicht erreichbar war.
-- Aktivieren Sie nur die Chart-Subtools, die für den Prompt benötigt werden, um die Modellauswahl zu reduzieren.
-
-<!-- Screenshot placeholder: AntV Custom service and chart result. -->
+| Problem | Ursache und Lösung |
+| --- | --- |
+| **Add tool** schlägt fehl | Der absolute Node-Pfad und der Pfad zu `build/index.js` müssen überprüft werden. |
+| Fehlendes `node_modules` | `npm install --prefix .\mcp_tools\antv-chart --ignore-scripts` nach einem neuen Clone oder nach dem Löschen des Ordners `node_modules` erneut ausführen. |
+| Anstelle eines Bildes wird ein Hyperlink angezeigt | Die URL hat keinen Bild-MIME-Typ zurückgegeben oder war nicht erreichbar. |
+| Das Modell wählt den falschen Chart-Typ | Nur die für den Prompt erforderlichen Chart-Subtools aktivieren. |
 
 ---
 
@@ -324,24 +262,18 @@ noch zugänglich sind.
 
 ### Anforderungen und lokale Dateien
 
-Installieren Sie LibreOffice zuerst lokal. Die Integration verwendet das in
-LibreOffice gebündelte Python, da dieser Interpreter die erforderliche UNO-Bridge
-enthält.
+LibreOffice wird zuerst lokal installiert. Die Integration verwendet das mitgelieferte Python von LibreOffice, da dieser Interpreter die erforderliche UNO-Bridge enthält.
 
-Die lokale Integration von CairnMark besteht aus:
+Die lokale Integration besteht aus:
 
-- `mcp_tools/libreoffice_server.py`, dem CairnMark-Launcher;
-- `mcp_tools/libreoffice-mcp/lo_mcp_server.py`, dem MCP-Server;
-- `mcp_tools/lo-profile-custom/`, generierten lokalen Profildaten; und
-- `Generated-documents/`, generierter Dokumentausgabe.
+- `mcp_tools/libreoffice_server.py`, dem CairnMark-Launcher
+- `mcp_tools/libreoffice-mcp/lo_mcp_server.py`, dem MCP-Server
+- `mcp_tools/lo-profile-custom/`, generierten lokalen Profildaten
+- `Generated-documents/`, generierter Dokumentausgabe
 
-Das Profil und die generierten Dokumente sind lokale Daten und werden von Git
-ignoriert. Der enthaltene LibreOffice MCP-Server steht unter der Apache-2.0-Lizenz.
-Weder ein Docker-Container noch eine separate Python-Paketinstallation sind erforderlich.
+Profil und generierte Dokumente sind lokale Daten. Der enthaltene LibreOffice MCP-Server steht unter der Apache-2.0-Lizenz. Ein Docker-Container und eine separate Python-Paketinstallation sind nicht erforderlich.
 
-Überprüfen Sie die Installation und finden Sie das in LibreOffice gebündelte
-Python. Ein gängiger Windows-Pfad ist unten angegeben; ändern Sie ihn, wenn
-LibreOffice an einem anderen Ort installiert ist:
+Die folgenden Befehle überprüfen die Installation und ermitteln das mitgelieferte Python von LibreOffice. Der Pfad ist ein gängiger Windows-Speicherort und ändert sich, wenn LibreOffice an anderer Stelle installiert wurde:
 
 ```powershell
 $LibreOfficePython = "C:\Program Files\LibreOffice\program\python.exe"
@@ -350,78 +282,55 @@ Test-Path .\mcp_tools\libreoffice_server.py
 Test-Path .\mcp_tools\libreoffice-mcp\lo_mcp_server.py
 ```
 
-Alle drei Prüfungen müssen `True` zurückgeben.
+Alle drei Prüfungen geben `True` zurück.
 
 ### Den Custom-Dienst hinzufügen
-
-Verwenden Sie diese Werte:
 
 | Feld | Wert |
 | --- | --- |
 | Name | `LibreOffice` |
 | Timeout (ms) | `120000` |
-| Command | Absoluter Pfad zu LibreOffice' `program/python.exe` |
+| Command | Absoluter Pfad zu `program/python.exe` von LibreOffice |
 | Args | `["<project>/mcp_tools/libreoffice_server.py"]` |
 
-Erzeugen Sie den Argumentwert:
+PowerShell erzeugt den Argumentwert:
 
 ```powershell
 $Launcher = (Resolve-Path .\mcp_tools\libreoffice_server.py).Path.Replace('\', '/')
 "[`"$Launcher`"]"
 ```
 
-Lassen Sie Endpunkt, Benutzername und Passwort leer. Wählen Sie **Add tool**.
-Für die Writer-Dokumentgenerierung aktivieren Sie mindestens:
+Endpunkt, Benutzername und Passwort bleiben leer. **Add tool** fügt den Dienst hinzu. Für die Writer-Dokumentgenerierung werden mindestens diese Subtools benötigt:
 
-- `lo_new`;
-- `writer_append`;
-- `writer_insert_table`, wenn Tabellen erforderlich sind;
-- `writer_list_styles` und `writer_set_paragraph`, wenn Absatzformate erforderlich sind;
-- `lo_save`; und
-- `lo_close`.
+- `lo_new`
+- `writer_append`
+- `writer_insert_table`, für Tabellen
+- `writer_list_styles` und `writer_set_paragraph`, für Absatzformate
+- `lo_save`
+- `lo_close`
 
-Aktivieren Sie Calc-, Impress-, Draw-, Konvertierungs-, Bild- oder
-Dokumentlese-Tools nur, wenn ein Prompt sie benötigt.
+Calc-, Impress-, Draw-, Konvertierungs-, Bild- und Dokumentlese-Tools werden nur aktiviert, wenn sie für einen Prompt erforderlich sind.
 
-### Zustandsbehaftete Dokument-Workflows
+### Dokument-Workflows mit Zustand
 
-LibreOffice gibt eine Dokument-ID von `lo_new` oder `lo_open` zurück. CairnMark
-hält den benutzerdefinierten stdio-MCP-Prozess für die gesamte Assistenten-Tool-Schleife
-am Leben, sodass dieselbe Dokument-ID für Anhängen-, Tabellen-, Speicher- und
-Schließen-Aufrufe gültig bleibt. Die Sitzung wird nach der Assistentenantwort
-geschlossen. Ein Prompt sollte das Dokument daher innerhalb einer Antwort erstellen,
-bearbeiten, speichern und schließen.
+`lo_new` oder `lo_open` gibt eine Dokument-ID zurück. CairnMark hält den Custom-stdio-MCP-Prozess für die gesamte Assistenten-Tool-Schleife am Leben, sodass dieselbe ID für Anhängen, Tabellen, Speichern und Schließen gültig bleibt. Die Sitzung wird nach der Assistentenantwort geschlossen. Ein Prompt erstellt daher das Dokument, bearbeitet es, speichert es und schließt es innerhalb einer Antwort.
 
-Die empfohlenen 15 Runden und 30 Aufrufe insgesamt erlauben einem Modell, einen
-längeren Writer-Workflow durchzuführen. Wenn die Ausführung vor `lo_save` stoppt,
-überprüfen Sie die globalen Limits, die Einstellung für aufeinanderfolgende
-Fehlschläge und das Tool-Call-Protokoll des Assistenten.
+Die empfohlenen 15 Runden und 30 Aufrufe insgesamt ermöglichen einen längeren Writer-Workflow. Wenn die Ausführung vor `lo_save` stoppt, zeigen die globalen Limits, die Einstellung für aufeinanderfolgende Fehlschläge und das Tool-Aufruf-Transkript des Assistenten die Ursache.
 
 ### Ausgabe, kollisionssichere Namen und Downloads
 
-Relative Speicherpfade werden innerhalb von `Generated-documents` geschrieben.
-Der Launcher beschränkt den LibreOffice-Dateizugriff auf dieses Ausgabeverzeichnis.
+Relative Speicher Namen werden innerhalb von `Generated-documents` geschrieben. Der Launcher beschränkt den LibreOffice-Dateizugriff auf dieses Ausgabeverzeichnis.
 
-LibreOffice „Speichern unter" überschreibt niemals ein bestehendes Ziel. Das
-erste Speichern behält den angeforderten Namen bei. Wenn dieser Name bereits
-existiert, hängt der Server lokales Datum und Uhrzeit bis zur Sekunde an:
+LibreOffice „Speichern unter“ überschreibt niemals ein vorhandenes Ziel. Das erste Speichern behält den angeforderten Namen bei. Wenn der Name bereits existiert, fügt der Server das lokale Datum und die Uhrzeit bis zur Sekunde an:
 
 ```text
 renewable-energy-outlook-2035-01.docx
 renewable-energy-outlook-2035-01-2026-11-23_16-37-53.docx
 ```
 
-Eine zweite Kollision in derselben Sekunde erhält ein zusätzliches numerisches
-Suffix. Das Tool-Ergebnis gibt den tatsächlichen Pfad zurück, und CairnMark
-zeigt diesen Dateinamen in der Assistentenblase als Dokumentkarte mit einem
-Download-Pfeil an.
+Eine zweite Kollision innerhalb derselben Sekunde erhält zusätzlich eine numerische Endung. Das Tool-Ergebnis gibt den tatsächlichen Pfad zurück. CairnMark zeigt diesen Dateinamen in der Assistentenblase als Dokumentkarte mit einem Download-Pfeil an.
 
-Dokumentkarten werden wiederhergestellt, wenn ein aktiver Chat neu geladen wird,
-eine gespeicherte Unterhaltung fortgesetzt wird oder ein CairnMark-Chat-Export
-importiert wird, sofern die referenzierte Datei noch in `Generated-documents`
-vorhanden ist. Das Chat-JSON bettet die Dokumentbytes nicht ein. Kopieren Sie
-`Generated-documents` separat, wenn Sie eine Unterhaltung in eine andere
-Installation übertragen.
+Dokumentkarten werden wiederhergestellt, wenn ein aktiver Chat neu geladen wird, eine gespeicherte Unterhaltung fortgesetzt wird oder ein CairnMark-Chat-Export importiert wird, solange die referenzierte Datei innerhalb von `Generated-documents` existiert. Das Chat-JSON bettet die Dokumentdaten nicht ein. Das Verschieben einer Unterhaltung in eine andere Installation erfordert das separate Kopieren von `Generated-documents`.
 
 ### Writer-Test-Prompt
 
@@ -432,87 +341,29 @@ Installation übertragen.
 > Efficiency, Main Advantage, Main Challenge, and Outlook. Add a conclusion.
 > Save the document as `renewable-energy-outlook-2035.docx`, then close it.
 > 
-> <img src="../tools/mcp-libre.jpg" width="80%" alt="CairnMark chat workspace">
+> <img src="./tools/mcp-libre.jpg" width="80%" alt="CairnMark-Chat-Arbeitsbereich">
 
-Der aktuelle Server unterstützt Absatzformate und strukturierte Tabellen, aber
-sein Tool `writer_insert_table` stellt keine detaillierten Hintergrundfarben für
-Zellen oder eine einzelne fettformatierte Zelle bereit. Das Modell sollte
-nicht unterstützte Formatierungen melden, anstatt zu behaupten, sie seien angewendet worden.
+Der Server unterstützt Absatzformate und strukturierte Tabellen. Sein Tool `writer_insert_table` bietet keine detaillierte Hintergrundfarbe für einzelne Zellen und keine Fettpformatierung einzelner Zellen. Das Modell meldet nicht unterstützte Formatierungen und behauptet nicht, sie angewendet zu haben.
 
 ### Fehlerbehebung bei LibreOffice
 
-- `unknown doc_id` weist darauf hin, dass ein älterer CairnMark-Prozess die
-  benutzerdefinierte MCP-Sitzung nicht beibehalten hat. Starten Sie CairnMark
-  nach dem Update neu und wiederholen Sie den vollständigen Prompt.
-- Keine Dokumentkarte bedeutet, dass `lo_save` nicht abgeschlossen wurde, der
-  zurückgegebene Pfad außerhalb von `Generated-documents` liegt oder die Datei
-  verschoben oder gelöscht wurde.
-- Ein Dateiname mit Zeitstempel ist zu erwarten, wenn das angeforderte Ziel bereits existiert.
-- Ein Port- oder Profilkonflikt bedeutet in der Regel, dass eine andere Integration
-  dasselbe LibreOffice-Profil verwendet. Der Launcher von CairnMark verwendet
-  seine eigene benannte Pipe und das `lo-profile-custom`-Verzeichnis.
-- Wenn LibreOffice außerhalb von `C:\Program Files\LibreOffice` installiert ist,
-  verwenden Sie dessen tatsächliches gebündeltes `program/python.exe` als Befehl
-  für den Custom-Dienst und aktualisieren Sie bei Bedarf den Standardwert
-  `LO_MCP_SOFFICE` in `mcp_tools/libreoffice_server.py`.
-
-<!-- Screenshot placeholder: LibreOffice Custom service and document card. -->
-
----
-
-## 6. Dateien, die lokal und privat sind
-
-Veröffentlichen Sie diese Laufzeitdateien nicht als Beispielkonfiguration:
-
-| Ort | Warum er lokal bleibt |
+| Problem | Ursache und Lösung |
 | --- | --- |
-| `services/mcp.json` | Absolute Befehle, Argumente und private Dienstdeklarationen |
-| `instance/tools.db` | Aktivierte Zustände, zwischengespeicherte Schemas, Einstellungen und verschlüsselte Passwörter |
-| `.secret/` | Verschlüsselungsschlüssel zum Entschlüsseln gespeicherter Zugangsdaten |
-| `mcp_tools/*/node_modules/` | Neu installierbare Node-Abhängigkeiten |
-| `mcp_tools/lo-profile-custom/` | LibreOffice-Laufzeitprofil |
-| `Generated-documents/` | Vom Nutzer generierte Dokumentdateien |
-
-Der wiederverwendbare Beispielcode kann eingecheckt werden, einschließlich
-`mcp_tools/weather_server.py`, `mcp_tools/stock_server.py`,
-`mcp_tools/http_client.py`, dem AntV-Paketmanifest und der Lock-Datei, dem
-LibreOffice-Launcher sowie dem lokal integrierten LibreOffice MCP-Quellcode und
-der Lizenz.
+| `unknown doc_id` | Ein älterer CairnMark-Prozess hat die Custom-MCP-Sitzung nicht beibehalten. CairnMark nach dem Update neu starten und den vollständigen Prompt wiederholen. |
+| Keine Dokumentkarte | `lo_save` wurde nicht abgeschlossen, der zurückgegebene Pfad liegt außerhalb von `Generated-documents`, oder die Datei wurde verschoben oder gelöscht. |
+| Dateiname mit Zeitstempel | Zu erwarten, wenn das angeforderte Ziel bereits existiert. |
+| Port- oder Profilkonflikt | Eine andere Integration verwendet dasselbe LibreOffice-Profil. Der CairnMark-Launcher verwendet seine eigene benannte Pipe und das Verzeichnis `lo-profile-custom`. |
+| LibreOffice installiert außerhalb von `C:\Program Files\LibreOffice` | Der tatsächliche `program/python.exe` ist der Befehl des Custom-Dienstes, und der Standardwert `LO_MCP_SOFFICE` in `mcp_tools/libreoffice_server.py` wird bei Bedarf aktualisiert. |
 
 ---
 
-## 7. Allgemeine Fehlerbehebung
+## 6. Allgemeine Fehlerbehebung
 
-### Der Dienst wird von Add tool abgelehnt
+| Problem | Ursache und Lösung |
+| --- | --- |
+| Der Dienst wird von **Add tool** abgelehnt | Der Befehlspfad muss absolut sein. **Args** muss ein gültiges JSON-Array aus Zeichenfolgen sein, kein PowerShell-Array und keine einfache Befehlszeile. JSON-Pfade verwenden Vorwärtsschrägstriche oder maskierte Rückwärtsschrägstriche. Die `Test-Path`-Befehle überprüfen die ausführbare Datei und den Server-Einstiegspunkt. Ein langsamer LibreOffice-Start erfordert ein längeres Timeout. |
+| Der Dienst ist online, aber das Modell verwendet ihn nicht | Globale Tool-Nutzung, der Custom-Übergeordneter-Schalter und der einzelne Subtool-Schalter müssen alle aktiviert sein. **Refresh** wird nach der Installation einer anderen Paketversion oder nach dem Ändern der bereitgestellten Tools angewendet. Der Test-Prompt benennt das Tool ausdrücklich. |
+| Roher Tool-Aufruftext erscheint in der Assistentenantwort | Das Modell benötigt zuverlässige Unterstützung für Tool-Aufrufe. CairnMark nutzt unterstützte llama.cpp-Rohaufruf-Vorlagen, einschließlich mehrzeiliger Writer-Texte. Die Ausführung stoppt weiterhin beim konfigurierten Runden-, Gesamtaufruf- oder Fehlschlaglimit. |
+| Ein gespeicherter oder importierter Chat bietet keinen Download | Dokumentkarten werden aus verifizierten LibreOffice-Speicherergebnissen rekonstruiert. Die referenzierte Datei muss in `Generated-documents` existieren. Der Unterhaltungsdatensatz ist kein Backup des Dokuments. |
 
-- Verwenden Sie einen absoluten Befehls_pfad.
-- Stellen Sie sicher, dass **Args** ein gültiges JSON-Array aus Zeichenketten ist,
-  kein PowerShell-Array und keine einfache Befehlszeile.
-- Verwenden Sie Schrägstriche innerhalb von JSON-Pfaden oder escapen Sie jeden
-  Backslash.
-- Führen Sie die `Test-Path`-Befehle für die ausführbare Datei und den Server-Einstiegspunkt aus.
-- Erhöhen Sie den Dienst-Timeout für einen langsamen LibreOffice-Start.
-
-### Der Dienst ist online, aber das Modell verwendet ihn nicht
-
-Bestätigen Sie alle drei Ebenen: globale Tool-Nutzung, den übergeordneten
-Custom-Schalter und den einzelnen Subtool-Schalter. Verwenden Sie **Refresh**,
-nachdem Sie eine andere Paketversion installiert oder die bereitgestellten Tools
-geändert haben. Fragen Sie im Test-Prompt ausdrücklich nach dem benannten Tool.
-
-### Roher Tool-Call-Text erscheint in der Assistentenantwort
-
-Verwenden Sie ein Modell mit zuverlässiger Tool-Call-Unterstützung. CairnMark
-kann unterstützte llama.cpp-Rohaufruf-Vorlagen wiederherstellen, einschließlich
-mehrzeiligem Writer-Text, aber die Ausführung stoppt weiterhin am konfigurierten
-Limit für Runden, Gesamtzahl der Aufrufe oder Fehlschläge.
-
-### Ein gespeicherter oder importierter Chat hat keinen Download
-
-CairnMark rekonstruiert Dokumentkarten aus verifizierten LibreOffice-Speicherergebnissen.
-Die referenzierte Datei muss noch in `Generated-documents` existieren; der
-Unterhaltungsdatensatz allein ist kein Dokument-Backup.
-
-Zum globalen Schalter, zur Ausführungsrichtlinie, zu Dienstzuständen und zum
-Refresh-Verhalten kehren Sie zu **[MCP tool handling](./mcp-tools.md)** zurück.
-Für SearXNG verwenden Sie den separaten **[local SearXNG setup guide](./tool-setup.md)**.
+Zum globalen Schalter, zur Ausführungsrichtlinie, zu Dienststatus und zum Aktualisierungsverhalten siehe **[MCP tool handling](./mcp-tools.md)**. SearXNG hat einen eigenen **[local SearXNG setup guide](./tool-setup.md)**.
