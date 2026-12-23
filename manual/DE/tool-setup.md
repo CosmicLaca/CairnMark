@@ -138,7 +138,7 @@ In den **MCP settings** wird der SearXNG-Overdienst und dessen Subtool für die 
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
 > 
-> <img src="./tools/tool-example-05.jpg" height="650px" alt="Beispiel für ein MCP-Tool">
+> <img src="../tools/tool-example-05.jpg" height="650px" alt="Beispiel für ein MCP-Tool">
 
 Ein SearXNG-Tool-Call-Status in der Assistenten-Blase bestätigt, dass das Tool ausgeführt wurde. Formulierungen wie "simulierte Ergebnisse" oder Beispiel-URLs ohne einen Tool-Call-Durchlauf bedeuten, dass das Modell beschlossen hat, das Tool nicht aufzurufen. Solche Ergebnisse sind kein Beleg für eine erfolgreiche Suche.
 
@@ -230,7 +230,7 @@ Beispielhafte Videoanfrage:
 > title, publication date, channel name, and direct YouTube watch URL. Do not
 > invent or simulate results.
 > 
-> <img src="./tools/tool-example-06.jpg" width="600px" alt="Beispiel für ein MCP-Tool">
+> <img src="../tools/tool-example-06.jpg" width="600px" alt="Beispiel für ein MCP-Tool">
 
 Beispielhafte Musikanfrage:
 
@@ -238,7 +238,7 @@ Beispielhafte Musikanfrage:
 > Return the track title, provider, source-page URL, and direct playable URL when the search result supplies one. 
 > Do not replace missing URLs with examples.
 > 
-> <img src="./tools/tool-example-07.jpg" width="600px" alt="Beispiel für ein MCP-Tool">
+> <img src="../tools/tool-example-07.jpg" width="600px" alt="Beispiel für ein MCP-Tool">
 
 Beispielhafte Radioanfrage:
 
@@ -246,7 +246,7 @@ Beispielhafte Radioanfrage:
 > Return station name, codec, bitrate, source page, and the direct stream URL in
 > a table whose final column is named Stream URL.
 > 
-> <img src="./tools/tool-example-01.jpg" width="600px" alt="Beispiel für ein MCP-Tool">
+> <img src="../tools/tool-example-01.jpg" width="600px" alt="Beispiel für ein MCP-Tool">
 
 Erkannte Direkt-Stream-Links werden zu Lazy-Audio-Steuerelementen. Ein Direktlink wird an einer gängigen Audio-Endung oder einer expliziten Beschriftung wie **Stream URL** erkannt. Playlist-Seiten und gewöhnliche Website-Links bleiben Links. YouTube- und Vimeo-Videoseiten-URLs werden zu eingebetteten Playern. Andere Video-Anbieter bleiben externe Links, sofern sie keine unterstützte Direkt-Media-URL liefern.
 

@@ -134,7 +134,7 @@ A **MCP settings** ablakban a SearXNG szülőszolgáltatás és a képkereső al
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
 > 
-> <img src="./tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
+> <img src="../tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
 
 A segéd buborékban megjelenő SearXNG eszköz-hívás állapot megerősíti, hogy az eszköz lefutott. Az olyan kifejezések, mint a „szimulált találatok”, vagy eszköz-hívás nélküli példa-URL-ek azt jelentik, hogy a modell döntött amellett, hogy ne hívja meg az eszközt. Az ilyen találatok nem bizonyíték sikeres keresésre.
 
@@ -225,7 +225,7 @@ Példa videós kérésre:
 > title, publication date, channel name, and direct YouTube watch URL. Do not
 > invent or simulate results.
 > 
-> <img src="./tools/tool-example-06.jpg" width="600px" alt="MCP tool example">
+> <img src="../tools/tool-example-06.jpg" width="600px" alt="MCP tool example">
 
 Példa zenei kérésre:
 
@@ -233,7 +233,7 @@ Példa zenei kérésre:
 > Return the track title, provider, source-page URL, and direct playable URL when the search result supplies one. 
 > Do not replace missing URLs with examples.
 > 
-> <img src="./tools/tool-example-07.jpg" width="600px" alt="MCP tool example">
+> <img src="../tools/tool-example-07.jpg" width="600px" alt="MCP tool example">
 
 Példa rádiós kérésre:
 
@@ -241,7 +241,7 @@ Példa rádiós kérésre:
 > Return station name, codec, bitrate, source page, and the direct stream URL in
 > a table whose final column is named Stream URL.
 > 
-> <img src="./tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
+> <img src="../tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
 
 A felismert közvetlen stream linkek lusta hangvezérlőkké válnak. Egy közvetlen linket egy commonly used hang kiterjesztés, vagy egy explicit címke, például a **Stream URL** azonosít. A lejátszási listák és a szokásos weboldal linkek linkként maradnak. A YouTube és Vimeo videóoldal URL-ek beágyazott lejátszókká válnak. A többi videószolgáltató külső link marad, hacsak nem adnak vissza támogatott közvetlen média URL-t.
 
