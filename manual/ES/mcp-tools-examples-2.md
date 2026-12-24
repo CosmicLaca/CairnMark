@@ -176,7 +176,7 @@ New-Item -ItemType Directory -Path $YfmcpCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $YfmcpCache "yfmcp@latest"
 ```
 
-El último comando inicia el servidor MCP stdio y espera a un cliente. `Ctrl+C` lo detiene una vez finalizado el descargay el servidor se haya iniciado. La instalación en caché permanece.
+El último comando inicia el servidor MCP stdio y espera a un cliente. `Ctrl+C` lo detiene una vez que el servidor se haya iniciado y la descarga haya finalizado. La instalación en caché permanece.
 
 Matriz de argumentos JSON para CairnMark:
 

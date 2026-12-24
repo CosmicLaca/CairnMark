@@ -45,7 +45,7 @@ La prueba de la API devuelve una respuesta JSON con una colección `matches`. Un
 
 ## 2. Instalar el wrapper MCP
 
-PowerShell se abre en la raíz del repositorio de CairnMark:
+Se abre PowerShell en la raíz del repositorio de CairnMark:
 
 ```powershell
 $ProjectRoot = (Get-Location).Path
@@ -168,7 +168,7 @@ Extracto de un documento más largo:
 
 Se prefiere un código de idioma explícito. La advertencia de fastText en el inicio de LanguageTool significa que la detección automática de idioma es menos fiable. Las comprobaciones con un idioma especificado no se ven afectadas.
 
-Un documento completo subido requiere primero la extracción del texto, y se envían a LanguageTool secciones manejables. Las correcciones se revisan antes de sustituir el original, porque las sugerencias de LanguageTool son diagnósticos y no ediciones garantizadas.
+Un documento completo subido requiere primero la extracción del texto, y después se envían a LanguageTool secciones manejables. Las correcciones se revisan antes de sustituir el original, porque las sugerencias de LanguageTool son diagnósticos y no ediciones garantizadas.
 
 El wrapper excluye los bloques de código cercados, las tablas GFM, los bloques HTML y la sintaxis de Markdown de las comprobaciones del texto. El texto de las celdas de tabla que necesite corrección se comprueba por separado.
 

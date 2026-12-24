@@ -8,11 +8,11 @@
 
 ---
 
-[ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp) está instalado y configurado como un servicio MCP **Custom** de CairnMark. Expone operaciones locales de FFmpeg como herramientas MCP. Un modelo de chat con capacidades suficientes puede entonces buscar, inspeccionar, recortar, concatenar, escalar, superponer, reproducir y extraer fotogramas de archivos multimedia locales.
+[ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp) está instalado y configurado como un servicio MCP **Custom** de CairnMark. Expone operaciones locales de FFmpeg como herramientas MCP. Un modelo de chat con capacidades suficientes puede entonces buscar, inspeccionar, recortar, concatenar, escalar, superponer y extraer fotogramas de archivos multimedia locales.
 
 El servicio se añade solo a CairnMark, no a OpenCode ni a llama.cpp. El paquete instalado, el entorno virtual local y la declaración privada en `services/mcp.json` son datos locales. Un clon nuevo del repositorio requiere que se vuelvan a crear.
 
-> **Seguridad y alcance:** ffmpeg-mcp lee y escribe archivos multimedia locales e invoca binarios locales de FFmpeg/FFplay. Solo deben activarse las subherramientas necesarias, con prompts de confianza. CairnMark y el servidor MCP no deben exponerse en interfaces no confiables.
+> **Seguridad y alcance:** ffmpeg-mcp lee y escribe archivos multimedia locales e invoca binarios locales de FFmpeg/FFplay. Solo deben activarse las subherramientas necesarias y solo con prompts de confianza. CairnMark y el servidor MCP no deben exponerse en interfaces no confiables.
 
 > **Nota sobre la licencia:** ffmpeg-mcp tiene licencia MIT en el proyecto original, lo que es compatible con la política de dependencias con licencias permisivas de CairnMark.
 

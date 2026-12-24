@@ -8,7 +8,7 @@
 
 ---
 
-Dos servidores MCP de diagnóstico de Windows de solo lectura están instalados y configurados directamente en CairnMark:
+Hay dos servidores MCP de diagnóstico de Windows de solo lectura instalados y configurados directamente en CairnMark:
 
 - **mcp-os-doctor:** registros de sucesos de Windows, servicios, procesos, historial de arranque, información de GPU/DirectX y supervisión opcional de sensores de hardware
 - **windows-mcp-server:** información del sistema, tiempo de actividad, unidades, memoria, CPU, GPU, red y procesos principales
@@ -142,7 +142,7 @@ Declaración equivalente en `services/mcp.json`:
 | --- | --- |
 | El servicio está desconectado | **Command** debe ser la ruta absoluta de `McpOsDoctor.Server.exe`. |
 | Los orígenes de registro de sucesos o los datos de sensores están incompletos | Algunos orígenes y los datos completos de sensores requieren privilegios de administrador. El servidor se ejecuta con elevación (por ejemplo, mediante `gsudo`) y el comando Custom se actualiza en consecuencia. |
-| `get_gpu_info` o `get_directx_info` no devuelve nada | `get_gpu_info` depende de `nvidia-smi` y `get_directx_info` de `dxdiag`. Los sistemas sin esos componentes los informan como ausentes. |
+| `get_gpu_info` o `get_directx_info` no devuelven nada | `get_gpu_info` depende de `nvidia-smi` y `get_directx_info` de `dxdiag`. Los sistemas sin esos componentes los informan como ausentes. |
 | Los datos de sensores persisten tras un reinicio | La supervisión de sensores mantiene el estado durante la ejecución del servidor. El servidor almacena los datos recopilados en `%TEMP%/mcp-os-doctor/`. |
 | La lista de herramientas cambió tras una actualización | **Refresh** en la configuración de MCP vuelve a cargarla. |
 

@@ -8,7 +8,7 @@
 
 ---
 
-CairnMark se conecta a una instalación existente de ComfyUI a través del servicio `comfyui-mcp`. La instalación de ComfyUI, los modelos, los nodos personalizados y el paquete MCP queda fuera de esta guía y se completa antes de configurar CairnMark.
+CairnMark se conecta a una instalación existente de ComfyUI a través del servicio `comfyui-mcp`. La instalación de ComfyUI, los modelos, los nodos personalizados y el paquete MCP queda fuera del alcance de esta guía y se completa antes de configurar CairnMark.
 
 ComfyUI expone su API local, normalmente en `http://127.0.0.1:8188`. CairnMark utiliza ese endpoint para las comprobaciones de estado, el seguimiento de la generación y la obtención de imágenes.
 
@@ -37,7 +37,7 @@ El panel de configuración de ComfyUI contiene estos campos:
 
 Los comandos de inicio y detención utilizan rutas absolutas. Se aceptan tanto las barras diagonales como las barras invertidas de Windows.
 
-El timeout de MCP y la espera de la generación de la imagen son independientes. `comfyui-mcp` normalmente devuelve rápidamente un ID de prompt, por lo que un timeout de MCP de 10 segundos es suficiente. A continuación, CairnMark espera hasta 300 segundos al prompt de ComfyUI enviado, lee su salida del historial de ComfyUI y descarga la imagen.
+El timeout de MCP y la espera de la generación de la imagen son independientes. `comfyui-mcp` normalmente devuelve rápidamente un ID de prompt, por lo que un timeout de MCP de 10 segundos es suficiente. A continuación, CairnMark espera hasta 300 segundos a que ComfyUI procese el prompt enviado, lee su salida del historial de ComfyUI y descarga la imagen.
 
 ## Inicio y detención automáticos
 

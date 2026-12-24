@@ -66,7 +66,7 @@ Los conjuntos de preguntas de benchmark se almacenan como archivos JSON sin form
 ### 1.2 Requisitos previos
 
 - Hay un proveedor configurado y al menos un modelo activado en **Setup models**. Crear, ejecutar, revisar y evaluar requieren cada uno un modelo activado.
-- La puntuación de respuestas `open` detalladas mediante puntos clave requiere el modelo de embeddings local `Qwen3-Embedding-0.6B` ([6.2](#62-how-each-answer-is-scored)).
+- La puntuación detallada de respuestas `open` mediante puntos clave requiere el modelo de embeddings local `Qwen3-Embedding-0.6B` ([6.2](#62-how-each-answer-is-scored)).
 
 <a id="13-key-terms"></a>
 ### 1.3 Términos clave

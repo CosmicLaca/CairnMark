@@ -79,13 +79,13 @@ Los datos del modelo se agrupan por familia de modelos. Al expandir una familia 
 | **MMap** | Estado de memory-map. |
 | **Kv. off.** | Estado de KV offload. |
 | **LoRA** | Indicador de la configuración de LoRA guardada. |
-| **Spec. dec.** | Compatibilidad y estado del descodificación especulativa. |
+| **Spec. dec.** | Compatibilidad y estado de la decodificación especulativa. |
 | **Refresh** | Vuelve a leer los datos del preset activo desde el endpoint local del modelo. |
 | **Delete** | Elimina la fila del preset/perfil guardado. |
 
 ### 3.1 Comentario emergente del preset
 
-El icono de información junto a un preset muestra los detalles del perfil guardado: nombre del modelo, VRAM, contexto, indicadores, descodificación especulativa y otros valores. El comentario emergente se desplaza cuando el contenido es largo.
+El icono de información junto a un preset muestra los detalles del perfil guardado: nombre del modelo, VRAM, contexto, indicadores, decodificación especulativa y otros valores. El comentario emergente se desplaza cuando el contenido es largo.
 
 ### 3.2 Acciones del preset
 

@@ -8,7 +8,7 @@
 
 ---
 
-El [Time MCP Server](https://github.com/modelcontextprotocol/servers/tree/main/src/time) oficial está instalado y configurado directamente en CairnMark. Devuelve la hora actual en una zona horaria IANA y convierte una hora entre dos zonas horarias IANA. No necesita clave de API ni cuenta externa. Sus dos herramientas añaden un coste pequeño de prompt.
+El [Time MCP Server](https://github.com/modelcontextprotocol/servers/tree/main/src/time) oficial está instalado y configurado directamente en CairnMark. Devuelve la hora actual en una zona horaria IANA y convierte una hora entre dos zonas horarias IANA. No necesita clave de API ni cuenta externa. Sus dos herramientas añaden un pequeño coste de prompt.
 
 Es un servicio **Custom** de CairnMark y no se añade a OpenCode ni a llama.cpp. La caché de uv y el archivo privado `services/mcp.json` son datos locales. Un clon nuevo del repositorio requiere que se vuelvan a crear.
 

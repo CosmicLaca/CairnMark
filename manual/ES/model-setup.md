@@ -64,7 +64,7 @@ Las configuraciones de proveedores nuevos empiezan desactivadas. Un proveedor ac
 
 ### Usar una CLI de proveedor instalada
 
-OpenAI, Anthropic, Google Gemini, OpenCode y Grok pueden ejecutarse mediante sus clientes de línea de comandos instalados localmente. CairnMark, entonces, no envía solicitudes directas a la API. Los comandos son `codex`, `claude`, `gemini`, `opencode` y `grok`, respectivamente.
+OpenAI, Anthropic, Google Gemini, OpenCode y Grok pueden ejecutarse mediante sus clientes de línea de comandos instalados localmente. CairnMark, por lo tanto, no envía solicitudes directas a la API. Los comandos son `codex`, `claude`, `gemini`, `opencode` y `grok`, respectivamente.
 
 La CLI se instala, se autentica y se configura fuera de CairnMark. En el cuadro de diálogo **Configure provider**, el interruptor **Via CLI** en el área **Read Models** activa el transporte por CLI. **Read Models** lista las entradas de modelo que aporta la CLI, **Save Configuration** las guarda y el proveedor se activa como de costumbre.
 
@@ -112,7 +112,7 @@ Leer el catálogo, seleccionar modelos y guardar completan la configuración.
 
 Las claves de proveedores alojados se cifran antes de guardarse localmente. La clave de cifrado se guarda por separado en `.secret/encryption.key`. Las claves guardadas no se devuelven al navegador.
 
-`instance/` y `.secret/` se respectaldan juntos. Restaurar solo las bases de datos hace que las credenciales cifradas no puedan leerse.
+`instance/` y `.secret/` se guardan juntos. Restaurar solo las bases de datos hace que las credenciales cifradas no puedan leerse.
 
 ---
 
@@ -131,7 +131,7 @@ Cada fila de modelo en la configuración de un proveedor tiene un botón **Model
 <img src="./setup/model-setup.jpg" width="400px" alt="Espacio de trabajo de configuración de modelos">
 
 - **n_ctx**: tamaño de contexto en tokens. En llama.cpp sigue el modo inicial detectado (`n_ctx`, `fit_off` o `fit_on`). En proveedores alojados se guarda bajo el nivel de API seleccionado (predeterminado `Free`).
-- **Modalities**: compatibilidad con entrada de vídeo, video y audio. Los valores guardados controlan los botones de subida de contenido multimedia en el chat.
+- **Modalities**: compatibilidad con entrada de imagen, vídeo y audio. Los valores guardados controlan los botones de subida de contenido multimedia en el chat.
 - **Capacidades de la plantilla de chat**: indicadores de compatibilidad con tool-call y tools. Los valores guardados controlan el indicador de capacidad de herramientas y el icono de herramientas en los selectores de modelo.
 - **API tier**: solo proveedores alojados. El nivel coincide con la clave de acceso, y el tamaño de contexto se guarda por nivel. La línea de estado del chat muestra `API::<tier>` (por ejemplo, `API::Plus`).
 

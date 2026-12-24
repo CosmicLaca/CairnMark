@@ -121,7 +121,7 @@ search:
 
 Los nombres de los motores y su disponibilidad dependen de la versión de SearXNG instalada. Otras versiones pueden exponer motores como `duckduckgo images` u `openverse`. Solo son válidos los nombres que informe `http://127.0.0.1:8888/config` del servidor en ejecución. Un motor puede seguir estando bloqueado, sujeto a un límite de solicitudes o suspendido, por lo que los nombres adicionales no garantizan resultados adicionales.
 
-Tras un cambio en `settings.yml` y un reinicio de SearXNG, una prueba directa de búsqueda de imágenes:
+Tras un cambio en `settings.yml` y un reinicio de SearXNG, se realiza una prueba directa de búsqueda de imágenes:
 
 ```powershell
 $query = [uri]::EscapeDataString("Axel Rudi Pell concert")
@@ -281,7 +281,7 @@ Cuando un campo de configuración admite varios valores, CairnMark envía la sel
 <a id="7-test-tool-use-in-chat"></a>
 ## 7. Probar el uso de herramientas en el chat
 
-Tras guardar la configuración, una solicitud de prueba:
+Tras guardar la configuración, se realiza una solicitud de prueba:
 
 > Use the SearXNG search tool to find the current singer of Axel Rudi Pell.
 > Include the result URLs.

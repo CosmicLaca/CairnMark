@@ -57,7 +57,7 @@ El espacio de trabajo de chat funciona con cualquier modelo activado. Ofrece pro
 - **Contexto:** límite manual del historial o historial completo, compactación manual y automática (deshacer), medición del contexto y control del historial mediante 👍/👎 por respuesta. Los **Weights** opcionales priorizan la solicitud actual y el contexto más reciente frente a los turnos anteriores.
 - **Respuestas:** código con resaltado de sintaxis y botones para guardarlo, vista previa de HTML y SVG, tarjetas de descarga de documentos, vistas previas de imágenes, audio y vídeo en línea, y capturas de enlaces a páginas web. Las respuestas se exportan como `.txt`, `.md`, `.rtf` y `.pdf`.
 - **Lista de modelos:** indicadores de capacidades (medios, herramientas, razonamiento) y valoraciones de velocidad relativa, ambos utilizables como filtros.
-- **Archivos adjuntos:** imágenes, documentos, audio y vídeo, con control de FPS y análisis de audio por separado para el vídeo. Los documentos se procesan localmente o mediante una instancia remota de MinerU. Un acordeón de archivos adjuntos del chat lista los archivos de una pestaña.
+- **Archivos adjuntos:** imágenes, documentos, audio y vídeo, con control de FPS y separación del análisis de audio para el vídeo. Los documentos se procesan localmente o mediante una instancia remota de MinerU. Un acordeón de archivos adjuntos del chat lista los archivos de una pestaña.
 - **Loop Document Processor**: procesamiento de documentos en bucle por carpeta. Permite seleccionar nombres de archivo individuales de la ruta seleccionada.
 - **Búsqueda:** etiquetas `#tags` de respuesta automáticas o manuales, búsqueda por palabras clave y búsqueda semántica opcional con un modelo de embeddings local o remoto.
 - **LoRA:** los adaptadores LoRA configurados a través de llama.cpp se pueden activar o desactivar en la aplicación.
@@ -158,7 +158,7 @@ Los ajustes, el historial de chat y los archivos de benchmark permanecen en el e
 
 ## Versión y actualizaciones
 
-La barra superior muestra la etiqueta de la versión y el número de junto a **Local workspace**. El icono de Git abre el repositorio. Las versiones siguen el formato `Major.Minor.Patch`. El número de parche sigue los commits de Git.
+La barra superior muestra la etiqueta de la versión y el número de compilación junto a **Local workspace**. El icono de Git abre el repositorio. Las versiones siguen el formato `Major.Minor.Patch`. El número de parche sigue los commits de Git.
 
 En las instalaciones realizadas con `git clone`, CairnMark compara la rama `main` local con el repositorio público una vez al día. Aparece un botón **Update** cuando existe un commit más reciente. La actualización aplica un fast-forward al repositorio y reinicia el servidor mediante `run.bat` o `run.sh`. Un servidor iniciado con `--dev` se reinicia en modo de desarrollo.
 
