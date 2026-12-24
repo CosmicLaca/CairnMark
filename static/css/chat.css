@@ -5733,6 +5733,28 @@
     margin: 4px 0 0;
     font-size: 0.7rem;
 }
+
+.chat-attachment[data-chat-attachment="folder"] {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+}
+
+.chat-attachment[data-chat-attachment="folder"] .chat-attachment-folder-icon {
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+}
+
+.chat-attachment[data-chat-attachment="folder"] .chat-attachment-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.72rem;
+}
 .chat-model-subfilters {
     display: flex;
     align-items: center;

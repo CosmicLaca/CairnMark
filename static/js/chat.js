@@ -941,7 +941,7 @@
         webpage_preview_timeout: 2,
     };
     let globalToolSettingsLoaded = false;
-    let pendingDocumentPicker = false;
+    let pendingDocumentPicker = null;
     const pendingAttachments = [];
     const renderMarkdown = window.CairnmarkMarkdown.render;
     const chatMedia = window.CairnmarkChatMedia;
@@ -6564,6 +6564,13 @@
         accept: ".txt,.md,.doc,.rtf,.docx",
         attachmentType: "document",
     };
+    const FOLDER_UPLOAD_ICON = {
+        key: "folder",
+        icon: "support-folder-loop.svg",
+        label: "Upload folder",
+        shortLabel: "Folder",
+        attachmentType: "folder",
+    };
     const MEDIA_UPLOAD_ICONS = [
         { key: "vision", icon: "support-image.svg", label: "Upload image", shortLabel: "Image", accept: "image/*", attachmentType: "image" },
         { key: "video", icon: "support-video.svg", label: "Upload video", shortLabel: "Video", accept: ".mp4,video/mp4", attachmentType: "video" },
@@ -6601,14 +6608,18 @@
         tooltip.textContent = item.label;
         button.append(glyph, tooltip);
         button.addEventListener("click", () => {
-            if (item.key === "document" && !mineruConfigured) {
-                pendingDocumentPicker = true;
+            if ((item.key === "document" || item.key === "folder") && !mineruConfigured) {
+                pendingDocumentPicker = item.key;
                 openMineruSettings();
+                return;
+            }
+            if (item.key === "folder") {
+                openFolderPicker();
                 return;
             }
             openFilePicker(item);
         });
-        if (item.key === "document") {
+        if (item.key === "document" || item.key === "folder") {
             button.addEventListener("contextmenu", (event) => {
                 event.preventDefault();
                 openMineruSettings();
@@ -6622,6 +6633,7 @@
         if (!mediaUploadsEl) return;
         mediaUploadsEl.replaceChildren();
         mediaUploadsEl.appendChild(createMediaUploadButton(DOCUMENT_UPLOAD_ICON));
+        mediaUploadsEl.appendChild(createMediaUploadButton(FOLDER_UPLOAD_ICON));
         const active = MEDIA_UPLOAD_ICONS.filter(
             (item) => modalities && modalities[item.key] === true
         );
@@ -9769,6 +9781,37 @@
                 item.appendChild(removeBtn);
                 attachmentsEl.appendChild(item);
                 return;
+            } else if (attachment.type === "folder") {
+                const item = document.createElement("div");
+                item.className = "chat-attachment";
+                item.setAttribute("data-chat-attachment", "folder");
+
+                const icon = document.createElement("img");
+                icon.className = "chat-attachment-folder-icon";
+                icon.src = "/static/icons/support-folder-loop.svg";
+                icon.alt = "";
+                icon.setAttribute("aria-hidden", "true");
+                icon.draggable = false;
+                item.appendChild(icon);
+
+                const name = document.createElement("span");
+                name.className = "chat-attachment-name";
+                const count = Number(attachment.fileCount) || 0;
+                const suffix = count === 1 ? "file" : "files";
+                const label = `${attachment.name} (${count} ${suffix})`;
+                name.textContent = label;
+                name.title = label;
+                item.appendChild(name);
+
+                const removeBtn = document.createElement("button");
+                removeBtn.type = "button";
+                removeBtn.className = "chat-attachment-remove";
+                removeBtn.textContent = "×";
+                removeBtn.title = "Remove attachment";
+                removeBtn.addEventListener("click", removeAttachment);
+                item.appendChild(removeBtn);
+                attachmentsEl.appendChild(item);
+                return;
             } else if (attachment.type === "audio") {
                 if (!audioAttachmentsEl) return;
                 const item = chatMedia.createAudio(
@@ -9854,35 +9897,39 @@
         }
     };
 
+    const DOCUMENT_ACCEPT_ALL = ".pdf,.jpg,.jpeg,.png,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.rtf,.odt,.ods,.odp,.epub,.html,.mhtml,.ofd,.csv,.tsv,.txt,.md,.json";
+    const DOCUMENT_ACCEPT_TEXT_ONLY = ".txt,.md,.json";
+
+    const resolveDocumentAccept = async () => {
+        const checkingEl = document.createElement("div");
+        checkingEl.className = "chat-checking-attachment";
+        checkingEl.innerHTML = '<span class="chat-spinner" aria-hidden="true"></span><span>Checking attachment…</span>';
+        const container = mediaUploadsEl || document.querySelector(".chat-media-row");
+        if (container) {
+            container.appendChild(checkingEl);
+            container.hidden = false;
+        }
+        try {
+            const payload = await api.request("/chat/mineru_available");
+            return payload && payload.available ? DOCUMENT_ACCEPT_ALL : DOCUMENT_ACCEPT_TEXT_ONLY;
+        } catch (error) {
+            return DOCUMENT_ACCEPT_TEXT_ONLY;
+        } finally {
+            if (checkingEl && checkingEl.parentNode) {
+                checkingEl.parentNode.removeChild(checkingEl);
+            }
+            if (attachmentsEl && attachmentsEl.children.length === 0) {
+                attachmentsEl.hidden = true;
+            }
+        }
+    };
+
     const openFilePicker = async (icon) => {
         const input = document.createElement("input");
         input.type = "file";
         let accept = icon.accept;
-        let checkingEl = null;
         if (icon.attachmentType === "document") {
-            checkingEl = document.createElement("div");
-            checkingEl.className = "chat-checking-attachment";
-            checkingEl.innerHTML = '<span class="chat-spinner" aria-hidden="true"></span><span>Checking attachment…</span>';
-            const container = mediaUploadsEl || document.querySelector(".chat-media-row");
-            if (container) {
-                container.appendChild(checkingEl);
-                container.hidden = false;
-            }
-            try {
-                const payload = await api.request("/chat/mineru_available");
-                accept = payload && payload.available
-                    ? ".pdf,.jpg,.jpeg,.png,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.rtf,.odt,.ods,.odp,.epub,.html,.mhtml,.ofd,.csv,.tsv,.txt,.md,.json"
-                    : ".txt,.md,.json";
-            } catch (error) {
-                accept = ".txt,.md,.json";
-            } finally {
-                if (checkingEl && checkingEl.parentNode) {
-                    checkingEl.parentNode.removeChild(checkingEl);
-                }
-                if (attachmentsEl && attachmentsEl.children.length === 0) {
-                    attachmentsEl.hidden = true;
-                }
-            }
+            accept = await resolveDocumentAccept();
         }
         input.accept = accept;
         input.className = "chat-file-input";
@@ -9902,6 +9949,91 @@
                 }
             } catch (error) {
                 window.alert(`File could not be attached: ${error}`);
+            } finally {
+                input.remove();
+            }
+        });
+        input.click();
+    };
+
+    const countSupportedFilesInDirectory = async (handle, allowed) => {
+        let count = 0;
+        for await (const [name, entry] of handle.entries()) {
+            if (!entry || entry.kind !== "file") continue;
+            const lower = String(name || "").toLowerCase();
+            const dot = lower.lastIndexOf(".");
+            const ext = dot >= 0 ? lower.slice(dot) : "";
+            if (ext && allowed.has(ext)) count += 1;
+        }
+        return count;
+    };
+
+    const openFolderPicker = async () => {
+        const accept = await resolveDocumentAccept();
+        const allowed = new Set(
+            accept.split(",").map((item) => item.trim().toLowerCase()).filter(Boolean)
+        );
+
+        if (typeof window.showDirectoryPicker === "function") {
+            try {
+                const handle = await window.showDirectoryPicker({ mode: "read" });
+                const fileCount = await countSupportedFilesInDirectory(handle, allowed);
+                if (!fileCount) {
+                    window.alert("No supported files on the selected path");
+                    return;
+                }
+                pendingAttachments.push({
+                    type: "folder",
+                    name: handle.name || "Folder",
+                    fileCount,
+                    files: [],
+                    accept,
+                    directoryHandle: handle,
+                });
+                renderAttachments();
+            } catch (error) {
+                if (error && error.name === "AbortError") return;
+                window.alert(`Folder could not be selected: ${error}`);
+            }
+            return;
+        }
+
+        const input = document.createElement("input");
+        input.type = "file";
+        input.webkitdirectory = true;
+        input.multiple = true;
+        input.accept = accept;
+        input.className = "chat-file-input";
+        document.body.appendChild(input);
+        input.addEventListener("change", () => {
+            try {
+                const files = Array.from(input.files || []);
+                const supported = files.filter((file) => {
+                    const relative = String(file.webkitRelativePath || "");
+                    const parts = relative.split("/").filter(Boolean);
+                    if (parts.length !== 2) return false;
+                    const name = String(file.name || "").toLowerCase();
+                    const dot = name.lastIndexOf(".");
+                    const ext = dot >= 0 ? name.slice(dot) : "";
+                    return ext && allowed.has(ext);
+                });
+                if (!supported.length) {
+                    window.alert("No supported files on the selected path");
+                    return;
+                }
+                const first = supported[0];
+                const relative = String(first.webkitRelativePath || "");
+                const folderName = relative.includes("/")
+                    ? relative.split("/")[0]
+                    : (first.name || "Folder");
+                pendingAttachments.push({
+                    type: "folder",
+                    name: folderName,
+                    fileCount: supported.length,
+                    files: supported,
+                    accept,
+                });
+                renderAttachments();
             } finally {
                 input.remove();
             }
@@ -10047,8 +10179,13 @@
             };
             closeMineruSettings();
             if (pendingDocumentPicker) {
-                pendingDocumentPicker = false;
-                openFilePicker(DOCUMENT_UPLOAD_ICON);
+                const pending = pendingDocumentPicker;
+                pendingDocumentPicker = null;
+                if (pending === "folder") {
+                    openFolderPicker();
+                } else {
+                    openFilePicker(DOCUMENT_UPLOAD_ICON);
+                }
             }
         } catch (error) {
             window.alert(`Save failed: ${error}`);
