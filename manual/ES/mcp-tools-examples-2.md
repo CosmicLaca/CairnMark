@@ -3,9 +3,9 @@
 
 ---
 
-| <a href="mcp-tools-examples-2.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-2.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/mcp-tools-examples-2.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-2.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../mcp-tools-examples-2.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools-examples-2.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/mcp-tools-examples-2.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="./mcp-tools-examples-2.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="34"></a> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples-2.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <ins>**SPA**</ins> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <ins>**SPA**</ins> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -110,14 +110,14 @@ El servidor original publica cada operación con un nombre corto y un segundo al
 > suggest three related Wikipedia topics. Answer in English and list the exact
 > tools you called.
 > 
-> <img src="./tools/tool-wiki.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
+> <img src="../tools/tool-wiki.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
 
 Con el idioma de configuración cambiado a húngaro y guardado:
 
 > Search for “Béla Bartók,” summarize the article in Hungarian, list five important facts, 
 > and then list three related topics. At the end, list the tools you used.
 > 
-> <img src="./tools/tool-wiki-02.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
+> <img src="../tools/tool-wiki-02.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
 
 <a id="wikipedia-troubleshooting"></a>
 ### Solución de problemas de Wikipedia
@@ -222,19 +222,19 @@ Estos son valores predeterminados de las llamadas a herramientas, no argumentos 
 > information, latest news, and five-day daily price history. Present the
 > prices in a Markdown table and list every tool called.
 > 
-> <img src="./tools/tool-yfmcp-01.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
+> <img src="../tools/tool-yfmcp-01.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
 
 > Retrieve AAPL option expiration dates, select the nearest
 > available date, and summarize both calls and puts for that date. Clearly show
 > the expiration date and identify the tools used.
 > 
-> <img src="./tools/tool-yfmcp-02.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
+> <img src="../tools/tool-yfmcp-02.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
 
 > Show the ten largest Technology-sector companies and then
 > retrieve detailed ticker information for the first company. State that the
 > Yahoo Finance source is unofficial.
 > 
-> <img src="./tools/tool-yfmcp-03.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
+> <img src="../tools/tool-yfmcp-03.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
 
 <a id="yfmcp-troubleshooting"></a>
 ### Solución de problemas de yfmcp
@@ -307,19 +307,19 @@ Al igual que con `yfmcp`, un valor predeterminado solo se aplica cuando la herra
 > one-month daily history, recent news, corporate actions, and analyst
 > recommendations from the last six months. List every tool called.
 > 
-> <img src="./tools/tool-jfmcp-01.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
+> <img src="../tools/tool-jfmcp-01.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
 
 > Retrieve NVIDIA's quarterly income
 > statement and institutional holders. Summarize the important values without
 > presenting them as investment advice.
 > 
-> <img src="./tools/tool-jfmcp-02.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
+> <img src="../tools/tool-jfmcp-02.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
 
 > Find the available SPY option expiration
 > dates, select the nearest date, and retrieve its call option chain. State the
 > selected expiration date and the exact tools used.
 > 
-> <img src="./tools/tool-jfmcp-03.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
+> <img src="../tools/tool-jfmcp-03.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
 
 <a id="alternative-server-troubleshooting"></a>
 ### Solución de problemas del servidor alternativo
@@ -347,7 +347,7 @@ Prompt de comparación:
 > label which service supplied each result, report any differences, and list
 > every tool called. Do not provide investment advice.
 > 
-> <img src="./tools/tool-yfcomp.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
+> <img src="../tools/tool-yfcomp.jpg" width="90%" alt="Espacio de trabajo de chat de CairnMark">
 
 Las dos respuestas pueden diferir, porque los servidores pueden seleccionar campos de `yfinance`, formatos, versiones de dependencias o momentos de solicitud distintos. La coincidencia entre los dos wrappers no constituye una confirmación independiente, porque ambos utilizan Yahoo Finance.
 

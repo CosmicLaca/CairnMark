@@ -3,15 +3,15 @@
 
 ---
 
-| <a href="benchmarks.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/benchmarks.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/benchmarks.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/benchmarks.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../benchmarks.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/benchmarks.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/benchmarks.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="./benchmarks.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="34"></a> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/benchmarks.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <ins>**SPA**</ins> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <ins>**SPA**</ins> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 Los conjuntos de preguntas de benchmark se almacenan como archivos JSON sin formato propiedad del usuario. El flujo de trabajo abarca la creación de un conjunto, su exploración y edición, su ejecución frente a modelos, la puntuación de las respuestas registradas y la comparación de los resultados.
 
-<img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Navegador y vista previa de benchmark">
+<img src="../benchmark/benchmark-chart.jpg" width="98%" alt="Navegador y vista previa de benchmark">
 
 <hr>
 
@@ -108,7 +108,7 @@ Los conjuntos de preguntas de benchmark se almacenan como archivos JSON sin form
 <a id="2-create-a-benchmark"></a>
 ## 2. Crear un benchmark
 
-<img src="./benchmark/create-benchmark.jpg" width="82%" alt="Página Create benchmark">
+<img src="../benchmark/create-benchmark.jpg" width="82%" alt="Página Create benchmark">
 
 <a id="21-steps"></a>
 ### 2.1 Pasos
@@ -124,7 +124,7 @@ La página de creación admite estas entradas, en este orden:
 7. La barra lateral **Benchmark setup** ([2.2](#22-settings)).
 8. La generación del archivo.
 
-<img src="./benchmark/benchmark-setup01.jpg" width="82%" alt="Página Create benchmark">
+<img src="../benchmark/benchmark-setup01.jpg" width="82%" alt="Página Create benchmark">
 
 El progreso sigue los temas mientras el modelo escribe. **Abort** en el aviso de progreso detiene la creación. El archivo nuevo se guarda en `Benchmark-prompts/` junto con su categoría, dificultad, prompt de generación y modelo.
 
@@ -133,7 +133,7 @@ El progreso sigue los temas mientras el modelo escribe. **Abort** en el aviso de
 
 La barra lateral **Benchmark setup** de la derecha se aplica solo a la creación de benchmarks, no a Chat ni a Run benchmark.
 
-<img src="./benchmark/benchmark-setup02.jpg" width="40%" alt="Página Create benchmark">
+<img src="../benchmark/benchmark-setup02.jpg" width="40%" alt="Página Create benchmark">
 
 | Ajuste | Efecto |
 | --- | --- |
@@ -155,7 +155,7 @@ El modelo seleccionado, las herramientas y la opción de LoRA se recuerdan en la
 
 La rueda de ajustes junto a **More variants** abre el editor de rangos.
 
-<img src="./benchmark/benchmark-setup03.jpg" width="40%" alt="Página Create benchmark">
+<img src="../benchmark/benchmark-setup03.jpg" width="40%" alt="Página Create benchmark">
 
 - Valores predeterminados: Temperature `0.55–1.30`, Top P `0.75–1.00`, Top K `20–90`, Min P `0.00–0.12`.
 - Límites: Temperature `0–2`, Top P y Min P `0–1`, Top K `0–200`. Cada mínimo no debe superar su máximo.
@@ -174,7 +174,7 @@ La rueda de ajustes junto a **More variants** abre el editor de rangos.
 <a id="3-browse-and-edit-files"></a>
 ## 3. Explorar y editar archivos
 
-<img src="./benchmark/view-benchmark.jpg" width="82%" alt="Navegador y vista previa de benchmark">
+<img src="../benchmark/view-benchmark.jpg" width="82%" alt="Navegador y vista previa de benchmark">
 
 <a id="31-browse-and-preview"></a>
 ### 3.1 Explorar y previsualizar
@@ -212,7 +212,7 @@ En la vista previa, cada elemento muestra campos editables debajo de su pregunta
 <a id="4-run-a-benchmark"></a>
 ## 4. Ejecutar un benchmark
 
-<img src="./benchmark/run-benchmark.jpg" width="82%" alt="Página Run benchmark">
+<img src="../benchmark/run-benchmark.jpg" width="82%" alt="Página Run benchmark">
 
 <a id="41-steps"></a>
 ### 4.1 Pasos
@@ -252,7 +252,7 @@ El aviso de progreso situado encima de la configuración muestra el elemento act
 <a id="5-auto-review-optional"></a>
 ## 5. Revisión automática (opcional)
 
-<img src="./benchmark/auto-review.jpg" width="82%" alt="Página Run benchmark">
+<img src="../benchmark/auto-review.jpg" width="82%" alt="Página Run benchmark">
 
 La revisión automática comprueba las preguntas del benchmark y los datos de referencia antes de la evaluación. Está disponible en **View benchmark**, dentro de un tema desplegado:
 
@@ -266,7 +266,7 @@ Los elementos con un `score` de respuesta del modelo están bloqueados. Los elem
 
 El botón de rueda abre **Auto review settings**.
 
-<img src="./benchmark/auto-review-set.jpg" width="50%" alt="Página Run benchmark">
+<img src="../benchmark/auto-review-set.jpg" width="50%" alt="Página Run benchmark">
 
 | Ajuste | Efecto |
 | --- | --- |
@@ -326,7 +326,7 @@ La revisión de temas nunca guarda los campos de referencia propuestos. Solo reg
 
 La página **Evaluate benchmark** añade puntuaciones a las respuestas registradas.
 
-<img src="./benchmark/evaluate.jpg" width="96%" alt="Página Run benchmark">
+<img src="../benchmark/evaluate.jpg" width="96%" alt="Página Run benchmark">
 
 <a id="61-steps"></a>
 ### 6.1 Pasos
@@ -423,14 +423,14 @@ Una respuesta con un `score` se omite, incluida una puntuación vacía. Esto evi
 <a id="7-show-results"></a>
 ## 7. Mostrar resultados
 
-<img src="./benchmark/benchmark-chart01.jpg" width="96%" alt="Página Run benchmark">
+<img src="../benchmark/benchmark-chart01.jpg" width="96%" alt="Página Run benchmark">
 
 **Show benchmarks** lista los archivos que contienen respuestas evaluadas. Un archivo seleccionado se compara por modelo en cuanto a puntuación y tiempo de respuesta.
 
 <a id="71-controls"></a>
 ### 7.1 Controles
 
-<img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Página Run benchmark">
+<img src="../benchmark/benchmark-chart-header.jpg" width="96%" alt="Página Run benchmark">
 
 | Control | Qué hace |
 | --- | --- |
@@ -451,7 +451,7 @@ Una respuesta con un `score` se omite, incluida una puntuación vacía. Esto evi
 
 | Vista de tabla normal                                                         | Vista de Fancy table                                                      | Vista de gráfico                                                         |
 |------------------------------------------------------------------------------|----------------------------------------------------------------------------|----------------------------------------------------------------------------|
-| <img src="./benchmark/table-normal.jpg" height="200px" alt="Tabla normal"> | <img src="./benchmark/table-fancy.jpg" height="200px" alt="Tabla fancy"> | <img src="./benchmark/table-chart.jpg" height="200px" alt="Gráfico"> |
+| <img src="../benchmark/table-normal.jpg" height="200px" alt="Tabla normal"> | <img src="../benchmark/table-fancy.jpg" height="200px" alt="Tabla fancy"> | <img src="../benchmark/table-chart.jpg" height="200px" alt="Gráfico"> |
 
 ---
 
@@ -470,7 +470,7 @@ Las exportaciones usan los temas, el resumen, las métricas y la agregación act
 | **JPG** | Una imagen de 2048 píxeles de ancho con la proporción de aspecto del gráfico |
 | **PDF**, **DOC**, **XLS**, **MD** | Los datos del gráfico como tabla, sin cambiar antes a una vista de tabla. Las exportaciones PDF y DOC de la Fancy table conservan sus colores de puntuación y su jerarquía visual en páginas A4 apaisadas. DOC usa el formato RTF, de amplia compatibilidad. |
 
-<img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Página Run benchmark">
+<img src="../benchmark/benchmark-chart-export.jpg" width="96%" alt="Página Run benchmark">
 
 Las exportaciones de gráficos llevan el nombre del archivo seleccionado. Las exportaciones de la tabla visible conservan su nombre específico de tabla. Las exportaciones de tablas contienen el texto completo de la pregunta y la respuesta, incluso cuando la vista del navegador muestra una vista previa más corta.
 

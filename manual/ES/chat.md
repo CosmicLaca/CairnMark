@@ -2,15 +2,15 @@
 
 ---
 
-| <a href="chat.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/chat.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/chat.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/chat.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../chat.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/chat.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/chat.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="./chat.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="34"></a> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/chat.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <ins>**SPA**</ins> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <ins>**SPA**</ins> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 La página Home es el espacio de trabajo de chat. Contiene el selector de modelo, el system prompt, los controles de generación, los archivos adjuntos, las pestañas de chat, las conversaciones guardadas, la búsqueda y las herramientas MCP.
 
-<img src="./chat/chat-main.jpg" width="82%" alt="Página Home de CairnMark con el espacio de trabajo de chat, el selector de modelo y el compositor">
+<img src="../chat/chat-main.jpg" width="82%" alt="Página Home de CairnMark con el espacio de trabajo de chat, el selector de modelo y el compositor">
 
 ## Contenido
 
@@ -49,7 +49,7 @@ Un mensaje requiere un modelo activado. Los proveedores y los modelos se activan
 
 Cada burbuja del asistente muestra el proveedor, el modelo, el tiempo de respuesta, el recuento de tokens y el cuerpo de la solicitud (**Show API request body**). **Use this model** vuelve a seleccionar el modelo de la burbuja si sigue disponible.
 
-<img src="./chat/dialog-01.jpg" width="82%" alt="Conversación de chat con detalles de la respuesta del asistente">
+<img src="../chat/dialog-01.jpg" width="82%" alt="Conversación de chat con detalles de la respuesta del asistente">
 
 ### 1.2 Filtros de la lista de modelos
 
@@ -61,7 +61,7 @@ Los botones de proveedor situados sobre el selector limitan la lista a un provee
 | Velocidad | cinco niveles (4.5) | **OR**: sin selección o con los cinco seleccionados, el filtro se desactiva |
 | Calidad | cara feliz por encima de 4, cara neutra entre 3 y 4, cara triste por debajo de 3 (4.6) | **OR**: los modelos sin valor de calidad se ocultan mientras cualquier icono esté activado. Los tres iconos listan todos los modelos con un valor de calidad. Sin selección, el filtro se desactiva |
 
-<img src="./chat/model-filter-01.jpg" width="50%" alt="Lista de modelos filtrada por iconos de proveedor, capacidad, velocidad y calidad">
+<img src="../chat/model-filter-01.jpg" width="50%" alt="Lista de modelos filtrada por iconos de proveedor, capacidad, velocidad y calidad">
 
 El proveedor, la capacidad, la velocidad, la calidad y la búsqueda por nombre se combinan con **AND**. El resultado puede estar vacío.
 
@@ -69,13 +69,13 @@ El proveedor, la capacidad, la velocidad, la calidad y la búsqueda por nombre s
 
 **Save setup** almacena el modelo seleccionado, el system prompt, la temperatura, el top p, el top k, el min p, la seed y el límite de mensajes recientes. La ventana modal de parámetros adicionales queda excluida.
 
-<img src="./chat/chat-setup.jpg" width="30%" alt="Botón Save setup y valores del formulario guardados">
+<img src="../chat/chat-setup.jpg" width="30%" alt="Botón Save setup y valores del formulario guardados">
 
 ### 1.4 Adaptadores LoRA (llama.cpp)
 
 **LoRA setup**, debajo del selector de modelo, administra los adaptadores LoRA del modelo llama.cpp seleccionado.
 
-<img src="./chat/chat-lora.jpg" width="40%" alt="Controles de chat: opciones de streaming, reasoning, contexto y compactación">
+<img src="../chat/chat-lora.jpg" width="40%" alt="Controles de chat: opciones de streaming, reasoning, contexto y compactación">
 
 | Acción | Comportamiento |
 | --- | --- |
@@ -95,7 +95,7 @@ La decodificación especulativa acelera la generación. Un mecanismo de borrador
 
 Al abrir **Set more parameters** para un modelo local de llama.cpp se detecta y se guarda su compatibilidad con la decodificación especulativa. El resultado guardado, incluido «unsupported», se reutiliza en aperturas posteriores. Tras un cambio en la configuración de inicio de llama.cpp, **Delete from local DB** seguido de la reapertura de la ventana modal repite la detección.
 
-<img src="./chat/model-params.jpg" width="80%" alt="Controles de chat: opciones de streaming, reasoning, contexto y compactación">
+<img src="../chat/model-params.jpg" width="80%" alt="Controles de chat: opciones de streaming, reasoning, contexto y compactación">
 
 El icono aparece junto a los modelos compatibles, en la cabecera **Additional model parameters** y como filtro debajo del selector de modelo del chat. El filtro lista solo los modelos con compatibilidad detectada. El icono indica que el modelo cargado está configurado para la especulación. No indica que una respuesta concreta haya aceptado tokens del borrador.
 
@@ -121,7 +121,7 @@ Un modelo que llama.cpp no puede cargar con el preset actual se marca como no di
 
 ## 2. Controles de generación
 
-<img src="./chat/chat-controls.jpg" width="80%" alt="Controles de chat: opciones de streaming, reasoning, contexto y compactación">
+<img src="../chat/chat-controls.jpg" width="80%" alt="Controles de chat: opciones de streaming, reasoning, contexto y compactación">
 
 ### 2.1 Streaming, caché, pesos, detección de amenazas y aborto
 
@@ -159,7 +159,7 @@ El medidor de contexto estima los tokens de entrada y de salida en relación con
 
 Cada pestaña es una conversación independiente con sus propios mensajes, su medidor de contexto y su lista de archivos adjuntos.
 
-<img src="./chat/chat-tabs.jpg" width="90%" alt="Pestañas de chat sobre la conversación, con el botón para añadir pestaña">
+<img src="../chat/chat-tabs.jpg" width="90%" alt="Pestañas de chat sobre la conversación, con el botón para añadir pestaña">
 
 - **+** crea una pestaña vacía (`Chat 1`, `Chat 2`, …). Se pueden tener abiertas un máximo de 10 pestañas.
 - Haciendo doble clic en un título se renombra la pestaña. `Enter` o un clic en otro lugar guarda.
@@ -172,7 +172,7 @@ La búsqueda (7), el acordeón de archivos adjuntos (5.3), los valores de contex
 
 El icono de engranaje a la izquierda de la cabecera de una pestaña abre **[tab name] tab related settings**.
 
-<img src="./chat/per-tab-setup.jpg" width="40%" alt="Mensaje del usuario con los iconos Copy, Re-use y Answer again">
+<img src="../chat/per-tab-setup.jpg" width="40%" alt="Mensaje del usuario con los iconos Copy, Re-use y Answer again">
 
 - **Enable tab setup:** activado, la pestaña usa su propia configuración. Desactivado, la pestaña usa el **Chat setup** global de la barra lateral derecha.
 - La configuración de la pestaña contiene el modelo, LoRA (on/off y escala, a partir de los ajustes LoRA guardados del modelo), el system prompt, los parámetros de generación y los parámetros adicionales del modelo.
@@ -191,7 +191,7 @@ Los mensajes del usuario tienen cinco iconos:
 - **Edit** abre el texto de la solicitud en un editor en línea. **Resend** envía el texto editado con el modelo y los ajustes actuales y sustituye la respuesta activa de esa solicitud. **Cancel** cierra el editor sin modificar la solicitud ni la respuesta. Si la solicitud editada no se puede responder, la solicitud original permanece sin cambios.
 - **Delete** elimina la solicitud y todas las respuestas del asistente relacionadas del chat. Si la solicitud tiene varias pestañas de respuesta, todas se eliminan a la vez. Al eliminar una solicitud, la selección de **Saved conversations** también se restablece al valor predeterminado.
 
-<img src="./chat/chat-icons.jpg" width="90%" alt="Mensaje del usuario con los iconos Copy, Re-use y Answer again">
+<img src="../chat/chat-icons.jpg" width="90%" alt="Mensaje del usuario con los iconos Copy, Re-use y Answer again">
 
 Al pasar el cursor sobre **Answer again** se previsualiza el contexto. Ambos medidores muestran los valores de la solicitud que se enviaría: el historial anterior a ese mensaje, el último resumen de compactación, **Prev. messages** (2.3), sin pares con 👎 (3.5), sin pestañas de respuesta no seleccionadas. Al alejar el puntero se restauran los valores actuales.
 
@@ -205,7 +205,7 @@ Atajos, listados sobre el cuadro de mensajes: `Enter` envía, `Shift+Enter` aña
 
 Cada **Answer again** añade una pestaña **Response n** debajo del mensaje, hasta 10 por solicitud.
 
-<img src="./chat/chat-responses.jpg" width="90%" alt="Pestañas de respuesta debajo de un mensaje del usuario">
+<img src="../chat/chat-responses.jpg" width="90%" alt="Pestañas de respuesta debajo de un mensaje del usuario">
 
 - Un clic en una pestaña cambia la respuesta. El tooltip indica el modelo.
 - La última pestaña en la que se hace clic es la predeterminada de la solicitud y sigue activa tras una recarga.
@@ -220,7 +220,7 @@ Cada respuesta del asistente tiene dos pulgares en el extremo derecho de la fila
 - **👍 Use in history** (predeterminado) mantiene la respuesta en el historial y en el cálculo del contexto.
 - **👎 Exclude from history** elimina la respuesta y su mensaje del usuario del historial enviado al modelo y de los medidores de contexto.
 
-<img src="./chat/chat-history.jpg" width="90%" alt="Fila debajo de una respuesta con Raw, Copy, estrellas de valoración y pulgares de historial">
+<img src="../chat/chat-history.jpg" width="90%" alt="Fila debajo de una respuesta con Raw, Copy, estrellas de valoración y pulgares de historial">
 
 Se puede cambiar un pulgar en cualquier momento. El pulgar activo es azul y el inactivo, gris. Los medidores se actualizan de inmediato.
 
@@ -241,8 +241,8 @@ Las burbujas de error, las capturas de enlaces (4.8) y las tarjetas de documento
 
 El archivo `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json` es un ejemplo para **Import**.
 
-<img src="./chat/chat-controls.jpg" width="70%" alt="Botones Save chat, Load, Replace, Delete, Export e Import">
-<img src="./chat/chat-controls-02.jpg" width="70%" alt="Selección de chat guardado y diálogo de importación o exportación">
+<img src="../chat/chat-controls.jpg" width="70%" alt="Botones Save chat, Load, Replace, Delete, Export e Import">
+<img src="../chat/chat-controls-02.jpg" width="70%" alt="Selección de chat guardado y diálogo de importación o exportación">
 
 ---
 
@@ -252,7 +252,7 @@ El archivo `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json` es u
 
 Las respuestas renderizan Markdown con bloques de código con resaltado de sintaxis.
 
-<img src="./chat/codeblock-header.jpg" width="90%" alt="Cabecera de bloque de código con etiqueta de idioma, Copy, Save y flecha del acordeón">
+<img src="../chat/codeblock-header.jpg" width="90%" alt="Cabecera de bloque de código con etiqueta de idioma, Copy, Save y flecha del acordeón">
 
 | Bloque | Control | Efecto |
 | --- | --- | --- |
@@ -266,11 +266,11 @@ Las respuestas renderizan Markdown con bloques de código con resaltado de sinta
 
 Una vista previa de HTML o SVG renderizado conserva su altura completa. La flecha del acordeón queda desactivada hasta que **Code** se vuelve a mostrar.
 
-<img src="./chat/html-preview.jpg" width="90%" alt="Bloque de código HTML con los controles Show, Save, Copy, open-in-new-tab y Preview HTML, y una vista previa flotante de la página">
+<img src="../chat/html-preview.jpg" width="90%" alt="Bloque de código HTML con los controles Show, Save, Copy, open-in-new-tab y Preview HTML, y una vista previa flotante de la página">
 
-<img src="./chat/chat-code02.jpg" width="90%" alt="Respuesta HTML mostrada como vista previa renderizada en la burbuja del chat">
+<img src="../chat/chat-code02.jpg" width="90%" alt="Respuesta HTML mostrada como vista previa renderizada en la burbuja del chat">
 
-<img src="./chat/chat-code01.jpg" width="90%" alt="Respuesta HTML mostrada como código fuente resaltado en la burbuja del chat">
+<img src="../chat/chat-code01.jpg" width="90%" alt="Respuesta HTML mostrada como código fuente resaltado en la burbuja del chat">
 
 ### 4.2 Exportación de tablas
 
@@ -309,7 +309,7 @@ Dos líneas finas en la cabecera de la burbuja muestran:
 - **Línea superior:** tokens de entrada + salida del intercambio en relación con el tamaño de contexto máximo del modelo. El color va del verde al azul y naranja hasta el rojo a medida que la línea se llena.
 - **Línea inferior:** velocidad de la respuesta en comparación con la velocidad habitual de su modelo (4.5).
 
-<img src="./chat/assistant-icons.jpg" width="85%" alt="Cabecera de la burbuja del asistente con las líneas de los medidores de contexto y velocidad y el icono de herramienta">
+<img src="../chat/assistant-icons.jpg" width="85%" alt="Cabecera de la burbuja del asistente con las líneas de los medidores de contexto y velocidad y el icono de herramienta">
 
 Un tooltip en cada línea da los valores exactos. La línea de contexto es gris cuando el tamaño de contexto es desconocido. **Set more parameters** lee el tamaño de un modelo local.
 
@@ -333,7 +333,7 @@ La velocidad son tokens de salida por segundo. Se excluyen las respuestas fallid
 
 El tooltip muestra tokens/s, la proporción respecto a la mediana y el número de respuestas. Los niveles varían hasta que se midan más respuestas. El filtro de velocidad de la lista de modelos (1.2) utiliza estos niveles.
 
-<img src="./chat/speedomaters.jpg" width="50%" alt="Iconos de velocímetro que muestran los niveles de velocidad relativa del modelo">
+<img src="../chat/speedomaters.jpg" width="50%" alt="Iconos de velocímetro que muestran los niveles de velocidad relativa del modelo">
 
 **Línea de velocidad de la respuesta.** La línea inferior de la cabecera compara una respuesta con la velocidad habitual de su modelo (los totales del modelo sin esa respuesta):
 
@@ -354,7 +354,7 @@ Cada respuesta del asistente, salvo una fallida, tiene una valoración de cinco 
 - Las estrellas son grises y se vuelven azules al pasar el cursor. Los valores van de 0,5 a 5 en pasos de 0,5.
 - Un clic guarda la valoración. Un clic sobre la misma valoración la borra.
 
-<img src="./chat/qualitymeters.jpg" width="50%" alt="Iconos de velocímetro que muestran los niveles de velocidad relativa del modelo">
+<img src="../chat/qualitymeters.jpg" width="50%" alt="Iconos de velocímetro que muestran los niveles de velocidad relativa del modelo">
 
 Un anillo de calidad aparece junto al velocímetro en cuanto un modelo tiene al menos 3 valoraciones. Se rellena proporcionalmente al resultado y muestra el resultado redondeado en el centro.
 
@@ -368,13 +368,13 @@ Un anillo de calidad aparece junto al velocímetro en cuanto un modelo tiene al 
 - **Audio y vídeo:** las URL directas de audio se convierten en reproductores compactos. Las URL de visualización de YouTube y Vimeo compatibles se convierten en reproductores de vídeo. Las páginas de búsqueda y los hosts no compatibles siguen siendo enlaces.
 - **Búsqueda inversa:** las vistas previas de imágenes subidas ofrecen **Google Lens**, **TinEye** y **Yandex**. Para las imágenes subidas, CairnMark abre la página de carga del proveedor y la imagen se envía allí. Para las imágenes externas públicas, CairnMark pasa la URL de la imagen al proveedor.
 
-<img src="./chat/embedd-images.jpg" width="80%" alt="Vista previa de imagen en una respuesta, con botones de descarga y búsqueda inversa">
+<img src="../chat/embedd-images.jpg" width="80%" alt="Vista previa de imagen en una respuesta, con botones de descarga y búsqueda inversa">
 
 ### 4.8 Capturas de pantallas de enlaces web
 
 Al pasar el cursor sobre un enlace HTTP/HTTPS público puede mostrarse una captura de pantalla de 320 píxeles de alto. CairnMark captura hasta cinco páginas distintas por respuesta. Se omiten las páginas que no devuelven HTTP 200, que no son destinos públicos seguros o que cargan demasiado despacio.
 
-<img src="./chat/link-screenshot.jpg" width="80%" alt="Vista previa de la captura de pantalla mostrada al pasar el cursor sobre un enlace web">
+<img src="../chat/link-screenshot.jpg" width="80%" alt="Vista previa de la captura de pantalla mostrada al pasar el cursor sobre un enlace web">
 
 Un clic derecho en el icono de herramienta del chat activa o desactiva **Capture webpage preview** y fija su tiempo de espera (1–30 segundos; activado y 2 segundos de forma predeterminada). Las demás opciones de ese diálogo se describen en **[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)**.
 
@@ -395,7 +395,7 @@ Las vistas previas funcionan sin LibreOffice. El original descargado proporciona
 
 ### 5.1 Adjuntar archivos
 
-<img src="./chat/chat-attachments-01.jpg" width="70%" alt="Botón de adjuntos en el compositor del chat">
+<img src="../chat/chat-attachments-01.jpg" width="70%" alt="Botón de adjuntos en el compositor del chat">
 
 Los archivos compatibles se comprueban antes de enviarse a un proveedor.
 
@@ -412,18 +412,18 @@ Los interruptores de preferencia de medios se guardan por separado. Cancelar la 
 
 **Imagen**
 
-<img src="./chat/media-01.jpg" width="70%" alt="Imagen adjunta a un mensaje del chat">
-<img src="./chat/media-01a.jpg" width="70%" alt="Análisis de la imagen adjunta realizado por el modelo">
+<img src="../chat/media-01.jpg" width="70%" alt="Imagen adjunta a un mensaje del chat">
+<img src="../chat/media-01a.jpg" width="70%" alt="Análisis de la imagen adjunta realizado por el modelo">
 
 **Vídeo**
 
-<img src="./chat/media-02.jpg" width="70%" alt="Vídeo adjunto con el ajuste de FPS">
-<img src="./chat/media-02a.jpg" width="70%" alt="Análisis del vídeo adjunto realizado por el modelo">
+<img src="../chat/media-02.jpg" width="70%" alt="Vídeo adjunto con el ajuste de FPS">
+<img src="../chat/media-02a.jpg" width="70%" alt="Análisis del vídeo adjunto realizado por el modelo">
 
 **Audio**
 
-<img src="./chat/media-03.jpg" width="70%" alt="Archivo de audio adjunto a un mensaje del chat">
-<img src="./chat/media-03a.jpg" width="70%" alt="Análisis del audio adjunto realizado por el modelo">
+<img src="../chat/media-03.jpg" width="70%" alt="Archivo de audio adjunto a un mensaje del chat">
+<img src="../chat/media-03a.jpg" width="70%" alt="Análisis del audio adjunto realizado por el modelo">
 
 ### 5.2 Comprobación gramatical (LanguageTool)
 
@@ -433,7 +433,7 @@ Aparece un selector **Grammar check** cerca de los controles de adjuntos cuando 
 - **Auto**: detecta el idioma automáticamente.
 - **Código de idioma**: comprueba con el idioma seleccionado.
 
-<img src="./chat/language-tool01.jpg" width="40%" alt="Language tool">
+<img src="../chat/language-tool01.jpg" width="40%" alt="Language tool">
 
 El interruptor **Level** activa una comprobación más estricta (`picky`). La comprobación normal, la predeterminada, suele ser adecuada para texto técnico.
 
@@ -442,7 +442,7 @@ El botón de engranaje abre **LanguageTool settings**:
 - **API access**: **Endpoint URL** (obligatorio). **Username** y **Access token** son opcionales y se aplican a una cuenta oficial de la API de LanguageTool. Los ajustes guardados se utilizan en comprobaciones gramaticales posteriores.
 - **Request parameters**: comprobaciones opcionales como **Mother tongue**, **Preferred variants**, **Disabled/Enabled categories**, **Disabled/Enabled rules**, **Enabled only** y **Dictionary**. Para manuales técnicos, desactivar `TYPOS` reduce los falsos positivos en nombres de productos y términos similares a código.
 
-<img src="./chat/language-tool02.jpg" width="50%" alt="Language tool">
+<img src="../chat/language-tool02.jpg" width="50%" alt="Language tool">
 
 Con un idioma distinto de **None** seleccionado, el archivo de texto/Markdown adjunto se comprueba antes de enviarse. El texto corregido se utiliza para la solicitud. El archivo corregido se guarda y se ofrece como documento descargable en la respuesta.
 
@@ -454,7 +454,7 @@ Aparece una fila contraída de **Chat attachments** sobre la conversación cuand
 - Al pasar el cursor sobre el nombre de una imagen se muestra una vista previa flotante.
 - Un archivo movido o eliminado conserva su nombre con un aviso **Missing**.
 
-<img src="./chat/chat-attachments.jpg" width="70%" alt="Acordeón de archivos adjuntos del chat que lista imágenes, documentos y enlaces">
+<img src="../chat/chat-attachments.jpg" width="70%" alt="Acordeón de archivos adjuntos del chat que lista imágenes, documentos y enlaces">
 
 Eliminar o vaciar una pestaña elimina solo las copias de vista previa que no utiliza ninguna otra pestaña ni ningún chat guardado. Los archivos de `Generated-documents/` nunca se eliminan con un chat. La carpeta se administra manualmente.
 
@@ -472,9 +472,9 @@ En **Send**, los archivos seleccionados se procesan uno a uno con el mismo promp
 
 El botón de herramientas aparece para los modelos compatibles con llamadas a herramientas. Con **Automatic tool scope** activado, una barra rápida junto al botón lista cada servicio activado. Un servicio abre su lista de herramientas. Las herramientas individuales se activan (LED rojo) o desactivan (LED gris) para la siguiente solicitud. Solo se envían al modelo las herramientas seleccionadas, lo que mantiene pequeñas las definiciones de herramientas.
 
-<img src="./tools/tool-connect.jpg" width="35%" alt="Botón de herramientas del chat para conectar herramientas MCP">
+<img src="../tools/tool-connect.jpg" width="35%" alt="Botón de herramientas del chat para conectar herramientas MCP">
 
-<img src="./chat/mcp-quick.jpg" width="70%" alt="Barra rápida de herramientas bajo el cuadro de mensajes, con LED de servicios y un desplegable de herramientas">
+<img src="../chat/mcp-quick.jpg" width="70%" alt="Barra rápida de herramientas bajo el cuadro de mensajes, con LED de servicios y un desplegable de herramientas">
 
 - **[MCP tool handling](mcp-tools.md)**: interruptores, estado y política global
 - **[Automatic tool scope](mcp-tools.md#automatic-tool-scope)**: la barra rápida en detalle
@@ -487,7 +487,7 @@ El botón de herramientas aparece para los modelos compatibles con llamadas a he
 
 La barra de búsqueda sobre las pestañas de chat busca en la pestaña activa. **Word search** coincide con el texto escrito. **Semantic search** coincide con el significado de las etiquetas de las respuestas.
 
-<img src="./chat/searchbar.jpg" width="90%" alt="Barra de búsqueda con el interruptor de semantic search, los interruptores Body, tags, user, case y match, y el contador de resultados">
+<img src="../chat/searchbar.jpg" width="90%" alt="Barra de búsqueda con el interruptor de semantic search, los interruptores Body, tags, user, case y match, y el contador de resultados">
 
 ### 7.1 Buscar en un chat
 
@@ -510,13 +510,13 @@ Sintaxis de la búsqueda por palabras: los términos sencillos deben coincidir t
 
 La búsqueda semántica compara la consulta con las etiquetas de cada respuesta del asistente, por lo que una respuesta puede coincidir con palabras diferentes. Solo busca en las etiquetas. Las respuestas sin un embedding utilizable provocan un aviso (por ejemplo «Semantic partial: 1 assistant responses missing/stale embeddings; body word fallback used») y se buscan por palabras del cuerpo. Generar etiquetas o regenerar el embedding (7.3) las incluye.
 
-<img src="./chat/search-results.jpg" width="90%" alt="Resultados de búsqueda con los pares de mensajes que no coinciden ocultos y un contador de coincidencias">
+<img src="../chat/search-results.jpg" width="90%" alt="Resultados de búsqueda con los pares de mensajes que no coinciden ocultos y un contador de coincidencias">
 
 ### 7.2 Ajustes de etiquetas y búsqueda
 
 El botón de engranaje a la derecha de la barra de búsqueda abre **Tag and search settings**. **Save settings** guarda y cierra el diálogo.
 
-<img src="./chat/search-global-setup.jpg" width="70%" alt="Diálogo Tag and search settings con opciones de generación de etiquetas y de embeddings">
+<img src="../chat/search-global-setup.jpg" width="70%" alt="Diálogo Tag and search settings con opciones de generación de etiquetas y de embeddings">
 
 La búsqueda semántica requiere tres pasos:
 
@@ -560,7 +560,7 @@ Las respuestas del asistente muestran un icono de etiqueta **#** junto a los pul
 | **Regenerate embedding** | Vuelve a construir el embedding a partir de las etiquetas guardadas con los ajustes de embedding actuales. Requiere etiquetas guardadas. |
 | **Delete tags** | Elimina las etiquetas y el embedding. |
 
-<img src="./chat/search-assistant-tags.jpg" width="90%" alt="Diálogo Response tags con la lista de etiquetas y los botones Generate tags, Regenerate embedding, Save tags y Delete tags">
+<img src="../chat/search-assistant-tags.jpg" width="90%" alt="Diálogo Response tags con la lista de etiquetas y los botones Generate tags, Regenerate embedding, Save tags y Delete tags">
 
 Las etiquetas son palabras clave normalizadas separadas por punto y coma y un espacio, por ejemplo `python; async-io; error-handling;`. Las etiquetas guardadas sirven para ambas búsquedas: sus embeddings alimentan la búsqueda semántica y el texto de las etiquetas se busca por palabra clave cuando **#Tags** está activado (7.1).
 
