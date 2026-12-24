@@ -943,6 +943,31 @@
     let globalToolSettingsLoaded = false;
     let pendingDocumentPicker = null;
     const pendingAttachments = [];
+    let folderBatchAbortController = null;
+    let folderBatchActive = false;
+    const folderBatchStatusEl = document.createElement("div");
+    folderBatchStatusEl.className = "chat-folder-batch-status";
+    folderBatchStatusEl.hidden = true;
+    const folderBatchNameEl = document.createElement("span");
+    folderBatchNameEl.className = "chat-folder-batch-name";
+    const folderBatchAbortBtn = document.createElement("button");
+    folderBatchAbortBtn.type = "button";
+    folderBatchAbortBtn.className = "chat-folder-batch-abort";
+    folderBatchAbortBtn.textContent = "Abort";
+    folderBatchStatusEl.append(folderBatchNameEl, folderBatchAbortBtn);
+    const composerMainEl = inputEl?.closest(".chat-composer-main");
+    if (composerMainEl && inputEl) {
+        composerMainEl.insertBefore(folderBatchStatusEl, inputEl);
+    }
+    const setFolderBatchStatus = (name) => {
+        folderBatchNameEl.textContent = name ? `Processing: ${name}` : "";
+        folderBatchStatusEl.hidden = !name;
+    };
+    folderBatchAbortBtn.addEventListener("click", () => {
+        if (folderBatchAbortController) {
+            folderBatchAbortController.abort();
+        }
+    });
     const renderMarkdown = window.CairnmarkMarkdown.render;
     const chatMedia = window.CairnmarkChatMedia;
     const parameterHelpUrl = window.CairnmarkParameterHelpUrl || "/static/parameters.json";
@@ -4298,6 +4323,35 @@
 
     const hasChatMessages = () => Boolean(activeChatHistory?.querySelector(".chat-message"));
 
+    const getFolderBatchFiles = async () => {
+        const folder = pendingAttachments.find((attachment) => (
+            attachment && attachment.type === "folder" && Number(attachment.fileCount) > 0
+        ));
+        if (!folder) return [];
+        const selected = Array.isArray(folder.fileNames)
+            ? folder.fileNames.filter((name) => folder.selectedFileNames instanceof Set
+                ? folder.selectedFileNames.has(name)
+                : true)
+            : [];
+        if (!selected.length) return [];
+        const files = [];
+        if (folder.directoryHandle && typeof folder.directoryHandle.getFileHandle === "function") {
+            for (const name of selected) {
+                const fileHandle = await folder.directoryHandle.getFileHandle(name);
+                files.push(await fileHandle.getFile());
+            }
+            return files;
+        }
+        const byName = new Map(
+            (Array.isArray(folder.files) ? folder.files : []).map((file) => [String(file.name || ""), file])
+        );
+        for (const name of selected) {
+            const file = byName.get(name);
+            if (file) files.push(file);
+        }
+        return files;
+    };
+
     const handleSend = async () => {
         saveTranslationLangs();
         const message = inputEl?.value?.trim() || "";
@@ -4328,6 +4382,12 @@
                 "Allow the enabled tools for this response?"
             );
         }
+
+        const runSingleSend = async (runOptions = {}) => {
+        const batchName = runOptions.batchName || "";
+        if (batchName) setFolderBatchStatus(batchName);
+        const activeBatchController = runOptions.batchAbortController || null;
+
         let providerReservation = reserveModelProvider(settings.model, "chat");
         if (!providerReservation) return;
         const saveOriginalMedia = attachmentPreferences.get("save_original_media");
@@ -4368,6 +4428,11 @@
         if (inputEl) inputEl.value = "";
         const controller = new AbortController();
         let aborted = false;
+        const onBatchAbort = () => { aborted = true; try { controller.abort(); } catch (e) {} };
+        if (activeBatchController) {
+            if (activeBatchController.signal.aborted) { aborted = true; try { controller.abort(); } catch (e) {} }
+            else activeBatchController.signal.addEventListener("abort", onBatchAbort, { once: true });
+        }
         const streamResponseContent = Boolean(
             streamResponsesSwitch
             && streamResponsesSwitch.getAttribute("aria-checked") === "true"
@@ -4375,6 +4440,9 @@
         const loadingEl = showLoading(() => {
             aborted = true;
             controller.abort();
+            if (activeBatchController && !activeBatchController.signal.aborted) {
+                try { activeBatchController.abort(); } catch (e) {}
+            }
         }, { streamContent: streamResponseContent });
 
         const selectedGrammarLanguage = String(languageToolSelect?.value || "").trim();
@@ -4639,7 +4707,7 @@
                     await api.request("/chat/abort", { method: "POST" });
                 } catch (error) {
                 }
-                return;
+                return "aborted";
             }
             cancelStreamingBubble(loadingEl);
             if (loadingEl && loadingEl.element) loadingEl.element.remove();
@@ -4692,7 +4760,7 @@
                     await api.request("/chat/abort", { method: "POST" });
                 } catch (error) {
                 }
-                return;
+                return "aborted";
             }
             chatContext.removeLast();
             if (userMessageEl) userMessageEl.remove();
@@ -4704,10 +4772,50 @@
                 const errorMessage = error && error.message ? error.message : String(error);
                 window.alert(`Request failed: ${errorMessage}`);
             }
+            return "error";
         } finally {
             processCoordinator?.releaseLocalProvider(providerReservation);
             updateTokenUsage();
         }
+        };
+
+        const folderAttachment = pendingAttachments.find((attachment) => (
+            attachment && attachment.type === "folder" && Number(attachment.fileCount) > 0
+        ));
+        const folderBatchFiles = await getFolderBatchFiles();
+        if (folderBatchFiles.length > 0) {
+            if (folderBatchActive) return;
+            folderBatchActive = true;
+            folderBatchAbortController = new AbortController();
+            if (inputEl) inputEl.value = "";
+            try {
+                for (const file of folderBatchFiles) {
+                    if (folderBatchAbortController.signal.aborted) break;
+                    const docAttachment = await processSelectedFile(file, "document");
+                    if (!docAttachment) continue;
+                    pendingAttachments.length = 0;
+                    pendingAttachments.push(docAttachment);
+                    renderAttachments();
+                    const result = await runSingleSend({
+                        batchName: file.name || "file",
+                        batchAbortController: folderBatchAbortController,
+                    });
+                    if (result === "aborted" || result === "error") break;
+                }
+            } catch (error) {
+                window.alert(`Folder batch failed: ${error}`);
+            } finally {
+                pendingAttachments.length = 0;
+                if (folderAttachment) pendingAttachments.push(folderAttachment);
+                renderAttachments();
+                setFolderBatchStatus("");
+                folderBatchAbortController = null;
+                folderBatchActive = false;
+            }
+            return;
+        }
+
+        await runSingleSend();
     };
 
      const getActiveAssistantForUser = (userMessageEl) => {
@@ -9783,7 +9891,7 @@
                 return;
             } else if (attachment.type === "folder") {
                 const item = document.createElement("div");
-                item.className = "chat-attachment";
+                item.className = "chat-attachment chat-folder-attachment";
                 item.setAttribute("data-chat-attachment", "folder");
 
                 const icon = document.createElement("img");
@@ -9802,6 +9910,111 @@
                 name.textContent = label;
                 name.title = label;
                 item.appendChild(name);
+
+                const fileNames = Array.isArray(attachment.fileNames) ? attachment.fileNames : [];
+                if (fileNames.length > 0) {
+                    if (!(attachment.selectedFileNames instanceof Set)) {
+                        attachment.selectedFileNames = new Set(fileNames);
+                    } else {
+                        const valid = new Set(fileNames);
+                        attachment.selectedFileNames = new Set(
+                            [...attachment.selectedFileNames].filter((name) => valid.has(name))
+                        );
+                        if (attachment.selectedFileNames.size === 0) {
+                            attachment.selectedFileNames = new Set(fileNames);
+                        }
+                    }
+
+                    const toggle = document.createElement("button");
+                    toggle.type = "button";
+                    toggle.className = "chat-folder-files-toggle";
+                    toggle.setAttribute("aria-expanded", "false");
+                    toggle.setAttribute("aria-label", "Show supported files");
+                    toggle.title = "Show supported files";
+                    toggle.innerHTML = '<span aria-hidden="true">▴</span>';
+
+                    const panel = document.createElement("div");
+                    panel.className = "chat-folder-files-panel";
+                    panel.hidden = true;
+
+                    const panelTitle = document.createElement("div");
+                    panelTitle.className = "chat-folder-files-title";
+                    panelTitle.textContent = "Supported files";
+                    panel.appendChild(panelTitle);
+
+                    const list = document.createElement("ul");
+                    list.className = "chat-folder-files-list";
+                    const itemUpdates = [];
+                    let selectAllControl = null;
+
+                    const updateSelectAllControl = () => {
+                        if (!selectAllControl) return;
+                        const allEnabled = fileNames.every((name) => attachment.selectedFileNames.has(name));
+                        selectAllControl.setAttribute("aria-checked", allEnabled ? "true" : "false");
+                    };
+
+                    if (fileNames.length > 3) {
+                        selectAllControl = document.createElement("button");
+                        selectAllControl.type = "button";
+                        selectAllControl.className = "chat-folder-files-select-all";
+                        selectAllControl.setAttribute("role", "switch");
+                        selectAllControl.setAttribute("aria-label", "Select or deselect all files");
+                        const selectAllLabel = document.createElement("span");
+                        selectAllLabel.textContent = "All files";
+                        const selectAllSwitch = document.createElement("span");
+                        selectAllSwitch.className = "chat-folder-files-select-all-switch";
+                        selectAllSwitch.setAttribute("aria-hidden", "true");
+                        selectAllControl.append(selectAllLabel, selectAllSwitch);
+                        selectAllControl.addEventListener("click", () => {
+                            const enableAll = selectAllControl.getAttribute("aria-checked") !== "true";
+                            attachment.selectedFileNames = new Set(enableAll ? fileNames : []);
+                            itemUpdates.forEach((update) => update());
+                            updateSelectAllControl();
+                        });
+                        updateSelectAllControl();
+                        list.appendChild(selectAllControl);
+                    }
+
+                    fileNames.forEach((fileName) => {
+                        const li = document.createElement("li");
+                        li.className = "chat-folder-files-item";
+                        const button = document.createElement("button");
+                        button.type = "button";
+                        button.className = "chat-folder-file-name";
+                        button.textContent = fileName;
+                        button.title = fileName;
+                        const update = () => {
+                            const enabled = attachment.selectedFileNames.has(fileName);
+                            button.classList.toggle("is-enabled", enabled);
+                            button.setAttribute("aria-pressed", enabled ? "true" : "false");
+                        };
+                        itemUpdates.push(update);
+                        update();
+                        button.addEventListener("click", () => {
+                            if (attachment.selectedFileNames.has(fileName)) {
+                                attachment.selectedFileNames.delete(fileName);
+                            } else {
+                                attachment.selectedFileNames.add(fileName);
+                            }
+                            update();
+                            updateSelectAllControl();
+                        });
+                        li.appendChild(button);
+                        list.appendChild(li);
+                    });
+                    panel.appendChild(list);
+
+                    toggle.addEventListener("click", () => {
+                        const expanded = toggle.getAttribute("aria-expanded") === "true";
+                        toggle.setAttribute("aria-expanded", String(!expanded));
+                        toggle.setAttribute("aria-label", expanded ? "Show supported files" : "Hide supported files");
+                        toggle.title = expanded ? "Show supported files" : "Hide supported files";
+                        panel.hidden = expanded;
+                        item.classList.toggle("is-expanded", !expanded);
+                    });
+
+                    item.append(toggle, panel);
+                }
 
                 const removeBtn = document.createElement("button");
                 removeBtn.type = "button";
@@ -9956,16 +10169,17 @@
         input.click();
     };
 
-    const countSupportedFilesInDirectory = async (handle, allowed) => {
-        let count = 0;
+    const listSupportedFilesInDirectory = async (handle, allowed) => {
+        const names = [];
         for await (const [name, entry] of handle.entries()) {
             if (!entry || entry.kind !== "file") continue;
             const lower = String(name || "").toLowerCase();
             const dot = lower.lastIndexOf(".");
             const ext = dot >= 0 ? lower.slice(dot) : "";
-            if (ext && allowed.has(ext)) count += 1;
+            if (ext && allowed.has(ext)) names.push(name);
         }
-        return count;
+        names.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+        return names;
     };
 
     const openFolderPicker = async () => {
@@ -9977,15 +10191,16 @@
         if (typeof window.showDirectoryPicker === "function") {
             try {
                 const handle = await window.showDirectoryPicker({ mode: "read" });
-                const fileCount = await countSupportedFilesInDirectory(handle, allowed);
-                if (!fileCount) {
+                const fileNames = await listSupportedFilesInDirectory(handle, allowed);
+                if (!fileNames.length) {
                     window.alert("No supported files on the selected path");
                     return;
                 }
                 pendingAttachments.push({
                     type: "folder",
                     name: handle.name || "Folder",
-                    fileCount,
+                    fileCount: fileNames.length,
+                    fileNames,
                     files: [],
                     accept,
                     directoryHandle: handle,
@@ -10026,10 +10241,15 @@
                 const folderName = relative.includes("/")
                     ? relative.split("/")[0]
                     : (first.name || "Folder");
+                const fileNames = supported
+                    .map((file) => String(file.name || ""))
+                    .filter(Boolean)
+                    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
                 pendingAttachments.push({
                     type: "folder",
                     name: folderName,
                     fileCount: supported.length,
+                    fileNames,
                     files: supported,
                     accept,
                 });
