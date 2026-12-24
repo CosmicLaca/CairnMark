@@ -4385,8 +4385,10 @@
 
         const runSingleSend = async (runOptions = {}) => {
         const batchName = runOptions.batchName || "";
-        if (batchName) setFolderBatchStatus(batchName);
+        const batchProgress = runOptions.batchProgress || "";
+        if (batchName) setFolderBatchStatus(batchProgress ? `${batchName} ${batchProgress}` : batchName);
         const activeBatchController = runOptions.batchAbortController || null;
+        const keepPendingAttachments = Boolean(runOptions.keepPendingAttachments);
 
         let providerReservation = reserveModelProvider(settings.model, "chat");
         if (!providerReservation) return;
@@ -4733,16 +4735,18 @@
                     delete activeChatHistory.dataset.lastUploadedDocumentName;
                 }
             }
-            pendingAttachments.forEach((attachment) => {
-                if (attachment.audioUrl) {
-                    try { URL.revokeObjectURL(attachment.audioUrl); } catch (error) {}
-                }
-                if (attachment.videoUrl) {
-                    try { URL.revokeObjectURL(attachment.videoUrl); } catch (error) {}
-                }
-            });
-            pendingAttachments.length = 0;
-            renderAttachments();
+            if (!keepPendingAttachments) {
+                pendingAttachments.forEach((attachment) => {
+                    if (attachment.audioUrl) {
+                        try { URL.revokeObjectURL(attachment.audioUrl); } catch (error) {}
+                    }
+                    if (attachment.videoUrl) {
+                        try { URL.revokeObjectURL(attachment.videoUrl); } catch (error) {}
+                    }
+                });
+                pendingAttachments.length = 0;
+                renderAttachments();
+            }
             if (completedResponse && shouldAutoCompact()) {
                 processCoordinator?.releaseLocalProvider(providerReservation);
                 providerReservation = null;
@@ -4783,22 +4787,29 @@
             attachment && attachment.type === "folder" && Number(attachment.fileCount) > 0
         ));
         const folderBatchFiles = await getFolderBatchFiles();
+        if (folderAttachment && folderBatchFiles.length === 0) {
+            window.alert("No file selected on folder box.");
+            return;
+        }
         if (folderBatchFiles.length > 0) {
             if (folderBatchActive) return;
             folderBatchActive = true;
             folderBatchAbortController = new AbortController();
             if (inputEl) inputEl.value = "";
             try {
-                for (const file of folderBatchFiles) {
+                const total = folderBatchFiles.length;
+                for (let index = 0; index < folderBatchFiles.length; index += 1) {
                     if (folderBatchAbortController.signal.aborted) break;
+                    const file = folderBatchFiles[index];
                     const docAttachment = await processSelectedFile(file, "document");
                     if (!docAttachment) continue;
                     pendingAttachments.length = 0;
                     pendingAttachments.push(docAttachment);
-                    renderAttachments();
                     const result = await runSingleSend({
                         batchName: file.name || "file",
+                        batchProgress: `${index + 1}/${total}`,
                         batchAbortController: folderBatchAbortController,
+                        keepPendingAttachments: true,
                     });
                     if (result === "aborted" || result === "error") break;
                 }
@@ -4806,7 +4817,6 @@
                 window.alert(`Folder batch failed: ${error}`);
             } finally {
                 pendingAttachments.length = 0;
-                if (folderAttachment) pendingAttachments.push(folderAttachment);
                 renderAttachments();
                 setFolderBatchStatus("");
                 folderBatchAbortController = null;
@@ -9906,12 +9916,19 @@
                 name.className = "chat-attachment-name";
                 const count = Number(attachment.fileCount) || 0;
                 const suffix = count === 1 ? "file" : "files";
-                const label = `${attachment.name} (${count} ${suffix})`;
-                name.textContent = label;
-                name.title = label;
-                item.appendChild(name);
-
                 const fileNames = Array.isArray(attachment.fileNames) ? attachment.fileNames : [];
+                const updateFolderLabel = () => {
+                    const selectedCount = attachment.selectedFileNames instanceof Set
+                        ? fileNames.filter((fileName) => attachment.selectedFileNames.has(fileName)).length
+                        : (Number(attachment.fileCount) || 0);
+                    const total = Number(attachment.fileCount) || 0;
+                    const suffix = total === 1 ? "file" : "files";
+                    const nextLabel = `${attachment.name} (${total} ${suffix} / ${selectedCount} selected)`;
+                    name.textContent = nextLabel;
+                    name.title = nextLabel;
+                };
+                updateFolderLabel();
+                item.appendChild(name);
                 if (fileNames.length > 0) {
                     if (!(attachment.selectedFileNames instanceof Set)) {
                         attachment.selectedFileNames = new Set(fileNames);
@@ -9920,9 +9937,6 @@
                         attachment.selectedFileNames = new Set(
                             [...attachment.selectedFileNames].filter((name) => valid.has(name))
                         );
-                        if (attachment.selectedFileNames.size === 0) {
-                            attachment.selectedFileNames = new Set(fileNames);
-                        }
                     }
 
                     const toggle = document.createElement("button");
@@ -9970,6 +9984,7 @@
                             attachment.selectedFileNames = new Set(enableAll ? fileNames : []);
                             itemUpdates.forEach((update) => update());
                             updateSelectAllControl();
+                            updateFolderLabel();
                         });
                         updateSelectAllControl();
                         list.appendChild(selectAllControl);
@@ -9998,6 +10013,7 @@
                             }
                             update();
                             updateSelectAllControl();
+                            updateFolderLabel();
                         });
                         li.appendChild(button);
                         list.appendChild(li);
