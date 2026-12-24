@@ -2,12 +2,9 @@
 
 ---
 
-<a href="README.md"><img src="static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="manual/DE/README.md"><img src="static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
-<img src="static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> 
-<img src="static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32">
-<img src="static/icons/flags/es.svg" alt="Español" title="Español" width="32"> 
-<img src="static/icons/flags/pt.svg" alt="Português" title="Português" width="32">
+| <a href="README.md"><img src="static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="manual/DE/README.md"><img src="static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="manual/FR/README.md"><img src="static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="static/icons/flags/be.svg" alt="Bélgica" title="Bélgica" height="30"> | <img src="static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="manual/HU/README.md"><img src="static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:-----------------------------------------------------------------------------------------------------------------:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <ins>**ENG**</ins> |                                                  <sub>DEU</sub>                                                   | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -26,33 +23,15 @@
 
 Un espacio de trabajo de chat privado y en localhost para modelos de IA locales y alojados, con compatibilidad con herramientas MCP.
 
-**Versión de prueba · un solo usuario · datos locales**
+**Versión de vista previa · un solo usuario · datos locales**
 
 Creado por **Primere Development** · [Repositorio de GitHub](https://github.com/CosmicLaca/CairnMark) · [Licencia MIT](LICENSE)
 
-CairnMark reúne en una sola interfaz de navegador los proveedores de modelos locales y alojados. Los cuerpos de las solicitudes, el contexto del chat, la configuración y el historial del chat permanecen en su equipo y siguen siendo inspeccionables.
+CairnMark ofrece una única interfaz de navegador para proveedores de modelos locales y alojados. Los cuerpos de solicitud, el contexto del chat, los ajustes y el historial de chat se almacenan en el equipo local y pueden inspeccionarse allí. Las solicitudes a modelos alojados se rigen por los términos y la política de privacidad del proveedor.
 
 ---
 
-<img src="./manual/homepage.jpg" width="98%" alt="Panel de control">
-
----
-
-## Aspectos destacados
-
-- **Chats con pestañas** y **pestañas de respuesta**: mantenga conversaciones en paralelo y vuelva a responder un mismo prompt con otro modelo u otros ajustes. Ajustes individuales por pestaña para los parámetros de generación.
-- **Control del contexto:** límite manual del historial para modelos de contexto reducido (o envío de todo), compactación manual y automática, compactación reversible, medición del contexto y control del historial con 👍/👎 por respuesta.
-- **Herramientas MCP:** servidores gestionados por llama.cpp y por CairnMark en paralelo, importación opcional desde OpenCode, alcance de herramientas por solicitud e inicio y detención automáticos de los endpoints locales.
-- **Respuestas enriquecidas:** código con resaltado de sintaxis y botones para guardar, vista previa de HTML y SVG en la burbuja, tarjetas para descargar documentos, vistas previas de imágenes, audio y video en línea, y capturas de los enlaces a páginas web.
-- **Lista de modelos:** indicadores de capacidades (medios, herramientas, razonamiento) y valoraciones de velocidad relativa, ambos utilizables como filtros.
-- **Archivos adjuntos:** imágenes, documentos, audio y video con control de FPS y análisis de audio por separado, procesamiento de documentos con MinerU local o remoto, y un acordeón de adjuntos del chat.
-- **Pesos opcionales:** ayudan al modelo a priorizar la solicitud actual y el contexto más reciente de la conversación frente a los turnos anteriores.
-- **Búsqueda en el chat:** etiquetas # automáticas o manuales en las respuestas, búsqueda por palabras clave y búsqueda semántica opcional mediante embeddings locales o remotos.
-- **Compatibilidad con LoRA** configure adaptadores LoRA a través de llama.cpp y úselos o desactívelos en la aplicación.
-- **Compatibilidad con decodificación especulativa:** **MTP** (incluido el MTP integrado), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** y **n-gram**
-- **Plantillas de interfaz:** cambie al instante entre los diseños Predeterminado, Minimalista y Moderno sin alterar la funcionalidad de las páginas.
-- **Protección de seguridad de las respuestas:** detecta patrones sospechosos de comandos o etiquetas en las respuestas del modelo, bloquea las respuestas marcadas y permite el flujo registrado de herramientas MCP/actualizaciones dentro de la aplicación. El interruptor rojo **Thr. Det.** en la página Home está activado de forma predeterminada y se guarda por modelo cuando se envía una solicitud. Su estado se aplica de forma global a todos los flujos de respuesta que utilicen ese modelo, incluidos el chat, la creación de benchmarks, la ejecución de benchmarks y otras funciones; las páginas sin el interruptor muestran su estado con una insignia de escudo. Consulte el [manual del chat](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
-- **Guardar/exportar:** exportación a texto sin formato **.txt**, con formato markdown **.md**, **.rtf** y **.pdf** de toda la respuesta
+<img src="./manual/homepage.jpg" width="98%" alt="Panel">
 
 ---
 
@@ -62,60 +41,71 @@ CairnMark reúne en una sola interfaz de navegador los proveedores de modelos lo
 
 <img src="manual/setup/setup-models.jpg" width="50%" alt="Espacio de trabajo de configuración de modelos">
 
-Conecte llama.cpp, vLLM, las principales APIs alojadas o un endpoint personalizado compatible con OpenAI. Descubra catálogos de modelos, active y desactive modelos de forma individual, compruebe la disponibilidad en tiempo real y mantenga las claves de las APIs alojadas cifradas en reposo.
+Proveedores compatibles: llama.cpp, vLLM, las principales API alojadas y endpoints personalizados compatibles con OpenAI. La página descubre los catálogos de modelos, activa y desactiva los modelos de forma individual y comprueba la accesibilidad en tiempo real. Las claves API de los proveedores alojados se almacenan cifradas.
 
-**[Configuración y solución de problemas de proveedores de modelos →](manual/model-setup.md)**
+**[Configuración del proveedor de modelos y solución de problemas →](manual/model-setup.md)**
+
+---
 
 ### Espacio de trabajo de chat
 
 <img src="./manual/chat/chat-main.jpg" width="50%" alt="Espacio de trabajo de chat">
 
-Chatee con cualquier modelo activado utilizando prompts de sistema guardados, controles de generación, Markdown en streaming, archivos adjuntos y medición del contexto. Guarde, importe y exporte conversaciones. Las solicitudes fallidas permanecen visibles como respuestas de diagnóstico con el cuerpo completo de la solicitud.
+El espacio de trabajo de chat funciona con cualquier modelo activado. Ofrece prompts de sistema guardados, controles de generación, respuestas Markdown en streaming, archivos adjuntos y medición del contexto. Las conversaciones se pueden guardar, importar y exportar. Una solicitud fallida permanece visible como una respuesta de diagnóstico con el cuerpo completo de la solicitud.
 
-**[Chat, adjuntos, contexto y conversaciones guardadas →](manual/chat.md)**
+- **Pestañas:** conversaciones en paralelo con ajustes de generación individuales por pestaña. Las **pestañas de respuesta** contienen respuestas repetidas a un mismo prompt procedentes de otros modelos o ajustes.
+- **Contexto:** límite manual del historial o historial completo, compactación manual y automática (deshacer), medición del contexto y control del historial mediante 👍/👎 por respuesta. Los **Weights** opcionales priorizan la solicitud actual y el contexto más reciente frente a los turnos anteriores.
+- **Respuestas:** código con resaltado de sintaxis y botones para guardarlo, vista previa de HTML y SVG, tarjetas de descarga de documentos, vistas previas de imágenes, audio y vídeo en línea, y capturas de enlaces a páginas web. Las respuestas se exportan como `.txt`, `.md`, `.rtf` y `.pdf`.
+- **Lista de modelos:** indicadores de capacidades (medios, herramientas, razonamiento) y valoraciones de velocidad relativa, ambos utilizables como filtros.
+- **Archivos adjuntos:** imágenes, documentos, audio y vídeo, con control de FPS y análisis de audio por separado para el vídeo. Los documentos se procesan localmente o mediante una instancia remota de MinerU. Un acordeón de archivos adjuntos del chat lista los archivos de una pestaña.
+- **Loop Document Processor**: procesamiento de documentos en bucle por carpeta. Permite seleccionar nombres de archivo individuales de la ruta seleccionada.
+- **Búsqueda:** etiquetas `#tags` de respuesta automáticas o manuales, búsqueda por palabras clave y búsqueda semántica opcional con un modelo de embeddings local o remoto.
+- **LoRA:** los adaptadores LoRA configurados a través de llama.cpp se pueden activar o desactivar en la aplicación.
+- **Decodificación especulativa:** **MTP** (incluido MTP integrado), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** y **n-gram**.
+- **Protección de las respuestas:** detecta patrones sospechosos de comandos y etiquetas en las respuestas del modelo y bloquea las respuestas marcadas. Las herramientas MCP registradas en la aplicación y el flujo de actualización siguen permitidos. El interruptor **Thr. Det.** de color rojo en la página Home está activado de forma predeterminada. Se guarda por modelo al enviar una solicitud y se aplica a todos los flujos de respuesta de ese modelo, incluido el chat y los benchmarks. Las páginas sin el interruptor muestran su estado mediante una insignia con forma de escudo. Más detalles: [manual de chat](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Mantenimiento profundo a nivel de datos** de las propiedades de los modelos, los benchmarks y los chats.
+
+**[Chat, archivos adjuntos, contexto y conversaciones guardadas →](manual/chat.md)**
+
+---
 
 ### Plantillas de interfaz
 
-Use el selector **Template** cerca de la parte inferior de la barra lateral izquierda para cambiar la interfaz de inmediato. La plantilla seleccionada se recuerda para las páginas posteriores y las sesiones del navegador.
+El selector **Template** situado en la parte inferior de la barra lateral izquierda cambia la interfaz de inmediato. La selección se recuerda para páginas y sesiones del navegador posteriores.
 
-- **Default** conserva el diseño original de CairnMark.
-- **Minimalist** ofrece un espacio de trabajo sobrio y de alto contraste.
-- **Modern** ofrece un espacio de trabajo oscuro y futurista con paneles y controles diferenciados.
+- **Default:** el diseño original de CairnMark.
+- **Minimalist:** un espacio de trabajo sobrio y de alto contraste.
+- **Modern:** un espacio de trabajo oscuro con paneles y controles diferenciados.
 
-Las plantillas utilizan las mismas páginas, controles, HTML y JavaScript. Solo se cargan los archivos CSS correspondientes desde el directorio de la plantilla seleccionada, por lo que todas las funciones de la aplicación y los identificadores de los elementos siguen siendo coherentes entre diseños.
+Todas las plantillas ofrecen las mismas páginas y controles.
+
+---
 
 ### Herramientas MCP
 
-<img src="manual/tools/tool-setting.jpg" width="50%" alt="Configuración de herramientas MCP">
+<img src="manual/tools/tool-setting.jpg" width="50%" alt="Ajuste de herramientas MCP">
 
-Los interruptores globales, de servicio y de subherramienta limitan lo que el modelo puede invocar. Los límites de ejecución, la política de uso de herramientas y los ajustes de vista previa de páginas web se guardan localmente. Cada respuesta muestra qué herramientas ha utilizado.
+Los servidores MCP gestionados por llama.cpp y por CairnMark están disponibles en paralelo. Los servidores se pueden importar desde OpenCode. Los endpoints locales se inician y se detienen automáticamente. Los interruptores globales, de servicio y de subherramienta limitan lo que un modelo puede invocar, y el alcance de las herramientas se puede definir por solicitud. Los límites de ejecución, la política de uso de herramientas y los ajustes de vista previa de páginas web se guardan localmente. Cada respuesta muestra las herramientas que ha utilizado.
 
-- **[Gestión de herramientas MCP](manual/mcp-tools.md)**
-- **[Configuración de SearXNG local y pruebas directas](manual/tool-setup.md)**
-- **[Clima, acciones, AntV Chart, LibreOffice](manual/mcp-tools-examples.md)**
-- **[Ejemplos de Wikipedia y Yahoo Finance](manual/mcp-tools-examples-2.md)**
-- **[Ejemplo de Official Time MCP](manual/mcp-tools-examples-3.md)**
-- **[Instalación y pruebas de MinerU MCP](manual/mcp-tools-examples-mineru.md)**
-- **[Configuración y uso de ComfyUI MCP](manual/mcp-tools-examples-comfyui.md)**
-- **[Configuración y uso de OS info MCP](manual/mcp-tools-examples-os.md)**
-- **[Configuración y uso de ffmpeg MCP](manual/mcp-tools-example-ffmpeg.md)**
-- **[Instalación y configuración de LanguageTool MCP](manual/mcp-tools-examples-languagetool.md)**
+**[Gestión de herramientas MCP →](manual/mcp-tools.md)**
+
+Las guías de configuración y los ejemplos se enumeran en [Manual](#manual).
+
+---
 
 ### Creación y comprobación de benchmarks
 
 <img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Creador de benchmarks">
 
-Genere JSON de benchmark a partir de temas y prompts personalizados, organice los archivos por categoría y dificultad, edite los metadatos y ejecute cada solicitud contra un modelo activado.
+El flujo de trabajo de benchmarks genera archivos JSON de benchmark a partir de temas y prompts personalizados y los organiza por categoría y dificultad. Los metadatos se pueden editar. Cada elemento se ejecuta contra un modelo activado. Las respuestas registradas se puntúan y se comparan en gráficos y tablas.
 
-**[Creación, exploración y ejecución de benchmarks →](manual/benchmarks.md)**
-
-La evaluación, el historial y la exportación de resultados de benchmarks, las cuentas y el alojamiento multiusuario no están implementados en esta versión de prueba.
+**[Creación, exploración, ejecución, evaluación y resultados de benchmarks →](manual/benchmarks.md)**
 
 ---
 
 ## Inicio rápido
 
-Requisitos: Python 3.14, un servidor de modelos local o una clave de API de un proveedor alojado, y FFmpeg en el `PATH` para la conversión de audio y video.
+Requisitos: Python 3.14, un servidor de modelos local o una clave API de un proveedor alojado, y FFmpeg en `PATH` para la conversión de audio y vídeo.
 
 **Windows 11**
 
@@ -139,43 +129,68 @@ python -m pip install -r requirements.txt
 ./run.sh
 ```
 
-Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). CairnMark se vincula únicamente a `127.0.0.1`.
+**macOS**
+
+```bash
+git clone https://github.com/CosmicLaca/CairnMark.git
+cd CairnMark
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements.txt
+./run.sh
+```
+
+La aplicación está disponible en [http://127.0.0.1:5000](http://127.0.0.1:5000). CairnMark se vincula únicamente a `127.0.0.1`.
 
 **[Instalación, copias de seguridad, solución de problemas y desarrollo →](manual/getting-started.md)**
 
+---
+
 ### Primer flujo de trabajo
 
-1. Configure y active un proveedor en **Setup models**.
-2. Seleccione un modelo en **Home** y envíe un mensaje de prueba.
-3. Opcional: genere un conjunto de prompts en **Create benchmark JSON** y ejecútelo desde **Run benchmark**.
+1. Se configura y se activa un proveedor en **Setup models**.
+2. Se selecciona un modelo en **Home** y se envía un mensaje de prueba.
+3. Opcional: se genera un conjunto de prompts en **Create benchmark JSON** y se ejecuta desde **Run benchmark**.
 
-La configuración, el historial del chat y los archivos de benchmark permanecen en su equipo. Las solicitudes a modelos alojados se rigen por los términos y la política de privacidad de ese proveedor.
+Los ajustes, el historial de chat y los archivos de benchmark permanecen en el equipo local.
 
 ---
 
 ## Versión y actualizaciones
 
-La barra superior muestra la etiqueta de la versión y el número de junto a **Local workspace**. El icono de Git abre el repositorio. Las versiones siguen el formato `Major.Minor.Patch`; el número de parche sigue los commits de Git.
+La barra superior muestra la etiqueta de la versión y el número de junto a **Local workspace**. El icono de Git abre el repositorio. Las versiones siguen el formato `Major.Minor.Patch`. El número de parche sigue los commits de Git.
 
-En las instalaciones realizadas con `git clone`, CairnMark compara la rama local `main` con el repositorio público una vez al día. Aparece un botón **Update** cuando existe un commit más reciente. Este avanza el repositorio de forma rápida (fast-forward) y reinicia el servidor mediante `run.bat` o `run.sh`; un servidor iniciado con `--dev` se reinicia en modo de desarrollo.
+En las instalaciones realizadas con `git clone`, CairnMark compara la rama `main` local con el repositorio público una vez al día. Aparece un botón **Update** cuando existe un commit más reciente. La actualización aplica un fast-forward al repositorio y reinicia el servidor mediante `run.bat` o `run.sh`. Un servidor iniciado con `--dev` se reinicia en modo de desarrollo.
 
-Las actualizaciones se bloquean cuando la instalación no está en `main`, los archivos bajo seguimiento tienen cambios locales o la instalación no es un clon de Git. La salida de las actualizaciones y los errores de reinicio se escriben en `instance/application-update.log`.
+Las actualizaciones se bloquean cuando la instalación no está en `main`, cuando los archivos seguidos tienen cambios locales o cuando la instalación no es un clon de Git. La salida de la actualización y los errores de reinicio se escriben en `instance/application-update.log`.
+
+---
+
+### Mantenimiento
+
+Inspecciona y corrige los datos locales: perfiles de preset guardados de llama.cpp (actualizar, eliminar, nombres descriptivos), archivos JSON de benchmark (restablecer respuestas o puntuaciones, eliminar) y chats guardados o exportados. Un editor JSON solo de valores modifica los archivos de benchmark y de chat sin alterar su estructura.
+
+**[Página de mantenimiento →](manual/maintenance.md)**
 
 ---
 
 ## Manual
 
 - [Instalación, datos locales, copias de seguridad y desarrollo](manual/getting-started.md)
-- [Configuración de proveedores de modelos](manual/model-setup.md)
+- [Configuración del proveedor de modelos](manual/model-setup.md)
 - [Espacio de trabajo de chat](manual/chat.md)
 - [Gestión de herramientas MCP](manual/mcp-tools.md)
-- [Configuración de herramientas MCP y SearXNG local](manual/tool-setup.md)
-- [Ejemplos de clima, acciones, AntV Chart y LibreOffice](manual/mcp-tools-examples.md)
-- [Ejemplos de Wikipedia y Yahoo Finance MCP](manual/mcp-tools-examples-2.md)
-- [Ejemplo de Official Time MCP](manual/mcp-tools-examples-3.md)
+- [Configuración de herramientas MCP y de SearXNG local](manual/tool-setup.md)
+- [Ejemplos de Weather, Stock, AntV Chart y LibreOffice](manual/mcp-tools-examples.md)
+- [Ejemplos MCP de Wikipedia y Yahoo Finance](manual/mcp-tools-examples-2.md)
+- [Ejemplo MCP de Official Time](manual/mcp-tools-examples-3.md)
 - [Instalación y pruebas de MinerU MCP](manual/mcp-tools-examples-mineru.md)
-- [Configuración y uso de ComfyUI MCP](manual/mcp-tools-examples-comfyui.md)
+- [Ajustes y uso de ComfyUI MCP](manual/mcp-tools-examples-comfyui.md)
+- [Ajustes y uso de OS info MCP](manual/mcp-tools-examples-os.md)
+- [Ajustes y uso de ffmpeg MCP](manual/mcp-tools-example-ffmpeg.md)
+- [Instalación y configuración de LanguageTool MCP](manual/mcp-tools-examples-languagetool.md)
 - [Flujo de trabajo de benchmarks](manual/benchmarks.md)
+- [Mantenimiento](manual/maintenance.md)
 
 ---
 
