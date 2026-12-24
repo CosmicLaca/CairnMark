@@ -5770,6 +5770,12 @@
     font-size: 0.72rem;
 }
 
+.chat-attachment[data-chat-attachment="document"] .chat-attachment-size {
+    color: #666;
+    font-size: 0.66rem;
+    line-height: 1.2;
+}
+
 .chat-attachment[data-chat-attachment="document"] .chat-attachment-mineru-badge {
     margin: 4px 0 0;
     font-size: 0.7rem;

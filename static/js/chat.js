@@ -4805,8 +4805,12 @@
                     if (!docAttachment) continue;
                     pendingAttachments.length = 0;
                     pendingAttachments.push(docAttachment);
+                    const sizeKb = Number(file.size);
+                    const sizeLabel = Number.isFinite(sizeKb) && sizeKb >= 0
+                        ? ` ${(sizeKb / 1024).toFixed(1)} kB`
+                        : "";
                     const result = await runSingleSend({
-                        batchName: file.name || "file",
+                        batchName: `${file.name || "file"}${sizeLabel}`,
                         batchProgress: `${index + 1}/${total}`,
                         batchAbortController: folderBatchAbortController,
                         keepPendingAttachments: true,
@@ -9882,6 +9886,14 @@
                 name.textContent = attachment.name;
                 name.title = attachment.name;
                 item.appendChild(name);
+
+                const sizeKb = Number(attachment.size);
+                if (Number.isFinite(sizeKb) && sizeKb >= 0) {
+                    const sizeEl = document.createElement("span");
+                    sizeEl.className = "chat-attachment-size";
+                    sizeEl.textContent = `${(sizeKb / 1024).toFixed(1)} kB`;
+                    item.appendChild(sizeEl);
+                }
 
                 if (attachment.needsMineru) {
                     const badge = document.createElement("span");

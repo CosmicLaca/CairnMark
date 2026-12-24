@@ -58,6 +58,7 @@ The chat workspace works with any enabled model. It provides saved system prompt
 - **Replies:** syntax-highlighted code with save buttons, HTML and SVG preview, document download cards, inline image, audio, and video previews, and webpage link screenshots. Replies export as `.txt`, `.md`, `.rtf`, and `.pdf`.
 - **Model list:** capability flags (media, tools, reasoning) and relative speed ratings, both usable as filters.
 - **Attachments:** images, documents, audio, and video, with FPS control and separate audio analysis for video. Documents are processed locally or by a remote MinerU instance. A chat attachments accordion lists the files of a tab.
+- **Loop Document Processor**: Loop document processing by folder. Select individual filenames from the selected path.
 - **Search:** automatic or manual response `#tags`, keyword search, and optional semantic search with a local or remote embedding model.
 - **LoRA:** LoRA adapters configured through llama.cpp can be enabled or disabled in the application.
 - **Speculative decoding:** **MTP** (including integrated MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr**, and **n-gram**.
