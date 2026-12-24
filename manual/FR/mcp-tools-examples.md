@@ -2,7 +2,7 @@
 
 ---
 
-| <a href="mcp-tools-examples.md"><img src="../static/icons/flags/us.svg" alt="Anglais (États-Unis)" title="Anglais (États-Unis)" height="34"></a> | <a href="DE/mcp-tools-examples.md"><img src="../static/icons/flags/de.svg" alt="Allemand" title="Allemand" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Suisse" title="Suisse" height="30"> | <img src="../static/icons/flags/at.svg" alt="Autriche" title="Autriche" height="30"> | <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../static/icons/flags/it.svg" alt="Italien" title="Italien" height="30"> | <img src="../static/icons/flags/es.svg" alt="Espagnol" title="Espagnol" height="30"> | <img src="../static/icons/flags/pt.svg" alt="Portugais" title="Portugais" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Néerlandais" title="Néerlandais" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgique" title="Belgique" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Finnois" title="Finnois" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Danois" title="Danois" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norvégien" title="Norvégien" height="30"> | <img src="../static/icons/flags/se.svg" alt="Suédois" title="Suédois" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lituanien" title="Lituanien" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Grec" title="Grec" height="30"> | <a href="HU/mcp-tools-examples.md"><img src="../static/icons/flags/hu.svg" alt="Hongrois" title="Hongrois" height="30"></a> |
+| <a href="../mcp-tools-examples.md"><img src="../../static/icons/flags/us.svg" alt="Anglais (États-Unis)" title="Anglais (États-Unis)" height="34"></a> | <a href="../DE/mcp-tools-examples.md"><img src="../../static/icons/flags/de.svg" alt="Allemand" title="Allemand" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Suisse" title="Suisse" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Autriche" title="Autriche" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italien" title="Italien" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Espagnol" title="Espagnol" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Portugais" title="Portugais" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Néerlandais" title="Néerlandais" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgique" title="Belgique" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Finnois" title="Finnois" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Danois" title="Danois" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norvégien" title="Norvégien" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Suédois" title="Suédois" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lituanien" title="Lituanien" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Grec" title="Grec" height="30"> | <a href="../HU/mcp-tools-examples.md"><img src="../../static/icons/flags/hu.svg" alt="Hongrois" title="Hongrois" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
@@ -102,13 +102,13 @@ La première sortie va dans **Command**, le tableau JSON dans **Args**. Endpoint
 > Include observation time, temperature, apparent temperature, humidity,
 > precipitation, wind speed, and source.
 > 
-> <img src="./tools/mcp-weather.jpg" width="80%" alt="Espace de travail du chat CairnMark">
+> <img src="../tools/mcp-weather.jpg" width="80%" alt="Espace de travail du chat CairnMark">
 
 > Use the Weather forecast tool for a five-day forecast for London, United
 > Kingdom. Return a Markdown table with date, conditions, minimum and maximum
 > temperature, and maximum precipitation probability.
 > 
-> <img src="./tools/mcp-weather-1.jpg" width="80%" alt="Espace de travail du chat CairnMark">
+> <img src="../tools/mcp-weather-1.jpg" width="80%" alt="Espace de travail du chat CairnMark">
 
 ---
 
@@ -176,7 +176,7 @@ Endpoint et username restent vides. La clé d’API va uniquement dans **Passwor
 > trading date, open, high, low, price, previous close, change, change percent,
 > volume, data freshness, and source.
 > 
-> <img src="./tools/mcp-stock.jpg" width="80%" alt="Espace de travail du chat CairnMark">
+> <img src="../tools/mcp-stock.jpg" width="80%" alt="Espace de travail du chat CairnMark">
 
 > Use the Stock tool to retrieve the ten most recent daily prices for MSFT and
 > present date, open, high, low, close, and volume in a table.
@@ -233,13 +233,13 @@ Endpoint, username et password restent vides. **Add tool** ajoute le service. Le
 > February 14500, March 13200, April 17800, May 19300, June 22100. Title it
 > “First Half Revenue”, label the Y axis “USD”, and return the generated chart.
 > 
-> <img src="./tools/mcp-antv.jpg" width="82%" alt="Espace de travail du chat CairnMark">
+> <img src="../tools/mcp-antv.jpg" width="82%" alt="Espace de travail du chat CairnMark">
 
 > Use AntV Chart to create a dual-axis chart. Months: Jan, Feb, Mar, Apr, May.
 > Sales: 120, 150, 135, 180, 210. Profit-margin percentages: 12, 15, 14, 18, 21. 
 > Use columns for sales and a line for profit margin.
 > 
-> <img src="./tools/mcp-antv-1.jpg" width="82%" alt="Espace de travail du chat CairnMark">
+> <img src="../tools/mcp-antv-1.jpg" width="82%" alt="Espace de travail du chat CairnMark">
 
 ### Réponses de graphiques et téléchargements
 
@@ -341,7 +341,7 @@ Les cartes de documents sont restaurées lorsqu’un chat actif est rechargé, q
 > Efficiency, Main Advantage, Main Challenge, and Outlook. Add a conclusion.
 > Save the document as `renewable-energy-outlook-2035.docx`, then close it.
 > 
-> <img src="./tools/mcp-libre.jpg" width="80%" alt="Espace de travail du chat CairnMark">
+> <img src="../tools/mcp-libre.jpg" width="80%" alt="Espace de travail du chat CairnMark">
 
 Le serveur prend en charge les styles de paragraphe et les tableaux structurés. Son outil `writer_insert_table` ne propose aucune couleur d’arrière-plan granulaire pour les cellules et aucune mise en forme en gras de cellules individuelles. Le modèle signale la mise en forme non prise en charge et ne prétend pas l’avoir appliquée.
 

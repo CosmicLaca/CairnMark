@@ -31,7 +31,7 @@ CairnMark fournit une interface unique dans le navigateur pour les fournisseurs 
 
 ---
 
-<img src="../../manual/homepage.jpg" width="98%" alt="Dashboard">
+<img src="../homepage.jpg" width="98%" alt="Dashboard">
 
 ---
 
@@ -39,7 +39,7 @@ CairnMark fournit une interface unique dans le navigateur pour les fournisseurs 
 
 ### Configuration des modèles
 
-<img src="../../manual/setup/setup-models.jpg" width="50%" alt="Espace de configuration des modèles">
+<img src="../setup/setup-models.jpg" width="50%" alt="Espace de configuration des modèles">
 
 Fournisseurs pris en charge : llama.cpp, vLLM, les principales API hébergées et les points de terminaison personnalisés compatibles OpenAI. La page détecte les catalogues de modèles, active et désactive les modèles individuellement et vérifie leur accessibilité en direct. Les clés d'API hébergées sont stockées de manière chiffrée.
 
@@ -49,7 +49,7 @@ Fournisseurs pris en charge : llama.cpp, vLLM, les principales API hébergées e
 
 ### Espace de discussion
 
-<img src="../../manual/chat/chat-main.jpg" width="50%" alt="Espace de discussion">
+<img src="../chat/chat-main.jpg" width="50%" alt="Espace de discussion">
 
 L'espace de discussion fonctionne avec n'importe quel modèle activé. Il fournit des prompts système enregistrés, des commandes de génération, des réponses Markdown en streaming, des pièces jointes et une mesure du contexte. Les conversations peuvent être enregistrées, importées et exportées. Une requête en échec reste visible sous forme de réponse de diagnostic avec le corps complet de la requête.
 
@@ -83,7 +83,7 @@ Tous les modèles d'interface offrent les mêmes pages et les mêmes commandes.
 
 ### Outils MCP
 
-<img src="../../manual/tools/tool-setting.jpg" width="50%" alt="Paramètre d'outil MCP">
+<img src="../tools/tool-setting.jpg" width="50%" alt="Paramètre d'outil MCP">
 
 Les serveurs MCP gérés par llama.cpp et par CairnMark sont disponibles côte à côte. Les serveurs peuvent être importés depuis OpenCode. Les points de terminaison locaux démarrent et s'arrêtent automatiquement. Les interrupteurs globaux, de service et de sous-outil limitent ce qu'un modèle peut appeler, et la portée des outils peut être définie par requête. Les limites d'exécution, la politique d'utilisation des outils et les paramètres d'aperçu de page web sont enregistrés localement. Chaque réponse indique les outils qu'elle a utilisés.
 
@@ -95,7 +95,7 @@ Les guides de configuration et les exemples sont répertoriés dans la section [
 
 ### Création et exécution de benchmarks
 
-<img src="../../manual/benchmark/create-benchmark.jpg" width="50%" alt="Créateur de benchmark">
+<img src="../benchmark/create-benchmark.jpg" width="50%" alt="Créateur de benchmark">
 
 Le flux de travail des benchmarks génère des fichiers JSON de benchmark à partir de sujets et de prompts personnalisés, et les organise par catégorie et par difficulté. Les métadonnées sont modifiables. Chaque élément est exécuté sur un modèle activé. Les réponses enregistrées sont notées et comparées dans des graphiques et des tableaux.
 

@@ -2,7 +2,7 @@
 
 ---
 
-| <a href="mcp-tools.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../mcp-tools.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="../DE/mcp-tools.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
@@ -14,7 +14,7 @@ Les outils MCP activés peuvent être exposés aux modèles de chat compatibles.
 
 | Configuration de l'outil principal                                                                    | Configuration de l'outil                                                                         | Paramètre du point de terminaison                                                             |
 |------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| <img src="./tools/tool-setting-01.jpg" height="300px" alt="Configuration de l'outil MCP"> | <img src="./tools/tool-setting-02.jpg" height="300px" alt="Configuration de l'outil MCP"> | <img src="./tools/tool-setting-03.jpg" height="300px" alt="Configuration de l'outil MCP"> |
+| <img src="../tools/tool-setting-01.jpg" height="300px" alt="Configuration de l'outil MCP"> | <img src="../tools/tool-setting-02.jpg" height="300px" alt="Configuration de l'outil MCP"> | <img src="../tools/tool-setting-03.jpg" height="300px" alt="Configuration de l'outil MCP"> |
  
 ---
 
@@ -40,7 +40,7 @@ Le bouton d'outil sur la page d'accueil ouvre **MCP settings**. La première con
 5. **Save** enregistre la configuration.
 6. Un clic droit sur le bouton d'outil active l'utilisation globale des outils, suivie d'un nouvel enregistrement.
 
-<img src="./tools/first-mcp.jpg" height="400px" alt="Configuration de l'outil MCP">
+<img src="../tools/first-mcp.jpg" height="400px" alt="Configuration de l'outil MCP">
 
 L'importation depuis OpenCode n'est proposée que lors de la première configuration et n'est jamais exécutée automatiquement. Les déclarations de connexion privées restent dans `services/mcp.json`.
 
@@ -61,7 +61,7 @@ Les champs de mot de passe sont stockés de manière chiffrée. Les valeurs ne s
 - **Refresh** redécouvre les sous-outils Custom et remplace les définitions en cache de ce service.
 - **Cancel** ferme la fenêtre modale sans enregistrer les champs modifiés.
 
-<img src="./tools/tool-setup.jpg" height="400px" alt="Configuration globale de l'outil MCP">
+<img src="../tools/tool-setup.jpg" height="400px" alt="Configuration globale de l'outil MCP">
 
 **Status check** sert aux problèmes de disponibilité. **Refresh** s'applique lorsqu'un service ajoute, supprime ou renomme des outils.
 
@@ -85,7 +85,7 @@ Un clic droit sur l'icône d'outil sous le champ de saisie du chat ouvre **Tool 
 | Capture webpage preview | On | Crée des captures d'écran en survol pour les liens ordinaires vers des pages publiques dans les réponses de l'assistant |
 | Webpage preview timeout | 2 secondes | Limite la capture de chaque page ; plage de 1 à 30 secondes |
 
-<img src="./tools/tool-global.jpg" height="550px" alt="Configuration globale de l'outil MCP">
+<img src="../tools/tool-global.jpg" height="550px" alt="Configuration globale de l'outil MCP">
 
 L'interrupteur global laisse inchangés les choix de services et de sous-outils. Off les suspend. On rétablit l'ensemble précédemment sélectionné.
 
@@ -99,7 +99,7 @@ Un service comportant plus de quatre sous-outils affiche un interrupteur **All s
 
 La portée rapide constitue une liste d'autorisation de demandes placée au-dessus de **MCP settings** :
 
-<img src="./tools/tool-autoscope.jpg" width="95%" alt="Configuration globale de l'outil MCP">
+<img src="../tools/tool-autoscope.jpg" width="95%" alt="Configuration globale de l'outil MCP">
 
 - Elle n'active jamais un service ou un sous-outil désactivé dans MCP settings.
 - Un service principal devient gris automatiquement lorsque tous ses sous-outils sont désactivés.
@@ -118,7 +118,7 @@ Available tools:
 
 Cette orientation est ajoutée à la requête système sortante, et seuls les outils dont les noms `Service: tool` figurent dans la liste générée sont exposés. La formulation de la requête de l'utilisateur n'intervient aucunement dans la sélection des outils. Les schémas visibles par le modèle et l'orientation système correspondent donc à l'accordéon.
 
-<img src="./tools/auto-scope.jpg" width="95%" alt="Configuration globale de l'outil MCP">
+<img src="../tools/auto-scope.jpg" width="95%" alt="Configuration globale de l'outil MCP">
 
 Lorsque **Automatic tool scope** est désactivé, l'accordéon est masqué et l'ensemble complet des outils activés reste actif. `{tools}` conserve alors les identités qualifiées, telles que `custom::Time::get_current_time`.
 
@@ -160,12 +160,12 @@ L'installation locale de SearXNG, la configuration des moteurs, les vérificatio
 
 | Recherche d'une station de radio (lecteur sur le résultat)               | Recherche d'informations actualisées                                            |
 |--------------------------------------------------------------------------|----------------------------------------------------------------------------------|
-| <img src="./tools/tool-example-01.jpg" height="400px" alt="Exemple d'outil MCP"> | <img src="./tools/tool-example-02.jpg" height="400px" alt="Exemple d'outil MCP"> |
+| <img src="../tools/tool-example-01.jpg" height="400px" alt="Exemple d'outil MCP"> | <img src="../tools/tool-example-02.jpg" height="400px" alt="Exemple d'outil MCP"> |
 
 
 | Lecture de contenu local et du web                                       | Synthèse d'informations par recherche web                                        |
 |--------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| <img src="./tools/tool-example-03.jpg" height="400px" alt="Exemple d'outil MCP"> | <img src="./tools/tool-example-04.jpg" height="400px" alt="Exemple d'outil MCP"> |
+| <img src="../tools/tool-example-03.jpg" height="400px" alt="Exemple d'outil MCP"> | <img src="../tools/tool-example-04.jpg" height="400px" alt="Exemple d'outil MCP"> |
 
 ## Dépannage
 
