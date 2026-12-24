@@ -13,7 +13,7 @@
 
 Egy szolgáltatói munkaterület lefedi a helyi szervereket, a felhős API-kat és az OpenAI-kompatibilis egyedi végpontokat. Egy modell akkor érhető el a chaten és a benchmark-oldalakon, ha a szolgáltatója elérhető, és mind a szolgáltató, mind a modell engedélyezve van.
 
-<img src="./setup/setup-models.jpg" width="82%" alt="A modellszolgáltató-beállítás oldala">
+<img src="../setup/setup-models.jpg" width="82%" alt="A modellszolgáltató-beállítás oldala">
 
 ---
 
@@ -34,7 +34,7 @@ A **Model providers** választó a beállítókártyákat szűri. A kiválasztot
 
 A szűrőnkénti számozott kör a szolgáltató állapotát foglalja össze. A szűrőgomb maga változatlan.
 
-<img src="./setup/setup-models-top.jpg" width="95%" alt="A modellszolgáltató-beállítás oldala">
+<img src="../setup/setup-models-top.jpg" width="95%" alt="A modellszolgáltató-beállítás oldala">
 
 | Szolgáltatói állapot | Számozott kör |
 | --- | --- |
@@ -48,7 +48,7 @@ A jelző a szolgáltató elérhetőségét és a szolgáltatói kapcsolót mutat
 
 | Ismert szolgáltató beállítása                                                         | Egyedi beállítás                                                                 | Egyedi szolgáltató                                                                                       |
 |------------------------------------------------------------------------------|------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| <img src="./setup/setup-models-01.jpg" height="300px" alt="Modellbeállítási munkaterület"> | <img src="./setup/setup-models-02.jpg" height="300px" alt="Modellbeállítási munkaterület"> | <img src="./setup/setup-models-03.jpg" height="300px" alt="Modellbeállítási munkaterület"> |
+| <img src="../setup/setup-models-01.jpg" height="300px" alt="Modellbeállítási munkaterület"> | <img src="../setup/setup-models-02.jpg" height="300px" alt="Modellbeállítási munkaterület"> | <img src="../setup/setup-models-03.jpg" height="300px" alt="Modellbeállítási munkaterület"> |
 
 ---
 
@@ -66,7 +66,7 @@ A beállítási folyamat a **Setup models** oldalon:
 
 Az új szolgáltató-konfigurációk letiltva indulnak. Az elérhetetlenné vált, engedélyezett szolgáltató automatikusan kikapcsol, így egy nem elérhető modell nem maradhat aktív.
 
-<img src="./setup/setup-models-04.jpg" width="600px" alt="Modellbeállítási munkaterület">
+<img src="../setup/setup-models-04.jpg" width="600px" alt="Modellbeállítási munkaterület">
 
 <a id="use-an-installed-provider-cli"></a>
 ### Telepített szolgáltató-CLI használata
@@ -77,7 +77,7 @@ A CLI-t a CairnMarkon kívül telepítik, hitelesítik és konfigurálják. A **
 
 A kapcsoló **CLI installed** feliratot mutat, ha a futtatható fájl megtalálható. Ellenkező esetben letiltva marad, és a **CLI not installed** feliratot mutatja. A CLI elérhetősége dönti el egy elmentett CLI-szolgáltató esetében is, hogy jelezhet-e online állapotot, és engedélyezhető-e.
 
-<img src="./setup/provider-cli.jpg" width="600px" alt="Modellbeállítási munkaterület">
+<img src="../setup/provider-cli.jpg" width="600px" alt="Modellbeállítási munkaterület">
 
 Bekapcsolt **Via CLI** esetén:
 
@@ -140,7 +140,7 @@ Egy helyi modell gyorsítótárazott sorának törlése esetén az ablak követk
 
 A szolgáltató-beállítás minden modellnél található egy **Model setup** gomb. Ez megnyitja a **Model settings** modális ablakot, amelyben a kontextusméret és a képességjelölők akkor határozhatók meg, ha a szolgáltató nem adja őket API-n keresztül (felhős szolgáltatók).
 
-<img src="./setup/model-setup.jpg" width="400px" alt="Modellbeállítási munkaterület">
+<img src="../setup/model-setup.jpg" width="400px" alt="Modellbeállítási munkaterület">
 
 - **n_ctx**: a kontextusméret tokenben. A llama.cpp esetén a kiszűrt kiindulási módot követi (`n_ctx`, `fit_off` vagy `fit_on`). Felhős szolgáltatóknál a kiválasztott API-szinthez tartozóan tárolódik (alapértelmezés: `Free`).
 - **Modalities**: kép-, videó- és hangbemenet támogatása. A mentett értékek irányítják a chaten a médiafeltöltés gombjait.
@@ -156,7 +156,7 @@ Alapértelmezések: `4096` token az `n_ctx` esetén, minden modális- és eszkö
 
 A chat, a benchmark létrehozása és a benchmark-futtatás oldalain a modellválasztó-legördítőkben a lista felett kompakt szolgáltatószűrő található.
 
-<img src="./chat/model-filter.jpg" width="400px" alt="Modellbeállítási munkaterület">
+<img src="../chat/model-filter.jpg" width="400px" alt="Modellbeállítási munkaterület">
 
 - Az **All** mindig elérhető, és minden aktív modellt megjelenít.
 - További gombok csak az online és engedélyezett szolgáltatók esetén jelennek meg.

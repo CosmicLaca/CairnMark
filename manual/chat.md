@@ -458,6 +458,14 @@ A collapsed **Chat attachments** row appears above the conversation when the act
 
 Deleting or clearing a tab removes only the preview copies that no other tab or saved chat uses. Files in `Generated-documents/` are never deleted with a chat. The folder is managed manually.
 
+### 5.4 Folder batch
+
+The folder icon next to **Upload document** selects a folder for batch processing. Before selection, the same MinerU availability check is used as for document upload. With MinerU offline, only `.txt`, `.md`, and `.json` files are counted. With MinerU online, supported document types are counted. Only files in the selected folder are included; subfolders are ignored.
+
+When supported files are found, a folder box appears with the folder name and `X files / N selected`. The up arrow opens the supported file list. Files can be selected or deselected individually; when more than 3 files are listed, an **All files** switch selects or deselects all.
+
+On **Send**, selected files are processed one by one with the same prompt and setup. Progress is shown above the input as `Processing: filename size 1/N`, with **Abort** to stop the batch. Text-based files are sent as extracted text. Compatible binary files are processed through MinerU before the request when MinerU is available, the same as a single document upload. The folder box is removed when the batch finishes.
+
 ---
 
 ## 6. MCP tools

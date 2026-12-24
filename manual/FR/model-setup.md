@@ -1,245 +1,173 @@
-# Model provider setup
+<a id="model-provider-setup"></a>
+# Configuration du fournisseur de modèles
 
 ---
 
-<a href="model-setup.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="DE/model-setup.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
-
-<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
-
----
+| <a href="../model-setup.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/model-setup.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="./model-setup.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="34"></a> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/model-setup.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------------------------------------------------------------:|:---:|:---:|:-----------------------------------------------------------------------------------------------------------------:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+|                                                          <sub>ENG</sub>                                                           |                                                   <sub>DEU</sub>                                                    | <sub>GSW</sub> | <sub>DEU</sub> |                                                <ins>**FRA**</ins>                                                 | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
-CairnMark uses one provider workspace for local servers, hosted APIs, and
-OpenAI-compatible custom endpoints. A model becomes available to chat and
-benchmark pages only when its provider is reachable and both the provider and
-model are enabled.
 
-<img src="./setup/setup-models.jpg" width="82%" alt="Model provider setup page">
+Un espace de travail fournisseur couvre les serveurs locaux, les API hébergées et les points d'accès personnalisés compatibles OpenAI. Un modèle est disponible sur les pages de chat et de benchmark lorsque son fournisseur est accessible et que le fournisseur comme le modèle sont activés.
+
+<img src="../setup/setup-models.jpg" width="82%" alt="Page de configuration des fournisseurs de modèles">
 
 ---
 
-## Supported provider types
+<a id="supported-provider-types"></a>
+## Types de fournisseurs pris en charge
 
-| Type | Providers | Discovery behavior |
+| Type | Fournisseurs | Comportement de découverte |
 | --- | --- | --- |
-| Local multi-model | llama.cpp | Reads the live catalog and saves individual model switches |
-| Local single-model | vLLM | Saves the endpoint and reads the currently loaded model live |
-| Hosted APIs | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | Uses an API key to read the provider catalog and save model switches; selected providers can alternatively use an installed CLI |
-| Custom | Any compatible local endpoint | Reads an OpenAI-compatible `/v1/models` catalog |
+| Local multi-modèles | llama.cpp | Lit le catalogue en direct et enregistre les interrupteurs individuels de modèles |
+| Local mono-modèle | vLLM | Enregistre le point d'accès et lit en direct le modèle actuellement chargé |
+| API hébergées | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | Lit le catalogue du fournisseur au moyen d'une clé d'API et enregistre les interrupteurs de modèles. Certains fournisseurs sélectionnés peuvent utiliser un CLI installé à la place |
+| Personnalisé | Tout point d'accès local compatible | Lit un catalogue de modèles compatible OpenAI |
 
-The **Model providers** selector filters the setup cards. The selected filter is
-saved immediately and restored on the next visit. **Show all providers** clears
-the filter; **Add custom provider** opens the custom-provider dialog without
-changing it.
+Le sélecteur **Model providers** filtre les cartes de configuration. Le filtre sélectionné est enregistré immédiatement et restauré lors de la visite suivante. **Show all providers** efface le filtre. **Add custom provider** ouvre la boîte de dialogue de fournisseur personnalisé et laisse le filtre inchangé.
 
-### Provider state marker
+<a id="provider-state-marker"></a>
+### Indicateur d'état du fournisseur
 
-The numbered circle in each provider filter gives a compact status summary
-without changing the filter button itself:
+Le cercle numéroté de chaque filtre de fournisseur résume l'état du fournisseur. Le bouton de filtre lui-même reste inchangé.
 
-<img src="./setup/setup-models-top.jpg" width="95%" alt="Model provider setup page">
+<img src="../setup/setup-models-top.jpg" width="95%" alt="Page de configuration des fournisseurs de modèles">
 
-| Provider state | Numbered circle |
+| État du fournisseur | Cercle numéroté |
 | --- | --- |
-| Offline | Inactive appearance |
-| Online, provider off | Inactive center with a thin yellow border |
-| Online, provider on | Yellow-filled active appearance |
+| Hors ligne | Apparence inactive |
+| En ligne, fournisseur désactivé | Centre inactif avec une fine bordure jaune |
+| En ligne, fournisseur activé | Apparence active remplie de jaune |
 
-The marker reflects provider reachability and its provider-level switch. Model
-switches remain independent and are managed inside the provider setup.
+L'indicateur montre l'accessibilité du fournisseur et l'interrupteur au niveau du fournisseur. Les interrupteurs de modèles sont indépendants et gérés dans la configuration du fournisseur.
 
 ---
 
-| Known provider setup                                                         | Custom setup                                                                 | Custom provider                                                                                       |
+| Configuration d'un fournisseur connu                                                         | Configuration personnalisée                                                                 | Fournisseur personnalisé                                                                                       |
 |------------------------------------------------------------------------------|------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| <img src="./setup/setup-models-01.jpg" height="300px" alt="Model setup workspace"> | <img src="./setup/setup-models-02.jpg" height="300px" alt="Model setup workspace"> | <img src="./setup/setup-models-03.jpg" height="300px" alt="Model setup workspace"> |
+| <img src="../setup/setup-models-01.jpg" height="300px" alt="Espace de travail de configuration des modèles"> | <img src="../setup/setup-models-02.jpg" height="300px" alt="Espace de travail de configuration des modèles"> | <img src="../setup/setup-models-03.jpg" height="300px" alt="Espace de travail de configuration des modèles"> |
 
 ---
 
-## Connect a provider
+<a id="connect-a-provider"></a>
+## Connecter un fournisseur
 
-1. Open **Setup models** and choose a provider.
-2. Select **Open setup**.
-3. Enter the local address and port, or the hosted-provider API key.
-4. Select **Read Models**.
-5. Enable the catalog entries CairnMark should retain.
-6. Select **Save Configuration**.
-7. Turn on the provider after its status reports online.
+Séquence de configuration sur **Setup models** :
 
-New provider configurations start disabled. If an enabled provider becomes
-unreachable, CairnMark turns it off so an unavailable model cannot remain
-active accidentally.
+1. Un fournisseur est choisi et **Open setup** ouvre sa boîte de dialogue.
+2. L'adresse et le port locaux, ou la clé d'API du fournisseur hébergé, sont saisis.
+3. **Read Models** charge le catalogue.
+4. Les entrées du catalogue à conserver sont activées.
+5. **Save Configuration** enregistre la configuration.
+6. Le fournisseur est activé une fois que son état indique en ligne.
 
-<img src="./setup/setup-models-04.jpg" width="600px" alt="Model setup workspace">
+Les nouvelles configurations de fournisseur démarrent désactivées. Un fournisseur activé qui devient inaccessible est désactivé automatiquement, afin qu'un modèle indisponible ne puisse pas rester actif.
 
-### Use an installed provider CLI
+<img src="../setup/setup-models-04.jpg" width="600px" alt="Espace de travail de configuration des modèles">
 
-OpenAI, Anthropic, Google Gemini, OpenCode, and Grok can run through their
-locally installed command-line clients instead of CairnMark sending direct API
-requests. The supported commands are `codex`, `claude`, `gemini`, `opencode`,
-and `grok`, respectively.
+<a id="use-an-installed-provider-cli"></a>
+### Utiliser un CLI de fournisseur installé
 
-1. Install, authenticate, and configure the provider's CLI outside CairnMark.
-2. Open that provider's **Configure provider** dialog.
-3. In the **Read Models** area, turn on **Via CLI**.
-4. Select **Read Models**, review the CLI-provided model entry or entries, and
-   select **Save Configuration**.
-5. Enable the provider normally.
+OpenAI, Anthropic, Google Gemini, OpenCode et Grok peuvent fonctionner via leurs clients en ligne de commande installés localement. CairnMark n'envoie alors aucune requête d'API directe. Les commandes sont `codex`, `claude`, `gemini`, `opencode` et `grok`, respectivement.
 
-CairnMark checks whether the corresponding executable is available. The switch
-shows **CLI installed** when it can be used; otherwise it remains disabled and
-shows **CLI not installed**. CLI availability also determines whether a saved
-CLI provider can report as online and be enabled.
+Le CLI est installé, authentifié et configuré en dehors de CairnMark. Dans la boîte de dialogue **Configure provider**, l'interrupteur **Via CLI** de la zone **Read Models** active le transport CLI. **Read Models** liste les entrées de modèle fournies par le CLI, **Save Configuration** les enregistre, et le fournisseur est activé comme d'habitude.
 
-<img src="./setup/provider-cli.jpg" width="600px" alt="Model setup workspace">
+L'interrupteur affiche **CLI installed** lorsque l'exécutable est trouvé. Sinon, il reste désactivé et affiche **CLI not installed**. La disponibilité du CLI détermine également si un fournisseur CLI enregistré peut indiquer l'état en ligne et être activé.
 
-While **Via CLI** is on:
+<img src="../setup/provider-cli.jpg" width="600px" alt="Espace de travail de configuration des modèles">
 
-- CairnMark ignores its API-key input and uses the CLI's own authentication and
-  configuration. A previously saved CairnMark API key is retained for later
-  direct-API use but is not passed to the CLI process.
-- **Read Models** reads from the installed client. Codex, Claude, and Gemini use
-  the model found in their local configuration, or expose **Client-configured
-  default** when no explicit model is found. OpenCode and Grok can return their
-  available CLI model lists.
-- The returned entries use CairnMark's normal model switches. Enable the models
-  that should appear in selectors; **Client-configured default** represents the
-  model choice managed entirely by the provider client.
-- Model selectors identify the transport explicitly, for example
-  `OpenCode.CLI::model-name` or `OpenAI.CLI::Client-configured default`.
-- Chat, benchmark creation, benchmark runs, and model-based evaluation use the
-  CLI transport whenever the selected provider is saved in CLI mode.
+Lorsque **Via CLI** est activé :
 
-Turn **Via CLI** off, read the API catalog again, and save to return to direct
-API-key mode. The two transports share one provider-level on/off state, but the
-saved transport choice determines which catalog and execution path CairnMark
-uses.
+- Le champ de saisie de la clé d'API est ignoré. Le CLI utilise sa propre authentification et sa propre configuration. Une clé d'API CairnMark enregistrée précédemment est conservée pour un usage ultérieur en API directe et n'est pas transmise au processus CLI.
+- **Read Models** lit depuis le client installé. Codex, Claude et Gemini utilisent le modèle trouvé dans leur configuration locale, ou affichent **Client-configured default** lorsqu'aucun modèle explicite n'est trouvé. OpenCode et Grok peuvent renvoyer leurs listes de modèles CLI disponibles.
+- Les entrées renvoyées utilisent les interrupteurs de modèle habituels. **Client-configured default** correspond à un choix de modèle géré entièrement par le client du fournisseur.
+- Les sélecteurs de modèles nomment le transport, par exemple `OpenCode.CLI::model-name` ou `OpenAI.CLI::Client-configured default`.
+- Le chat, la création de benchmark, l'exécution de benchmark et l'évaluation fondée sur les modèles utilisent le transport CLI chaque fois que le fournisseur sélectionné est enregistré en mode CLI.
 
-CLI mode currently supports text requests only. CairnMark attachments and
-CairnMark MCP tool calls are not available through these CLI adapters.
+Le mode clé d'API directe revient lorsque **Via CLI** est désactivé, avec une nouvelle lecture du catalogue et un enregistrement. Les deux transports partagent un seul état marche/arrêt au niveau du fournisseur. Le transport enregistré détermine le catalogue et le chemin d'exécution utilisés.
 
-### Local endpoint examples
+Le mode CLI ne prend en charge que les requêtes textuelles. Les pièces jointes de CairnMark et les appels d'outils CairnMark MCP ne sont pas disponibles via les adaptateurs CLI.
 
-Typical local values are:
+<a id="local-endpoint-examples"></a>
+### Exemples de points d'accès locaux
 
-- llama.cpp: `http://127.0.0.1` and port `8080`;
-- vLLM: `http://127.0.0.1` and port `8001`; and
-- a desktop OpenAI-compatible server: its displayed host and port, often
-  `http://127.0.0.1:1234`.
+Valeurs locales typiques :
 
-Use the values reported by the running server. CairnMark remains bound to
-localhost even when it contacts another local endpoint.
+- llama.cpp : `http://127.0.0.1` et port `8080`
+- vLLM : `http://127.0.0.1` et port `8001`
+- un serveur de bureau compatible OpenAI : l'hôte et le port affichés, souvent `http://127.0.0.1:1234`
+
+Ce sont les valeurs annoncées par le serveur en cours d'exécution qui s'appliquent. CairnMark lui-même reste lié à localhost tout en contactant un autre point d'accès local.
 
 ---
 
-## Add a custom provider
+<a id="add-a-custom-provider"></a>
+## Ajouter un fournisseur personnalisé
 
-Use **Add custom provider** when a local application exposes an OpenAI-compatible
-model catalog and chat-completions API.
+**Add custom provider** s'adresse aux applications locales qui exposent un catalogue de modèles compatible OpenAI et une API de chat-completions. La boîte de dialogue demande :
 
-1. Enter a unique display name.
-2. Enter the server address and port.
-3. Add an API key only when that local server requires one.
-4. Read the catalog, select models, and save.
+1. Un nom d'affichage unique.
+2. L'adresse et le port du serveur.
+3. Une clé d'API, uniquement si le serveur local en exige une.
 
----
-
-## API key handling
-
-Hosted-provider keys are encrypted before they are written to
-`instance/cairnmark.db`. The encryption key is stored separately in
-`.secret/encryption.key`. Saved keys are never returned to browser JavaScript.
-
-Back up `instance/` and `.secret/` together. Restoring only the databases makes
-encrypted credentials unreadable.
+La lecture du catalogue, la sélection des modèles et l'enregistrement achèvent la configuration.
 
 ---
 
-## Model parameters
+<a id="api-key-handling"></a>
+## Gestion des clés d'API
 
-Local llama.cpp and vLLM models can expose default sampling parameters from a
-`/props` endpoint. CairnMark caches those values per `provider::model` in
-`instance/parameters.db`. Opening the parameter modal later reads the cache.
+Les clés des fournisseurs hébergés sont chiffrées avant d'être stockées localement. La clé de chiffrement est stockée séparément dans `.secret/encryption.key`. Les clés enregistrées ne sont pas renvoyées au navigateur.
 
-Deleting a cached local row makes the next modal open fetch fresh defaults.
-Extra modal parameters are session-only; **Save setup** stores only the main
-chat fields documented in the **[chat guide](chat.md)**.
+`instance/` et `.secret/` sont sauvegardés ensemble. Une restauration limitée aux bases de données rend les identifiants chiffrés illisibles.
 
 ---
 
-## Model setup and capabilities
+<a id="model-parameters"></a>
+## Paramètres de modèle
 
-Each model row in a provider setup has a **Model setup** button. It opens a
-**Model settings** modal where context size and capability flags can be defined
-when the provider does not expose them through an API (hosted providers).
+Les modèles locaux llama.cpp et vLLM peuvent exposer des paramètres d'échantillonnage par défaut. CairnMark les met en cache par `provider::model`. L'ouverture ultérieure de la modale de paramètres lit le cache.
 
-<img src="./setup/model-setup.jpg" width="400px" alt="Model setup workspace">
-
-- **n_ctx** – context size in tokens. For llama.cpp this follows the detected
-  starting mode (`n_ctx`, `fit_off`, or `fit_on`); for hosted providers it is
-  stored under the selected API tier (default `Free`).
-- **Modalities** – vision, video, and audio input support. Saved values drive the
-  media upload buttons in chat.
-- **Chat template capabilities** – tool-call and tool support flags. Saved values
-  drive the tool capability indicator and the tool icon in model selectors.
-- **API tier** – for hosted providers only. Select the tier that matches the
-  access key; the context size is saved per tier. The chat status line shows
-  `API::<tier>` (for example `API::Plus`).
-
-Defaults are `4096` tokens for `n_ctx`, all modality/tool switches off, and the
-`Free` tier. Saved capability data is also shown as icons next to model names in
-the setup list and in model selector dropdowns throughout the app.
+La suppression de la ligne en cache d'un modèle local fait que la prochaine ouverture de la modale récupère les valeurs par défaut à jour. Les paramètres supplémentaires de la modale ne durent que pour la session. **Save setup** n'enregistre que les principaux champs de chat décrits dans le **[guide du chat](chat.md)**.
 
 ---
 
-## Model selector provider filter
+<a id="model-setup-and-capabilities"></a>
+## Configuration des modèles et capacités
 
-Model selector dropdowns on the chat, create benchmark, and run benchmark pages
-include a compact provider filter above the list.
+Chaque ligne de modèle d'une configuration de fournisseur comporte un bouton **Model setup**. Il ouvre la modale **Model settings**, dans laquelle la taille de contexte et les indicateurs de capacités sont définis lorsque le fournisseur ne les annonce pas via une API (fournisseurs hébergés).
 
-<img src="./chat/model-filter.jpg" width="400px" alt="Model setup workspace">
+<img src="../setup/model-setup.jpg" width="400px" alt="Espace de travail de configuration des modèles">
 
-- **All** is always available and shows every active model.
-- Additional buttons appear only for providers that are online and enabled.
-- Selecting a provider filters the dropdown to that provider's models.
-- Each page remembers its own selected filter in the local database and restores
-  it when the page is reopened.
+- **n_ctx** : taille du contexte en tokens. Pour llama.cpp, elle suit le mode de démarrage détecté (`n_ctx`, `fit_off` ou `fit_on`). Pour les fournisseurs hébergés, elle est stockée sous le niveau d'API sélectionné (par défaut `Free`).
+- **Modalities** : prise en charge des entrées vision, vidéo et audio. Les valeurs enregistrées commandent les boutons de téléversement de médias dans le chat.
+- **Chat template capabilities** : indicateurs de prise en charge des appels d'outils et des outils. Les valeurs enregistrées commandent l'indicateur de capacité d'outils et l'icône d'outil dans les sélecteurs de modèles.
+- **API tier** : fournisseurs hébergés uniquement. Le niveau correspond à la clé d'accès, et la taille de contexte est enregistrée par niveau. La ligne d'état du chat affiche `API::<tier>` (par exemple `API::Plus`).
 
-## Troubleshooting
+Valeurs par défaut : `4096` tokens pour `n_ctx`, tous les interrupteurs de modalités et d'outils désactivés, niveau `Free`. Les données de capacité enregistrées apparaissent également sous forme d'icônes à côté des noms de modèles dans la liste de configuration et dans les listes déroulantes des sélecteurs de modèles, partout dans l'application.
 
-### A provider cannot be enabled
+---
 
-- Confirm that configuration was saved.
-- Check the address, port, API-key type, account permissions, and provider
-  availability.
-- Read the catalog again after changing credentials.
-- For vLLM, confirm that the server currently has a model loaded.
+<a id="model-selector-provider-filter"></a>
+## Filtre de fournisseur du sélecteur de modèles
 
-### A model is missing from chat or benchmark pages
+Les listes déroulantes des sélecteurs de modèles des pages de chat, de création de benchmark et d'exécution de benchmark comportent un filtre de fournisseur compact au-dessus de la liste.
 
-- Confirm that the provider is online and enabled.
-- Confirm that the model switch is enabled.
-- Save the configuration after changing model switches.
-- For a live single-model provider, reload after the server changes its model.
+<img src="../chat/model-filter.jpg" width="400px" alt="Espace de travail de configuration des modèles">
 
-### A hosted catalog request fails
+- **All** est toujours disponible et affiche tous les modèles actifs.
+- Les autres boutons n'apparaissent que pour les fournisseurs en ligne et activés.
+- Un bouton de fournisseur limite la liste déroulante aux modèles de ce fournisseur.
+- Chaque page mémorise son propre filtre et le restaure à la réouverture.
 
-Provider errors are intentionally summarized without exposing secrets. Verify
-the key belongs to the selected provider; for example, a Groq key is not an xAI
-Grok key. Check billing or usage permissions in the provider dashboard when the
-key is accepted but catalog access is denied.
+<a id="troubleshooting"></a>
+## Dépannage
 
-### A CLI provider cannot read models or run a request
-
-- Confirm the CLI is available on `PATH` and the setup dialog reports
-  **CLI installed**.
-- Run the provider client directly and confirm it is authenticated and can
-  complete a request with its current local configuration.
-- Reopen the provider setup, select **Read Models**, and save the refreshed CLI
-  catalog.
-- If CairnMark shows **Client-configured default**, change the model in the
-  provider CLI configuration when a different model is required.
-- Turn off **Via CLI** and save an API-key configuration when direct API access
-  is preferred.
+| Problème | Cause et solution |
+| --- | --- |
+| Un fournisseur ne peut pas être activé | Vérifier que la configuration est enregistrée, ainsi que l'adresse, le port, le type de clé d'API, les autorisations du compte et la disponibilité du fournisseur. Relire le catalogue après avoir modifié les identifiants. Pour vLLM, le serveur doit avoir un modèle chargé. |
+| Un modèle est absent des pages de chat ou de benchmark | Le fournisseur doit être en ligne et activé, et l'interrupteur du modèle activé. La configuration doit être enregistrée après avoir modifié les interrupteurs de modèles. Pour un fournisseur mono-modèle en direct, la page doit être rechargée après que le serveur a changé de modèle. |
+| Une requête de catalogue hébergée échoue | Les erreurs du fournisseur sont résumées sans exposer de secrets. La clé doit appartenir au fournisseur sélectionné. Une clé Groq, par exemple, ne fonctionne pas comme une clé xAI Grok. Lorsque la clé est acceptée mais que l'accès au catalogue est refusé, la facturation et les autorisations d'utilisation dans le tableau de bord du fournisseur s'appliquent. |
+| Un fournisseur CLI ne peut pas lire les modèles ou exécuter une requête | Vérifier que le CLI figure dans le `PATH` et que la boîte de dialogue de configuration affiche **CLI installed**. Exécuter le client du fournisseur directement pour confirmer qu'il est authentifié et qu'il termine une requête avec sa configuration actuelle. Rouvrir la configuration du fournisseur, exécuter **Read Models** et enregistrer le catalogue CLI actualisé. **Client-configured default** se modifie dans la configuration du CLI du fournisseur. Désactiver **Via CLI** avec une configuration de clé d'API enregistrée rétablit l'accès direct à l'API. |

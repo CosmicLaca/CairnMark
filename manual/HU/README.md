@@ -58,6 +58,7 @@ A chat munkaterület bármely engedélyezett modellel működik. Elmentett rends
 - **Válaszok:** szintaxiskiemelt kód mentés gombokkal, HTML- és SVG-előnézet, dokumentumletöltő kártyák, beágyazott kép-, hang- és videóelőnézetek, valamint weboldal-link képernyőképek. A válaszok `.txt`, `.md`, `.rtf` és `.pdf` formátumban exportálhatók.
 - **Modelllista:** képességbélyegek (média, eszközök, érvelés) és relatív sebességértékelések, mindkettő szűrésként használható.
 - **Csatolmányok:** képek, dokumentumok, hang- és videó, FPS-vezérléssel és külön hangelemzéssel videónál. A dokumentumok helyben vagy egy távoli MinerU-példány által dolgozódnak fel. A chat csatolmány-akkordeon egy fül fájljait sorolja fel.
+- **Loop Document Processor**: Dokumentumok feldolgozása mappánként. Fájlonkénti kiválasztási lehetőséggel.
 - **Keresés:** automatikus vagy kézi `#tag`-ek a válaszokon, kulcsszavas keresés, és opcionális szemantikus keresés helyi vagy távoli embedding modellel.
 - **LoRA:** a llama.cpp-n keresztül konfigurált LoRA adapterek az alkalmazásban be- és kikapcsolhatók.
 - **Spekulatív dekódolás:** **MTP** (beépített MTP-vel együtt), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** és **n-gram**.

@@ -492,6 +492,14 @@ Eine eingeklappte Zeile **Chat attachments** erscheint über der Konversation, w
 
 Das Löschen oder Leeren eines Tabs entfernt nur die Vorschaokopien, die von keinem anderen Tab und keinem gespeicherten Chat verwendet werden. Dateien in `Generated-documents/` werden niemals mit einem Chat gelöscht. Der Ordner wird manuell verwaltet.
 
+### 5.4 Ordner-Stapelverarbeitung
+
+Über das Ordnersymbol neben **Dokument hochladen** wird ein Ordner für die Stapelverarbeitung ausgewählt. Vor der Auswahl wird dieselbe MinerU-Verfügbarkeitsprüfung durchgeführt wie beim Hochladen von Dokumenten. Ist MinerU offline, werden nur `.txt`-, `.md`- und `.json`-Dateien gezählt. Ist MinerU online, werden die unterstützten Dokumenttypen gezählt. Es werden nur Dateien im ausgewählten Ordner berücksichtigt; Unterordner werden ignoriert.
+
+Werden unterstützte Dateien gefunden, erscheint ein Ordnerfeld mit dem Ordnernamen und der Angabe `X Dateien / N ausgewählt`. Der Aufwärtspfeil öffnet die Liste der unterstützten Dateiformate. Dateien können einzeln ausgewählt oder abgewählt werden; wenn mehr als 3 Dateien aufgelistet sind, wählt der Schalter **Alle Dateien** alle aus bzw. hebt die Auswahl aller auf.
+
+Nach dem Klicken auf **Senden** werden die ausgewählten Dateien nacheinander mit derselben Eingabeaufforderung und denselben Einstellungen verarbeitet. Der Fortschritt wird oberhalb des Eingabefelds als `Verarbeitung: Dateiname Größe 1/N` angezeigt, mit **Abbrechen**, um den Stapelvorgang zu beenden. Textdateien werden als extrahierter Text gesendet. Kompatible Binärdateien werden vor der Anfrage über MinerU verarbeitet, sofern MinerU verfügbar ist – genau wie beim Hochladen einzelner Dokumente. Das Ordnerfeld wird nach Abschluss des Stapelvorgangs ausgeblendet.
+
 ---
 
 <a id="6-mcp-tools"></a>

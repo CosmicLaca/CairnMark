@@ -1,481 +1,491 @@
-# Benchmark workflow
+# Flux de travail de benchmark
 
 ---
 
-<a href="benchmarks.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="DE/benchmarks.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
-
-<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
+| <a href="../benchmarks.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/benchmarks.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="./benchmarks.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="34"></a> | <img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/benchmarks.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------------------------------------------------------------:|:---:|:---:|:-----------------------------------------------------------------------------------------------------------------:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+|                                                          <sub>ENG</sub>                                                           |                                                   <sub>DEU</sub>                                                    | <sub>GSW</sub> | <sub>DEU</sub> |                                                <ins>**FRA**</ins>                                                 | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
-CairnMark keeps benchmark question sets as plain JSON files that you own. This manual covers the whole process: creating a set, browsing and editing it, running it against models, scoring the recorded answers, and comparing the results.
+Les jeux de questions de benchmark sont stockés sous forme de fichiers JSON en texte brut appartenant à l'utilisateur. Le flux de travail couvre la création d'un jeu, la consultation et la modification de celui-ci, son exécution sur des modèles, l'attribution de scores aux réponses enregistrées et la comparaison des résultats.
 
-<img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark browser and preview">
+<img src="../benchmark/benchmark-chart.jpg" width="98%" alt="Navigateur de benchmark et aperçu">
 
 <hr>
 
-## Contents
+## Contenu
 
-1. [Overview](#1-overview)
-2. [Create a benchmark](#2-create-a-benchmark)
-3. [Browse and edit files](#3-browse-and-edit-files)
-4. [Run a benchmark](#4-run-a-benchmark)
-5. [Auto review (optional)](#5-auto-review-optional)
-6. [Evaluate a benchmark](#6-evaluate-a-benchmark)
-7. [Show results](#7-show-results)
-8. [File format](#8-file-format)
-9. [Current limits](#9-current-limits)
-10. [Troubleshooting](#10-troubleshooting)
+1. [Aperçu](#1-overview)
+2. [Créer un benchmark](#2-create-a-benchmark)
+3. [Parcourir et modifier des fichiers](#3-browse-and-edit-files)
+4. [Exécuter un benchmark](#4-run-a-benchmark)
+5. [Auto review (facultatif)](#5-auto-review-optional)
+6. [Évaluer un benchmark](#6-evaluate-a-benchmark)
+7. [Afficher les résultats](#7-show-results)
+8. [Format de fichier](#8-file-format)
+9. [Limites actuelles](#9-current-limits)
+10. [Dépannage](#10-troubleshooting)
 
-**Quick find**
+**Recherche rapide**
 
-| I want to | Go to |
+| Sujet | Section |
 | --- | --- |
-| Understand the terms and answer types | [1.3](#13-key-terms) |
-| Generate a question set | [2.1](#21-steps) |
-| Change an expected answer or an item setting | [3.3](#33-edit-an-item) |
-| Run a file against a model | [4.1](#41-steps) |
-| Let a model check an item | [5](#5-auto-review-optional) |
-| Score the recorded answers | [6.1](#61-steps) |
-| Know how an answer is scored | [6.2](#62-how-each-answer-is-scored) |
-| Understand a "needs review" mark | [6.3](#63-scores-and-review-marks) |
-| Compare models in charts or tables | [7](#7-show-results) |
-| Know what happens when I rerun something | [1.5](#15-reruns-and-locks) |
-| Fix a missing file | [10](#10-troubleshooting) |
+| Termes et types de réponse | [1.3](#13-key-terms) |
+| Génération d'un jeu de questions | [2.1](#21-steps) |
+| Modification d'une réponse attendue ou d'un réglage d'élément | [3.3](#33-edit-an-item) |
+| Exécution d'un fichier sur un modèle | [4.1](#41-steps) |
+| Vérification d'un élément par modèle | [5](#5-auto-review-optional) |
+| Attribution de scores aux réponses enregistrées | [6.1](#61-steps) |
+| Méthode de notation par réponse | [6.2](#62-how-each-answer-is-scored) |
+| Marquages « Needs review » | [6.3](#63-scores-and-review-marks) |
+| Comparaison de modèles dans des graphiques ou des tableaux | [7](#7-show-results) |
+| Effet des exécutions et évaluations répétées | [1.5](#15-reruns-and-locks) |
+| Fichiers manquants | [10](#10-troubleshooting) |
 
 ---
 
-## 1. Overview
+## 1. Aperçu
 
-### 1.1 The process at a glance
+### 1.1 Le processus en un coup d'œil
 
-| Step | Page | Result |
+| Étape | Page | Résultat |
 | --- | --- | --- |
-| 1. Create | **Create benchmark JSON** | A new `.json` file |
-| 2. Browse and edit | **Run benchmark** | Preview, file details, edited item settings |
-| 3. Run | **Run benchmark** | Model answers and response times saved in the file |
-| 4. Review (optional) | **Run benchmark**, item header | Proposed fixes for one item |
-| 5. Evaluate | **Evaluate benchmark** | Scores added to the recorded answers |
-| 6. Show | **Show benchmarks** | Charts, tables, and exports |
+| 1. Créer | **Create benchmark JSON** | Un nouveau fichier `.json` |
+| 2. Parcourir et modifier | **Run benchmark** | Aperçu, détails du fichier, réglages d'éléments modifiés |
+| 3. Exécuter | **Run benchmark** | Réponses du modèle et temps de réponse enregistrés dans le fichier |
+| 4. Review (facultatif) | **Run benchmark**, en-tête d'élément | Corrections proposées pour un élément |
+| 5. Évaluer | **Evaluate benchmark** | Scores ajoutés aux réponses enregistrées |
+| 6. Afficher | **Show benchmarks** | Graphiques, tableaux et exports |
 
-### 1.2 Before you start
+### 1.2 Prérequis
 
-- Set up a provider and enable at least one model on **Setup models**. You need one to create, run, review, and evaluate.
-- To score detailed `open` answers with key points, the local embedding model `Qwen3-Embedding-0.6B` must be available (see [6.2](#62-how-each-answer-is-scored)).
+- Un provider est configuré et au moins un modèle est activé dans **Setup models**. La création, l'exécution, le review et l'évaluation requièrent chacun un modèle activé.
+- L'attribution de scores aux réponses `open` détaillées à l'aide de key points nécessite le modèle d'embedding local `Qwen3-Embedding-0.6B` ([6.2](#62-how-each-answer-is-scored)).
 
-### 1.3 Key terms
+### 1.3 Termes clés
 
-| Term | Meaning |
+| Terme | Signification |
 | --- | --- |
-| **Item** | One question with its reference answer and settings, inside a topic. |
-| **Reference answer** | The validated correct answer (the `response` field). It is never sent to the model being benchmarked. |
-| **Accepted answers** | Other correct ways to write the same answer, such as `x = 10` for `10`. |
-| **Answer type** | `exact`: one correct value or name. `numeric`: a number that may be rounded within a tolerance. `open`: an explanation with many valid wordings. `code`: a source-code implementation whose syntax and behavior are checked. |
-| **Numeric tolerance** | The allowed deviation of a numeric answer, as a fraction (`0.01` means 1%). Empty means no tolerance. |
-| **Key points** | Short statements a good `open` answer should contain. They help measure how much of the expected content an answer covers. |
-| **Score** | A whole number from `0` to `100` added to a model answer by evaluation. |
-| **Needs review** | A score that is uncertain. It stays usable and is marked so you can look at it (see [6.3](#63-scores-and-review-marks)). |
+| **Item** | Une question avec sa réponse de référence et ses réglages, à l'intérieur d'un topic. |
+| **Référence answer** | La réponse correcte validée (le champ `response`). Elle n'est jamais envoyée au modèle soumis au benchmark. |
+| **Accepted answers** | Autres formulations correctes de la même réponse, par exemple `x = 10` pour `10`. |
+| **Answer type** | `exact` : une valeur ou un nom correct unique. `numeric` : un nombre pouvant être arrondi dans une tolérance. `open` : une explication admettant de nombreuses formulations valides. `code` : une implémentation en code source dont la syntaxe et le comportement sont vérifiés. |
+| **Numeric tolerance** | L'écart autorisé pour une réponse numérique, exprimé en fraction (`0.01` correspond à 1 %). Vide signifie aucune tolérance. |
+| **Key points** | Courtes affirmations devant figurer dans une bonne réponse `open`. Ils mesurent la part du contenu attendu couverte par une réponse. |
+| **Score** | Un entier de `0` à `100` ajouté à une réponse de modèle par l'évaluation. |
+| **Needs review** | Un score incertain. Il reste exploitable et porte un marquage pour un examen manuel ([6.3](#63-scores-and-review-marks)). |
 
-### 1.4 Where files are kept
+### 1.4 Emplacement des fichiers
 
-| Location | Content |
+| Emplacement | Contenu |
 | --- | --- |
-| `Benchmark-prompts/` | Your benchmark `.json` files. CairnMark looks only in this folder, not in subfolders. |
-| `Benchmark-prompts/logs/` | Optional logs of creation, runs, and evaluations. |
-| `System-prompts/` | Prompt templates you can review and edit in each step: `create_benchmark-SYSTEM.md` and `create_benchmark-USER.md`, `review_system.md` and `review_user.md`, `evaluate_benchmark-SYSTEM.md` and `evaluate_benchmark-USER.md`. |
+| `Benchmark-prompts/` | Fichiers `.json` de benchmark. Seul ce dossier est lu, pas ses sous-dossiers. |
+| `Benchmark-prompts/logs/` | Journaux facultatifs de création, d'exécutions et d'évaluations. |
+| `System-prompts/` | Modèles de prompt modifiables : `create_benchmark-SYSTEM.md` et `create_benchmark-USER.md`, `review_system.md` et `review_user.md`, `evaluate_benchmark-SYSTEM.md` et `evaluate_benchmark-USER.md`. |
 
-### 1.5 Reruns and locks
+### 1.5 Nouvelles exécutions et verrous
 
-| Action | What happens |
+| Action | Ce qui se passe |
 | --- | --- |
-| Run a file again | New answers are added. Earlier answers stay. |
-| Evaluate again | Only answers without a `score` are scored. Existing scores are kept, even an empty one. |
-| Abort an evaluation | Scores already written stay. A later evaluation continues with the remaining answers. |
-| Auto review an item | Not possible once any answer in that item has a score or the item has already passed review. |
-| Apply a review | Saves the review status, but keeps proposed field changes in the view only. Use the item's **Save** to write those changes. |
-| Evaluate the same file again | The previous evaluation log for that file is replaced, not appended. |
+| Exécuter à nouveau un fichier | De nouvelles réponses sont ajoutées. Les réponses précédentes sont conservées. |
+| Évaluer à nouveau | Seules les réponses sans `score` sont notées. Les scores existants sont conservés, y compris un score vide. |
+| Interrompre une évaluation | Les scores déjà écrits restent. Une évaluation ultérieure reprend avec les réponses restantes. |
+| Auto review d'un élément | Indisponible dès qu'une réponse de l'élément possède un score ou que l'élément a passé le review. |
+| Appliquer un review | Enregistre le statut de review. Les modifications de champ proposées ne restent dans l'affichage que jusqu'à ce que le bouton **Save** de l'élément les écrive. |
+| Évaluer à nouveau le même fichier | Le journal d'évaluation précédent de ce fichier est remplacé. |
 
 ---
 
-## 2. Create a benchmark
+## 2. Créer un benchmark
 
-<img src="./benchmark/create-benchmark.jpg" width="82%" alt="Create benchmark page">
+<img src="../benchmark/create-benchmark.jpg" width="82%" alt="Page Create benchmark">
 
-### 2.1 Steps
+### 2.1 Étapes
 
-1. Choose an existing category or create a new one.
-2. Select Easy, Normal, or Hard.
-3. Choose an enabled model.
-4. Select the allowed answer types, and whether detailed `open` answers may use key points.
-5. Add one or more topics and the number of question-answer pairs for each.
-6. Review the system and user prompts. Your edits are used for this creation.
-7. Adjust the **Benchmark setup** sidebar if needed ([2.2](#22-settings)).
-8. Generate the file.
+La page de création prend en entrée les éléments suivants, dans cet ordre :
 
-<img src="./benchmark/benchmark-setup01.jpg" width="82%" alt="Create benchmark page">
+1. Une catégorie existante ou une nouvelle.
+2. La difficulté : Easy, Normal ou Hard.
+3. Un modèle activé.
+4. Les types de réponse autorisés, et si les réponses `open` détaillées peuvent utiliser des key points.
+5. Un ou plusieurs topics, chacun avec le nombre de paires question-réponse.
+6. Les prompts système et utilisateur. Les modifications s'appliquent uniquement à la création en cours.
+7. La barre latérale **Benchmark setup** ([2.2](#22-settings)).
+8. La génération du fichier.
 
-Progress follows the topics while the model writes. **Abort** in the progress notice stops the creation. The new file is saved in `Benchmark-prompts/` together with its category, difficulty, generation prompt, and model.
+<img src="../benchmark/benchmark-setup01.jpg" width="82%" alt="Page Create benchmark">
 
-### 2.2 Settings
+La progression suit les topics pendant que le modèle écrit. **Abort** dans l'avis de progression arrête la création. Le nouveau fichier est enregistré dans `Benchmark-prompts/` avec sa catégorie, sa difficulté, son prompt de génération et son modèle.
 
-The right-hand **Benchmark setup** sidebar affects only benchmark creation, not Chat or Run benchmark.
+### 2.2 Réglages
 
-<img src="./benchmark/benchmark-setup02.jpg" width="40%" alt="Create benchmark page">
+La barre latérale **Benchmark setup** à droite s'applique uniquement à la création de benchmark, ni à Chat ni à Run benchmark.
 
-| Setting | Effect |
+<img src="../benchmark/benchmark-setup02.jpg" width="40%" alt="Page Create benchmark">
+
+| Réglage | Effet |
 | --- | --- |
-| **Desired answer type** | Any mix of `open`, `exact`, `numeric`, and `code`, with at least one selected. The chosen types are mixed evenly through the file. A reference that is source code is always saved as `code`, even if `code` was not selected. All four are on at the start of each visit. |
-| **Allow detailed, long answers** | Available with `open`. On: open items may include key points. Off: open items have no key points. Starts on. |
-| **Generation parameters** | Temperature, Top P, Top K, and Min P. A fresh random seed is used for every attempt. |
-| **More variants** | On: every attempt draws Temperature, Top P, Top K, and Min P at random from ranges ([below](#random-parameter-ranges)). Off: your entered values are used exactly. |
-| **Similarity cutoff** | From `0.1` to `1.0`, default `0.8`. A new item that is too similar to an earlier one in the same topic is retried. Lower values are stricter. If three attempts stay above the cutoff, the least similar candidate is kept and generation continues. |
-| **Set more parameters** | Opens the *Additional model parameters* dialog. **Set** adds its values to creation requests. **Unset** removes them. |
-| **Use LoRA** (llama.cpp) | Appears when the selected model has saved LoRA settings. On: uses the saved scales. Off: the adapters stay loaded at scale `0`. |
-| **Quick tool setting** | Chooses the tools the model may use while generating. Only tools enabled system-wide are listed. Select a service to choose its individual tools. Starts off. |
-| **Create log** | Writes every request attempt, response, and rejected candidate to `Benchmark-prompts/logs/`, grouped by main topic. An interrupted run still leaves its log. |
-| **Save setup** | Stores the generation parameters, More variants and its ranges, Similarity cutoff, and the Create log choice for your next visit. |
+| **Desired answer type** | Toute combinaison de `open`, `exact`, `numeric` et `code`, avec au moins une sélection. Les types choisis sont répartis uniformément dans le fichier. Une référence constituée de code source est toujours enregistrée en `code`. Les quatre sont activés au début de chaque visite. |
+| **Allow detailed, long answers** | Disponible avec `open`. Activé : les éléments ouverts peuvent inclure des key points. Désactivé : les éléments ouverts n'ont pas de key points. Activé par défaut. |
+| **Generation parameters** | Temperature, Top P, Top K et Min P. Chaque tentative utilise une graine aléatoire nouvelle. |
+| **More variants** | Activé : chaque tentative tire Temperature, Top P, Top K et Min P au hasard dans des plages ([ci-dessous](#random-parameter-ranges)). Désactivé : les valeurs saisies sont utilisées telles quelles. |
+| **Similarity cutoff** | De `0.1` à `1.0`, valeur par défaut `0.8`. Un nouvel élément trop similaire à un élément antérieur du même topic est regénéré. Des valeurs plus basses sont plus strictes. Si trois tentatives restent au-dessus du seuil, le candidat le moins similaire est conservé et la génération continue. |
+| **Set more parameters** | Ouvre la boîte de dialogue *Additional model parameters*. **Set** ajoute ses valeurs aux requêtes de création. **Unset** les retire. |
+| **Use LoRA** (llama.cpp) | Apparaît lorsque le modèle sélectionné possède des réglages LoRA enregistrés. Activé : les échelles enregistrées sont utilisées. Désactivé : les adaptateurs restent chargés à l'échelle `0`. |
+| **Quick tool setting** | Sélectionne les outils que le modèle peut utiliser pendant la génération. Seuls les outils activés au niveau système sont listés. Un service peut être sélectionné dans son ensemble ou outil par outil. Désactivé par défaut. |
+| **Create log** | Écrit chaque tentative de requête, chaque réponse et chaque candidat rejeté dans `Benchmark-prompts/logs/`, groupés par topic principal. Une création interrompue laisse son journal. |
+| **Save setup** | Conserve les paramètres de génération, More variants et ses plages, Similarity cutoff et le choix Create log pour la visite suivante. |
 
-The selected model, tools, and LoRA choice are remembered when you create a benchmark.
+Le modèle, les outils et le choix LoRA sélectionnés sont mémorisés lors de la création.
 
-#### Random parameter ranges
+#### Plages de paramètres aléatoires
 
-The setup wheel next to **More variants** opens the range editor.
+La roue dentée à côté de **More variants** ouvre l'éditeur de plages.
 
-<img src="./benchmark/benchmark-setup03.jpg" width="40%" alt="Create benchmark page">
+<img src="../benchmark/benchmark-setup03.jpg" width="40%" alt="Page Create benchmark">
 
-- Defaults: Temperature `0.55–1.30`, Top P `0.75–1.00`, Top K `20–90`, Min P `0.00–0.12`.
-- Limits: Temperature `0–2`, Top P and Min P `0–1`, Top K `0–200`. Each minimum must not exceed its maximum.
-- **Save** in the editor applies the ranges to the current page only. Use **Save setup** to keep them for the next visit. **Cancel** discards your edits.
+- Valeurs par défaut : Temperature `0.55–1.30`, Top P `0.75–1.00`, Top K `20–90`, Min P `0.00–0.12`.
+- Limites : Temperature `0–2`, Top P et Min P `0–1`, Top K `0–200`. Chaque minimum ne doit pas dépasser son maximum.
+- **Save** dans l'éditeur applique les plages uniquement à la page actuelle. **Save setup** les conserve pour la visite suivante. **Cancel** annule les modifications.
 
-### 2.3 How generation works
+### 2.3 Fonctionnement de la génération
 
-- Every item is an independent model request. Only the prompts are sent, with no conversation history.
-- Every generated item is checked before it is saved. It needs a question and a reference answer, list fields must contain text, numeric items must have a tolerance from `0.001` to `0.05`, and other items must have none. Invalid items are retried (up to four attempts) and replaced, so the number of pairs you asked for is kept.
-- Duplicate and empty accepted answers are removed. Code references are saved as plain source without Markdown fences, and numeric code tasks must contain a real input value.
-- Tools are used only when you selected them in **Quick tool setting** and the global tool policy allows them.
+- Chaque élément constitue une requête modèle indépendante. Seuls les prompts sont envoyés, sans historique de conversation.
+- Chaque élément généré est vérifié avant l'enregistrement. Il requiert une question et une réponse de référence. Les champs de type liste doivent contenir du texte. Les éléments numériques requièrent une tolérance de `0.001` à `0.05`, les autres aucune. Les éléments invalides sont regénérés (jusqu'à quatre tentatives) puis remplacés, afin de respecter le nombre de paires demandé.
+- Les accepted answers en double et vides sont supprimées. Les références de code sont enregistrées en code brut sans balises Markdown. Les tâches de code numériques doivent contenir une véritable valeur d'entrée.
+- Les outils ne sont utilisés que s'ils sont sélectionnés dans **Quick tool setting** et autorisés par la politique globale d'outils.
 
 ---
 
-## 3. Browse and edit files
+## 3. Parcourir et modifier des fichiers
 
-<img src="./benchmark/view-benchmark.jpg" width="82%" alt="Benchmark browser and preview">
+<img src="../benchmark/view-benchmark.jpg" width="82%" alt="Navigateur de benchmark et aperçu">
 
-### 3.1 Browse and preview
+### 3.1 Parcourir et prévisualiser
 
-The **Run benchmark** page lists the `.json` files in `Benchmark-prompts/`. Its category and difficulty filters come from each file's saved details.
+La page **Run benchmark** liste les fichiers `.json` présents dans `Benchmark-prompts/`. Ses filtres de catégorie et de difficulté utilisent les détails enregistrés dans chaque fichier.
 
-- A file card shows which provider and model created the file (`provider::model`).
-- The hover tooltip shows category, difficulty, notes (when available), each main topic with its item count, and the total item count.
-- **View benchmark** opens a preview of topics, questions, reference answers, and recorded answers. It does not run a model.
+- Une carte de fichier affiche le provider et le modèle ayant créé le fichier (`provider::model`).
+- L'infobulle au survol affiche la catégorie, la difficulté, les notes (lorsqu'elles existent), chaque topic principal avec son nombre d'éléments, et le nombre total d'éléments.
+- **View benchmark** ouvre un aperçu des topics, des questions, des réponses de référence et des réponses enregistrées. Aucun modèle n'est exécuté.
 
-### 3.2 Edit file details
+### 3.2 Modifier les détails d'un fichier
 
-Select a file to edit its category, difficulty, notes, generation prompt, and model name. Category names are not case-sensitive. A category you create before any file uses it is kept.
+La sélection d'un fichier permet de modifier sa catégorie, sa difficulté, ses notes, son prompt de génération et son nom de modèle. Les noms de catégorie ne sont pas sensibles à la casse. Une catégorie créée avant qu'aucun fichier ne l'utilise est conservée.
 
-### 3.3 Edit an item
+### 3.3 Modifier un élément
 
-In the preview, each item shows editable fields below its question and reference answer. Only values can be edited. The question itself stays unchanged.
+Dans l'aperçu, chaque élément affiche des champs modifiables sous sa question et sa réponse de référence. Seules les valeurs sont modifiables. La question reste inchangée.
 
-| Field | Editor |
+| Champ | Éditeur |
 | --- | --- |
-| `answer_type` | Choose `open`, `exact`, `numeric`, or `code` |
-| `numeric_tolerance` | A number, or empty |
-| `accepted_answers` | List of rows (add and remove rows) |
-| `key_points` | List of rows (add and remove rows) |
+| `answer_type` | Sélection entre `open`, `exact`, `numeric` et `code` |
+| `numeric_tolerance` | Un nombre, ou vide |
+| `accepted_answers` | Liste de lignes (ajout et suppression de lignes) |
+| `key_points` | Liste de lignes (ajout et suppression de lignes) |
 
-- **Save** writes the current item's changes to the file.
-- **Reset** restores the values the item had when it was loaded.
-- Unsaved edits are lost when the preview is closed or reloaded.
-- The reference answer's text editor has its own immediate save.
+- **Save** écrit les modifications de l'élément actuel dans le fichier.
+- **Reset** restaure les valeurs que l'élément avait lors du chargement.
+- Les modifications non enregistrées sont perdues lorsque l'aperçu se ferme ou se recharge.
+- L'éditeur de texte de la réponse de référence enregistre immédiatement.
 
 ---
 
-## 4. Run a benchmark
+## 4. Exécuter un benchmark
 
-<img src="./benchmark/run-benchmark.jpg" width="82%" alt="Run benchmark page">
+<img src="../benchmark/run-benchmark.jpg" width="82%" alt="Page Run benchmark">
 
-### 4.1 Steps
+### 4.1 Étapes
 
-1. Select a file and click **Create benchmark**. Despite its label, this button opens the run setup for the file, not the creation page.
-2. Choose an enabled model in the left **Create benchmark setup** panel.
-3. Review the system prompt.
-4. Adjust the right-hand **Benchmark setup** sidebar.
-5. Optionally turn on logging.
-6. Click **Run benchmark**.
+L'exécution suit cet ordre :
 
-The progress notice above the setup shows the item being processed. **Abort** stops the run.
+1. Un fichier est sélectionné et **Create benchmark** est cliqué. Malgré son libellé, le bouton ouvre la configuration d'exécution du fichier.
+2. Un modèle est choisi dans le panneau **Create benchmark setup** à gauche. Seuls les modèles activés sont listés.
+3. Le prompt système est examiné.
+4. La barre latérale **Benchmark setup** à droite est ajustée.
+5. La journalisation est facultative.
+6. **Run benchmark** lance l'exécution.
 
-The page has two setup areas: **Create benchmark setup** (left) holds the model and prompt, and **Benchmark setup** (right) holds the run-only generation parameters and options.
+L'avis de progression au-dessus de la configuration affiche l'élément en cours. **Abort** arrête l'exécution.
 
-### 4.2 Run settings
+**Create benchmark setup** (à gauche) contient le modèle et le prompt. **Benchmark setup** (à droite) contient les paramètres de génération et les options qui s'appliquent uniquement aux exécutions.
 
-- The sidebar has Temperature, Top P, Top K, Seed, and Min P, with a switch to randomize the seed.
-- **Save setup** stores these values and the **Create log** choice for your next visit. They are separate from the Chat and Create benchmark settings.
-- **Set more parameters** is for models that need extra supported parameters. **Set** adds the dialog values to run requests. **Unset** removes them.
-- With **Create log** on, logs are written to `Benchmark-prompts/logs/`.
+### 4.2 Réglages d'exécution
 
-### 4.3 What is sent and saved
+- La barre latérale comporte Temperature, Top P, Top K, Seed et Min P, avec un interrupteur pour randomiser la graine.
+- **Save setup** conserve ces valeurs et le choix **Create log** pour la visite suivante. Elles sont distinctes des réglages de Chat et de Create benchmark.
+- **Set more parameters** fournit des paramètres supplémentaires pris en charge pour les modèles qui en ont besoin. **Set** ajoute les valeurs de la boîte de dialogue aux requêtes d'exécution. **Unset** les retire.
+- **Use LoRA** (llama.cpp) apparaît lorsque le modèle sélectionné possède des réglages LoRA enregistrés. Activé : les échelles d'adaptateur enregistrées sont utilisées pour l'exécution. Désactivé : les adaptateurs restent inactifs. Le réglage est enregistré avec la configuration de la page.
+- **Quick tool setting** sélectionne les outils MCP activés globalement que le modèle peut utiliser pendant l'exécution. Un service entier ou des outils individuels peuvent être sélectionnés. La sélection est enregistrée avec la configuration de la page.
+- **Create log**, activé, écrit les journaux dans `Benchmark-prompts/logs/`.
 
-- Each request sends only the item's question to the model. The reference answer and all other fields stay local.
-- The model's answer, its name, and the response time are added to the item's answers. A later run adds more answers and never overwrites earlier ones.
-- All other content of the file is preserved.
+### 4.3 Ce qui est envoyé et enregistré
+
+- Chaque requête n'envoie que la question de l'élément. La réponse de référence et tous les autres champs restent locaux.
+- La réponse du modèle, son nom et le temps de réponse sont ajoutés aux réponses de l'élément. Une exécution ultérieure ajoute d'autres réponses et n'écrase jamais les précédentes.
+- Tout le reste du contenu du fichier est conservé.
 
 ---
 
-## 5. Auto review (optional)
+## 5. Auto review (facultatif)
 
-<img src="./benchmark/auto-review.jpg" width="82%" alt="Run benchmark page">
+<img src="../benchmark/auto-review.jpg" width="82%" alt="Page Run benchmark">
 
-Auto review checks benchmark questions and reference data before evaluation. Open **View benchmark**, expand a topic, then use either:
+Auto review vérifie les questions de benchmark et les données de référence avant l'évaluation. Il est disponible dans **View benchmark**, à l'intérieur d'un topic développé :
 
-- **Auto review** in an item's header to check one question-answer pair; or
-- **Auto review topic** in the topic header to check every eligible item in that topic.
+- **Auto review** dans l'en-tête d'un élément vérifie une paire question-réponse.
+- **Auto review topic** dans l'en-tête du topic vérifie chaque élément admissible du topic.
 
-Items that already contain a model-answer `score` are locked. Items that have passed review are also skipped, so a later topic review checks only unreviewed items and items where changes are still recommended.
+Les éléments dont une réponse de modèle possède un `score` sont verrouillés. Les éléments ayant passé le review sont ignorés. Un review de topic ultérieur ne vérifie donc que les éléments non vérifiés et les éléments présentant une modification recommandée en attente.
 
-### 5.1 Settings
+### 5.1 Réglages
 
-The wheel button opens **Auto review settings**.
+Le bouton en forme de roue dentée ouvre **Auto review settings**.
 
-<img src="./benchmark/auto-review-set.jpg" width="50%" alt="Run benchmark page">
+<img src="../benchmark/auto-review-set.jpg" width="50%" alt="Page Run benchmark">
 
-| Setting | Effect |
+| Réglage | Effet |
 | --- | --- |
-| **Review model** | The model that performs the review. |
-| **Auto review system prompt** | Editable. **Reset to default** restores the original prompt. |
-| **Auto review user prompt** | A preview you can edit before a run. It is filled with the item (question, other fields, category, topic, difficulty) and is not saved. |
-| **Set review generation parameters** | Parameters used for reviews only. |
-| **Use LoRA** | Appears only when the review model has saved LoRA settings (see [chat.md, section 1.4](chat.md#14-lora-adapters-llamacpp)). Off by default. The icon tooltip lists the saved names and scales. LoRA is used only if the running llama.cpp model supports it. |
+| **Review model** | Le modèle qui effectue le review. |
+| **Auto review system prompt** | Modifiable. **Reset to default** restaure le prompt d'origine. |
+| **Auto review user prompt** | Un aperçu modifiable, rempli avec l'élément (question, autres champs, catégorie, topic, difficulté). Il n'est pas enregistré. |
+| **Set review generation parameters** | Paramètres destinés uniquement aux reviews. |
+| **Use LoRA** | Apparaît uniquement lorsque le modèle de review possède des réglages LoRA enregistrés (voir [chat.md, section 1.4](chat.md#14-lora-adapters-llamacpp)). Désactivé par défaut. L'infobulle de l'icône liste les noms et échelles enregistrés. LoRA ne s'applique que si le modèle llama.cpp en cours d'exécution le prend en charge. |
 
-**Save settings** keeps the review model, the system prompt, the parameters, and the LoRA choice. Item review and topic review share these settings; the wheel in either header opens the same setup.
+**Save settings** conserve le modèle de review, le prompt système, les paramètres et le choix LoRA. Le review d'élément et le review de topic partagent ces réglages. La roue dentée de l'un ou l'autre en-tête ouvre la même configuration.
 
-### 5.2 The review result
+### 5.2 Le résultat du review
 
-Running Auto review opens **Check the review**.
+Auto review ouvre **Check the review**.
 
-1. While the model responds, **Abort** stops the review.
-2. A finished review shows a short explanation and the proposed change as a diff with line numbers.
-3. The request icon shows the request that was sent. It is not saved.
-4. **Edit**, **Save**, and **Cancel** change the proposal inside the dialog only.
-5. **Apply** updates the item in the view, including the reference answer. It does not write the file.
-6. **Cancel** closes the dialog without changes.
+1. **Abort** arrête le review pendant que le modèle répond.
+2. Un review terminé affiche une brève explication et la modification proposée sous forme de diff avec numéros de ligne.
+3. L'icône de requête affiche la requête qui a été envoyée. Elle n'est pas enregistrée.
+4. **Edit**, **Save** et **Cancel** modifient la proposition uniquement à l'intérieur de la boîte de dialogue.
+5. **Apply** met à jour l'élément dans l'affichage, y compris la réponse de référence. Elle n'écrit pas le fichier.
+6. **Cancel** ferme la boîte de dialogue sans modifications.
 
-**Saving takes two steps.** After **Apply**, use the item's **Save** button to write the changes to the file ([3.3](#33-edit-an-item)).
+L'enregistrement se fait en deux étapes. Après **Apply**, le bouton **Save** de l'élément écrit les modifications dans le fichier ([3.3](#33-edit-an-item)).
 
-- **Save** writes the displayed proposal and marks the item as passed.
-- **Reset** discards the displayed proposal and restores the values last read from the file. It does not clear the review recommendation.
-- Closing or reloading the preview discards any proposal that was applied but not saved.
+- **Save** écrit la proposition affichée et marque l'élément comme ayant passé le review.
+- **Reset** annule la proposition affichée et restaure les valeurs lues en dernier dans le fichier. La recommandation du review est conservée.
+- Fermer ou recharger l'aperçu annule une proposition qui a été appliquée mais non enregistrée.
 
-If the review fails, the error is shown and **Apply** is disabled. The debug (eye) button shows the raw response.
+Un review en échec affiche l'erreur et désactive **Apply**. Le bouton de débogage (œil) affiche la réponse brute.
 
-### 5.3 Review a complete topic
+### 5.3 Vérifier un topic complet
 
-1. Open the topic accordion and use its settings wheel if you need to change the shared review setup.
-2. Click **Auto review topic**.
-3. Watch each result in the existing review dialog. CairnMark applies the proposal to that item's visible fields and pauses briefly before continuing.
-4. A completed topic closes the dialog automatically. Review the red items in the page and use their individual **Save** or **Reset** buttons.
+1. L'accordéon du topic s'ouvre, et sa roue dentée modifie, si nécessaire, la configuration de review partagée.
+2. **Auto review topic** lance le review.
+3. Chaque résultat apparaît dans la boîte de dialogue de review existante. La proposition est appliquée aux champs visibles de cet élément, suivie d'une brève pause avant l'élément suivant.
+4. Un topic terminé ferme automatiquement la boîte de dialogue. Les éléments rouges restent sur la page pour un **Save** ou un **Reset** individuel.
 
-During the run, the page and sidebar are locked to prevent navigation from interrupting the sequence. **Abort** stops the remaining items and leaves the dialog open so you can inspect the last result.
+Pendant l'exécution, la page et la barre latérale sont verrouillées. **Abort** arrête les éléments restants et laisse la boîte de dialogue ouverte pour examiner le dernier résultat.
 
-Topic review never saves proposed reference fields automatically. It records only the review status in the JSON; every proposed content change remains an unsaved front-end edit until you press that item's **Save**.
+Le review de topic n'enregistre jamais les champs de référence proposés. Il consigne uniquement le statut de review dans le JSON. Toute modification de contenu proposée reste une modification non enregistrée jusqu'au **Save** de l'élément.
 
-### 5.4 Status lights
+### 5.4 Voyants d'état
 
-| Light | Meaning | What to do |
+| Voyant | Signification | Action requise |
 | --- | --- | --- |
-| Grey | The item has no review status yet. | Run an item or topic review. |
-| Red | The reviewer recommends a change. | Inspect the visible proposal, then **Save** or **Reset** the item. |
-| Green | The review passed, or you saved the recommended correction. | No further review is required. |
+| Gris | L'élément n'a aucun statut de review. | Review de l'élément ou du topic. |
+| Rouge | Le relecteur recommande une modification. | Examiner la proposition visible, puis **Save** ou **Reset** l'élément. |
+| Vert | Le review a réussi, ou la correction recommandée a été enregistrée. | Aucune. |
 
 ---
 
-## 6. Evaluate a benchmark
+## 6. Évaluer un benchmark
 
-The **Evaluate benchmark** page adds scores to the recorded answers.
+La page **Evaluate benchmark** ajoute des scores aux réponses enregistrées.
 
-<img src="./benchmark/evaluate.jpg" width="96%" alt="Run benchmark page">
+<img src="../benchmark/evaluate.jpg" width="96%" alt="Page Run benchmark">
 
-### 6.1 Steps
+### 6.1 Étapes
 
-1. Select a file. The tooltip lists its category, difficulty, notes, and item counts.
-2. Click **Evaluate benchmark** to open the setup.
-3. Choose the language model used for language-model comparisons.
-4. Choose a local embedding model if the file has short prose `open` items with key points. The model must have a built-in calibration; the initial calibrated model is `Qwen3-Embedding-0.6B`.
-5. Review the system and user prompts under **Prompt customization**. Your edits are used for the evaluation requests.
-6. Adjust the right-hand **Evaluation setup** (generation parameters and **Create log**) and save it if you want to keep it.
-7. Start the evaluation.
+L'évaluation suit cet ordre :
 
-Evaluation settings are separate from the Chat, Create benchmark, and Run benchmark settings. The progress notice shows the current topic, item, and answer, and offers **Abort**.
+1. Un fichier est sélectionné. L'infobulle liste sa catégorie, sa difficulté, ses notes et son nombre d'éléments.
+2. **Evaluate benchmark** ouvre la configuration.
+3. Un modèle de langage est choisi pour les comparaisons par modèle de langage.
+4. Un modèle d'embedding local est choisi lorsque le fichier contient des éléments `open` en prose courte avec key points. Le modèle requiert une calibration intégrée. Le modèle calibré initial est `Qwen3-Embedding-0.6B`.
+5. Les prompts système et utilisateur sont examinés sous **Prompt customization**. Les modifications s'appliquent aux requêtes d'évaluation.
+6. **Evaluation setup** à droite (paramètres de génération et **Create log**) est ajusté et enregistré de manière facultative.
+7. L'évaluation démarre.
 
-### 6.2 How each answer is scored
+Les réglages d'évaluation sont distincts des réglages de Chat, de Create benchmark et de Run benchmark. L'avis de progression affiche le topic, l'élément et la réponse en cours, et propose **Abort**.
 
-Each answer is scored by one method, chosen from the item's type, its key points and tolerance, its content, and the answer's length. Answers in the same item can therefore use different methods.
+La configuration du modèle d'évaluation comprend les mêmes commandes **Use LoRA** et **Quick tool setting** que Create benchmark : les échelles d'adaptateur LoRA enregistrées (llama.cpp, lorsqu'elles sont disponibles) et une sélection d'outils MCP activés globalement. Ces choix sont enregistrés avec Evaluation setup et s'appliquent uniquement à cette page.
 
-| Item | Scoring method |
+### 6.2 Comment chaque réponse est notée
+
+Chaque réponse est notée selon une seule méthode. La méthode dépend du type d'élément, de ses key points et de sa tolérance, de son contenu et de la longueur de la réponse. Les réponses d'un même élément peuvent utiliser des méthodes différentes.
+
+| Élément | Méthode de notation |
 | --- | --- |
-| `exact`, no tolerance | **Text comparison:** normalized and structured matching, matching of short answers within a longer text, and text similarity |
-| `exact` with a tolerance, or `numeric` | **Number scoring** with units and tolerance (an empty `numeric` tolerance counts as zero) |
-| `open`, short structured result | **Ordered comparison:** each required output gets proportional credit, for example `50` for one of two outputs |
-| `open`, short prose with key points | **Embedding comparison:** the local model measures how well the key points and acceptable references are covered |
-| `open`, long prose | **Language-model comparison:** the model judges meaning against all reference sources |
-| `open`, code task | **Language-model code evaluation:** syntax and requested behavior |
-| `code`, Python | **Syntax check, then language model:** invalid Python scores `0`; valid code is then judged for the requested behavior |
-| `code`, other languages | **Language-model code evaluation** without the syntax check |
-| Any other combination | Left unscored |
+| `exact`, sans tolérance | **Comparaison de texte :** correspondance normalisée et structurée, détection de réponses courtes au sein d'un texte plus long, et similarité de texte |
+| `exact` avec une tolérance, ou `numeric` | **Notation numérique** avec unités et tolérance (une tolérance `numeric` vide compte comme nulle) |
+| `open`, résultat structuré court | **Comparaison ordonnée :** chaque sortie requise reçoit un crédit proportionnel, par exemple `50` pour une des deux sorties |
+| `open`, prose courte avec key points | **Comparaison par embedding :** le modèle local mesure dans quelle mesure les key points et les références acceptables sont couverts |
+| `open`, prose longue | **Comparaison par modèle de langage :** le modèle juge le sens par rapport à toutes les sources de référence |
+| `open`, tâche de code | **Évaluation de code par modèle de langage :** syntaxe et comportement demandé |
+| `code`, Python | **Vérification de syntaxe, puis modèle de langage :** un Python invalide obtient `0`. Le code valide est ensuite jugé sur le comportement demandé |
+| `code`, autres langages | **Évaluation de code par modèle de langage** sans la vérification de syntaxe |
+| Toute autre combinaison | Laissée sans score |
 
-- A division sign inside a formula stays part of the formula.
-- Text similarity helps with wording and formula variants but never decides numeric correctness: a numerically wrong answer can look very similar as text.
-- Valid Python syntax alone never proves the code works, so a syntax check by itself cannot give `100`.
-- Code in Markdown fences is read from inside the fences. Mistyped `exact` items whose request and reference clearly require Python code get the same syntax check. Other items are never treated as code just because they could be parsed.
+- Un signe de division à l'intérieur d'une formule fait partie de la formule.
+- La similarité de texte aide pour les variantes de formulation et de formule. Elle ne décide pas de la justesse numérique, car une réponse numériquement erronée peut ressembler à un texte correct.
+- Une syntaxe Python valide ne prouve pas que le code fonctionne ; une vérification de syntaxe seule ne peut donc pas attribuer `100`.
+- Le code placé dans des balises Markdown est lu à l'intérieur des balises. Un élément `exact` dont la demande et la référence exigent clairement du code Python reçoit la même vérification de syntaxe. Aucun autre élément n'est traité comme du code.
 
-**Embedding comparison in detail**
+**Comparaison par embedding en détail**
 
-- The model runs on your computer. Nothing is downloaded or run remotely during evaluation.
-- Each key point and each acceptable reference is compared with the answer. The category and question are shared context on both sides.
-- Key-point coverage, similarity to the best acceptable reference, and word overlap are combined. If numbers, acronyms, or names from the key points are missing, the score is capped.
-- A direct negation reversal between overlapping claims scores `0`. Unrelated uses of a negation word do not invalidate the answer.
-- If no key point has real support, the score is `0` when no words overlap and at most `40` (needs review) otherwise. Weak or conflicting coverage keeps its score and is marked needs review.
-- Each supported model has its own built-in calibration. Unknown models are rejected.
-- If the model cannot load or run, CairnMark falls back to word overlap only. Scores from `25` to `75` then need review.
+- Le modèle s'exécute sur l'ordinateur local. L'évaluation ne télécharge rien et n'exécute rien à distance.
+- Chaque key point et chaque référence acceptable est comparé à la réponse. La catégorie et la question servent de contexte commun des deux côtés.
+- La couverture des key points, la similarité avec la meilleure référence acceptable et le chevauchement de mots sont combinés. Des nombres, acronymes ou noms manquants par rapport aux key points plafonnent le score.
+- Une inversion par négation directe entre des affirmations qui se recouvrent obtient `0`. Les emplois non liés d'un mot de négation n'invalident pas la réponse.
+- Sans support réel d'aucun key point, le score est `0` lorsqu'aucun mot ne se recoupe, et au plus `40` (needs review) dans le cas contraire. Une couverture faible ou contradictoire conserve son score et est marquée needs review.
+- Chaque modèle pris en charge possède sa propre calibration intégrée. Les modèles inconnus sont rejetés.
+- Si le modèle ne peut pas être chargé ou exécuté, la notation se limite au chevauchement de mots. Les scores de `25` à `75` nécessitent alors un review.
 
-### 6.3 Scores and review marks
+### 6.3 Scores et marquages de review
 
 **Scores**
 
-- Scores are whole numbers from `0` to `100`. An exact match normally gives `100`, a clear mismatch `0`, and text similarity can give an in-between value.
-- Code: fully working code gives `100`, unusable code or a central defect `0`, and partially working code may get an in-between score. Style and unrequested extras do not lower a working solution.
-- Answers that differ only by surrounding whitespace, repeated whitespace, line endings, or capitalization (in prose) get the same score within an item.
-- A long explanation that contains the short exact answer keeps its match score but is marked needs review, because the extra claims cannot be verified automatically.
-- If every answer in an item scored `0` from the automatic checks, the language model re-checks the whole item, and positive results replace the zeros.
-- The reference answer, all accepted answers, and the key points are used together. Reference answers and accepted answers are valid alternatives. Key points describe what a good answer should contain.
+- Les scores sont des entiers de `0` à `100`. Une correspondance exacte donne normalement `100`, une divergence nette `0`, et la similarité de texte peut donner une valeur intermédiaire.
+- Code : un code entièrement fonctionnel donne `100`, un code inutilisable ou un défaut central donne `0`, et un code partiellement fonctionnel peut recevoir un score intermédiaire. Le style et les éléments supplémentaires non demandés ne pénalisent pas une solution fonctionnelle.
+- Les réponses qui ne diffèrent que par les espaces environnants, des espaces répétés, les fins de ligne ou la casse (en prose) reçoivent le même score au sein d'un élément.
+- Une longue explication contenant la réponse exacte courte conserve son score de correspondance et est marquée needs review, car les affirmations supplémentaires ne peuvent pas être vérifiées automatiquement.
+- Si toutes les réponses d'un élément obtiennent `0` lors des vérifications automatiques, le modèle de langage revérifie l'ensemble de l'élément. Les résultats positifs remplacent les zéros.
+- La réponse de référence, les accepted answers et les key points sont utilisés ensemble. Les réponses de référence et les accepted answers sont des variantes valides. Les key points décrivent le contenu d'une bonne réponse.
 
 **Needs review**
 
-A needs-review answer **keeps its numeric score**. It is marked so you can look at it, and you can filter it in the results ([7](#7-show-results)). Reasons you may see:
+Une réponse needs review conserve son score numérique. Le marquage permet un examen manuel et un filtrage dans les résultats ([7](#7-show-results)). Raisons possibles :
 
-| Review reason | Meaning |
+| Raison de review | Signification |
 | --- | --- |
-| `reference_conflict` | The reference answer, accepted answers, or key points seem to contradict each other or the facts. The answer is still scored, and a broken reference alone cannot turn a correct answer into a zero. |
-| `invalid_evidence_quote` | A quote the language model gave to support its score could not be found in the answer. The score is kept. |
-| `expanded_exact_answer` | A long explanation contains the short exact answer. |
-| `unmatched_key_point_coverage` | Embedding scoring found weak or unclear key-point coverage. |
-| `semantic_lexical_disagreement` | In embedding scoring, meaning similarity and word overlap point in different directions. |
+| `reference_conflict` | La réponse de référence, les accepted answers ou les key points semblent se contredire, ou contredire les faits. La réponse est tout de même notée. Une référence défectueuse à elle seule ne peut pas transformer une réponse correcte en zéro. |
+| `invalid_evidence_quote` | Une citation fournie par le modèle de langage pour appuyer son score n'a pas été trouvée dans la réponse. Le score est conservé. |
+| `expanded_exact_answer` | Une longue explication contient la réponse exacte courte. |
+| `unmatched_key_point_coverage` | La notation par embedding a relevé une couverture des key points faible ou peu claire. |
+| `semantic_lexical_disagreement` | Dans la notation par embedding, la similarité de sens et le chevauchement de mots indiquent des directions différentes. |
 
-**What is sent**
+**Ce qui est envoyé**
 
-- A language-model request contains one item and one answer. Items are never combined.
-- Each item with key points also gets one separate reference check, without any model answers.
-- The reference data is used only for comparison and is never sent to the model being benchmarked. If you choose a remote language model, the reference data and the answer are sent to that service.
-- The prompts shown in the setup are the ones used, so your saved edits are part of the evaluation configuration.
+- Une requête au modèle de langage contient un élément et une réponse. Les éléments ne sont jamais combinés.
+- Chaque élément avec key points reçoit également une vérification de référence distincte, sans réponses de modèle.
+- Les données de référence ne servent qu'à la comparaison et ne sont jamais envoyées au modèle soumis au benchmark. Lorsqu'un modèle de langage distant est utilisé pour l'évaluation, les données de référence et la réponse sont envoyées à ce service.
+- Les prompts affichés dans la configuration sont ceux qui sont utilisés. Les modifications enregistrées font partie de la configuration d'évaluation.
 
-**What is saved**
+**Ce qui est enregistré**
 
-- `score`, `evaluation_status`, and `scoring_method` are added to each answer in the file. Review answers also get `review_reason`.
-- Extra details (method version, evaluator identity, confidence, checks) are kept in the evaluation log. Evaluating a file again replaces its previous log.
-- Temporary model failures are retried automatically, up to three times.
+- `score`, `evaluation_status` et `scoring_method` sont ajoutés à chaque réponse dans le fichier. Les réponses de review reçoivent également `review_reason`.
+- Les détails supplémentaires (version de la méthode, identité de l'évaluateur, confiance, vérifications) sont conservés dans le journal d'évaluation. Évaluer à nouveau un fichier remplace son journal précédent.
+- Les échecs temporaires du modèle sont relancés automatiquement, jusqu'à trois fois.
 
-**Repeat protection**
+**Protection contre les doublons**
 
-An answer that already has a `score` is skipped, even if the score is empty. This prevents double scoring. To score such an answer again, correct the file by hand and remove its score first.
+Une réponse possédant un `score` est ignorée, y compris un score vide. Cela empêche une double notation. Noter à nouveau une telle réponse exige de retirer son score du fichier manuellement.
 
 ---
 
-## 7. Show results
+## 7. Afficher les résultats
 
-<img src="./benchmark/benchmark-chart01.jpg" width="96%" alt="Run benchmark page">
+<img src="../benchmark/benchmark-chart01.jpg" width="96%" alt="Page Run benchmark">
 
-**Show benchmarks** lists the files that contain evaluated answers. Select a file to compare models by score and response time.
+**Show benchmarks** liste les fichiers contenant des réponses évaluées. Un fichier sélectionné est comparé par modèle sur le score et le temps de réponse.
 
-### 7.1 Controls
+### 7.1 Commandes
 
-<img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Run benchmark page">
+<img src="../benchmark/benchmark-chart-header.jpg" width="96%" alt="Page Run benchmark">
 
-| Control | What it does |
+| Commande | Fonction |
 | --- | --- |
-| **Chart type** | Column, horizontal bar, line, scatter, bubble, radar, doughnut, mixed, stacked, standard table, or Fancy table. |
-| **Table** | A compact model summary using the same active scope, metrics, aggregation, and filters as the charts. |
-| **Fancy table** | A task-by-model comparison matrix. Cells use score colors and include the score, an answer preview, response time or speed, evaluation status, and scoring method. Average or median results appear above and below the task rows. |
-| **Results scope** | Category summary, one or more topics, or both. Summary values stay visually distinct from topic values. |
-| **Answer types** | Include only `exact`, `numeric`, `open`, or `code` items. Types missing from the file are greyed out. |
-| **Method** | Filter by the recorded scoring method. Model-based methods use compact labels such as **LLM**, **Embedding**, and **AST + LLM** (the Python syntax check plus the language model). Hover to see the model name. Only methods present in the file are shown. |
-| **Evaluation status** | Show answers with one or more evaluation states, such as **Scored** or **Needs review**. Only statuses present in the selected file are shown. |
-| **Score banding** | Snaps displayed percentages to bands: **None** (exact values), **Tens**, **15-point** (0, 15, 30, 45, 60, 75, 90, 100), **Fifths**, **Quarters**, **Thirds**, or **Halves**. One mode is active. Banding changes only what is displayed. It never changes scores in the file. |
-| **Quality / Speed** | Quality shows scores. Speed converts response time to a relative percentage, where the fastest displayed result is `100%`. Show either or both. |
-| **Average / Median** | Choose the aggregation. The table uses the same scope, metrics, and aggregation as the charts. |
-
+| **Chart type** | Colonnes, barres horizontales, courbes, nuage de points, bulles, radar, anneau, mixte, empilé, tableau standard ou Fancy table. |
+| **Table** | Un résumé compact par modèle, avec le même périmètre actif, les mêmes métriques, la même agrégation et les mêmes filtres que les graphiques. |
+| **Fancy table** | Une matrice de comparaison tâche par modèle. Les cellules utilisent les couleurs de score et affichent le score, un aperçu de la réponse, le temps de réponse ou la vitesse, le statut d'évaluation et la méthode de notation. Les résultats en moyenne ou en médiane apparaissent au-dessus et au-dessous des lignes de tâches. |
+| **Results scope** | Résumé par catégorie, un ou plusieurs topics, ou les deux. Les valeurs de résumé restent visuellement distinctes des valeurs de topic. |
+| **Answer types** | N'inclut que les éléments `exact`, `numeric`, `open` ou `code`. Les types absents du fichier sont grisés. |
+| **Method** | Filtre selon la méthode de notation enregistrée. Les méthodes fondées sur un modèle utilisent des libellés compacts tels que **LLM**, **Embedding** et **AST + LLM** (la vérification de syntaxe Python plus le modèle de langage). L'infobulle affiche le nom du modèle. Seules les méthodes présentes dans le fichier sont affichées. |
+| **Evaluation status** | Affiche les réponses présentant un ou plusieurs états d'évaluation, tels que **Scored** ou **Needs review**. Seuls les statuts présents dans le fichier sélectionné sont affichés. |
+| **Score banding** | Arrondit les pourcentages affichés à des bandes : **None** (valeurs exactes), **Tens**, **15-point** (0, 15, 30, 45, 60, 75, 90, 100), **Fifths**, **Quarters**, **Thirds** ou **Halves**. Un seul mode est actif. Le banding modifie uniquement l'affichage. Les scores du fichier restent inchangés. |
+| **Merge** | Lorsque les résultats d'un benchmark sont ouverts, les autres fichiers de la même collection affichent un interrupteur **Merge**. Activé : les résultats de ce fichier rejoignent la vue graphique et tabulaire actuelle. Plusieurs fichiers d'une même collection peuvent être fusionnés. La vue se met à jour immédiatement lorsqu'une fusion est activée. Les résultats fusionnés ne sont pas enregistrés comme nouveau fichier. Lorsque les fichiers fusionnés utilisent des niveaux de difficulté différents, un filtre **Difficulty** apparaît pour les résultats combinés. |
+| **Quality / Speed** | Quality affiche les scores. Speed s'affiche en pourcentage relatif (`%`, résultat le plus rapide = `100%`) ou en tokens par seconde (`t/sec`), au choix avec le petit bouton à bascule à côté de **Speed**. L'un ou les deux peuvent être affichés. Le mode `%` / `t/sec` sélectionné est mémorisé pour la prochaine vue de résultats ouverte. |
+| **Speed weight** | Le petit nombre sous **Speed** définit le poids de la vitesse dans le résultat combiné Quality + Speed. `100` correspond à l'équilibre normal. Des valeurs plus basses réduisent l'influence de la vitesse. `0` retire la vitesse du classement combiné, afin qu'un modèle rapide mais de qualité inférieure ne passe pas devant de meilleures réponses. La valeur est mémorisée pour la prochaine vue de benchmark ouverte. |
+| **Average / Median** | Sélectionne l'agrégation. Le tableau utilise le même périmètre, les mêmes métriques et la même agrégation que les graphiques. |
 
 ---
 
-| Normal table view                                                          | Fancy table view                                                         | Chart view                                                         |
+| Vue en tableau normal                                                        | Vue en Fancy table                                                        | Vue en graphique                                                         |
 |----------------------------------------------------------------------------|--------------------------------------------------------------------------|--------------------------------------------------------------------|
-| <img src="./benchmark/table-normal.jpg" height="200px" alt="Table normal"> | <img src="./benchmark/table-fancy.jpg" height="200px" alt="Table fancy"> | <img src="./benchmark/table-chart.jpg" height="200px" alt="Chart"> |
- 
+| <img src="../benchmark/table-normal.jpg" height="200px" alt="Tableau normal"> | <img src="../benchmark/table-fancy.jpg" height="200px" alt="Tableau fancy"> | <img src="../benchmark/table-chart.jpg" height="200px" alt="Graphique"> |
+
 ---
 
-**Clicking filters.** A normal click toggles values in **Results scope**, **Answer types**, **Method**, and **Evaluation status**. **Ctrl+click** makes the clicked value the only active one in its group. Each group keeps at least one value selected. The filters apply to charts, tables, exports, and both quality and speed data.
+**Clics sur les filtres.** Un clic normal bascule les valeurs dans **Results scope**, **Answer types**, **Method** et **Evaluation status**. **Ctrl+clic** fait de la valeur cliquée la seule valeur active de son groupe. Chaque groupe conserve au moins une valeur sélectionnée. Les filtres s'appliquent aux graphiques, aux tableaux, aux exports, ainsi qu'aux données de qualité et de vitesse.
 
-**Reading the tables.** In the standard table, quality winners are bold dark red and speed winners are bold dark blue. Best values in the summary column are underlined. In the **Fancy table**, each row is one benchmark task and each model has its own column. Hover over a task or answer preview to read its complete content. The preview is shortened only on screen; exports always contain the full original question and model answer.
+**Lecture des tableaux.** Dans le tableau standard, les gagnants en qualité sont en gras rouge foncé et les gagnants en vitesse en gras bleu foncé. Les meilleures valeurs de la colonne de résumé sont soulignées. Dans la **Fancy table**, chaque ligne correspond à une tâche de benchmark et chaque modèle possède sa propre colonne. Le survol d'une tâche ou d'un aperçu de réponse affiche son contenu complet. L'aperçu est raccourci uniquement à l'écran. Les exports contiennent la question d'origine et la réponse du modèle complètes.
 
 ### 7.2 Export
 
-Exports use your current topics, summary, metrics, and aggregation.
+Les exports utilisent les topics, le résumé, les métriques et l'agrégation actuels.
 
-| Format | Result |
+| Format | Résultat |
 | --- | --- |
-| **SVG** | The chart as vector graphics with editable text, in the displayed size and layout |
-| **JPG** | A 2048-pixel-wide image at the chart's aspect ratio |
-| **PDF**, **DOC**, **XLS**, **MD** | The chart's data as a table. You do not need to switch to a table view first. Fancy-table PDF and DOC exports preserve its score colors and visual hierarchy on landscape A4 pages. DOC uses the widely compatible RTF format. |
+| **SVG** | Le graphique en vectoriel avec du texte modifiable, à la taille et à la mise en page affichées |
+| **JPG** | Une image de 2048 pixels de large au ratio d'aspect du graphique |
+| **PDF**, **DOC**, **XLS**, **MD** | Les données du graphique sous forme de tableau, sans passer d'abord par une vue tabulaire. Les exports PDF et DOC de Fancy table conservent ses couleurs de score et sa hiérarchie visuelle sur des pages A4 en paysage. DOC utilise le format RTF, largement compatible. |
 
-<img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Run benchmark page">
+<img src="../benchmark/benchmark-chart-export.jpg" width="96%" alt="Page Run benchmark">
 
-Chart exports are named after the selected file. Exports from the visible table keep their table-specific name. Table exports contain complete question and answer text even when the browser view shows a shorter preview.
+Les exports de graphique portent le nom du fichier sélectionné. Les exports provenant du tableau visible conservent leur nom propre aux tableaux. Les exports de tableau contiennent le texte complet de la question et de la réponse, même lorsque la vue du navigateur affiche un aperçu plus court.
 
 ---
 
-## 8. File format
+## 8. Format de fichier
 
-A benchmark file is a `.json` file placed directly in `Benchmark-prompts/`. It lists topics, each topic holds its items, and each item uses these fields:
+Un fichier de benchmark est un fichier `.json` placé directement dans `Benchmark-prompts/`. Il liste les topics. Chaque topic contient ses éléments. Chaque élément utilise les champs suivants :
 
-| Field | Required | Meaning |
+| Champ | Obligatoire | Signification |
 | --- | --- | --- |
-| `request` | yes | The question shown to the benchmarked model |
-| `response` | yes | The validated reference answer |
-| `accepted_answers` | no | Equivalent correct answers |
-| `answer_type` | recommended | `open`, `exact`, `numeric`, or `code` |
-| `numeric_tolerance` | numeric items | Allowed deviation, or empty |
-| `key_points` | detailed `open` items | Statements the answer should cover, or empty |
-| `answers` | added by Run | The recorded answers (see below) |
+| `request` | oui | La question présentée au modèle soumis au benchmark |
+| `response` | oui | La réponse de référence validée |
+| `accepted_answers` | non | Réponses correctes équivalentes |
+| `answer_type` | recommandé | `open`, `exact`, `numeric` ou `code` |
+| `numeric_tolerance` | éléments numériques | Écart autorisé, ou vide |
+| `key_points` | éléments `open` détaillés | Affirmations que la réponse doit couvrir, ou vide |
+| `answers` | ajouté par Run | Les réponses enregistrées (voir ci-dessous) |
 
-Fields that do not apply to an item are left empty, not removed.
+Les champs qui ne s'appliquent pas à un élément restent dans le fichier avec une valeur vide.
 
-Each recorded answer contains `model_name`, `model_answer`, and `response_time`. After evaluation it also contains `score`, `evaluation_status`, and `scoring_method`, plus `review_reason` for needs-review answers.
+Chaque réponse enregistrée contient `model_name`, `model_answer` et `response_time`. L'évaluation ajoute `score`, `evaluation_status` et `scoring_method`, ainsi que `review_reason` pour les réponses needs review.
 
-Content from files and models is shown as plain text, so it cannot run anything in your browser.
-
----
-
-## 9. Current limits
-
-- Key-point scoring with the embedding model needs a calibrated local model and does not detect contradictions beyond direct negation reversals.
-- Unknown embedding models are rejected.
-- Not available yet: manual resolution of needs-review scores, a history of earlier benchmark results, and accounts.
+Le contenu provenant des fichiers et des modèles est affiché en texte brut et ne peut rien exécuter dans le navigateur.
 
 ---
 
-## 10. Troubleshooting
+## 9. Limites actuelles
 
-| Problem | Cause and fix |
+- La notation par key points avec le modèle d'embedding requiert un modèle local calibré. Les contradictions ne sont détectées que sous forme d'inversions par négation directe.
+- Les modèles d'embedding inconnus sont rejetés.
+- Non disponibles : la résolution manuelle des scores needs review, un historique des résultats de benchmark antérieurs et les comptes.
+
+---
+
+## 10. Dépannage
+
+| Problème | Cause et solution |
 | --- | --- |
-| A file is missing from the list | Check the `.json` extension, that the file is directly in `Benchmark-prompts/`, and the JSON syntax. Then reload the page. |
-| Review changes are gone after reopening the file | **Apply** does not write the file. Use the item's **Save** ([5.2](#52-the-review-result)). |
-| Edited item fields are gone | Unsaved edits are lost when the preview closes or reloads. Use **Save** first ([3.3](#33-edit-an-item)). |
-| **Apply** is disabled | The review failed. Use the debug (eye) button to read the raw response. |
-| **Auto review** is disabled for one item | That item already has a score or a green **Review passed** status. Evaluated or passed reference answers are locked against another automatic review. |
-| **Use LoRA** is missing | The selected model has no saved LoRA settings. Set them up in the chat (see chat.md, section 1.4). |
-| Evaluation skips an answer | Any existing `score` counts as already processed, including an empty one. |
-| An item stays unscored | Its combination of answer type, key points, and tolerance is not supported ([6.2](#62-how-each-answer-is-scored)). Check them in [3.3](#33-edit-an-item). |
-| Key-point scoring reports an uncalibrated model | Select `Qwen3-Embedding-0.6B`. Calibration cannot be shared between embedding models. |
-| Evaluation stops after **Abort** | This is expected. Scores already written stay in the file, and a later evaluation continues with the rest. |
-| A file is missing from **Show benchmarks** | Only files that contain evaluated answers are listed. Run an evaluation first. |
-| A filter button is greyed out | That answer type does not occur in the selected file. Status and method buttons are shown only when their values occur in the file. |
+| Un fichier est absent de la liste | Vérifier l'extension `.json`, la présence du fichier directement dans `Benchmark-prompts/` et la syntaxe JSON. Puis recharger la page. |
+| Les modifications de review ont disparu après la réouverture du fichier | **Apply** n'écrit pas le fichier. Le **Save** de l'élément le fait ([5.2](#52-the-review-result)). |
+| Les champs d'élément modifiés ont disparu | Les modifications non enregistrées sont perdues lorsque l'aperçu se ferme ou se recharge. **Save** doit être effectué en premier ([3.3](#33-edit-an-item)). |
+| **Apply** est désactivé | Le review a échoué. Le bouton de débogage (œil) affiche la réponse brute. |
+| **Auto review** est désactivé pour un élément | L'élément possède un score ou un statut vert **Review passed**. Les réponses de référence évaluées ou ayant passé le review sont verrouillées contre un nouveau review automatique. |
+| **Use LoRA** est absent | Le modèle sélectionné ne possède aucun réglage LoRA enregistré. Ils se configurent dans le chat (voir chat.md, section 1.4). |
+| L'évaluation ignore une réponse | Tout `score` existant est considéré comme traité, y compris un score vide. |
+| Un élément reste sans score | La combinaison de son type de réponse, de ses key points et de sa tolérance n'est pas prise en charge ([6.2](#62-how-each-answer-is-scored)). Les valeurs se modifient dans [3.3](#33-edit-an-item). |
+| La notation par key points signale un modèle non calibré | `Qwen3-Embedding-0.6B` est le modèle calibré. La calibration ne peut pas être partagée entre les modèles d'embedding. |
+| L'évaluation s'arrête après **Abort** | Comportement attendu. Les scores déjà écrits restent dans le fichier, et une évaluation ultérieure reprend avec le reste. |
+| Un fichier est absent de **Show benchmarks** | Seuls les fichiers contenant des réponses évaluées sont listés. Une évaluation doit d'abord être effectuée. |
+| Un bouton de filtre est grisé | Le type de réponse n'apparaît pas dans le fichier sélectionné. Les boutons de statut et de méthode n'apparaissent que lorsque leurs valeurs sont présentes dans le fichier. |

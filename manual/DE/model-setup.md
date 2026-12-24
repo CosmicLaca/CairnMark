@@ -12,7 +12,7 @@
 
 Ein Provider-Workspace deckt lokale Server, gehostete APIs und OpenAI-kompatible eigene Endpunkte ab. Ein Modell ist auf den Seiten Chat und Benchmark verfügbar, wenn sein Provider erreichbar ist und sowohl der Provider als auch das Modell aktiviert sind.
 
-<img src="./setup/setup-models.jpg" width="82%" alt="Seite zur Einrichtung des Modell-Providers">
+<img src="../setup/setup-models.jpg" width="82%" alt="Seite zur Einrichtung des Modell-Providers">
 
 ---
 
@@ -31,7 +31,7 @@ Der Selektor **Model providers** filtert die Einrichtungskarten. Der gewählte F
 
 Der nummerierte Kreis in jedem Providerfilter fasst den Providerstatus zusammen. Die Filtertaste selbst bleibt unverändert.
 
-<img src="./setup/setup-models-top.jpg" width="95%" alt="Seite zur Einrichtung des Modell-Providers">
+<img src="../setup/setup-models-top.jpg" width="95%" alt="Seite zur Einrichtung des Modell-Providers">
 
 | Providerstatus | Nummerierter Kreis |
 | --- | --- |
@@ -45,7 +45,7 @@ Die Anzeige zeigt die Erreichbarkeit des Providers und den Schalter auf Provider
 
 | Einrichtung eines bekannten Providers                                                         | Eigene Einrichtung                                                                 | Eigener Provider                                                                                       |
 |------------------------------------------------------------------------------|------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| <img src="./setup/setup-models-01.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> | <img src="./setup/setup-models-02.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> | <img src="./setup/setup-models-03.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> |
+| <img src="../setup/setup-models-01.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> | <img src="../setup/setup-models-02.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> | <img src="../setup/setup-models-03.jpg" height="300px" alt="Workspace zur Modelleinrichtung"> |
 
 ---
 
@@ -62,7 +62,7 @@ Die Einrichtungsschritte unter **Setup models**:
 
 Neue Provider-Konfigurationen starten deaktiviert. Ein aktivierter Provider, der nicht mehr erreichbar wird, wird automatisch ausgeschaltet, damit ein nicht verfügbares Modell nicht aktiv bleiben kann.
 
-<img src="./setup/setup-models-04.jpg" width="600px" alt="Workspace zur Modelleinrichtung">
+<img src="../setup/setup-models-04.jpg" width="600px" alt="Workspace zur Modelleinrichtung">
 
 ### Eine installierte Provider-CLI verwenden
 
@@ -72,7 +72,7 @@ Die CLI wird außerhalb von CairnMark installiert, authentifiziert und konfiguri
 
 Der Schalter zeigt **CLI installed**, wenn die ausführbare Datei gefunden wird. Andernfalls bleibt er deaktiviert und zeigt **CLI not installed**. Die Verfügbarkeit der CLI entscheidet auch darüber, ob ein gespeicherter CLI-Provider online gemeldet und aktiviert werden kann.
 
-<img src="./setup/provider-cli.jpg" width="600px" alt="Workspace zur Modelleinrichtung">
+<img src="../setup/provider-cli.jpg" width="600px" alt="Workspace zur Modelleinrichtung">
 
 Bei aktiviertem **Via CLI**:
 
@@ -130,7 +130,7 @@ Das Löschen der Cache-Zeile eines lokalen Modells bewirkt, dass das nächste Ö
 
 Jede Modellzeile in einer Provider-Einrichtung hat eine Taste **Model setup**. Sie öffnet das Modal **Model settings**, in dem Kontextgröße und Fähigkeits-Flags definiert werden, wenn der Provider sie nicht über eine API meldet (gehostete Provider).
 
-<img src="./setup/model-setup.jpg" width="400px" alt="Workspace zur Modelleinrichtung">
+<img src="../setup/model-setup.jpg" width="400px" alt="Workspace zur Modelleinrichtung">
 
 - **n_ctx**: Kontextgröße in Tokens. Bei llama.cpp entspricht sie dem erkannten Startmodus (`n_ctx`, `fit_off` oder `fit_on`). Bei gehosteten Providern wird sie unter der gewählten API-Stufe gespeichert (Standard `Free`).
 - **Modalities**: Unterstützung für Vision-, Video- und Audioeingabe. Gespeicherte Werte steuern die Medien-Upload-Schaltflächen im Chat.
@@ -145,7 +145,7 @@ Standardwerte: `4096` Tokens für `n_ctx`, alle Modalitäts- und Tool-Schalter a
 
 Die Drop-downs des Modell-Selektors auf den Seiten Chat, Benchmark erstellen und Benchmark ausführen enthalten über der Liste einen kompakten Providerfilter.
 
-<img src="./chat/model-filter.jpg" width="400px" alt="Workspace zur Modelleinrichtung">
+<img src="../chat/model-filter.jpg" width="400px" alt="Workspace zur Modelleinrichtung">
 
 - **All** ist immer verfügbar und zeigt jedes aktive Modell.
 - Weitere Tasten erscheinen nur für Provider, die online und aktiviert sind.

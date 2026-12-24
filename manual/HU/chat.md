@@ -458,6 +458,14 @@ Ha a **None**-nél eltérő nyelv van kiválasztva, a csatolt szöveg/Markdown-f
 
 Egy fül törlése vagy kitisztítása csak azokat az előnézeti másolatokat távolítja el, amelyeket semmilyen másik fül vagy mentett csevegés nem használ. A `Generated-documents/` mappában lévő fájlok soha nem törlődnek egy csevegéssel együtt. A mappa kézzel van kezelve.
 
+### 5.4 Mappák tömeges feldolgozása
+
+A **Dokumentum feltöltése** mellett található mappaikon segítségével választhat ki egy mappát a tömeges feldolgozáshoz. A kiválasztás előtt ugyanaz a MinerU-elérhetőségi ellenőrzés történik, mint a dokumentumfeltöltésnél. Ha a MinerU offline állapotban van, csak a `.txt`, `.md` és `.json` fájlok kerülnek figyelembevételre. Ha a MinerU online állapotban van, a támogatott dokumentumtípusok kerülnek figyelembevételre. Csak a kiválasztott mappában található fájlok kerülnek feldolgozásra; az almappákat a rendszer figyelmen kívül hagyja.
+
+Ha támogatott fájlokat talál, megjelenik egy mappamező a mappa nevével és az `X fájl / N kiválasztott` felirattal. A felfelé mutató nyíl megnyitja a támogatott fájlok listáját. A fájlok egyenként választhatók ki vagy vonhatók vissza; ha 3-nál több fájl szerepel a listában, az **Összes fájl** kapcsolóval az összes fájl kijelölhető vagy visszavonható.
+
+A **Küldés** gombra kattintva a kiválasztott fájlok egyenként kerülnek feldolgozásra, ugyanazzal a felugró ablakkal és beállítással. A folyamat állása a beviteli mező felett jelenik meg `Feldolgozás: fájlnév méret 1/N` formában, az **Abort** gombbal pedig leállítható a kötegelt feldolgozás. A szövegalapú fájlok kivont szövegként kerülnek elküldésre. A kompatibilis bináris fájlok – amennyiben a MinerU elérhető – a kérés előtt a MinerU-n keresztül kerülnek feldolgozásra, ugyanúgy, mint egy egyetlen dokumentum feltöltése esetén. A kötegelt feldolgozás befejezése után a mappaablak eltűnik.
+
 ---
 
 ## 6. MCP-eszközök

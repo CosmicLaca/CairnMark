@@ -58,6 +58,7 @@ Der Chat-Arbeitsbereich funktioniert mit jedem aktivierten Modell. Er bietet ges
 - **Antworten:** Code mit Syntax-Highlighting und Speicher-Schaltflächen, HTML- und SVG-Vorschau, Dokument-Download-Karten, Inline-Vorschau für Bilder, Audio und Video sowie Screenshots von Webseit-Links. Antworten werden als `.txt`, `.md`, `.rtf` und `.pdf` exportiert.
 - **Modellliste:** Capability-Flags (Medien, Tools, Reasoning) und relative Geschwindigkeitsbewertungen, beide als Filter nutzbar.
 - **Anhänge:** Bilder, Dokumente, Audio und Video, mit FPS-Steuerung und separater Audioanalyse für Video. Dokumente werden lokal oder von einer Remote-MinerU-Instanz verarbeitet. Ein Akkordeon „Chat-Anhänge" listet die Dateien eines Tabs auf.
+- **Loop-Dokumentenverarbeitungsprogramm**: Verarbeitet Dokumente nach Ordnern. Wählen Sie einzelne Dateinamen aus dem ausgewählten Pfad aus.
 - **Suche:** Automatische oder manuelle Antwort-`#tags`, Stichwortsuche und optionale semantische Suche mit einem lokalen oder Remote-Embedding-Modell.
 - **LoRA:** Über llama.cpp konfigurierte LoRA-Adapter können in der Anwendung aktiviert oder deaktiviert werden.
 - **Spekulatives Decoding:** **MTP** (einschließlich integriertem MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** und **n-gram**.
