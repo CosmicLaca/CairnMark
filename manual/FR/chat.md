@@ -404,7 +404,7 @@ Les fichiers pris en charge sont vérifiés avant d'être envoyés à un fournis
 | Images | Redimensionnées pour la requête. Un aperçu local peut être conservé. |
 | Vidéo | Convertie au FPS sélectionné. L'analyse audio facultative est envoyée sous forme de seconde requête. |
 | Audio | Converti dans un format compatible avec le fournisseur. |
-| Documents | Envoyés sous forme de texte extrait. MinerU lit les documents binaires pris en charge lorsque son point d'entrée est configuré. |
+| Documents | Envoyés sous forme de texte extrait. Si aucun point de terminaison MinerU n'est configuré, seuls les fichiers `.txt`, `.md` et `.json` sont disponibles. Lorsqu'un point de terminaison MinerU est configuré, une vérification de disponibilité active les types de documents binaires pris en charge ; si le point de terminaison n'est pas disponible, la sélection revient par défaut aux formats `.txt`, `.md` et `.json`. Cliquez avec le bouton droit sur l'icône du document ou du dossier pour ouvrir les paramètres de MinerU. |
 
 La conversion audio et vidéo requiert `ffmpeg` dans le `PATH`.
 
@@ -460,7 +460,7 @@ La suppression ou le vidage d'un onglet ne retire que les copies d'aperçu qu'au
 
 ### 5.4 Traitement par lots d’un dossier
 
-L’icône de dossier située à côté de **Télécharger un document** permet de sélectionner un dossier pour un traitement par lots. Avant la sélection, le même contrôle de disponibilité de MinerU que pour le téléchargement de documents est effectué. Lorsque MinerU est hors ligne, seuls les fichiers `.txt`, `.md` et `.json` sont pris en compte. Lorsque MinerU est en ligne, les types de documents pris en charge sont pris en compte. Seuls les fichiers présents dans le dossier sélectionné sont inclus ; les sous-dossiers sont ignorés.
+L'icône de dossier située à côté de **Uplad document** permet de sélectionner un dossier pour un traitement par lots. Un clic gauche lance la sélection du dossier. Lorsqu'un point de terminaison MinerU est configuré, le même contrôle de disponibilité que pour le téléchargement de documents est utilisé : si MinerU est en ligne, les types de documents pris en charge sont pris en compte ; s'il n'est pas disponible, seuls les fichiers `.txt`, `.md` et `.json` sont pris en compte. En l'absence de point de terminaison MinerU configuré, seuls les fichiers `.txt`, `.md` et `.json` sont pris en compte. Seuls les fichiers du dossier sélectionné sont inclus ; les sous-dossiers sont ignorés.
 
 Lorsque des fichiers pris en charge sont détectés, une fenêtre s’affiche indiquant le nom du dossier et « X fichiers / N sélectionnés ». La flèche vers le haut ouvre la liste des fichiers pris en charge. Les fichiers peuvent être sélectionnés ou désélectionnés individuellement ; lorsque plus de 3 fichiers sont répertoriés, un bouton **Tous les fichiers** permet de tous les sélectionner ou de tous les désélectionner.
 

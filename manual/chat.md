@@ -404,7 +404,7 @@ Supported files are checked before they are sent to a provider.
 | Images | Resized for the request. A local preview can be kept. |
 | Video | Converted at the selected FPS. Optional audio analysis is sent as a second request. |
 | Audio | Converted to a provider-compatible format. |
-| Documents | Sent as extracted text. MinerU reads supported binary documents when its endpoint is configured. |
+| Documents | Sent as extracted text. Without a configured MinerU endpoint, only `.txt`, `.md`, and `.json` files are available. When a MinerU endpoint is configured, an availability check enables supported binary document types; if the endpoint is unavailable, the selection falls back to `.txt`, `.md`, and `.json`. Right-click the document or folder icon to open MinerU settings. |
 
 Audio and video conversion requires `ffmpeg` on `PATH`.
 
@@ -460,7 +460,7 @@ Deleting or clearing a tab removes only the preview copies that no other tab or 
 
 ### 5.4 Folder batch
 
-The folder icon next to **Upload document** selects a folder for batch processing. Before selection, the same MinerU availability check is used as for document upload. With MinerU offline, only `.txt`, `.md`, and `.json` files are counted. With MinerU online, supported document types are counted. Only files in the selected folder are included; subfolders are ignored.
+The folder icon next to **Upload document** selects a folder for batch processing. Left-click starts folder selection. When a MinerU endpoint is configured, the same availability check is used as for document upload: with MinerU online, supported document types are counted; if unavailable, only `.txt`, `.md`, and `.json` files are counted. Without a configured MinerU endpoint, only `.txt`, `.md`, and `.json` files are counted. Only files in the selected folder are included; subfolders are ignored.
 
 When supported files are found, a folder box appears with the folder name and `X files / N selected`. The up arrow opens the supported file list. Files can be selected or deselected individually; when more than 3 files are listed, an **All files** switch selects or deselects all.
 

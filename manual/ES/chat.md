@@ -404,7 +404,7 @@ Los archivos compatibles se comprueban antes de enviarse a un proveedor.
 | Imágenes | Se redimensionan para la solicitud. Puede conservarse una vista previa local. |
 | Vídeo | Se convierte a los FPS seleccionados. El análisis de audio opcional se envía como una segunda solicitud. |
 | Audio | Se convierte a un formato compatible con el proveedor. |
-| Documentos | Se envían como texto extraído. MinerU lee documentos binarios compatibles cuando su endpoint está configurado. |
+| Documentos | Se envían como texto extraído. Si no se ha configurado un punto final de MinerU, solo están disponibles los archivos `.txt`, `.md` y `.json`. Cuando se configura un punto final de MinerU, una comprobación de disponibilidad habilita los tipos de documentos binarios compatibles; si el punto final no está disponible, la selección recae en `.txt`, `.md` y `.json`. Haz clic con el botón derecho del ratón en el icono del documento o de la carpeta para abrir la configuración de MinerU. |
 
 La conversión de audio y vídeo requiere `ffmpeg` en el `PATH`.
 
@@ -460,7 +460,7 @@ Eliminar o vaciar una pestaña elimina solo las copias de vista previa que no ut
 
 ### 5.4 Carpeta por lotes
 
-El icono de carpeta junto a **Upload document** selecciona una carpeta para el procesamiento por lotes. Antes de la selección se utiliza la misma comprobación de disponibilidad de MinerU que para la carga de documentos. Con MinerU sin conexión, solo se cuentan los archivos `.txt`, `.md` y `.json`. Con MinerU en línea, se cuentan los tipos de documento compatibles. Solo se incluyen los archivos de la carpeta seleccionada; las subcarpetas se ignoran.
+El icono de carpeta situado junto a **Uplad document** permite seleccionar una carpeta para el procesamiento por lotes. Al hacer clic con el botón izquierdo se inicia la selección de la carpeta. Cuando se configura un punto final de MinerU, se utiliza la misma comprobación de disponibilidad que para la carga de documentos: si MinerU está en línea, se cuentan los tipos de documentos compatibles; si no está disponible, solo se cuentan los archivos `.txt`, `.md` y `.json`. Sin un punto final de MinerU configurado, solo se cuentan los archivos `.txt`, `.md` y `.json`. Solo se incluyen los archivos de la carpeta seleccionada; las subcarpetas se ignoran.
 
 Cuando se encuentran archivos compatibles, aparece un cuadro de carpeta con el nombre de la carpeta y `X files / N selected`. La flecha hacia arriba abre la lista de archivos compatibles. Los archivos se pueden seleccionar o deseleccionar individualmente; cuando se listan más de 3 archivos, un interruptor **All files** los selecciona o deselecciona a todos.
 

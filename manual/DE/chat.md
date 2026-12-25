@@ -436,7 +436,7 @@ Unterstützte Dateien werden geprüft, bevor sie an einen Anbieter gesendet werd
 | Bilder | Für die Anfrage skaliert. Eine lokale Vorschau kann beibehalten werden. |
 | Video | Konvertiert bei den gewählten FPS. Optionale Audioanalyse wird als zweite Anfrage gesendet. |
 | Audio | In ein anbieterkompatibles Format konvertiert. |
-| Dokumente | Als extrahierter Text gesendet. MinerU liest unterstützte Binärdokumente, wenn dessen Endpunkt konfiguriert ist. |
+| Dokumente | Als extrahierter Text gesendet. Ohne konfigurierten MinerU-Endpunkt stehen nur Dateien im Format `.txt`, `.md` und `.json` zur Verfügung. Wenn ein MinerU-Endpunkt konfiguriert ist, werden durch eine Verfügbarkeitsprüfung die unterstützten binären Dokumenttypen aktiviert; ist der Endpunkt nicht verfügbar, greift die Auswahl auf `.txt`, `.md` und `.json` zurück. Klicken Sie mit der rechten Maustaste auf das Dokument- oder Ordnersymbol, um die MinerU-Einstellungen zu öffnen. |
 
 Die Audio- und Videokonvertierung erfordert `ffmpeg` im `PATH`.
 
@@ -494,7 +494,7 @@ Das Löschen oder Leeren eines Tabs entfernt nur die Vorschaokopien, die von kei
 
 ### 5.4 Ordner-Stapelverarbeitung
 
-Über das Ordnersymbol neben **Dokument hochladen** wird ein Ordner für die Stapelverarbeitung ausgewählt. Vor der Auswahl wird dieselbe MinerU-Verfügbarkeitsprüfung durchgeführt wie beim Hochladen von Dokumenten. Ist MinerU offline, werden nur `.txt`-, `.md`- und `.json`-Dateien gezählt. Ist MinerU online, werden die unterstützten Dokumenttypen gezählt. Es werden nur Dateien im ausgewählten Ordner berücksichtigt; Unterordner werden ignoriert.
+Über das Ordnersymbol neben **Dokument hochladen** wird ein Ordner für die Stapelverarbeitung ausgewählt. Ein Linksklick startet die Ordnerauswahl. Wenn ein MinerU-Endpunkt konfiguriert ist, wird dieselbe Verfügbarkeitsprüfung wie beim Dokumenten-Upload verwendet: Ist MinerU online, werden alle unterstützten Dokumenttypen gezählt; ist es nicht verfügbar, werden nur `.txt`-, `.md`- und `.json`-Dateien gezählt. Ohne konfigurierten MinerU-Endpunkt werden nur `.txt`-, `.md`- und `.json`-Dateien gezählt. Es werden nur Dateien im ausgewählten Ordner berücksichtigt; Unterordner werden ignoriert.
 
 Werden unterstützte Dateien gefunden, erscheint ein Ordnerfeld mit dem Ordnernamen und der Angabe `X Dateien / N ausgewählt`. Der Aufwärtspfeil öffnet die Liste der unterstützten Dateiformate. Dateien können einzeln ausgewählt oder abgewählt werden; wenn mehr als 3 Dateien aufgelistet sind, wählt der Schalter **Alle Dateien** alle aus bzw. hebt die Auswahl aller auf.
 

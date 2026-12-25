@@ -404,7 +404,7 @@ A támogatott fájlokat ellenőrzés alá vonják, mielőtt a szolgáltatóhoz l
 | Képek | A kéréshez átméretezésre kerülnek. A helyi előnézet megtartható. |
 | Videó | A kiválasztott FPS-sel konvertálva. Opcionális hangelemzés másodlagos kérésként kerül elküldésre. |
 | Hang | Szolgáltató-kompatibilis formátumba konvertálva. |
-| Dokumentumok | Kinyert szövegként kerül elküldésre. A MinerU a támogatott bináris dokumentumokat olvassa, ha a végpontja konfigurálva van. |
+| Dokumentumok | Kivont szövegként küldve. Beállított MinerU-végpont hiányában csak a `.txt`, `.md` és `.json` fájltípusok érhetők el. Ha be van állítva egy MinerU-végpont, egy elérhetőségi ellenőrzés engedélyezi a támogatott bináris dokumentumtípusokat; amennyiben a végpont nem elérhető, a választási lehetőségek visszatérnek a `.txt`, `.md` és `.json` fájltípusokra. Kattintson a jobb gombbal a dokumentum vagy mappa ikonjára a MinerU beállításainak megnyitásához. |
 
 A hang- és videókonvertáláshoz az `ffmpeg`-nek a `PATH`-on kell lennie.
 
@@ -460,7 +460,7 @@ Egy fül törlése vagy kitisztítása csak azokat az előnézeti másolatokat t
 
 ### 5.4 Mappák tömeges feldolgozása
 
-A **Dokumentum feltöltése** mellett található mappaikon segítségével választhat ki egy mappát a tömeges feldolgozáshoz. A kiválasztás előtt ugyanaz a MinerU-elérhetőségi ellenőrzés történik, mint a dokumentumfeltöltésnél. Ha a MinerU offline állapotban van, csak a `.txt`, `.md` és `.json` fájlok kerülnek figyelembevételre. Ha a MinerU online állapotban van, a támogatott dokumentumtípusok kerülnek figyelembevételre. Csak a kiválasztott mappában található fájlok kerülnek feldolgozásra; az almappákat a rendszer figyelmen kívül hagyja.
+A **Dokumentum feltöltése** mellett található mappa ikon segítségével választhat ki egy mappát a tömeges feldolgozáshoz. A bal egérgombbal indítható el a mappa kiválasztása. Ha be van állítva egy MinerU végpont, ugyanaz a rendelkezésre állás-ellenőrzés kerül alkalmazásra, mint a dokumentumfeltöltésnél: ha a MinerU online állapotban van, a támogatott dokumentumtípusok kerülnek számításba; ha nem elérhető, csak a `.txt`, `.md` és `.json` fájlok kerülnek számításba. Beállított MinerU végpont hiányában csak a `.txt`, `.md` és `.json` fájlok kerülnek számításba. Csak a kiválasztott mappában található fájlok kerülnek figyelembevételre; az almappákat a rendszer figyelmen kívül hagyja.
 
 Ha támogatott fájlokat talál, megjelenik egy mappamező a mappa nevével és az `X fájl / N kiválasztott` felirattal. A felfelé mutató nyíl megnyitja a támogatott fájlok listáját. A fájlok egyenként választhatók ki vagy vonhatók vissza; ha 3-nál több fájl szerepel a listában, az **Összes fájl** kapcsolóval az összes fájl kijelölhető vagy visszavonható.
 

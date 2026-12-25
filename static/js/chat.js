@@ -941,7 +941,6 @@
         webpage_preview_timeout: 2,
     };
     let globalToolSettingsLoaded = false;
-    let pendingDocumentPicker = null;
     const pendingAttachments = [];
     let folderBatchAbortController = null;
     let folderBatchActive = false;
@@ -6730,11 +6729,6 @@
         tooltip.textContent = item.label;
         button.append(glyph, tooltip);
         button.addEventListener("click", () => {
-            if ((item.key === "document" || item.key === "folder") && !mineruConfigured) {
-                pendingDocumentPicker = item.key;
-                openMineruSettings();
-                return;
-            }
             if (item.key === "folder") {
                 openFolderPicker();
                 return;
@@ -10142,6 +10136,9 @@
     const DOCUMENT_ACCEPT_TEXT_ONLY = ".txt,.md,.json";
 
     const resolveDocumentAccept = async () => {
+        if (!mineruConfigured) {
+            return DOCUMENT_ACCEPT_TEXT_ONLY;
+        }
         const checkingEl = document.createElement("div");
         checkingEl.className = "chat-checking-attachment";
         checkingEl.innerHTML = '<span class="chat-spinner" aria-hidden="true"></span><span>Checking attachment…</span>';
@@ -10426,15 +10423,6 @@
                 configured: true,
             };
             closeMineruSettings();
-            if (pendingDocumentPicker) {
-                const pending = pendingDocumentPicker;
-                pendingDocumentPicker = null;
-                if (pending === "folder") {
-                    openFolderPicker();
-                } else {
-                    openFilePicker(DOCUMENT_UPLOAD_ICON);
-                }
-            }
         } catch (error) {
             window.alert(`Save failed: ${error}`);
         } finally {
