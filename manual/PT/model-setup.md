@@ -2,15 +2,15 @@
 
 ---
 
-| <a href="model-setup.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/model-setup.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/model-setup.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/model-setup.md"><img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/model-setup.md"><img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/model-setup.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../model-setup.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/model-setup.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/model-setup.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/model-setup.md"><img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/model-setup.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <a href="./model-setup.md"><img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="34"></a> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/model-setup.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <ins>**POR**</ins> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <ins>**POR**</ins> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 Um workspace de provedores abrange servidores locais, APIs hospedadas e endpoints personalizados compatíveis com OpenAI. Um modelo fica disponível nas páginas de chat e de benchmark quando seu provedor está acessível e tanto o provedor quanto o modelo estão ativados.
 
-<img src="./setup/setup-models.jpg" width="82%" alt="Página de configuração do provedor de modelos">
+<img src="../setup/setup-models.jpg" width="82%" alt="Página de configuração do provedor de modelos">
 
 ---
 
@@ -29,7 +29,7 @@ O seletor **Model providers** filtra os cartões de configuração. O filtro sel
 
 O círculo numerado em cada filtro de provedor resume o estado do provedor. O próprio botão do filtro permanece inalterado.
 
-<img src="./setup/setup-models-top.jpg" width="95%" alt="Página de configuração do provedor de modelos">
+<img src="../setup/setup-models-top.jpg" width="95%" alt="Página de configuração do provedor de modelos">
 
 | Estado do provedor | Círculo numerado |
 | --- | --- |
@@ -43,7 +43,7 @@ O marcador mostra a acessibilidade do provedor e a chave ligar/desligar no níve
 
 | Configuração de provedor conhecido | Configuração personalizada | Provedor personalizado |
 |------------------------------------------------------------------------------|------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| <img src="./setup/setup-models-01.jpg" height="300px" alt="Workspace de configuração de modelos"> | <img src="./setup/setup-models-02.jpg" height="300px" alt="Workspace de configuração de modelos"> | <img src="./setup/setup-models-03.jpg" height="300px" alt="Workspace de configuração de modelos"> |
+| <img src="../setup/setup-models-01.jpg" height="300px" alt="Workspace de configuração de modelos"> | <img src="../setup/setup-models-02.jpg" height="300px" alt="Workspace de configuração de modelos"> | <img src="../setup/setup-models-03.jpg" height="300px" alt="Workspace de configuração de modelos"> |
 
 ---
 
@@ -60,7 +60,7 @@ A sequência de configuração em **Setup models**:
 
 Novas configurações de provedor começam desativadas. Um provedor ativado que se torna inacessível é desligado automaticamente, de modo que um modelo indisponível não possa permanecer ativo.
 
-<img src="./setup/setup-models-04.jpg" width="600px" alt="Workspace de configuração de modelos">
+<img src="../setup/setup-models-04.jpg" width="600px" alt="Workspace de configuração de modelos">
 
 ### Usar uma CLI de provedor instalada
 
@@ -70,7 +70,7 @@ A CLI é instalada, autenticada e configurada fora do CairnMark. No diálogo **C
 
 A chave mostra **CLI installed** quando o executável é encontrado. Caso contrário, permanece desativada e mostra **CLI not installed**. A disponibilidade da CLI também determina se um provedor CLI salvo pode informar online e ser ativado.
 
-<img src="./setup/provider-cli.jpg" width="600px" alt="Workspace de configuração de modelos">
+<img src="../setup/provider-cli.jpg" width="600px" alt="Workspace de configuração de modelos">
 
 Com **Via CLI** ativado:
 
@@ -128,7 +128,7 @@ Excluir a linha em cache de um modelo local faz com que a próxima abertura do m
 
 Cada linha de modelo em uma configuração de provedor possui um botão **Model setup**. Ele abre o modal **Model settings**, no qual o tamanho de contexto e os marcadores de recursos são definidos quando o provedor não os informa por meio de uma API (provedores hospedados).
 
-<img src="./setup/model-setup.jpg" width="400px" alt="Workspace de configuração de modelos">
+<img src="../setup/model-setup.jpg" width="400px" alt="Workspace de configuração de modelos">
 
 - **n_ctx**: tamanho do contexto em tokens. Para llama.cpp, segue o modo inicial detectado (`n_ctx`, `fit_off` ou `fit_on`). Para provedores hospedados, é armazenado sob o nível de API selecionado (padrão `Free`).
 - **Modalities**: suporte a entrada de visão, vídeo e áudio. Os valores salvos controlam os botões de upload de mídia no chat.
@@ -143,7 +143,7 @@ Padrões: `4096` tokens para `n_ctx`, todas as chaves de modalidades e ferrament
 
 Os menus suspensos dos seletores de modelo nas páginas de chat, de criação de benchmark e de execução de benchmark incluem um filtro compacto de provedores acima da lista.
 
-<img src="./chat/model-filter.jpg" width="400px" alt="Workspace de configuração de modelos">
+<img src="../chat/model-filter.jpg" width="400px" alt="Workspace de configuração de modelos">
 
 - **All** está sempre disponível e mostra todos os modelos ativos.
 - Outros botões aparecem somente para provedores que estão online e ativados.

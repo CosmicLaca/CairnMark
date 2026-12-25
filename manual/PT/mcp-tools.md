@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="mcp-tools.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/mcp-tools.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools.md"><img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools.md"><img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../mcp-tools.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/mcp-tools.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/mcp-tools.md"><img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/mcp-tools.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <a href="./mcp-tools.md"><img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="34"></a> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <ins>**POR**</ins> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <ins>**POR**</ins> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -14,7 +14,7 @@ Ferramentas MCP ativadas podem ser disponibilizadas a modelos de chat compatíve
 
 | Configuração da ferramenta principal                                                                      | Configuração da ferramenta                                                                          | Configuração do endpoint                                                                        |
 |---------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| <img src="./tools/tool-setting-01.jpg" height="300px" alt="Configuração da ferramenta MCP"> | <img src="./tools/tool-setting-02.jpg" height="300px" alt="Configuração da ferramenta MCP"> | <img src="./tools/tool-setting-03.jpg" height="300px" alt="Configuração da ferramenta MCP"> |
+| <img src="../tools/tool-setting-01.jpg" height="300px" alt="Configuração da ferramenta MCP"> | <img src="../tools/tool-setting-02.jpg" height="300px" alt="Configuração da ferramenta MCP"> | <img src="../tools/tool-setting-03.jpg" height="300px" alt="Configuração da ferramenta MCP"> |
  
 ---
 
@@ -40,7 +40,7 @@ O botão de ferramenta em Home abre **MCP settings**. A primeira configuração 
 5. **Save** armazena a configuração.
 6. Um clique com o botão direito no botão de ferramenta ativa o uso global de ferramentas, seguido de outro salvamento.
 
-<img src="./tools/first-mcp.jpg" height="400px" alt="Configuração da ferramenta MCP">
+<img src="../tools/first-mcp.jpg" height="400px" alt="Configuração da ferramenta MCP">
 
 A importação do OpenCode é oferecida apenas na primeira configuração e nunca é executada automaticamente. Declarações de conexão privadas permanecem em `services/mcp.json`.
 
@@ -61,7 +61,7 @@ Campos de senha são armazenados criptografados. Os valores são usados apenas p
 - **Refresh** redescobre as subferramentas Custom e substitui as definições em cache desse serviço.
 - **Cancel** fecha o modal sem salvar os campos editados.
 
-<img src="./tools/tool-setup.jpg" height="400px" alt="Configuração global da ferramenta MCP">
+<img src="../tools/tool-setup.jpg" height="400px" alt="Configuração global da ferramenta MCP">
 
 **Status check** serve para problemas de disponibilidade. **Refresh** se aplica depois que um serviço adiciona, remove ou renomeia ferramentas.
 
@@ -85,7 +85,7 @@ Um clique com o botão direito no ícone de ferramenta abaixo do campo de entrad
 | Capture webpage preview | On | Cria capturas de tela de hover para links comuns de páginas públicas nas respostas do assistente |
 | Webpage preview timeout | 2 segundos | Limita cada captura de página; intervalo de 1 a 30 segundos |
 
-<img src="./tools/tool-global.jpg" height="550px" alt="Configuração global da ferramenta MCP">
+<img src="../tools/tool-global.jpg" height="550px" alt="Configuração global da ferramenta MCP">
 
 O interruptor global deixa as escolhas de serviço e de subferramenta inalteradas. Off as pausa. On restaura o conjunto selecionado anteriormente.
 
@@ -99,7 +99,7 @@ Um serviço com mais de quatro subferramentas mostra um interruptor **All sub-to
 
 O escopo rápido é uma lista de permissões de solicitação sobreposta a **MCP settings**:
 
-<img src="./tools/tool-autoscope.jpg" width="95%" alt="Configuração global da ferramenta MCP">
+<img src="../tools/tool-autoscope.jpg" width="95%" alt="Configuração global da ferramenta MCP">
 
 - Ele nunca ativa um serviço ou uma subferramenta que esteja desativada em MCP settings.
 - Um serviço principal fica cinza automaticamente quando todas as suas subferramentas estão desativadas.
@@ -118,7 +118,7 @@ Available tools:
 
 Essa orientação é acrescentada ao prompt de sistema de saída, e apenas as ferramentas cujos nomes `Service: tool` aparecem na lista gerada são disponibilizadas. A redação do prompt do usuário não tem papel na seleção de ferramentas. Os schemas visíveis pelo modelo e a orientação de sistema, portanto, correspondem ao acordeão.
 
-<img src="./tools/auto-scope.jpg" width="95%" alt="Configuração global da ferramenta MCP">
+<img src="../tools/auto-scope.jpg" width="95%" alt="Configuração global da ferramenta MCP">
 
 Com **Automatic tool scope** desativado, o acordeão fica oculto e o conjunto completo de ferramentas ativadas permanece ativo. `{tools}` mantém então as identidades qualificadas, como `custom::Time::get_current_time`.
 
@@ -160,12 +160,12 @@ A instalação local do SearXNG, a configuração de mecanismos, verificações 
 
 | Pesquisar emissora de rádio (player no resultado)                             | Pesquisar informações atuais                                               |
 |-----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| <img src="./tools/tool-example-01.jpg" height="400px" alt="Exemplo de ferramenta MCP"> | <img src="./tools/tool-example-02.jpg" height="400px" alt="Exemplo de ferramenta MCP"> |
+| <img src="../tools/tool-example-01.jpg" height="400px" alt="Exemplo de ferramenta MCP"> | <img src="../tools/tool-example-02.jpg" height="400px" alt="Exemplo de ferramenta MCP"> |
 
 
 | Ler conteúdo do dispositivo local e da web                                    | Resumir informações por pesquisa na web                                            |
 |-----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| <img src="./tools/tool-example-03.jpg" height="400px" alt="Exemplo de ferramenta MCP"> | <img src="./tools/tool-example-04.jpg" height="400px" alt="Exemplo de ferramenta MCP"> |
+| <img src="../tools/tool-example-03.jpg" height="400px" alt="Exemplo de ferramenta MCP"> | <img src="../tools/tool-example-04.jpg" height="400px" alt="Exemplo de ferramenta MCP"> |
 
 ## Solução de problemas
 
