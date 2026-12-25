@@ -8,7 +8,7 @@
 
 ---
 
-A página Maintenance verifica e corrige dados locais: perfis de modelos, ficheiros JSON de benchmarks e conversas de chat guardadas ou exportadas. Serve para a resolução de problemas.
+A página Maintenance verifica e corrige dados locais: perfis de predefinições, ficheiros JSON de benchmarks e conversas de chat guardadas ou exportadas. Serve para a resolução de problemas.
 
 ---
 
@@ -27,7 +27,7 @@ A página Maintenance verifica e corrige dados locais: perfis de modelos, fichei
 | Tópico | Secção |
 | --- | --- |
 | Barra OS/CPU/RAM/GPU/VRAM | [2](#2-system-info) |
-| Detalhes do predefinição/perfil e atualização | [3.2](#32-preset-actions) |
+| Detalhes da predefinição/perfil e atualização | [3.2](#32-preset-actions) |
 | Distintivo LoRA e configuração LoRA | [3.3](#33-lora) |
 | Linhas de predefinições com falha/incompatíveis | [3.4](#34-failed-presets) |
 | Nome amigável da predefinição (em vez do hash) | [3.5](#35-friendly-preset-name) |
@@ -208,7 +208,7 @@ Cada separador de conversa guardada mostra um resumo:
 
 | Campo | Significado |
 | --- | --- |
-| **Request-response pairs** | Número de pedidos do utilizador na conversa guardada |
+| **Request-response pairs** | Número de pares pedido-resposta na conversa guardada |
 | **Requests** | Número de mensagens do utilizador |
 | **Responses** | Número de mensagens do assistente |
 | **Last saved** | Último timestamp guardado na base de dados local |

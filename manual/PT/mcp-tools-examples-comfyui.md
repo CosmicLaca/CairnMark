@@ -37,7 +37,7 @@ O painel de configuração do ComfyUI contém os seguintes campos:
 | API stop command | Vazio | Script de parada opcional. Um campo vazio é válido |
 | Test access | Botão | Verifica se o endpoint está acessível, sem gerar mídia |
 
-Os comandos de inicialização e de parada usam caminhos absolutos. Barras normais e barras invertidas do Windows são aceitos.
+Os comandos de inicialização e de parada usam caminhos absolutos. Barras normais e barras invertidas do Windows são aceitas.
 
 O timeout do MCP e a espera pela geração da imagem são separados. O `comfyui-mcp` normalmente retorna rapidamente um ID de prompt, de modo que um timeout de MCP de 10 segundos é suficiente. Em seguida, o CairnMark aguarda até 300 segundos pelo prompt do ComfyUI enviado, lê sua saída no histórico do ComfyUI e baixa a imagem.
 

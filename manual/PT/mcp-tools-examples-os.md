@@ -54,7 +54,7 @@ Os caminhos do executável e dos scripts são absolutos, e **Args** é uma matri
 | Ferramenta | Finalidade |
 | --- | --- |
 | `get_capabilities` | Informa as ferramentas disponíveis, a plataforma, o status de elevação e indicações de parâmetros |
-| `query_system_log` | Pesquises entradas do Windows Event Log por tempo, gravidade, origem e palavras-chave |
+| `query_system_log` | Pesquisa entradas do Windows Event Log por tempo, gravidade, origem e palavras-chave |
 | `list_log_sources` | Lista as origens de log de eventos disponíveis |
 | `get_service_status` | Consulta serviços do Windows por nome, padrão ou status |
 | `list_top_processes` | Lista os principais processos por uso de CPU ou de memória |
@@ -323,7 +323,7 @@ Os testes se aplicam depois que os dois serviços Custom são ativados e suas su
 > info and top processes by CPU. Summarize the top offenders, include PIDs where
 > available, and state which tool produced each list.
 
-**Resultado esperado:** dois instantâneos independentes de processos, com atribuição clara. Pequenas diferenças são normais, porque a amostragem da CPU sensível ao tempo.
+**Resultado esperado:** dois instantâneos independentes de processos, com atribuição clara. Pequenas diferenças são normais, porque a amostragem da CPU é sensível ao tempo.
 
 <a id="c-deep-windows-troubleshooting-mcp-os-doctor-focused"></a>
 ### C. Solução aprofundada de problemas do Windows (com foco no mcp-os-doctor)

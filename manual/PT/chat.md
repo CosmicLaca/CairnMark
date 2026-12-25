@@ -222,7 +222,7 @@ Cada resposta do assistente tem dois polegares na extremidade direita da linha i
 
 <img src="./chat/chat-history.jpg" width="90%" alt="Linha abaixo de uma resposta com Raw, Copy, estrelas de avaliação e polegares de histórico">
 
-Um polegar pode ser alterado a qualquer momento. O polegar ativo é azul; o inativo é cinza. Os medidores são atualizados imediatamente.
+Um polegar pode ser alternado a qualquer momento. O polegar ativo é azul; o inativo é cinza. Os medidores são atualizados imediatamente.
 
 ### 3.6 Salvar, carregar, importar e exportar
 
@@ -358,7 +358,7 @@ Toda resposta do assistente, exceto uma com falha, tem uma avaliação de cinco 
 
 Um anel de qualidade aparece ao lado do velocímetro assim que um modelo tiver pelo menos 3 avaliações. Ele se preenche proporcionalmente à pontuação e mostra a pontuação arredondada no centro.
 
-- **Pontuação:** média ponderada. Cada modelo conta como se tivesse três avaliações extras de 3,5, de modo que uma única avaliação não decide entre o melhor e o pior. As avaliações reais superam as extras à medida que se acumulam.
+- **Pontuação:** média ponderada. Cada modelo conta como se tivesse três avaliações extras de 3,5, de modo que uma única avaliação não decida entre o melhor e o pior. As avaliações reais superam as extras à medida que se acumulam.
 - **Filtro:** a lista de modelos usa três carinhas: acima de 4, de 3 a 4, abaixo de 3 (1.2).
 - **Totais:** as avaliações permanecem nos totais do modelo depois que um chat é excluído. Importar um chat não adiciona suas avaliações novamente.
 
@@ -408,7 +408,7 @@ Os arquivos compatíveis são verificados antes de serem enviados a um provedor.
 
 A conversão de áudio e vídeo exige `ffmpeg` no `PATH`.
 
-Os botões de preferência de mídia são salvos separadamente. Cancelar o modal de parâmetros descarta seus campos temporários. Salvar os mantém até o recarregamento da página.
+Os botões de preferência de mídia são salvos separadamente. Cancelar o modal de parâmetros descarta seus campos temporários. Salvá-los os mantém até o recarregamento da página.
 
 **Imagem**
 

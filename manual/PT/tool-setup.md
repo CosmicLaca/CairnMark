@@ -8,7 +8,7 @@
 
 ---
 
-Este guia descreve a configuração de uma instância local do SearXNG e sua conexão com o CairnMark por meio de ferramentas gerenciadas pelo llama.cpp ou ferramentas Custom MCP. O SearXNG controla quais mecanismos de busca são executados. O CairnMark controla qual serviço, quais subferramentas e quais padrões de solicitação um modelo pode usar. Ambos os lados exigem configuração.
+Este guia descreve a configuração de uma instância local do SearXNG e sua conexão com o CairnMark por meio de ferramentas gerenciadas pelo llama.cpp ou ferramentas MCP personalizadas. O SearXNG controla quais mecanismos de busca são executados. O CairnMark controla qual serviço, quais subferramentas e quais padrões de solicitação um modelo pode usar. Ambos os lados exigem configuração.
 
 Todos os serviços permanecem vinculados ao localhost. A configuração se destina ao ambiente local de usuário único do CairnMark e não é adequada para uma implantação pública do SearXNG.
 
@@ -124,7 +124,7 @@ search:
 
 Os nomes e a disponibilidade dos mecanismos dependem da versão instalada do SearXNG. Outras versões podem expor mecanismos como `duckduckgo images` ou `openverse`. Somente os nomes informados por `http://127.0.0.1:8888/config` do servidor em execução são válidos. Um mecanismo ainda pode estar bloqueado, com limite de taxa ou suspenso, de modo que nomes adicionais não garantem resultados adicionais.
 
-Após uma alteração do `settings.yml` e uma reinicialização do SearXNG, um teste direto de busca de imagens:
+Após uma alteração do `settings.yml` e uma reinicialização do SearXNG, realize um teste direto de busca de imagens:
 
 ```powershell
 $query = [uri]::EscapeDataString("Axel Rudi Pell concert")
@@ -288,7 +288,7 @@ Quando um campo de configuração admite vários valores, o CairnMark envia a se
 
 <a id="7-test-tool-use-in-chat"></a>
 
-Após salvar a configuração, uma solicitação de teste:
+Após salvar a configuração, envie uma solicitação de teste:
 
 > Use the SearXNG search tool to find the current singer of Axel Rudi Pell.
 > Include the result URLs.

@@ -57,7 +57,7 @@ npm audit fix
 npm run build
 ```
 
-`npm audit fix` aplica atualizações de segurança compatíveis de dependências. `npm audit fix --force` exige antes uma revisão e um teste de suas alterações de dependências que quebram compatibilidade.
+`npm audit fix` aplica atualizações de segurança compatíveis de dependências. `npm audit fix --force` exige antes uma revisão e um teste das alterações de dependências que quebram compatibilidade.
 
 Verificação do servidor stdio compilado e do Node.js:
 

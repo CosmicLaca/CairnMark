@@ -71,7 +71,7 @@ $env:PORT = "5050"
 PORT=5050 ./run.sh
 ```
 
-O CairnMark escuta apenas em `127.0.0.1`. Trata-se de uma aplicação local de usuário único, e não de um serviço hospedado ou multiousuário.
+O CairnMark escuta apenas em `127.0.0.1`. Trata-se de uma aplicação local de usuário único, e não de um serviço hospedado ou multiusuário.
 
 <a id="first-session"></a>
 ## Primeira sessão

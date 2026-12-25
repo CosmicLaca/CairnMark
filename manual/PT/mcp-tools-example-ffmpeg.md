@@ -33,7 +33,7 @@ Uma instalação ausente é resolvida instalando o FFmpeg (a compilação comple
 
 ### uv e Python
 
-O projeto de origem usa `uv` e declara `requires-python >=3.10`. No Windows, um interpretador Python 3.13 estável é preferido para a primeira instalação. Interpretadores de última geração (por exemplo, Python 3.15) podem não conseguir compilar dependências como `pydantic-core`.
+O projeto de origem usa `uv` e declara `requires-python >=3.10`. No Windows, um interpretador Python 3.13 estável é preferido para a primeira instalação. Interpretadores mais recentes (por exemplo, Python 3.15) podem não conseguir compilar dependências como `pydantic-core`.
 
 Verificação do uv:
 

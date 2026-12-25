@@ -433,7 +433,7 @@ As exportações usam os tópicos, o resumo, as métricas e a agregação atuais
 
 | Formato | Resultado |
 | --- | --- |
-| **SVG** | O gráfico como gráficos vetoriais com texto editável, no tamanho e no layout exibidos |
+| **SVG** | O gráfico como gráfico vetorial com texto editável, no tamanho e no layout exibidos |
 | **JPG** | Uma imagem de 2048 pixels de largura na proporção do gráfico |
 | **PDF**, **DOC**, **XLS**, **MD** | Os dados do gráfico como uma tabela, sem precisar alternar primeiro para uma visualização de tabela. As exportações PDF e DOC da Fancy table mantêm suas cores de pontuação e hierarquia visual em páginas A4 paisagem. O DOC usa o formato RTF, amplamente compatível. |
 

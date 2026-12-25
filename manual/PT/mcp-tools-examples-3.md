@@ -36,7 +36,7 @@ O serviço é adicionado por meio de **Add new custom MCP service**, no ícone d
 
 ## 2. Instalar Python e uv
 
-O servidor Time usa o Python e o executador `uvx` fornecido pelo uv. Verificação das instalações atuais:
+O servidor Time usa o Python e o executável `uvx` fornecido pelo uv. Verificação das instalações atuais:
 
 ```powershell
 py --version
@@ -50,7 +50,7 @@ O uv ou o uvx ausente é instalado com o Windows Package Manager:
 winget install --id=astral-sh.uv -e
 ```
 
-O PowerShell é fechado e reaberto após a instalação, a raiz do repositório é aberta novamente e `$ProjectRoot` é recriado. O caminho absoluto do executador:
+O PowerShell é fechado e reaberto após a instalação, a raiz do repositório é aberta novamente e `$ProjectRoot` é recriado. O caminho absoluto do executável:
 
 ```powershell
 $Uvx = (Get-Command uvx).Source

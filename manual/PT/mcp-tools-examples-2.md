@@ -12,7 +12,7 @@
 Este guia instala e configura três serviços MCP sem chave de API diretamente no CairnMark:
 
 - Wikipedia MCP: pesquisa de artigos, resumos, seções, links, dados principais e tópicos relacionados
-- `yfmcp`: o servidor Yahoo Finance com muitos recursos
+- `yfmcp`: um servidor Yahoo Finance com muitos recursos
 - `yahoo-finance-mcp-server`: uma alternativa menor, um servidor Yahoo Finance
 
 Todos os três são serviços **Custom** do CairnMark e não são adicionados ao OpenCode nem ao llama.cpp. Os pacotes instalados, os caches do uv e o arquivo privado `services/mcp.json` são dados locais. Um clone novo do repositório exige que eles sejam recriados.
