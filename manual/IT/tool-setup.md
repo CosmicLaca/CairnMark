@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="tool-setup.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/tool-setup.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/tool-setup.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="ES/tool-setup.md"><img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/tool-setup.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../tool-setup.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/tool-setup.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/tool-setup.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="./tool-setup.md"><img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="34"></a> | <a href="../ES/tool-setup.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/tool-setup.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <ins>**ITA**</ins> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <ins>**ITA**</ins> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -121,7 +121,7 @@ search:
 
 I nomi dei motori e la loro disponibilità dipendono dalla versione di SearXNG installata. Altre versioni possono rendere disponibili motori come `duckduckgo images` o `openverse`. Sono validi solo i nomi segnalati da `http://127.0.0.1:8888/config` del server in esecuzione. Un motore può comunque essere bloccato, soggetto a limiti di frequenza o sospeso, quindi nomi aggiuntivi non garantiscono risultati aggiuntivi.
 
-Dopo una modifica di `settings.yml` e un riavvio di SearXNG, un test diretto della ricerca di immagini:
+Dopo una modifica di `settings.yml` e un riavvio di SearXNG, eseguire un test diretto della ricerca di immagini:
 
 ```powershell
 $query = [uri]::EscapeDataString("Axel Rudi Pell concert")
@@ -137,7 +137,7 @@ In **MCP settings** vengono attivati il servizio principale SearXNG e il relativ
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
 > 
-> <img src="./tools/tool-example-05.jpg" height="650px" alt="Esempio di strumento MCP">
+> <img src="../tools/tool-example-05.jpg" height="650px" alt="Esempio di strumento MCP">
 
 Lo stato della chiamata allo strumento SearXNG nella bolla dell'assistente conferma che lo strumento è stato eseguito. Frasi come "risultati simulati" oppure URL di esempio privi di un ciclo di chiamata allo strumento indicano che il modello ha scelto di non invocare lo strumento. Tali risultati non costituiscono una prova di una ricerca riuscita.
 
@@ -229,7 +229,7 @@ Esempio di richiesta video:
 > title, publication date, channel name, and direct YouTube watch URL. Do not
 > invent or simulate results.
 > 
-> <img src="./tools/tool-example-06.jpg" width="600px" alt="Esempio di strumento MCP">
+> <img src="../tools/tool-example-06.jpg" width="600px" alt="Esempio di strumento MCP">
 
 Esempio di richiesta musicale:
 
@@ -237,7 +237,7 @@ Esempio di richiesta musicale:
 > Return the track title, provider, source-page URL, and direct playable URL when the search result supplies one. 
 > Do not replace missing URLs with examples.
 > 
-> <img src="./tools/tool-example-07.jpg" width="600px" alt="Esempio di strumento MCP">
+> <img src="../tools/tool-example-07.jpg" width="600px" alt="Esempio di strumento MCP">
 
 Esempio di richiesta radio:
 
@@ -245,7 +245,7 @@ Esempio di richiesta radio:
 > Return station name, codec, bitrate, source page, and the direct stream URL in
 > a table whose final column is named Stream URL.
 > 
-> <img src="./tools/tool-example-01.jpg" width="600px" alt="Esempio di strumento MCP">
+> <img src="../tools/tool-example-01.jpg" width="600px" alt="Esempio di strumento MCP">
 
 I collegamenti diretti a stream riconosciuti diventano controlli audio lazy. Un collegamento diretto viene riconosciuto tramite un'estensione audio comune o un'etichetta esplicita come **Stream URL**. Le pagine playlist e i collegamenti ordinari ai siti web restano collegamenti. Gli URL delle pagine video di YouTube e Vimeo diventano player incorporati. Gli altri fornitori video restano collegamenti esterni, a meno che non restituiscano un URL multimediale diretto supportato.
 

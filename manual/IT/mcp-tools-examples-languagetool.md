@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="ES/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../mcp-tools-examples-languagetool.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools-examples-languagetool.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/mcp-tools-examples-languagetool.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="./mcp-tools-examples-languagetool.md"><img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="34"></a> | <a href="../ES/mcp-tools-examples-languagetool.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples-languagetool.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <ins>**ITA**</ins> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -44,7 +44,7 @@ Il test dell'API restituisce una risposta JSON con una raccolta `matches`. Una r
 
 ## 2. Installazione del wrapper MCP
 
-PowerShell viene aperto nella directory radice del repository CairnMark:
+Aprire PowerShell nella directory radice del repository CairnMark:
 
 ```powershell
 $ProjectRoot = (Get-Location).Path
@@ -144,21 +144,21 @@ Il discovery viene verificato in primo luogo, senza inviare un documento:
 > Call `lt_list_languages`. Confirm whether `en-US`, `de-DE`, and `hu-HU` are
 > available from my local LanguageTool server.
 > 
-> <img src="./tools/langtool01.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/langtool01.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
 
 Test breve di correzione:
 
 > Use `lt_check_text` with language `en-US` to check: “This are a local test.”
 > Explain each issue and provide the corrected sentence.
 > 
-> <img src="./tools/langtool02.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/langtool02.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
 
 Esempio in tedesco:
 
 > Use `lt_check_text` with language `de-DE` to check: “Das ist ein Tesst.”
 > Return the original sentence, the suggested changes, and a corrected version.
 > 
-> <img src="./tools/langtool03.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/langtool03.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
 
 Estratto di un documento più lungo:
 
@@ -167,7 +167,7 @@ Estratto di un documento più lungo:
 
 Si preferisce l'indicazione esplicita del codice lingua. L'avviso fastText all'avvio di LanguageTool indica che il rilevamento automatico della lingua è meno affidabile. I controlli con una lingua specificata non ne sono interessati.
 
-Un documento completo caricato richiede prima l'estrazione del testo e le sezioni di dimensioni gestibili vengono inviate a LanguageTool. Le correzioni vengono esaminate prima di sostituire l'originale, perché i suggerimenti di LanguageTool sono diagnostiche e non modifiche garantite.
+Per un documento completo caricato, si esegue prima l'estrazione del testo e le sezioni di dimensioni gestibili vengono inviate a LanguageTool. Le correzioni vengono esaminate prima di sostituire l'originale, perché i suggerimenti di LanguageTool sono diagnostici e non modifiche garantite.
 
 Il wrapper esclude i blocchi di codice delimitati, le tabelle GFM, i blocchi HTML e la sintassi Markdown dai controlli sulla prosa. La prosa nelle celle delle tabelle che necessita di correzioni viene controllata separatamente.
 

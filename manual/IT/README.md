@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="README.md"><img src="static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="manual/DE/README.md"><img src="static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="manual/FR/README.md"><img src="static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="manual/ES/README.md"><img src="static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="manual/HU/README.md"><img src="static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../../README.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/README.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/README.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="./README.md"><img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="34"></a> | <a href="../ES/README.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/README.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:-----------------------------------------------------------------------------------------------------------------:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> |                                                  <sub>DEU</sub>                                                   | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> |                                                  <sub>DEU</sub>                                                   | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <ins>**ITA**</ins> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -13,7 +13,7 @@
 [![Status: preview](https://img.shields.io/badge/status-preview-orange)](#version-and-updates)
 [![Platform: Windows | Linux | macOS](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#quick-start)
 [![Local first](https://img.shields.io/badge/data-local%20only-informational)](#main-features)
-[![MCP tools](https://img.shields.io/badge/MCP-supported-8A2BE2)](manual/mcp-tools.md)
+[![MCP tools](https://img.shields.io/badge/MCP-supported-8A2BE2)](./mcp-tools.md)
 [![Last commit](https://img.shields.io/github/last-commit/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/commits/main)
 [![GitHub stars](https://img.shields.io/github/stars/CosmicLaca/CairnMark?style=flat)](https://github.com/CosmicLaca/CairnMark/stargazers)
 [![Repository size](https://img.shields.io/github/repo-size/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark)
@@ -21,7 +21,7 @@
 [![Open issues](https://img.shields.io/github/issues/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/issues)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/graphs/commit-activity)
 
-Uno spazio di lavoro di chat privato in localhost per modelli AI locali e ospitati, con supporto per gli strumenti MCP.
+Uno spazio di lavoro di chat privato in locale per modelli AI locali e ospitati, con supporto per gli strumenti MCP.
 
 **Versione di anteprima · utente singolo · dati locali**
 
@@ -31,7 +31,7 @@ CairnMark offre un'unica interfaccia browser per provider di modelli locali e os
 
 ---
 
-<img src="./manual/homepage.jpg" width="98%" alt="Dashboard">
+<img src="../homepage.jpg" width="98%" alt="Dashboard">
 
 ---
 
@@ -43,11 +43,11 @@ CairnMark offre un'unica interfaccia browser per provider di modelli locali e os
 
 ### Configurazione dei modelli
 
-<img src="manual/setup/setup-models.jpg" width="50%" alt="Spazio di lavoro per la configurazione dei modelli">
+<img src="../setup/setup-models.jpg" width="50%" alt="Spazio di lavoro per la configurazione dei modelli">
 
 Provider supportati: llama.cpp, vLLM, principali API ospitate ed endpoint personalizzati compatibili con OpenAI. La pagina individua i cataloghi dei modelli, attiva e disattiva i singoli modelli e verifica la raggiungibilità in tempo reale. Le chiavi API dei provider ospitati vengono memorizzate in forma cifrata.
 
-**[Configurazione dei provider di modelli e risoluzione dei problemi →](manual/model-setup.md)**
+**[Configurazione dei provider di modelli e risoluzione dei problemi →](./model-setup.md)**
 
 ---
 
@@ -55,12 +55,12 @@ Provider supportati: llama.cpp, vLLM, principali API ospitate ed endpoint person
 
 ### Spazio di lavoro della chat
 
-<img src="./manual/chat/chat-main.jpg" width="50%" alt="Spazio di lavoro della chat">
+<img src="../chat/chat-main.jpg" width="50%" alt="Spazio di lavoro della chat">
 
 Lo spazio di lavoro della chat funziona con qualsiasi modello abilitato. Fornisce prompt di sistema salvati, controlli di generazione, risposte Markdown in streaming, allegati e misurazione del contesto. Le conversazioni possono essere salvate, importate ed esportate. Una richiesta non riuscita resta visibile come risposta di diagnostica con il corpo completo della richiesta.
 
 - **Schede:** conversazioni parallele con impostazioni di generazione individuali per ogni scheda. Le **schede di risposta** contengono risposte ripetute a un unico prompt da altri modelli o impostazioni.
-- **Contesto:** limite manuale della cronologia o cronologia completa, compattazione manuale e automatica (annullabile), misurazione del contesto e controllo della cronologia con 👍/👎 per ogni risposta. I **Weights** opzionali danno priorità alla richiesta corrente e al contesto più recente rispetto ai turni precedenti.
+- **Contesto:** limite manuale della cronologia o cronologia completa, compattazione manuale e automatica (annullabile), misurazione del contesto e valutazione della cronologia con 👍/👎 per ogni risposta. I **Weights** opzionali danno priorità alla richiesta corrente e al contesto più recente rispetto ai turni precedenti.
 - **Risposte:** codice con evidenziazione della sintassi e pulsanti di salvataggio, anteprima HTML e SVG, schede per il download di documenti, anteprime inline di immagini, audio e video e screenshot dei link alle pagine web. Le risposte vengono esportate in `.txt`, `.md`, `.rtf` e `.pdf`.
 - **Elenco dei modelli:** indicatori di funzionalità (media, strumenti, ragionamento) e valutazioni relative della velocità, entrambi utilizzabili come filtri.
 - **Allegati:** immagini, documenti, audio e video, con controllo FPS e analisi audio separata per i video. I documenti vengono elaborati localmente o da un'istanza MinerU remota. Un accordion degli allegati della chat elenca i file di una scheda.
@@ -68,10 +68,10 @@ Lo spazio di lavoro della chat funziona con qualsiasi modello abilitato. Fornisc
 - **Ricerca:** tag `#tags` delle risposte automatici o manuali, ricerca per parola chiave e ricerca semantica opzionale con un modello di embedding locale o remoto.
 - **LoRA:** gli adapter LoRA configurati tramite llama.cpp possono essere attivati o disattivati nell'applicazione.
 - **Decodifica speculativa:** **MTP** (incluso MTP integrato), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** e **n-gram**.
-- **Protezione della sicurezza delle risposte:** rileva schemi sospetti di comandi e tag nelle risposte del modello e blocca le risposte segnalate. Gli strumenti MCP registrati nell'app e il flusso di aggiornamento restano consentiti. L'interruttore rosso **Thr. Det.** nella pagina Home è attivo per impostazione predefinita. Viene salvato per singolo modello al momento dell'invio di una richiesta e si applica a ogni flusso di risposta di quel modello, incluse chat e benchmark. Le pagine prive dell'interruttore ne mostrano lo stato mediante un badge a forma di scudo. Dettagli: [manuale della chat](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Protezione della sicurezza delle risposte:** rileva schemi sospetti di comandi e tag nelle risposte del modello e blocca le risposte segnalate. Gli strumenti MCP registrati nell'app e il flusso di aggiornamento restano consentiti. L'interruttore rosso **Thr. Det.** nella pagina Home è attivo per impostazione predefinita. Viene salvato per singolo modello al momento dell'invio di una richiesta e si applica a ogni flusso di risposta di quel modello, incluse chat e benchmark. Le pagine prive dell'interruttore ne mostrano lo stato mediante un badge a forma di scudo. Dettagli: [manuale della chat](./chat.md#21-streaming-cache-threat-detection-and-abort).
 - **Manutenzione approfondita a livello di dati** per le proprietà dei modelli, i benchmark e le chat.
 
-**[Chat, allegati, contesto e conversazioni salvate →](manual/chat.md)**
+**[Chat, allegati, contesto e conversazioni salvate →](./chat.md)**
 
 ---
 
@@ -93,11 +93,11 @@ Tutti i template offrono le stesse pagine e gli stessi controlli.
 
 ### Strumenti MCP
 
-<img src="manual/tools/tool-setting.jpg" width="50%" alt="Impostazione di uno strumento MCP">
+<img src="../tools/tool-setting.jpg" width="50%" alt="Impostazione di uno strumento MCP">
 
 I server MCP gestiti da llama.cpp e da CairnMark sono disponibili fianco a fianco. I server possono essere importati da OpenCode. Gli endpoint locali si avviano e si arrestano automaticamente. Gli interruttori globali, di servizio e di sottostrumento limitano ciò che un modello può chiamare e l'ambito dello strumento può essere impostato per singola richiesta. I limiti di esecuzione, la policy sull'uso degli strumenti e le impostazioni dell'anteprima delle pagine web vengono salvati localmente. Ogni risposta mostra gli strumenti utilizzati.
 
-**[Gestione degli strumenti MCP →](manual/mcp-tools.md)**
+**[Gestione degli strumenti MCP →](./mcp-tools.md)**
 
 Guide alla configurazione ed esempi sono elencati nella sezione [Manuale](#manual).
 
@@ -107,11 +107,11 @@ Guide alla configurazione ed esempi sono elencati nella sezione [Manuale](#manua
 
 ### Creazione ed esecuzione dei benchmark
 
-<img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Creazione di un benchmark">
+<img src="../benchmark/create-benchmark.jpg" width="50%" alt="Creazione di un benchmark">
 
 Il flusso di lavoro dei benchmark genera file JSON di benchmark a partire da argomenti e prompt personalizzati e li organizza per categoria e livello di difficoltà. I metadati sono modificabili. Ogni voce viene eseguita nei confronti di un modello abilitato. Le risposte registrate vengono valutate e confrontate in grafici e tabelle.
 
-**[Creazione, consultazione, esecuzione, valutazione dei benchmark e risultati →](manual/benchmarks.md)**
+**[Creazione, consultazione, esecuzione, valutazione dei benchmark e risultati →](./benchmarks.md)**
 
 ---
 
@@ -156,7 +156,7 @@ python -m pip install -r requirements.txt
 
 L'applicazione è disponibile all'indirizzo [http://127.0.0.1:5000](http://127.0.0.1:5000). CairnMark si collega esclusivamente a `127.0.0.1`.
 
-**[Installazione, backup, risoluzione dei problemi e sviluppo →](manual/getting-started.md)**
+**[Installazione, backup, risoluzione dei problemi e sviluppo →](./getting-started.md)**
 
 ---
 
@@ -190,7 +190,7 @@ Gli aggiornamenti vengono bloccati quando l'installazione non si trova su `main`
 
 Ispeziona e corregge i dati locali: profili preset di llama.cpp salvati (aggiornamento, eliminazione, nomi descrittivi), file JSON dei benchmark (reimpostazione di risposte o punteggi, eliminazione) e chat salvate o esportate. Un editor JSON solo per i valori modifica i file dei benchmark e delle chat senza alterarne la struttura.
 
-**[Pagina di manutenzione →](manual/maintenance.md)**
+**[Pagina di manutenzione →](./maintenance.md)**
 
 ---
 
@@ -198,21 +198,21 @@ Ispeziona e corregge i dati locali: profili preset di llama.cpp salvati (aggiorn
 
 ## Manuale
 
-- [Installazione, dati locali, backup e sviluppo](manual/getting-started.md)
-- [Configurazione dei provider di modelli](manual/model-setup.md)
-- [Spazio di lavoro della chat](manual/chat.md)
-- [Gestione degli strumenti MCP](manual/mcp-tools.md)
-- [Configurazione degli strumenti MCP e di SearXNG locale](manual/tool-setup.md)
-- [Esempi con Weather, Stock, AntV Chart e LibreOffice](manual/mcp-tools-examples.md)
-- [Esempi MCP con Wikipedia e Yahoo Finance](manual/mcp-tools-examples-2.md)
-- [Esempio MCP Official Time](manual/mcp-tools-examples-3.md)
-- [Installazione e test di MinerU MCP](manual/mcp-tools-examples-mineru.md)
-- [Impostazioni e uso di ComfyUI MCP](manual/mcp-tools-examples-comfyui.md)
-- [Impostazioni e uso di OS info MCP](manual/mcp-tools-examples-os.md)
-- [Impostazioni e uso di ffmpeg MCP](manual/mcp-tools-example-ffmpeg.md)
-- [Installazione e configurazione di LanguageTool MCP](manual/mcp-tools-examples-languagetool.md)
-- [Flusso di lavoro dei benchmark](manual/benchmarks.md)
-- [Manutenzione](manual/maintenance.md)
+- [Installazione, dati locali, backup e sviluppo](./getting-started.md)
+- [Configurazione dei provider di modelli](./model-setup.md)
+- [Spazio di lavoro della chat](./chat.md)
+- [Gestione degli strumenti MCP](./mcp-tools.md)
+- [Configurazione degli strumenti MCP e di SearXNG locale](./tool-setup.md)
+- [Esempi con Weather, Stock, AntV Chart e LibreOffice](./mcp-tools-examples.md)
+- [Esempi MCP con Wikipedia e Yahoo Finance](./mcp-tools-examples-2.md)
+- [Esempio MCP Official Time](./mcp-tools-examples-3.md)
+- [Installazione e test di MinerU MCP](./mcp-tools-examples-mineru.md)
+- [Impostazioni e uso di ComfyUI MCP](./mcp-tools-examples-comfyui.md)
+- [Impostazioni e uso di OS info MCP](./mcp-tools-examples-os.md)
+- [Impostazioni e uso di ffmpeg MCP](./mcp-tools-example-ffmpeg.md)
+- [Installazione e configurazione di LanguageTool MCP](./mcp-tools-examples-languagetool.md)
+- [Flusso di lavoro dei benchmark](./benchmarks.md)
+- [Manutenzione](./maintenance.md)
 
 ---
 

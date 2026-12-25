@@ -2,13 +2,13 @@
 
 ---
 
-| <a href="mcp-tools-examples-comfyui.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-comfyui.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/mcp-tools-examples-comfyui.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="ES/mcp-tools-examples-comfyui.md"><img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-comfyui.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="./mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="34"></a> | <a href="../ES/mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples-comfyui.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <ins>**ITA**</ins> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <ins>**ITA**</ins> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
-CairnMark si connette a un'installazione ComfyUI esistente tramite il servizio `comfyui-mcp`. L'installazione di ComfyUI, dei modelli, dei custom node e del pacchetto MCP rientra fuori da questa guida e viene completata prima della configurazione di CairnMark.
+CairnMark si connette a un'installazione ComfyUI esistente tramite il servizio `comfyui-mcp`. L'installazione di ComfyUI, dei modelli, dei custom node e del pacchetto MCP non rientra nell'ambito di questa guida e viene completata prima della configurazione di CairnMark.
 
 ComfyUI espone la propria API locale, normalmente all'indirizzo `http://127.0.0.1:8188`. CairnMark utilizza tale endpoint per i controlli di integrità, il monitoraggio della generazione e il recupero delle immagini.
 
@@ -35,7 +35,7 @@ Il pannello di configurazione di ComfyUI contiene questi campi:
 | API stop command | Vuoto | Script di arresto facoltativo. Un campo vuoto è valido |
 | Test access | Pulsante | Verifica che l'endpoint sia raggiungibile, senza generare media |
 
-I comandi di avvio e arresto utilizzano percorsi assoluti. Sono accettati sia le barre oblique sia i backslash di Windows.
+I comandi di avvio e arresto utilizzano percorsi assoluti. Sono accettate sia le barre oblique sia i backslash di Windows.
 
 Il timeout MCP e l'attesa della generazione dell'immagine sono separati. `comfyui-mcp` restituisce normalmente rapidamente un prompt ID, quindi un timeout MCP di 10 secondi è sufficiente. CairnMark attende quindi fino a 300 secondi il prompt ComfyUI inviato, ne legge l'output dalla cronologia di ComfyUI e scarica l'immagine.
 
@@ -83,7 +83,7 @@ Test SD 1.x con un checkpoint esatto:
 > scheduler, and seed 12345. Prompt: “a small stone lighthouse on a moonlit
 > coast, cinematic photograph.” Wait for completion and display the resulting image.
 > 
-> <img src="./tools/tool-comfy-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 Test con un seed diverso:
 
@@ -93,7 +93,7 @@ Test con un seed diverso:
 > coast at sunset, cinematic photograph.” Wait for completion and display the
 > resulting image.
 > 
-> <img src="./tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 Test SDXL, con il segnaposto sostituito da un nome file installato esatto:
 
@@ -103,7 +103,7 @@ Test SDXL, con il segnaposto sostituito da un nome file installato esatto:
 > cinematic architectural photograph.” Wait for completion and display the
 > resulting image.
 > 
-> <img src="./tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 Un seed esplicito rende una generazione riproducibile. Lo stesso grafo, prompt, checkpoint e seed consentono a ComfyUI di riutilizzare i propri nodi memorizzati nella cache. Un tempo di esecuzione nel terminale vicino a `0.01 seconds` è quindi un risultato memorizzato nella cache riuscito e non un errore. Un seed modificato produce un'esecuzione nuova.
 
@@ -118,14 +118,14 @@ Candidati SDXL:
 > sorted alphabetically. Do not list LoRAs, VAEs, embeddings, or other model
 > types. Do not generate an image.
 > 
-> <img src="./tools/tool-comfy-04.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-04.jpg" width="90%" alt="CairnMark chat workspace">
 
 Candidati SD 1.x:
 
 > List at most 5 installed ComfyUI checkpoints that appear to use the Stable Diffusion 1.5 architecture from the Photo folder. 
 > Small ~2 GB files only. Return exact checkpoint filenames only. Do not generate anything.
 > 
-> <img src="./tools/tool-comfy-05.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-05.jpg" width="90%" alt="CairnMark chat workspace">
 
 Candidati raggruppati:
 
@@ -134,7 +134,7 @@ Candidati raggruppati:
 > filenames per group. Do not include LoRAs or other model types and do not
 > generate anything.
 > 
-> <img src="./tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat workspace">
 
 `list_local_models` restituisce principalmente nomi file e categorie di modelli. Un'architettura desunta da un nome file è solo un'attendibile classificazione. Per un insieme ridotto di candidati, `model_metadata` viene abilitato temporaneamente e l'assistente verifica non più di cinque nomi file esatti.
 
@@ -146,11 +146,11 @@ Candidati raggruppati:
 > width 768, height 512, 25 steps, CFG 6, Euler sampler, and normal scheduler. 
 > Show the saved values and do not generate an image.
 > 
-> <img src="./tools/tool-comfy-07.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-07.jpg" width="90%" alt="CairnMark chat workspace">
 >
 > ---
 > 
-> <img src="./tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat workspace">
 
 
 I valori espliciti in una successiva chiamata `generate_image` hanno la precedenza sui valori predefiniti salvati.
@@ -186,12 +186,12 @@ La bolla dell'assistente mostra l'anteprima con i comandi di anteprima ingrandit
 
 | Problema | Causa e soluzione |
 | --- | --- |
-| Il servizio è grigio e non disponibile | Non è salvato alcun comando di avvio e l'endpoint configurato è offline. ComfyUI viene avviato manualmente, oppure viene salvato un percorso assoluto per il comando di avvio. |
+| Il servizio è grigio e non disponibile | Non è salvato alcun comando di avvio e l'endpoint configurato è offline. Avviare ComfyUI manualmente oppure salvare un percorso assoluto per il comando di avvio. |
 | **Starting ComfyUI...** resta visibile | ComfyUI non ha risposto entro la finestra di avvio. Il relativo terminale mostra errori di avvio o di custom node. Vengono verificati l'endpoint e la porta. |
 | Prompt eseguito in 0,01 secondi | La cronologia viene esaminata prima di essere considerata un errore. Con lo stesso seed fisso e lo stesso workflow, tutti i nodi possono essere memorizzati nella cache e l'output precedente viene restituito immediatamente. |
 | L'assistente invia più volte la stessa generazione | Per la generazione di base viene abilitato solo `generate_image` e CairnMark viene riavviato. |
 | Checkpoint non trovato | Si utilizza il nome file relativo esatto segnalato da `list_local_models`, comprese le sottocartelle e l'estensione `.safetensors`. |
-| Non appare alcuna immagine | Nella cronologia di ComfyUI deve essere presente un'output di immagine recuperabile. L'output deve essere PNG, JPEG, WebP o GIF. |
+| Non appare alcuna immagine | Nella cronologia di ComfyUI deve essere presente un'immagine in output recuperabile. L'output deve essere PNG, JPEG, WebP o GIF. |
 | Contesto dello strumento troppo ampio | Gli strumenti di individuazione, coda, workflow, gestione dei modelli e diagnostica vengono disattivati dopo l'uso. La selezione rapida dell'ambito automatico contiene solo gli strumenti necessari per il prompt successivo. |
 | La guida menziona un altro servizio | **Tool guidance template** utilizza una formulazione generica e conserva `{tools}`. Vedi l'esempio di seguito. |
 

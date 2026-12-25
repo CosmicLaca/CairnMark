@@ -3,16 +3,16 @@
 
 ---
 
-| <a href="mcp-tools-examples.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/mcp-tools-examples.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="ES/mcp-tools-examples.md"><img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../mcp-tools-examples.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools-examples.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/mcp-tools-examples.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="./mcp-tools-examples.md"><img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="34"></a> | <a href="../ES/mcp-tools-examples.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <ins>**ITA**</ins> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 Questa guida configura quattro servizi MCP direttamente in CairnMark:
 
-- l'esempio Python sul meteo incluso
-- l'esempio Python sulle informazioni di borsa incluso
+- l'esempio Python incluso sul meteo
+- l'esempio Python incluso sulle informazioni di borsa
 - un server AntV Chart MCP installato localmente
 - un server LibreOffice MCP installato localmente
 
@@ -109,13 +109,13 @@ Il primo output viene inserito in **Command**, la matrice JSON in **Args**. Endp
 > Includi l'orario dell'osservazione, la temperatura, la temperatura percepita,
 > l'umidità, le precipitazioni, la velocità del vento e la fonte.
 > 
-> <img src="./tools/mcp-weather.jpg" width="80%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/mcp-weather.jpg" width="80%" alt="Area di lavoro della chat CairnMark">
 
 > Usa lo strumento Weather forecast per una previsione di cinque giorni per
 > Londra, Regno Unito. Restituisci una tabella Markdown con data, condizioni,
 > temperatura minima e massima e probabilità massima di precipitazione.
 > 
-> <img src="./tools/mcp-weather-1.jpg" width="80%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/mcp-weather-1.jpg" width="80%" alt="Area di lavoro della chat CairnMark">
 
 ---
 
@@ -191,7 +191,7 @@ Endpoint e username restano vuoti. La chiave API viene inserita solo in **Passwo
 > precedente, variazione, variazione percentuale, volume, aggiornamento dei dati
 > e fonte.
 > 
-> <img src="./tools/mcp-stock.jpg" width="80%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/mcp-stock.jpg" width="80%" alt="Area di lavoro della chat CairnMark">
 
 > Usa lo strumento Stock per recuperare i dieci prezzi giornalieri più recenti di
 > MSFT e presenta data, apertura, massimo, minimo, chiusura e volume in una tabella.
@@ -254,14 +254,14 @@ Endpoint, username e password restano vuoti. **Add tool** aggiunge il servizio. 
 > Intitola il grafico "First Half Revenue", etichetta l'asse Y come "USD" e
 > restituisci il grafico generato.
 > 
-> <img src="./tools/mcp-antv.jpg" width="82%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/mcp-antv.jpg" width="82%" alt="Area di lavoro della chat CairnMark">
 
 > Usa AntV Chart per creare un grafico con due assi. Mesi: Jan, Feb, Mar, Apr,
 > May. Vendite: 120, 150, 135, 180, 210. Percentuali del margine di profitto:
 > 12, 15, 14, 18, 21. Usa colonne per le vendite e una linea per il margine di
 > profitto.
 > 
-> <img src="./tools/mcp-antv-1.jpg" width="82%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/mcp-antv-1.jpg" width="82%" alt="Area di lavoro della chat CairnMark">
 
 <a id="chart-responses-and-downloads"></a>
 ### Risposte e download dei grafici
@@ -373,7 +373,7 @@ Le carte documento vengono ripristinate quando si ricarica una chat attiva, si r
 > conclusione. Salva il documento come `renewable-energy-outlook-2035.docx`,
 > quindi chiudilo.
 > 
-> <img src="./tools/mcp-libre.jpg" width="80%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/mcp-libre.jpg" width="80%" alt="Area di lavoro della chat CairnMark">
 
 Il server supporta gli stili di paragrafo e le tabelle strutturate. Il suo strumento `writer_insert_table` non espone colori di sfondo granulari delle celle né formattazione in grassetto delle singole celle. Il modello segnala la formattazione non supportata e non afferma di averla applicata.
 
@@ -397,7 +397,7 @@ Il server supporta gli stili di paragrafo e le tabelle strutturate. Il suo strum
 | --- | --- |
 | Il servizio viene rifiutato da **Add tool** | Il percorso del comando deve essere assoluto. **Args** deve essere una matrice JSON valida di stringhe, non una matrice PowerShell né una riga di comando semplice. I percorsi JSON utilizzano barre oblique o barre rovesciate escape. I comandi `Test-Path` verificano l'eseguibile e il punto di ingresso del server. Un avvio lento di LibreOffice richiede un timeout più lungo. |
 | Il servizio è online ma il modello non lo utilizza | L'uso globale degli strumenti, l'interruttore genitore Custom e l'interruttore del singolo sottostrumento devono essere tutti attivati. **Refresh** va applicato dopo l'installazione di una versione diversa del pacchetto o la modifica degli strumenti esposti. Il prompt di prova indica lo strumento esplicitamente. |
-| Nella risposta dell'assistente appare del testo grezzo di chiamata degli strumenti | Il modello necessita di un supporto affidabile per le chiamate degli strumenti. CairnMark recupera i modelli di chiamata grezza supportati da llama.cpp, incluso il testo Writer su più righe. L'esecuzione si interrompe comunque al limite di cicli, di chiamate totali o di errori configurato. |
+| Nella risposta dell'assistente appare del testo grezzo di chiamata degli strumenti | Il modello necessita di un supporto affidabile per le chiamate degli strumenti. CairnMark supporta i modelli di chiamata grezza supportati da llama.cpp, incluso il testo Writer su più righe. L'esecuzione si interrompe comunque al limite di cicli, di chiamate totali o di errori configurato. |
 | Una chat salvata o importata non dispone di download | Le carte documento vengono ricostruite dai risultati di salvataggio di LibreOffice verificati. Il file a cui si fa riferimento deve esistere in `Generated-documents`. Il record della conversazione non è un backup del documento. |
 
 Per l'interruttore globale, la policy di esecuzione, gli stati dei servizi e il comportamento di aggiornamento, vedere **[Gestione degli strumenti MCP](./mcp-tools.md)**. SearXNG dispone della propria **[guida per la configurazione locale di SearXNG](./tool-setup.md)**.

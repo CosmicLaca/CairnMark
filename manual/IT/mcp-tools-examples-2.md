@@ -1,14 +1,3 @@
-<a id="custom-mcp-tool-examples-wikipedia-and-yahoo-finance"></a>
-# Esempi di strumenti MCP personalizzati: Wikipedia e Yahoo Finance
-
----
-
-| <a href="mcp-tools-examples-2.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-2.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/mcp-tools-examples-2.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="ES/mcp-tools-examples-2.md"><img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-2.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
-
----
-
 Questa guida installa e configura tre servizi MCP senza chiave direttamente in CairnMark:
 
 - Wikipedia MCP: ricerca di articoli, riassunti, sezioni, collegamenti, dati chiave e argomenti correlati
@@ -34,7 +23,7 @@ $ProjectRoot = (Get-Location).Path
 Ogni server viene aggiunto tramite **Add new custom MCP service**, nell'icona dello strumento sotto il campo di input della chat in **Home**. Dopo l'accettazione di un servizio:
 
 1. L'interruttore genitore Custom viene attivato.
-2. Il servizio viene espanso e gli subtool necessari vengono attivati.
+2. Il servizio viene espanso e i subtool necessari vengono attivati.
 3. **Save** nelle impostazioni MCP salva la configurazione.
 4. Un clic con il tasto destro sull'icona dello strumento abilita l'uso globale dello strumento, seguito da un salvataggio.
 5. **Refresh** ha effetto solo dopo l'installazione di una versione che modifica l'elenco degli strumenti.
@@ -110,14 +99,14 @@ Il server upstream pubblica ogni operazione con un nome breve e un secondo alias
 > suggerisci tre argomenti Wikipedia correlati. Rispondi in inglese ed elenca gli
 > strumenti esatti chiamati.
 > 
-> <img src="./tools/tool-wiki.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/tool-wiki.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
 
 Con la lingua di configurazione modificata in ungherese e salvata:
 
 > Cerca “Béla Bartók”, riassumi l'articolo in ungherese, elenca cinque dati importanti 
 > e poi elenca tre argomenti correlati. Alla fine, elenca gli strumenti utilizzati.
 > 
-> <img src="./tools/tool-wiki-02.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/tool-wiki-02.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
 
 <a id="wikipedia-troubleshooting"></a>
 ### Risoluzione dei problemi di Wikipedia
@@ -201,7 +190,7 @@ ConvertTo-Json -InputObject $YfmcpArgs -Compress
 | Command | Valore stampato come `$Uvx` |
 | Args | JSON stampato da `$YfmcpArgs` |
 
-Endpoint, nome utente e password restano vuoti. L'argomento `--offline` fa sì che gli avvisi normali utilizzino la cache locale e ometta il controllo su PyPI.
+Endpoint, nome utente e password restano vuoti. L'argomento `--offline` fa sì che gli avvisi normali utilizzino la cache locale e omettano il controllo su PyPI.
 
 Il modulo di configurazione fornisce valori predefiniti per:
 
@@ -223,19 +212,19 @@ Questi sono valori predefiniti per le chiamate agli strumenti e non argomenti di
 > ultimi cinque giorni. Presenta i prezzi in una tabella Markdown ed elenca ogni
 > strumento chiamato.
 > 
-> <img src="./tools/tool-yfmcp-01.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/tool-yfmcp-01.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
 
 > Recupera le date di scadenza delle opzioni AAPL, seleziona la data
 > disponibile più vicina e riassumi sia le call sia le put per quella data. Indica
 > chiaramente la data di scadenza e identifica gli strumenti utilizzati.
 > 
-> <img src="./tools/tool-yfmcp-02.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/tool-yfmcp-02.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
 
 > Mostra le dieci società più grandi del settore Technology e poi
 > recupera informazioni dettagliate sul ticker della prima società. Specifica che
 > la fonte Yahoo Finance non è ufficiale.
 > 
-> <img src="./tools/tool-yfmcp-03.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/tool-yfmcp-03.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
 
 <a id="yfmcp-troubleshooting"></a>
 ### Risoluzione dei problemi di yfmcp
@@ -308,19 +297,19 @@ Come per `yfmcp`, un valore predefinito viene aggiunto solo quando lo strumento 
 > lo storico giornaliero di un mese, le notizie recenti, le operazioni societarie e le
 > raccomandazioni degli analisti degli ultimi sei mesi. Elenca ogni strumento chiamato.
 > 
-> <img src="./tools/tool-jfmcp-01.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/tool-jfmcp-01.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
 
 > Recupera il conto economico trimestrale
 > di NVIDIA e gli holder istituzionali. Riassumi i valori importanti senza
 > presentarli come consigli di investimento.
 > 
-> <img src="./tools/tool-jfmcp-02.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/tool-jfmcp-02.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
 
 > Individua le date di scadenza disponibili delle opzioni
 > SPY, seleziona la data più vicina e recupera la relativa catena di opzioni call. Indica la
 > data di scadenza selezionata e gli strumenti esatti utilizzati.
 > 
-> <img src="./tools/tool-jfmcp-03.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/tool-jfmcp-03.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
 
 <a id="alternative-server-troubleshooting"></a>
 ### Risoluzione dei problemi del server alternativo
@@ -348,9 +337,9 @@ Prompt di confronto:
 > restituiti, indica chiaramente quale servizio ha fornito ciascun risultato, segnala
 > eventuali differenze ed elenca ogni strumento chiamato. Non fornire consigli di investimento.
 > 
-> <img src="./tools/tool-yfcomp.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
+> <img src="../tools/tool-yfcomp.jpg" width="90%" alt="Area di lavoro della chat CairnMark">
 
-Le due risposte possono differing, perché i server possono selezionare campi `yfinance` diversi, formattazioni, versioni delle dipendenze o momenti della richiesta diversi. La concordanza tra i due wrapper non è una conferma indipendente, perché entrambi utilizzano Yahoo Finance.
+Le due risposte possono essere diverse, perché i server possono selezionare campi `yfinance` diversi, formattazioni, versioni delle dipendenze o momenti della richiesta diversi. La concordanza tra i due wrapper non è una conferma indipendente, perché entrambi utilizzano Yahoo Finance.
 
 ---
 

@@ -2,15 +2,15 @@
 
 ---
 
-| <a href="mcp-tools-examples-3.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-3.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/mcp-tools-examples-3.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="ES/mcp-tools-examples-3.md"><img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-3.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../mcp-tools-examples-3.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools-examples-3.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/mcp-tools-examples-3.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="./mcp-tools-examples-3.md"><img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="34"></a> | <a href="../ES/mcp-tools-examples-3.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples-3.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <ins>**ITA**</ins> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <ins>**ITA**</ins> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 Il server MCP Time ufficiale è installato e configurato direttamente in CairnMark. Restituisce l'ora corrente in un fuso orario IANA e converte un'ora tra due fusi orari IANA. Non richiede una chiave API né un account esterno. I suoi due strumenti comportano un costo ridotto in termini di prompt.
 
-Si tratta di un servizio CairnMark **Custom** e non viene aggiunto a OpenCode o llama.cpp. La cache di uv e il file `services/mcp.json` privato sono dati locali. Una clone fresca del repository richiede che vengano ricreati.
+Si tratta di un servizio CairnMark **Custom** e non viene aggiunto a OpenCode o llama.cpp. La cache di uv e il file `services/mcp.json` privato sono dati locali. Un clone fresco del repository richiede che vengano ricreati.
 
 ---
 
@@ -107,7 +107,7 @@ Il server non viene installato nell'ambiente virtuale principale di CairnMark. I
 | Command | Valore stampato come `$Uvx` |
 | Args | JSON completo su una riga stampato dal comando nella sezione 3 |
 
-Endpoint, nome utente e password restano vuoti. L'argomento `--offline` fa sì che gli avvisi normali utilizzino la cache locale dell'applicazione e ometta il controllo su PyPI.
+Endpoint, nome utente e password restano vuoti. L'argomento `--offline` fa sì che gli avvisi normali utilizzino la cache locale dell'applicazione e omettano il controllo su PyPI.
 
 `--local-timezone` non fa parte di **Args**. Dopo l'inserimento del nome `Time`, il menu a discesa **Local IANA timezone** appare sotto i campi di connessione. Il suo valore predefinito è `Europe/Budapest`. CairnMark aggiunge l'opzione e il valore salvati all'avvio del server, equivalente a `--local-timezone=Europe/Budapest`. Il valore è un nome di fuso orario IANA come `Europe/Budapest`, `America/New_York` o `Asia/Tokyo`, e non un'abbreviazione come `CET` o `EST`.
 
@@ -123,14 +123,14 @@ Test dell'ora corrente:
 > their UTC offsets, whether daylight saving time is active, and list the exact
 > tools you called.
 > 
-> <img src="./tools/tool-time-01.jpg" width="90%" alt="Spazio di lavoro della chat CairnMark">
+> <img src="../tools/tool-time-01.jpg" width="90%" alt="Spazio di lavoro della chat CairnMark">
 
 Test di conversione:
 
 > Convert 09:30 from `Europe/Budapest` to `America/New_York`. Report the source time, converted time, and time
 > difference. List the exact tool called.
 > 
-> <img src="./tools/tool-time-02.jpg" width="90%" alt="Spazio di lavoro della chat CairnMark">
+> <img src="../tools/tool-time-02.jpg" width="90%" alt="Spazio di lavoro della chat CairnMark">
 
 Test del fuso orario locale:
 
@@ -138,7 +138,7 @@ Test del fuso orario locale:
 > timezone? State the timezone name, ISO timestamp, UTC offset, and whether
 > daylight saving time is active.
 > 
-> <img src="./tools/tool-time-03.jpg" width="90%" alt="Spazio di lavoro della chat CairnMark">
+> <img src="../tools/tool-time-03.jpg" width="90%" alt="Spazio di lavoro della chat CairnMark">
 
 Con **Local IANA timezone** impostato su `America/New_York` e il servizio salvato, il test del fuso orario locale restituisce il nuovo fuso orario. Il campo **Args** base resta invariato.
 

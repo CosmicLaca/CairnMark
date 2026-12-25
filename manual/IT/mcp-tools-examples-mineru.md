@@ -3,9 +3,9 @@
 
 ---
 
-| <a href="mcp-tools-examples-mineru.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="ES/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../mcp-tools-examples-mineru.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools-examples-mineru.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/mcp-tools-examples-mineru.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="./mcp-tools-examples-mineru.md"><img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="34"></a> | <a href="../ES/mcp-tools-examples-mineru.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples-mineru.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <ins>**ITA**</ins> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -174,7 +174,7 @@ Test di pulizia:
 Il pacchetto fornisce `parse_documents` e `get_ocr_languages`. La sua modalità locale viene attivata dal campo di configurazione **Use local MinerU API**. Su PyPI sono presenti pacchetti e fork con nomi simili. Il pacchetto installato viene verificato come esattamente [`mineru-mcp`](https://pypi.org/project/mineru-mcp/) e il suo manutentore e i suoi percorsi vengono esaminati prima di elaborare file privati.
 
 <a id="install-into-an-isolated-application-local-environment"></a>
-### Installazione in un ambiente isolato locale dell'applicazione
+### Installazione in un ambiente locale isolato dell'applicazione
 
 ```powershell
 $CommunityRoot = Join-Path $ProjectRoot "mcp_tools\mineru-mcp"
@@ -210,7 +210,7 @@ Valori di configurazione per un servizio locale:
 | MinerU API key or local placeholder | `local` |
 | Output directory | `mcp_tools/mineru-mcp/output` |
 
-La CLI del pacchetto scrive banner di avvio sullo standard output, il che compromette il protocollo MCP stdio. Il valore Args alternativo indicato above avvia il server direttamente e mantiene lo standard output riservato ai messaggi MCP. La versione 1.0.0 inoltre rifiuta di avviarsi senza un'API key, anche in modalità locale. Il segnaposto non vuoto `local` soddisfa tale controllo di avvio e non viene inviato al percorso `/file_parse` locale.
+La CLI del pacchetto scrive banner di avvio sullo standard output, il che compromette il protocollo MCP stdio. Il valore Args alternativo indicato sopra avvia il server direttamente e mantiene lo standard output riservato ai messaggi MCP. La versione 1.0.0 inoltre rifiuta di avviarsi senza un'API key, anche in modalità locale. Il segnaposto non vuoto `local` soddisfa tale controllo di avvio e non viene inviato al percorso `/file_parse` locale.
 
 `mineru-mcp==1.0.0` installa un SDK MCP più datato, non compatibile con Pydantic 2.14. Il vincolo di Pydantic alla versione 2.13.5 impedisce un errore durante l'importazione. Un ambiente locale dell'applicazione esistente viene riparato con:
 
@@ -419,7 +419,7 @@ Il timeout di CairnMark è espresso in millisecondi. `1800000` corrisponde al co
 | `spawn ... ENOENT` | **Command** non è un percorso assoluto di un eseguibile. |
 | **Args must be a JSON array of strings** | La matrice JSON su una riga non è valida, oppure è stato incollato il nome di una variabile PowerShell invece del suo output. |
 | Un health check riesce, ma il parsing non riesce | Un health check riuscito non dimostra la compatibilità dell'API. I percorsi attesi dal pacchetto MCP installato vengono confrontati con la versione del server MinerU. |
-| Un avvio offline di uv non riesce | Si esegue di nuovo il comando della cache online e si consente l'avvio, seguito da `Ctrl+C`. A quel punto vengono ripristinati gli Args `--offline`. |
+| Un avvio offline di uv non riesce | Si riesegue il comando della cache online e si consente l'avvio, seguito da `Ctrl+C`. A quel punto vengono ripristinati gli Args `--offline`. |
 | Strumenti modificati dopo un aggiornamento del pacchetto | **Refresh** nelle impostazioni MCP ricarica l'elenco degli strumenti. I nomi dei nuovi strumenti individuati vengono esaminati prima di essere abilitati. |
 
 Per gli interruttori globali degli strumenti, l'ambito automatico rapido, i limiti di esecuzione e il comportamento di aggiornamento dei servizi, vedere **[MCP tool handling](./mcp-tools.md)**.

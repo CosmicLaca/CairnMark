@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="maintenance.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/maintenance.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/maintenance.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="ES/maintenance.md"><img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/maintenance.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../maintenance.md"><img src="../../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/maintenance.md"><img src="../../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="../FR/maintenance.md"><img src="../../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="./maintenance.md"><img src="../../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="34"></a> | <a href="../ES/maintenance.md"><img src="../../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/maintenance.md"><img src="../../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:-------------------------------------------------------------------------------------------------------------------------:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-|                                                    <ins>**ENG**</ins>                                                     | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+|                                                    <sub>ENG</sub>                                                     | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <ins>**ITA**</ins> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <ins>**ITA**</ins> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -27,9 +27,9 @@ La pagina di manutenzione verifica e corregge i dati locali: profili dei modelli
 | Argomento | Sezione |
 | --- | --- |
 | Barra OS/CPU/RAM/GPU/VRAM | [2](#2-system-info) |
-| Dettagli e aggiornamento di preset/profilo | [3.2](#32-preset-actions) |
+| Dettagli e azioni su preset/profilo | [3.2](#32-preset-actions) |
 | Badge LoRA e configurazione LoRA | [3.3](#33-lora) |
-| Righe di preset non riuscita/non compatibile | [3.4](#34-failed-presets) |
+| Righe di preset non riuscito/non compatibile | [3.4](#34-failed-presets) |
 | Nome leggibile del preset (in alternativa all'hash) | [3.5](#35-friendly-preset-name) |
 | Elimina / rimuovi risposte / rimuovi punteggi | [4.2](#42-file-actions) |
 | Modifica dei soli valori JSON | [5](#5-json-value-editor) |
@@ -172,7 +172,7 @@ L'editor modifica **soltanto i valori**. Le chiavi e la struttura sono in sola l
 - **Reset** nel piè di pagina ripristina nell'editor il contenuto dell'ultimo file caricato o salvato.
 - **Close** nel piè di pagina chiude il pannello di editor.
 - I valori stringa con interruzioni di riga mostrano gli a capo in modalità di visualizzazione.
-- Le stringhe con blocco di codice delimitato e i valori di risposta con `answer_type: "code"` vengono renderizzati come blocchi di codice in modalità di visualizzazione. La modifica passa al testo grezzo.
+- Le stringhe con blocco di codice delimitato e i valori di risposta con `answer_type: "code"` vengono visualizzati come blocchi di codice in modalità di visualizzazione. La modifica passa al testo grezzo.
 
 ---
 
@@ -193,7 +193,7 @@ Ogni scheda di chat salvata mostra un riepilogo:
 
 | Campo | Significato |
 | --- | --- |
-| **Request-response pairs** | Numero di richieste dell'utente nella chat salvata |
+| **Request-response pairs** | Numero di coppie richiesta-risposta nella chat salvata |
 | **Requests** | Numero di messaggi dell'utente |
 | **Responses** | Numero di messaggi dell'assistente |
 | **Last saved** | Timestamp dell'ultimo salvataggio nel database locale |
