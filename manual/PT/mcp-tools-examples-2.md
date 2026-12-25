@@ -1,74 +1,60 @@
-# Custom MCP tool examples: Wikipedia and Yahoo Finance
+<a id="custom-mcp-tool-examples-wikipedia-and-yahoo-finance"></a>
+# Exemplos de ferramentas MCP personalizadas: Wikipedia e Yahoo Finance
 
 ---
 
-<a href="mcp-tools-examples-2.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="DE/mcp-tools-examples-2.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
-
-<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
-
----
-
-This guide installs and configures three key-free MCP services directly in
-CairnMark:
-
-- Wikipedia MCP for article search, summaries, sections, links, key facts, and
-  related topics;
-- `yfmcp`, the feature-rich Yahoo Finance server; and
-- `yahoo-finance-mcp-server`, a smaller alternative Yahoo Finance server.
-
-These are **Custom** CairnMark services. The instructions do not add them to
-OpenCode or llama.cpp. Their setup schemas are committed to the repository,
-but their installed packages, uv caches, private `services/mcp.json`, and
-`instance/tools.db` records are local data and must be recreated after a fresh
-clone.
-
-Wikipedia does not require an API key. Both finance servers use unofficial
-Yahoo Finance endpoints through `yfinance`; Yahoo's terms, availability, data
-delay, and request limits apply. Their output is informational and is not
-financial advice.
+| <a href="mcp-tools-examples-2.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-2.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/mcp-tools-examples-2.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools-examples-2.md"><img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools-examples-2.md"><img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-2.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
-## 1. Prepare CairnMark
+Este guia instala e configura três serviços MCP sem chave de API diretamente no CairnMark:
 
-Complete the normal CairnMark installation first. Open PowerShell in the
-repository root and keep the absolute project path for the commands below:
+- Wikipedia MCP: pesquisa de artigos, resumos, seções, links, dados principais e tópicos relacionados
+- `yfmcp`: o servidor Yahoo Finance com muitos recursos
+- `yahoo-finance-mcp-server`: uma alternativa menor, um servidor Yahoo Finance
+
+Todos os três são serviços **Custom** do CairnMark e não são adicionados ao OpenCode nem ao llama.cpp. Os pacotes instalados, os caches do uv e o arquivo privado `services/mcp.json` são dados locais. Um clone novo do repositório exige que eles sejam recriados.
+
+A Wikipedia não precisa de chave de API. Ambos os servidores financeiros usam endpoints não oficiais do Yahoo Finance por meio do `yfinance`. Aplicam-se os termos, a disponibilidade, o atraso de dados e os limites de solicitação do Yahoo. A saída é informativa e não constitui aconselhamento financeiro.
+
+---
+
+<a id="1-prepare-cairnmark"></a>
+## 1. Preparar o CairnMark
+
+Primeiro, faz-se a instalação normal do CairnMark. O PowerShell abre na raiz do repositório, e o caminho absoluto do projeto é mantido para os comandos seguintes:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Open **Home**, select the tool icon below the chat input, and use **Add new
-custom MCP service** for each server. After a service is accepted:
+Cada servidor é adicionado por meio de **Add new custom MCP service**, no ícone de ferramenta abaixo do campo de entrada do chat, em **Home**. Depois que um serviço é aceito:
 
-1. enable its Custom parent switch;
-2. expand it and enable the required subtools;
-3. select **Save** in MCP settings;
-4. right-click the tool icon, enable global tool use, and save; and
-5. use **Refresh** only after installing a version that changes its tool list.
+1. A sua chave-mestra Custom é ativada.
+2. O serviço é expandido e as subferramentas necessárias são ativadas.
+3. **Save** nas configurações de MCP armazena a configuração.
+4. Um clique com o botão direito no ícone da ferramenta ativa o uso global da ferramenta, seguido de um save.
+5. **Refresh** só tem efeito depois de instalar uma versão que altera a lista de ferramentas.
 
-The first discovery may take longer because pipx or uv creates an isolated
-Python environment. Always use an absolute executable path and a valid JSON
-array in **Args**.
+A primeira descoberta pode demorar mais, porque o pipx ou o uv cria um ambiente Python isolado. **Command** recebe um caminho absoluto de executável e **Args** uma matriz JSON válida.
 
 ---
 
+<a id="2-wikipedia-mcp"></a>
 ## 2. Wikipedia MCP
 
-### Features and source
+<a id="features-and-source"></a>
+### Recursos e fonte
 
-[Wikipedia MCP](https://github.com/Rudra-ravi/wikipedia-mcp) exposes Wikipedia
-search, full articles, summaries, sections, links, coordinates, key facts, and
-related topics. The server supports multiple Wikipedia languages and optional
-response caching.
+O [Wikipedia MCP](https://github.com/Rudra-ravi/wikipedia-mcp) disponibiliza pesquisa na Wikipedia, artigos completos, resumos, seções, links, coordenadas, dados principais e tópicos relacionados. Ele suporta vários idiomas da Wikipedia e um cache de respostas opcional.
 
-### Install Python and pipx
+<a id="install-python-and-pipx"></a>
+### Instalar o Python e o pipx
 
-Wikipedia MCP is installed into `mcp_tools/wikipedia-mcp`, not into CairnMark's
-main virtual environment. Python 3.11 or newer and pipx are required. If `pipx`
-is not already installed, run:
+O Wikipedia MCP é instalado em `mcp_tools/wikipedia-mcp`, separadamente do ambiente virtual principal do CairnMark. Ele requer Python 3.11 ou mais recente e o pipx. Instalação de um `pipx` ausente:
 
 ```powershell
 py -m pip --version
@@ -76,10 +62,9 @@ py -m pip install --user pipx
 py -m pipx ensurepath
 ```
 
-`ensurepath` may ask you to restart PowerShell. The commands below use
-`py -m pipx`, so they also work before the restarted shell finds `pipx.exe`.
+O `ensurepath` pode solicitar o reinício do PowerShell. Os comandos abaixo usam `py -m pipx` e funcionam antes de o shell reiniciado encontrar o `pipx.exe`.
 
-Create an application-local pipx home and install the server:
+Cria-se um diretório home do pipx local da aplicação e instala-se o servidor:
 
 ```powershell
 $WikipediaRoot = Join-Path $ProjectRoot "mcp_tools\wikipedia-mcp"
@@ -97,37 +82,29 @@ $WikipediaCommand
 Test-Path $WikipediaCommand
 ```
 
-The final check must return `True`. Keep the four `PIPX_*` variables set when
-running `py -m pipx upgrade wikipedia-mcp` or uninstalling this local copy.
+A verificação final retorna `True`. As quatro variáveis `PIPX_*` permanecem definidas para `py -m pipx upgrade wikipedia-mcp` e para desinstalar a cópia local.
 
-### Add the Custom service
+<a id="add-the-custom-service"></a>
+### Adicionar o serviço Custom
 
-Use these values:
-
-| Field | Value |
+| Campo | Valor |
 | --- | --- |
 | Name | `Wikipedia` |
 | Timeout (ms) | `30000` |
-| Command | Value printed as `$WikipediaCommand` |
+| Command | Valor impresso como `$WikipediaCommand` |
 | Args | `[]` |
 
-Leave endpoint, username, and password empty. Do not hard-code `--language` or
-`--enable-cache` in **Args**. The committed
-`static/tool-setup-wikipedia.json` schema provides:
+Endpoint, nome de usuário e senha permanecem vazios. `--language` e `--enable-cache` não são fixados em **Args**. O formulário de configuração disponibiliza:
 
-- a language selector with English as the default; and
-- an **Enable response cache** switch, on by default.
+- um seletor de idioma com o inglês como padrão
+- uma chave **Enable response cache**, ativada por padrão
 
-CairnMark converts those two saved fields into the server's `--language` and
-`--enable-cache` command arguments. Changing the language therefore requires
-only **Set up** → choose the language → **Save**.
+O CairnMark converte esses dois campos armazenados nos argumentos `--language` e `--enable-cache` do servidor. Uma alteração de idioma exige apenas **Set up**, a seleção do idioma e **Save**.
 
-The upstream server publishes each operation under a short name and a second
-`wikipedia_`-prefixed alias. They are equivalent public MCP tools, not leaked
-internal functions. Enable one set only. The shorter names are normally easier
-for a model to select, so leave the prefixed aliases disabled.
+O servidor upstream publica cada operação com um nome curto e um segundo alias com o prefixo `wikipedia_`. Ambos são ferramentas MCP públicas equivalentes. Apenas um conjunto fica ativado. Os nomes mais curtos são mais fáceis de o modelo selecionar, de modo que os aliases com prefixo permanecem desativados.
 
-### Wikipedia test prompts
+<a id="wikipedia-test-prompts"></a>
+### Prompts de teste da Wikipedia
 
 > Search for “Budapest”, retrieve its summary, extract five key facts, and
 > suggest three related Wikipedia topics. Answer in English and list the exact
@@ -135,65 +112,62 @@ for a model to select, so leave the prefixed aliases disabled.
 > 
 > <img src="./tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
 
-<!-- Add the Wikipedia result screenshot here. -->
-
-Change the setup language to Hungarian, save it, and try:
+Com o idioma da configuração alterado para húngaro e armazenado:
 
 > Search for “Béla Bartók,” summarize the article in Hungarian, list five important facts, 
 > and then list three related topics. At the end, list the tools you used.
 > 
 > <img src="./tools/tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
 
-### Wikipedia troubleshooting
+<a id="wikipedia-troubleshooting"></a>
+### Solução de problemas da Wikipedia
 
-- `spawn ... ENOENT` or an offline service usually means **Command** is not the
-  absolute path to `mcp_tools/wikipedia-mcp/bin/wikipedia-mcp.exe`.
-- An empty or invalid **Args** value must be corrected to the JSON array `[]`.
-- If the response comes from the wrong Wikipedia edition, reopen **Set up**,
-  confirm the language, and save the service settings.
-- Article titles can be ambiguous. Search first, then pass an exact returned
-  title to summary or article tools.
-- Keep only one of each short/prefixed alias pair enabled.
+| Problema | Causa e correção |
+| --- | --- |
+| `spawn ... ENOENT` ou um serviço offline | **Command** não é o caminho absoluto para `mcp_tools/wikipedia-mcp/bin/wikipedia-mcp.exe`. |
+| **Args** vazio ou inválido | O valor é corrigido para a matriz JSON `[]`. |
+| Resposta da edição errada da Wikipedia | **Set up** é reaberto, o idioma é confirmado e as configurações do serviço são armazenadas. |
+| Título de artigo ambíguo | Faz-se primeiro uma pesquisa. Um título exato retornado é então usado nas ferramentas de resumo ou de artigo. |
+| Ferramentas duplicadas | Apenas um de cada par de alias curto/com prefixo permanece ativado. |
 
 ---
 
-## 3. Install uv for the Yahoo Finance servers
+<a id="3-install-uv-for-the-yahoo-finance-servers"></a>
+## 3. Instalar o uv para os servidores Yahoo Finance
 
-Both Yahoo Finance servers use `uvx`. Check the existing installation:
+Ambos os servidores Yahoo Finance usam `uvx`. Verificação da instalação existente:
 
 ```powershell
 uv --version
 uvx --version
 ```
 
-If either command is missing, install uv with Windows Package Manager:
+Um comando ausente é instalado com o Windows Package Manager:
 
 ```powershell
 winget install --id=astral-sh.uv -e
 ```
 
-Close and reopen PowerShell after installation, return to the repository root,
-and recreate `$ProjectRoot`. Then locate the absolute runner path:
+O PowerShell é fechado e reaberto após a instalação, a raiz do repositório é aberta novamente e `$ProjectRoot` é recriado. O caminho absoluto do runner:
 
 ```powershell
 $Uvx = (Get-Command uvx).Source
 $Uvx
 ```
 
-The following sections place each package cache in its own `mcp_tools`
-subfolder. These caches are intentionally not committed.
+As seções seguintes colocam o cache de cada pacote na sua própria subpasta de `mcp_tools`.
 
 ---
 
+<a id="4-yfmcp"></a>
 ## 4. yfmcp
 
-### Features and local installation
+<a id="features-and-local-installation"></a>
+### Recursos e instalação local
 
-[`yfmcp`](https://github.com/narumiruna/yfinance-mcp) exposes ticker search,
-company information, price history, news, financial statements, fund data,
-holders, options, analyst data, sector leaders, and screeners.
+[`yfmcp`](https://github.com/narumiruna/yfinance-mcp) disponibiliza pesquisa de tickers, informações da empresa, histórico de preços, notícias, demonstrações financeiras, dados de fundos, detentores, opções, dados de analistas, líderes de setor e screeners.
 
-Create the local cache and pre-download the current release:
+Cria-se o cache local e faz-se o pré-download da versão atual:
 
 ```powershell
 $YfmcpCache = Join-Path $ProjectRoot "mcp_tools\yfmcp\cache"
@@ -202,11 +176,9 @@ New-Item -ItemType Directory -Path $YfmcpCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $YfmcpCache "yfmcp@latest"
 ```
 
-The last command starts the stdio MCP server and waits for a client. After the
-download finishes and the server starts, press `Ctrl+C`. This is expected and
-does not remove the cached installation.
+O último comando inicia o servidor MCP stdio e aguarda um cliente. `Ctrl+C` o interrompe depois de o download terminar e o servidor iniciar. A instalação em cache permanece.
 
-Generate the exact JSON argument array for CairnMark:
+A matriz de argumentos JSON para o CairnMark:
 
 ```powershell
 $YfmcpArgs = @(
@@ -219,42 +191,38 @@ $YfmcpArgs = @(
 ConvertTo-Json -InputObject $YfmcpArgs -Compress
 ```
 
-### Add the Custom service
+<a id="add-the-custom-service"></a>
+### Adicionar o serviço Custom
 
-| Field | Value |
+| Campo | Valor |
 | --- | --- |
 | Name | `yfmcp` |
 | Timeout (ms) | `120000` |
-| Command | Value printed as `$Uvx` |
-| Args | JSON printed from `$YfmcpArgs` |
+| Command | Valor impresso como `$Uvx` |
+| Args | JSON impresso a partir de `$YfmcpArgs` |
 
-Leave endpoint, username, and password empty. The `--offline` argument makes
-normal CairnMark launches use the local cache instead of checking PyPI every
-time.
+Endpoint, nome de usuário e senha permanecem vazios. O argumento `--offline` faz com que as execuções normais usem o cache local e ignorem a verificação do PyPI.
 
-The committed `static/tool-setup-yfmcp.json` schema provides defaults for:
+O formulário de configuração disponibiliza valores padrão para:
 
-- history period and price interval;
-- inclusion of pre-market and post-market data;
-- annual, quarterly, or trailing-12-month financials;
-- calls, puts, or both option types;
-- quote/news search type;
-- sector top-result count; and
-- screener region.
+- período do histórico e intervalo de preços
+- inclusão de dados de pré-mercado e pós-mercado
+- demonstrações financeiras anuais, trimestrais ou dos últimos 12 meses
+- tipos de opção calls, puts ou ambos
+- tipo de pesquisa de cotação/notícias
+- número de resultados principais do setor
+- região do screener
 
-These are tool-call defaults, not uvx launch arguments. CairnMark supplies a
-saved value only to tools whose MCP input schema supports that field. An
-argument explicitly chosen by the model for the current request takes priority.
+Esses são valores padrão para chamadas de ferramentas, e não argumentos de inicialização do uvx. Um valor armazenado vai apenas para as ferramentas cujo esquema de entrada MCP suporte esse campo. Um argumento escolhido pelo modelo para a solicitação atual tem prioridade.
 
-### yfmcp test prompts
+<a id="yfmcp-test-prompts"></a>
+### Prompts de teste do yfmcp
 
 > Find Toyota's US ticker, retrieve its company
 > information, latest news, and five-day daily price history. Present the
 > prices in a Markdown table and list every tool called.
 > 
 > <img src="./tools/tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
-
-<!-- Add the yfmcp search and history result screenshot here. -->
 
 > Retrieve AAPL option expiration dates, select the nearest
 > available date, and summarize both calls and puts for that date. Clearly show
@@ -268,31 +236,28 @@ argument explicitly chosen by the model for the current request takes priority.
 > 
 > <img src="./tools/tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
-### yfmcp troubleshooting
+<a id="yfmcp-troubleshooting"></a>
+### Solução de problemas do yfmcp
 
-- If **Add tool** times out during the first start, verify that the pre-download
-  completed and keep the timeout at `120000`.
-- An offline uv error means the cache is incomplete. Remove `--offline`
-  temporarily, start once successfully, then restore it.
-- Intraday intervals require short compatible periods. For example, a
-  one-minute interval cannot retrieve many months of history.
-- Ticker search can return different regional listings. Include the exchange or
-  country when the company has several symbols.
-- Enable only the tools needed for the workflow when the model struggles to
-  choose among all available finance operations.
+| Problema | Causa e correção |
+| --- | --- |
+| **Add tool** expira o tempo na primeira inicialização | O pré-download deve ter sido concluído. O tempo limite permanece em `120000`. |
+| Erro do uv offline | O cache está incompleto. `--offline` é removido temporariamente, o servidor é iniciado uma vez com sucesso e o argumento é restaurado. |
+| Falha no histórico intradiário | Os intervalos intradiários exigem períodos curtos e compatíveis. Um intervalo de um minuto não pode recuperar muitos meses de histórico. |
+| Listagem regional inesperada | A pesquisa de tickers pode retornar listagens regionais diferentes. A bolsa ou o país é incluído quando a empresa possui vários símbolos. |
+| O modelo tem dificuldade em escolher uma ferramenta | Apenas as ferramentas necessárias para o fluxo de trabalho ficam ativadas. |
 
 ---
 
+<a id="5-yahoo-finance-mcp-server"></a>
 ## 5. yahoo-finance-mcp-server
 
-### Features and local installation
+<a id="features-and-local-installation"></a>
+### Recursos e instalação local
 
-[`yahoo-finance-mcp-server`](https://github.com/laxmimerit/yahoo-finance-mcp-server)
-is a smaller alternative exposing stock information, historical prices, news,
-corporate actions, statements, holders, option dates and chains, and analyst
-recommendations.
+[`yahoo-finance-mcp-server`](https://github.com/laxmimerit/yahoo-finance-mcp-server) é uma alternativa menor. Ele disponibiliza informações de ações, preços históricos, notícias, ações corporativas, demonstrações, detentores, datas e cadeias de opções e recomendações de analistas.
 
-Create and warm its separate cache:
+Cria-se e aquece-se o seu cache separado:
 
 ```powershell
 $YahooServerCache = Join-Path $ProjectRoot "mcp_tools\yahoo-finance-mcp-server\cache"
@@ -301,8 +266,7 @@ New-Item -ItemType Directory -Path $YahooServerCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $YahooServerCache "yahoo-finance-mcp-server"
 ```
 
-After the server reports that it has started, press `Ctrl+C`. Generate the form
-arguments:
+`Ctrl+C` interrompe o servidor depois que ele informa que foi iniciado. Os argumentos do formulário:
 
 ```powershell
 $YahooServerArgs = @(
@@ -315,37 +279,35 @@ $YahooServerArgs = @(
 ConvertTo-Json -InputObject $YahooServerArgs -Compress
 ```
 
-### Add the Custom service
+<a id="add-the-custom-service"></a>
+### Adicionar o serviço Custom
 
-| Field | Value |
+| Campo | Valor |
 | --- | --- |
 | Name | `yahoo-finance-mcp-server` |
 | Timeout (ms) | `120000` |
-| Command | Value printed as `$Uvx` |
-| Args | JSON printed from `$YahooServerArgs` |
+| Command | Valor impresso como `$Uvx` |
+| Args | JSON impresso a partir de `$YahooServerArgs` |
 
-Leave endpoint, username, and password empty. The committed
-`static/tool-setup-yahoo-finance-mcp-server.json` schema provides defaults for:
+Endpoint, nome de usuário e senha permanecem vazios. O formulário de configuração disponibiliza valores padrão para:
 
-- history period and interval;
-- annual or quarterly income, balance-sheet, and cash-flow statements;
-- holder information type;
-- call or put options;
-- recommendations or upgrades/downgrades; and
-- recommendation history in months.
+- período e intervalo do histórico
+- demonstrações de resultados, balanço patrimonial e fluxo de caixa anuais ou trimestrais
+- tipo de informação sobre detentores
+- opções call ou put
+- recomendações ou upgrades/downgrades
+- histórico de recomendações em meses
 
-As with `yfmcp`, these defaults are added only when a called tool supports the
-field and the model did not already provide a value.
+Assim como no `yfmcp`, um padrão é adicionado somente quando a ferramenta chamada suporta o campo e o modelo não forneceu um valor.
 
-### Alternative-server test prompts
+<a id="alternative-server-test-prompts"></a>
+### Prompts de teste do servidor alternativo
 
 > For MSFT, retrieve stock information,
 > one-month daily history, recent news, corporate actions, and analyst
 > recommendations from the last six months. List every tool called.
 > 
 > <img src="./tools/tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
-
-<!-- Add the alternative Yahoo Finance result screenshot here. -->
 
 > Retrieve NVIDIA's quarterly income
 > statement and institutional holders. Summarize the important values without
@@ -359,28 +321,26 @@ field and the model did not already provide a value.
 > 
 > <img src="./tools/tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
-### Alternative-server troubleshooting
+<a id="alternative-server-troubleshooting"></a>
+### Solução de problemas do servidor alternativo
 
-- Use the exact service name so CairnMark loads the matching setup schema.
-- When an option-chain request fails, retrieve valid expiration dates first.
-- Some statements, holder categories, recommendations, or options are not
-  available for every ticker.
-- Intraday Yahoo history is limited and may be delayed or rate-limited.
+| Problema | Causa e correção |
+| --- | --- |
+| Os padrões da configuração não se aplicam | O nome exato do serviço carrega o formulário de configuração correspondente. |
+| A solicitação da cadeia de opções falha | As datas de expiração válidas são recuperadas primeiro. |
+| Demonstrações, detentores, recomendações ou opções ausentes | Eles não estão disponíveis para todos os tickers. |
+| O histórico intradiário está incompleto | O histórico intradiário do Yahoo é limitado e pode ter atrasos ou limites de taxa. |
 
 ---
 
-## 6. Compare the two Yahoo Finance servers
+<a id="6-compare-the-two-yahoo-finance-servers"></a>
+## 6. Comparar os dois servidores Yahoo Finance
 
-The services overlap because both use `yfinance`, but their MCP interfaces are
-different. `yfmcp` is broader and includes ticker search, funds, screeners, and
-more detailed analyst operations. `yahoo-finance-mcp-server` is smaller and can
-be easier for a model to navigate.
+Ambos os servidores usam `yfinance`, de modo que os serviços se sobrepõem. Suas interfaces MCP diferem. O `yfmcp` é mais amplo e inclui pesquisa de tickers, fundos, screeners e operações de analistas mais detalhadas. O `yahoo-finance-mcp-server` é menor e mais fácil de o modelo navegar.
 
-For normal chat, enable only one finance service to reduce tool ambiguity. Keep
-both enabled when comparing schemas, checking whether one server handles a
-ticker better, or demonstrating equivalent sources.
+O chat normal usa um serviço financeiro, o que reduz a ambiguidade de ferramentas. Ambos permanecem ativados ao comparar esquemas, ao verificar se um servidor trata melhor um ticker ou ao demonstrar fontes equivalentes.
 
-Comparison prompt:
+Prompt de comparação:
 
 > Query both Custom Yahoo Finance MCP services for AAPL company information
 > and one-month daily price history. Compare their returned values, clearly
@@ -389,19 +349,14 @@ Comparison prompt:
 > 
 > <img src="./tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
 
-<!-- Add the side-by-side Yahoo Finance result screenshot here. -->
-
-The two responses can differ because they may select different `yfinance`
-fields, formatting, dependency versions, or request times. Agreement between
-the two wrappers is not independent confirmation because both ultimately use
-Yahoo Finance.
+As duas respostas podem diferir, porque os servidores podem selecionar campos, formatação, versões de dependências ou momentos de solicitação diferentes do `yfinance`. A concordância entre os dois wrappers não é uma confirmação independente, porque ambos usam o Yahoo Finance.
 
 ---
 
-## 7. Updating the local installations
+<a id="7-updating-the-local-installations"></a>
+## 7. Atualizar as instalações locais
 
-Upgrade Wikipedia with the same application-local pipx variables used during
-installation:
+A Wikipedia é atualizada com as variáveis do pipx locais da aplicação usadas durante a instalação:
 
 ```powershell
 $WikipediaRoot = Join-Path $ProjectRoot "mcp_tools\wikipedia-mcp"
@@ -412,40 +367,13 @@ $env:PIPX_SHARED_LIBS = Join-Path $WikipediaRoot "shared"
 py -m pipx upgrade wikipedia-mcp
 ```
 
-Refresh either uv cache by rerunning its online warm-up command with
-`--refresh`, then pressing `Ctrl+C` after startup:
+Qualquer cache do uv é atualizado executando novamente o seu comando de aquecimento online com `--refresh`, seguido de `Ctrl+C` após a inicialização:
 
 ```powershell
 & $Uvx --refresh --isolated --cache-dir $YfmcpCache "yfmcp@latest"
 & $Uvx --refresh --isolated --cache-dir $YahooServerCache "yahoo-finance-mcp-server"
 ```
 
-After any upgrade, open MCP settings and select **Refresh**. Review newly added
-or renamed tools before enabling them. A schema committed with CairnMark may
-also need updating if an upstream server changes accepted argument values.
+Após qualquer atualização, **Refresh** nas configurações de MCP recarrega a lista de ferramentas. As ferramentas recém-adicionadas ou renomeadas são verificadas antes de serem ativadas. O formulário de configuração pode precisar de uma atualização quando um servidor upstream alterar os valores de argumento aceitos.
 
----
-
-## 8. Files to commit and files to keep local
-
-Commit the reusable integration files:
-
-- `static/tool-setup-wikipedia.json`;
-- `static/tool-setup-yfmcp.json`;
-- `static/tool-setup-yahoo-finance-mcp-server.json`; and
-- this manual page and its navigation links.
-
-Do not commit the recreated runtime data:
-
-| Location | Reason |
-| --- | --- |
-| `mcp_tools/wikipedia-mcp/` | pipx environment and generated launchers |
-| `mcp_tools/yfmcp/cache/` | downloaded uv packages and environments |
-| `mcp_tools/yahoo-finance-mcp-server/cache/` | downloaded uv packages and environments |
-| `services/mcp.json` | machine-specific absolute commands and arguments |
-| `instance/tools.db` | local switches, cached definitions, and settings |
-
-For global switches, execution limits, service status, refresh behavior, and
-general troubleshooting, return to **[MCP tool handling](./mcp-tools.md)**.
-The first group of local examples remains in
-**[Custom MCP tool examples](./mcp-tools-examples.md)**.
+Quanto às chaves globais, aos limites de execução, ao status do serviço, ao comportamento de atualização e à solução geral de problemas, consulte **[MCP tool handling](./mcp-tools.md)**. O primeiro grupo de exemplos locais está em **[Custom MCP tool examples](./mcp-tools-examples.md)**.
