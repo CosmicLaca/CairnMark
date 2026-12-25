@@ -1,145 +1,114 @@
-# MCP tool handling
+# Gestione degli strumenti MCP
 
 ---
 
-<a href="mcp-tools.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" width="32"></a> 
-<a href="DE/mcp-tools.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" width="32"></a> 
-
-<!-- <img src="../static/icons/flags/fr.svg" alt="Français" title="Français" width="32"> <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" width="32"> <img src="../static/icons/flags/es.svg" alt="Español" title="Español" width="32"> <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" width="32"> -->
-
----
-
-CairnMark can expose enabled MCP tools to compatible chat models. Tool access is
-off on first run and is controlled at three levels: the global switch, the main
-service switch, and individual subtool switches.
-
-<!-- Screenshot placeholder: add manual/mcp-settings.jpg after capturing the MCP settings modal. -->
+| <a href="mcp-tools.md"><img src="../static/icons/flags/us.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools.md"><img src="../static/icons/flags/de.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <img src="../static/icons/flags/ch.svg" alt="Schweiz" title="Schweiz" height="30"> | <img src="../static/icons/flags/at.svg" alt="Österreich" title="Österreich" height="30"> | <a href="FR/mcp-tools.md"><img src="../static/icons/flags/fr.svg" alt="Français" title="Français" height="30"></a> | <img src="../static/icons/flags/it.svg" alt="Italiano" title="Italiano" height="30"> | <a href="ES/mcp-tools.md"><img src="../static/icons/flags/es.svg" alt="Español" title="Español" height="30"></a> | <img src="../static/icons/flags/pt.svg" alt="Português" title="Português" height="30"> | <img src="../static/icons/flags/nl.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/be.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fi.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/no.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/se.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/lt.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/gr.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools.md"><img src="../static/icons/flags/hu.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
-| Main tool setup                                                                             | Tool setup                                                                                | Endpoint setting                                                                          |
-|---------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| <img src="./tools/tool-setting-01.jpg" height="300px" alt="MCP tool setting"> | <img src="./tools/tool-setting-02.jpg" height="300px" alt="MCP tool setting"> | <img src="./tools/tool-setting-03.jpg" height="300px" alt="MCP tool setting"> |
+Gli strumenti MCP abilitati possono essere messi a disposizione dei modelli di chat compatibili. L'accesso agli strumenti è disattivato al primo avvio. Tre livelli di interruttore lo controllano: l'interruttore globale, l'interruttore del servizio principale e i singoli interruttori dei sottoutilità.
+
+---
+
+| Configurazione dello strumento principale                                                                             | Configurazione dello strumento                                                                                | Impostazione dell'endpoint                                                                          |
+|--------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| <img src="./tools/tool-setting-01.jpg" height="300px" alt="Impostazione dello strumento MCP"> | <img src="./tools/tool-setting-02.jpg" height="300px" alt="Impostazione dello strumento MCP"> | <img src="./tools/tool-setting-03.jpg" height="300px" alt="Impostazione dello strumento MCP"> |
  
 ---
 
-## Connection sources
+## Fonti di connessione
 
-| Source | Ownership | Discovery |
+| Fonte | Proprietà | Rilevamento |
 | --- | --- | --- |
-| llama.cpp | The active llama.cpp server | The server must start with its own MCP configuration |
-| Custom | CairnMark | Declarations live in `services/mcp.json` and use stdio or streamable HTTP |
+| llama.cpp | Il server llama.cpp attivo | Il server si avvia con la propria configurazione MCP |
+| Personalizzata | CairnMark | Le dichiarazioni sono archiviate in `services/mcp.json` (stdio o HTTP streamable) |
 
-The same service can exist through both sources. CairnMark displays qualified
-names such as `llama::searxng` and `custom::searxng` so their saved settings do
-not collide.
+Un servizio può esistere attraverso entrambe le fonti. I nomi qualificati quali `llama::searxng` e `custom::searxng` mantengono separate le relative impostazioni salvate.
 
 ---
 
-## First setup
+## Prima configurazione
 
-1. Select the tool button on Home to open **MCP settings**.
-2. If no Custom configuration exists, create one or explicitly import usable
-   MCP declarations from OpenCode.
-3. Expand a reachable service.
-4. Enable its main switch and only the required subtools.
-5. Fill any service-specific setup fields.
-6. Select **Save**.
-7. Right-click the tool button, enable global tool use, and save again.
+Il pulsante degli strumenti nella schermata Home apre le **impostazioni MCP**. La prima configurazione si svolge nel modo seguente:
 
-<img src="./tools/first-mcp.jpg" height="400px" alt="MCP tool setting">
+1. In assenza di una configurazione personalizzata, ne viene creata una nuova oppure vengono importate da OpenCode le dichiarazioni MCP utilizzabili.
+2. Un servizio raggiungibile viene espanso.
+3. Vengono abilitati il relativo interruttore principale e soltanto i sottoutilità necessari.
+4. Vengono compilati i campi di configurazione specifici del servizio.
+5. **Save** archivia la configurazione.
+6. Un clic con il tasto destro sul pulsante degli strumenti abilita l'uso globale degli strumenti, seguito da un nuovo salvataggio.
 
-Import from OpenCode is offered only on first setup and is never automatic.
-Private connection declarations remain in `services/mcp.json` rather than the
-main application database.
+<img src="./tools/first-mcp.jpg" height="400px" alt="Impostazione dello strumento MCP">
+
+L'importazione da OpenCode è proposta soltanto durante la prima configurazione e non viene mai eseguita automaticamente. Le dichiarazioni di connessione private restano in `services/mcp.json`.
 
 ---
 
-## Service-specific setup forms
+## Moduli di configurazione specifici del servizio
 
-Optional schemas named `static/tool-setup-[service].json` define setup controls
-for a service. CairnMark supports text, password, integer, list, boolean-switch,
-and endpoint fields. Current schemas include SearXNG, PostgreSQL, ComfyUI,
-Wikipedia, `yfmcp`, and `yahoo-finance-mcp-server`.
+Alcuni servizi forniscono un modulo di configurazione. Tipi di campo supportati: testo, password, intero, elenco, interruttore booleano ed endpoint. I moduli esistono per SearXNG, PostgreSQL, ComfyUI, Wikipedia, `yfmcp` e `yahoo-finance-mcp-server`.
 
-Every field declared as `type: password` is encrypted in `instance/tools.db`
-using the Fernet key in `.secret/`. Password values are decrypted only for
-backend service calls and are not returned to browser JavaScript.
+I campi password sono archiviati in forma cifrata. I valori vengono utilizzati soltanto per le chiamate al servizio e non vengono restituiti al browser.
 
 ---
 
-## Save, status check, and refresh
+## Salvataggio, verifica dello stato e aggiornamento
 
-- **Save** stores settings and switch states for services that were reachable
-  during the current modal session.
-- **Status check** repeats reachability checks without changing cached tool
-  definitions or saved switches.
-- **Refresh** rediscovers Custom subtools and replaces that service's cached
-  definitions in `instance/tools.db`.
-- **Cancel** closes the modal without persisting edited fields.
+- **Save** archivia le impostazioni e gli stati degli interruttori dei servizi che erano raggiungibili durante la sessione corrente della finestra modale.
+- **Status check** ripete le verifiche di raggiungibilità. Le definizioni degli strumenti nella cache e gli interruttori salvati restano invariati.
+- **Refresh** rileva di nuovo i sottoutilità personalizzati e sostituisce le definizioni nella cache relative a quel servizio.
+- **Cancel** chiude la finestra modale senza archiviare i campi modificati.
 
-<img src="./tools/tool-setup.jpg" height="400px" alt="MCP tool global setting">
+<img src="./tools/tool-setup.jpg" height="400px" alt="Impostazione globale dello strumento MCP">
 
-Use **Status check** for availability problems. Use **Refresh** only after a
-service adds, removes, or renames tools.
+**Status check** serve in caso di problemi di disponibilità. **Refresh** va applicato quando un servizio aggiunge, rimuove o rinomina degli strumenti.
 
 ---
 
-## Global tool status and execution policy
+## Stato globale degli strumenti e politica di esecuzione
 
-Right-click the tool icon below the chat input to open **Tool status**. These
-settings apply to every MCP source and are saved in `instance/tools.db` when
-**Save** is selected:
+Un clic con il tasto destro sull'icona degli strumenti sotto il campo di immissione della chat apre **Tool status**. Le impostazioni si applicano a ogni fonte MCP e vengono archiviate con **Save**:
 
-| Setting | Default | Purpose |
+| Impostazione | Predefinito | Scopo |
 | --- | ---: | --- |
-| Enable/Disable tools | Off | Pauses or permits all saved tool services without changing their individual switches |
-| Automatic tool scope | Off | Enables the Home-page quick scope for choosing the exact tools exposed to the model |
-| Maximum tool-call rounds | 15 | Limits model-to-tool continuation rounds per response; range 1–20 |
-| Maximum total tool calls | 30 | Limits all calls in one response, including parallel calls; range 1–100 |
-| Stop after consecutive failures | 2 | Ends tool execution after repeated failures; range 1–10 |
-| Maximum result characters | 20,000 | Truncates each tool result before returning it to the model; range 1,000–500,000 |
-| Tool-use policy | Automatic | Controls when enabled definitions may be sent to the model |
-| Add tool guidance to system prompt | On | Appends runtime-only instructions and the enabled tool names |
-| Tool guidance template | Built in | Customizes runtime guidance; `{tools}` receives either the quick-scope list or the complete qualified tool list |
-| Capture webpage preview | On | Creates hover screenshots for ordinary public page links in assistant responses |
-| Webpage preview timeout | 2 seconds | Bounds each page capture; range 1–30 seconds |
+| Enable/Disable tools | Off | Sospende o consente tutti i servizi di strumenti archiviati senza modificarne i singoli interruttori |
+| Automatic tool scope | Off | Abilita l'ambito rapido della schermata Home per scegliere gli strumenti specifici messi a disposizione del modello |
+| Maximum tool-call rounds | 15 | Limita i cicli di continuazione modello-strumento per ogni risposta; intervallo 1–20 |
+| Maximum total tool calls | 30 | Limita tutte le chiamate in una risposta, incluse le chiamate parallele; intervallo 1–100 |
+| Stop after consecutive failures | 2 | Interrompe l'esecuzione degli strumenti dopo errori ripetuti; intervallo 1–10 |
+| Maximum result characters | 20.000 | Tronca ogni risultato dello strumento prima che venga restituito al modello; intervallo 1.000–500.000 |
+| Tool-use policy | Automatic | Controlla quando le definizioni abilitate vengono inviate al modello |
+| Add tool guidance to system prompt | On | Aggiunge istruzioni valide solo per l'esecuzione e i nomi degli strumenti abilitati |
+| Tool guidance template | Built in | Consente di personalizzare le istruzioni di esecuzione; `{tools}` riceve l'elenco dell'ambito rapido o l'elenco completo degli strumenti qualificati |
+| Capture webpage preview | On | Crea screenshot al passaggio del puntatore per i collegamenti ordinari a pagine pubbliche nelle risposte dell'assistente |
+| Webpage preview timeout | 2 secondi | Limita la cattura di ogni pagina; intervallo 1–30 secondi |
 
-<img src="./tools/tool-global.jpg" height="550px" alt="MCP tool global setting">
+<img src="./tools/tool-global.jpg" height="550px" alt="Impostazione globale dello strumento MCP">
 
-The global switch does not rewrite service or subtool choices. Turning it off
-temporarily pauses them; turning it on restores the previously selected set.
+L'interruttore globale lascia invariati la scelta del servizio e dei sottoutilità. Off li sospende. On ripristina l'insieme selezionato in precedenza.
 
-### Automatic tool scope
+### Ambito automatico degli strumenti
 
-Tool definitions consume input context and are sent again during each model
-continuation round. When many services are enabled, their schemas can therefore
-use substantially more input tokens than the user prompt itself.
+<a id="automatic-tool-scope"></a>
+Le definizioni degli strumenti consumano il contesto di input e vengono inviate di nuovo in ogni ciclo di continuazione del modello. Con molti servizi abilitati, gli schemi possono richiedere una quantità di token di input notevolmente superiore a quella del prompt dell'utente.
 
-Enable **Automatic tool scope** to show its quick-setup arrow beside the tool
-icon on Home. Open the horizontal accordion to see every enabled main service.
-A red LED means that at least one of its subtools is selected; a grey LED means
-that none are selected. Select a main service name to open its subtool menu,
-then select individual subtools to toggle their red or grey state.
+**Automatic tool scope** aggiunge una freccia di configurazione rapida accanto all'icona degli strumenti nella schermata Home. Il fisarmonica orizzontale elenca tutti i servizi principali abilitati. Un LED rosso contrassegna un servizio con almeno un sottoutilità selezionato, un LED grigio un servizio privo di sottoutilità selezionati. Un clic sul nome di un servizio ne apre il menu dei sottoutilità. Un clic su un sottoutilità lo alterna tra rosso e grigio.
 
-When a service contains more than four subtools, the first dropdown row adds a
-small **All sub-tools** switch. Turn it on to select every listed subtool or off
-to clear them. Services with four or fewer subtools omit this bulk control.
+Un servizio con più di quattro sottoutilità mostra un interruttore **All sub-tools** nella prima riga del menu a discesa. On seleziona tutti i sottoutilità elencati, Off li deselecta. I servizi con quattro o meno sottoutilità omettono l'interruttore.
 
-The quick scope is a request allowlist layered on top of **MCP settings**:
+L'ambito rapido è una lista di autorizzazioni per la richiesta, applicata alle **impostazioni MCP**:
 
-<img src="./tools/tool-autoscope.jpg" width="95%" alt="MCP tool global setting">
+<img src="./tools/tool-autoscope.jpg" width="95%" alt="Impostazione globale dello strumento MCP">
 
-- it never enables a service or subtool that is disabled in MCP settings;
-- a main service turns grey automatically when all its subtools are off;
-- when every quick-scope subtool is off, the main tool icon becomes inactive
-  and no tool definitions are sent;
-- changing an LED edits only the current browser state; and
-- selecting **Send** saves the current quick scope in `instance/tools.db`, so
-  the same selection is restored when Home is reloaded.
+- Non abilita mai un servizio o un sottoutilità disabilitato nelle impostazioni MCP.
+- Un servizio principale diventa grigio automaticamente quando tutti i suoi sottoutilità sono su Off.
+- Con tutti i sottoutilità dell'ambito rapido su Off, l'icona principale degli strumenti diventa inattiva e nessuna definizione di strumento viene inviata.
+- La modifica di un LED altera soltanto lo stato corrente del browser.
+- **Send** archivia l'ambito rapido corrente. Al ricaricamento della schermata Home viene ripristinata la stessa selezione.
 
-With Automatic Tool Scope enabled, `{tools}` in the guidance template receives
-only the selected provider-free names:
+Con **Automatic tool scope** abilitato, `{tools}` nel modello di istruzioni riceve soltanto i nomi selezionati, senza provider:
 
 ```text
 Available tools:
@@ -148,112 +117,61 @@ Available tools:
 - Time: get_time_ago
 ```
 
-CairnMark appends this guidance to the outgoing system prompt and exposes only
-the bindings whose `Service: tool` names match that generated list. User-prompt
-wording is not scanned for tool selection. This keeps the model-visible schemas
-and system guidance synchronized with the accordion.
+Queste istruzioni vengono aggiunte al prompt di sistema in uscita e soltanto gli strumenti i cui nomi `Service: tool` compaiono nell'elenco generato vengono messi a disposizione. La formulazione del prompt dell'utente non ha alcun ruolo nella selezione degli strumenti. Gli schemi visibili al modello e le istruzioni di sistema corrispondono quindi al fisarmonica.
 
-<img src="./tools/auto-scope.jpg" width="95%" alt="MCP tool global setting">
+<img src="./tools/auto-scope.jpg" width="95%" alt="Impostazione globale dello strumento MCP">
 
-Turn **Automatic tool scope** off to hide the accordion and retain the complete
-enabled tool set. In that mode, `{tools}` keeps the qualified identities used
-previously, such as `custom::Time::get_current_time`.
+Con **Automatic tool scope** su Off, il fisarmonica viene nascosto e l'insieme completo degli strumenti abilitati resta attivo. `{tools}` conserva allora le identità qualificate, quali `custom::Time::get_current_time`.
 
-The tool-use policies behave as follows:
+Politiche di uso degli strumenti:
 
-- **Automatic** lets the model choose enabled tools when useful.
-- **Ask before each response** prompts for permission before sending enabled
-  tools with that request.
-- **Manual only** exposes tools only when the user message starts with `/tool`
-  or `/tools`.
+- **Automatic:** il modello sceglie gli strumenti abilitati quando risulta utile.
+- **Ask before each response:** un prompt richiede il permesso prima che gli strumenti abilitati vengano inviati con la richiesta.
+- **Manual only:** gli strumenti vengono messi a disposizione soltanto quando il messaggio dell'utente inizia con `/tool` o `/tools`.
 
-Tool guidance is appended to the outgoing system prompt only at request time;
-it does not overwrite the visible or saved system prompt. If a custom template
-omits `{tools}`, CairnMark appends the request-visible tool list automatically.
+Le istruzioni sugli strumenti vengono aggiunte soltanto al momento della richiesta. Il prompt di sistema visibile e archiviato resta invariato. Un modello personalizzato privo di `{tools}` riceve automaticamente aggiunto l'elenco degli strumenti visibile nella richiesta.
 
 ---
 
-## Tool execution
+## Esecuzione degli strumenti
 
-When all three switch levels are enabled, CairnMark sends those enabled
-definitions to the model, optionally narrowed by **Automatic tool scope**. The
-model selects a visible tool, CairnMark validates and executes it, appends the
-result to the model transcript, and asks the model to continue. Same-named
-tools from different sources receive distinct internal aliases.
+Con tutti e tre i livelli di interruttore abilitati, le definizioni abilitate vengono inviate al modello, ridotte da **Automatic tool scope** quando quest'ultimo è attivo. Il modello seleziona uno strumento visibile, CairnMark lo convalida ed esegue, aggiunge il risultato alla trascrizione del modello e chiede al modello di continuare. Gli strumenti con lo stesso nome provenienti da fonti diverse restano distinti.
 
-Execution stops at the configured round, total-call, or consecutive-failure
-limit. CairnMark then removes tool definitions and asks the model for a final
-response. During execution the loading bubble shows
-`provider::tool call... [n]`; after tool work it returns to the normal thinking
-state.
+L'esecuzione si interrompe al limite configurato di cicli, chiamate totali o errori consecutivi. CairnMark rimuove quindi le definizioni degli strumenti e richiede una risposta finale. Durante l'esecuzione, la bolla di caricamento mostra `provider::tool call... [n]`. Al termine dell'attività dello strumento, essa ritorna allo stato di riflessione normale.
 
-The completed assistant bubble displays a tool icon next to **Show API request
-body** when at least one tool was called. Its tooltip lists each distinct
-`provider::tool` identity used by that response. This audit marker is stored
-with active history, saved chats, and exported conversations.
+In una bolla dell'assistente completata viene mostrato un'icona degli strumenti accanto a **Show API request body** quando è stato chiamato almeno uno strumento. Il suggerimento overtool elenca ciascuna identità distinta `provider::tool` utilizzata dalla risposta. Il contrassegno viene archiviato con la cronologia attiva, con le chat salvate e con le conversazioni esportate.
 
-Custom stdio services remain connected for the complete assistant tool loop.
-This allows stateful servers such as LibreOffice to create a document, reuse its
-document ID across editing calls, save it, and close it before the MCP process
-ends.
+I servizi personalizzati stdio restano connessi per l'intero ciclo di strumenti dell'assistente. I server con stato, come LibreOffice, possono quindi creare un documento, riutilizzarne l'ID del documento nelle chiamate di modifica, salvarlo e chiuderlo prima della terminazione del processo MCP.
 
-Successful LibreOffice saves inside `Generated-documents` render a document
-card and download action. CairnMark restores the card when loading active
-history, resuming a saved conversation, or importing a chat, provided the file
-still exists locally. Existing save-as targets receive a timestamped filename
-instead of being overwritten.
+Un salvataggio riuscito in LibreOffice all'interno di `Generated-documents` genera una scheda del documento con un'azione di download. La scheda viene ripristinata al caricamento della cronologia attiva, alla ripresa di una conversazione salvata o all'importazione di una chat, purché il file esista localmente. Una destinazione di salvataggio esistente riceve un nome file con marca temporale e non viene sovrascritta.
 
 ---
 
 ## SearXNG
 
-For local SearXNG installation, engine configuration, direct API checks, image,
-audio, and video search examples, and troubleshooting, follow the complete
-**[MCP tool and local SearXNG setup guide](./tool-setup.md)**.
+L'installazione locale di SearXNG, la configurazione dei motori, le verifiche dirette dell'API, gli esempi di ricerca di immagini, audio e video e la risoluzione dei problemi sono descritti nella **[guida alla configurazione dello strumento MCP e di SearXNG locale](./tool-setup.md)**.
 
-## Custom tool examples
+## Esempi di strumenti personalizzati
 
-For detailed app-level installation, form values, test prompts, output handling,
-and troubleshooting for the included Weather and Stock examples, AntV Chart,
-and LibreOffice, follow **[Custom MCP tool examples](./mcp-tools-examples.md)**.
-
-For application-local Wikipedia and two key-free Yahoo Finance alternatives,
-including PowerShell installation, schema-controlled defaults, test prompts,
-and upgrade instructions, follow
-**[Wikipedia and Yahoo Finance MCP examples](./mcp-tools-examples-2.md)**.
-
-For local spelling, grammar, punctuation, and style checks through an existing
-LanguageTool server, follow **[LanguageTool MCP installation and
-setup](./mcp-tools-examples-languagetool.md)**.
+- **[Esempi di strumenti MCP personalizzati](./mcp-tools-examples.md)**: installazione, valori del modulo, prompt di prova, gestione dell'output e risoluzione dei problemi per gli esempi inclusi Weather e Stock, AntV Chart e LibreOffice.
+- **[Esempi MCP di Wikipedia e Yahoo Finance](./mcp-tools-examples-2.md)**: Wikipedia locale all'applicazione e due alternative a Yahoo Finance senza chiave, con installazione PowerShell, valori predefiniti controllati dallo schema, prompt di prova e istruzioni di aggiornamento.
+- **[Installazione e configurazione di LanguageTool MCP](./mcp-tools-examples-languagetool.md)**: verifiche locali di ortografia, grammatica, punteggiatura e stile tramite un server LanguageTool esistente.
 
 ---
 
-
-| Search radio station (player on the result)                             | Search actual information                                               |
+| Ricerca di una stazione radio (riproduttore sul risultato)                             | Ricerca di informazioni aggiornate                                               |
 |-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| <img src="./tools/tool-example-01.jpg" height="400px" alt="MCP tool example"> | <img src="./tools/tool-example-02.jpg" height="400px" alt="MCP tool example"> |
+| <img src="./tools/tool-example-01.jpg" height="400px" alt="Esempio di strumento MCP"> | <img src="./tools/tool-example-02.jpg" height="400px" alt="Esempio di strumento MCP"> |
 
 
-| Read content from local and from web                                    | Summarize info by web search                                            |
+| Lettura del contenuto da locale e dal web                                    | Sintesi delle informazioni mediante ricerca web                                            |
 |-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| <img src="./tools/tool-example-03.jpg" height="400px" alt="MCP tool example"> | <img src="./tools/tool-example-04.jpg" height="400px" alt="MCP tool example"> |
-## Troubleshooting
+| <img src="./tools/tool-example-03.jpg" height="400px" alt="Esempio di strumento MCP"> | <img src="./tools/tool-example-04.jpg" height="400px" alt="Esempio di strumento MCP"> |
 
-### The tool button is absent
+## Risoluzione dei problemi
 
-The active model does not report tool-call capability in its saved model
-parameters. Reopen the local parameter modal to refresh capabilities, or select
-a capable model.
-
-### A service is offline
-
-- Verify its command, arguments, URL, and timeout in `services/mcp.json`.
-- For an endpoint schema, check unsaved values with **Test access**.
-- For llama.cpp tools, confirm the server started with the intended MCP config.
-- Use **Status check** after correcting the endpoint.
-
-### A tool is visible but never called
-
-Confirm the global, service, and subtool switches are all enabled. Ask the model
-explicitly to use that tool and require returned source URLs or tool-derived
-facts rather than simulated examples.
+| Problema | Causa e soluzione |
+| --- | --- |
+| Il pulsante degli strumenti è assente | Il modello attivo non segnala la capacità di chiamata degli strumenti nei parametri del modello archiviati. La riapertura della finestra modale dei parametri locali aggiorna le capacità. In alternativa, viene selezionato un modello in grado di supportarlo. |
+| Un servizio è offline | Comando, argomenti, URL e timeout vengono controllate in `services/mcp.json`. Per uno schema di endpoint, **Test access** controlla i valori non archiviati. Per gli strumenti llama.cpp, il server deve essere stato avviato con la configurazione MCP prevista. **Status check** va eseguito dopo la correzione dell'endpoint. |
+| Uno strumento è visibile ma non viene mai chiamato | Gli interruttori globale, del servizio e del sottoutilità devono essere tutti abilitati. Una richiesta esplicita di utilizzare lo strumento, unita all'obbligo di restituire gli URL delle fonti o i fatti derivati dagli strumenti invece di esempi simulati, rende la chiamata più probabile. |
