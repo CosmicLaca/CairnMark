@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 24" role="img" aria-label="Norwegian flag">
-  <rect width="36" height="24" rx="1" fill="#ba0c2f"/>
-  <path fill="#fff" d="M10 0h6v24h-6zM0 9h36v6H0z"/>
-  <path fill="#00205b" d="M11.5 0h3v24h-3zM0 10.5h36v3H0z"/>
-  <rect x=".25" y=".25" width="35.5" height="23.5" rx=".8" fill="none" stroke="#17232a" stroke-opacity=".25" stroke-width=".5"/>
-</svg>

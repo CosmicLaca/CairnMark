@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 24" role="img" aria-label="Lithuanian flag">
-  <rect width="36" height="24" rx="1" fill="#c1272d"/>
-  <path fill="#fdb913" d="M0 0h36v8H0z"/>
-  <path fill="#006a44" d="M0 8h36v8H0z"/>
-  <rect x=".25" y=".25" width="35.5" height="23.5" rx=".8" fill="none" stroke="#17232a" stroke-opacity=".25" stroke-width=".5"/>
-</svg>
