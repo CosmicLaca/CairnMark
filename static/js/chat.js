@@ -28,6 +28,9 @@
         activeEmptyStateEl = activeChatHistory
             ? (activeChatHistory.querySelector("[data-chat-empty]") || createChatEmptyState())
             : createChatEmptyState();
+        if (typeof window.__updateChatRequestJumper === "function") {
+            window.__updateChatRequestJumper();
+        }
     };
     const currentTabUuid = () => (
         typeof window.getActiveTabUuid === "function"
@@ -2250,6 +2253,10 @@
     const chatSearchPrev = document.querySelector("[data-chat-search-prev]");
     const chatSearchNext = document.querySelector("[data-chat-search-next]");
     const chatSearchCount = document.querySelector("[data-chat-search-count]");
+    const chatRequestPrev = document.querySelector("[data-chat-request-prev]");
+    const chatRequestNext = document.querySelector("[data-chat-request-next]");
+    const chatRequestCount = document.querySelector("[data-chat-request-count]");
+    let chatRequestIndex = 0;
     const chatSearchNotice = document.querySelector("[data-chat-search-notice]");
     let chatSearchMatches = [];
     let chatSearchIndex = -1;
@@ -2529,6 +2536,41 @@
         if (chatSearchCount) chatSearchCount.textContent = `${chatSearchIndex + 1}/${chatSearchMatches.length}`;
     };
 
+    const getChatRequestMessages = () => activeChatHistory
+        ? Array.from(activeChatHistory.querySelectorAll(".chat-message--user"))
+        : [];
+
+    const updateChatRequestJumper = (preferredIndex) => {
+        const messages = getChatRequestMessages();
+        const total = messages.length;
+        if (!total) {
+            chatRequestIndex = 0;
+            if (chatRequestCount) chatRequestCount.textContent = "0";
+            return;
+        }
+        const next = Number.isFinite(preferredIndex) ? preferredIndex : (chatRequestIndex || total);
+        chatRequestIndex = Math.min(Math.max(1, next), total);
+        if (chatRequestCount) chatRequestCount.textContent = String(chatRequestIndex);
+    };
+    window.__updateChatRequestJumper = () => updateChatRequestJumper(getChatRequestMessages().length);
+
+    const jumpToChatRequest = (index) => {
+        const messages = getChatRequestMessages();
+        const total = messages.length;
+        if (!total) {
+            updateChatRequestJumper(0);
+            return;
+        }
+        const next = Math.min(Math.max(1, index), total);
+        chatRequestIndex = next;
+        if (chatRequestCount) chatRequestCount.textContent = String(chatRequestIndex);
+        const msg = messages[next - 1];
+        if (msg) {
+            msg.classList.remove("chat-search-hidden");
+            msg.scrollIntoView({ block: "start", behavior: "smooth" });
+        }
+    };
+
     const updateChatSearchSubmitState = () => {
         if (!chatSearchSubmit) return;
         const queryEmpty = !(chatSearchInput?.value || "").trim();
@@ -2646,6 +2688,9 @@
     });
     chatSearchPrev?.addEventListener("click", () => setChatSearchIndex(chatSearchIndex - 1));
     chatSearchNext?.addEventListener("click", () => setChatSearchIndex(chatSearchIndex + 1));
+    chatRequestPrev?.addEventListener("click", () => jumpToChatRequest((chatRequestIndex || 1) - 1));
+    chatRequestNext?.addEventListener("click", () => jumpToChatRequest((chatRequestIndex || 1) + 1));
+    updateChatRequestJumper(getChatRequestMessages().length);
     chatSearchInput?.addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
             event.preventDefault();
@@ -4426,6 +4471,7 @@
             save_original_media: saveOriginalMedia,
             preview_media: immediateMedia.concat(documentPreviewMedia),
         });
+        updateChatRequestJumper(getChatRequestMessages().length);
         if (inputEl) inputEl.value = "";
         const controller = new AbortController();
         let aborted = false;
@@ -5675,6 +5721,8 @@
             chatContext.clear();
             updateTokenUsage();
             window.syncChatSearchAvailability?.();
+            updateChatRequestJumper(0);
+            updateChatRequestJumper(0);
         } catch (error) {
             window.alert(`Clear failed: ${error}`);
         }
@@ -5712,6 +5760,7 @@
             window.CairnmarkChatTabSetup.applyFromServer(tabId, tabSetup);
         }
         updateTokenUsage();
+        updateChatRequestJumper(getChatRequestMessages().length);
     };
 
     const handleImportChat = () => {
@@ -5828,6 +5877,7 @@
                 window.CairnmarkChatTabSetup.applyFromServer(tabId, payload.tab_setup);
             }
             updateTokenUsage();
+            updateChatRequestJumper(getChatRequestMessages().length);
         } catch (error) {
             window.alert(`Load chat failed: ${error}`);
         }
@@ -10663,6 +10713,7 @@
         if (typeof updateTokenUsage === "function") updateTokenUsage();
         updateCompactButtonVisibility();
         void refreshEffectiveModelState();
+        updateChatRequestJumper();
     });
     document.addEventListener("click", (event) => {
         if (event.target?.closest?.(".chat-tab")) {
@@ -10672,6 +10723,7 @@
                 if (typeof updateTokenUsage === "function") updateTokenUsage();
                 updateCompactButtonVisibility();
                 void refreshEffectiveModelState();
+                updateChatRequestJumper(getChatRequestMessages().length);
             }, 0);
         }
     });
