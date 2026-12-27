@@ -2436,6 +2436,34 @@ class ChatController:
         tab = self.history.create_tab(name=name, tab_uuid=tab_uuid)
         return jsonify({"tab": tab}), 201
 
+    def branch_tab(self):
+        """Copy selected messages from one tab into a new tab."""
+        data = request.get_json(silent=True) or {}
+        source_tab_uuid = str(data.get("source_tab_uuid") or "").strip()
+        name = str(data.get("name") or "").strip()
+        keep_message_ids = data.get("keep_message_ids") or []
+        if not source_tab_uuid:
+            return jsonify({"error": "source_tab_uuid is required."}), 400
+        if not isinstance(keep_message_ids, list):
+            return jsonify({"error": "keep_message_ids must be a list."}), 400
+        tab = self.history.create_tab(name=name)
+        try:
+            messages = self.history.branch_tab(
+                source_tab_uuid, tab["uuid"], keep_message_ids
+            )
+        except Exception:
+            current_app.logger.exception("Could not branch chat tab")
+            return jsonify({"error": "Chat branch failed."}), 500
+        self.media.replace_active_from_messages(
+            messages, tab_uuid=tab["uuid"]
+        )
+        return jsonify({
+            "message": "Tab branched.",
+            "tab": tab,
+            "messages": self._messages_with_context_windows(messages),
+            "attachments": self.media.list("active", tab_uuid=tab["uuid"]),
+        }), 201
+
     def activate_tab(self):
         """Persist the tab UUID selected in the browser."""
         tab_uuid = self._bind_request_tab()

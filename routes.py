@@ -234,6 +234,12 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/chat/tabs/branch",
+        "chat_tab_branch",
+        chat_controller.branch_tab,
+        ("POST",),
+    ),
+    (
         "/chat/tabs/activate",
         "chat_tab_activate",
         chat_controller.activate_tab,

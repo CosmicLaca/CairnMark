@@ -867,6 +867,34 @@
     height: 14px;
 }
 
+.chat-user-branch-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #6f7c77;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.chat-user-branch-button:hover {
+    color: #333;
+}
+
+.chat-user-branch-button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.chat-user-branch-button svg {
+    width: 14px;
+    height: 14px;
+}
+
 .chat-user-delete-button {
     display: inline-flex;
     align-items: center;
@@ -6335,7 +6363,7 @@
     align-items: center;
     justify-content: center;
 }
-.chat-search-count { min-width: 42px; text-align: center; font-size: 11px; color: var(--ink-muted, #5f6d66); }
+.chat-search-count { min-width: 24px; text-align: center; font-size: 11px; color: var(--ink-muted, #5f6d66); }
 .chat-search-notice { flex-basis: 100%; font-size: 11px; color: #ba7517; }
 .chat-search-notice:empty { display: none; }
 .chat-search-hidden { display: none !important; }

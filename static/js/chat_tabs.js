@@ -241,13 +241,16 @@
             addButton.hidden = tabs().length >= MAX_TABS;
         };
 
-        const createTab = () => {
-            if (tabs().length >= MAX_TABS) return;
+                const createTab = (options = {}) => {
+            const opts = (options && typeof options === "object" && !options.type) ? options : {};
+            if (tabs().length >= MAX_TABS) return null;
             labelCounter += 1;
-            const tabId = window.crypto && typeof window.crypto.randomUUID === "function"
-                ? window.crypto.randomUUID()
-                : String(++tabIdCounter + 1000);
-            const label = "Chat " + labelCounter;
+            const tabId = String(opts.tabId || (
+                window.crypto && typeof window.crypto.randomUUID === "function"
+                    ? window.crypto.randomUUID()
+                    : String(++tabIdCounter + 1000)
+            ));
+            const label = String(opts.label || ("Chat " + labelCounter));
 
             const tab = document.createElement("div");
             tab.className = "chat-tab";
@@ -274,8 +277,13 @@
             panels.appendChild(panel);
 
             updateAddVisibility();
-            activate(tab);
+            if (opts.activate !== false) {
+                activate(tab);
+            }
+            return { tab, panel, history, tabId };
         };
+
+        window.createChatTabElement = (options = {}) => createTab(options);
 
         bar.addEventListener("click", (event) => {
             const settingsButton = event.target.closest("[data-chat-tab-settings]");

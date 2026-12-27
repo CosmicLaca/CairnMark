@@ -1202,6 +1202,21 @@ class ChatRepository:
             (name or "", _sql_timestamp(), tab_uuid),
         )
 
+    def branch_tab(self, source_tab_uuid, target_tab_uuid, keep_message_ids):
+        """Copy selected messages from one tab into another tab in source order."""
+        source = self.messages(tab_uuid=source_tab_uuid)
+        keep = {str(item) for item in (keep_message_ids or []) if str(item).strip()}
+        copied = []
+        for message in source:
+            message_id = str(message.get("id") or "").strip()
+            if message_id and message_id in keep:
+                item = dict(message)
+                item.pop("id", None)
+                item["tab_uuid"] = target_tab_uuid or ""
+                copied.append(item)
+        self.messages(copied, tab_uuid=target_tab_uuid)
+        return self.messages(tab_uuid=target_tab_uuid)
+
 
 CHAT_HISTORY = ChatRepository()
 

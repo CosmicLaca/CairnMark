@@ -106,6 +106,108 @@
                     window.alert(error.message || "Delete failed.");
                     button.disabled = false;
                 });
+        } else if (action === "branch-tab") {
+            const messageEl = button.closest(".chat-message");
+            if (!messageEl) return;
+            const sourceHistory = messageEl.closest(".chat-history");
+            const sourceTabPanel = messageEl.closest("[data-chat-tab-panel]");
+            const sourceTabUuid = sourceTabPanel?.dataset.chatTabIndex || window.getActiveTabUuid?.() || "";
+            if (!sourceHistory || !sourceTabUuid) return;
+            button.disabled = true;
+            (async () => {
+                const userMessages = Array.from(sourceHistory.querySelectorAll(".chat-message--user"));
+                const cutoff = userMessages.indexOf(messageEl);
+                if (cutoff < 0) throw new Error("Request not found.");
+
+                const keepIds = [];
+                const cloneNodes = [];
+                for (let i = 0; i <= cutoff; i += 1) {
+                    const userEl = userMessages[i];
+                    const userId = String(userEl.dataset.messageId || "").trim();
+                    const isExcluded = userEl.classList.contains("chat-message--history-excluded-user")
+                        || userEl.classList.contains("chat-message--history-excluded");
+                    if (isExcluded) continue;
+
+                    if (userId) keepIds.push(userId);
+                    cloneNodes.push(userEl.cloneNode(true));
+
+                    const assistants = userId
+                        ? Array.from(sourceHistory.querySelectorAll(`.chat-message--assistant[data-parent="${CSS.escape(userId)}"]`))
+                        : [];
+                    let selected = null;
+                    if (assistants.length) {
+                        selected = assistants.find((el) => {
+                            const panel = el.closest(".chat-response-tab-panel");
+                            return panel ? panel.classList.contains("is-active") : true;
+                        }) || assistants[0];
+                    } else {
+                        // Fallback: next assistant sibling block after this user in DOM order.
+                        let next = userEl.nextElementSibling;
+                        while (next) {
+                            if (next.classList.contains("chat-message--user")) break;
+                            if (next.classList.contains("chat-message--assistant")) {
+                                selected = next;
+                                break;
+                            }
+                            const nestedAssistant = next.querySelector?.(".chat-response-tab-panel.is-active .chat-message--assistant, .chat-message--assistant");
+                            if (nestedAssistant) { selected = nestedAssistant; break; }
+                            next = next.nextElementSibling;
+                        }
+                    }
+                    if (selected) {
+                        const selectedId = String(selected.dataset.messageId || "").trim();
+                        if (selectedId) keepIds.push(selectedId);
+                        cloneNodes.push(selected.cloneNode(true));
+                    }
+                }
+
+                if (!keepIds.length) throw new Error("No messages to branch.");
+
+                const payload = await api.json("/chat/tabs/branch", {
+                    method: "POST",
+                    body: {
+                        source_tab_uuid: sourceTabUuid,
+                        keep_message_ids: keepIds,
+                        name: `Branch ${new Date().toLocaleTimeString()}`,
+                    },
+                });
+                const tab = payload.tab || {};
+                const tabId = String(tab.uuid || "").trim();
+                if (!tabId) throw new Error("Branch tab was not created.");
+
+                const created = window.createChatTabElement?.({ activate: false, tabId, label: tab.name || "Branch" });
+                if (!created || !created.history) throw new Error("Could not create tab UI.");
+                const historyEl = created.history;
+                historyEl.replaceChildren();
+                for (const node of cloneNodes) {
+                    node.querySelectorAll(".chat-response-tabs, .chat-response-tab-bar").forEach((el) => el.remove());
+                    node.classList.remove("chat-search-current", "chat-search-hidden", "chat-search-target", "chat-request-preview-active");
+                    node.removeAttribute("data-message-id");
+                    node.dataset.messageId = "";
+                    node.querySelectorAll("[data-message-id]").forEach((el) => {
+                        el.removeAttribute("data-message-id");
+                        if (el.dataset) el.dataset.messageId = "";
+                    });
+                    node.querySelectorAll("[data-parent]").forEach((el) => {
+                        el.removeAttribute("data-parent");
+                        if (el.dataset) el.dataset.parent = "";
+                    });
+                    historyEl.appendChild(node);
+                }
+                if (!historyEl.children.length) {
+                    const empty = document.createElement("div");
+                    empty.className = "chat-empty-state";
+                    empty.dataset.chatEmpty = "";
+                    empty.innerHTML = '<span class="chat-empty-mark" aria-hidden="true">◇</span><strong>Conversation ready</strong><p>Choose an active model in the setup panel, then write the first message below.</p>';
+                    historyEl.appendChild(empty);
+                }
+                historyEl.scrollTop = 0;
+                window.syncChatSearchAvailability?.();
+            })().catch((error) => {
+                window.alert(error?.message || "Could not create branch tab.");
+            }).finally(() => {
+                button.disabled = false;
+            });
         } else if (action === "delete-response") {
             const messageEl = button.closest(".chat-message");
             const messageId = messageEl?.dataset.messageId;
