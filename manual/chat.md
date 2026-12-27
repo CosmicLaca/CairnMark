@@ -183,12 +183,13 @@ The gear icon at the left of a tab header opens **[tab name] tab related setting
 
 ### 3.3 Message actions
 
-User messages have five icons:
+User messages have six icons:
 
 - **Copy** puts the text on the clipboard.
 - **Re-use** returns the message to the message box for editing and resending.
 - **Answer again** re-sends the message with the current model and settings and adds the answer as a response tab (3.4).
 - **Edit** opens the request text in an inline editor. **Resend** sends the edited text with the current model and settings and replaces the active answer for that request. **Cancel** closes the editor without changing the request or the answer. If the edited request cannot be answered, the original request remains unchanged.
+- **Open as new tab** creates a new chat tab containing the conversation up to and including that request/response pair. The new tab is not activated automatically. It keeps only the selected response for each request (no inactive `Response n` tabs) and omits request/response pairs that were excluded from history. Messages after the clicked request are not included.
 - **Delete** removes the request and all related assistant answers from the chat. If the request has multiple response tabs, all of them are removed together. Deleting a request also resets the **Saved conversations** selection to the default value.
 
 <img src="./chat/chat-icons.jpg" width="90%" alt="User message with Copy, Re-use, and Answer again icons">
@@ -506,6 +507,7 @@ Word search syntax: plain terms must all match (AND), `-term` excludes, `"phrase
 | **C. Sens.** | Case-sensitive matching. |
 | **Match** | Whole-word matching. |
 | **▲ ▼** and counter | Previous or next match, and the position among all matches. |
+| **▲ ▼** and request number | Jumps to the previous or next user request in the active chat and shows the current request number. The number updates when you send a request or switch/load/import a chat; scrolling does not change it. |
 | Gear button | Opens **Tag and search settings** (7.2). |
 
 Semantic search compares the query with the tags of each assistant reply, so a reply can match with different words. It searches tags only. Replies without a usable embedding trigger a notice (for example "Semantic partial: 1 assistant responses missing/stale embeddings; body word fallback used") and are searched by body words. Generating tags or regenerating the embedding (7.3) includes them.
