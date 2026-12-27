@@ -1,10 +1,16 @@
+| <a href="../mcp-tools.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/mcp-tools.md"><img src="../../static/icons/flags/fra.svg" alt="Fran?ais" title="Fran?ais" height="30"></a> | <a href="../IT/mcp-tools.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/mcp-tools.md"><img src="../../static/icons/flags/esp.svg" alt="Espa?ol" title="Espa?ol" height="30"></a> | <a href="../PT/mcp-tools.md"><img src="../../static/icons/flags/prt.svg" alt="Portugu?s" title="Portugu?s" height="30"></a> | <a href="../NL/mcp-tools.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <a href="./mcp-tools.md"><img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="34"></a> | <img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvi?" title="Lietuvi?" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="????????" title="????????" height="30"> | <a href="../HU/mcp-tools.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <ins>**FIN**</ins> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+
+---
+
 Käytettävissä olevat MCP-työkalut voidaan tarjota yhteensopiville keskustelimalleille. Työkalujen käyttö on pois päältä ensimmäisellä käynnistyksellä. Kolme kytkintasoa ohjaavat sitä: yleinen kytkin, pääpalvelun kytkin ja yksittäisten alatyökalujen kytkimet.
 
 ---
 
 | Päätyökalun asetukset                                                                             | Työkalun asetukset                                                                                | Päätepisteen asetus                                                                          |
 |---------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| <img src="./tools/tool-setting-01.jpg" height="300px" alt="MCP-työkalun asetus"> | <img src="./tools/tool-setting-02.jpg" height="300px" alt="MCP-työkalun asetus"> | <img src="./tools/tool-setting-03.jpg" height="300px" alt="MCP-työkalun asetus"> |
+| <img src="../tools/tool-setting-01.jpg" height="300px" alt="MCP-työkalun asetus"> | <img src="../tools/tool-setting-02.jpg" height="300px" alt="MCP-työkalun asetus"> | <img src="../tools/tool-setting-03.jpg" height="300px" alt="MCP-työkalun asetus"> |
  
 ---
 
@@ -32,7 +38,7 @@ Aloitusnäytön työkalupainike avaa **MCP-asetukset** (MCP settings). Ensiasenn
 5. **Save** tallentaa asetukset.
 6. Napsauttamalla työkalupainiketta hiiren oikealla painikkeella otetaan työkalujen käyttö yleisesti käyttöön, minkä jälkeen tallennetaan uudelleen.
 
-<img src="./tools/first-mcp.jpg" height="400px" alt="MCP-työkalun asetus">
+<img src="../tools/first-mcp.jpg" height="400px" alt="MCP-työkalun asetus">
 
 OpenCode-tuonti tarjotaan vain ensiasennuksessa, eikä sitä suoriteta koskaan automaattisesti. Yksityiset yhteysmääritykset pysyvät tiedostossa `services/mcp.json`.
 
@@ -55,7 +61,7 @@ Salasanakentät tallennetaan salattuna. Arvoja käytetään vain palvelukutsuihi
 - **Refresh** tunnistaa Custom-alatyökalut uudelleen ja korvaa sen palvelun välimuistissa olevat määritykset.
 - **Cancel** sulkee modaalin tallentamatta muokattuja kenttiä.
 
-<img src="./tools/tool-setup.jpg" height="400px" alt="MCP-työkalun yleinen asetus">
+<img src="../tools/tool-setup.jpg" height="400px" alt="MCP-työkalun yleinen asetus">
 
 **Status check** (Tilan tarkistus) on tarkoitettu saatavuusongelmiin. **Refresh** (Päivitys) suoritetaan, kun palvelu lisää, poistaa tai nimeää uudelleen työkaluja.
 
@@ -80,7 +86,7 @@ Napsauttamalla keskustelun syöttökentän alapuolella olevaa työkalukuvaketta 
 | Capture webpage preview | On | Luo hover-kaappauksia tavallisista julkisista sivulinkkeistä avustajan vastauksissa |
 | Webpage preview timeout | 2 sekuntia | Rajoittaa jokaista sivukaappausta; alue 1–30 sekuntia |
 
-<img src="./tools/tool-global.jpg" height="550px" alt="MCP-työkalun yleinen asetus">
+<img src="../tools/tool-global.jpg" height="550px" alt="MCP-työkalun yleinen asetus">
 
 Yleinen kytkin jättää palvelu- ja alatyökaluvalinnat muuttumattomiksi. Off keskittää ne. On palauttaa aiemmin valitun joukon.
 
@@ -94,7 +100,7 @@ Palvelu, jossa on yli neljä alatyökalua, näyttää **All sub-tools** -kytkime
 
 Pikavalinta on pyyntöjen salli-luettelo **MCP-asetusten** (MCP settings) päällä:
 
-<img src="./tools/tool-autoscope.jpg" width="95%" alt="MCP-työkalun yleinen asetus">
+<img src="../tools/tool-autoscope.jpg" width="95%" alt="MCP-työkalun yleinen asetus">
 
 - Se ei koskaan ota käyttöön palvelua tai alatyökalua, joka on poissa käytöstä MCP-asetuksissa.
 - Pääpalvelu muuttuu harmaaksi automaattisesti, kun kaikki sen alatyökalut ovat pois päältä.
@@ -113,7 +119,7 @@ Available tools:
 
 Nämä ohjeet lisätään lähtevään järjestelmäkehotteeseen, ja vain ne työkalut, joiden `Service: tool` -nimet esiintyvät luodussa luettelossa, ovat näkyvillä. Käyttäjän kehotteen sanamuodolla ei ole osuutta työkalujen valinnassa. Mallille näkyvät skeemat ja järjestelmäohjeet vastaavat siis haitaloitua luetteloa.
 
-<img src="./tools/auto-scope.jpg" width="95%" alt="MCP-työkalun yleinen asetus">
+<img src="../tools/auto-scope.jpg" width="95%" alt="MCP-työkalun yleinen asetus">
 
 Kun **Automatic tool scope** on pois päältä, haitiloitus on piilotettu ja koko käytössä oleva työkalujoukko pysyy aktiivisena. `{tools}` sisältää tällöin kvalifioitut tunnisteet, kuten `custom::Time::get_current_time`.
 
@@ -158,12 +164,12 @@ Paikallinen SearXNG-asennus, moottorin määritys, suorat API-tarkistukset, kuva
 
 | Etsi radioasemaa (soitin tuloksessa)                             | Etsi ajantasaista tietoa                                               |
 |-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| <img src="./tools/tool-example-01.jpg" height="400px" alt="MCP-työkaluesimerkki"> | <img src="./tools/tool-example-02.jpg" height="400px" alt="MCP-työkaluesimerkki"> |
+| <img src="../tools/tool-example-01.jpg" height="400px" alt="MCP-työkaluesimerkki"> | <img src="../tools/tool-example-02.jpg" height="400px" alt="MCP-työkaluesimerkki"> |
 
 
 | Lue sisältöä paikallisesta ja verkosta                                    | Tiivistä tiedot verkkohaugulla                                            |
 |-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| <img src="./tools/tool-example-03.jpg" height="400px" alt="MCP-työkaluesimerkki"> | <img src="./tools/tool-example-04.jpg" height="400px" alt="MCP-työkaluesimerkki"> |
+| <img src="../tools/tool-example-03.jpg" height="400px" alt="MCP-työkaluesimerkki"> | <img src="../tools/tool-example-04.jpg" height="400px" alt="MCP-työkaluesimerkki"> |
 
 <a id="troubleshooting"></a>
 ## Vianmääritys

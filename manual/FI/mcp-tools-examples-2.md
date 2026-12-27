@@ -3,9 +3,9 @@
 
 ---
 
-| <a href="mcp-tools-examples-2.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-2.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools-examples-2.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools-examples-2.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools-examples-2.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools-examples-2.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="NL/mcp-tools-examples-2.md"><img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-2.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../mcp-tools-examples-2.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools-examples-2.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/mcp-tools-examples-2.md"><img src="../../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/mcp-tools-examples-2.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/mcp-tools-examples-2.md"><img src="../../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="../PT/mcp-tools-examples-2.md"><img src="../../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="../NL/mcp-tools-examples-2.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <a href="./mcp-tools-examples-2.md"><img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="34"></a> | <img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples-2.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <ins>**FIN**</ins> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -110,14 +110,14 @@ Ylävirran palvelin julkaisee kukin toiminto lyhyen nimen ja toisen `wikipedia_`
 > suggest three related Wikipedia topics. Answer in English and list the exact
 > tools you called.
 > 
-> <img src="./tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
 
 Kun määrittelyn kieli on vaihdettu unkarinkieliseksi ja tallennettu:
 
 > Search for “Béla Bartók,” summarize the article in Hungarian, list five important facts, 
 > and then list three related topics. At the end, list the tools you used.
 > 
-> <img src="./tools/tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 <a id="wikipedia-troubleshooting"></a>
 ### Wikipedia-vianhaku
@@ -222,19 +222,19 @@ Nämä ovat työkalukutsujen oletuksia eivätkä uvx-käynnistysargumentteja. Ta
 > information, latest news, and five-day daily price history. Present the
 > prices in a Markdown table and list every tool called.
 > 
-> <img src="./tools/tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Retrieve AAPL option expiration dates, select the nearest
 > available date, and summarize both calls and puts for that date. Clearly show
 > the expiration date and identify the tools used.
 > 
-> <img src="./tools/tool-yfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Show the ten largest Technology-sector companies and then
 > retrieve detailed ticker information for the first company. State that the
 > Yahoo Finance source is unofficial.
 > 
-> <img src="./tools/tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 <a id="yfmcp-troubleshooting"></a>
 ### yfmcp-vianhaku
@@ -307,19 +307,19 @@ Kuten palvelimen `yfmcp` kohdalla, oletus lisätään vain, kun kutsuttu työkal
 > one-month daily history, recent news, corporate actions, and analyst
 > recommendations from the last six months. List every tool called.
 > 
-> <img src="./tools/tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Retrieve NVIDIA's quarterly income
 > statement and institutional holders. Summarize the important values without
 > presenting them as investment advice.
 > 
-> <img src="./tools/tool-jfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-jfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Find the available SPY option expiration
 > dates, select the nearest date, and retrieve its call option chain. State the
 > selected expiration date and the exact tools used.
 > 
-> <img src="./tools/tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 <a id="alternative-server-troubleshooting"></a>
 ### Vaihtoehtoisen palvelimen vianhaku
@@ -347,7 +347,7 @@ Vertailukehote:
 > label which service supplied each result, report any differences, and list
 > every tool called. Do not provide investment advice.
 > 
-> <img src="./tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
 
 Vastaukset voivat erota toisistaan, koska palvelut voivat valita erilaiset `yfinance`-kentät, muotoilun, riippuvuusversiot tai pyyntöajankohdat. Kahden wrapperin välinen yhdenmukaisuus ei ole riippumaton vahvistus, koska molemmat käyttävät Yahoo Financea.
 

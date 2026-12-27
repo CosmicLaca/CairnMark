@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="mcp-tools-examples.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools-examples.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools-examples.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools-examples.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools-examples.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="NL/mcp-tools-examples.md"><img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../mcp-tools-examples.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools-examples.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/mcp-tools-examples.md"><img src="../../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/mcp-tools-examples.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/mcp-tools-examples.md"><img src="../../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="../PT/mcp-tools-examples.md"><img src="../../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="../NL/mcp-tools-examples.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <a href="./mcp-tools-examples.md"><img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="34"></a> | <img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <ins>**FIN**</ins> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -102,13 +102,13 @@ Ensimmäinen tuloste menee kenttään **Command** ja JSON-taulukko kenttään **
 > Sisällytä havaintoaika, lämpötila, tuntuva lämpötila, kosteus,
 > sademäärä, tuulivauhti ja lähde.
 > 
-> <img src="./tools/mcp-weather.jpg" width="80%" alt="CairnMarkin chat-työtila">
+> <img src="../tools/mcp-weather.jpg" width="80%" alt="CairnMarkin chat-työtila">
 
 > Käytä Weather forecast -työkalua viiden päivän ennusteeseen Lontoossa,
 > Yhdistyneessä kuningaskunnassa. Anna Markdown-taulukko, jossa on päiväys,
 > olosuhteet, minimi- ja maksimilämpötila sekä sademäärän suurin todennäköisyys.
 > 
-> <img src="./tools/mcp-weather-1.jpg" width="80%" alt="CairnMarkin chat-työtila">
+> <img src="../tools/mcp-weather-1.jpg" width="80%" alt="CairnMarkin chat-työtila">
 
 ---
 
@@ -176,7 +176,7 @@ Endpoint ja username pysyvät tyhjinä. API-avain menee vain kenttään **Passwo
 > kaupankäyntipäivä, avaus, korkein, matalin, hinta, edellinen sulkemishinta,
 > muutos, muutosprosentti, vaihtomäärä, datan tuoreus ja lähde.
 > 
-> <img src="./tools/mcp-stock.jpg" width="80%" alt="CairnMarkin chat-työtila">
+> <img src="../tools/mcp-stock.jpg" width="80%" alt="CairnMarkin chat-työtila">
 
 > Käytä Stock-työkalua hakemaan kymmenen viimeisintä päivittäistä hintaa
 > MSFT:lle ja esitä päiväys, avaus, korkein, matalin, sulkeminen ja vaihtomäärä
@@ -235,13 +235,13 @@ Endpoint, username ja password pysyvät tyhjinä. **Add tool** lisää palvelun.
 > 19300, kesäkuu 22100. Nimeä se “First Half Revenue”, nimeä Y-akseli “USD”
 > ja palauta luotu kaavio.
 > 
-> <img src="./tools/mcp-antv.jpg" width="82%" alt="CairnMarkin chat-työtila">
+> <img src="../tools/mcp-antv.jpg" width="82%" alt="CairnMarkin chat-työtila">
 
 > Käytä AntV Chartia luomaan kaksiakselinen kaavio. Kuukaudet: Jan, Feb, Mar,
 > Apr, May. Myynti: 120, 150, 135, 180, 210. Voittomarginaaliprosentit: 12, 15,
 > 14, 18, 21. Käytä pylväitä myynnille ja viivaa voittomarginaalille.
 > 
-> <img src="./tools/mcp-antv-1.jpg" width="82%" alt="CairnMarkin chat-työtila">
+> <img src="../tools/mcp-antv-1.jpg" width="82%" alt="CairnMarkin chat-työtila">
 
 ### Kaaviovastaukset ja lataukset
 
@@ -344,7 +344,7 @@ Asiakirjakortit palautetaan, kun aktiivinen chat ladataan uudelleen, tallennettu
 > Challenge ja Outlook. Lisää yhteenveto. Tallenna asiakirja nimellä
 > `renewable-energy-outlook-2035.docx` ja sulje se sitten.
 > 
-> <img src="./tools/mcp-libre.jpg" width="80%" alt="CairnMarkin chat-työtila">
+> <img src="../tools/mcp-libre.jpg" width="80%" alt="CairnMarkin chat-työtila">
 
 Palvelin tukee kappaletyylejä ja rakennettuja taulukoita. Sen `writer_insert_table`-työkalu ei tarjoa yksittäisten solujen taustavärejä eikä lihavoidusta muotoilua yksittäisille soluille. Malli ilmoittaa tuen puuttuvasta tyylityksestä eikä väitä sen toteutuneen.
 

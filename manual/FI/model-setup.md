@@ -3,15 +3,15 @@
 
 ---
 
-| <a href="model-setup.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/model-setup.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/model-setup.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/model-setup.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/model-setup.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/model-setup.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="NL/model-setup.md"><img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/model-setup.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../model-setup.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/model-setup.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/model-setup.md"><img src="../../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/model-setup.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/model-setup.md"><img src="../../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="../PT/model-setup.md"><img src="../../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="../NL/model-setup.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <a href="./model-setup.md"><img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="34"></a> | <img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/model-setup.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <ins>**FIN**</ins> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 Yksi toimittajan työtila kattaa paikallispalvelimet, isännöidyt API:t ja OpenAI-yhteensopivat mukautetut päätepisteet. Malli on käytettävissä keskustelu- ja vertailusivuilla, kun sen toimittaja on tavoitettavissa ja sekä toimittaja että malli on otettu käyttöön.
 
-<img src="./setup/setup-models.jpg" width="82%" alt="Mallitoimittajan asennussivu">
+<img src="../setup/setup-models.jpg" width="82%" alt="Mallitoimittajan asennussivu">
 
 ---
 
@@ -32,7 +32,7 @@ Yksi toimittajan työtila kattaa paikallispalvelimet, isännöidyt API:t ja Open
 
 Jokaisessa toimittajasuodattimessa oleva numeroitu ympyrä tiivistää toimittajan tilan. Valintapainike itsessään ei muutu.
 
-<img src="./setup/setup-models-top.jpg" width="95%" alt="Mallitoimittajan asennussivu">
+<img src="../setup/setup-models-top.jpg" width="95%" alt="Mallitoimittajan asennussivu">
 
 | Toimittajan tila | Numeroitu ympyrä |
 | --- | --- |
@@ -46,7 +46,7 @@ Merkintä näyttää toimittajan tavoitettavuuden ja toimittajatasoisen kytkimen
 
 | Tunnetun toimittajan asennus                                                         | Mukautettu asennus                                                                 | Mukautettu toimittaja                                                                                       |
 |------------------------------------------------------------------------------|------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| <img src="./setup/setup-models-01.jpg" height="300px" alt="Malliasennuksen työtila"> | <img src="./setup/setup-models-02.jpg" height="300px" alt="Malliasennuksen työtila"> | <img src="./setup/setup-models-03.jpg" height="300px" alt="Malliasennuksen työtila"> |
+| <img src="../setup/setup-models-01.jpg" height="300px" alt="Malliasennuksen työtila"> | <img src="../setup/setup-models-02.jpg" height="300px" alt="Malliasennuksen työtila"> | <img src="../setup/setup-models-03.jpg" height="300px" alt="Malliasennuksen työtila"> |
 
 ---
 
@@ -64,7 +64,7 @@ Asennusvaiheet kohdassa **Setup models**:
 
 Uudet toimittajakonfiguraatiot alkavat pois päältä. Käytössä oleva toimittaja, joka ei ole tavoitettavissa, kytketään pois päältä automaattisesti, jotta ei saatavilla oleva malli ei jää aktiiviseksi.
 
-<img src="./setup/setup-models-04.jpg" width="600px" alt="Malliasennuksen työtila">
+<img src="../setup/setup-models-04.jpg" width="600px" alt="Malliasennuksen työtila">
 
 <a id="use-an-installed-provider-cli"></a>
 ### Asennetun toimittaja-CLI:n käyttö
@@ -75,7 +75,7 @@ CLI asennetaan, valtuutetaan ja määritetään CairnMarkin ulkopuolella. **Conf
 
 Kytkin näyttää **CLI installed**, kun suoritettava tiedosto löytyy. Muussa tapauksessa se pysyy poissa käytöstä ja näyttää **CLI not installed**. CLI:n saatavuus ratkaisee myös sen, voiko tallennettu CLI-toimittaja ilmoittaa online-tilasta ja ottaa sen käyttöön.
 
-<img src="./setup/provider-cli.jpg" width="600px" alt="Malliasennuksen työtila">
+<img src="../setup/provider-cli.jpg" width="600px" alt="Malliasennuksen työtila">
 
 Kun **Via CLI** on päällä:
 
@@ -138,7 +138,7 @@ Paikallisen mallin välimuistirivin poistaminen saa seuraavan valintaikkunan ava
 
 Jokaisella mallirivillä toimittajan asennuksessa on **Model setup** -painike. Se avaa **Model settings** -valintaikkunan, jossa kontekstikoko ja ominaisuusliput määritetään, kun toimittaja ei ilmoita niitä API:n kautta (isännöidyt toimittajat).
 
-<img src="./setup/model-setup.jpg" width="400px" alt="Malliasennuksen työtila">
+<img src="../setup/model-setup.jpg" width="400px" alt="Malliasennuksen työtila">
 
 - **n_ctx**: kontekstikoko tokeneina. llama.cpp:llä se seuraa tunnistettua aloitustilaa (`n_ctx`, `fit_off` tai `fit_on`). Isännöidyillä toimittajilla se tallennetaan valitun API-tason alle (oletus `Free`).
 - **Modalities**: kuvan, videon ja äänen syötön tuki. Tallennetut arvot ohjaavat medialiittymispainikkeita keskustelussa.
@@ -154,7 +154,7 @@ Oletukset: `4096` tokenia `n_ctx`:lle, kaikki modaalisuus- ja työkalukytkimet p
 
 Keskustelu-, luo vertailu - ja aja vertailu -sivujen mallivalinten avattavat luettelot sisältävät tiiviin toimittajasuodattimen luettelon yläpuolella.
 
-<img src="./chat/model-filter.jpg" width="400px" alt="Malliasennuksen työtila">
+<img src="../chat/model-filter.jpg" width="400px" alt="Malliasennuksen työtila">
 
 - **All** on aina käytettävissä ja näyttää kaikki aktiiviset mallit.
 - Lisäpainikkeet näkyvät vain toimittajille, jotka ovat online-tilassa ja käytössä.

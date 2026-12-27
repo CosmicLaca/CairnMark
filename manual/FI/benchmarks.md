@@ -2,7 +2,7 @@
 
 ---
 
-| <a href="benchmarks.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/benchmarks.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/benchmarks.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/benchmarks.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/benchmarks.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/benchmarks.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="NL/benchmarks.md"><img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/benchmarks.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../benchmarks.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/benchmarks.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/benchmarks.md"><img src="../../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/benchmarks.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/benchmarks.md"><img src="../../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="../PT/benchmarks.md"><img src="../../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="../NL/benchmarks.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <a href="./benchmarks.md"><img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="34"></a> | <img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/benchmarks.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <ins>**FIN**</ins> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | 
 
@@ -10,7 +10,7 @@
 
 Benchmark-kysymysjoukot tallennetaan käyttäjään kuuluvina tavallisina JSON-tiedostoina. Työnkulku kattaa joukon luomisen, sen selaamisen ja muokkaamisen, ajaminen malleja vasten, tallennettujen vastausten pisteyttämisen ja tulosten vertailun.
 
-<img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark-selain ja esikatselu">
+<img src="../benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark-selain ja esikatselu">
 
 <hr>
 
@@ -98,7 +98,7 @@ Benchmark-kysymysjoukot tallennetaan käyttäjään kuuluvina tavallisina JSON-t
 
 ## 2. Benchmarkin luominen
 
-<img src="./benchmark/create-benchmark.jpg" width="82%" alt="Create benchmark -sivu">
+<img src="../benchmark/create-benchmark.jpg" width="82%" alt="Create benchmark -sivu">
 
 ### 2.1 Vaiheet
 
@@ -113,7 +113,7 @@ Luontisivu ottaa seuraavat syötteet järjestyksessä:
 7. **Benchmark setup** -sivupaneeli ([2.2](#22-settings)).
 8. Tiedoston luominen.
 
-<img src="./benchmark/benchmark-setup01.jpg" width="82%" alt="Create benchmark -sivu">
+<img src="../benchmark/benchmark-setup01.jpg" width="82%" alt="Create benchmark -sivu">
 
 Edistyminen seuraa aiheita mallin kirjoittaessa. **Abort** edistymisilmoituksessa pysäyttää luomisen. Uusi tiedosto tallennetaan hakemistoon `Benchmark-prompts/` yhdessä luokkansa, vaikeustasonsa, generointikehotteensa ja mallinsa kanssa.
 
@@ -121,7 +121,7 @@ Edistyminen seuraa aiheita mallin kirjoittaessa. **Abort** edistymisilmoituksess
 
 Oikeanpuoleinen **Benchmark setup** -sivupaneeli koskee vain benchmarkin luontia, ei Chat- tai Run benchmark -osioita.
 
-<img src="./benchmark/benchmark-setup02.jpg" width="40%" alt="Create benchmark -sivu">
+<img src="../benchmark/benchmark-setup02.jpg" width="40%" alt="Create benchmark -sivu">
 
 | Asetus | Vaikutus |
 | --- | --- |
@@ -142,7 +142,7 @@ Valittu malli, työkalut ja LoRA-valinta muistetaan luonnin yhteydessä.
 
 **More variants** -vierekkäinen hammasrataskuvake avaa rajausten muokkaimen.
 
-<img src="./benchmark/benchmark-setup03.jpg" width="40%" alt="Create benchmark -sivu">
+<img src="../benchmark/benchmark-setup03.jpg" width="40%" alt="Create benchmark -sivu">
 
 - Oletukset: Temperature `0.55–1.30`, Top P `0.75–1.00`, Top K `20–90`, Min P `0.00–0.12`.
 - Rajat: Temperature `0–2`, Top P ja Min P `0–1`, Top K `0–200`. Kunkin minimin ei ylitä maksimiaan.
@@ -163,7 +163,7 @@ Valittu malli, työkalut ja LoRA-valinta muistetaan luonnin yhteydessä.
 
 ## 4. Benchmarkin ajaminen
 
-<img src="./benchmark/run-benchmark.jpg" width="82%" alt="Run benchmark -sivu">
+<img src="../benchmark/run-benchmark.jpg" width="82%" alt="Run benchmark -sivu">
 
 ### 4.1 Vaiheet
 
@@ -199,7 +199,7 @@ Asetusten yläpuolella oleva edistymisilmoitus näyttää nykyisen kohtan. **Abo
 
 ## 5. Automaattinen tarkastus (valinnainen)
 
-<img src="./benchmark/auto-review.jpg" width="82%" alt="Run benchmark -sivu">
+<img src="../benchmark/auto-review.jpg" width="82%" alt="Run benchmark -sivu">
 
 Automaattinen tarkastus tarkistaa benchmark-kysymykset ja viitetiedot ennen arviointia. Se on käytettävissä kohdassa **View benchmark**, laajennetun aiheen sisällä:
 
@@ -212,7 +212,7 @@ Kohtat, joilla on mallivastauksen `score`, ovat lukittuja. Tarkastuksen läpäis
 
 Hammasrataspainike avaa **Auto review settings**.
 
-<img src="./benchmark/auto-review-set.jpg" width="50%" alt="Run benchmark -sivu">
+<img src="../benchmark/auto-review-set.jpg" width="50%" alt="Run benchmark -sivu">
 
 | Asetus | Vaikutus |
 | --- | --- |
@@ -268,7 +268,7 @@ Aiheen tarkastus ei koskaan tallenna ehdotettuja viitekenttiä. Se kirjaa vain t
 
 **Evaluate benchmark** -sivu lisää pisteytykset tallennettuihin vastauksiin.
 
-<img src="./benchmark/evaluate.jpg" width="96%" alt="Run benchmark -sivu">
+<img src="../benchmark/evaluate.jpg" width="96%" alt="Run benchmark -sivu">
 
 ### 6.1 Vaiheet
 
@@ -361,13 +361,13 @@ Vastaus, jolla on `score`, ohitetaan, mukaan lukien tyhjä pisteytys. Tämä est
 
 ## 7. Tulosten näyttäminen
 
-<img src="./benchmark/benchmark-chart01.jpg" width="96%" alt="Run benchmark -sivu">
+<img src="../benchmark/benchmark-chart01.jpg" width="96%" alt="Run benchmark -sivu">
 
 **Show benchmarks** listaa tiedostot, jotka sisältävät arvioituja vastauksia. Valittua tiedostoa verrataan mallin mukaan pisteytyksen ja vastausajan osalta.
 
 ### 7.1 Toiminnot
 
-<img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Run benchmark -sivu">
+<img src="../benchmark/benchmark-chart-header.jpg" width="96%" alt="Run benchmark -sivu">
 
 | Toiminto | Mitä se tekee |
 | --- | --- |
@@ -388,7 +388,7 @@ Vastaus, jolla on `score`, ohitetaan, mukaan lukien tyhjä pisteytys. Tämä est
 
 | Tavanomainen taulukkanäkymä                                                          | Fancy table -näkymä                                                         | Kaavionäkymä                                                         |
 |----------------------------------------------------------------------------|--------------------------------------------------------------------------|--------------------------------------------------------------------|
-| <img src="./benchmark/table-normal.jpg" height="200px" alt="Table normal"> | <img src="./benchmark/table-fancy.jpg" height="200px" alt="Table fancy"> | <img src="./benchmark/table-chart.jpg" height="200px" alt="Chart"> |
+| <img src="../benchmark/table-normal.jpg" height="200px" alt="Table normal"> | <img src="../benchmark/table-fancy.jpg" height="200px" alt="Table fancy"> | <img src="../benchmark/table-chart.jpg" height="200px" alt="Chart"> |
 
 ---
 
@@ -406,7 +406,7 @@ Vientejä käytetään nykyisten aiheiden, yhteenvedon, mittareiden ja aggregoin
 | **JPG** | 2048 pikselin levyinen kuva kaavion kuvasuhteella |
 | **PDF**, **DOC**, **XLS**, **MD** | Kaavion tiedot taulukkona, ilman siirtymistä ensin taulukkanäkymään. Fancy-table PDF- ja DOC-viedit säilyttävät sen pisteytysvärit ja visuaalisen hierarkian vaakasuorilla A4-sivuilla. DOC käyttää laajasti yhteensopivaa RTF-muotoa. |
 
-<img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Run benchmark -sivu">
+<img src="../benchmark/benchmark-chart-export.jpg" width="96%" alt="Run benchmark -sivu">
 
 Kaaviouvinnit nimetään valitun tiedoston mukaan. Näkyvästä taulukosta suoritettavat viennit pitävät taulukkospesifin nimensä. Taulukkoviennit sisältävät täydellisen kysymys- ja vastausekstin, vaikka selainnäkymä näyttää lyhyemmän esikatselun.
 

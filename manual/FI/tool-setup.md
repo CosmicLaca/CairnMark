@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="tool-setup.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/tool-setup.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/tool-setup.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/tool-setup.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/tool-setup.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/tool-setup.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="NL/tool-setup.md"><img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/tool-setup.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../tool-setup.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/tool-setup.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/tool-setup.md"><img src="../../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/tool-setup.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/tool-setup.md"><img src="../../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="../PT/tool-setup.md"><img src="../../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="../NL/tool-setup.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <a href="./tool-setup.md"><img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="34"></a> | <img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/tool-setup.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <ins>**FIN**</ins> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -134,7 +134,7 @@ Toimivassa vastauksessa `results`-luettelo ei ole tyhjä. Tyhjät suorat vastauk
 > Käytä SearXNG-kuvahakutyökalua ja hae kymmenen Axel Rudi Pell -keikan kuvaa.
 > Palauta kunkin lähdösivun URL-osoite ja suoran kuvan URL-osoite.
 > 
-> <img src="./tools/tool-example-05.jpg" height="650px" alt="MCP-työkalun esimerkki">
+> <img src="../tools/tool-example-05.jpg" height="650px" alt="MCP-työkalun esimerkki">
 
 SearXNG-työkalukutsun tila avustajakuplassa vahvistaa, että työkalu suoritettiin. Lauseet kuten "simulated results" tai esimerkki-URL-osoitteet ilman työkalukutsukierrosta tarkoittavat, että malli päätti olla kutsumasta työkalua. Tällaiset tulokset eivät ole todiste onnistuneesta hausta.
 
@@ -225,7 +225,7 @@ Esimerkkivideopyyntö:
 > julkaisupäivä, kanavan nimi ja suora YouTube-katselu-URL-osoite. Älä keksi
 > tai simuloi tuloksia.
 > 
-> <img src="./tools/tool-example-06.jpg" width="600px" alt="MCP-työkalun esimerkki">
+> <img src="../tools/tool-example-06.jpg" width="600px" alt="MCP-työkalun esimerkki">
 
 Esimerkkimusiikkipyyntö:
 
@@ -233,7 +233,7 @@ Esimerkkimusiikkipyyntö:
 > Palauta kappaleen nimi, toimittaja, lähdösivun URL-osoite ja suora toistettava URL-osoite,
 > kun hakutulos sen toimittaa. Älä korvaa puuttuvia URL-osoitteita esimerkeillä.
 > 
-> <img src="./tools/tool-example-07.jpg" width="600px" alt="MCP-työkalun esimerkki">
+> <img src="../tools/tool-example-07.jpg" width="600px" alt="MCP-työkalun esimerkki">
 
 Esimerkkiradiopyyntö:
 
@@ -241,7 +241,7 @@ Esimerkkiradiopyyntö:
 > Palauta aseman nimi, koodekki, bittinopeus, lähdösivu ja suora ströimin URL-osoite
 > taulukossa, jonka viimeinen sarake on nimeltään Stream URL.
 > 
-> <img src="./tools/tool-example-01.jpg" width="600px" alt="MCP-työkalun esimerkki">
+> <img src="../tools/tool-example-01.jpg" width="600px" alt="MCP-työkalun esimerkki">
 
 Tunnistetut suorat ströamilinkit muuttuvat viiveellisiksi äänisoittimiksi. Suora linkki tunnistetaan yleisen äänipäätteen tai nimenomaisen kuvauksen, kuten **Stream URL**, perusteella. Soittolistasivut ja tavallisten verkkosivujen linkit pysyvät linkkeinä. YouTube- ja Vimeo-videoiden sivujen URL-osoitteista tulee upotettavia soittimia. Muut videotoimittajat pysyvät ulkoisina linkkeinä, ellei ne palauta tuettua suoraa mediatiedoston URL-osoitetta.
 
