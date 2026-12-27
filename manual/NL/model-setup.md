@@ -2,15 +2,15 @@
 
 ---
 
-| <a href="model-setup.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/model-setup.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/model-setup.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/model-setup.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/model-setup.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/model-setup.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/model-setup.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../model-setup.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/model-setup.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/model-setup.md"><img src="../../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/model-setup.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/model-setup.md"><img src="../../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="../PT/model-setup.md"><img src="../../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="./model-setup.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="34"></a> | <img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/model-setup.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <ins>**NLD**</ins> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 Een provider-workspace dekt lokale servers, gehoste API's en OpenAI-compatibele aangepaste endpoints. Een model is beschikbaar op de chat- en benchmarkpagina's wanneer de provider bereikbaar is en zowel de provider als het model ingeschakeld is.
 
-<img src="./setup/setup-models.jpg" width="82%" alt="Pagina Modelprovider instellen">
+<img src="../setup/setup-models.jpg" width="82%" alt="Pagina Modelprovider instellen">
 
 ---
 
@@ -29,7 +29,7 @@ De selectielijst **Model providers** filtert de instelkaarten. Het geselecteerde
 
 De genummerde cirkel in elke providerfilter vat de providerstatus samen. De filterknop zelf verandert niet.
 
-<img src="./setup/setup-models-top.jpg" width="95%" alt="Pagina Modelprovider instellen">
+<img src="../setup/setup-models-top.jpg" width="95%" alt="Pagina Modelprovider instellen">
 
 | Providerstatus | Genummerde cirkel |
 | --- | --- |
@@ -43,7 +43,7 @@ De markering toont de bereikbaarheid van de provider en de schakelaar op provide
 
 | Instelling van bekende provider                                                         | Aangepaste instelling                                                                 | Aangepaste provider                                                                                       |
 |------------------------------------------------------------------------------|------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| <img src="./setup/setup-models-01.jpg" height="300px" alt="Workspace Modelinstellingen"> | <img src="./setup/setup-models-02.jpg" height="300px" alt="Workspace Modelinstellingen"> | <img src="./setup/setup-models-03.jpg" height="300px" alt="Workspace Modelinstellingen"> |
+| <img src="../setup/setup-models-01.jpg" height="300px" alt="Workspace Modelinstellingen"> | <img src="../setup/setup-models-02.jpg" height="300px" alt="Workspace Modelinstellingen"> | <img src="../setup/setup-models-03.jpg" height="300px" alt="Workspace Modelinstellingen"> |
 
 ---
 
@@ -60,7 +60,7 @@ De instelvolgorde op **Setup models**:
 
 Nieuwe providerconfiguraties beginnen uitgeschakeld. Een ingeschakelde provider die niet meer bereikbaar is, wordt automatisch uitgeschakeld, zodat een niet beschikbaar model niet actief kan blijven.
 
-<img src="./setup/setup-models-04.jpg" width="600px" alt="Workspace Modelinstellingen">
+<img src="../setup/setup-models-04.jpg" width="600px" alt="Workspace Modelinstellingen">
 
 ### Een geïnstalleerde provider-CLI gebruiken
 
@@ -70,7 +70,7 @@ De CLI wordt buiten CairnMark geïnstalleerd, geverifieerd en geconfigureerd. In
 
 De schakelaar toont **CLI installed** wanneer het uitvoerbare bestand is gevonden. Anders blijft hij uitgeschakeld en toont hij **CLI not installed**. De beschikbaarheid van de CLI bepaalt ook of een bewaarde CLI-provider online kan worden gemeld en ingeschakeld kan worden.
 
-<img src="./setup/provider-cli.jpg" width="600px" alt="Workspace Modelinstellingen">
+<img src="../setup/provider-cli.jpg" width="600px" alt="Workspace Modelinstellingen">
 
 Met **Via CLI** aan:
 
@@ -128,7 +128,7 @@ Het verwijderen van de gecachte regel van een lokaal model zorgt ervoor dat de v
 
 Elke modelregel in een providerinstelling heeft een knop **Model setup**. Deze opent de modal **Model settings**, waarin de contextgrootte en mogelijkheidsvlaggen worden gedefinieerd wanneer de provider deze niet via een API rapporteert (gehoste providers).
 
-<img src="./setup/model-setup.jpg" width="400px" alt="Workspace Modelinstellingen">
+<img src="../setup/model-setup.jpg" width="400px" alt="Workspace Modelinstellingen">
 
 - **n_ctx**: contextgrootte in tokens. Bij llama.cpp volgt dit het gedetecteerde startmodus (`n_ctx`, `fit_off` of `fit_on`). Bij gehoste providers wordt dit bewaard onder het geselecteerde API-niveau (standaard `Free`).
 - **Modaliteiten**: ondersteuning voor visuele, video- en audio-invoer. Bewaarde waarden sturen de knoppen voor media-uploads in de chat.
@@ -143,7 +143,7 @@ Standaardwaarden: `4096` tokens voor `n_ctx`, alle modaliteitsschakelaars uit, n
 
 Neerklapbare modelselectielijsten op de pagina's chat, benchmark aanmaken en benchmark uitvoeren bevatten een compacte providerfilter boven de lijst.
 
-<img src="./chat/model-filter.jpg" width="400px" alt="Workspace Modelinstellingen">
+<img src="../chat/model-filter.jpg" width="400px" alt="Workspace Modelinstellingen">
 
 - **All** is altijd beschikbaar en toont elk actief model.
 - Verdere knoppen verschijnen alleen voor providers die online en ingeschakeld zijn.

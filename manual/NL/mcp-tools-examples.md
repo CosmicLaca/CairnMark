@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="mcp-tools-examples.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools-examples.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools-examples.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools-examples.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools-examples.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../mcp-tools-examples.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools-examples.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/mcp-tools-examples.md"><img src="../../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/mcp-tools-examples.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/mcp-tools-examples.md"><img src="../../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="../PT/mcp-tools-examples.md"><img src="../../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="./mcp-tools-examples.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="34"></a> | <img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools-examples.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <ins>**NLD**</ins> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -102,13 +102,13 @@ De eerste uitvoer gaat naar **Command**, de JSON-array naar **Args**. Endpoint, 
 > Include observation time, temperature, apparent temperature, humidity,
 > precipitation, wind speed, and source.
 > 
-> <img src="./tools/mcp-weather.jpg" width="80%" alt="CairnMark chatwerkruimte">
+> <img src="../tools/mcp-weather.jpg" width="80%" alt="CairnMark chatwerkruimte">
 
 > Use the Weather forecast tool for a five-day forecast for London, United
 > Kingdom. Return a Markdown table with date, conditions, minimum and maximum
 > temperature, and maximum precipitation probability.
 > 
-> <img src="./tools/mcp-weather-1.jpg" width="80%" alt="CairnMark chatwerkruimte">
+> <img src="../tools/mcp-weather-1.jpg" width="80%" alt="CairnMark chatwerkruimte">
 
 ---
 
@@ -176,7 +176,7 @@ Endpoint en gebruikersnaam blijven leeg. De API-sleutel gaat alleen naar **Passw
 > trading date, open, high, low, price, previous close, change, change percent,
 > volume, data freshness, and source.
 > 
-> <img src="./tools/mcp-stock.jpg" width="80%" alt="CairnMark chatwerkruimte">
+> <img src="../tools/mcp-stock.jpg" width="80%" alt="CairnMark chatwerkruimte">
 
 > Use the Stock tool to retrieve the ten most recent daily prices for MSFT and
 > present date, open, high, low, close, and volume in a table.
@@ -233,13 +233,13 @@ Endpoint, gebruikersnaam en wachtwoord blijven leeg. **Add tool** voegt de servi
 > February 14500, March 13200, April 17800, May 19300, June 22100. Title it
 > “First Half Revenue”, label the Y axis “USD”, and return the generated chart.
 > 
-> <img src="./tools/mcp-antv.jpg" width="82%" alt="CairnMark chatwerkruimte">
+> <img src="../tools/mcp-antv.jpg" width="82%" alt="CairnMark chatwerkruimte">
 
 > Use AntV Chart to create a dual-axis chart. Months: Jan, Feb, Mar, Apr, May.
 > Sales: 120, 150, 135, 180, 210. Profit-margin percentages: 12, 15, 14, 18, 21. 
 > Use columns for sales and a line for profit margin.
 > 
-> <img src="./tools/mcp-antv-1.jpg" width="82%" alt="CairnMark chatwerkruimte">
+> <img src="../tools/mcp-antv-1.jpg" width="82%" alt="CairnMark chatwerkruimte">
 
 ### Chartantwoorden en downloads
 
@@ -341,7 +341,7 @@ Documentkaarten worden hersteld wanneer een actieve chat wordt herladen, een opg
 > Efficiency, Main Advantage, Main Challenge, and Outlook. Add a conclusion.
 > Save the document as `renewable-energy-outlook-2035.docx`, then close it.
 > 
-> <img src="./tools/mcp-libre.jpg" width="80%" alt="CairnMark chatwerkruimte">
+> <img src="../tools/mcp-libre.jpg" width="80%" alt="CairnMark chatwerkruimte">
 
 De server ondersteunt alinea-stijlen en gestructureerde tabellen. De tool `writer_insert_table` biedt geen fijne celachtergrondkleuren en geen vetopmaak van afzonderlijke cellen. Het model meldt niet-ondersteunde opmaak en beweert niet dat deze is toegepast.
 

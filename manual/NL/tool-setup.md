@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="tool-setup.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/tool-setup.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/tool-setup.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/tool-setup.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/tool-setup.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/tool-setup.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/tool-setup.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../tool-setup.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/tool-setup.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/tool-setup.md"><img src="../../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/tool-setup.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/tool-setup.md"><img src="../../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="../PT/tool-setup.md"><img src="../../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="./tool-setup.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="34"></a> | <img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/tool-setup.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <ins>**NLD**</ins> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -137,7 +137,7 @@ In **MCP settings** worden de SearXNG-ouderservice en het bijbehorende subtool v
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
 > 
-> <img src="./tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
+> <img src="../tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
 
 Een SearXNG tool-call-status in de assistant bubble bevestigt dat de tool is uitgevoerd. Zinnen zoals "simulated results", of voorbeeld-URL's zonder een tool-call-ronde, betekenen dat het model ervoor koos de tool niet aan te roepen. Dergelijke resultaten zijn geen bewijs van een geslaagde zoekopdracht.
 
@@ -229,7 +229,7 @@ Voorbeeld van een videorequest:
 > title, publication date, channel name, and direct YouTube watch URL. Do not
 > invent or simulate results.
 > 
-> <img src="./tools/tool-example-06.jpg" width="600px" alt="MCP tool example">
+> <img src="../tools/tool-example-06.jpg" width="600px" alt="MCP tool example">
 
 Voorbeeld van een muziekrequest:
 
@@ -237,7 +237,7 @@ Voorbeeld van een muziekrequest:
 > Return the track title, provider, source-page URL, and direct playable URL when the search result supplies one. 
 > Do not replace missing URLs with examples.
 > 
-> <img src="./tools/tool-example-07.jpg" width="600px" alt="MCP tool example">
+> <img src="../tools/tool-example-07.jpg" width="600px" alt="MCP tool example">
 
 Voorbeeld van een radiorequest:
 
@@ -245,7 +245,7 @@ Voorbeeld van een radiorequest:
 > Return station name, codec, bitrate, source page, and the direct stream URL in
 > a table whose final column is named Stream URL.
 > 
-> <img src="./tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
+> <img src="../tools/tool-example-01.jpg" width="600px" alt="MCP tool example">
 
 Herkende directe streamlinks worden lazy audio controls. Een directe link wordt herkend aan een gangbare audio-extensie of een expliciet label zoals **Stream URL**. Playlistpagina's en gewone website-links blijven links. URL's van YouTube- en Vimeo-videopagina's worden ingesloten players. Andere videoaanbieders blijven externe links, tenzij ze een ondersteunde direct-media-URL teruggeven.
 

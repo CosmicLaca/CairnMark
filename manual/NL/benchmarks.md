@@ -3,15 +3,15 @@
 
 ---
 
-| <a href="benchmarks.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/benchmarks.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/benchmarks.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/benchmarks.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/benchmarks.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/benchmarks.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/benchmarks.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../benchmarks.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/benchmarks.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/benchmarks.md"><img src="../../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/benchmarks.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/benchmarks.md"><img src="../../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="../PT/benchmarks.md"><img src="../../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="./benchmarks.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="34"></a> | <img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/benchmarks.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <ins>**NLD**</ins> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 Benchmarkvraagsets worden opgeslagen als een gewoon JSON-bestand dat de gebruiker bezit. De workflow behandelt het maken van een set, het bladeren en bewerken ervan, het uitvoeren ervan op modellen, het scoren van de vastgelegde antwoorden en het vergelijken van de resultaten.
 
-<img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmarkbrowser en voorbeeldweergave">
+<img src="../benchmark/benchmark-chart.jpg" width="98%" alt="Benchmarkbrowser en voorbeeldweergave">
 
 <hr>
 
@@ -108,7 +108,7 @@ Benchmarkvraagsets worden opgeslagen als een gewoon JSON-bestand dat de gebruike
 <a id="2-create-a-benchmark"></a>
 ## 2. Een benchmark maken
 
-<img src="./benchmark/create-benchmark.jpg" width="82%" alt="Pagina Create benchmark">
+<img src="../benchmark/create-benchmark.jpg" width="82%" alt="Pagina Create benchmark">
 
 <a id="21-steps"></a>
 ### 2.1 Stappen
@@ -124,7 +124,7 @@ De creatiepagina vraagt deze invoer, in de volgende volgorde:
 7. De zijbalk **Benchmark setup** ([2.2](#22-settings)).
 8. Generatie van het bestand.
 
-<img src="./benchmark/benchmark-setup01.jpg" width="82%" alt="Pagina Create benchmark">
+<img src="../benchmark/benchmark-setup01.jpg" width="82%" alt="Pagina Create benchmark">
 
 De voortgang volgt de onderwerpen terwijl het model schrijft. **Abort** in de voortgangsmelding stopt de creatie. Het nieuwe bestand wordt opgeslagen in `Benchmark-prompts/`, samen met de categorie, moeilijkheidsgraad, generatieprompt en het model.
 
@@ -133,7 +133,7 @@ De voortgang volgt de onderwerpen terwijl het model schrijft. **Abort** in de vo
 
 De zijbalk **Benchmark setup** rechts geldt alleen voor het maken van benchmarks, niet voor Chat of Run benchmark.
 
-<img src="./benchmark/benchmark-setup02.jpg" width="40%" alt="Pagina Create benchmark">
+<img src="../benchmark/benchmark-setup02.jpg" width="40%" alt="Pagina Create benchmark">
 
 | Instelling | Effect |
 | --- | --- |
@@ -155,7 +155,7 @@ Het geselecteerde model, de tools en de LoRA-keuze worden onthouden bij het aanm
 
 Het instellingenwiel naast **More variants** opent de bereikeditor.
 
-<img src="./benchmark/benchmark-setup03.jpg" width="40%" alt="Pagina Create benchmark">
+<img src="../benchmark/benchmark-setup03.jpg" width="40%" alt="Pagina Create benchmark">
 
 - Standaardwaarden: Temperature `0,55–1,30`, Top P `0,75–1,00`, Top K `20–90`, Min P `0,00–0,12`.
 - Grenswaarden: Temperature `0–2`, Top P en Min P `0–1`, Top K `0–200`. Het minimum mag het maximum niet overschrijden.
@@ -174,7 +174,7 @@ Het instellingenwiel naast **More variants** opent de bereikeditor.
 <a id="3-browse-and-edit-files"></a>
 ## 3. Bestanden bladeren en bewerken
 
-<img src="./benchmark/view-benchmark.jpg" width="82%" alt="Benchmarkbrowser en voorbeeldweergave">
+<img src="../benchmark/view-benchmark.jpg" width="82%" alt="Benchmarkbrowser en voorbeeldweergave">
 
 <a id="31-browse-and-preview"></a>
 ### 3.1 Bladeren en voorbeeldweergave
@@ -212,7 +212,7 @@ In de voorbeeldweergave toont elk item bewerkbare velden onder de vraag en het r
 <a id="4-run-a-benchmark"></a>
 ## 4. Een benchmark uitvoeren
 
-<img src="./benchmark/run-benchmark.jpg" width="82%" alt="Pagina Run benchmark">
+<img src="../benchmark/run-benchmark.jpg" width="82%" alt="Pagina Run benchmark">
 
 <a id="41-steps"></a>
 ### 4.1 Stappen
@@ -252,7 +252,7 @@ De voortgangsmelding boven de instellingen toont het huidige item. **Abort** sto
 <a id="5-auto-review-optional"></a>
 ## 5. Automatische review (optioneel)
 
-<img src="./benchmark/auto-review.jpg" width="82%" alt="Pagina Run benchmark">
+<img src="../benchmark/auto-review.jpg" width="82%" alt="Pagina Run benchmark">
 
 Automatische review controleert benchmarkvragen en referentiegegevens vóór evaluatie. Dit is beschikbaar in **View benchmark**, binnen een uitgeklapt onderwerp:
 
@@ -266,7 +266,7 @@ Items met een modelantwoord-`score` zijn vergrendeld. Items die de review hebben
 
 De wielknop opent **Auto review settings**.
 
-<img src="./benchmark/auto-review-set.jpg" width="50%" alt="Pagina Run benchmark">
+<img src="../benchmark/auto-review-set.jpg" width="50%" alt="Pagina Run benchmark">
 
 | Instelling | Effect |
 | --- | --- |
@@ -326,7 +326,7 @@ Onderwerpreview slaat voorgestelde referentievelden nooit op. Het registreert al
 
 De pagina **Evaluate benchmark** voegt scores toe aan de vastgelegde antwoorden.
 
-<img src="./benchmark/evaluate.jpg" width="96%" alt="Pagina Run benchmark">
+<img src="../benchmark/evaluate.jpg" width="96%" alt="Pagina Run benchmark">
 
 <a id="61-steps"></a>
 ### 6.1 Stappen
@@ -423,14 +423,14 @@ Een antwoord met een `score` wordt overgeslagen, ook een lege score. Dit voorkom
 <a id="7-show-results"></a>
 ## 7. Resultaten weergeven
 
-<img src="./benchmark/benchmark-chart01.jpg" width="96%" alt="Pagina Run benchmark">
+<img src="../benchmark/benchmark-chart01.jpg" width="96%" alt="Pagina Run benchmark">
 
 **Show benchmarks** toont de bestanden die geëvalueerde antwoorden bevatten. Een geselecteerd bestand wordt per model vergeleken op score en reactietijd.
 
 <a id="71-controls"></a>
 ### 7.1 Bedieningselementen
 
-<img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Pagina Run benchmark">
+<img src="../benchmark/benchmark-chart-header.jpg" width="96%" alt="Pagina Run benchmark">
 
 | Bedieningselement | Wat het doet |
 | --- | --- |
@@ -451,7 +451,7 @@ Een antwoord met een `score` wordt overgeslagen, ook een lege score. Dit voorkom
 
 | Standaardtabelweergave                                                          | Fancy table-weergave                                                         | Grafiekweergave                                                         |
 |----------------------------------------------------------------------------|--------------------------------------------------------------------------|--------------------------------------------------------------------|
-| <img src="./benchmark/table-normal.jpg" height="200px" alt="Tabel standaard"> | <img src="./benchmark/table-fancy.jpg" height="200px" alt="Tabel fancy"> | <img src="./benchmark/table-chart.jpg" height="200px" alt="Grafiek"> |
+| <img src="../benchmark/table-normal.jpg" height="200px" alt="Tabel standaard"> | <img src="../benchmark/table-fancy.jpg" height="200px" alt="Tabel fancy"> | <img src="../benchmark/table-chart.jpg" height="200px" alt="Grafiek"> |
 
 ---
 
@@ -470,7 +470,7 @@ Exports gebruiken de huidige onderwerpen, samenvatting, metrics en aggregatie.
 | **JPG** | Een afbeelding van 2048 pixels breed in de beeldverhouding van de grafiek |
 | **PDF**, **DOC**, **XLS**, **MD** | De gegevens van de grafiek als tabel, zonder eerst naar een tabelweergave te schakelen. Fancy-table PDF- en DOC-exports behouden de scorekleuren en visuele hiërarchie op liggende A4-pagina's. DOC gebruikt het breed compatibele RTF-indeling. |
 
-<img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Pagina Run benchmark">
+<img src="../benchmark/benchmark-chart-export.jpg" width="96%" alt="Pagina Run benchmark">
 
 Grafiekexports heten naar het geselecteerde bestand. Exports uit de zichtbare tabel behouden hun tablespecifieke naam. Tabelexports bevatten de volledige vraag- en antwoordtekst, zelfs wanneer de browsweergave een kortere voorbeeldweergave toont.
 

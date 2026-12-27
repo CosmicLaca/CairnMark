@@ -3,9 +3,9 @@
 
 ---
 
-| <a href="mcp-tools.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../mcp-tools.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/mcp-tools.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/mcp-tools.md"><img src="../../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/mcp-tools.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/mcp-tools.md"><img src="../../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="../PT/mcp-tools.md"><img src="../../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="./mcp-tools.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="34"></a> | <img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/mcp-tools.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <ins>**NLD**</ins> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -15,7 +15,7 @@ Ingeschakelde MCP-hulpmiddelen kunnen worden blootgesteld aan compatibele chatmo
 
 | Instelling van het hoofd hulpmiddel                                           | Instelling van het hulpmiddel                                           | Endpoint-instelling                                           |
 |-------------------------------------------------------------------------------|-------------------------------------------------------------------------|-----------------------------------------------------------------|
-| <img src="./tools/tool-setting-01.jpg" height="300px" alt="MCP-hulpmiddelinstelling"> | <img src="./tools/tool-setting-02.jpg" height="300px" alt="MCP-hulpmiddelinstelling"> | <img src="./tools/tool-setting-03.jpg" height="300px" alt="MCP-hulpmiddelinstelling"> |
+| <img src="../tools/tool-setting-01.jpg" height="300px" alt="MCP-hulpmiddelinstelling"> | <img src="../tools/tool-setting-02.jpg" height="300px" alt="MCP-hulpmiddelinstelling"> | <img src="../tools/tool-setting-03.jpg" height="300px" alt="MCP-hulpmiddelinstelling"> |
 
 ---
 
@@ -43,7 +43,7 @@ De hulpmiddelknop op Home opent **MCP-instellingen**. De eerste instelling verlo
 5. **Opslaan** bewaart de instelling.
 6. Een rechtermuisklik op de hulpmiddelknop schakelt globaal hulpmiddelgebruik in, gevolgd door nogmaals opslaan.
 
-<img src="./tools/first-mcp.jpg" height="400px" alt="MCP-hulpmiddelinstelling">
+<img src="../tools/first-mcp.jpg" height="400px" alt="MCP-hulpmiddelinstelling">
 
 De OpenCode-import wordt alleen bij de eerste instelling aangeboden en wordt nooit automatisch uitgevoerd. Privé-verbindingsdeclaraties blijven in `services/mcp.json`.
 
@@ -66,7 +66,7 @@ Wachtwoordvelden worden versleuteld opgeslagen. De waarden worden alleen gebruik
 - **Vernieuwen** vindt de aangepaste subhulpmiddelen opnieuw en vervangt de gecachte definities van die service.
 - **Annuleren** sluit het modaal zonder bewerkte velden op te slaan.
 
-<img src="./tools/tool-setup.jpg" height="400px" alt="Globale MCP-hulpmiddelinstelling">
+<img src="../tools/tool-setup.jpg" height="400px" alt="Globale MCP-hulpmiddelinstelling">
 
 **Statuscontrole** is bedoeld voor beschikbaarheidsproblemen. **Vernieuwen** wordt toegepast nadat een service hulpmiddelen toevoegt, verwijdert of hernoemt.
 
@@ -91,7 +91,7 @@ Een rechtermuisklik op het hulpmiddelpictogram onder het chatinvoerveld opent **
 | Webpaginavoorbeeld vastleggen | Aan | Maakt hover-screenshots voor gewone openbare paginalinks in assistentantwoorden |
 | Time-out voor webpaginavoorbeeld | 2 seconden | Beperkt elke pagina-opname; bereik 1–30 seconden |
 
-<img src="./tools/tool-global.jpg" height="550px" alt="Globale MCP-hulpmiddelinstelling">
+<img src="../tools/tool-global.jpg" height="550px" alt="Globale MCP-hulpmiddelinstelling">
 
 De globale schakelaar laat de keuzes voor services en subhulpmiddelen ongewijzigd. Uit pauzeert ze. Aan stelt het eerder geselecteerde setje weer in.
 
@@ -105,7 +105,7 @@ Een service met meer dan vier subhulpmiddelen toont in de eerste dropdown-rij ee
 
 Het snelbereik is een goedkeuringslijst voor aanvragen bovenop **MCP-instellingen**:
 
-<img src="./tools/tool-autoscope.jpg" width="95%" alt="Globale MCP-hulpmiddelinstelling">
+<img src="../tools/tool-autoscope.jpg" width="95%" alt="Globale MCP-hulpmiddelinstelling">
 
 - Het schakelt nooit een service of subhulpmiddel in die in de MCP-instellingen is uitgeschakeld.
 - Een hoofdservice wordt automatisch grijs wanneer al zijn subhulpmiddelen uitstaan.
@@ -124,7 +124,7 @@ Available tools:
 
 Deze richtlijnen worden toegevoegd aan de uitgaande system prompt, en alleen de hulpmiddelen waarvan de namen `Service: hulpmiddel` in de gegenereerde lijst staan, worden blootgesteld. De formulering van de gebruikersprompt speelt geen rol bij de selectie van hulpmiddelen. Door het model zichtbare schema's en system-richtlijnen stemmen daarom overeen met de accordion.
 
-<img src="./tools/auto-scope.jpg" width="95%" alt="Globale MCP-hulpmiddelinstelling">
+<img src="../tools/auto-scope.jpg" width="95%" alt="Globale MCP-hulpmiddelinstelling">
 
 Bij **Automatisch hulpmiddelbereik** uit is de accordion verborgen en blijft de volledige ingeschakelde set hulpmiddelen actief. `{tools}` behoudt dan de gekwalificeerde identiteiten, zoals `custom::Time::get_current_time`.
 
@@ -169,11 +169,11 @@ Een lokale SearXNG-installatie, engine-configuratie, directe API-controles, voor
 
 | Zoek een radiostation (speler bij het resultaat)                        | Zoek actuele informatie                                            |
 |-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| <img src="./tools/tool-example-01.jpg" height="400px" alt="Voorbeeld MCP-hulpmiddel"> | <img src="./tools/tool-example-02.jpg" height="400px" alt="Voorbeeld MCP-hulpmiddel"> |
+| <img src="../tools/tool-example-01.jpg" height="400px" alt="Voorbeeld MCP-hulpmiddel"> | <img src="../tools/tool-example-02.jpg" height="400px" alt="Voorbeeld MCP-hulpmiddel"> |
 
 | Lees inhoud uit lokaal en van het web                                    | Vat info samen via een webzoekopdracht                                 |
 |-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| <img src="./tools/tool-example-03.jpg" height="400px" alt="Voorbeeld MCP-hulpmiddel"> | <img src="./tools/tool-example-04.jpg" height="400px" alt="Voorbeeld MCP-hulpmiddel"> |
+| <img src="../tools/tool-example-03.jpg" height="400px" alt="Voorbeeld MCP-hulpmiddel"> | <img src="../tools/tool-example-04.jpg" height="400px" alt="Voorbeeld MCP-hulpmiddel"> |
 
 <a id="troubleshooting"></a>
 ## Probleemoplossing

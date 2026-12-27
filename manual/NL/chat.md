@@ -3,15 +3,15 @@
 
 ---
 
-| <a href="chat.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/chat.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/chat.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/chat.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/chat.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/chat.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/chat.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+| <a href="../chat.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/chat.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/chat.md"><img src="../../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/chat.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/chat.md"><img src="../../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="../PT/chat.md"><img src="../../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="./chat.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="34"></a> | <img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/chat.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <ins>**NLD**</ins> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 De Home-pagina is de chatwerkruimte. Deze bevat de modelselector, system prompt, generatiebesturingselementen, bijlagen, chattabbladen, opgeslagen gesprekken, zoeken en MCP-tools.
 
-<img src="./chat/chat-main.jpg" width="82%" alt="Home-pagina van CairnMark met de chatwerkruimte, modelselector en invoergebied">
+<img src="../chat/chat-main.jpg" width="82%" alt="Home-pagina van CairnMark met de chatwerkruimte, modelselector en invoergebied">
 
 <a id="contents"></a>
 ## Inhoud
@@ -53,7 +53,7 @@ Voor een bericht is een ingeschakeld model vereist. Providers en modellen worden
 
 Elk assistentlubt toont provider, model, reactietijd, tokenaantallen en de request body (**Show API request body**). Met **Use this model** wordt het model van dat lubt opnieuw geselecteerd, mits dit nog beschikbaar is.
 
-<img src="./chat/dialog-01.jpg" width="82%" alt="Chatgesprek met details van het assistentantwoord">
+<img src="../chat/dialog-01.jpg" width="82%" alt="Chatgesprek met details van het assistentantwoord">
 
 <a id="12-model-list-filters"></a>
 ### 1.2 Filters in de modellijst
@@ -66,7 +66,7 @@ Providerknoppen boven de selector beperken de lijst tot één provider. De picto
 | Snelheid | vijf levels (4.5) | **OR**: geen selectie of alle vijf geselecteerd zet het filter uit |
 | Kwaliteit | glimlachend gezicht boven 4, neutraal gezicht 3 tot 4, treurig gezicht onder 3 (4.6) | **OR**: modellen zonder kwaliteitswaarde worden verborgen zolang een pictogram actief is. Alle drie de pictogrammen tonen elk model met een kwaliteitswaarde. Geen selectie zet het filter uit |
 
-<img src="./chat/model-filter-01.jpg" width="50%" alt="Modellijst gefilterd op provider-, capaciteits-, snelheids- en kwaliteitspictogrammen">
+<img src="../chat/model-filter-01.jpg" width="50%" alt="Modellijst gefilterd op provider-, capaciteits-, snelheids- en kwaliteitspictogrammen">
 
 Provider, capaciteit, snelheid, kwaliteit en naamzoeking worden gecombineerd met **AND**. Het resultaat kan leeg zijn.
 
@@ -75,14 +75,14 @@ Provider, capaciteit, snelheid, kwaliteit en naamzoeking worden gecombineerd met
 
 **Save setup** slaat het geselecteerde model, system prompt, temperature, top p, top k, min p, seed en de limiet voor recente berichten op. De extra parametermodal is uitgesloten.
 
-<img src="./chat/chat-setup.jpg" width="30%" alt="Knop Save setup en opgeslagen formuliwaarden">
+<img src="../chat/chat-setup.jpg" width="30%" alt="Knop Save setup en opgeslagen formuliwaarden">
 
 <a id="14-lora-adapters-llamacpp"></a>
 ### 1.4 LoRA-adapters (llama.cpp)
 
 **LoRA setup**, onder de modelselector, beheert de LoRA-adapters van het geselecteerde llama.cpp-model.
 
-<img src="./chat/chat-lora.jpg" width="40%" alt="Chatbesturingselementen: streaming-, reasoning-, context- en compaction-opties">
+<img src="../chat/chat-lora.jpg" width="40%" alt="Chatbesturingselementen: streaming-, reasoning-, context- en compaction-opties">
 
 | Actie | Gedrag |
 | --- | --- |
@@ -103,7 +103,7 @@ Speculatieve decoding versnelt de generatie. Een draftmechanisme stelt meerdere 
 
 Bij het openen van **Set more parameters** voor een lokaal llama.cpp-model wordt de ondersteuning voor speculatieve decoding gedetecteerd en opgeslagen. Het opgeslagen resultaat, inclusief "unsupported", wordt bij latere openingen hergebruikt. Na een wijziging van de llama.cpp-startconfiguratie herhaalt **Delete from local DB**, gevolgd door het opnieuw openen van de modal, de detectie.
 
-<img src="./chat/model-params.jpg" width="80%" alt="Chatbesturingselementen: streaming-, reasoning-, context- en compaction-opties">
+<img src="../chat/model-params.jpg" width="80%" alt="Chatbesturingselementen: streaming-, reasoning-, context- en compaction-opties">
 
 Het pictogram verschijnt naast ondersteunde modellen, in de koptekst **Additional model parameters** en als filter onder de chatmodelselector. Het filter toont alleen modellen met gedetecteerde ondersteuning. Het pictogram geeft aan dat het geladen model is geconfigureerd voor speculatie. Het geeft niet aan dat een bepaald antwoord drafttokens heeft geaccepteerd.
 
@@ -131,7 +131,7 @@ Een model dat llama.cpp niet kan laden met de huidige preset wordt in de modelli
 <a id="2-generation-controls"></a>
 ## 2. Generatiebesturingselementen
 
-<img src="./chat/chat-controls.jpg" width="80%" alt="Chatbesturingselementen: streaming-, reasoning-, context- en compaction-opties">
+<img src="../chat/chat-controls.jpg" width="80%" alt="Chatbesturingselementen: streaming-, reasoning-, context- en compaction-opties">
 
 <a id="21-streaming-cache-threat-detection-and-abort"></a>
 ### 2.1 Streaming, cache, weights, threat detection en abort
@@ -174,7 +174,7 @@ De contextmeter schat in-tokens en output-tokens in relatie tot de contextgroott
 
 Elk tabblad is een onafhankelijk gesprek met eigen berichten, contextmeter en bijlagenlijst.
 
-<img src="./chat/chat-tabs.jpg" width="90%" alt="Chattabbladen boven het gesprek met de knop om een tabblad toe te voegen">
+<img src="../chat/chat-tabs.jpg" width="90%" alt="Chattabbladen boven het gesprek met de knop om een tabblad toe te voegen">
 
 - **+** maakt een leeg tabblad (`Chat 1`, `Chat 2`, …). Er kunnen maximaal 10 tabbladen open zijn.
 - Dubbelklikken op een titel hernoemt het tabblad. `Enter` of een klik elders slaat op.
@@ -188,7 +188,7 @@ Zoeken (7), de bijlagen-accordion (5.3), de contextwaarden en de acties voor opg
 
 Het tandwielpictogram links van een tabbladkoptekst opent **[tab name] tab related settings**.
 
-<img src="./chat/per-tab-setup.jpg" width="40%" alt="Userbericht met pictogrammen voor Copy, Re-use en Answer again">
+<img src="../chat/per-tab-setup.jpg" width="40%" alt="Userbericht met pictogrammen voor Copy, Re-use en Answer again">
 
 - **Enable tab setup:** aan, het tabblad gebruikt zijn eigen setup. Uit, het tabblad gebruikt de globale **Chat setup** in de rechterzijbalk.
 - De tabsetup bevat model, LoRA (aan/uit en scale, uit de opgeslagen LoRA-instellingen van het model), system prompt, generatieparameters en extra modelparameters.
@@ -208,7 +208,7 @@ Userberichten hebben vijf pictogrammen:
 - **Edit** opent de requesttekst in een inline-editor. **Resend** verzendt de bewerkte tekst met het huidige model en de huidige instellingen en vervangt het actieve antwoord voor dat request. **Cancel** sluit de editor zonder het request of het antwoord te wijzigen. Kan het bewerkte request niet worden beantwoord, dan blijft het oorspronkelijke request ongewijzigd.
 - **Delete** verwijdert het request en alle gerelateerde assistentantwoorden uit de chat. Heeft het request meerdere response tabbladen, dan worden alle together verwijderd. Het verwijderen van een request zet ook de selectie **Saved conversations** terug naar de standaardwaarde.
 
-<img src="./chat/chat-icons.jpg" width="90%" alt="Userbericht met pictogrammen voor Copy, Re-use en Answer again">
+<img src="../chat/chat-icons.jpg" width="90%" alt="Userbericht met pictogrammen voor Copy, Re-use en Answer again">
 
 Boven **Answer again** wordt de context vooraf getoond. Beide meters tonen de waarden van het request dat zou worden verzonden: geschiedenis vóór dat bericht, meest recente compaction-samenvatting, **Prev. messages** (2.3), geen 👎-combinaties (3.5), geen niet-geselecteerde response tabbladen. Verplaatsen van de pointer herstelt de huidige waarden.
 
@@ -223,7 +223,7 @@ Sneltoetsen, weergegeven boven het invoervak: `Enter` verzendt, `Shift+Enter` vo
 
 Elke **Answer again** voegt onder het bericht een tabblad **Response n** toe, tot 10 per request.
 
-<img src="./chat/chat-responses.jpg" width="90%" alt="Response tabbladen onder een userbericht">
+<img src="../chat/chat-responses.jpg" width="90%" alt="Response tabbladen onder een userbericht">
 
 - Een klik op een tabblad wisselt het antwoord. De tooltip noemt het model.
 - Het laatst geklikte tabblad is de standaard van het request en blijft actief na een herlaadactie.
@@ -239,7 +239,7 @@ Elk assistentantwoord heeft twee duimen aan de rechterkant van de onderste rij, 
 - **👍 Use in history** (standaard) houdt het antwoord in de geschiedenis en in de contextberekening.
 - **👎 Exclude from history** verwijdert het antwoord en het bijbehorende userbericht uit de geschiedenis die naar het model wordt verzonden en uit de contextmeters.
 
-<img src="./chat/chat-history.jpg" width="90%" alt="Rij onder een antwoord met Raw, Copy, beoordelingssterren en geschiedenisduimen">
+<img src="../chat/chat-history.jpg" width="90%" alt="Rij onder een antwoord met Raw, Copy, beoordelingssterren en geschiedenisduimen">
 
 Een duim kan op elk moment worden gewijzigd. De actieve duim is blauw, de inactieve grijs. De meters worden onmiddellijk bijgewerkt.
 
@@ -261,8 +261,8 @@ Foutbubbels, link-screenshots (4.8) en documentcards (4.9) blijven bestaan na he
 
 Het bestand `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json` is een voorbeeld voor **Import**.
 
-<img src="./chat/chat-controls.jpg" width="70%" alt="Knoppen Save chat, Load, Replace, Delete, Export en Import">
-<img src="./chat/chat-controls-02.jpg" width="70%" alt="Selectie van opgeslagen chat en dialoog voor importeren of exporteren">
+<img src="../chat/chat-controls.jpg" width="70%" alt="Knoppen Save chat, Load, Replace, Delete, Export en Import">
+<img src="../chat/chat-controls-02.jpg" width="70%" alt="Selectie van opgeslagen chat en dialoog voor importeren of exporteren">
 
 ---
 
@@ -274,7 +274,7 @@ Het bestand `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json` is 
 
 Antwoorden geven Markdown weer met codeblokken met syntaxmarkering.
 
-<img src="./chat/codeblock-header.jpg" width="90%" alt="Koptekst van een codeblok met taallabel, Copy, Save en accordionpijl">
+<img src="../chat/codeblock-header.jpg" width="90%" alt="Koptekst van een codeblok met taallabel, Copy, Save en accordionpijl">
 
 | Blok | Besturingselement | Effect |
 | --- | --- | --- |
@@ -288,11 +288,11 @@ Antwoorden geven Markdown weer met codeblokken met syntaxmarkering.
 
 Een gerenderde HTML- of SVG-voorbeeldweergave behoudt zijn volledige hoogte. De accordionpijl is uitgeschakeld totdat **Code** opnieuw wordt getoond.
 
-<img src="./chat/html-preview.jpg" width="90%" alt="HTML-codeblok met besturingselementen Show, Save, Copy, openen in nieuw tabblad en Preview HTML, en een zwevende paginaweergave">
+<img src="../chat/html-preview.jpg" width="90%" alt="HTML-codeblok met besturingselementen Show, Save, Copy, openen in nieuw tabblad en Preview HTML, en een zwevende paginaweergave">
 
-<img src="./chat/chat-code02.jpg" width="90%" alt="HTML-antwoord weergegeven als gerenderde voorbeeldweergave in de chatbubbel">
+<img src="../chat/chat-code02.jpg" width="90%" alt="HTML-antwoord weergegeven als gerenderde voorbeeldweergave in de chatbubbel">
 
-<img src="./chat/chat-code01.jpg" width="90%" alt="HTML-antwoord weergegeven als gemarkeerde broncode in de chatbubbel">
+<img src="../chat/chat-code01.jpg" width="90%" alt="HTML-antwoord weergegeven als gemarkeerde broncode in de chatbubbel">
 
 <a id="42-table-export"></a>
 ### 4.2 Table export
@@ -334,7 +334,7 @@ Twee dunne lijnen in de bubbelkoptekst tonen:
 - **Bovenste lijn:** in- + outputtokens van de uitwisseling ten opzichte van de maximale contextgrootte van het model. De kleur loopt van groen via blauw en oranje naar rood naarmate de lijn zich vult.
 - **Onderste lijn:** snelheid van het antwoord vergeleken met de gebruikelijke snelheid van het model (4.5).
 
-<img src="./chat/assistant-icons.jpg" width="85%" alt="Koptekst van assistentlubbel met lijnen voor contextmeter en snelheidsmeter en een toolpictogram">
+<img src="../chat/assistant-icons.jpg" width="85%" alt="Koptekst van assistentlubbel met lijnen voor contextmeter en snelheidsmeter en een toolpictogram">
 
 Een tooltip op elke lijn geeft exacte waarden. De contextlijn is grijs wanneer de contextgrootte onbekend is. **Set more parameters** leest de grootte uit van een lokaal model.
 
@@ -359,7 +359,7 @@ Snelheid is outputtokens per seconde. Mislukte antwoorden, antwoorden met minder
 
 De tooltip toont tokens/s, de verhouding tot de mediaan en het aantal antwoorden. Levels verschuiven totdat er meer antwoorden zijn gemeten. Het snelheidsfilter van de modellijst (1.2) gebruikt deze levels.
 
-<img src="./chat/speedomaters.jpg" width="50%" alt="Snelheidsmeterpictogrammen die relatieve modelsnelheidslevels tonen">
+<img src="../chat/speedomaters.jpg" width="50%" alt="Snelheidsmeterpictogrammen die relatieve modelsnelheidslevels tonen">
 
 **Antwoordsnelheidslijn.** De onderste koptekstlijn vergelijkt één antwoord met de gebruikelijke snelheid van het model (de modeltotalen zonder dat antwoord):
 
@@ -381,7 +381,7 @@ Elk assistentantwoord, behalve een mislukt antwoord, heeft een beoordeling met v
 - Sterren zijn grijs en worden blauw bij hover. Waarden lopen van 0,5 tot 5 in stappen van 0,5.
 - Een klik slaat de beoordeling op. Een klik op dezelfde beoordeling wist deze.
 
-<img src="./chat/qualitymeters.jpg" width="50%" alt="Snelheidsmeterpictogrammen die relatieve modelsnelheidslevels tonen">
+<img src="../chat/qualitymeters.jpg" width="50%" alt="Snelheidsmeterpictogrammen die relatieve modelsnelheidslevels tonen">
 
 Een kwaliteitsring verschijnt naast de snelheidsmeter zodra een model minstens 3 beoordelingen heeft. Deze wordt gevuld in verhouding tot de score en toont de afgeronde score in het midden.
 
@@ -396,14 +396,14 @@ Een kwaliteitsring verschijnt naast de snelheidsmeter zodra een model minstens 3
 - **Audio en video:** directe audio-URL's worden compacte spelers. Ondersteunde YouTube- en Vimeo-watch-URL's worden videospelers. Zoekpagina's en niet-ondersteunde hosts blijven links.
 - **Reverse search:** geüploade afbeeldingsvoorbeelden bieden **Google Lens**, **TinEye** en **Yandex**. Voor geüploade afbeeldingen opent CairnMark de uploadpagina van de provider en wordt de afbeelding daar verzonden. Voor openbare externe afbeeldingen geeft CairnMark de afbeeldings-URL door aan de provider.
 
-<img src="./chat/embedd-images.jpg" width="80%" alt="Afbeeldingsvoorbeeld in een antwoord met download- en reverse-searchknoppen">
+<img src="../chat/embedd-images.jpg" width="80%" alt="Afbeeldingsvoorbeeld in een antwoord met download- en reverse-searchknoppen">
 
 <a id="48-webpage-link-screenshots"></a>
 ### 4.8 Webpagina-link-screenshots
 
 Boven een openbare HTTP/HTTPS-link kan bij hover een screenshot worden getoond, 320 pixels hoog. CairnMark legt maximaal vijf verschillende pagina's per antwoord vast. Pagina's die geen HTTP 200 teruggeven, geen veilige openbare doelen zijn of te langzaam laden, worden overgeslagen.
 
-<img src="./chat/link-screenshot.jpg" width="80%" alt="Screenshotvoorbeeld dat wordt getoond bij hover over een webpaginalink">
+<img src="../chat/link-screenshot.jpg" width="80%" alt="Screenshotvoorbeeld dat wordt getoond bij hover over een webpaginalink">
 
 Een rechtermuisklik op het chattoolpictogram schakelt **Capture webpage preview** in of uit en stelt de timeout in (1–30 seconden, standaard aan en 2 seconden). De andere opties van dat dialoogvenster worden beschreven in **[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)**.
 
@@ -427,7 +427,7 @@ Voorbeeldweergaven werken zonder LibreOffice. Het gedownloade origineel biedt ex
 <a id="51-attaching-files"></a>
 ### 5.1 Bestanden bijvoegen
 
-<img src="./chat/chat-attachments-01.jpg" width="70%" alt="Bijlagenknop in het chatinvoervak">
+<img src="../chat/chat-attachments-01.jpg" width="70%" alt="Bijlagenknop in het chatinvoervak">
 
 Ondersteunde bestanden worden gecontroleerd voordat ze naar een provider worden verzonden.
 
@@ -444,18 +444,18 @@ Media-voorkeurschakelaars worden apart opgeslagen. Het annuleren van de paramete
 
 **Image**
 
-<img src="./chat/media-01.jpg" width="70%" alt="Afbeelding bijgevoegd aan een chatbericht">
-<img src="./chat/media-01a.jpg" width="70%" alt="Analyse van het model van de bijgevoegde afbeelding">
+<img src="../chat/media-01.jpg" width="70%" alt="Afbeelding bijgevoegd aan een chatbericht">
+<img src="../chat/media-01a.jpg" width="70%" alt="Analyse van het model van de bijgevoegde afbeelding">
 
 **Video**
 
-<img src="./chat/media-02.jpg" width="70%" alt="Video bijgevoegd met FPS-instelling">
-<img src="./chat/media-02a.jpg" width="70%" alt="Analyse van het model van de bijgevoegde video">
+<img src="../chat/media-02.jpg" width="70%" alt="Video bijgevoegd met FPS-instelling">
+<img src="../chat/media-02a.jpg" width="70%" alt="Analyse van het model van de bijgevoegde video">
 
 **Audio**
 
-<img src="./chat/media-03.jpg" width="70%" alt="Audiobestand bijgevoegd aan een chatbericht">
-<img src="./chat/media-03a.jpg" width="70%" alt="Analyse van het model van de bijgevoegde audio">
+<img src="../chat/media-03.jpg" width="70%" alt="Audiobestand bijgevoegd aan een chatbericht">
+<img src="../chat/media-03a.jpg" width="70%" alt="Analyse van het model van de bijgevoegde audio">
 
 <a id="52-grammar-check-languagetool"></a>
 ### 5.2 Grammar check (LanguageTool)
@@ -466,7 +466,7 @@ Bij de bijlagenbesturingselementen verschijnt een selector **Grammar check** wan
 - **Auto**: detecteert de taal automatisch.
 - **Taalcode**: controleert met de geselecteerde taal.
 
-<img src="./chat/language-tool01.jpg" width="40%" alt="Language tool">
+<img src="../chat/language-tool01.jpg" width="40%" alt="Language tool">
 
 De schakelaar **Level** schakelt strengere controle in (`picky`). Normale controle, de standaard, is meestal geschikt voor technische tekst.
 
@@ -475,7 +475,7 @@ De tandwielknop opent **LanguageTool settings**:
 - **API access**: **Endpoint URL** (vereist). **Username** en **Access token** zijn optioneel en van toepassing op een officieel LanguageTool API-account. Opgeslagen instellingen worden gebruikt voor latere grammar checks.
 - **Request parameters**: optionele controles zoals **Mother tongue**, **Preferred variants**, **Disabled/Enabled categories**, **Disabled/Enabled rules**, **Enabled only** en **Dictionary**. Voor technische handleidingen vermindert het uitschakelen van `TYPOS` valse positieven op productnamen en codeachtige termen.
 
-<img src="./chat/language-tool02.jpg" width="50%" alt="Language tool">
+<img src="../chat/language-tool02.jpg" width="50%" alt="Language tool">
 
 Bij een taal anders dan **None** wordt het bijgevoegde tekst-/Markdown-bestand gecontroleerd voordat het wordt verzonden. De gecorrigeerde tekst wordt voor het request gebruikt. Het gecorrigeerde bestand wordt opgeslagen en aangeboden als downloadbaar document in het antwoord.
 
@@ -488,7 +488,7 @@ Boven het gesprek verschijnt een samengevouwen rij **Chat attachments** wanneer 
 - Bij hover over een bestandsnaam van een afbeelding wordt een zwevende voorbeeldweergave getoond.
 - Een verplaatst of verwijderd bestand behoudt zijn naam met een melding **Missing**.
 
-<img src="./chat/chat-attachments.jpg" width="70%" alt="Accordion chatbijlagen met afbeeldingen, documenten en links">
+<img src="../chat/chat-attachments.jpg" width="70%" alt="Accordion chatbijlagen met afbeeldingen, documenten en links">
 
 Het verwijderen of wissen van een tabblad verwijdert alleen de voorbeeldkopieën die door geen ander tabblad of opgeslagen chat worden gebruikt. Bestanden in `Generated-documents/` worden nooit met een chat verwijderd. De map wordt handmatig beheerd.
 
@@ -508,9 +508,9 @@ Bij **Send** worden geselecteerde bestanden één voor één verwerkt met dezelf
 
 De toolknop verschijnt voor modellen die tool calls ondersteunen. Met **Automatic tool scope** aan somt een snelbalk naast de knop elke ingeschakelde service op. Een service opent zijn toollijst. Losse tools worden in- (rode LED) of uitgeschakeld (grijze LED) voor het volgende request. Alleen de geselecteerde tools worden naar het model verzonden, waardoor de tooldefinities klein blijven.
 
-<img src="./tools/tool-connect.jpg" width="35%" alt="Chattoolknop voor het verbinden van MCP-tools">
+<img src="../tools/tool-connect.jpg" width="35%" alt="Chattoolknop voor het verbinden van MCP-tools">
 
-<img src="./chat/mcp-quick.jpg" width="70%" alt="Snelbalk voor tools onder het invoervak met service-LED's en een tooldropdown">
+<img src="../chat/mcp-quick.jpg" width="70%" alt="Snelbalk voor tools onder het invoervak met service-LED's en een tooldropdown">
 
 - **[MCP tool handling](mcp-tools.md)**: schakelaars, status en globaal beleid
 - **[Automatic tool scope](mcp-tools.md#automatic-tool-scope)**: de snelbalk in detail
@@ -524,7 +524,7 @@ De toolknop verschijnt voor modellen die tool calls ondersteunen. Met **Automati
 
 De zoekbalk boven de chattabbladen doorzoekt het actieve tabblad. **Word search** komt overeen met de getypte tekst. **Semantic search** komt overeen met de betekenis van response tags.
 
-<img src="./chat/searchbar.jpg" width="90%" alt="Zoekbalk met schakelaar semantic search, Body, tags, user, case en match-schakelaars en teller voor resultaten">
+<img src="../chat/searchbar.jpg" width="90%" alt="Zoekbalk met schakelaar semantic search, Body, tags, user, case en match-schakelaars en teller voor resultaten">
 
 <a id="71-searching-a-chat"></a>
 ### 7.1 Een chat doorzoeken
@@ -548,14 +548,14 @@ Syntaxis voor word search: gewone termen moeten alle overeenkomen (AND), `-term`
 
 Semantic search vergelijkt de zoekopdracht met de tags van elk assistentantwoord, zodat een antwoord kan overeenkomen met andere woorden. Het doorzoekt alleen tags. Antwoorden zonder bruikbare embedding veroorzaken een melding (bijvoorbeeld "Semantic partial: 1 assistant responses missing/stale embeddings; body word fallback used") en worden doorzocht op basis van woorden in de tekst. Het genereren van tags of het opnieuw genereren van de embedding (7.3) neemt deze op.
 
-<img src="./chat/search-results.jpg" width="90%" alt="Zoekresultaten met niet-overeenkomende berichtcombinaties verborgen en een trefferteller">
+<img src="../chat/search-results.jpg" width="90%" alt="Zoekresultaten met niet-overeenkomende berichtcombinaties verborgen en een trefferteller">
 
 <a id="72-tag-and-search-settings"></a>
 ### 7.2 Tag- en zoekinstellingen
 
 De tandwielknop rechts van de zoekbalk opent **Tag and search settings**. **Save settings** slaat op en sluit het dialoogvenster.
 
-<img src="./chat/search-global-setup.jpg" width="70%" alt="Dialoogvenster Tag and search settings met opties voor taggeneratie en embeddings">
+<img src="../chat/search-global-setup.jpg" width="70%" alt="Dialoogvenster Tag and search settings met opties voor taggeneratie en embeddings">
 
 Voor semantic search zijn drie stappen vereist:
 
@@ -600,7 +600,7 @@ Assistentantwoorden tonen een **#**-tagpictogram naast de geschiedenisduimen. He
 | **Regenerate embedding** | Bouwt de embedding opnieuw op uit de opgeslagen tags met de huidige embeddinginstellingen. Vereist opgeslagen tags. |
 | **Delete tags** | Verwijdert de tags en de embedding. |
 
-<img src="./chat/search-assistant-tags.jpg" width="90%" alt="Dialoogvenster Response tags met taglijst en knoppen Generate tags, Regenerate embedding, Save tags en Delete tags">
+<img src="../chat/search-assistant-tags.jpg" width="90%" alt="Dialoogvenster Response tags met taglijst en knoppen Generate tags, Regenerate embedding, Save tags en Delete tags">
 
 Tags zijn genormaliseerde trefwoorden gescheiden door een puntkomma en een spatie, bijvoorbeeld `python; async-io; error-handling;`. Opgeslagen tags dienen voor beide zoekfuncties: hun embeddings drijven semantic search aan, en de tagtekst wordt doorzocht op trefwoorden wanneer **#Tags** aan staat (7.1).
 
