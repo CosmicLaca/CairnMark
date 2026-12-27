@@ -53,7 +53,7 @@ Jokainen avustajan kupla näyttää palveluntarjoajan, mallin, vastausajan, toke
 
 ### 1.2 Malliluettelon suodattimet
 
-Valitsimen yläpuolella olevat palveluntarjoajapainikkeet rajaavat luettelon yhteen palveluntarjoajaan. Suodattimena alla oleva kuvakerivi suodattaa kyvykkyyden, nopeuden ja laadun mukaan. kuvake muuttuu vihreäksi, kun sen suodatin on päällä, ja harmaaksi, kun se on pois päältä.
+Valitsimen yläpuolella olevat palveluntarjoajapainikkeet rajaavat luettelon yhteen palveluntarjoajaan. Alla oleva kuvakerivi suodattaa kyvykkyyden, nopeuden ja laadun mukaan. Kuvake muuttuu vihreäksi, kun sen suodatin on päällä, ja harmaaksi, kun se on pois päältä.
 
 | Suodatin | Tasot | Logiikka |
 | --- | --- | --- |
@@ -130,7 +130,7 @@ Malli, jota llama.cpp ei voi ladata nykyisellä presetillä, merkitään saatava
 | **Stream responses** | Renderöi vastauksen Markdown-muodossa sen generoidessa. Pois: latauskupla näyttää merkkien edistymisen. Tallennetaan lähetyksen yhteydessä. |
 | **Cache** | Kehotteen välimuisti. Päällä: keskustelun muuttumaton alku käytetään uudelleen, joten jatkokysymykset alkavat yleensä nopeammin. Pois: jokainen pyyntö käsitellään alusta asti, mikä antaa vertailukelpoiset ajat. |
 | **Weights** | Antaa nykyisen pyynnön ja uudemman contextin etusijan vanhempiin vuoroihin verrattuna. Merkityksellistä keskusteluissa, joissa on useita käyttäjäpyyntöjä. Pois (oletus): historia lähetetään painottamatta. Yleinen asetus tallennetaan lähetyksen yhteydessä. |
-| **Thr. Det.** | Uhan ja piilotetun haittaohjelmanilmaisin mallivastauksille. Oletuksena päällä. Pois palauttaa suodattamattomat vastaukset, esimerkiksi tietoturvitutkimusta varten. |
+| **Thr. Det.** | Uhan ja piilotetun haittaohjelmanilmaisin mallivastauksille. Oletuksena päällä. Pois palauttaa suodattamattomat vastaukset, esimerkiksi tietoturvatutkimusta varten. |
 | **Abort** | Pysäyttää aktiivisen pyynnön ja poistaa vastaamattoman viimeisimmän viestin. Valmiit avustajan viestit säilyvät. |
 
 Punainen **Thr. Det.** -kytkin on **Cache**-kytkimen vieressä, erillään muista säätimistä pystyviivalla. Sen asetus tallennetaan mallikohtaisesti painikkeella **Send**. Kytkimen muuttaminen ilman lähetystä ei tallenna asetusta. Toisen mallin valinta lataa sen mallin tallennetun asetuksen tai **On**, jos sellaista ei ole.
@@ -157,7 +157,7 @@ Context-mittari arvioi syöte- ja tulostokenit mallin context koon suhteen. Paik
 
 ### 3.1 Keskusteluvälilehdet
 
-Jokainen välilehti on itsenäinen keskustelu omilla viesteillään, context-mittarillaan ja liiteluettelollaan.
+Jokainen välilehti on itsenäinen keskustelu omilla viesteillään, context-mittarillaan ja liite luettelollaan.
 
 <img src="./chat/chat-tabs.jpg" width="90%" alt="Keskusteluvälilehdet keskustelun yläpuolella ja uuden välilehden lisäyspainike">
 
@@ -190,7 +190,7 @@ Käyttäjän viesteissä on kuusi kuvaketta:
 - **Answer again** lähettää viestin uudelleen nykyisellä mallilla ja asetuksilla ja lisää vastauksen vastausvälilehteen (3.4).
 - **Edit** avaa pyyntötekstin inline-muoktimessa. **Resend** lähettää muokatun tekstin nykyisellä mallilla ja asetuksilla ja korvaa aktiivisen vastauksen kyseiseen pyyntöön. **Cancel** sulkee muokkaimen muuttamatta pyyntöä tai vastausta. Jos muokattua pyyntöä ei voi vastata, alkuperäinen pyyntö pysyy muuttumattomana.
 - **Open as new tab** luo uuden keskusteluvälilehden, joka sisältää keskustelun siihen pyyntöön/vastaus-pariin asti ja se mukaan lukien. Uutta välilehteä ei aktivoida automaattisesti. Se pitää vain valitun vastauksen kutakin pyyntöä kohti (ei ei-aktiivisia `Response n` -välilehtiä) ja jättää pois pyyntöön/vastaus-parit, jotka on rajattu pois historiasta. Pyynnön jälkeen lähetetyt viestit eivät sisälly.
-- **Delete** poistaa pyynnön ja kaikki siihen liittyvät avustajan vastaukset keskustelusta. Jos pyynnössä on useita vastausvälilehtiä, kaikki ne poistetaan yhdessä. Pynnön poistaminen palauttaa myös **Saved conversations** -valinnan oletusarvoon.
+- **Delete** poistaa pyynnön ja kaikki siihen liittyvät avustajan vastaukset keskustelusta. Jos pyynnössä on useita vastausvälilehtiä, kaikki ne poistetaan yhdessä. Pyynnön poistaminen palauttaa myös **Saved conversations** -valinnan oletusarvoon.
 
 <img src="./chat/chat-icons.jpg" width="90%" alt="Käyttäjän viesti, jossa Copy-, Re-use- ja Answer again -kuvakkeet">
 
@@ -200,7 +200,7 @@ Kun muokattua pyyntöä lähetetään uudelleen, vastaus päivitetään aktiivis
 
 Avustajan kuplissa on **Raw** (muotoilematon vastaus) ja **Copy**.
 
-Pikanäppäimet, jotka on lueteltu viestikentän yläpuolella: `Enter` lähettää, `Shift+Enter` lisäää uuden rivin, `↑` muokkaa viimeisintä viestiä.
+Pikanäppäimet, jotka on lueteltu viestikentän yläpuolella: `Enter` lähettää, `Shift+Enter` lisää uuden rivin, `↑` muokkaa viimeisintä viestiä.
 
 ### 3.4 Vastausvälilehdet
 
@@ -260,10 +260,10 @@ Vastaukset renderöivät Markdownin syntaksikorostetuilla koodilohkoilla.
 | Kaikki koodi | **Copy** | Kopioi koodin. |
 | Kaikki koodi | **Save** | Avaa järjestelmän tallennusvalintaikkunan ja tallentaa vain koodin, sillä päätteellä, joka vastaa kieltä. |
 | Kaikki koodi | Akkordion-nuoli | Kutistaa tai laajentaa lähdetekstin. Lohkat alkavat kutistettuna 400 px korkeudella, jossa on pystysuuntainen vierityspalkki. |
-| HTML | **Show** / **Code** | Vaihdaa puhdistetun esikatselun sandboxed-kehyksessä ja lähdetekstin välillä. |
+| HTML | **Show** / **Code** | Vaihtaa puhdistetun esikatselun sandboxed-kehyksessä ja lähdetekstin välillä. |
 | HTML | Maapallokuvake | Avaa raakana HTML:n uudessa selainvälilehdessä. |
 | HTML | Kuvakuvake (**Preview HTML**) | Näyttää koko sivun kelluvana esikatseluna osoittimen ollessa päällä. Napsautus avaa tallennusvalintaikkunan sivun JPEG-kuvasta. |
-| SVG (` ```svg `) | **Show** / **Code** | Vaihdaa renderöidyn vektorikuvan ja lähdetekstin välillä. |
+| SVG (` ```svg `) | **Show** / **Code** | Vaihtaa renderöidyn vektorikuvan ja lähdetekstin välillä. |
 
 Renderöity HTML- tai SVG-esikatselu pitää täyden korkeutensa. Akkordion-nuoli on poistettu käytöstä, kunnes **Code** näytetään uudelleen.
 
@@ -388,7 +388,7 @@ Kortin tai liiteakkordion (5.3) asiakirjan päällä käyminen avaa kelluvan esi
 - **PDF** näytetään suoraan.
 - **DOCX, ODT, teksti, Markdown, JSON ja CSV** näytetään yksinkertaisena HTML-näkymänä, jossa on otsikot, tekstin muotoilu, luettelot ja taulukot.
 
-Esikatselut toimivat ilman LibreOfficea. Ladataan alkuperäinen tiedosto antaa tarkan sivutuksen, upotetun median, edistyneet tyylit ja vanhentuneet muodot kuten `.doc`.
+Esikatselut toimivat ilman LibreOfficea. Alkuperäisen tiedoston lataaminen antaa tarkan sivutuksen, upotetun median, edistyneet tyylit ja vanhentuneet muodot kuten `.doc`.
 
 ---
 
@@ -463,7 +463,7 @@ Välilehden poistaminen tai tyhjentäminen poistaa vain ne esikatselukopiot, joi
 
 **Upload document** -painikkeen vieressä oleva kansiokuvake valitsee kansion eräkäsittelyä varten. Vasemman painikkeen napsautus aloittaa kansion valinnan. Kun MinerU-päätepiste on määritetty, samaa saatavuustarkistusta käytetään kuin asiakirjan latauksessa: kun MinerU on verkossa, tuetut asiakirjatyypit lasketaan; jos ei ole käytettävissä, vain `.txt`, `.md` ja `.json` -tiedostot lasketaan. Ilman määritettyä MinerU-päätepistettä vain `.txt`, `.md` ja `.json` -tiedostot lasketaan. Vain valitun kansion tiedostot sisältyvät; alikansiot jätetään huomiotta.
 
-Kun tuettuja tiedostoja löytyy, kansiolaatikko ilmestyy kansion nimellä ja tekstillä `X files / N selected`. Ylänuoli avaa tuettujen tiedostojen luettelon. Tiedostot voi valita tai poistaa valintaa yksitellen; kun luettelossa on yli 3 tiedostoa, **All files** -kytkin valitsee tai poistaa kaikkien valinnan.
+Kun tuettuja tiedostoja löytyy, kansiolaatikko ilmestyy kansion nimellä ja tekstillä `X files / N selected`. Ylänuoli avaa tuettujen tiedostojen luettelon. Tiedostot voi valita tai poistaa valinnasta yksitellen; kun luettelossa on yli 3 tiedostoa, **All files** -kytkin valitsee tai poistaa kaikkien valinnan.
 
 Painikkeella **Send** valitut tiedostot käsitellään yksi kerrallaan samalla kehotteella ja asetelmalla. Edistymistä näytetään syöttökentän yläpuolella muodossa `Processing: filename size 1/N`, ja **Abort** pysäyttää erän. Tekstipohjaiset tiedostot lähetetään poimituna tekstinä. Yhteensopivat binääritiedostot käsitellään MinerU:n kautta ennen pyyntöä, kun MinerU on käytettävissä, samoin kuin yksittäisen asiakirjan latauksessa. Kansiolaatikko poistetaan, kun erä valmistuu.
 

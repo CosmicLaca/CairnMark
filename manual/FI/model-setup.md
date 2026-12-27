@@ -22,7 +22,7 @@ Yksi toimittajan työtila kattaa paikallispalvelimet, isännöidyt API:t ja Open
 | --- | --- | --- |
 | Paikallinen monimalli | llama.cpp | Lukee ajantasaisen luettelon ja tallentaa yksittäiset mallikytkimet |
 | Paikallinen yksimalli | vLLM | Tallentaa päätepisteen ja lukee parhaillaan ladatun mallin suoraan |
-| Isännöidyt API:t | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | Lukee toimittajan luettelon API-avaimella ja tallentaa mallikytkimet. Valitut toimittajat voivat käyttää asennettua CLI-ttyökalua sen sijaan |
+| Isännöidyt API:t | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | Lukee toimittajan luettelon API-avaimella ja tallentaa mallikytkimet. Valitut toimittajat voivat käyttää asennettua CLI-työkalua sen sijaan |
 | Mukautettu | Yhteensopiva paikallinen päätepiste | Lukee OpenAI-yhteensopivan malliluettelon |
 
 **Model providers** -valitsin suodattaa asennuskortit. Valittu suodatin tallennetaan välittömästi ja palautetaan seuraavalla vierailulla. **Show all providers** tyhjentää suodattimen. **Add custom provider** avaa mukautetun toimittajan valintaikkunan ja jättää suodattimen muuttumattomaksi.
@@ -40,7 +40,7 @@ Jokaisessa toimittajasuodattimessa oleva numeroitu ympyrä tiivistää toimittaj
 | Online, toimittaja pois päältä | Epäaktiivinen keskus ohuella keltaisella reunalla |
 | Online, toimittaja päällä | Keltaisella täytetty aktiivinen ulkonäkö |
 
-Merkintä näyttää toimittajan tavoitettavuuden ja toimittajatasoisen kytkimen. Mallikytkimet ovat itsenäisiä ja niitä halloidaan toimittajan asennuksessa.
+Merkintä näyttää toimittajan tavoitettavuuden ja toimittajatasoisen kytkimen. Mallikytkimet ovat itsenäisiä ja niitä hallinnoidaan toimittajan asennuksessa.
 
 ---
 
@@ -62,14 +62,14 @@ Asennusvaiheet kohdassa **Setup models**:
 5. **Save Configuration** tallentaa asennuksen.
 6. Toimittaja kytketään päälle, kun sen tila ilmoittaa online.
 
-Uudet toimittaja­konfiguraatiot alkavat pois päältä. Käytössä oleva toimittaja, joka ei ole tavoitettavissa, kytketään pois päältä automaattisesti, jotta ei saatavilla oleva malli ei jää aktiiviseksi.
+Uudet toimittajakonfiguraatiot alkavat pois päältä. Käytössä oleva toimittaja, joka ei ole tavoitettavissa, kytketään pois päältä automaattisesti, jotta ei saatavilla oleva malli ei jää aktiiviseksi.
 
 <img src="./setup/setup-models-04.jpg" width="600px" alt="Malliasennuksen työtila">
 
 <a id="use-an-installed-provider-cli"></a>
 ### Asennetun toimittaja-CLI:n käyttö
 
-OpenAI, Anthropic, Google Gemini, OpenCode ja Grok voivat toimia paikallisten komentorasioidensa kautta. CairnMark ei tällöin lähetä suoria API-pyyntöjä. Komennot ovat `codex`, `claude`, `gemini`, `opencode` ja `grok` vastaavassa järjestyksessä.
+OpenAI, Anthropic, Google Gemini, OpenCode ja Grok voivat toimia paikallisten komentoriviensa kautta. CairnMark ei tällöin lähetä suoria API-pyyntöjä. Komennot ovat `codex`, `claude`, `gemini`, `opencode` ja `grok` vastaavassa järjestyksessä.
 
 CLI asennetaan, valtuutetaan ja määritetään CairnMarkin ulkopuolella. **Configure provider** -valintaikkunassa **Read Models** -alueen **Via CLI** -kytkin ottaa CLI-kuljetuksen käyttöön. **Read Models** listaa CLI:n toimittamat mallikohteet, **Save Configuration** tallentaa ne ja toimittaja otetaan käyttöön tavalliseen tapaan.
 
@@ -81,7 +81,7 @@ Kun **Via CLI** on päällä:
 
 - API-avaimen syöttökenttä jätetään huomiotta. CLI käyttää omaa valtuutustaan ja konfiguraatiotaan. Aiemmin tallennettu CairnMarkin API-avain säilytetään myöhempää suoraa API-käyttöä varten, eikä sitä välitetä CLI-prosessille.
 - **Read Models** lukee asennetusta asiakasohjelmasta. Codex, Claude ja Gemini käyttävät paikallisessa konfiguraatiossa löydettyä mallia tai näyttävät **Client-configured default**, jos erillistä mallia ei löydy. OpenCode ja Grok voivat palauttaa saatavilla olevat CLI-malliluettelonsa.
-- Palautetut kohteet käyttävät tavanomaisia mallikytkimiä. **Client-configured default** tarkoittaa mallinvalintaa, jota toimittaja­asiakasohjelma hallinnoi kokonaan.
+- Palautetut kohteet käyttävät tavanomaisia mallikytkimiä. **Client-configured default** tarkoittaa mallinvalintaa, jota toimittaja-asiakasohjelma hallinnoi kokonaan.
 - Mallivalitsimet nimeävät kuljetuksen, esimerkiksi `OpenCode.CLI::model-name` tai `OpenAI.CLI::Client-configured default`.
 - Keskustelu, vertailun luonti, vertailujen ajaminen ja mallipohjainen arviointi käyttävät CLI-kuljetusta aina, kun valittu toimittaja on tallennettu CLI-tilassa.
 
@@ -152,7 +152,7 @@ Oletukset: `4096` tokenia `n_ctx`:lle, kaikki modaalisuus- ja työkalukytkimet p
 <a id="model-selector-provider-filter"></a>
 ## Mallivalitsimen toimittajasuodatin
 
-Keskustelu-, luo vertailu- ja aja vertailu -sivujen mallivalinten avattavat luettelot sisältävät tiiviin toimittajasuodattimen luettelon yläpuolella.
+Keskustelu-, luo vertailu - ja aja vertailu -sivujen mallivalinten avattavat luettelot sisältävät tiiviin toimittajasuodattimen luettelon yläpuolella.
 
 <img src="./chat/model-filter.jpg" width="400px" alt="Malliasennuksen työtila">
 
@@ -168,5 +168,5 @@ Keskustelu-, luo vertailu- ja aja vertailu -sivujen mallivalinten avattavat luet
 | --- | --- |
 | Toimittajaa ei voi ottaa käyttöön | Tarkista, että konfiguraatio on tallennettu, sekä osoite, portti, API-avaintyypi, tilin oikeudet ja toimittajan saatavuus. Lue luettelo uudelleen tunnistetietojen vaihdon jälkeen. vLLM:n palvelin vaatii ladatun mallin. |
 | Malli puuttuu keskustelu- tai vertailusivuilta | Toimittajan on oltava online-tilassa ja käytössä, ja mallikytkimen on oltava päällä. Konfiguraatio on tallennettava mallikytkinten vaihdon jälkeen. Live-tilassa olevalle yksimallitoimittajalle sivu on päivitettävä uudelleen, kun palvelin vaihtaa mallia. |
-| Isännöidyn luettelon haku epäonnistuu | Toimittajan virheet tiivistetään ilman salaisuuksien paljastamista. Avaimen on kuuttava valittuun toimittajaan. Esimerkiksi Groq-avain ei toimi xAI Grok -avaimena. Kun avain hyväksytään, mutta luettelon käyttö estyy, toimittajan hallintapaneelin laskutusta ja käyttöoikeuksia sovelletaan. |
-| CLI-toimittaja ei pysty lukemaan malleja tai suorittamaan pyyntöä | Tarkista, että CLI on `PATH`-polulla ja että asennusvalintaikkuna näyttää **CLI installed**. Aja toimittaja­asiakasohjelma suoraan, jotta varmistat sen valtuutuksen ja pyynnön onnistumisen nykyisellä konfiguraatiolla. Avaa toimittajan asennus uudelleen, suorita **Read Models** ja tallenna päivitetty CLI-luettelo. **Client-configured default** muutetaan toimittaja-CLI:n konfiguraatiossa. **Via CLI** pois päältä tallennetun API-avainkonfiguraation kanssa palauttaa suoran API-yhteyden. |
+| Isännöidyn luettelon haku epäonnistuu | Toimittajan virheet tiivistetään ilman salaisuuksien paljastamista. Avaimen on kuulumasta valittuun toimittajaan. Esimerkiksi Groq-avain ei toimi xAI Grok -avaimena. Kun avain hyväksytään, mutta luettelon käyttö estyy, toimittajan hallintapaneelin laskutusta ja käyttöoikeuksia sovelletaan. |
+| CLI-toimittaja ei pysty lukemaan malleja tai suorittamaan pyyntöä | Tarkista, että CLI on `PATH`-polulla ja että asennusvalintaikkuna näyttää **CLI installed**. Aja toimittaja-asiakasohjelma suoraan, jotta varmistat sen valtuutuksen ja pyynnön onnistumisen nykyisellä konfiguraatiolla. Avaa toimittajan asennus uudelleen, suorita **Read Models** ja tallenna päivitetty CLI-luettelo. **Client-configured default** muutetaan toimittaja-CLI:n konfiguraatiossa. **Via CLI** pois päältä tallennetun API-avainkonfiguraation kanssa palauttaa suoran API-yhteyden. |

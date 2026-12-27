@@ -9,34 +9,34 @@
 
 ---
 
-Tämä opas asentaa ja määrittää kolme avainta vaivatonta MCP-palvelua suoraan CairnMarkiin:
+Tämä opas asentaa ja määrittää kolme erillistä MCP-palvelua suoraan CairnMarkiin:
 
 - Wikipedia MCP: artikkelihaku, yhteenvedot, osiot, linkit, keskeiset tiedot ja aiheutuvat aiheet
-- `yfmcp`: monien ominaisuuksien Yahoo Finance -palvelin
+- `yfmcp`: Yahoo Finance -palvelin, jossa on monet ominaisuudet
 - `yahoo-finance-mcp-server`: pienempi vaihtoehtoinen Yahoo Finance -palvelin
 
 Kaikki kolme ovat **Custom** -CairnMark-palveluita, eivätkä niitä lisätä OpenCodeen tai llama.cpp:iin. Asennetut paketit, uv-välimuistit ja yksityinen `services/mcp.json` ovat paikallisia tietoja. Tuoreen repositorion kloonaus edellyttää niiden luomista uudelleen.
 
-Wikipedia ei vaadi API-avainta. Molemmat rahoituspalvelimet käyttävät virallisia Yahoo Finance -päätepisteitä `yfinance`-kirjaston kautta. Yahoo'n ehtoja, saatavuutta, viivettä ja kyselyrajoihin sovelletaan. Tulokset ovat informatiivisia eivätkä sijoitusneuvontaa.
+Wikipedia ei vaadi API-avainta. Molemmat rahoituspalvelimet käyttävät virallisia Yahoo Finance -päätepisteitä `yfinance`-kirjaston kautta. Yahoo'n ehtoja, saatavuuteen, viiveeseen ja kyselyrajoihin sovelletaan. Tulokset ovat informatiivisia, eivätkä ne ole sijoitusneuvontaa.
 
 ---
 
 <a id="1-prepare-cairnmark"></a>
 ## 1. Valmistele CairnMark
 
-Aloita tavanomaisesta CairnMark-asennuksesta. PowerShell avataan repositorion juureen, ja absoluuttinen projektipolku tallennetaan seuraavia komentoja varten:
+Aloita tavanomaisesta CairnMark-asennuksesta. Avaa PowerShell repositorion juuressa ja tallenna absoluuttinen projektipolku seuraavia komentoja varten:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Kukin palvelin lisätään **Add new custom MCP service** -valinnalla työkalukuvakkeen alta chat-syötön alapuolesta näkymästä **Home**. Kun palvelu on hyväksytty:
+Kukin palvelin lisätään **Add new custom MCP service** -valinnalla työkalukuvakkeen alta chat-syötön alapuolelta näkymästä **Home**. Kun palvelu on hyväksytty:
 
-1. Sen Custom-yläätasokytkin otetaan käyttöön.
-2. Palvelu laajennetaan ja vaaditut alatyökalut otetaan käyttöön.
+1. Ota Custom-yläätasokytkin käyttöön.
+2. Laajenna palvelu ja ota vaaditut alatyökalut käyttöön.
 3. **Save** MCP-asetuksissa tallentaa määrittelyn.
-4. Hiiren oikea painallus työkalukuvakkeen ottaa globaalin työkalukäytön käyttöön, minkä jälkeen tallennetaan.
+4. Hiiren oikea painallus työkalukuvaketta kohtaan ottaa globaalin työkalukäytön käyttöön, minkä jälkeen tallennetaan.
 5. **Refresh** otetaan käyttöön vasta sen jälkeen, kun on asennettu versio, joka muuttaa työkaluluetteloa.
 
 Ensimmäinen löydöt saattaa kestää pidempään, koska pipx tai uv luo eristetyn Python-ympäristön. **Command** saa absoluuttisen suoritettavan tiedoston polun ja **Args** kelvollisen JSON-taulukon.
@@ -54,7 +54,7 @@ Ensimmäinen löydöt saattaa kestää pidempään, koska pipx tai uv luo eriste
 <a id="install-python-and-pipx"></a>
 ### Asenna Python ja pipx
 
-Wikipedia MCP asennetaan hakemistoon `mcp_tools/wikipedia-mcp`, erillään CairnMarkin päävirtuaaliympäristöstä. Se vaatii Python 3.11 -uudempaa versiota ja pipx:n. Puuttuvan `pipx`:in asennus:
+Wikipedia MCP asennetaan hakemistoon `mcp_tools/wikipedia-mcp`, erillään CairnMarkin päävirtuaaliympäristöstä. Se vaatii Python 3.11 -uudempaa versiota ja pipx:n. Asenna puuttuva `pipx`:
 
 ```powershell
 py -m pip --version
@@ -126,7 +126,7 @@ Kun määrittelyn kieli on vaihdettu unkarinkieliseksi ja tallennettu:
 | --- | --- |
 | `spawn ... ENOENT` tai offline-palvelu | **Command** ei ole absoluuttinen polku kohteeseen `mcp_tools/wikipedia-mcp/bin/wikipedia-mcp.exe`. |
 | Tyhjä tai virheellinen **Args** | Arvo korjataan JSON-taulukoksi `[]`. |
-| Vastaa väärästä Wikipedia-versiosta | **Set up** avataan uudelleen, kieli vahvistetaan ja palvelun asetukset tallennetaan. |
+| Vastaus väärästä Wikipedia-versiona | **Set up** avataan uudelleen, kieli vahvistetaan ja palvelun asetukset tallennetaan. |
 | Epäselvä artikkelin otsikko | Haku suoritetaan ensin. Tarkka palautettu otsikko syötetään sitten yhteenveto- tai artikkelityökaluihin. |
 | Kaksoistyökalut | Vain toinen kummastakin lyhyen/etuliitteellisen aliasnimiparista otetaan käyttöön. |
 
@@ -135,7 +135,7 @@ Kun määrittelyn kieli on vaihdettu unkarinkieliseksi ja tallennettu:
 <a id="3-install-uv-for-the-yahoo-finance-servers"></a>
 ## 3. Asenna uv Yahoo Finance -palvelimia varten
 
-Molemmat Yahoo Finance -palvelimet käyttävät `uvx`:ia. Olemassa olevan asennuksen tarkistus:
+Molemmat Yahoo Finance -palvelimet käyttävät `uvx`:ia. Tarkista, onko asennus olemassa:
 
 ```powershell
 uv --version
@@ -148,7 +148,7 @@ Puuttuva komento asennetaan Windows Package Managerin avulla:
 winget install --id=astral-sh.uv -e
 ```
 
-PowerShell suljetaan ja avataan uudelleen asennuksen jälkeen, repositorion juuri avataan uudelleen ja `$ProjectRoot` luodaan uudelleen. Suorittajan absoluuttinen polku:
+Sulje PowerShell ja avaa se uudelleen asennuksen jälkeen, avaa repositorion juuri uudelleen ja luo `$ProjectRoot` uudelleen. Suorittajan absoluuttinen polku:
 
 ```powershell
 $Uvx = (Get-Command uvx).Source
@@ -367,7 +367,7 @@ $env:PIPX_SHARED_LIBS = Join-Path $WikipediaRoot "shared"
 py -m pipx upgrade wikipedia-mcp
 ```
 
-Kumpi uv-välimuistia tahansa päivitetään ajamalla sen verkkoyhteinen lämmityskomento uudelleen argumentilla `--refresh` ja painamalla `Ctrl+C` käynnistyksen jälkeen:
+Kumpi tahansa uv-välimuisti päivitetään ajamalla sitä varten verkkoyhteinen lämmityskomento uudelleen argumentilla `--refresh` ja painamalla `Ctrl+C` käynnistyksen jälkeen:
 
 ```powershell
 & $Uvx --refresh --isolated --cache-dir $YfmcpCache "yfmcp@latest"

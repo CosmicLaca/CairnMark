@@ -11,7 +11,7 @@
 Kaksi vain luku -tilassa toimivaa Windows-diagnostiikan MCP-palvelinta on asennettu ja määritetty suoraan CairnMarkiin:
 
 - **mcp-os-doctor:** Windows-tapahtumalokit, palvelut, prosessit, käynnistyshistoria, GPU/DirectX-tiedot ja valinnainen laitteistotunnistinten seuranta
-- **windows-mcp-server:** järjestelmän,käyttöajan, levien, muistin, CPU:n, GPU:n, verkon ja prosessien tiedot
+- **windows-mcp-server:** järjestelmän, käyttöajan, levien, muistin, CPU:n, GPU:n, verkon ja prosessien tiedot
 
 Molemmat ovat **Custom**-CairnMark-palveluita, eivätkä ne ole lisätty OpenCodeen tai llama.cpp:iin. Asennetut tiedostot ja yksityiskohtaiset `services/mcp.json` -määritykset ovat paikallisia tietoja. Tuoreen kloonauskopion tapauksessa ne on luotava uudelleen.
 
@@ -173,7 +173,7 @@ Vastaava `services/mcp.json` -määritys:
 | `Windows-drives-status-simple` | Käytetty/vapaa tila pilkulla erotetuille asemille |
 | `Windows-memory-info` | Koko, käytettävissä ja käytetty RAM |
 | `Windows-network-info` | IPv4-osoitteet liitäntää kohti |
-| `Windows-cpu-info` | CPU-malli, looginen ydinsmäär, taajuus |
+| `Windows-cpu-info` | CPU-malli, loogisten ydinten määrä, taajuus |
 | `Windows-gpu-info` | GPU-nimet ja ohjainversiot |
 | `Windows-top-processes-by-memory` | Suurimmat prosessit muistinkäytön mukaan |
 | `Windows-top-processes-by-cpu` | Suurimmat prosessit CPU-käytön mukaan |
@@ -192,7 +192,7 @@ if (-not (Test-Path $WindowsMcpRoot)) {
 }
 ```
 
-Projekti vaatii Python 3.13 tai uudemman. `uv` ratkaisee riippuvuutensa ensimmäisellä suorituskerralla, mikä on yksinkertaisin tapa suorittaa se CairnMarkista.
+Projekti vaatii Python 3.13:n tai uudemman. `uv` ratkaisee riippuvuutensa ensimmäisellä suorituskerralla, mikä on yksinkertaisin tapa suorittaa se CairnMarkista.
 
 Tarkista `uv`:
 
@@ -355,4 +355,4 @@ Testit suoritetaan sen jälkeen, kun molemmat Custom-palvelut on otettu käyttö
 
 ---
 
-Globaalin MCP-käyttäytymisen osaa katso kohdasta **[MCP tool handling](./mcp-tools.md)**.
+Globaalin MCP-käyttäytymisen osalta katso kohta **[MCP tool handling](./mcp-tools.md)**.

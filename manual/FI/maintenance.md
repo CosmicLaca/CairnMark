@@ -9,7 +9,7 @@
 
 ---
 
-Ylläpito-sivu tarkistaa ja korjaa paikallisia tietoja: malliprofiileja, benchmark-JSON-tiedostoja sekä tallennettuja tai vientimuotoon vietyjä keskusteluita. Sivu palvoo vianetsintää.
+Ylläpito-sivu tarkistaa ja korjaa paikallisia tietoja: malliprofiileja, benchmark-JSON-tiedostoja sekä tallennettuja tai vientimuotoon vietyjä keskusteluita. Sivu palvelee vianetsintää.
 
 ---
 
@@ -30,7 +30,7 @@ Ylläpito-sivu tarkistaa ja korjaa paikallisia tietoja: malliprofiileja, benchma
 | OS/CPU/RAM/GPU/VRAM-kaistale | [2](#2-system-info) |
 | Esiasetuksen/profiilin tiedot ja päivitys | [3.2](#32-preset-actions) |
 | LoRA-tunnus ja LoRA-asetukset | [3.3](#33-lora) |
-| Epäonnistuneet/yhteensopimattomat esiasUSRivet | [3.4](#34-failed-presets) |
+| Epäonnistuneet/yhteensopimattomat esiasetusrivit | [3.4](#34-failed-presets) |
 | Helppo esiasetuksen nimi (hashin sijaan) | [3.5](#35-friendly-preset-name) |
 | Poista / poista vastaukset / poista pisteet | [4.2](#42-file-actions) |
 | Muokkaa vain JSON-arvoja | [5](#5-json-value-editor) |
@@ -115,7 +115,7 @@ Epäonnistunut esiasetusrivi ilmestyy, kun tallennettua llama.cpp-esiasetusta/pr
 
 Esiasetusten hashit säilyvät paikoillaan tarkkoja esiasetusvertailuja varten. Niiden vierelle voidaan lisätä luettava helppo nimi:
 
-- Napsauttakahta esiasetuksen hashin tai nimen päällä **Preset**-sarakkeessa aloittaa muokkaamisen.
+- Napsauta esiasetuksen hashin tai nimen päällä **Preset**-sarakkeessa aloittaaksesi muokkaamisen.
 - **Enter** tai napsautus muualle tallentaa nimen. **Esc** peruuttaa.
 - Tyhjä arvo poistaa helpon nimen tallennettaessa.
 
@@ -192,7 +192,7 @@ Conversations-näkymä antaa pääsyn keskustelu-JSON-dataan kahdessa ryhmässä
 | **Saved** | Tallennetut keskustelut, jotka on tallennettu paikalliseen tietokantaan |
 | **Exported** | JSON-tiedostot kansiossa `Exported-chat` |
 
-Ryhmät ovat oletuksena kutistettuja ja avautuvat näyttämään kohteensa. Välilehdikot on lajiteltu aakkosjärjestyksessä, kirjainkokoa huomiotta jättäen.
+Ryhmät ovat oletuksena kutistettuja ja avautuvat näyttämään kohteensa. Välilehdiköt on lajiteltu aakkosjärjestyksessä, kirjainkokoa huomiotta jättäen.
 
 ### 6.1 Tallennetut
 
@@ -213,7 +213,7 @@ Yhteenvedon alapuolella **JSON file editing** -editori näyttää valitun tallen
 
 Vientimuotoon viedyn keskustelun välilehti näyttää samat yhteenvetokentät. **Last exported** saa arvonsa viedyn JSON-tiedoston aikaleimasta.
 
-Yhteenvedon alapuolella **JSON file editing** -editori näyttää valitun viedyn JSON-tiedoston sisällön. **Save JSON** päivää vastaavan tiedoston kansiossa `Exported-chat/`.
+Yhteenvedon alapuolella **JSON file editing** -editori näyttää valitun viedyn JSON-tiedoston sisällön. **Save JSON** päivittää vastaavan tiedoston kansiossa `Exported-chat/`.
 
 ---
 

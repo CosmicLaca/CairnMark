@@ -10,11 +10,11 @@
 
 Tämä opas kuvaa paikallisen SearXNG-instanssin määrittämistä ja sen yhdistämistä CairnMarkiin llama.cpp-hallittujen tai Custom MCP -työkalujen kautta. SearXNG ohjaa, mitkä hakukoneet ovat käytössä. CairnMark ohjaa, mitä palvelua, alatyökaluja ja pyyntöjen oletusarvoja malli saa käyttää. Molemmat puolet vaativat määrittämistä.
 
-Kaikki palvelut pysyvät sidottuina localhostiin. Asennus on tarkoitettu CairnMarkin yksittäisen käyttäjän paikalliseen ympäristöön, eikä se sovellu julkaiseen SearXNG-julkaisuun.
+Kaikki palvelut pysyvät sidottuina localhostiin. Asennus on tarkoitettu CairnMarkin yksittäisen käyttäjän paikalliseen ympäristöön, eikä se sovellu julkiseen SearXNG-julkaisuun.
 
 ## 1. Määritä paikallinen SearXNG
 
-Sovellusta sovelletaan käynnissä olevan SearXNG-prosessin `settings.yml`-tiedostoa. Se voi poiketa ladatusta lähteestä tai asennushakemistosta löytyvästä tiedostosta. Käynnistysojelma tai `SEARXNG_SETTINGS_PATH`-ympäristömuuttuja ilmaisee aktiivisen tiedoston. SearXNG käynnistuu uudelleen jokaisen muutoksen jälkeen.
+Sovellusta sovelletaan käynnissä olevan SearXNG-prosessin `settings.yml`-tiedostoon. Se voi poiketa ladatusta lähteestä tai asennushakemistosta löytyvästä tiedostosta. Käynnistysohjelman argumentti tai `SEARXNG_SETTINGS_PATH`-ympäristömuuttuja ilmaisee aktiivisen tiedoston. SearXNG käynnistyy uudelleen jokaisen muutoksen jälkeen.
 
 Käytännöllinen paikallinen lähtökohta:
 
@@ -92,7 +92,7 @@ $query = [uri]::EscapeDataString("who is the current singer of Axel Rudi Pell")
 Invoke-RestMethod "http://127.0.0.1:8888/search?q=$query&format=json&categories=general"
 ```
 
-Hakuvastauksen `results`-luettelo ei ole tyhjä. Hakukone, joka mainitaan kohdassa `unresponsive_engines`, voi olla estetty, nopeaksi rajoitettu tai väliaikaisesti keskeytetty. Kun suora pyyntö ei myöskään palauta tuloksia, SearXNG:n määrittely korjataan ennen chatin tai mallin tarkastelua.
+Hakuvastauksen `results`-luettelo ei ole tyhjä. Hakukone, joka mainitaan kohdassa `unresponsive_engines`, voi olla estetty, nopeusrajoitettu tai väliaikaisesti keskeytetty. Kun suora pyyntö ei myöskään palauta tuloksia, SearXNG:n määrittely korjataan ennen chatin tai mallin tarkastelua.
 
 ## 3. Määritä ja testaa kuvahaku
 
@@ -116,7 +116,7 @@ search:
     - json
 ```
 
-Hakukoneiden nimet ja saatavuus riippuvat asennetusta SearXNG-versiosta. Muissa julkaisuissa voi olla hakukoneita kuten `duckduckgo images` tai `openverse`. Voimassa ovat vain ne nimet, jotka käynnissä olevan palvelimen `http://127.0.0.1:8888/config` ilmoittaa. Hakukone voi silti olla estetty, nopeaksi rajoitettu tai keskeytetty, joten lisänimet eivät takaa lisätuloksia.
+Hakukoneiden nimet ja saatavuus riippuvat asennetusta SearXNG-versiosta. Muissa julkaisuissa voi olla hakukoneita kuten `duckduckgo images` tai `openverse`. Voimassa ovat vain ne nimet, jotka käynnissä olevan palvelimen `http://127.0.0.1:8888/config`-vastaus ilmoittaa. Hakukone voi silti olla estetty, nopeusrajoitettu tai keskeytetty, joten lisänimet eivät takaa lisätuloksia.
 
 `settings.yml`-tiedoston muutoksen ja SearXNG:n uudelleenkäynnistyksen jälkeen suora kuvahakutesti:
 
@@ -138,7 +138,7 @@ Toimivassa vastauksessa `results`-luettelo ei ole tyhjä. Tyhjät suorat vastauk
 
 SearXNG-työkalukutsun tila avustajakuplassa vahvistaa, että työkalu suoritettiin. Lauseet kuten "simulated results" tai esimerkki-URL-osoitteet ilman työkalukutsukierrosta tarkoittavat, että malli päätti olla kutsumasta työkalua. Tällaiset tulokset eivät ole todiste onnistuneesta hausta.
 
-Käänteinen kuvahaku käyttää hakukuvaketta ladatun kuvan pienoiskuvassa käyttäjän chatkuplassa. CairnMark tallentaa paikallisen kopion ja avaa Google Lensin, TinEyen tai Yandex Imagesin uudessa välilehdessä. Tallennetun kopion lataaminen tälle sivulle on käyttäjän toimi, joka jakaa kuvan sen kolmannelle osapuolelle. CairnMark ei siirrä mitään automaattisesti. Tämä selaintyönkulku on riippumaton SearXNG:stä eikä vaadi `settings.yml`-tiedoston muutosta.
+Käänteinen kuvahaku käyttää hakukuvaketta ladatun kuvan pienoiskuvassa käyttäjän chatkuplassa. CairnMark tallentaa paikallisen kopion ja avaa Google Lensin, TinEyen tai Yandex Imagesin uudessa välilehdessä. Tallennetun kopion lataaminen tälle sivulle on käyttäjän toimi, joka jakaa kuvan sen kolmannelle osapuolelle. CairnMark ei siirrä mitään automaattisesti. Tämä selkeä työkulku on riippumaton SearXNG:stä eikä vaadi `settings.yml`-tiedoston muutosta.
 
 ## 4. Määritä ja testaa ääni- ja videohaku
 
@@ -208,7 +208,7 @@ $music.results | Select-Object -First 10 title, url, engine, content
 $music.unresponsive_engines
 ```
 
-Epätyhjä vastaus vahvistaa, että SearXNG palautti mediituloksia. Tulos-URL voi silti olla web-sivu eikä suoraan toistettavaa sträimiä tai mediatiedostoa. Radio Browser palvelee asemien löytämistä. Palautettua soittolistasivua ehkä joudetaan poimimaan, tai toista SearXNG-alatyökalua on käytettävä, jotta aseman suoran ströimin URL-osoite saadaan.
+Epätyhjä vastaus vahvistaa, että SearXNG palautti mediituloksia. Tulos-URL voi silti olla web-sivu eikä suoraan toistettavaa ströimiä tai mediatiedostoa. Radio Browser palvelee asemien löytämistä. Palautettua soittolistasivua ehkä joudutaan poimimaan, tai toista SearXNG-alatyökalua on käytettävä, jotta aseman suoran ströimin URL-osoite saadaan.
 
 **MCP settings** -valinnassa:
 
@@ -216,7 +216,7 @@ Epätyhjä vastaus vahvistaa, että SearXNG palautti mediituloksia. Tulos-URL vo
 2. Videohaku- ja/tai musiikkihaku-alatyökalut otetaan käyttöön. Työkalujen nimet ovat yhdistetyn MCP-palvelun nimistä ja voivat sisältää `searxng_`-etuliitteen.
 3. **Search engine names** pysyy tyhjänä ensimmäisessä testissä, jotta SearXNG käyttää pyydetyn kategorian kaikkia käytössä olevia hakukoneita.
 4. Onnistuneen testin jälkeen useita tarkkoja hakukoneiden nimiä voidaan valita. Kenttä hyväksyy useita arvoja ja lähettää ne luettelona.
-5. **Response Format** pysyy JSONissa työkalukäyttöä varten. SafeSearch-taso valitaan, modaali tallennetaan ja globaali työkalukäyttö otetaan käyttöön.
+5. **Response Format** pysyy JSONissa työkalukäyttöä varten. SafeSearch-taso valitaan, modaali tallennetaan ja globaali työkalunkäyttö otetaan käyttöön.
 
 Esimerkkivideopyyntö:
 
@@ -243,7 +243,7 @@ Esimerkkiradiopyyntö:
 > 
 > <img src="./tools/tool-example-01.jpg" width="600px" alt="MCP-työkalun esimerkki">
 
-Tunnistetut suorat ströamilinkit muuttuvat viiveellisiksi ääniohjaimiksi. Suora linkki tunnistetaan yleisen äänipäätteen tai nimenomaisen kuvauksen, kuten **Stream URL**, perusteella. Soittolistasivut ja tavalliset verkkosivujen linkit pysyvät linkkeinä. YouTube- ja Vimeo-videoiden sivujen URL-osoitteista tulee upotettavia soittimia. Muut videotoimittajat pysyvät ulkoisina linkkeinä, ellei ne palauta tuettua suoraa mediatiedoston URL-osoitetta.
+Tunnistetut suorat ströamilinkit muuttuvat viiveellisiksi äänisoittimiksi. Suora linkki tunnistetaan yleisen äänipäätteen tai nimenomaisen kuvauksen, kuten **Stream URL**, perusteella. Soittolistasivut ja tavallisten verkkosivujen linkit pysyvät linkkeinä. YouTube- ja Vimeo-videoiden sivujen URL-osoitteista tulee upotettavia soittimia. Muut videotoimittajat pysyvät ulkoisina linkkeinä, ellei ne palauta tuettua suoraa mediatiedoston URL-osoitetta.
 
 ## 5. Kaksi CairnMarkin yhdistämistyyppiä
 
@@ -268,7 +268,7 @@ Chat-sivun työkalukuvake avaa SearXNG-palvelun **MCP settings** -valinnan:
 | Service and subtool switches | Pääpalvelun kytkin ja vain ne alatyökalut, joita malli tarvitsee, kuten `search`. Modaali tallennetaan. |
 | Global tool use | Otetaan käyttöön napsauttamalla pääsivun työkalukuvaketta hiiren oikealla painikkeella. Kuvake pysyy napsautettavana, vaikka työkalujen suoritus on globaalisti poissa käytöstä. |
 
-Kun asetusvalinta tukee useita arvoja, CairnMark lähettää valinnan luettelona. Useiden hakukoneiden valitseminen ei asenna eikä aktivoi niitä SearXNG:ssä. Se rajoittaa pyynnön nimiin, jotka ovat jo palvelimella saatavilla.
+Kun asetusvalinta tukee useita arvoja, CairnMark lähettää valinnan luettelona. Useiden hakukoneiden valitseminen ei asenna eikä aktivoi niitä SearXNG:ssä. Se rajoittaa pyynnön nimet niihin, jotka ovat jo palvelimella saatavilla.
 
 **Status check** toistaa päätepisteen tarkistukset ilman, että jokaista MCP-työkalua joudutaan löytämään uudelleen. **Refresh** on tarpeen, kun palveluita tai alatyökaluja on lisätty, poistettu tai nimetty uudelleen. Se päivittää välimuistissa olevat Custom-työkalun metatiedot.
 
@@ -286,8 +286,8 @@ Suorituksen aikana avustajakuplassa näkyvät tarjoaja, työkalu ja työkalukuts
 | Ongelma | Syy ja korjaus |
 | --- | --- |
 | Suorat SearXNG-pyynnöt eivät palauta tuloksia | Ongelma on CairnMarkin ulkopuolella. `unresponsive_engines` luettelee vikaantuneet hakukoneet. Estetyt hakukoneet poistetaan, aktiivinen `settings.yml`-tiedosto tarkistetaan ja SearXNG käynnistetään uudelleen. Hakukoneet voivat palauttaa HTTP 403/429-vastauksia tai tulla keskeytetyksiä aikaisemman onnistuneen pyynnön jälkeen. |
-| Yleishaku toimii, mutta kuvahaku ei palauta tuloksia | `images`-kategoria kysytään suoraan kuten luvussa 3. Aktiivisessa `settings.yml`-tiedostossa on oltava vähintään yksi kuvahakukone, sillä samanniminen yleishakukone ei tarjoa kuvia. `unresponsive_engines` näyttää pääsyn kieltymiset, keskeytykset, aikakatkaisut tai nopeusrajoitusvikat. CairnMarkin hakukonevalinta pysyy tyhjänä, kunnes palvelimen oletuskuvahaku toimii, ja sen jälkeen se rajataan `/config`-vastauksen tarkkoihin nimiin. Useampi toimiva kuvahakukone auttaa, sillä julkiset hakukoneet hylkäävät automaattiset pyynnöt riippumattomasti toisistaan. |
-| Kuva näkyy hakutiedoissa, mutta ei lataudu chatkuplassa | Lähdesivusto rajoittaa kuvaa CAPTCHA:lla, vanhentuvalla tokenilla, hotlink-rajoituksella tai kirjautumisella. MCP-yhteys toimii. |
+| Yleishaku toimii, mutta kuvahaku ei palauta tuloksia | `images`-kategoria kysytään suoraan kuten luvussa 3. Aktiivisessa `settings.yml`-tiedostossa on oltava vähintään yksi kuvahakukone, sillä samanniminen yleishakukone ei tarjoa kuvia. `unresponsive_engines` näyttää pääsyn kieltäymykset, keskeytykset, aikakatkaisut tai nopeusrajoitusvikat. CairnMarkin hakukonevalinta pysyy tyhjänä, kunnes palvelimen oletuskuvahaku toimii, ja sen jälkeen se rajataan `/config`-vastauksen tarkkoihin nimiin. Useampi toimiva kuvahakukone auttaa, sillä julkiset hakukoneet hylkäävät automaattiset pyynnöt riippumattomasti toisistaan. |
+| Kuva näkyy hakutuloksissa, mutta ei lataudu chatkuplassa | Lähdesivusto rajoittaa kuvaa CAPTCHA:lla, vanhentuvalla tokenilla, hotlink-rajoituksella tai kirjautumisella. MCP-yhteys toimii. |
 | Yleishaku toimii, mutta ääni- tai videohaku ei palauta tuloksia | `music`- tai `videos`-kategoria kysytään suoraan luvun 4 PowerShell-esimerkeillä. Aktiivisessa `settings.yml`-tiedostossa on oltava hakukoneita, jotka palvelevat kyseistä kategoriaa. `unresponsive_engines` luettelee estetyt, keskeytetyt, nopeusrajoitetut tai tukemattomat hakukoneet, jotka poistetaan tai korvataan. CairnMarkin hakukonevalinta pysyy tyhjänä, kunnes suora kategoriakysely toimii, ja sen jälkeen se rajataan `/config`-vastauksen tarkkoihin nimiin. Musiikkihaku- tai videohaku-alatyökalu, sen yläpalvelu ja globaali työkalunkäyttö on otettava kaikki käyttöön. |
 | Tulokset näkyvät, mutta soitinta ei näytetä | Hakusivut, soittolistaindeksisivut ja tukemattomat videopalvelimet pysyvät tavallisina linkkeinä. Pyyntö suoran ströimin URL-osoitteesta tai suorasta YouTube/Vimeo-katselu-URL-osoitteesta ohjeella, ettei medialinkkejä saa keksiä, palauttaa toistettavat URL-osoitteet. |
 | Suorat pyynnöt toimivat, mutta CairnMark ei palauta tuloksia | `llama.cpp::searxng` ja `custom::searxng` ovat riippumattomilla asetuksilla, joten oikean tarjoajan merkintä on otettava käyttöön. Hakukonevalinnan tyhjentäminen ja tallentaminen palauttaa palvelimen oletukset. `search`-alatyökalu, sen yläpalvelun kytkin ja globaali työkalunkäyttö on otettava käyttöön. **Status check** toistaa päätepisteen tarkistukset ja **Refresh** on tarpeen palvelun määrittelyn tai sen työkalujen muutosten jälkeen. |

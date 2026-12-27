@@ -158,7 +158,7 @@ Etäsillan testi:
 
 > Käytä määritettyä self-hosted MinerU -palvelua jäsentämään
 > `C:/absolute/path/test.pdf`. Palauta vain kaksi ensimmäistä otsikkoa ja ensimmäinen
-> kappale, ja raportoi, luotiinko ZIP tai latausosoite.
+> kappale, ja raportoi, luotiinko ZIP vai latausosoite.
 
 Siivoustesti:
 

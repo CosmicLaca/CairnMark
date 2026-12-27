@@ -1,15 +1,4 @@
-<a id="mcp-tool-handling"></a>
-# MCP-työkalujen käsittely
-
----
-
-| <a href="mcp-tools.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="NL/mcp-tools.md"><img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
-
----
-
-Käytössä olevat MCP-työkalut voidaan tarjota yhteensopiville keskustelummalleille. Työkalujen käyttö on pois päältä ensimmäisellä käynnistyksellä. Kolme kytkintasoa ohjaavat sitä: yleinen kytkin, pääpalvelun kytkin ja yksittäisten alatyökalujen kytkimet.
+Käytettävissä olevat MCP-työkalut voidaan tarjota yhteensopiville keskustelimalleille. Työkalujen käyttö on pois päältä ensimmäisellä käynnistyksellä. Kolme kytkintasoa ohjaavat sitä: yleinen kytkin, pääpalvelun kytkin ja yksittäisten alatyökalujen kytkimet.
 
 ---
 
@@ -99,7 +88,7 @@ Yleinen kytkin jättää palvelu- ja alatyökaluvalinnat muuttumattomiksi. Off k
 
 Työkalumääritykset kuluttavat syötekontekstia ja lähetetään uudelleen jokaisella mallin jatkokierroksella. Useiden palveluiden ollessa käytössä skeemat voivat käyttää huomattavasti enemmän syöttötokeneita kuin käyttäjän kehote.
 
-**Automatic tool scope** lisää aloitusnäytön työkalukuvakkeen viereen pikasovellusnuolen. Vaakasuuntainen haitaloilu (accordion) luettelee jokaisen käytössä olevan pääpalvelun. Punainen LED merkitsee palvelua, jossa on vähintään yksi valittu alatyökalu, ja harmaa LED palvelua, jossa ei ole yhtään. Napsauttaminen palvelun nimellä avaa sen alatyökaluvalikon. Alatyökalun napsauttaminen vaihtaa sen punaisen ja harmaan välillä.
+**Automatic tool scope** lisää aloitusnäytön työkalukuvakkeen viereen pikasovellusnuolen. Vaakasuuntainen haitaloitus (accordion) luettelee jokaisen käytössä olevan pääpalvelun. Punainen LED merkitsee palvelua, jossa on vähintään yksi valittu alatyökalu, ja harmaa LED palvelua, jossa ei ole yhtään. Napsauttaminen palvelun nimellä avaa sen alatyökaluvalikon. Alatyökalun napsauttaminen vaihtaa sen punaisen ja harmaan välillä.
 
 Palvelu, jossa on yli neljä alatyökalua, näyttää **All sub-tools** -kytkimen ensimmäisellä pudotusvalikorivillä. On valitsee jokaisen luettelon alatyökalun, off tyhjentää ne. Palvelut, joissa on neljä tai vähemmän alatyökaluja, jättävät kytkimen pois.
 
@@ -182,5 +171,5 @@ Paikallinen SearXNG-asennus, moottorin määritys, suorat API-tarkistukset, kuva
 | Ongelma | Syy ja korjaus |
 | --- | --- |
 | Työkalupainiketta ei ole | Aktiivinen malli ei ilmoita työkalukutsukyvykkyydestä tallennetuissa malliparametreissa. Paikallisen parametrin modaalin avaaminen uudelleen päivittää kyvykkyydet. Vaihtoehtoisesti valitaan kyvykäs malli. |
-| Palvelu ei ole verkossa | Komento, argumentit, URL ja aikakatkaisu tarkistetaan tiedostossa `services/mcp.json`. Päätepisteskeemalle **Test access** tarkistaa tallentamattomat arvot. llama.cpp-työkalujen osalta palvelun on käynnistyttävä tarkoitettulla MCP-kokoonpanolla. **Status check** suoritetaan päätepisteen korjaamisen jälkeen. |
+| Palvelu ei ole verkossa | Komento, argumentit, URL ja aikakatkaisu tarkistetaan tiedostossa `services/mcp.json`. Päätepisteskeemassa **Test access** tarkistaa tallentamattomat arvot. llama.cpp-työkalujen osalta palvelun on käynnistyttävä tarkoitettulla MCP-kokoonpanolla. **Status check** suoritetaan päätepisteen korjaamisen jälkeen. |
 | Työkalu on näkyvillä, mutta sitä ei kutsuta koskaan | Yleisen, palvelun ja alatyökalun kytkinten on oltava kaikki käytössä. Nimenomainen pyyntö käyttää työkalua yhdessä vaatimuksen palauttaa lähteiden URL-osoitteet tai työkaluista peräisin olevat tiedot simuloitujen esimerkkien sijaan tekee kutsusta todennäköisemmän. |

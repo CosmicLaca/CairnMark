@@ -8,7 +8,7 @@
 
 ---
 
-CairnMark yhdistää jo käynnissä olevaan paikalliseen LanguageTool-palvelimeen epävirallisen [`languagetool-mcp-server`](https://github.com/BaconDroid/languagetool-mcp-server) -wrapperin kautta. Wrapper käyttää MCP:tä stdiyn yli ja välittää tarkistukset paikalliselle LanguageTool HTTP -rajapinnalle.
+CairnMark yhdistää jo käynnissä olevaan paikalliseen LanguageTool-palvelimeen epävirallisen [`languagetool-mcp-server`](https://github.com/BaconDroid/languagetool-mcp-server) -wrapperin kautta. Wrapper käyttää MCP:tä stdio-yhteyden yli ja välittää tarkistukset paikalliselle LanguageTool HTTP -rajapinnalle.
 
 Oletuksena LanguageTool on saatavilla osoitteessa `http://127.0.0.1:8081`. Sen oma asennus ja määrittäminen eivät kuulu tähän oppaaseen.
 
@@ -99,7 +99,7 @@ Vain esimerkki:
 ["D:\\path\\to\\CairnMark\\mcp_tools\\languagetool-mcp-server\\dist\\index.js"]
 ```
 
-Endpoint, username ja password pysyvät tyhjinä. Palvelu viestii CairnMarkin kanssa stdiyn yli.
+Endpoint, username ja password pysyvät tyhjinä. Palvelu viestii CairnMarkin kanssa stdio-yhteyden yli.
 
 **Add tool** lisää palvelun. Tool discovery ei lähetä tekstiä LanguageTooliin.
 

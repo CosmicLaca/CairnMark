@@ -23,7 +23,7 @@ Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Palvelu lisätään kohtaan **Add new custom MCP service**, työkalukuvakkeen alta chat-syötön alapuolesta näkymässä **Home**. Kun palvelu on hyväksytty:
+Palvelu lisätään kohtaan **Add new custom MCP service**, työkalukuvakkeen alta chat-syötön alapuolella näkymässä **Home**. Kun palvelu on lisätty:
 
 1. Sen Custom-yliökytkin otetaan käyttöön.
 2. Palvelu laajennetaan, ja `get_current_time` ja `convert_time` otetaan käyttöön.
@@ -105,11 +105,11 @@ Palvelinta ei asenneta CairnMarkin pääasialliseen virtuaaliympäristöön. Pak
 | Name | `Time` |
 | Timeout (ms) | `30000` |
 | Command | Arvo, joka tulostetaan kohteena `$Uvx` |
-| Args | Koko yhden rivin JSON, jonka luku 3:n komento tulostaa |
+| Args | Koko yhden rivin JSON, jonka luvun 3 komento tulostaa |
 
-Endpoint, username ja password pysyvät tyhjinä. `--offline`-argumentti saa tavanomaiset käynnistykset käyttämään sovelluskohtaista välimuistia ja ohittaa PyPI-tarkistuksen.
+Endpoint, username ja password pysyvät tyhjinä. `--offline`-argumentti saa tavanomaiset käynnistykset käyttämään sovelluskohtaista välimuistia ja ohittamaan PyPI-tarkistuksen.
 
-`--local-timezone` ei ole osa kohtaa **Args**. Kun nimi `Time` on syötetty, **Local IANA timezone** -putkivalikko ilmestyy yhteyskenttien alle. Sen oletusarvo on `Europe/Budapest`. CairnMark lisää tallennetun vaihtoehdon ja arvon käynnistäessään palvelimen, vastaa arvoa `--local-timezone=Europe/Budapest`. Arvo on IANA-aikavyöhykkeen nimi, kuten `Europe/Budapest`, `America/New_York` tai `Asia/Tokyo`, eikä lyhenne, kuten `CET` tai `EST`.
+`--local-timezone` ei ole osa kohtaa **Args**. Kun nimi `Time` on syötetty, **Local IANA timezone** -putkivalikko ilmestyy yhteyskenttien alle. Sen oletusarvo on `Europe/Budapest`. CairnMark lisää tallennetun vaihtoehdon ja arvon käynnistäessään palvelimen ja vastaa arvoa `--local-timezone=Europe/Budapest`. Arvo on IANA-aikavyöhykkeen nimi, kuten `Europe/Budapest`, `America/New_York` tai `Asia/Tokyo`, eikä lyhenne, kuten `CET` tai `EST`.
 
 Paikallinen aikavyöhyke määrittelee, mitä tarkoitetaan täsmentämättömällä "now". `get_current_time` hyväksyy silti minkä tahansa kelvollisen IANA-aikavyöhykkeen pyynnössä.
 
@@ -149,10 +149,10 @@ Kun **Local IANA timezone** on vaihdettu kohteeksi `America/New_York` ja palvelu
 | Ongelma | Syy ja korjaus |
 | --- | --- |
 | `spawn ... ENOENT` | **Command** ei ole absoluuttinen polku, joka tulostetaan kohteena `$Uvx`. |
-| **Args must be a JSON array of strings** | Kenttä sisältää PowerShell-muuttujan, komennon, pelkän polun tai virheellisen JSON:n. Luku 3:n koko yhden rivin taulukko liitetään, ja jokainen kohde käyttää kaksoismerkkejä. |
+| **Args must be a JSON array of strings** | Kenttä sisältää PowerShell-muuttujan, komennon, pelkän polun tai virheellisen JSON:n. Luvun 3 koko yhden rivin taulukko liitetään, ja jokainen kohde käyttää kaksoismerkkejä. |
 | Offline uv -virhe | Välimuisti on epätäydellinen. `--offline` poistetaan väliaikaisesti, palvelin käynnistetään onnistuneesti kerran, ja argumentti palautetaan. Väliaikainen verkkoyhteyden **Args**-arvo alkaa kohdalla `"--isolated"`. |
 | Aikavyöhykevirhe | Asetuksen arvo ei ole kelvollinen IANA-aikavyöhykkeen nimi. Nimet, kuten `Europe/Budapest`, ovat kelvollisia; näyttönimet ja lyhenteet eivät ole. |
-| Odottamaton aikaero | Aikavyöhykkeen erot muuttuvat kesäaikaisten sääntöjen mukana. Työkalun tulosta noudatetaan, ei kiinteää eroa kahden sijainnin välillä. |
+| Odottamaton aikaero | Aikavyöhykkeiden erot muuttuvat kesäaikaisten sääntöjen mukana. Työkalun tulosta noudatetaan, ei kiinteää eroa kahden sijainnin välillä. |
 
 ---
 

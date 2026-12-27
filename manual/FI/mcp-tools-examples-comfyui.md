@@ -44,7 +44,7 @@ MCP-aikakatkaisu ja kuvan generointia odottaminen ovat erillisiä toisistaan. `c
 <a id="automatic-start-and-stop"></a>
 ## Automaattinen käynnistys ja pysäytys
 
-Käynnistys- ja pysäytyskomennot ovat valinnaisia. CairnMark tarkistaa päätepisteen, kun käytössä oleva ComfyUI-työkalu kutsutaan:
+Käynnistys- ja pysäytyskomennot ovat valinnaisia. CairnMark tarkistaa päätepisteen, kun käytössä olevaa ComfyUI-työkalua kutsutaan:
 
 - **Päätepiste verkossa:** ComfyUI katsotaan käynnistyneeksi ulkoisesti. CairnMark ei suorita käynnistyskomentoa, ei ota prosessia hallintaansa eikä pysäytä sitä myöhemmin.
 - **Päätepiste offline, käynnistyskomento tallennettu:** CairnMark käynnistää ComfyUI:n avaamatta toista päätteikkunaa. Avustajan tilamerkintä näyttää **Starting ComfyUI...**. MCP-työkalukutsu suoritetaan sen jälkeen, kun API vastaa.
@@ -68,13 +68,13 @@ Suositeltavat pienet profiilit:
 | Generointioletusten tallentaminen | `get_defaults` | Otetaan käyttöön väliaikaisesti checkpointin ja näytteistysoletusten lukemista tai tallentamista varten |
 | API-työkulun luominen ja ajaminen | `create_workflow`, `enqueue_workflow` | Edistynyt solmutasoin ohjaus ylä tason generoinnin sijaan |
 | Olemassa olevan työkulun käyttö | `get_workflow`, `enqueue_workflow` | Lataa työkulun ja lähettää sen API-muodon mukaisen solmukaavion |
-| Generoidun työkulun tallentaminen | `save_workflow` | Kirjoittaa ComfyUI:n käyttäjätyökoulukirjastoon ja voi korvata saman nimisen tiedoston |
+| Generoidun työkulun tallentaminen | `save_workflow` | Kirjoittaa ComfyUI:n käyttäjätyökulukirjastoon ja voi korvata saman nimisen tiedoston |
 | Kuvasta kuvaan -syöte tai viitesyöte | `upload_image`, `generate_image` | Syöte ladataan ensin ja viitataan siihen sen ComfyUI-tiedostonimellä |
 | Asennettujen mallitiedostojen tarkastelu | `list_local_models`, `model_metadata` | Metatietojen tarkastelu on kalliimpaa. Ehdokaslistaa pysytään pieninä |
 
 Tuhoavia tai hallinnollisia työkaluja (mallien poistaminen, jonon tyhjentäminen, uudelleenkäynnistys, mukautettujen solmujen asennus, manifestin soveltaminen) käytetään vain pyynnössä, joka niitä tarvitsee. Tarkat argumentit tarkistetaan ennen kuin kutsu sallitaan.
 
-**Automatic tool scope** -valinnalla ollessa käytössä chat-kentän alapuolella oleva pikakordion valitsee nykyisen profiilin. Punainen LED merkitsee sisällytetyn alatyökalun ja harmaa LED suljetun alatyökalun. Valinta tallennetaan viestiä lähetettäessä ja palautetaan sivun uudelleenlatauksen jälkeen. Vain LED-valinnan napsauttaminen ei tallenna sitä.
+**Automatic tool scope** -valinnalla ollessa käytössä chat-kentän alapuolella oleva pikakordion valitsee nykyisen profiilin. Punainen LED merkitsee sisällytettyä alatyökalua ja harmaa LED suljettua alatyökalua. Valinta tallennetaan viestiä lähetettäessä ja palautetaan sivun uudelleenlatauksen jälkeen. Vain LED-valinnan napsauttaminen ei tallenna sitä.
 
 <a id="basic-text-to-image-tests"></a>
 ## Perustekstistä kuvaksi -testit
@@ -186,9 +186,9 @@ Kun `generate_image` on palauttanut kehotteen tunnuksen, CairnMark suorittaa lop
 1. Se odottaa vastaavaa ComfyUI-historiatietuetta.
 2. Se lukee ensimmäisen generoidun kuvaviitteen.
 3. Se hakee alkuperäisen kuvan tavut ComfyUI:lta.
-4. Se tallentaa ne ilman koon muutosta tai uudelleenenkoodausta esikatselukopiona `instance/preview`-kansioon.
+4. Se tallentaa ne ilman koon muutosta tai uudelleenkoodausta esikatselukopiona `instance/preview`-kansioon.
 
-Avustajakuvaajassa näytetään esikatselu, jossa on suuremman esikatselun, kuvahauun ja lataustoiminnot. Alkuperäinen ComfyUI-tuloste säilyy omassa tulostushakemistossaan. Chat viittaa esikatselukopioon, joten tallennetut ja tuodut keskustelut säilyttävät paikallisen mediayhteytensä.
+Avustajakuvaajassa näytetään esikatselu, jossa on suuremman esikatselun, kuvahauin ja lataustoiminnot. Alkuperäinen ComfyUI-tuloste säilyy omassa tulostushakemistossaan. Chat viittaa esikatselukopioon, joten tallennetut ja tuodut keskustelut säilyttävät paikallisen mediayhteytensä.
 
 <a id="troubleshooting"></a>
 ## Vianmääritys

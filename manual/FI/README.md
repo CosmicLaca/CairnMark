@@ -21,7 +21,7 @@
 [![Open issues](https://img.shields.io/github/issues/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/issues)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/graphs/commit-activity)
 
-Yksityinen, localhost-pohjainen chat-työtila paikallisille ja pilvessä isännöidyille AI-malleille, tuella MCP-työkaluille.
+Yksityinen, localhost-pohjainen chat-työtila paikallisille ja pilvipalvelimilla isännöidyille AI-malleille, tuella MCP-työkaluille.
 
 **Esijulkaisu · yksi käyttäjä · paikalliset tiedot**
 
@@ -55,7 +55,7 @@ Chat-työtila toimii kaikkien kytkettyjen mallien kanssa. Siinä on tallennetut 
 
 - **Välilehdet:** rinnakkaiset keskustelut, joilla on omat generointiasetukset per välilehti. **Vastausvälilehdet** sisältävät toistetut vastaukset yhteen promptiin muista malleista tai asetuksista.
 - **Konteksti:** manuaalinen historiaraja tai koko historia, manuaalinen ja automaattinen tiivistäminen (peruttavissa), kontekstin mittaus ja 👍/👎 historian hallinta per vastaus. Valinnaiset **Weights** priorisoivat nykyisen pyynnön ja uudemman kontekstin vanhempien vuorojen edelle.
-- **Vastaukset:** syntax-korostettu koodi tallennuspainikkeilla, HTML- ja SVG-esikatselu, dokumenttien latauskortit, kuvien, äänen ja videen upotetut esikatselut sekä verkkosivulinkkien ruutukaappaukset. Vastaukset viedään muodossa `.txt`, `.md`, `.rtf` ja `.pdf`.
+- **Vastaukset:** syntax-korostettu koodi tallennuspainikkeilla, HTML- ja SVG-esikatselu, dokumenttien latauskortit, kuvien, äänen ja videon upotetut esikatselut sekä verkkosivulinkkien ruutukaappaukset. Vastaukset viedään muodossa `.txt`, `.md`, `.rtf` ja `.pdf`.
 - **Malliluettelo:** ominaisuusliput (media, työkalut, päättely) ja suhteelliset nopeusarviot, molempia voi käyttää suodattimina.
 - **Liitteet:** kuvat, dokumentit, ääni ja video, FPS-säädöllä ja erillisellä ääniluonnilla videolle. Dokumentit käsitellään paikallisesti tai kaukaisella MinerU-instanssilla. Chat-liiteakordeoni listaa välilehden tiedostot.
 - **Loop Document Processor**: dokumenttien silmukointikäsittely kansiosittain. Valitse yksittäiset tiedostonimet valitusta polusta.
@@ -106,7 +106,7 @@ Benchmark-prosessi luo benchmark-JSON-tiedostoja aiheista ja mukautetuista promp
 
 ## Pika-aloitus
 
-Vaatimukset: Python 3.14, paikallinen mallipalvelin tai isännöidyn toimittajan API-avain sekä FFmpeg `PATH`-polussa äänen ja videen muunnosta varten.
+Vaatimukset: Python 3.14, paikallinen mallipalvelin tai isännöidyn toimittajan API-avain sekä FFmpeg `PATH`-polussa äänen ja videon muunnosta varten.
 
 **Windows 11**
 
@@ -169,7 +169,7 @@ Päivitykset estetään, jos asennus ei ole `main`-haarassa, jos seurattavissa t
 
 ### Ylläpito
 
-Tarkastaa ja korjaa paikallisia tietoja: tallennetut llama.cpp-preset-profiilit (päivitys, poisto, ystävälliset nimet), benchmark-JSON-tiedostot (vastausten tai pisteiden nollaus, poisto) sekä tallennetut tai viedut chatit. Vain arvoihin kohdistuva JSON-muokkain muuttaa benchmark- ja chat-tiedostoja muuttamatta niiden rakennetta.
+Tarkastaa ja korjaa paikallisia tietoja: tallennetut llama.cpp-preset-profiilit (päivitys, poisto, ystävälliset nimet), benchmark-JSON-tiedostot (vastausten tai pisteiden nollaus, poisto) sekä tallennetut tai viedyt chatit. Vain arvoihin kohdistuva JSON-muokkain muuttaa benchmark- ja chat-tiedostoja muuttamatta niiden rakennetta.
 
 **[Ylläpitosivu →](manual/maintenance.md)**
 

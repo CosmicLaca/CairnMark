@@ -10,7 +10,7 @@
 
 Tämä opas määrittää neljä MCP-palvelua suoraan CairnMarkiin:
 
-- mukana toimitettu Python-sään esimerkki
+- mukana toimitettu Python-säätiesimerkki
 - mukana toimitettu Python-arvopaperitietojesimerkki
 - paikallisesti asennettu AntV Chart MCP -palvelin
 - paikallisesti asennettu LibreOffice MCP -palvelin
@@ -39,7 +39,7 @@ Pää-Python-ympäristö sisältää jo MCP Python -paketin, jota `weather_serve
 | Name | Yksilöllinen palvelunimi, joka näkyy CairnMarkissa |
 | Timeout (ms) | Käynnistyksen, löydön ja kutsun enimmäiskesto |
 | Command | Absoluuttinen polku kohteeseen Python, Node.js tai johonkin muuhun suoritettavaan tiedostoon |
-| Args (JSON array) | JSON-taulukko, joka sisältää palvelinscriptin ja argumentit |
+| Args (JSON array) | JSON-taulukko, joka sisältää palvelinskriptin ja argumentit |
 
 Endpoint, username ja password -kentät ovat oletuksena läsnä. Neljä stdio-palvelinta eivät käytä endpointia ja usernamea, joten endpoint pysyy tyhjänä. Arvopaperiesimerkki käyttää password-kenttää API-avaimeensa.
 
@@ -58,14 +58,14 @@ Asiakirjatöille käyttökelpoinen lähtöasetus on 15 työkalukutsukierrosta, 3
 
 ### Mitä se käyttää
 
-`mcp_tools/weather_server.py` on paikallinen Python stdio MCP -palvelin. Se ottaa yhteyttä julkisiin Open-Meteo-geokoodaus- ja ennustesovitusrajapintoihin HTTPS:n yli. Se vaatii verkkoyhteyden, mutta ei API-avainta.
+`mcp_tools/weather_server.py` on paikallinen Python stdio MCP -palvelin. Se ottaa yhteyttä julkisiin Open-Meteo-geokoodaus- ja ennustepäätepisteisiin HTTPS:n yli. Se vaatii verkkoyhteyden, mutta ei API-avainta.
 
 | Työkalu | Tarkoitus |
 | --- | --- |
 | `get_current_weather` | Nimensä mainitun sijainnin nykyiset olosuhteet |
 | `get_weather_forecast` | Yhdestä seitsemään päivän ennuste |
 
-Nykyinen sää tukee Celsius-astetta tai Fahrenheit-astetta sekä tuulivauhdin yksiköitä `kmh`, `mph`, `ms` ja `kn`. Ennuste pyynnöt tukevat yhtä–seitsemää päivää.
+Nykyinen sää tukee Celsius-astetta tai Fahrenheit-astetta sekä tuulivauhdin yksiköitä `kmh`, `mph`, `ms` ja `kn`. Ennustepyynnöt tukevat yhtä–seitsemää päivää.
 
 ### Tarkista tiedostot
 
@@ -118,7 +118,7 @@ Ensimmäinen tuloste menee kenttään **Command** ja JSON-taulukko kenttään **
 | --- | --- |
 | Tulkinnallinen paikan nimi | Promptiin lisätään maa tai alue. |
 | `No location was found` | Open-Meteo-geokoodaus ei palauttanut osumaa. |
-| Tavoitettavuusvirhe | Yleensä internet-, DNS-, proxy- tai palomuuriongelma, ei MCP-määritysongelma. |
+| Yhteydenottovirhe | Yleensä internet-, DNS-, proxy- tai palomuuriongelma, ei MCP-määritysongelma. |
 | Ennustevirhe | `days`-arvon on oltava välillä 1–7. |
 
 ---
@@ -245,7 +245,7 @@ Endpoint, username ja password pysyvät tyhjinä. **Add tool** lisää palvelun.
 
 ### Kaaviovastaukset ja lataukset
 
-MCP-prosessi toimii paikallisesti, ja kaaviotulos voidaan isännöidä ulkoisessa kuvan URL-osoitteessa. CairnMark tarkistaa vastauksen MIME-tyypin. Kun URL palauttaa kuvan, jolla on tai ei ole tiedostopääätettä, avustajakupla näyttää kuvan esikatselun, käänteiskuvahauksen toiminnon ja latauspainikkeen.
+MCP-prosessi toimii paikallisesti, ja kaaviotulos voidaan isännöidä ulkoisessa kuvan URL-osoitteessa. CairnMark tarkistaa vastauksen MIME-tyypin. Kun URL palauttaa kuvan, jolla on tai ei ole tiedostopäätettä, avustajakupla näyttää kuvan esikatselun, käänteiskuvahauksen toiminnon ja latauspainikkeen.
 
 Kun etäisännin myöhemmin vanhenee tai estää URL-osoitteen, tallennettu chat säilyttää linkin, vaikka kuva on kadonnut. Tärkeät kaaviokuvat ladataan niiden ollessa saatavilla.
 
@@ -330,7 +330,7 @@ renewable-energy-outlook-2035-01.docx
 renewable-energy-outlook-2035-01-2026-11-23_16-37-53.docx
 ```
 
-Toinen törmäys samassa sekunnissa saa ylimääräisen numeerisen lisäkkeen. Työkalun tulos palauttaa todellisen polun. CairnMark näyttää tuon tiedostimen nimen avustajakuplassa asiakirjakorttina, jossa on latausnuoli.
+Toinen törmäys samassa sekunnissa saa ylimääräisen numeerisen lisäkkeen. Työkalun tulos palauttaa todellisen polun. CairnMark näyttää tuon tiedoston nimen avustajakuplassa asiakirjakorttina, jossa on latausnuoli.
 
 Asiakirjakortit palautetaan, kun aktiivinen chat ladataan uudelleen, tallennettu keskustelu jatketaan tai CairnMarkin chat-vienti tuodaan, kunhan viitattu tiedosto on olemassa hakemistossa `Generated-documents`. Chat JSON ei sisällytä asiakirjatavuja. Keskustelun siirtäminen toiseen asennukseen edellyttää `Generated-documents`-hakemiston erillistä kopioimista.
 

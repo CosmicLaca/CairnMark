@@ -38,9 +38,9 @@ Benchmark-kysymysjoukot tallennetaan käyttäjään kuuluvina tavallisina JSON-t
 | Mallipohjainen kohtatarkastus | [5](#5-auto-review-optional) |
 | Tallennettujen vastausten pisteyttäminen | [6.1](#61-steps) |
 | Pisteytysmenetelmä per vastaus | [6.2](#62-how-each-answer-is-scored) |
-| **Needs review** -merinnät | [6.3](#63-scores-and-review-marks) |
+| **Needs review** -merkinnät | [6.3](#63-scores-and-review-marks) |
 | Mallien vertaileminen kaavioissa tai taulukoissa | [7](#7-show-results) |
-| Toistojen ja arviointien vaikutus | [1.5](#15-reruns-and-locks) |
+| Uusien ajojen ja lukitusten vaikutus | [1.5](#15-reruns-and-locks) |
 | Puuttuvat tiedostot | [10](#10-troubleshooting) |
 
 ---
@@ -61,13 +61,16 @@ Benchmark-kysymysjoukot tallennetaan käyttäjään kuuluvina tavallisina JSON-t
 ### 1.2 Edellytykset
 
 - Palveluntarjoaja on määritetty ja vähintään yksi malli on käytössä kohdassa **Setup models**. Luominen, ajaminen, tarkastus ja arviointi vaativat kukin yhden käytössä olevan mallin.
+
+### 1.3 Keskeiset termit
+
 | Termi | Merkitys |
 | --- | --- |
-| **Item** | Yksi kysymys yhdessä viitevastauksen ja asetuksensa kanssa, aiheen sisällä. |
+| **Item** | Yksi kysymys yhdessä viitevastauksensa ja asetuksensa kanssa, aiheen sisällä. |
 | **Reference answer** | Todennettu oikea vastaus (`response`-kenttä). Sitä ei lähetetä koskaan benchmarkattavalle mallille. |
 | **Accepted answers** | Muita oikeita tapioita kirjoittaa sama vastaus, kuten `x = 10` arvolle `10`. |
 | **Answer type** | `exact`: yksi oikea arvo tai nimi. `numeric`: luku, joka saa olla pyöristetty sallitun toleranssin puitteissa. `open`: selitys, jolla voi olla monia kelvollisia sanamuotoja. `code`: lähdekoodin toteutus, jonka syntaksi ja toiminta tarkistetaan. |
-| **Numeric tolerance** | Numeerisen vastauksen sallitty poikkeama osuutena (`0.01` = 1 %). Tyhjä tarkoittaa, ettei toleranssia ole. |
+| **Numeric tolerance** | Numeerisen vastauksen sallittu poikkeama osuutena (`0.01` = 1 %). Tyhjä tarkoittaa, ettei toleranssia ole. |
 | **Key points** | Lyhyet väitteet, jotka hyvä `open`-vastaus sisältää. Niillä mitataan, kuinka suuren osan odotetusta sisällöstä vastaus kattaa. |
 | **Score** | Kokonaisluku väliltä `0`–`100`, jonka arviointi lisää mallin vastaukseen. |
 | **Needs review** | Epävarma pisteytys. Se säilyy käytettävissä ja siinä on merkki manuaalista tarkastusta varten ([6.3](#63-scores-and-review-marks)). |
@@ -99,7 +102,7 @@ Benchmark-kysymysjoukot tallennetaan käyttäjään kuuluvina tavallisina JSON-t
 
 ### 2.1 Vaiheet
 
-Luomis sivu ottaa seuraavat syötteet järjestyksessä:
+Luontisivu ottaa seuraavat syötteet järjestyksessä:
 
 1. Olemassa olevan luokan tai uuden.
 2. Vaikeustaso: Easy, Normal tai Hard.
@@ -143,6 +146,7 @@ Valittu malli, työkalut ja LoRA-valinta muistetaan luonnin yhteydessä.
 
 - Oletukset: Temperature `0.55–1.30`, Top P `0.75–1.00`, Top K `20–90`, Min P `0.00–0.12`.
 - Rajat: Temperature `0–2`, Top P ja Min P `0–1`, Top K `0–200`. Kunkin minimin ei ylitä maksimiaan.
+
 | Kenttä | Muokkain |
 | --- | --- |
 | `answer_type` | Valinta `open`, `exact`, `numeric` tai `code` |
@@ -182,13 +186,13 @@ Asetusten yläpuolella oleva edistymisilmoitus näyttää nykyisen kohtan. **Abo
 - **Save setup** tallentaa nämä arvot ja **Create log** -valinnan seuraavaa vierailua varten. Ne ovat erillään Chat- ja Create benchmark -asetuksista.
 - **Set more parameters** toimittaa ylimääräisiä tuettuja parametreja malleille, joita niitä tarvitaan. **Set** lisää valintaikkunan arvot ajopyyntöihin. **Unset** poistaa ne.
 - **Use LoRA** (llama.cpp) näkyy, kun valitulla mallilla on tallennetut LoRA-asetukset. Päällä: tallennetut adapteriskaalat käytetään ajossa. Pois: adapterit pysyvät inactive-tilassa. Asetus tallennetaan sivun asetusten mukana.
-- **Quick tool setting** valitsee, joita globaalisti käytössä olevia MCP-työkaluja malli saa käyttää ajon aikana. Koko palvelu tai yksittäiset työkalut voidaan valita. Valinta tallennetaan sivun asetusten mukana.
+- **Quick tool setting** valitsee, mitkä globaalisti käytössä olevista MCP-työkaluista malli saa käyttää ajon aikana. Koko palvelu tai yksittäiset työkalut voidaan valita. Valinta tallennetaan sivun asetusten mukana.
 - **Create log** päällä kirjoittaa lokit hakemistoon `Benchmark-prompts/logs/`.
 
 ### 4.3 Mitä lähetetään ja tallennetaan
 
 - Kukin pyyntö lähettää vain kohtan kysymyksen. Viitevastaus ja kaikki muut kentät pysyvät paikallisina.
-- Mallin vastaus, mallin nimi ja vastausaika lisätään kohtan vastauksiin. Myöhempi ajo lisää lisää vastauksia eikä koskaan korvaa aiempia.
+- Mallin vastaus, mallin nimi ja vastausaika lisätään kohtan vastauksiin. Myöhempi ajo lisää vastauksia eikä koskaan korvaa aiempia.
 - Kaikki muu tiedoston sisältö säilytetään.
 
 ---

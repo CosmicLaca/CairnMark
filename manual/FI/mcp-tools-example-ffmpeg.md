@@ -13,7 +13,7 @@
 
 Palvelu lisätään vain CairnMarkiin, ei OpenCodeen tai llama.cpp:hen. Asennettu paketti, paikallinen virtuaaliympäristö ja yksityiskohtainen `services/mcp.json` -määritys ovat paikallisia tietoja. Uusi klooni repositoriosta edellyttää niiden luomista uudelleen.
 
-> **Turvallisuus ja laajuus:** ffmpeg-mcp lukee ja kirjoittaa paikallisia mediataitoja ja kutsuu paikallisia FFmpeg/FFplay-suoritettavia tiedostoja. Vain tarvittavat alatyökalut tulisi ottaa käyttöön, ja luotettavia kehotteita. CairnMarkia ja MCP-palvelinta ei saa altistaa epäluotettaville rajapinoille.
+> **Turvallisuus ja laajuus:** ffmpeg-mcp lukee ja kirjoittaa paikallisia mediatiedostoja ja kutsuu paikallisia FFmpeg/FFplay-suoritettavia tiedostoja. Vain tarvittavat alatyökalut tulisi ottaa käyttöön, ja luotettavia kehotteita tulisi käyttää. CairnMarkia ja MCP-palvelinta ei saa altistaa epäluotettaville rajapinoille.
 
 > **Huomautus lisenssistä:** ffmpeg-mcp on ylävirrassa MIT-lisenssillä, mikä on yhteensopiva CairnMarkin sallivan lisenssiryhmän riippuvuuskäytännön kanssa.
 
@@ -172,7 +172,7 @@ Testit suoritetaan sen jälkeen, kun palvelu on tavoitettavissa ja tarvittavat a
 > return the output file path. Tell me which tool you used and the parameters
 > you passed.
 
-**Odotettu tulos:** `clip_video`-kutsu alku-/loppiajalla tai keudella. Tulosteen polku ilmoitetaan tarkasti.
+**Odotettu tulos:** `clip_video`-kutsu alku-/loppiajalla tai keston mukaan. Tulosteen polku ilmoitetaan tarkasti.
 
 ### C. Poimi ruutuja
 
@@ -195,7 +195,7 @@ Testit suoritetaan sen jälkeen, kun palvelu on tavoitettavissa ja tarvittavat a
 > Try to play `D:\Media\missing-file.mp4` with ffmpeg-mcp. If it fails, report
 > the error clearly and do not fabricate playback results.
 
-**Odotettu tulos:** Selkeä työkaluvirhe tai ei-loytynyt-tulos, ilman keksittyjä mediatuloksia.
+**Odotettu tulos:** Selkeä työkaluvirhe tai ei-loidetut tulos, ilman keksittyjä mediatuloksia.
 
 ---
 
@@ -209,6 +209,6 @@ Testit suoritetaan sen jälkeen, kun palvelu on tavoitettavissa ja tarvittavat a
 | Tiedostoa ei löydy / väärä tuloste | Kehotteissa käytetään absoluuttisia polkuja. Mallin on haettava tarkoitettua hakemistoa. |
 | `play_video` ei avaa ikkunaa tai epäonnistuu etä-/päättömässä istunnossa | FFplay edellyttää paikallista GUI-istuntoa. |
 | Työkaluluettelo muuttui päivityksen jälkeen | **Refresh** (Päivitä) MCP-asetuksissa päivittää luettelon. |
-| Palomuurin kehotte | Paikallinen `uv.exe`/Python-suoritettava tiedosto sallitaan tarpeen mukaan. MCP-palvelin itsessään toimii stdio-yhteyden yli. uv tarvitsee ulosmenoyhteyden vain riippuvuuksien asennuksen aikana. |
+| Palomuurikehotteet | Paikallinen `uv.exe`/Python-suoritettava tiedosto sallitaan tarpeen mukaan. MCP-palvelin itsessään toimii stdio-yhteyden yli. uv tarvitsee ulosmenoyhteyden vain riippuvuuksien asennuksen aikana. |
 
 Globaalista MCP-käyttäytymisestä katso **[MCP-työkalujen käsittely](./mcp-tools.md)**.

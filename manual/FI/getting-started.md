@@ -69,11 +69,11 @@ CairnMark kuuntelee vain osoitteessa `127.0.0.1`. Se on yksinkäyttäjäinen pai
 
 ## Ensimmäinen istunto
 
-1. Palveluntarjoaja määritetään ja otetaan käyttöön kohdassa **Setup models**.
-2. Käytössä oleva malli valitaan kohdassa **Home** ja testiviesti lähetetään.
-3. Luodaan pieni benchmark-JSON.
-4. Tiedosto esikatsellaan kohdassa **Run benchmark**.
-5. Kun sisältö on tarkistettu, tiedosto ajetaan käytössä olevalla mallilla.
+1. Määritä palveluntarjoaja ja ota se käyttöön kohdassa **Setup models**.
+2. Valitse käytössä oleva malli kohdassa **Home** ja lähetä testiviesti.
+3. Luo pieni benchmark-JSON.
+4. Esikatsele tiedosto kohdassa **Run benchmark**.
+5. Kun sisältö on tarkistettu, aja tiedosto käytössä olevalla mallilla.
 
 ## Paikalliset tiedot
 
@@ -86,7 +86,7 @@ CairnMark kuuntelee vain osoitteessa `127.0.0.1`. Se on yksinkäyttäjäinen pai
 | `.secret/` | Palveluntarjoajan ja MCP-tunnusten salausavain |
 | `Benchmark-prompts/` | Benchmark-JSON-tiedostot ja valinnaiset lokit |
 | `System-prompts/` | Muokattavat generointi-, ajo-, arviointi- ja tiivistyskehotteet |
-| `Exported-chat/` | Tuontikelpoiset keskusteluvinnit |
+| `Exported-chat/` | Vientikelpoiset keskustelulokit |
 | `services/mcp.json` | Yksityisten Custom MCP -määrittelyjen tiedosto |
 
 Täydellinen varmuuskopio kopioi kansion `instance/`, kansion `.secret/`, kansion `Benchmark-prompts/`, kansion `System-prompts/`, kansion `Exported-chat/` ja tiedoston `services/mcp.json` yhdessä, CairnMark pysäytettynä. Nämä kohteet voivat sisältää tunnistetietoja, yksityisiä kehotteita, liitteitä ja mallivastauksia, eivätkä sovellu julkistettaviksi.
