@@ -2,13 +2,13 @@
 
 ---
 
-| <a href="mcp-tools-examples.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools-examples.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools-examples.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools-examples.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools-examples.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/bel.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <a href="mcp-tools-examples.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools-examples.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools-examples.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools-examples.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools-examples.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
-Deze gids configureert vier MCP-services rechtstreeks in CairnMark:
+In deze gids worden vier MCP-services rechtstreeks in CairnMark geconfigureerd:
 
 - de bijgeleverde Python-weerbereldvoorbeeld
 - het bijgeleverde Python-aandeleninformatievoorbeeld
@@ -45,10 +45,10 @@ De velden voor endpoint, gebruikersnaam en wachtwoord zijn standaard aanwezig. D
 
 **Add tool** voert het commando uit, voert MCP-detectie uit en voegt de service alleen toe wanneer deze bereikbaar is. Vervolgens:
 
-1. De bovenliggende Custom-service wordt ingeschakeld.
-2. De service wordt uitgeklapt en alleen de vereiste subtools worden ingeschakeld.
-3. **Save** in de MCP-instellingen bewaart de configuratie.
-4. Met een rechtermuisklik op het toolpictogram wordt het globale toolgebruik ingeschakeld, gevolgd door het bewaren van de globale instellingen.
+1. de bovenliggende Custom-service wordt ingeschakeld;
+2. wordt de service uitgeklapt en alleen de vereiste subtools ingeschakeld;
+3. bewaart **Save** in de MCP-instellingen de configuratie;
+4. wordt met een rechtermuisklik op het toolpictogram het globale toolgebruik ingeschakeld, gevolgd door het bewaren van de globale instellingen.
 
 Voor documentworkflows is een nuttige uitgangsconfiguratie 15 tool-aanroeperonden, 30 aanroepen in totaal en twee opeenvolgende mislukkingen. Korte weer- en aandelenverzoeken hebben doorgaans één of twee aanroepen nodig.
 
@@ -196,7 +196,7 @@ Endpoint en gebruikersnaam blijven leeg. De API-sleutel gaat alleen naar **Passw
 
 ### Lokaal installeren
 
-Een vastgelegde pakketmanifest staat in `mcp_tools/antv-chart`. De map `node_modules` is lokale installatiegegevens. Node.js 18 of nieuwer is vereist.
+Een vastgelegd pakketmanifest staat in `mcp_tools/antv-chart`. De map `node_modules` is lokale installatiegegevens. Node.js 18 of nieuwer is vereist.
 
 ```powershell
 node --version
@@ -328,9 +328,9 @@ renewable-energy-outlook-2035-01.docx
 renewable-energy-outlook-2035-01-2026-11-23_16-37-53.docx
 ```
 
-Een tweede botsing binnen dezelfde seconde krijgt een extra numerieke suffix. Het theresultaat van de tool geeft het werkelijke pad terug. CairnMark toont die bestandsnaam in de assistentbel als documentkaart met een downloadpijl.
+Een tweede botsing binnen dezelfde seconde krijgt een extra numerieke suffix. Het resultaat van de tool geeft het werkelijke pad terug. CairnMark toont die bestandsnaam in de assistentbel als documentkaart met een downloadpijl.
 
-Documentkaarten worden hersteld wanneer een actieve chat wordt herladen, een opgeslagen gesprek wordt hervat of een CairnMark chatexport wordt geïmporteerd, zolang het verwijzing bestand in `Generated-documents` bestaat. Chat-JSON bevat de documentbytes niet. Een gesprek naar een andere installatie verplaatsen vereist dat `Generated-documents` apart wordt gekopieerd.
+Documentkaarten worden hersteld wanneer een actieve chat wordt herladen, een opgeslagen gesprek wordt hervat of een CairnMark chatexport wordt geïmporteerd, zolang het verwijzingsbestand in `Generated-documents` bestaat. Chat-JSON bevat de documentbytes niet. Een gesprek naar een andere installatie verplaatsen vereist dat `Generated-documents` apart wordt gekopieerd.
 
 ### Writer-testprompt
 
@@ -364,6 +364,6 @@ De server ondersteunt alinea-stijlen en gestructureerde tabellen. De tool `write
 | De service wordt door **Add tool** geweigerd | Het commandopad moet absoluut zijn. **Args** moet een geldige JSON-array met tekenreeksen zijn, geen PowerShell-array of gewone commandoregel. JSON-paden gebruiken slashes of ge-escapte backslashes. De commando's `Test-Path` controleren het uitvoerbare bestand en het server-entrypoint. Een trage LibreOffice-opstart vereist een langere timeout. |
 | De service is online maar het model gebruikt hem niet | Globaal toolgebruik, de schakelaar van de bovenliggende Custom-service en de afzonderlijke subtool-schakelaar moeten allemaal zijn ingeschakeld. **Refresh** is van toepassing na het installeren van een andere pakketversie of het wijzigen van blootgestelde tools. De testprompt noemt de tool expliciet. |
 | Ruwe tool-aanroeptekst verschijnt in het assistentantwoord | Het model heeft betrouwbare ondersteuning voor toolaanroepen nodig. CairnMark herstelt ondersteunde ruwe llama.cpp-aanroepsjablonen, inclusief Writer-tekst over meerdere regels. De uitvoering stopt nog steeds bij de geconfigureerde limiet voor rondes, totale aanroepen of mislukkingen. |
-| Een opgeslagen of geïmporteerde chat heeft geen download | Documentkaarten worden gereconstrueerd uit geverifieerde LibreOffice-opslagresultaten. Het verwijzing bestand moet in `Generated-documents` bestaan. Het gesprekregister is geen back-up van het document. |
+| Een opgeslagen of geïmporteerde chat heeft geen download | Documentkaarten worden gereconstrueerd uit geverifieerde LibreOffice-opslagresultaten. Het verwijzingsbestand moet in `Generated-documents` bestaan. Het gesprekregister is geen back-up van het document. |
 
 Zie **[MCP tool handling](./mcp-tools.md)** voor de globale schakelaar, het uitvoeringsbeleid, servicestatussen en het refresh-gedrag. SearXNG heeft zijn eigen **[installatiegids voor lokale SearXNG](./tool-setup.md)**.

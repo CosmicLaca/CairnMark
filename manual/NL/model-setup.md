@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="model-setup.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/model-setup.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/model-setup.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/model-setup.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/model-setup.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/model-setup.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/bel.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/model-setup.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <a href="model-setup.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/model-setup.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/model-setup.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/model-setup.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/model-setup.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/model-setup.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/model-setup.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -49,10 +49,10 @@ De markering toont de bereikbaarheid van de provider en de schakelaar op provide
 
 ## Een provider verbinden
 
-De instelvolsoreorde op **Setup models**:
+De instelvolgorde op **Setup models**:
 
 1. Er wordt een provider gekozen en **Open setup** opent het bijbehorende dialoogvenster.
-2. Het lokale adres en poort, of de API-sleutel van de gehoste provider, worden ingevoerd.
+2. Het lokale adres en de poort, of de API-sleutel van de gehoste provider, worden ingevoerd.
 3. **Read Models** laadt de catalogus.
 4. De te behouden catalogusvermeldingen worden ingeschakeld.
 5. **Save Configuration** bewaart de instelling.
@@ -77,7 +77,7 @@ Met **Via CLI** aan:
 - Het invoerveld voor de API-sleutel wordt genegeerd. De CLI gebruikt zijn eigen verificatie en configuratie. Een eerder bewaarde CairnMark API-sleutel blijft behouden voor later gebruik met de directe API en wordt niet doorgegeven aan het CLI-proces.
 - **Read Models** leest van de geïnstalleerde client. Codex, Claude en Gemini gebruiken het model dat in hun lokale configuratie staat, of tonen **Client-configured default** wanneer er geen expliciet model is gevonden. OpenCode en Grok kunnen hun beschikbare CLI-modellenlijsten teruggeven.
 - De teruggegeven vermeldingen gebruiken de normale modelschakelaars. **Client-configured default** staat voor een modelkeuze die volledig door de provider-client wordt beheerd.
-- Modelselectielijsten noemen het transfer, bijvoorbeeld `OpenCode.CLI::model-name` of `OpenAI.CLI::Client-configured default`.
+- Modelselectielijsten vermelden het transfer, bijvoorbeeld `OpenCode.CLI::model-name` of `OpenAI.CLI::Client-configured default`.
 - Chat, het aanmaken van benchmarks, benchmarkruns en modelgebaseerde evaluatie gebruiken het CLI-transfer telkens wanneer de geselecteerde provider in CLI-modus is bewaard.
 
 De directe API-sleutelmodus keert terug wanneer **Via CLI** is uitgeschakeld, de catalogus opnieuw wordt gelezen en wordt bewaard. Beide transfers delen één aan/uit-status op providerniveau. Het bewaarde transfer bepaalt welke catalogus en welk uitvoeringspad worden gebruikt.
@@ -131,7 +131,7 @@ Elke modelregel in een providerinstelling heeft een knop **Model setup**. Deze o
 <img src="./setup/model-setup.jpg" width="400px" alt="Workspace Modelinstellingen">
 
 - **n_ctx**: contextgrootte in tokens. Bij llama.cpp volgt dit het gedetecteerde startmodus (`n_ctx`, `fit_off` of `fit_on`). Bij gehoste providers wordt dit bewaard onder het geselecteerde API-niveau (standaard `Free`).
-- **Modalities**: ondersteuning voor visuele, video- en audio-invoer. Bewaarde waarden sturen de knoppen voor media-uploads in de chat.
+- **Modaliteiten**: ondersteuning voor visuele, video- en audio-invoer. Bewaarde waarden sturen de knoppen voor media-uploads in de chat.
 - **Mogelijkheden van het chatmodel**: vlaggen voor toolaanroep- en toolondersteuning. Bewaarde waarden sturen de indicator voor gereedschapscapaciteit en het pictogram voor tools in modelselectielijsten.
 - **API tier**: alleen voor gehoste providers. Het niveau komt overeen met de toegangssleutel, en de contextgrootte wordt per niveau bewaard. De statusregel in de chat toont `API::<tier>` (bijvoorbeeld `API::Plus`).
 

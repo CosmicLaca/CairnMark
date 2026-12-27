@@ -2,20 +2,20 @@
 
 ---
 
-| <a href="tool-setup.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/tool-setup.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/tool-setup.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/tool-setup.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/tool-setup.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/tool-setup.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/bel.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/tool-setup.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <a href="tool-setup.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/tool-setup.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/tool-setup.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/tool-setup.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/tool-setup.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/tool-setup.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/tool-setup.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
-Deze gids beschrijft de configuratie van een lokale SearXNG-instantie en de verbinding daarmee naar CairnMark via llama.cpp-beheerde of aangepaste MCP-tools. SearXNG stuurt welke zoekmachines draaien. CairnMark stuurt welke service, subtools en requeststandaarden een model mag gebruiken. Beide kanten vereisen configuratie.
+Deze gids beschrijft de configuratie van een lokale SearXNG-instantie en de verbinding daarmee naar CairnMark via llama.cpp-beheerde of aangepaste MCP-tools. SearXNG bepaalt welke zoekmachines draaien. CairnMark bepaalt welke service, subtools en requeststandaarden een model mag gebruiken. Beide kanten vereisen configuratie.
 
 Alle services blijven gebonden aan localhost. De opzet is gericht op de local environment voor één gebruiker van CairnMark en is niet geschikt voor een openbare SearXNG-implementatie.
 
 <a id="1-configure-local-searxng"></a>
 ## 1. Lokale SearXNG configureren
 
-Van toepassing is de `settings.yml` van het draaiende SearXNG-proces. Deze kan afwijken van het bestand in de gedownloade bron- of installer-map. De launcher of de omgevingsvariabele `SEARXNG_SETTINGS_PATH` geeft de actieve bestandspad aan. SearXNG wordt na elke wijziging herstart.
+Van toepassing is de `settings.yml` van het draaiende SearXNG-proces. Deze kan afwijken van het bestand in de gedownloade bron- of installer-map. De launcher of de omgevingsvariabele `SEARXNG_SETTINGS_PATH` geeft het actieve bestandspad aan. SearXNG wordt na elke wijziging herstart.
 
 Een praktisch uitgangspunt voor lokaal gebruik:
 
@@ -79,14 +79,14 @@ De placeholder-secret wordt vervangen door een unieke waarde, bijvoorbeeld:
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-De engine-lijst is een conservatief uitgangspunt. Openbare engines kunnen het gedrag wijzigen, geautomatiseerd verkeer weigeren, regionale beperkingen toepassen of verzoeken tijdelijk opschorten. Een kleine, na het testen bijgestelde werkset is betrouwbarder dan het inschakelen van elke engine.
+De engine-lijst is een conservatief uitgangspunt. Openbare engines kunnen het gedrag wijzigen, geautomatiseerd verkeer weigeren, regionale beperkingen toepassen of verzoeken tijdelijk opschorten. Een kleine, na het testen bijgestelde werkset is betrouwbaarder dan het inschakelen van elke engine.
 
 `safe_search: 0` betekent onbeperkt/uit, `1` gematigd, `2` strikt. Het uitschakelen van de limiter is alleen geschikt voor een private localhost-instantie.
 
 <a id="2-verify-searxng-before-configuring-cairnmark"></a>
 ## 2. SearXNG verifiëren vóór het configureren van CairnMark
 
-Een directe controle bevestigt dat de JSON API bereikbaar is en onafhankelijk van CairnMark resultaten teruggeeft:
+Een directe controle bevestigt dat de JSON-API bereikbaar is en onafhankelijk van CairnMark resultaten teruggeeft:
 
 ```powershell
 Invoke-RestMethod "http://127.0.0.1:8888/config"
@@ -139,14 +139,14 @@ In **MCP settings** worden de SearXNG-ouderservice en het bijbehorende subtool v
 > 
 > <img src="./tools/tool-example-05.jpg" height="650px" alt="MCP tool example">
 
-Een SearXNG tool-call-status in de assistant bubble bevestigt dat de tool is uitgevoerd. Zinnen zoals "simulated results", of voorbeeld-URL's zonder een tool-call-ronde, betekenen dat het model ervoor koos de tool niet aan te roepen. Dergelijke resultaten zijn geen bewijs van een geslaagd zoekopdracht.
+Een SearXNG tool-call-status in de assistant bubble bevestigt dat de tool is uitgevoerd. Zinnen zoals "simulated results", of voorbeeld-URL's zonder een tool-call-ronde, betekenen dat het model ervoor koos de tool niet aan te roepen. Dergelijke resultaten zijn geen bewijs van een geslaagde zoekopdracht.
 
 Reverse-image search gebruikt het zoekpictogram op de thumbnail van de geüploade afbeelding in een chat bubble van de gebruiker. CairnMark bewaart een lokale kopie en opent Google Lens, TinEye of Yandex Images in een nieuw tabblad. Het uploaden van de bewaarde kopie op die pagina is een gebruikersactie waarmee de afbeelding met die derde partij wordt gedeeld. CairnMark verzendt niets automatisch. Deze browserworkflow is onafhankelijk van SearXNG en vereist geen wijziging in `settings.yml`.
 
 <a id="4-configure-and-test-audio-and-video-search"></a>
 ## 4. Audio- en videozoeken configureren en testen
 
-SearXNG splitsen mediazoekopdrachten op in categorieën. Video-tools vragen doorgaans de categorie `videos` aan. Muziek- en radio-tools vragen doorgaans `music` aan. Een gewone webzoekmachine levert in geen van beide mediacategorieën resultaten.
+SearXNG splitst mediazoekopdrachten op in categorieën. Video-tools vragen doorgaans de categorie `videos` aan. Muziek- en radio-tools vragen doorgaans `music` aan. Een gewone webzoekmachine levert in geen van beide mediacategorieën resultaten.
 
 Met `keep_only` worden de media-engines toegevoegd aan de actieve `settings.yml`. Een praktisch uitgangspunt, te combineren met de al in gebruik zijnde general- en image-engines:
 
@@ -262,7 +262,7 @@ Beide vermeldingen kunnen naast elkaar bestaan en hebben aparte opgeslagen inste
 <a id="6-recommended-cairnmark-searxng-settings"></a>
 ## 6. Aanbevolen CairnMark SearXNG-instellingen
 
-Het toolpictogram op de chatopent **MCP settings** voor de SearXNG-service:
+Het toolpictogram opent in de chat **MCP settings** voor de SearXNG-service:
 
 | Instelling | Waarde |
 | --- | --- |
@@ -274,7 +274,7 @@ Het toolpictogram op de chatopent **MCP settings** voor de SearXNG-service:
 | Service- en subtool-schakelaars | De hoofdschakelaar van de service en alleen de subtools die het model nodig heeft, zoals `search`. De modal wordt opgeslagen. |
 | Global tool use | Ingeschakeld via een rechtermuisklik op het toolpictogram van de hoofdpagina. Het pictogram blijft klikbaar terwijl toolgebruik globaal is uitgeschakeld. |
 
-Wanneer een opzenveld meerdere waarden ondersteunt, verzendt CairnMark de selectie als een lijst. Het selecteren van meerdere engines installeert of activeert deze niet op SearXNG. Het beperkt een verzoek tot namen die al op de server beschikbaar zijn.
+Wanneer een selectieveld meerdere waarden ondersteunt, verzendt CairnMark de selectie als een lijst. Het selecteren van meerdere engines installeert of activeert deze niet op SearXNG. Het beperkt een verzoek tot namen die al op de server beschikbaar zijn.
 
 **Status check** herhaalt de endpointcontroles zonder elke MCP-tool opnieuw te ontdekken. **Refresh** is van toepassing wanneer services of subtools zijn toegevoegd, verwijderd of hernoemd. Het ververst de gecachte metadata van Custom-tools.
 

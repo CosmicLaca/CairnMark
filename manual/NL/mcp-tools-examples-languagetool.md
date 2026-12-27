@@ -2,15 +2,15 @@
 
 ---
 
-| <a href="mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/bel.svg" alt="België" title="België" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <a href="mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-languagetool.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 CairnMark maakt verbinding met een al draaiende lokale LanguageTool-server via de onofficiële [`languagetool-mcp-server`](https://github.com/BaconDroid/languagetool-mcp-server)-wrapper. De wrapper gebruikt MCP via stdio en stuurt controles door naar de lokale LanguageTool HTTP API.
 
-Er wordt van uit gegaan dat LanguageTool beschikbaar is op `http://127.0.0.1:8081`. De installatie en configuratie ervan vallen buiten deze gids.
+Er wordt van uitgegaan dat LanguageTool beschikbaar is op `http://127.0.0.1:8081`. De installatie en configuratie ervan vallen buiten deze gids.
 
 > **Vereiste voor lokale verwerking:** De LanguageTool API-basis-URL in het configuratieformulier wordt expliciet ingesteld op `http://127.0.0.1:8081/v2`. Het standaard-eindpunt van de wrapper is een externe LanguageTool-server. Met de lokale URL blijft de gecontroleerde tekst op de machine en is er geen API-sleutel vereist.
 
@@ -38,7 +38,7 @@ $Body = @{
 Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8081/v2/check" -Body $Body
 ```
 
-De API-test geeft een JSON-respons terug met een `matches`-collectie. Een browsverzoek aan `http://127.0.0.1:8081/` dat "Missing arguments" teruggeeft, is normaal, omdat het basisadres geen API-operatie is.
+De API-test geeft een JSON-respons terug met een `matches`-collectie. Een browserverzoek aan `http://127.0.0.1:8081/` dat "Missing arguments" teruggeeft, is normaal, omdat het basisadres geen API-operatie is.
 
 ---
 
@@ -87,7 +87,7 @@ Test-Path -LiteralPath $Server
 
 De naam wordt exact ingevoerd zoals weergegeven, omdat CairnMark deze gebruikt om het bijbehorende configuratieformulier te laden.
 
-PowerShell genereert de Args-waarde, waardoor getypte geëscapte Windows-terugstrepen vermeden worden:
+PowerShell genereert de Args-waarde, waardoor handmatig getypte, geëscapte Windows-terugstrepen vermeden worden:
 
 ```powershell
 ConvertTo-Json -InputObject @($Server) -Compress
@@ -114,7 +114,7 @@ Nadat de aangepaste service verschijnt, neemt het configuratieformulier deze waa
 | LanguageTool API base URL | `http://127.0.0.1:8081/v2` | Stuurt controles naar de lokale LanguageTool API |
 | Maximum text length | `40000` | Beperkt de omvang van één controleverzoek |
 
-**Save** in het configuratieformulier bewaart de waarden voor deze MCP-service. CairnMark geeft ze door aan de wrapper wanneer het het proces start. Er zijn geen Windows-gebruiksvariabelen of systeemomgevingsvariabelen vereist.
+**Save** in het configuratieformulier bewaart de waarden voor deze MCP-service. CairnMark geeft ze door aan de wrapper wanneer het proces wordt gestart. Er zijn geen Windows-gebruikersvariabelen of systeemomgevingsvariabelen vereist.
 
 De lokale URL bevat `/v2`. Zonder de opgeslagen lokale URL gebruikt de wrapper een extern LanguageTool-eindpunt.
 
@@ -191,10 +191,10 @@ npm run build
 | `node` wordt niet herkend | Node.js 18 of nieuwer is geïnstalleerd, PowerShell is heropend, en het absolute pad uit `(Get-Command node).Source` wordt gebruikt. |
 | `dist\index.js` ontbreekt | `npm install` en `npm run build` zijn uitgevoerd in de gekloonde MCP-map. |
 | De MCP-service is offline | Command is het absolute Node.js-pad, en Args is een geldige JSON-array op één regel met het absolute serverpad. |
-| LanguageTool-weigering van de verbinding | De lokale LanguageTool-server is gestart, en `http://127.0.0.1:8081/v2/check` is geverifieerd met de PowerShell-test in sectie 1. |
+| LanguageTool weigert de verbinding | De lokale LanguageTool-server is gestart, en `http://127.0.0.1:8081/v2/check` is geverifieerd met de PowerShell-test in sectie 1. |
 | Controles gebruiken de verkeerde server | De opgeslagen **LanguageTool API base URL** bevat `/v2`. De serviceconfiguratie is opgeslagen en **Status check** is herhaald. |
 | Automatische taaldetectie is slecht | Er wordt een expliciete code doorgegeven, zoals `en-US`, `de-DE` of `hu-HU`. |
 | Een taal is niet beschikbaar | `lt_list_languages` somt de talen van de verbonden LanguageTool-installatie op. De wrapper gebruikt alleen deze. |
 | Grote invoer mislukt | De tekst wordt opgesplitst in secties onder de opgeslagen **Maximum text length**. |
 
-Zzie **[MCP-toolafhandeling](./mcp-tools.md)** voor globale schakelaars, automatisch toolbereik, uitvoeringslimieten en refreshgedrag.
+Zie **[MCP-toolafhandeling](./mcp-tools.md)** voor globale schakelaars, automatisch toolbereik, uitvoeringslimieten en refreshgedrag.

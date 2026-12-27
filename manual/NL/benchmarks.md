@@ -3,13 +3,13 @@
 
 ---
 
-| <a href="benchmarks.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/benchmarks.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/benchmarks.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/benchmarks.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/benchmarks.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/benchmarks.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/bel.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/benchmarks.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <a href="benchmarks.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/benchmarks.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/benchmarks.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/benchmarks.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/benchmarks.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/benchmarks.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/benchmarks.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
-Benchmark-vraagsets worden opgeslagen als gewoon JSON-bestand dat de gebruiker bezit. De workflow behandelt het maken van een set, het bladeren en bewerken ervan, het uitvoeren ervan op modellen, het scoren van de vastgelegde antwoorden en het vergelijken van de resultaten.
+Benchmarkvraagsets worden opgeslagen als een gewoon JSON-bestand dat de gebruiker bezit. De workflow behandelt het maken van een set, het bladeren en bewerken ervan, het uitvoeren ervan op modellen, het scoren van de vastgelegde antwoorden en het vergelijken van de resultaten.
 
 <img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmarkbrowser en voorbeeldweergave">
 
@@ -55,7 +55,7 @@ Benchmark-vraagsets worden opgeslagen als gewoon JSON-bestand dat de gebruiker b
 
 | Stap | Pagina | Resultaat |
 | --- | --- | --- |
-| 1. Maken | **Create benchmark JSON** | Een nieuw `.json`-bestand |
+| 1. Maken | **Create benchmark** | Een nieuw `.json`-bestand |
 | 2. Bladeren en bewerken | **Run benchmark** | Voorbeeldweergave, bestandsgegevens, bewerkte iteminstellingen |
 | 3. Uitvoeren | **Run benchmark** | Modelantwoorden en reactietijden worden in het bestand opgeslagen |
 | 4. Review (optioneel) | **Run benchmark**, itemkop | Voorgestelde wijzigingen voor één item |
@@ -76,9 +76,9 @@ Benchmark-vraagsets worden opgeslagen als gewoon JSON-bestand dat de gebruiker b
 | **Item** | Eén vraag met het bijbehorende referentieantwoord en instellingen, binnen een onderwerp. |
 | **Referentieantwoord** | Het gevalideerde juiste antwoord (het veld `response`). Dit wordt nooit naar het geteste model gestuurd. |
 | **Geaccepteerde antwoorden** | Andere juiste schrijfwijzen van hetzelfde antwoord, zoals `x = 10` voor `10`. |
-| **Antwoordtype** | `exact`: één juiste waarde of naam. `numeric`: een getal dat binnen een tolerantie afgerond mag zijn. `open`: een uitleg met vele geldige formuleringen. `code`: een broncode-implementatie waarvan syntaxis en gedrag worden gecontroleerd. |
+| **Antwoordtype** | `exact`: één juiste waarde of naam. `numeric`: een getal dat binnen een tolerantie mag afwijken. `open`: een uitleg met vele geldige formuleringen. `code`: een broncode-implementatie waarvan syntaxis en gedrag worden gecontroleerd. |
 | **Numerieke tolerantie** | De toegestane afwijking van een numeriek antwoord, als fractie (`0.01` betekent 1%). Leeg betekent geen tolerantie. |
-| **Sleutelpunten** | Korte beweringen die een goed `open`-antwoord bevat. Ze meten hoeveel van de verwachte inhoud een antwoord dekt. |
+| **Sleutelpunten** | Korte beweringen die een goed `open`-antwoord moet dekken. Ze meten hoeveel van de verwachte inhoud een antwoord dekt. |
 | **Score** | Een heel getal van `0` tot `100` dat bij evaluatie aan een modelantwoord wordt toegevoegd. |
 | **Needs review** | Een onzekere score. Deze blijft bruikbaar en krijgt een markering voor handmatige controle ([6.3](#63-scores-and-review-marks)). |
 
@@ -188,7 +188,7 @@ De pagina **Run benchmark** toont de `.json`-bestanden in `Benchmark-prompts/`. 
 <a id="32-edit-file-details"></a>
 ### 3.2 Bestandsgegevens bewerken
 
-Bij selectie van een bestand kunnen de categorie, moeilijkheidsgraad, notities, generatieprompt en modelnaam worden bewerkt. Categorienamen zijn niet hoofdlettergevoelig. Een categorie die is aangemaakt voordat een bestand die gebruikt, wordt behouden.
+Bij selectie van een bestand kunnen de categorie, moeilijkheidsgraad, notities, generatieprompt en modelnaam worden bewerkt. Categorienamen zijn niet hoofdlettergevoelig. Een categorie die is aangemaakt voordat een bestand die gebruikte, wordt behouden.
 
 <a id="33-edit-an-item"></a>
 ### 3.3 Een item bewerken
@@ -244,7 +244,7 @@ De voortgangsmelding boven de instellingen toont het huidige item. **Abort** sto
 ### 4.3 Wat wordt verzonden en opgeslagen
 
 - Elk request verzendt alleen de vraag van het item. Het referentieantwoord en alle andere velden blijven lokaal.
-- Het antwoord van het model, de naam ervan en het reactietijd worden toegevoegd aan de antwoorden van het item. Een latere run voegt meer antwoorden toe en overschrijft eerdere antwoorden nooit.
+- Het antwoord van het model, de naam ervan en de reactietijd worden toegevoegd aan de antwoorden van het item. Een latere run voegt meer antwoorden toe en overschrijft eerdere antwoorden nooit.
 - Alle andere inhoud van het bestand blijft behouden.
 
 ---
@@ -522,6 +522,6 @@ Inhoud uit bestanden en modellen wordt als platte tekst getoond en kan niets uit
 | Evaluatie slaat een antwoord over | Elke bestaande `score` telt als verwerkt, ook een lege. |
 | Een item blijft ongescoord | De combinatie van antwoordtype, sleutelpunten en tolerantie wordt niet ondersteund ([6.2](#62-how-each-answer-is-scored)). De waarden worden bewerkt in [3.3](#33-edit-an-item). |
 | Sleutelpuntenscore meldt een niet-gekalibreerd model | `Qwen3-Embedding-0.6B` is het gekalibreerde model. Kalibratie kan niet worden gedeeld tussen embedding-modellen. |
-| Evaluatie stopt na **Abort** | Verwachte gedrag. Al geschreven scores blijven in het bestand, en een latere evaluatie gaat verder met de rest. |
+| Evaluatie stopt na **Abort** | Verwacht gedrag. Al geschreven scores blijven in het bestand, en een latere evaluatie gaat verder met de rest. |
 | Een bestand ontbreekt bij **Show benchmarks** | Alleen bestanden met geëvalueerde antwoorden worden getoond. Er moet eerst een evaluatie hebben plaatsgevonden. |
 | Een filterknop is uitgegrijsd | Het antwoordtype komt niet voor in het geselecteerde bestand. Status- en methodeknoppen verschijnen alleen wanneer hun waarden in het bestand voorkomen. |

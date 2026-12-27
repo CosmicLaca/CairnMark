@@ -3,15 +3,15 @@
 
 ---
 
-| <a href="mcp-tools-examples-os.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-os.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools-examples-os.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools-examples-os.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools-examples-os.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools-examples-os.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/bel.svg" alt="Belgium" title="Belgium" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-os.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <a href="mcp-tools-examples-os.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-os.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools-examples-os.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools-examples-os.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools-examples-os.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools-examples-os.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-os.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 Twee read-only Windows-diagnose-MCP-servers zijn rechtstreeks in CairnMark geïnstalleerd en geconfigureerd:
 
-- **mcp-os-doctor:** Windows-eventlogs, services, processen, opstartgeschiedenis, GPU/DirectX-informatie en optionele monitoring van hardware-sensoren
+- **mcp-os-doctor:** Windows-eventlogs, services, processen, opstartgeschiedenis, GPU-/DirectX-informatie en optionele monitoring van hardware-sensoren
 - **windows-mcp-server:** systeem-, uptime-, schijf-, geheugen-, CPU-, GPU-, netwerk- en top-procinformatie
 
 Beide zijn **Custom**-services van CairnMark en zijn niet toegevoegd aan OpenCode of llama.cpp. De geïnstalleerde bestanden en de private declaraties in `services/mcp.json` zijn lokale gegevens. Bij een nieuwe clone van de repository moeten deze opnieuw worden aangemaakt.
@@ -149,7 +149,7 @@ Equivalente declaratie in `services/mcp.json`:
 | Probleem | Oorzaak en oplossing |
 | --- | --- |
 | De service is offline | **Command** moet het absolute pad van `McpOsDoctor.Server.exe` zijn. |
-| Eventlogbronnen of sensorgegevens zijn onvolledig | Sommige bronnen en volledige sensorgegevens vereisen Administrator-rechten. De server wordt met elevated rechten uitgevoerd (bijvoorbeeld via `gsudo`), en het Custom-commando wordt dienovereenkomstig bijgewerkt. |
+| Eventlogbronnen of sensorgegevens zijn onvolledig | Sommige bronnen en volledige sensorgegevens vereisen Administrator-rechten. Voer de server uit met elevated rechten (bijvoorbeeld via `gsudo`) en pas het Custom-commando dienovereenkomstig aan. |
 | `get_gpu_info` of `get_directx_info` levert niets op | `get_gpu_info` is afhankelijk van `nvidia-smi` en `get_directx_info` van `dxdiag`. Systemen zonder deze componenten melden dat ze ontbreken. |
 | Sensorgegevens blijven bestaan na een herstart | Sensormonitoring is stateful tijdens de runtime van de server. De server bewaart verzamelde gegevens onder `%TEMP%/mcp-os-doctor/`. |
 | De lijst met tools is gewijzigd na een upgrade | **Refresh** in de MCP-instellingen laadt deze opnieuw. |
@@ -271,7 +271,7 @@ Commando en map gebruiken de lokale absolute paden.
 | --- | --- |
 | `ENOENT` of offline status | **Command** is niet het absolute pad naar `uv.exe`, of het `--directory`-pad is onjuist. |
 | Trage eerste opstart | `uv` lost de afhankelijkheden uit bij de eerste uitvoering. De timeout wordt verhoogd naar `120000` ms. |
-| Downloaden van afhankelijkheid mislukt | Het commando wordt handmatig in PowerShell uitgevoerd om de volledige fout te tonen, met `Ctrl+C` nadat het is gestart. Zie het commando hieronder. |
+| Downloaden van afhankelijkheid mislukt | Voer het commando handmatig uit in PowerShell om de volledige fout te tonen, met `Ctrl+C` nadat het is gestart. Zie het commando hieronder. |
 | Blootstelling van systeeminfo | De server rapporteert lokale systeeminfo en wordt niet blootgesteld aan niet-vertrouwde clients. |
 | Toolnamen zijn gewijzigd na een update | **Refresh** in de MCP-instellingen laadt deze opnieuw. Alleen de benodigde subtools worden weer ingeschakeld. |
 

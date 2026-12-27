@@ -3,15 +3,15 @@
 
 ---
 
-| <a href="mcp-tools-examples-mineru.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/bel.svg" alt="België" title="België" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <a href="mcp-tools-examples-mineru.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools-examples-mineru.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
 Vier MinerU MCP-opties zijn beschikbaar voor CairnMark:
 
-1. `mineru-selfhosted-mcp`: een bridge naar een MinerU API onder controle van de gebruiker
+1. `mineru-selfhosted-mcp`: een bridge naar een door de gebruiker beheerde MinerU API
 2. `mineru-mcp`: het oudere communitypakket met lokale en cloudmodi
 3. `mineru-open-mcp`: de officiële cloud-MCP-service van MinerU
 4. `mineru-fastmcp-wrapper`: een kleine lokale wrapper voor een compatibele synchrone MinerU-endpoint
@@ -30,7 +30,7 @@ De MCP-opties maken MinerU aanroepbaar door de chatassistent, zodat geen aparte 
 | Optie | Verwerkingslocatie | Voornaamste voordeel | Compatibele API | Best gebruik | Belangrijkste beperking |
 | --- | --- | --- | --- | --- | --- |
 | `mineru-selfhosted-mcp` | Lokale of externe self-hosted server | Meest volledige toolset (health, parsing, gestageerde uploads, libraries, onderhoud) en beste automatisering | Huidige op taken gebaseerde MinerU-API's zoals `/v1/tasks` | Terugkerende workflows met private documenten die vanuit de chat worden aangestuurd | Meer tools en configuratie dan een eenvoudige upload vereist |
-| `mineru-mcp` | Lokale API in lokale modus, cloud in externe modus | Interface met twee tools met discoverie van OCR-talen | Verouderde lokale API's die `/file_parse` blootleggen | Testen van een oudere compatibele MinerU-implementatie | Versie 1.0.0 heeft workarounds nodig voor afhankelijkheden en stdio en parsed niet via MinerU 4.1.7 |
+| `mineru-mcp` | Lokale API in lokale modus, cloud in externe modus | Interface met twee tools met detectie van OCR-talen | Verouderde lokale API's die `/file_parse` blootleggen | Testen van een oudere compatibele MinerU-implementatie | Versie 1.0.0 heeft workarounds nodig voor afhankelijkheden en stdio en parsed niet via MinerU 4.1.7 |
 | `mineru-open-mcp` | MinerU-cloud | Officiële service zonder lokale MinerU-server die onderhouden moet worden | MinerU-cloud-API | Snelle tests met openbare of niet-vertrouwelijke bestanden | Documenten verlaten de machine. Flash-modus heeft bestands- en outputlimieten |
 | `mineru-fastmcp-wrapper` | De geconfigureerde MinerU-server | Kleine, auditeerbare code met één gerichte tool | Synchrone `/file_parse` of `/v1/file_parse` | Een aangepaste of verouderde API met een bekend responsformaat | Vereist aanpassing voor op taken gebaseerde API's en andere responsformaten |
 | Lokale MinerU zonder MCP | Lokale MinerU-server | Minste aantal componenten, afhankelijkheden en protocollagen | Wat de lokale uploadclient rechtstreeks ondersteunt | Eenmalige uploads die alleen het geconverteerde document nodig hebben | De assistent kan geen parsing starten, geen tools selecteren, geen status controleren en geen vervolgstappen automatiseren |
@@ -171,7 +171,7 @@ Opruimingstest:
 <a id="3-community-package-mineru-mcp"></a>
 ## 3. Communitypakket: `mineru-mcp`
 
-Het pakket biedt `parse_documents` en `get_ocr_languages`. De lokale modus wordt ingeschakeld via het setupveld **Use local MinerU API**. PyPI bevat pakketten met vergelijkbare namen en forks. Het geïnstalleerde pakket wordt geverifieerd als precies [`mineru-mcp`](https://pypi.org/project/mineru-mcp/), en de beheerder en de routes worden beoordeeld voordat private bestanden worden verwerkt.
+Het pakket biedt `parse_documents` en `get_ocr_languages`. De lokale modus wordt ingeschakeld via het setupveld **Use local MinerU API**. PyPI bevat pakketten met vergelijkbare namen en forks. Het geïnstalleerde pakket wordt geverifieerd als precies [`mineru-mcp`](https://pypi.org/project/mineru-mcp/), en de code en de routes worden beoordeeld voordat private bestanden worden verwerkt.
 
 <a id="install-into-an-isolated-application-local-environment"></a>
 ### Installeren in een geïsoleerde, applicatie-locale omgeving
@@ -188,7 +188,7 @@ $CommunityPython = Join-Path $CommunityVenv "Scripts\python.exe"
 & $CommunityPython -m mineru.cli --help
 ```
 
-De help-uitput bevestigt dat het pakket zonder de server te starten succesvol wordt geïmporteerd.
+De help-uitvoer bevestigt dat het pakket zonder de server te starten succesvol wordt geïmporteerd.
 
 <a id="cairnmark-service-values-1"></a>
 ### CairnMark-servicewaarden
@@ -210,7 +210,7 @@ Setupwaarden voor een lokale service:
 | MinerU API key or local placeholder | `local` |
 | Output directory | `mcp_tools/mineru-mcp/output` |
 
-De CLI van het pakket schrijft startupbanners naar standard output, wat het stdio MCP-protocol beschadigt. De bovenstaande alternatieve Args-waarde start de server rechtstreeks en houdt standard output gereserveerd voor MCP-berichten. Versie 1.0.0 weigert ook zonder API key te starten, ook niet in lokale modus. De niet-lege placeholder `local` voldoet aan die startupcontrole en wordt niet verzonden naar de lokale `/file_parse`-route.
+De CLI van het pakket schrijft startupbanners naar standard output, wat het stdio MCP-protocol verstoort. De bovenstaande alternatieve Args-waarde start de server rechtstreeks en houdt standard output gereserveerd voor MCP-berichten. Versie 1.0.0 weigert ook zonder API key te starten, ook niet in lokale modus. De niet-lege placeholder `local` voldoet aan die startupcontrole en wordt niet verzonden naar de lokale `/file_parse`-route.
 
 `mineru-mcp==1.0.0` installeert een oudere MCP SDK die niet compatibel is met Pydantic 2.14. De pin op Pydantic 2.13.5 voorkomt een fout tijdens het importeren. Een bestaande applicatie-locale omgeving wordt gerepareerd met:
 
@@ -218,7 +218,7 @@ De CLI van het pakket schrijft startupbanners naar standard output, wat het stdi
 & $CommunityPython -m pip install --upgrade "pydantic==2.13.5"
 ```
 
-De pin herstelt alleen het starten van het proces. Het communitypakket post documenten naar `/file_parse`, terwijl MinerU 4.1.7 zijn verwerkingsworkflow via `/v1/tasks` beschikbaar stelt. Het communitypakket kan daarom geen documenten parsen met de MinerU 4.1.7 API op `http://127.0.0.1:8100`, ook al meldt `/v1/health` dat alles gezond is. `mineru-selfhosted-mcp biedt deze API. Voor het testen van het communitypakket is een verouderde MinerU API nodig die `/file_parse` implementeert.
+De pin herstelt alleen het starten van het proces. Het communitypakket post documenten naar `/file_parse`, terwijl MinerU 4.1.7 zijn verwerkingsworkflow via `/v1/tasks` beschikbaar stelt. Het communitypakket kan daarom geen documenten parsen met de MinerU 4.1.7 API op `http://127.0.0.1:8100`, ook al meldt `/v1/health` dat alles gezond is. `mineru-selfhosted-mcp` biedt deze API. Voor het testen van het communitypakket is een verouderde MinerU API nodig die `/file_parse` implementeert.
 
 Testprompts:
 
@@ -386,7 +386,7 @@ $WrapperServer = Join-Path $WrapperRoot "server.py"
 | Command | Absolute pad opgeslagen in `$WrapperPython` |
 | Args | JSON-array met het absolute pad van `server.py` |
 
-PowerShell genereert het Args-veld, waardoor getypte geescapeerde backslashes worden vermeden:
+PowerShell genereert het Args-veld, waardoor handmatig geëscapte backslashes worden vermeden:
 
 ```powershell
 ConvertTo-Json -InputObject @((Join-Path $WrapperRoot "server.py")) -Compress

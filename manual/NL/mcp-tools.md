@@ -3,13 +3,13 @@
 
 ---
 
-| <a href="mcp-tools.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/bel.svg" alt="België" title="België" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <a href="mcp-tools.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/mcp-tools.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/mcp-tools.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/mcp-tools.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/mcp-tools.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/mcp-tools.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"> | <img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/mcp-tools.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <ins>**ENG**</ins> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
-Ingeschakelde MCP-hulpmiddelen kunnen worden blootgesteld aan compatibele chatmodellen. Hulpmiddeltoegang is bij de eerste start uitgeschakeld. Drie schakelniveaus regelen dit: de globale schakelaar, de hoofdservice-schakelaar en de afzonderlijke subhulpmiddel-schakelaars.
+Ingeschakelde MCP-hulpmiddelen kunnen worden blootgesteld aan compatibele chatmodellen. Hulpmiddeltoegang is bij de eerste start uitgeschakeld. Drie schakelniveaus regelen dit: de globale schakelaar, de hoofdserviceschakelaar en de afzonderlijke subhulpmiddelschakelaars.
 
 ---
 
@@ -27,7 +27,7 @@ Ingeschakelde MCP-hulpmiddelen kunnen worden blootgesteld aan compatibele chatmo
 | llama.cpp | De actieve llama.cpp-server | De server start met de eigen MCP-configuratie |
 | Aangepast | CairnMark | Declaraties worden opgeslagen in `services/mcp.json` (stdio of streamable HTTP) |
 
-Eén service kan via beide bronnen bestaan. gekwalificeerde namen zoals `llama::searxng` en `custom::searxng` houden hun opgeslagen instellingen gescheiden.
+Eén service kan via beide bronnen bestaan. Gekwalificeerde namen zoals `llama::searxng` en `custom::searxng` houden hun opgeslagen instellingen gescheiden.
 
 ---
 
@@ -101,7 +101,7 @@ Hulpmiddeldefinities verbruiken invoercontext en worden in elke vervolgrond van 
 
 **Automatisch hulpmiddelbereik** voegt een pijl voor snel instellen toe naast het hulpmiddelpictogram op Home. De horizontale accordion somt elke ingeschakelde hoofdservice op. Een rode LED markeert een service met minstens één geselecteerd subhulpmiddel, een grijze LED een service zonder zulks. Een klik op een servicenaam opent het subhulpmiddelenmenu. Een klik op een subhulpmiddel wisselt het tussen rood en grijs.
 
-Een service met meer dan vier subhulpmiddelen toont in de eerste dropdown-rij een schakelaar **Alle sub-hulpmiddelen**. Aan selecteert elk opgesomd subhulpmiddel, uit wist ze. Services met vier of minder subhulpmiddelen laten de schakelaar na.
+Een service met meer dan vier subhulpmiddelen toont in de eerste dropdown-rij een schakelaar **Alle subhulpmiddelen**. Aan selecteert elk opgesomd subhulpmiddel, uit wist ze. Services met vier of minder subhulpmiddelen laten de schakelaar na.
 
 Het snelbereik is een goedkeuringslijst voor aanvragen bovenop **MCP-instellingen**:
 
@@ -109,7 +109,7 @@ Het snelbereik is een goedkeuringslijst voor aanvragen bovenop **MCP-instellinge
 
 - Het schakelt nooit een service of subhulpmiddel in die in de MCP-instellingen is uitgeschakeld.
 - Een hoofdservice wordt automatisch grijs wanneer al zijn subhulpmiddelen uitstaan.
-- Bij elk subhulpmiddel in het snelbereik dat uitstaat, wordt het hoofd hulpmiddel pictogram inactief en worden er geen hulpmiddeldefinities verzonden.
+- Als een subhulpmiddel in het snelbereik is uitgeschakeld, wordt het icoon voor hoofd hulpmiddel inactief en worden er geen hulpmiddeldefinities verzonden.
 - Het wijzigen van een LED bewerkt alleen de huidige browsertoestand.
 - **Verzenden** bewaart het huidige snelbereik. Na het herladen van Home wordt dezelfde selectie hersteld.
 
@@ -145,7 +145,7 @@ Wanneer alle drie schakelniveaus zijn ingeschakeld, worden de ingeschakelde defi
 
 De uitvoering stopt bij de geconfigureerde limiet voor ronden, totale aanroepen of opeenvolgende mislukkingen. CairnMark verwijdert vervolgens de hulpmiddeldefinities en vraagt om een definitief antwoord. Tijdens de uitvoering toont de laadbel `provider::hulpmiddelanroep... [n]`. Na het hulpmiddelwerk keert ze terug naar de normale nadenkstatus.
 
-Een voltooid assistentbel toont een hulpmiddel pictogram naast **Toon API-aanvraagbody** wanneer er minstens één hulpmiddel is aangeroepen. De tooltip somt elke afzonderlijke identiteit `provider::hulpmiddel` op die door het antwoord is gebruikt. De markering wordt bewaard bij de actieve geschiedenis, opgeslagen chats en geëxporteerde gesprekken.
+Een voltooid assistentbel toont een hulpmiddelpictogram naast **Toon API-aanvraagbody** wanneer er minstens één hulpmiddel is aangeroepen. De tooltip somt elke afzonderlijke identiteit `provider::hulpmiddel` op die door het antwoord is gebruikt. De markering wordt bewaard bij de actieve geschiedenis, opgeslagen chats en geëxporteerde gesprekken.
 
 Aangepaste stdio-services blijven verbonden gedurende de volledige assistent-hulpmiddelloop. Stateful servers zoals LibreOffice kunnen daardoor een document maken, de document-ID hergebruiken bij bewerkingsaanroepen, het opslaan en het sluiten voordat het MCP-proces eindigt.
 
@@ -161,7 +161,7 @@ Een lokale SearXNG-installatie, engine-configuratie, directe API-controles, voor
 <a id="custom-tool-examples"></a>
 ## Voorbeelden van aangepaste hulpmiddelen
 
-- **[Voorbeelden van aangepaste MCP-hulpmiddelen](./mcp-tools-examples.md)**: installatie, formuliervarden, testprompts, outputverwerking en probleemoplossing voor de inbegrepen voorbeelden Weather en Stock, AntV Chart en LibreOffice.
+- **[Voorbeelden van aangepaste MCP-hulpmiddelen](./mcp-tools-examples.md)**: installatie, formuliervelden, testprompts, outputverwerking en probleemoplossing voor de inbegrepen voorbeelden Weather en Stock, AntV Chart en LibreOffice.
 - **[MCP-voorbeelden voor Wikipedia en Yahoo Finance](./mcp-tools-examples-2.md)**: applicatie-lokale Wikipedia en twee Yahoo Finance-alternatieven zonder sleutel, met PowerShell-installatie, schema-gestuurde standaardwaarden, testprompts en upgrade-instructies.
 - **[Installatie en instelling van LanguageTool MCP](./mcp-tools-examples-languagetool.md)**: lokale controles op spelling, grammatica, leestekens en stijl via een bestaande LanguageTool-server.
 
@@ -182,4 +182,4 @@ Een lokale SearXNG-installatie, engine-configuratie, directe API-controles, voor
 | --- | --- |
 | De hulpmiddelknop ontbreekt | Het actieve model meldt hulpmiddelanroepcapaciteit niet in de opgeslagen modelparameters. Het opnieuw openen van het lokale parametermodaal vernieuwt de capaciteiten. Als alternatief wordt een model met deze capaciteit geselecteerd. |
 | Een service is offline | Opdracht, argumenten, URL en time-out worden gecontroleerd in `services/mcp.json`. Bij een endpoint-schema controleert **Toegang testen** niet-opgeslagen waarden. Voor llama.cpp-hulpmiddelen moet de server zijn gestart met de bedoelde MCP-configuratie. **Statuscontrole** volgt op de correctie van het endpoint. |
-| Een hulpmiddel is zichtbaar maar wordt nooit aangeroepen | De globale, service- en subhulpmiddel-schakelaars moeten allemaal zijn ingeschakeld. Een expliciet verzoek om het hulpmiddel te gebruiken, gecombineerd met de eis bron-URL's of uit hulpmiddelen afgeleide feiten terug te geven in plaats van gesimuleerde voorbeelden, maakt de aanroep waarschijnlijker. |
+| Een hulpmiddel is zichtbaar maar wordt nooit aangeroepen | De globale, service- en subhulpmiddelschakelaars moeten allemaal zijn ingeschakeld. Een expliciet verzoek om het hulpmiddel te gebruiken, gecombineerd met de eis bron-URL's of uit hulpmiddelen afgeleide feiten terug te geven in plaats van gesimuleerde voorbeelden, maakt de aanroep waarschijnlijker. |
