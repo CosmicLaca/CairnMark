@@ -7064,3 +7064,44 @@
 .chat-style-language-field legend {
     margin-bottom: 10px;
 }
+
+.chat-skill-control {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+.chat-skill-toggle {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 38px;
+    min-height: 40px;
+    padding: 4px 6px;
+}
+
+.chat-skill-cpu-icon {
+    display: block;
+}
+
+.chat-skill-caret {
+    font-size: 10px;
+    line-height: 1;
+    transition: transform var(--motion, 180ms ease);
+}
+
+.chat-skill-control.is-expanded .chat-skill-caret {
+    transform: rotate(180deg);
+}
+
+.chat-skill-dropdown {
+    top: calc(100% + 6px);
+    left: 50%;
+    right: auto;
+    min-width: 190px;
+    transform: translateX(-50%);
+}
