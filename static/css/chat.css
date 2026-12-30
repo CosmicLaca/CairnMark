@@ -13,6 +13,12 @@
     }
 }
 
+@media (min-width: 3800px) {
+    .chat-layout {
+        grid-template-columns: minmax(0, 1fr) 680px;
+    }
+}
+
 .chat-main,
 .chat-setup {
     min-width: 0;
