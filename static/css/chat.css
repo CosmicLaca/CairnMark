@@ -13,9 +13,9 @@
     }
 }
 
-@media (min-width: 3800px) {
+@media (min-width: 2560px) {
     .chat-layout {
-        grid-template-columns: minmax(0, 1fr) 680px;
+        grid-template-columns: minmax(0, 1fr) 780px;
     }
 }
 
