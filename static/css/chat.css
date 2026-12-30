@@ -4736,9 +4736,18 @@
     text-align: right;
 }
 
-.chat-token-usage-setup {
+.chat-tab-settings.chat-token-usage-setup {
     flex: 0 0 auto;
-    padding: 0;
+    padding: 1px 2px;
+    background: #45b47d;
+    border-radius: 1px;
+    line-height: 1;
+    opacity: 0.8;
+}
+
+.chat-tab-settings.chat-token-usage-setup:hover,
+.chat-tab-settings.chat-token-usage-setup:focus-visible {
+    background: #fff;
 }
 
 .chat-token-usage--ok {

@@ -299,22 +299,34 @@
         const enabled = activeTab?.dataset.tabSetupEnabled === "1";
         tokenUsageSetupEl.classList.toggle("is-enabled", enabled);
         tokenUsageSetupEl.classList.toggle("is-disabled", !enabled);
-        const label = enabled ? "Tab setup" : "System wide setup";
+        const systemModel = document.querySelector("[data-chat-model]")?.value || "";
+        const tabModel = activeTab?.dataset.tabSetupModel || "";
+        const model = enabled ? (tabModel || systemModel) : systemModel;
+        const tabName = activeTab?.querySelector(".chat-tab-label")?.textContent?.trim() || "";
+        const base = enabled ? "Tab setup" : "System wide setup";
+        const details = [tabName, model].filter(Boolean).join(" | ");
+        const label = details ? `${base} (${details})` : base;
         tokenUsageSetupEl.title = label;
         tokenUsageSetupEl.setAttribute("aria-label", label);
     };
-    const ensureTokenUsageSetupIndicator = async () => {
+    const ensureTokenUsageSetupIndicator = async (force = false) => {
         const activeTab = document.querySelector("[data-chat-tab].is-active");
         const tabId = activeTab?.dataset.chatTabIndex || "";
         if (!activeTab || !tabId || !tokenUsageSetupEl) {
             syncTokenUsageSetupIndicator();
             return;
         }
-        if (activeTab.dataset.tabSetupEnabled === undefined) {
+        const needsFetch = force
+            || activeTab.dataset.tabSetupEnabled === undefined
+            || (activeTab.dataset.tabSetupEnabled === "1" && activeTab.dataset.tabSetupModel === undefined);
+        if (needsFetch) {
             try {
                 const result = await api.json(`/chat/tab_setup?tab_uuid=${encodeURIComponent(tabId)}`);
-                if (activeTab.dataset.tabSetupEnabled === undefined && result && typeof result === "object") {
+                if (result && typeof result === "object") {
                     activeTab.dataset.tabSetupEnabled = result.enabled ? "1" : "0";
+                    const settings = (result.settings && typeof result.settings === "object") ? result.settings : {};
+                    const setup = (settings.setup && typeof settings.setup === "object") ? settings.setup : settings;
+                    activeTab.dataset.tabSetupModel = String(setup.model || "");
                 }
             } catch (_error) {
                 // ignore
@@ -324,6 +336,9 @@
     };
     syncTokenUsageSetupIndicator();
     void ensureTokenUsageSetupIndicator();
+    document.querySelector("[data-chat-model]")?.addEventListener("change", () => {
+        syncTokenUsageSetupIndicator();
+    });
     const contextBarFillEl = document.querySelector("[data-chat-context-bar-fill]");
     let sessionCtxMode = null;
     let contextStatus = "idle";
@@ -10849,7 +10864,7 @@
         updateCompactButtonVisibility();
         void refreshEffectiveModelState();
         updateChatRequestJumper();
-        void ensureTokenUsageSetupIndicator();
+        void ensureTokenUsageSetupIndicator(true);
     });
     document.addEventListener("click", (event) => {
         if (event.target?.closest?.(".chat-tab")) {
