@@ -4721,10 +4721,24 @@
 }
 
 .chat-token-usage {
-    margin-top: 6px;
+    margin-top: 2px;
     font-size: 0.72rem;
     color: var(--ink-soft, #5a6b66);
     text-align: right;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 1.2em;
+}
+
+.chat-token-usage-text {
+    margin-left: auto;
+    text-align: right;
+}
+
+.chat-token-usage-setup {
+    flex: 0 0 auto;
+    padding: 0;
 }
 
 .chat-token-usage--ok {

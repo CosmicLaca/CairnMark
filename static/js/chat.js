@@ -291,6 +291,39 @@
         }
     });
     const tokenUsageEl = document.querySelector("[data-chat-token-usage]");
+    const tokenUsageTextEl = tokenUsageEl?.querySelector("[data-chat-token-usage-text]") || tokenUsageEl;
+    const tokenUsageSetupEl = document.querySelector("[data-chat-token-usage-setup]");
+    const syncTokenUsageSetupIndicator = () => {
+        if (!tokenUsageSetupEl) return;
+        const activeTab = document.querySelector("[data-chat-tab].is-active");
+        const enabled = activeTab?.dataset.tabSetupEnabled === "1";
+        tokenUsageSetupEl.classList.toggle("is-enabled", enabled);
+        tokenUsageSetupEl.classList.toggle("is-disabled", !enabled);
+        const label = enabled ? "Tab setup" : "System wide setup";
+        tokenUsageSetupEl.title = label;
+        tokenUsageSetupEl.setAttribute("aria-label", label);
+    };
+    const ensureTokenUsageSetupIndicator = async () => {
+        const activeTab = document.querySelector("[data-chat-tab].is-active");
+        const tabId = activeTab?.dataset.chatTabIndex || "";
+        if (!activeTab || !tabId || !tokenUsageSetupEl) {
+            syncTokenUsageSetupIndicator();
+            return;
+        }
+        if (activeTab.dataset.tabSetupEnabled === undefined) {
+            try {
+                const result = await api.json(`/chat/tab_setup?tab_uuid=${encodeURIComponent(tabId)}`);
+                if (activeTab.dataset.tabSetupEnabled === undefined && result && typeof result === "object") {
+                    activeTab.dataset.tabSetupEnabled = result.enabled ? "1" : "0";
+                }
+            } catch (_error) {
+                // ignore
+            }
+        }
+        syncTokenUsageSetupIndicator();
+    };
+    syncTokenUsageSetupIndicator();
+    void ensureTokenUsageSetupIndicator();
     const contextBarFillEl = document.querySelector("[data-chat-context-bar-fill]");
     let sessionCtxMode = null;
     let contextStatus = "idle";
@@ -10816,6 +10849,7 @@
         updateCompactButtonVisibility();
         void refreshEffectiveModelState();
         updateChatRequestJumper();
+        void ensureTokenUsageSetupIndicator();
     });
     document.addEventListener("click", (event) => {
         if (event.target?.closest?.(".chat-tab")) {
@@ -10865,7 +10899,7 @@
         }
         if (usage.max) {
             const { used, max, percent } = usage;
-            tokenUsageEl.textContent = `${used} / ${max} (${percent}%)`;
+            tokenUsageTextEl.textContent = `${used} / ${max} (${percent}%)`;
             tokenUsageEl.classList.remove(
                 "chat-token-usage--ok",
                 "chat-token-usage--warn",
@@ -10895,13 +10929,13 @@
             }
         } else {
             if (contextStatus === "checking") {
-                tokenUsageEl.textContent = "Checking saved n_ctx data…";
+                tokenUsageTextEl.textContent = "Checking saved n_ctx data...";
             } else if (contextStatus === "missing") {
-                tokenUsageEl.textContent = sessionCtxMode
+                tokenUsageTextEl.textContent = sessionCtxMode
                     ? `No n_ctx information for current startup preset (${sessionCtxMode}). Use Set more parameters.`
                     : "No n_ctx information exists. Use Set more parameters to read.";
             } else {
-                tokenUsageEl.textContent = "Context size unavailable for this model.";
+                tokenUsageTextEl.textContent = "Context size unavailable for this model.";
             }
             tokenUsageEl.classList.remove(
                 "chat-token-usage--ok",

@@ -1023,7 +1023,10 @@
             <input type="number" id="chat-history-limit" name="history_limit" step="1" min="0"
               value="{{ chat_settings.history_limit if chat_settings.history_limit is not none else '' }}" data-chat-history-limit>
           </div>
-          <div class="chat-token-usage" data-chat-token-usage></div>
+          <div class="chat-token-usage" data-chat-token-usage>
+            <button type="button" class="chat-tab-settings chat-token-usage-setup is-disabled" data-chat-token-usage-setup aria-label="System wide setup" title="System wide setup" tabindex="-1">&#9881;</button>
+            <span class="chat-token-usage-text" data-chat-token-usage-text></span>
+          </div>
         </div>
       </div>
     </fieldset>
