@@ -9,7 +9,7 @@
 
 @media (min-width: 1920px) {
     .chat-layout {
-        grid-template-columns: minmax(0, 7fr) minmax(290px, 3fr);
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
     }
 }
 

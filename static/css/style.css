@@ -988,6 +988,12 @@ body.sidebar-collapsed .sidebar-resizer {
     display: none;
 }
 
+@media (min-width: 2560px) {
+    :root {
+        --workspace-content-width: calc(100% - 3rem);
+    }
+}
+
 @media (max-width: 1600px) {
     :root {
         --workspace-content-width: 100%;
