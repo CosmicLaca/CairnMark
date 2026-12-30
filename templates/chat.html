@@ -947,6 +947,27 @@
       </div>
     </div>
 
+    <fieldset class="field-group chat-parameters-field chat-style-language-field" data-chat-style-language>
+      <legend>Style and language</legend>
+      <div class="chat-style-language-grid">
+        <div class="chat-style-select" data-style-select="shape">
+          <label class="chat-style-select-label" for="chat-style-shape">Shape</label>
+          <input type="text" id="chat-style-shape" class="chat-style-select-input" placeholder="Shape..." autocomplete="off" data-style-select-input>
+          <div class="chat-style-select-list" data-style-select-list hidden></div>
+        </div>
+        <div class="chat-style-select" data-style-select="tone">
+          <label class="chat-style-select-label" for="chat-style-tone">Tone</label>
+          <input type="text" id="chat-style-tone" class="chat-style-select-input" placeholder="Tone..." autocomplete="off" data-style-select-input>
+          <div class="chat-style-select-list" data-style-select-list hidden></div>
+        </div>
+        <div class="chat-style-select" data-style-select="language">
+          <label class="chat-style-select-label" for="chat-style-language">Language</label>
+          <input type="text" id="chat-style-language" class="chat-style-select-input" placeholder="Language..." autocomplete="off" data-style-select-input>
+          <div class="chat-style-select-list" data-style-select-list hidden></div>
+        </div>
+      </div>
+    </fieldset>
+
     <fieldset class="field-group chat-parameters-field">
       <legend>Generation parameters</legend>
       <span class="field-hint">Fine-tune how much freedom the model has when replying. Leave a field empty to omit that parameter from the request.</span>
@@ -2107,6 +2128,7 @@
   <script src="{{ url_for('static', filename='js/chat_media.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat_context.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/model_select_filter.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/chat_style_language.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat_tabs.js') }}" defer></script>
 {% endblock %}
