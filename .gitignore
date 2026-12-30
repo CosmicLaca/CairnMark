@@ -19,6 +19,7 @@ Benchmark-prompts
 __pycache__/
 *.py[cod]
 *$py.class
+Skills
 
 # C extensions
 *.so
