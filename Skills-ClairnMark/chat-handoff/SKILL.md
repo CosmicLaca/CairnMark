@@ -1,6 +1,6 @@
 ---
 name: chat-handoff
-description: Writes a compact handoff note of the current conversation: goal, decisions, open points. Use before switching model or tab, or when the context is getting full.
+description: "Writes a compact handoff note of the current conversation: goal, decisions, open points. Use before switching model or tab, or when the context is getting full."
 ---
 
 Write a note that lets another model continue this conversation without the history.

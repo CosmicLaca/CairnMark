@@ -47,6 +47,7 @@ from services.chat_previews import ChatPreviewStore
 from services.chat_requests import CHAT_PARAMETER_FIELDS, ChatRequestWorkflow
 from services.chat_tags import ChatTagService, normalize_tags
 from services.chat_tools import ChatToolService
+from services.agent_skills import list_skill_names
 from services.document_previews import DOCUMENT_PREVIEWS, DocumentPreviewError
 from services.document_processing import (
     MINERU_DOCUMENTS,
@@ -261,10 +262,12 @@ class ChatController:
         active_attachments = (
             active_chat_tab["attachments"] if active_chat_tab else []
         )
+        chat_skills = list_skill_names()
         runtime_config = {
             "CairnmarkMineruSettings": mineru_settings,
             "CairnmarkChatCompactSettings": compact_settings,
             "CairnmarkChatLocalAttachments": active_attachments,
+            "CairnmarkChatSkills": chat_skills,
             "CairnmarkParameterHelpUrl": url_for(
                 "static", filename="parameters.json"
             ),
@@ -338,6 +341,7 @@ class ChatController:
             "chat_messages": active_messages,
             "chat_local_attachments": active_attachments,
             "chat_runtime_config": runtime_config,
+            "chat_skills": chat_skills,
             "active_models": self.service.active_models(),
             "saved_chats": self.history.saved("list", "chat"),
             "saved_system_prompts": self.history.saved("list", "system_prompt"),

@@ -7071,6 +7071,12 @@
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.chat-actions .chat-transfer-actions {
+    margin-left: 0;
 }
 
 .chat-skill-toggle {
@@ -7082,6 +7088,12 @@
     min-width: 38px;
     min-height: 40px;
     padding: 4px 6px;
+    color: #2f6fb3;
+}
+
+.chat-skill-toggle:hover,
+.chat-skill-toggle:focus-visible {
+    color: #1f5f9a;
 }
 
 .chat-skill-cpu-icon {
@@ -7089,8 +7101,14 @@
 }
 
 .chat-skill-caret {
+    display: block;
+    width: 18px;
+    margin-top: 1px;
+    padding-top: 2px;
+    border-top: 1px solid rgba(47, 111, 179, 0.55);
     font-size: 10px;
     line-height: 1;
+    text-align: center;
     transition: transform var(--motion, 180ms ease);
 }
 

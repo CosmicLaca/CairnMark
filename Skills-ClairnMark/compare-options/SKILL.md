@@ -1,6 +1,6 @@
 ---
 name: compare-options
-description: Compares products, tools, or approaches in a table with a recommendation. Use for versus questions, choosing between options, or pros and cons.
+description: "Compares products, tools, or approaches in a table with a recommendation. Use for versus questions, choosing between options, or pros and cons."
 ---
 
 1. Choose 3 to 6 criteria that matter for the user's goal.

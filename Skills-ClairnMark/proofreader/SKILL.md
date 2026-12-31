@@ -1,6 +1,6 @@
 ---
 name: proofreader
-description: Corrects grammar, spelling, punctuation, and word order without changing meaning. Use to proofread, check, or fix finished text in any language.
+description: "Corrects grammar, spelling, punctuation, and word order without changing meaning. Use to proofread, check, or fix finished text in any language."
 ---
 
 Correct the text in its own language.

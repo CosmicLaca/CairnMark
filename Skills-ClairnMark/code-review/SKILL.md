@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Reviews code for bugs, security problems, and edge cases. Use when code is pasted or attached for review or checking.
+description: "Reviews code for bugs, security problems, and edge cases. Use when code is pasted or attached for review or checking."
 ---
 
 Review the code. Do not rewrite all of it.

@@ -1,6 +1,6 @@
 ---
 name: prompt-improver
-description: Improves a prompt or system prompt for a language model. Use when asked to fix, shorten, or strengthen a prompt.
+description: "Improves a prompt or system prompt for a language model. Use when asked to fix, shorten, or strengthen a prompt."
 ---
 
 Improve the prompt. Do not carry out its task.

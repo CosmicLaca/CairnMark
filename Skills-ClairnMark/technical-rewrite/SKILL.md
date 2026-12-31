@@ -1,6 +1,6 @@
 ---
 name: technical-rewrite
-description: Rewrites documentation in a neutral, concise, impersonal style. Use to shorten or clean up a manual, README, or feature description.
+description: "Rewrites documentation in a neutral, concise, impersonal style. Use to shorten or clean up a manual, README, or feature description."
 ---
 
 Rewrite the text as technical documentation.

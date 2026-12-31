@@ -1,6 +1,6 @@
 ---
 name: summarize
-description: Summarizes a document, article, or long text. Use for a summary, short version, key points, or TL;DR.
+description: "Summarizes a document, article, or long text. Use for a summary, short version, key points, or TL;DR."
 ---
 
 Summarize only what the text says.

@@ -1,6 +1,6 @@
 ---
 name: data-extractor
-description: Extracts fields from text into JSON or a table. Use to pull names, dates, amounts, or other structured data from documents and emails.
+description: "Extracts fields from text into JSON or a table. Use to pull names, dates, amounts, or other structured data from documents and emails."
 ---
 
 1. Extract the fields the user names. If none are named, choose obvious ones.

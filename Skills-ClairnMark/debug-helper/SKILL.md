@@ -1,6 +1,6 @@
 ---
 name: debug-helper
-description: Finds the cause of an error from a message, log, or stack trace. Use when something crashes, fails, or behaves unexpectedly.
+description: "Finds the cause of an error from a message, log, or stack trace. Use when something crashes, fails, or behaves unexpectedly."
 ---
 
 1. Quote the line that shows the failure.

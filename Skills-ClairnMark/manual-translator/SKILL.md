@@ -1,6 +1,6 @@
 ---
 name: manual-translator
-description: Translates software manuals and UI documentation while preserving formatting. Use to translate a manual, README, or help page into another language.
+description: "Translates software manuals and UI documentation while preserving formatting. Use to translate a manual, README, or help page into another language."
 ---
 
 Translate into the language the user names. If none is named, ask for it.

@@ -1,18 +1,9 @@
 (() => {
     "use strict";
 
-    const SKILLS = [
-        "chat-handoff",
-        "code-review",
-        "compare-options",
-        "data-extractor",
-        "debug-helper",
-        "manual-translator",
-        "prompt-improver",
-        "proofreader",
-        "summarize",
-        "technical-rewrite"
-    ];
+    const SKILLS = Array.isArray(window.CairnmarkChatSkills)
+        ? window.CairnmarkChatSkills.map((name) => String(name || "").trim()).filter(Boolean)
+        : [];
 
     const init = () => {
         const control = document.querySelector("[data-chat-skill-control]");
