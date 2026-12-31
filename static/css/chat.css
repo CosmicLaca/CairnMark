@@ -1441,7 +1441,8 @@
     position: relative;
 }
 
-.chat-used-tools-icon {
+.chat-used-tools-icon,
+.chat-used-skills-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1450,7 +1451,8 @@
     cursor: help;
 }
 
-.chat-used-tools-icon img {
+.chat-used-tools-icon img,
+.chat-used-skills-icon img {
     display: block;
     width: 20px;
     height: 20px;
@@ -7102,6 +7104,10 @@
 
 .chat-skill-control[data-chat-skill-control="app"] {
     margin-left: auto;
+    margin-right: auto;
+}
+
+.chat-skill-control[data-chat-skill-control="app"]:has(+ .chat-skill-control[data-chat-skill-control="user"]) {
     margin-right: 6px;
 }
 

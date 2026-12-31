@@ -22,11 +22,25 @@ def _read_skill_description(folder: Path) -> str:
     parts = text.split("---", 2)
     if len(parts) < 3:
         return ""
-    for line in parts[1].splitlines():
+    lines = parts[1].splitlines()
+    for index, line in enumerate(lines):
         stripped = line.strip()
-        if stripped.lower().startswith("description:"):
-            value = stripped.split(":", 1)[1].strip().strip('"').strip("'")
-            return value
+        if not stripped.lower().startswith("description:"):
+            continue
+        value = stripped.split(":", 1)[1].strip()
+        if value in {"|", ">", "|-", ">-", "|+", ">+"}:
+            collected: list[str] = []
+            for next_line in lines[index + 1:]:
+                if next_line.startswith((" ", "\t")):
+                    collected.append(next_line.strip())
+                    continue
+                if not next_line.strip():
+                    if collected:
+                        collected.append("")
+                    continue
+                break
+            return " ".join(part for part in collected if part).strip()
+        return value.strip('"').strip("'")
     return ""
 
 

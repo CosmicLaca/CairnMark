@@ -829,6 +829,7 @@
           </span>
           <div class="chat-tool-subservice-dropdown chat-skill-dropdown" id="chat-skill-dropdown-app" data-chat-skill-dropdown hidden></div>
         </div>
+        {% if chat_user_skills %}
         <div class="chat-skill-control" data-chat-skill-control="user">
           <span class="chat-control-label chat-skill-label" aria-hidden="true">User<br>Skills</span>
           <button
@@ -846,6 +847,7 @@
           </span>
           <div class="chat-tool-subservice-dropdown chat-skill-dropdown" id="chat-skill-dropdown-user" data-chat-skill-dropdown hidden></div>
         </div>
+        {% endif %}
         <div class="chat-transfer-actions" aria-label="Chat transfer actions">
           <button
             class="save-metadata-button chat-transfer-button"
