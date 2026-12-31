@@ -14,7 +14,7 @@
     --sidebar-expanded-width: 292px;
     --sidebar-collapsed-width: 84px;
     --sidebar-width: var(--sidebar-expanded-width);
-    --workspace-content-width: 86%;
+    --workspace-content-width: 96%;
     --motion: 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
