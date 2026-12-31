@@ -71,7 +71,12 @@
             const label = count ? `Skills (${count} selected)` : "Skills";
             toggle.title = label;
             toggle.setAttribute("aria-label", label);
-            toggle.classList.toggle("chat-skill-toggle--active", count > 0);
+            const icon = control.querySelector("[data-chat-skill-icon]");
+            if (icon) {
+                icon.classList.toggle("chat-tool-capability--inactive", count === 0);
+                icon.classList.toggle("chat-skill-icon--active", count > 0);
+            }
+            control.classList.toggle("has-selected-skills", count > 0);
         };
 
         const open = () => {

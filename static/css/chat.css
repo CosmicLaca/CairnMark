@@ -7068,8 +7068,10 @@
 .chat-skill-control {
     position: relative;
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 2px;
     flex: 0 0 auto;
     margin-left: auto;
     margin-right: auto;
@@ -7079,41 +7081,64 @@
     margin-left: 0;
 }
 
-.chat-skill-toggle {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
-    min-width: 38px;
-    min-height: 40px;
-    padding: 4px 6px;
-    color: #2f6fb3;
+.chat-skill-label {
+    margin: 0;
+    font-size: 0.55rem;
+    line-height: 1.1;
+    text-align: center;
+    color: #6f7f7a;
+    white-space: normal;
 }
 
-.chat-skill-toggle:hover,
-.chat-skill-toggle:focus-visible {
+.chat-skill-scope-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 14px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid rgba(47, 111, 179, 0.55);
+    background: transparent;
+    color: #2f6fb3;
+    cursor: pointer;
+    font-size: 10px;
+    line-height: 1;
+}
+
+.chat-skill-scope-toggle:hover,
+.chat-skill-scope-toggle:focus-visible {
     color: #1f5f9a;
 }
 
-.chat-skill-cpu-icon {
+.chat-skill-scope-toggle span {
     display: block;
-}
-
-.chat-skill-caret {
-    display: block;
-    width: 18px;
-    margin-bottom: -4px;
-    padding-bottom: 1px;
-    border-bottom: 1px solid rgba(47, 111, 179, 0.55);
-    font-size: 10px;
-    line-height: 1;
-    text-align: center;
     transition: transform var(--motion, 180ms ease);
 }
 
-.chat-skill-control.is-expanded .chat-skill-caret {
+.chat-skill-control.is-expanded .chat-skill-scope-toggle span {
     transform: rotate(180deg);
+}
+
+.chat-skill-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    min-height: 30px;
+    padding: 4px;
+    color: #2f6fb3;
+}
+
+.chat-skill-icon img {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.chat-skill-icon--active {
+    opacity: 1;
+    color: #2f6fb3;
 }
 
 .chat-skill-dropdown {
