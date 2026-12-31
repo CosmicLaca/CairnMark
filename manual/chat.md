@@ -38,6 +38,7 @@ The Home page is the chat workspace. It contains the model selector, system prom
 | Backup and transfer of chats | [3.6](#36-save-load-import-and-export) |
 | Grammar check of text/Markdown attachments | [5.2](#52-grammar-check-languagetool) |
 | Limiting the tools offered to a model | [6](#6-mcp-tools) |
+| Reusable task instructions (skills) | [2.4](#24-skills) |
 
 ---
 
@@ -150,6 +151,24 @@ The context meter estimates input and output tokens against the context size of 
 - **Prev. messages** keeps the given number of recent user/assistant pairs. **Send all previous** removes the limit.
 - **Compact** summarizes the conversation with the model. The summary becomes the new starting point. Automatic compaction runs at a chosen percentage when the context size is known. The prompts are edited in `System-prompts/compress_system.md` and `compress_user.md`.
 - The trash icon on a summary bubble deletes the summary. The earlier messages become active context again, and both meters are recalculated with the current **Prev. messages** value.
+
+### 2.4 Skills
+
+Skills are reusable instruction sets you can turn on for a request. When a skill is selected, CairnMark applies its instructions to your message so the model follows that task style without you repeating the same prompt every time.
+
+- **App. Skills** contains built-in skills shipped with CairnMark.
+- **User Skills** contains your own skills. This selector appears when you have at least one custom skill.
+- Open a skill selector, then click a skill to turn it on or off. **All skills** toggles the whole list. You can select more than one skill.
+- Selected skills stay selected for the next messages until you turn them off.
+
+**Add a custom user skill**
+
+1. Create a folder for the skill inside the `Skills` folder.
+2. Put a `SKILL.md` file in that folder.
+3. In `SKILL.md`, add a short description and the instructions the model should follow.
+4. Reload the Chat page. The new skill appears in **User Skills**.
+
+Benefits: faster repeatable workflows, more consistent results, and less prompt writing for tasks you do often.
 
 ---
 

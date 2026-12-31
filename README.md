@@ -65,6 +65,7 @@ The chat workspace works with any enabled model. It provides saved system prompt
 - **Response safety guard:** detects suspicious command and tag patterns in model responses and blocks flagged replies. Registered in-app MCP tools and the update flow stay allowed. The red **Thr. Det.** switch on the Home page is on by default. It is saved per model when a request is sent and applies to every response workflow of that model, including chat and benchmarks. Pages without the switch show its state as a shield badge. Details: [chat manual](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
 - **Clean branch** create clean new chat body on new tab with only actual `Response [n]` tabs, up to clicked request, and without history excluded request-reponse pairs 
 - **Deep, data level maintenance** for model properties, benchmarks and chats.
+- **Skill support** app level and custom user skills in **Agent Skills format** and indexed knowledge base support
 
 **[Chat, attachments, context, and saved conversations →](manual/chat.md)**
 
