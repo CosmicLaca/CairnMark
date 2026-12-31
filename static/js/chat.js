@@ -4808,6 +4808,10 @@
             requestBody.model_params = modelParams;
         }
 
+        const selectedSkills = typeof window.getSelectedChatSkills === "function" ? window.getSelectedChatSkills() : [];
+        if (Array.isArray(selectedSkills) && selectedSkills.length) {
+            requestBody.selected_skills = selectedSkills.filter((name) => typeof name === "string" && name.trim());
+        }
         try {
             const response = await fetch("/chat/send?stream=1", {
                 method: "POST",
@@ -5254,7 +5258,11 @@
 
          let finalPayload = null;
          let accumulated = "";
-         try {
+         const selectedSkills = typeof window.getSelectedChatSkills === "function" ? window.getSelectedChatSkills() : [];
+        if (Array.isArray(selectedSkills) && selectedSkills.length) {
+            requestBody.selected_skills = selectedSkills.filter((name) => typeof name === "string" && name.trim());
+        }
+        try {
              const response = await fetch("/chat/send?stream=1", {
                  method: "POST",
                  headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
@@ -5544,7 +5552,11 @@
 
          let finalPayload = null;
          let accumulated = "";
-         try {
+         const selectedSkills = typeof window.getSelectedChatSkills === "function" ? window.getSelectedChatSkills() : [];
+        if (Array.isArray(selectedSkills) && selectedSkills.length) {
+            requestBody.selected_skills = selectedSkills.filter((name) => typeof name === "string" && name.trim());
+        }
+        try {
              const response = await fetch("/chat/send?stream=1", {
                  method: "POST",
                  headers: {

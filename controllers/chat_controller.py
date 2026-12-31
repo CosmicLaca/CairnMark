@@ -47,7 +47,7 @@ from services.chat_previews import ChatPreviewStore
 from services.chat_requests import CHAT_PARAMETER_FIELDS, ChatRequestWorkflow
 from services.chat_tags import ChatTagService, normalize_tags
 from services.chat_tools import ChatToolService
-from services.agent_skills import list_skill_names
+from services.agent_skills import build_skill_prompt, list_skill_names
 from services.document_previews import DOCUMENT_PREVIEWS, DocumentPreviewError
 from services.document_processing import (
     MINERU_DOCUMENTS,
@@ -695,6 +695,14 @@ class ChatController:
             self.history.active_tab_uuid = tab_uuid
         return tab_uuid
 
+    @staticmethod
+    def _apply_selected_skills(user_message, selected_skills):
+        """Prepend selected skill bodies to the user message for model input."""
+        prompt = build_skill_prompt(selected_skills)
+        if not prompt:
+            return user_message
+        return f"{prompt}\n\n{user_message}"
+
     def send(self):
         self._bind_request_tab()
         self.media.ensure_backfilled(self.history)
@@ -709,6 +717,10 @@ class ChatController:
 
         if not chat_request.user_message:
             return jsonify({"error": "Message is required."}), 400
+        model_user_message = self._apply_selected_skills(
+            chat_request.user_message,
+            chat_request.raw.get("selected_skills"),
+        )
         if "automatic_tool_scope_selection" in chat_request.raw:
             try:
                 self.mcp_settings.set_automatic_scope_selection(
@@ -844,7 +856,7 @@ class ChatController:
         history = self.history.request_history(
             self.requests.active_history(self.history.messages()),
             parent_user_id=chat_request.raw.get("parent_user_id"),
-            repeated_user_message=chat_request.user_message,
+            repeated_user_message=model_user_message,
         )
         history_limit = chat_request.parameters.get("history_limit")
         send_all_previous = self.requests.history_switch(chat_request.raw)
@@ -872,7 +884,7 @@ class ChatController:
                             "type": "text",
                             "source_lang_code": translation_source,
                             "target_lang_code": translation_target,
-                            "text": chat_request.user_message,
+                            "text": model_user_message,
                         }
                     ],
                 }
@@ -969,7 +981,7 @@ class ChatController:
                                 "type": "text",
                                 "source_lang_code": translation_source,
                                 "target_lang_code": translation_target,
-                                "text": chat_request.user_message,
+                                "text": model_user_message,
                             }
                         ],
                     }
@@ -991,6 +1003,10 @@ class ChatController:
                     messages,
                     fps=chat_request.video_fps,
                 )
+                for message in reversed(messages):
+                    if message.get("role") == "user":
+                        message["content"] = model_user_message
+                        break
                 request_body = self.requests.request_body(
                     provider,
                     model,
@@ -1200,7 +1216,7 @@ class ChatController:
                                 "type": "text",
                                 "source_lang_code": translation_source,
                                 "target_lang_code": translation_target,
-                                "text": chat_request.user_message,
+                                "text": model_user_message,
                             }
                         ],
                     }
@@ -1245,6 +1261,10 @@ class ChatController:
                     if needs_conversion:
                         status = {"type": "status", "text": "thinking…"}
                         yield f"data: {json.dumps(status)}\n\n"
+                    for message in reversed(messages):
+                        if message.get("role") == "user":
+                            message["content"] = model_user_message
+                            break
                     request_body = self.requests.request_body(
                         provider,
                         model,

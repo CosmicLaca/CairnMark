@@ -57,11 +57,21 @@
                     else enabled.add(name);
                     btn.classList.toggle("is-enabled", enabled.has(name));
                     syncAllSwitch();
+                    syncToggleState();
                 });
                 dropdown.appendChild(btn);
             });
 
             syncAllSwitch();
+            syncToggleState();
+        };
+
+        const syncToggleState = () => {
+            const count = enabled.size;
+            const label = count ? `Skills (${count} selected)` : "Skills";
+            toggle.title = label;
+            toggle.setAttribute("aria-label", label);
+            toggle.classList.toggle("chat-skill-toggle--active", count > 0);
         };
 
         const open = () => {
@@ -91,6 +101,8 @@
         document.addEventListener("keydown", (event) => {
             if (event.key === "Escape") close();
         });
+
+        window.getSelectedChatSkills = () => Array.from(enabled);
 
         render();
         close();
