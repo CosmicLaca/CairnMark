@@ -7084,7 +7084,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 0;
     min-width: 38px;
     min-height: 40px;
     padding: 4px 6px;
@@ -7103,9 +7103,9 @@
 .chat-skill-caret {
     display: block;
     width: 18px;
-    margin-top: 1px;
-    padding-top: 2px;
-    border-top: 1px solid rgba(47, 111, 179, 0.55);
+    margin-bottom: -4px;
+    padding-bottom: 1px;
+    border-bottom: 1px solid rgba(47, 111, 179, 0.55);
     font-size: 10px;
     line-height: 1;
     text-align: center;
@@ -7117,7 +7117,8 @@
 }
 
 .chat-skill-dropdown {
-    top: calc(100% + 6px);
+    top: auto;
+    bottom: calc(100% + 6px);
     left: 50%;
     right: auto;
     min-width: 190px;
