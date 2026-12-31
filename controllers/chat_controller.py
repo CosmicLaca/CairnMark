@@ -717,9 +717,21 @@ class ChatController:
 
         if not chat_request.user_message:
             return jsonify({"error": "Message is required."}), 400
+        raw_selected_skills = chat_request.raw.get("selected_skills")
+        used_skills = []
+        if isinstance(raw_selected_skills, (list, tuple)):
+            seen_skills = set()
+            for item in raw_selected_skills:
+                if not isinstance(item, str):
+                    continue
+                name = item.strip()
+                if not name or name in seen_skills:
+                    continue
+                seen_skills.add(name)
+                used_skills.append(name)
         model_user_message = self._apply_selected_skills(
             chat_request.user_message,
-            chat_request.raw.get("selected_skills"),
+            used_skills,
         )
         if "automatic_tool_scope_selection" in chat_request.raw:
             try:
@@ -1157,6 +1169,7 @@ class ChatController:
                 weighted_history_used=weighted_history,
                 parent=user_message_id,
                 used_tools=used_tools,
+                used_skills=used_skills,
                 mtp_used=bool(usage.get("mtp_used")),
                 speculative_type=usage.get("speculative_type", ""),
                 mtp_draft_tokens=usage.get("mtp_draft_tokens", 0),
@@ -1178,6 +1191,7 @@ class ChatController:
             payload["model_context_window"] = model_context_window
             payload["weighted_history_used"] = weighted_history
             payload["used_tools"] = used_tools
+            payload["used_skills"] = used_skills
             payload["generated_documents"] = generated_documents
             payload.update(reply_meter)
             self._reply_speed_display(payload)
@@ -1402,6 +1416,7 @@ class ChatController:
                     weighted_history_used=weighted_history,
                     parent=user_message_id,
                     used_tools=used_tools,
+                    used_skills=used_skills,
                     mtp_used=bool(usage.get("mtp_used")),
                     speculative_type=usage.get("speculative_type", ""),
                     mtp_draft_tokens=usage.get("mtp_draft_tokens", 0),
@@ -1424,6 +1439,7 @@ class ChatController:
                 payload["model_context_window"] = model_context_window
                 payload["weighted_history_used"] = weighted_history
                 payload["used_tools"] = used_tools
+                payload["used_skills"] = used_skills
                 payload["generated_documents"] = generated_documents
                 payload.update(reply_meter)
                 self._reply_speed_display(payload)

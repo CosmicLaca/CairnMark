@@ -417,6 +417,12 @@
               </span>
               {% endif %}
               {% endif %}
+              {% set used_skills = message.used_skills|default([], true) %}
+              {% if used_skills %}
+              <span class="chat-used-skills-icon" data-tooltip="Skills: {{ used_skills|join(', ') }}" aria-label="Skills: {{ used_skills|join(', ') }}">
+                <img src="{{ url_for('static', filename='icons/skills-1-chip-spark-badge.svg') }}" alt="" aria-hidden="true" draggable="false">
+              </span>
+              {% endif %}
               {% if message.weighted_history_used %}
               <span class="chat-weighted-history-icon" title="Weighted history used" aria-label="Weighted history used">
                 <img src="{{ url_for('static', filename='icons/bubble-weighted-history.svg') }}" alt="" aria-hidden="true" draggable="false">

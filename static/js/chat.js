@@ -3858,6 +3858,23 @@
                 mtpIcon.appendChild(mtpImg);
                 metaRow.appendChild(mtpIcon);
             }
+            const usedSkills = Array.isArray(meta.used_skills)
+                ? [...new Set(meta.used_skills.map(String).filter(Boolean))]
+                : [];
+            if (usedSkills.length > 0) {
+                const skillIcon = document.createElement("span");
+                skillIcon.className = "chat-used-skills-icon";
+                const skillLabel = `Skills: ${usedSkills.join(", ")}`;
+                skillIcon.dataset.tooltip = skillLabel;
+                skillIcon.setAttribute("aria-label", skillLabel);
+                const skillImg = document.createElement("img");
+                skillImg.src = "/static/icons/skills-1-chip-spark-badge.svg";
+                skillImg.alt = "";
+                skillImg.draggable = false;
+                skillImg.setAttribute("aria-hidden", "true");
+                skillIcon.appendChild(skillImg);
+                metaRow.appendChild(skillIcon);
+            }
             const usedTools = Array.isArray(meta.used_tools)
                 ? [...new Set(meta.used_tools.map(String).filter(Boolean))]
                 : [];
@@ -4146,6 +4163,7 @@
         request_body: m.request_body,
         weighted_history_used: Boolean(m.weighted_history_used),
         used_tools: m.used_tools || [],
+        used_skills: m.used_skills || [],
         mtp_used: Boolean(m.mtp_used),
         speculative_type: m.speculative_type || "",
         mtp_draft_tokens: m.mtp_draft_tokens || 0,
@@ -4354,6 +4372,7 @@
             request_body: payload.request_body,
             weighted_history_used: payload.weighted_history_used === true,
             used_tools: payload.used_tools || [],
+            used_skills: payload.used_skills || [],
             mtp_used: payload.mtp_used === true,
             speculative_type: payload.speculative_type || "",
             mtp_draft_tokens: payload.mtp_draft_tokens || 0,
@@ -5071,6 +5090,7 @@
              request_body: payload.request_body,
              weighted_history_used: payload.weighted_history_used === true,
              used_tools: payload.used_tools || [],
+            used_skills: payload.used_skills || [],
              mtp_used: payload.mtp_used === true,
              speculative_type: payload.speculative_type || "",
              mtp_draft_tokens: payload.mtp_draft_tokens || 0,
@@ -5675,6 +5695,7 @@
                      request_body: finalPayload.request_body,
                      weighted_history_used: finalPayload.weighted_history_used === true,
                      used_tools: finalPayload.used_tools || [],
+                     used_skills: finalPayload.used_skills || [],
                      mtp_used: finalPayload.mtp_used === true,
                      speculative_type: finalPayload.speculative_type || "",
                      mtp_draft_tokens: finalPayload.mtp_draft_tokens || 0,

@@ -89,6 +89,7 @@ MESSAGE_COLUMNS = (
     "compacted",
     "is_error",
     "used_tools",
+    "used_skills",
     "mtp_used",
     "speculative_type",
     "mtp_draft_tokens",
@@ -127,6 +128,7 @@ MESSAGE_DEFAULTS = {
     "compacted": False,
     "is_error": False,
     "used_tools": [],
+    "used_skills": [],
     "mtp_used": False,
     "speculative_type": "",
     "mtp_draft_tokens": 0,
@@ -162,6 +164,7 @@ LATER_MESSAGE_COLUMNS = {
     "compacted": "INTEGER NOT NULL DEFAULT 0",
     "is_error": "INTEGER NOT NULL DEFAULT 0",
     "used_tools": "TEXT NOT NULL DEFAULT ''",
+    "used_skills": "TEXT NOT NULL DEFAULT ''",
     "mtp_used": "INTEGER NOT NULL DEFAULT 0",
     "speculative_type": "TEXT NOT NULL DEFAULT ''",
     "mtp_draft_tokens": "INTEGER NOT NULL DEFAULT 0",
@@ -327,6 +330,11 @@ class ChatRepository:
             message["used_tools"] = [
                 item.strip()
                 for item in _parse_list(message["used_tools"])
+                if isinstance(item, str) and item.strip()
+            ]
+            message["used_skills"] = [
+                item.strip()
+                for item in _parse_list(message["used_skills"])
                 if isinstance(item, str) and item.strip()
             ]
             message["generated_documents"] = _parse_list(
@@ -569,7 +577,7 @@ class ChatRepository:
         copy_columns = [
             "content", "provider", "model_name", "response_time", "input_tokens", "output_tokens",
             "model_context_window", "saved_system_prompt_name", "system_prompt", "preview_images",
-            "has_audio", "preview_media", "request_body", "weighted_history_used", "used_tools",
+            "has_audio", "preview_media", "request_body", "weighted_history_used", "used_tools", "used_skills",
             "webpage_previews", "webpage_preview_checked", "generated_documents", "is_error",
             "created_at", "mtp_used", "speculative_type", "mtp_draft_tokens", "mtp_accepted_tokens",
             "compacted",
@@ -835,6 +843,7 @@ class ChatRepository:
         values["preview_images"] = _stored_list(values["preview_images"])
         values["preview_media"] = _stored_list(values["preview_media"])
         values["used_tools"] = _stored_list(values["used_tools"])
+        values["used_skills"] = _stored_list(values["used_skills"])
         values["generated_documents"] = _stored_list(
             values["generated_documents"]
         )

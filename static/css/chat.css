@@ -2577,7 +2577,7 @@
 
 .chat-compact-control {
     display: inline-flex;
-    min-height: 47px;
+    height: 50px;
     align-items: stretch;
     color: #374151;
     border: 1px solid rgba(107, 114, 128, 0.48);
@@ -2738,7 +2738,7 @@
     min-width: 0;
     align-items: center;
     justify-self: center;
-    top: -6px;
+    top: 0px;
 }
 
 .chat-tool-control-label,
@@ -7128,6 +7128,7 @@
     min-height: 30px;
     padding: 4px;
     color: #2f6fb3;
+    background: #bae7f1;
 }
 
 .chat-skill-icon img {
@@ -7148,4 +7149,45 @@
     right: auto;
     min-width: 190px;
     transform: translateX(-50%);
+}
+
+.chat-used-skills-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    position: relative;
+    vertical-align: middle;
+}
+.chat-used-skills-icon img {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+.chat-used-skills-icon::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #f8f5ed;
+    color: #2d3a36;
+    font-size: 0.62rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    box-shadow: 0 8px 18px rgba(34, 42, 39, 0.14);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition: opacity var(--motion), transform var(--motion);
+    z-index: 5;
+}
+.chat-used-skills-icon:hover::after,
+.chat-used-skills-icon:focus-visible::after {
+    opacity: 1;
+    transform: translateY(0);
 }
