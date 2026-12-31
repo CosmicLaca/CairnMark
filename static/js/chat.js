@@ -3753,7 +3753,8 @@
             promptIcon.className = "chat-prompt-icon";
             promptIcon.setAttribute("data-action", "system-prompt");
             promptIcon.setAttribute("data-system-prompt", meta.system_prompt || "");
-            promptIcon.title = "Show system prompt";
+            promptIcon.dataset.tooltip = "Show system prompt";
+            promptIcon.setAttribute("aria-label", "Show system prompt");
             const promptImg = document.createElement("img");
             promptImg.src = "/static/icons/bubble-system-prompt.svg";
             promptImg.alt = "";
@@ -3766,7 +3767,8 @@
                 bodyIcon.className = "chat-prompt-icon";
                 bodyIcon.setAttribute("data-action", "request-body");
                 bodyIcon.setAttribute("data-request-body", typeof meta.request_body === "string" ? meta.request_body : JSON.stringify(meta.request_body));
-                bodyIcon.title = "Show API request body";
+                bodyIcon.dataset.tooltip = "Show API request body";
+                bodyIcon.setAttribute("aria-label", "Show API request body");
                 const bodyImg = document.createElement("img");
                 bodyImg.src = "/static/icons/bubble-request-body.svg";
                 bodyImg.alt = "";
@@ -3791,9 +3793,8 @@
                 }
                 if (translationMeta) {
                     const trBadge = document.createElement("span");
-                    trBadge.className = "chat-translation-badge";
+                                        trBadge.className = "chat-translation-badge";
                     const trTitle = `Translation: ${translationMeta.source_lang_code} → ${translationMeta.target_lang_code}`;
-                    trBadge.title = trTitle;
                     trBadge.dataset.tooltip = trTitle;
                     trBadge.setAttribute("aria-label", trTitle);
                     const trImg = document.createElement("img");
@@ -3810,7 +3811,7 @@
             if (meta.weighted_history_used === true) {
                 const weightsIcon = document.createElement("span");
                 weightsIcon.className = "chat-weighted-history-icon";
-                weightsIcon.title = "Weighted history used";
+                weightsIcon.dataset.tooltip = "Weighted history used";
                 weightsIcon.setAttribute("aria-label", "Weighted history used");
                 const weightsImg = document.createElement("img");
                 weightsImg.src = "/static/icons/bubble-weighted-history.svg";
@@ -3824,7 +3825,7 @@
             if (reasoningEffort) {
                 const reasoningIcon = document.createElement("span");
                 reasoningIcon.className = "chat-reasoning-used-icon";
-                reasoningIcon.title = reasoningEffort;
+                reasoningIcon.dataset.tooltip = reasoningEffort;
                 reasoningIcon.setAttribute(
                     "aria-label",
                     `Reasoning effort: ${reasoningEffort}`,
@@ -3848,7 +3849,7 @@
                 const mtpDetails = `${mechanismLabel} used · Drafted: ${drafted} · Accepted: ${accepted} · Acceptance: ${acceptance}`;
                 const mtpIcon = document.createElement("span");
                 mtpIcon.className = "chat-mtp-used-icon";
-                mtpIcon.title = mtpDetails;
+                mtpIcon.dataset.tooltip = mtpDetails;
                 mtpIcon.setAttribute("aria-label", mtpDetails);
                 const mtpImg = document.createElement("img");
                 mtpImg.src = "/static/icons/support-mtp.svg";
@@ -4828,8 +4829,12 @@
         }
 
         const selectedSkills = typeof window.getSelectedChatSkills === "function" ? window.getSelectedChatSkills() : [];
+        const selectedUserSkills = typeof window.getSelectedUserChatSkills === "function" ? window.getSelectedUserChatSkills() : [];
         if (Array.isArray(selectedSkills) && selectedSkills.length) {
             requestBody.selected_skills = selectedSkills.filter((name) => typeof name === "string" && name.trim());
+        }
+        if (Array.isArray(selectedUserSkills) && selectedUserSkills.length) {
+            requestBody.selected_user_skills = selectedUserSkills.filter((name) => typeof name === "string" && name.trim());
         }
         try {
             const response = await fetch("/chat/send?stream=1", {
@@ -5279,8 +5284,12 @@
          let finalPayload = null;
          let accumulated = "";
          const selectedSkills = typeof window.getSelectedChatSkills === "function" ? window.getSelectedChatSkills() : [];
+        const selectedUserSkills = typeof window.getSelectedUserChatSkills === "function" ? window.getSelectedUserChatSkills() : [];
         if (Array.isArray(selectedSkills) && selectedSkills.length) {
             requestBody.selected_skills = selectedSkills.filter((name) => typeof name === "string" && name.trim());
+        }
+        if (Array.isArray(selectedUserSkills) && selectedUserSkills.length) {
+            requestBody.selected_user_skills = selectedUserSkills.filter((name) => typeof name === "string" && name.trim());
         }
         try {
              const response = await fetch("/chat/send?stream=1", {
@@ -5573,8 +5582,12 @@
          let finalPayload = null;
          let accumulated = "";
          const selectedSkills = typeof window.getSelectedChatSkills === "function" ? window.getSelectedChatSkills() : [];
+        const selectedUserSkills = typeof window.getSelectedUserChatSkills === "function" ? window.getSelectedUserChatSkills() : [];
         if (Array.isArray(selectedSkills) && selectedSkills.length) {
             requestBody.selected_skills = selectedSkills.filter((name) => typeof name === "string" && name.trim());
+        }
+        if (Array.isArray(selectedUserSkills) && selectedUserSkills.length) {
+            requestBody.selected_user_skills = selectedUserSkills.filter((name) => typeof name === "string" && name.trim());
         }
         try {
              const response = await fetch("/chat/send?stream=1", {

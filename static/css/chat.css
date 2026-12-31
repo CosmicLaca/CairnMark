@@ -1431,8 +1431,17 @@
     font-size: 0.78rem;
 }
 
-.chat-used-tools-icon {
+.chat-prompt-icon,
+.chat-weighted-history-icon,
+.chat-reasoning-used-icon,
+.chat-mtp-used-icon,
+.chat-translation-badge,
+.chat-used-tools-icon,
+.chat-used-skills-icon {
     position: relative;
+}
+
+.chat-used-tools-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1447,33 +1456,50 @@
     height: 20px;
 }
 
-.chat-used-tools-icon::after {
-    position: absolute;
-    z-index: 100;
-    top: calc(100% + 7px);
-    left: 50%;
-    width: max-content;
-    max-width: 280px;
-    padding: 5px 8px;
-    color: #f8fbfa;
-    border-radius: 3px;
-    background: #243733;
-    box-shadow: 0 5px 14px rgba(17, 25, 23, 0.18);
+.chat-prompt-icon[data-tooltip]::after,
+.chat-weighted-history-icon[data-tooltip]::after,
+.chat-reasoning-used-icon[data-tooltip]::after,
+.chat-mtp-used-icon[data-tooltip]::after,
+.chat-translation-badge[data-tooltip]::after,
+.chat-used-tools-icon[data-tooltip]::after,
+.chat-used-skills-icon[data-tooltip]::after {
     content: attr(data-tooltip);
-    font-size: 0.7rem;
-    font-weight: 600;
-    line-height: 1.25;
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #f8f5ed;
+    color: #2d3a36;
+    font-size: 0.62rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    box-shadow: 0 8px 18px rgba(34, 42, 39, 0.14);
     opacity: 0;
     pointer-events: none;
-    transform: translate(-50%, -3px);
-    transition: opacity 120ms ease, transform 120ms ease;
-    white-space: normal;
+    transform: translateY(4px);
+    transition: opacity var(--motion), transform var(--motion);
+    z-index: 5;
 }
 
-.chat-used-tools-icon:hover::after,
-.chat-used-tools-icon:focus-visible::after {
+.chat-prompt-icon[data-tooltip]:hover::after,
+.chat-prompt-icon[data-tooltip]:focus-visible::after,
+.chat-weighted-history-icon[data-tooltip]:hover::after,
+.chat-weighted-history-icon[data-tooltip]:focus-visible::after,
+.chat-reasoning-used-icon[data-tooltip]:hover::after,
+.chat-reasoning-used-icon[data-tooltip]:focus-visible::after,
+.chat-mtp-used-icon[data-tooltip]:hover::after,
+.chat-mtp-used-icon[data-tooltip]:focus-visible::after,
+.chat-translation-badge[data-tooltip]:hover::after,
+.chat-translation-badge[data-tooltip]:focus-visible::after,
+.chat-used-tools-icon[data-tooltip]:hover::after,
+.chat-used-tools-icon[data-tooltip]:focus-visible::after,
+.chat-used-skills-icon[data-tooltip]:hover::after,
+.chat-used-skills-icon[data-tooltip]:focus-visible::after {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translateY(0);
 }
 
 .chat-content {
@@ -7072,8 +7098,16 @@
     justify-content: center;
     gap: 2px;
     flex: 0 0 auto;
+}
+
+.chat-skill-control[data-chat-skill-control="app"] {
     margin-left: auto;
+    margin-right: 6px;
+}
+
+.chat-skill-control[data-chat-skill-control="user"] {
     margin-right: auto;
+    margin-left: 6px;
 }
 
 .chat-actions .chat-transfer-actions {
@@ -7150,43 +7184,3 @@
     transform: translateX(-50%);
 }
 
-.chat-used-skills-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    position: relative;
-    vertical-align: middle;
-}
-.chat-used-skills-icon img {
-    width: 20px;
-    height: 20px;
-    display: block;
-}
-.chat-used-skills-icon::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 8px);
-    padding: 5px 8px;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: #f8f5ed;
-    color: #2d3a36;
-    font-size: 0.62rem;
-    font-weight: 500;
-    line-height: 1.4;
-    white-space: nowrap;
-    box-shadow: 0 8px 18px rgba(34, 42, 39, 0.14);
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(4px);
-    transition: opacity var(--motion), transform var(--motion);
-    z-index: 5;
-}
-.chat-used-skills-icon:hover::after,
-.chat-used-skills-icon:focus-visible::after {
-    opacity: 1;
-    transform: translateY(0);
-}

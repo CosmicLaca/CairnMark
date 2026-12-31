@@ -412,7 +412,7 @@
               {% set _rb = message.request_body|string %}
               {% if message.translation or ('"source_lang_code"' in _rb and '"target_lang_code"' in _rb) %}
               {% set _tr = message.translation if message.translation else none %}
-              <span class="chat-translation-badge" title="Translation{% if _tr %}: {{ _tr.source_lang_code }} → {{ _tr.target_lang_code }}{% endif %}" data-tooltip="Translation{% if _tr %}: {{ _tr.source_lang_code }} → {{ _tr.target_lang_code }}{% endif %}" aria-label="Translation{% if _tr %}: {{ _tr.source_lang_code }} → {{ _tr.target_lang_code }}{% endif %}">
+              <span class="chat-translation-badge" data-tooltip="Translation{% if _tr %}: {{ _tr.source_lang_code }} → {{ _tr.target_lang_code }}{% endif %}" aria-label="Translation{% if _tr %}: {{ _tr.source_lang_code }} → {{ _tr.target_lang_code }}{% endif %}">
                 <img src="{{ url_for('static', filename='icons/support-translation.svg') }}" alt="" aria-hidden="true" draggable="false">
               </span>
               {% endif %}
@@ -812,21 +812,39 @@
             Compact chat
           </button>
         </div>
-        <div class="chat-skill-control" data-chat-skill-control>
+        <div class="chat-skill-control" data-chat-skill-control="app">
           <span class="chat-control-label chat-skill-label" aria-hidden="true">App.<br>Skills</span>
           <button
             type="button"
             class="chat-skill-scope-toggle"
             data-chat-skill-toggle
+            data-base-label="App. Skills"
             aria-expanded="false"
-            aria-controls="chat-skill-dropdown"
-            aria-label="Show skills"
-            title="Skills"
+            aria-controls="chat-skill-dropdown-app"
+            aria-label="Show app skills"
+            title="App. Skills"
           ><span aria-hidden="true">▴</span></button>
           <span class="chat-tool-capability chat-skill-icon chat-tool-capability--inactive" data-chat-skill-icon>
             <img src="{{ url_for('static', filename='icons/skills-1-chip-spark-plain.svg') }}" alt="" width="20" height="20" draggable="false">
           </span>
-          <div class="chat-tool-subservice-dropdown chat-skill-dropdown" id="chat-skill-dropdown" data-chat-skill-dropdown hidden></div>
+          <div class="chat-tool-subservice-dropdown chat-skill-dropdown" id="chat-skill-dropdown-app" data-chat-skill-dropdown hidden></div>
+        </div>
+        <div class="chat-skill-control" data-chat-skill-control="user">
+          <span class="chat-control-label chat-skill-label" aria-hidden="true">User<br>Skills</span>
+          <button
+            type="button"
+            class="chat-skill-scope-toggle"
+            data-chat-skill-toggle
+            data-base-label="User Skills"
+            aria-expanded="false"
+            aria-controls="chat-skill-dropdown-user"
+            aria-label="Show user skills"
+            title="User Skills"
+          ><span aria-hidden="true">▴</span></button>
+          <span class="chat-tool-capability chat-skill-icon chat-tool-capability--inactive" data-chat-skill-icon>
+            <img src="{{ url_for('static', filename='icons/skills-1-chip-spark-plain.svg') }}" alt="" width="20" height="20" draggable="false">
+          </span>
+          <div class="chat-tool-subservice-dropdown chat-skill-dropdown" id="chat-skill-dropdown-user" data-chat-skill-dropdown hidden></div>
         </div>
         <div class="chat-transfer-actions" aria-label="Chat transfer actions">
           <button

@@ -47,7 +47,11 @@ from services.chat_previews import ChatPreviewStore
 from services.chat_requests import CHAT_PARAMETER_FIELDS, ChatRequestWorkflow
 from services.chat_tags import ChatTagService, normalize_tags
 from services.chat_tools import ChatToolService
-from services.agent_skills import build_skill_prompt, list_skill_names
+from services.agent_skills import (
+    USER_SKILLS_DIR,
+    build_skill_prompts,
+    list_skills,
+)
 from services.document_previews import DOCUMENT_PREVIEWS, DocumentPreviewError
 from services.document_processing import (
     MINERU_DOCUMENTS,
@@ -262,12 +266,14 @@ class ChatController:
         active_attachments = (
             active_chat_tab["attachments"] if active_chat_tab else []
         )
-        chat_skills = list_skill_names()
+        chat_skills = list_skills()
+        chat_user_skills = list_skills(USER_SKILLS_DIR)
         runtime_config = {
             "CairnmarkMineruSettings": mineru_settings,
             "CairnmarkChatCompactSettings": compact_settings,
             "CairnmarkChatLocalAttachments": active_attachments,
             "CairnmarkChatSkills": chat_skills,
+            "CairnmarkChatUserSkills": chat_user_skills,
             "CairnmarkParameterHelpUrl": url_for(
                 "static", filename="parameters.json"
             ),
@@ -342,6 +348,7 @@ class ChatController:
             "chat_local_attachments": active_attachments,
             "chat_runtime_config": runtime_config,
             "chat_skills": chat_skills,
+            "chat_user_skills": chat_user_skills,
             "active_models": self.service.active_models(),
             "saved_chats": self.history.saved("list", "chat"),
             "saved_system_prompts": self.history.saved("list", "system_prompt"),
@@ -696,9 +703,12 @@ class ChatController:
         return tab_uuid
 
     @staticmethod
-    def _apply_selected_skills(user_message, selected_skills):
+    def _apply_selected_skills(user_message, selected_skills, selected_user_skills=None):
         """Prepend selected skill bodies to the user message for model input."""
-        prompt = build_skill_prompt(selected_skills)
+        prompt = build_skill_prompts(
+            app_skill_names=selected_skills,
+            user_skill_names=selected_user_skills,
+        )
         if not prompt:
             return user_message
         return f"{prompt}\n\n{user_message}"
@@ -718,10 +728,13 @@ class ChatController:
         if not chat_request.user_message:
             return jsonify({"error": "Message is required."}), 400
         raw_selected_skills = chat_request.raw.get("selected_skills")
+        raw_selected_user_skills = chat_request.raw.get("selected_user_skills")
         used_skills = []
-        if isinstance(raw_selected_skills, (list, tuple)):
-            seen_skills = set()
-            for item in raw_selected_skills:
+        seen_skills = set()
+        for source in (raw_selected_skills, raw_selected_user_skills):
+            if not isinstance(source, (list, tuple)):
+                continue
+            for item in source:
                 if not isinstance(item, str):
                     continue
                 name = item.strip()
@@ -731,7 +744,8 @@ class ChatController:
                 used_skills.append(name)
         model_user_message = self._apply_selected_skills(
             chat_request.user_message,
-            used_skills,
+            raw_selected_skills,
+            raw_selected_user_skills,
         )
         if "automatic_tool_scope_selection" in chat_request.raw:
             try:
