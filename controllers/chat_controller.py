@@ -27,6 +27,8 @@ from flask import (
     url_for,
 )
 
+from config import PROJECT_ROOT
+
 from models.chat_settings import (
     AUTO_COMPACT_THRESHOLD_MAX,
     AUTO_COMPACT_THRESHOLD_MIN,
@@ -713,6 +715,24 @@ class ChatController:
             return user_message
         return f"{prompt}\n\n{user_message}"
 
+    @staticmethod
+    def _apply_response_style_prompt(user_message, selected_value, prompt_name, placeholder):
+        """Append a selected style/language instruction prompt when configured."""
+        value = str(selected_value or "").strip()
+        if not value or value.lower() == "none":
+            return user_message
+        prompt_path = PROJECT_ROOT / "System-prompts" / prompt_name
+        try:
+            template = prompt_path.read_text(encoding="utf-8-sig").strip()
+        except OSError:
+            return user_message
+        if not template:
+            return user_message
+        instruction = template.replace(placeholder, value).strip()
+        if not instruction:
+            return user_message
+        return f"{user_message}\n\n{instruction}"
+
     def send(self):
         self._bind_request_tab()
         self.media.ensure_backfilled(self.history)
@@ -742,8 +762,27 @@ class ChatController:
                     continue
                 seen_skills.add(name)
                 used_skills.append(name)
+        model_user_message = chat_request.user_message
+        model_user_message = self._apply_response_style_prompt(
+            model_user_message,
+            chat_request.raw.get("response_shape"),
+            "response_shape-USER.md",
+            "{{shape}}",
+        )
+        model_user_message = self._apply_response_style_prompt(
+            model_user_message,
+            chat_request.raw.get("response_tone"),
+            "response_tone-USER.md",
+            "{{tone}}",
+        )
+        model_user_message = self._apply_response_style_prompt(
+            model_user_message,
+            chat_request.raw.get("response_language"),
+            "response_language-USER.md",
+            "{{language}}",
+        )
         model_user_message = self._apply_selected_skills(
-            chat_request.user_message,
+            model_user_message,
             raw_selected_skills,
             raw_selected_user_skills,
         )

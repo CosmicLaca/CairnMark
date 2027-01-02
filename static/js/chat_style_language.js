@@ -181,6 +181,21 @@
                 }
             });
         });
+
+        const getSelected = (key) => {
+            const root = document.querySelector(`[data-style-select="${key}"]`);
+            const value = String((root && root.dataset.selectedValue) || "None").trim();
+            return value || "None";
+        };
+
+        window.getChatStyleLanguage = () => getSelected("language");
+        window.getChatStyleShape = () => getSelected("shape");
+        window.getChatStyleTone = () => getSelected("tone");
+        window.getChatStyleSettings = () => ({
+            shape: getSelected("shape"),
+            tone: getSelected("tone"),
+            language: getSelected("language"),
+        });
     };
 
     if (document.readyState === "loading") {

@@ -4836,6 +4836,18 @@
         if (Array.isArray(selectedUserSkills) && selectedUserSkills.length) {
             requestBody.selected_user_skills = selectedUserSkills.filter((name) => typeof name === "string" && name.trim());
         }
+        const selectedStyleShape = typeof window.getChatStyleShape === "function" ? window.getChatStyleShape() : "None";
+        const selectedStyleTone = typeof window.getChatStyleTone === "function" ? window.getChatStyleTone() : "None";
+        const selectedStyleLanguage = typeof window.getChatStyleLanguage === "function" ? window.getChatStyleLanguage() : "None";
+        if (typeof selectedStyleShape === "string" && selectedStyleShape.trim() && selectedStyleShape.trim() !== "None") {
+            requestBody.response_shape = selectedStyleShape.trim();
+        }
+        if (typeof selectedStyleTone === "string" && selectedStyleTone.trim() && selectedStyleTone.trim() !== "None") {
+            requestBody.response_tone = selectedStyleTone.trim();
+        }
+        if (typeof selectedStyleLanguage === "string" && selectedStyleLanguage.trim() && selectedStyleLanguage.trim() !== "None") {
+            requestBody.response_language = selectedStyleLanguage.trim();
+        }
         try {
             const response = await fetch("/chat/send?stream=1", {
                 method: "POST",
@@ -5291,6 +5303,18 @@
         if (Array.isArray(selectedUserSkills) && selectedUserSkills.length) {
             requestBody.selected_user_skills = selectedUserSkills.filter((name) => typeof name === "string" && name.trim());
         }
+        const selectedStyleShape = typeof window.getChatStyleShape === "function" ? window.getChatStyleShape() : "None";
+        const selectedStyleTone = typeof window.getChatStyleTone === "function" ? window.getChatStyleTone() : "None";
+        const selectedStyleLanguage = typeof window.getChatStyleLanguage === "function" ? window.getChatStyleLanguage() : "None";
+        if (typeof selectedStyleShape === "string" && selectedStyleShape.trim() && selectedStyleShape.trim() !== "None") {
+            requestBody.response_shape = selectedStyleShape.trim();
+        }
+        if (typeof selectedStyleTone === "string" && selectedStyleTone.trim() && selectedStyleTone.trim() !== "None") {
+            requestBody.response_tone = selectedStyleTone.trim();
+        }
+        if (typeof selectedStyleLanguage === "string" && selectedStyleLanguage.trim() && selectedStyleLanguage.trim() !== "None") {
+            requestBody.response_language = selectedStyleLanguage.trim();
+        }
         try {
              const response = await fetch("/chat/send?stream=1", {
                  method: "POST",
@@ -5588,6 +5612,18 @@
         }
         if (Array.isArray(selectedUserSkills) && selectedUserSkills.length) {
             requestBody.selected_user_skills = selectedUserSkills.filter((name) => typeof name === "string" && name.trim());
+        }
+        const selectedStyleShape = typeof window.getChatStyleShape === "function" ? window.getChatStyleShape() : "None";
+        const selectedStyleTone = typeof window.getChatStyleTone === "function" ? window.getChatStyleTone() : "None";
+        const selectedStyleLanguage = typeof window.getChatStyleLanguage === "function" ? window.getChatStyleLanguage() : "None";
+        if (typeof selectedStyleShape === "string" && selectedStyleShape.trim() && selectedStyleShape.trim() !== "None") {
+            requestBody.response_shape = selectedStyleShape.trim();
+        }
+        if (typeof selectedStyleTone === "string" && selectedStyleTone.trim() && selectedStyleTone.trim() !== "None") {
+            requestBody.response_tone = selectedStyleTone.trim();
+        }
+        if (typeof selectedStyleLanguage === "string" && selectedStyleLanguage.trim() && selectedStyleLanguage.trim() !== "None") {
+            requestBody.response_language = selectedStyleLanguage.trim();
         }
         try {
              const response = await fetch("/chat/send?stream=1", {
