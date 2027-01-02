@@ -208,6 +208,14 @@ An exported chat tab shows the same summary fields. **Last exported** takes its 
 
 Below the summary, the **JSON file editing** editor shows the content of the selected exported JSON file. **Save JSON** updates the corresponding file in `Exported-chat/`.
 
+### 6.3 Delete conversation
+
+Each Saved and Exported tab header includes a small trash icon.
+
+- Click the trash icon to delete that conversation.
+- A confirmation prompt appears before deletion. **Cancel** keeps the conversation.
+- **Accept** removes a Saved chat permanently from the local database, or removes an Exported chat permanently from the `Exported-chat` folder.
+
 ---
 
 ## 7. Notes and safety
