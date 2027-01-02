@@ -39,11 +39,12 @@
   };
 
   const parseNumber = (value) => {
-    const raw = String(value || "").trim();
+    const raw = String(value || "").trim().replace(/\u00a0/g, " ");
     if (!raw) return null;
-    const cleaned = raw.replace(/[%\s]/g, "").replace(/\u00a0/g, "").replace(",", ".");
-    if (!/^[-+]?\d*\.?\d+$/.test(cleaned)) return null;
-    const n = Number(cleaned);
+    // Use leading numeric value when cell starts with a number (e.g. "10 (Excellent)").
+    const m = raw.match(/^[-+]?\d+(?:[.,]\d+)?/);
+    if (!m) return null;
+    const n = Number(m[0].replace(",", "."));
     return Number.isFinite(n) ? n : null;
   };
 
