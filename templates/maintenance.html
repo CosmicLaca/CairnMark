@@ -548,8 +548,10 @@ Model = {{ group.model_name }}
   data-maint-feature-panel
   data-maint-saved-chat-load-url="{{ url_for('maintenance_load_saved_chat_json') }}"
   data-maint-saved-chat-save-url="{{ url_for('maintenance_save_saved_chat_json') }}"
+  data-maint-saved-chat-delete-url="{{ url_for('maintenance_delete_saved_chat') }}"
   data-maint-exported-chat-load-url="{{ url_for('maintenance_load_exported_chat_json') }}"
   data-maint-exported-chat-save-url="{{ url_for('maintenance_save_exported_chat_json') }}"
+  data-maint-exported-chat-delete-url="{{ url_for('maintenance_delete_exported_chat') }}"
   hidden
 >
   <div class="maint-panel-header">
@@ -588,6 +590,17 @@ Model = {{ group.model_name }}
               data-conversation-name="{{ chat.name }}"
             >
               <span class="maint-tab-name">{{ chat.name }}</span>
+              <span
+                class="maint-conversation-delete"
+                data-maint-conversation-delete="saved"
+                data-conversation-name="{{ chat.name }}"
+                title="Delete saved chat"
+                aria-label="Delete saved chat"
+                role="button"
+                tabindex="0"
+              >
+                <img src="{{ url_for('static', filename='icons/trash.svg') }}" alt="" aria-hidden="true" draggable="false">
+              </span>
             </button>
             {% endfor %}
           </div>
@@ -664,6 +677,17 @@ Model = {{ group.model_name }}
               data-conversation-name="{{ chat.filename }}"
             >
               <span class="maint-tab-name">{{ chat.filename }}</span>
+              <span
+                class="maint-conversation-delete"
+                data-maint-conversation-delete="exported"
+                data-conversation-name="{{ chat.filename }}"
+                title="Delete exported chat"
+                aria-label="Delete exported chat"
+                role="button"
+                tabindex="0"
+              >
+                <img src="{{ url_for('static', filename='icons/trash.svg') }}" alt="" aria-hidden="true" draggable="false">
+              </span>
             </button>
             {% endfor %}
           </div>

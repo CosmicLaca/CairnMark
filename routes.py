@@ -102,6 +102,18 @@ APPLICATION_ROUTES = (
         ("POST",),
     ),
     (
+        "/maintenance/delete_saved_chat",
+        "maintenance_delete_saved_chat",
+        maintenance_controller.delete_saved_chat,
+        ("POST",),
+    ),
+    (
+        "/maintenance/delete_exported_chat",
+        "maintenance_delete_exported_chat",
+        maintenance_controller.delete_exported_chat,
+        ("POST",),
+    ),
+    (
         "/contact/access-key",
         "contact_access_key",
         contact_controller.access_key,

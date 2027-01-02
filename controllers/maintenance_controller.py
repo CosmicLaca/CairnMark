@@ -450,6 +450,38 @@ class MaintenanceController:
         path.write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         return jsonify({"ok": True, "filename": filename})
 
+    def delete_saved_chat(self):
+        """Permanently delete one saved chat from the local database."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        data = request.get_json(silent=True) or {}
+        name = str(data.get("name") or "").strip()
+        if not name:
+            return jsonify({"error": "Missing saved chat name."}), 400
+        with CHAT_HISTORY.store.transaction() as connection:
+            row = connection.execute("SELECT name FROM saved_chats WHERE name = ?", (name,)).fetchone()
+            if not row:
+                return jsonify({"error": "Saved chat not found."}), 404
+            connection.execute("DELETE FROM saved_chats WHERE name = ?", (name,))
+        return jsonify({"ok": True, "name": name})
+
+    def delete_exported_chat(self):
+        """Permanently delete one exported chat JSON file."""
+        if not current_app.config.get("DEV_MODE"):
+            return jsonify({"error": "Not available."}), 404
+        data = request.get_json(silent=True) or {}
+        filename = str(data.get("filename") or "").strip()
+        if not filename:
+            return jsonify({"error": "Missing exported chat filename."}), 400
+        folder = Path(current_app.root_path) / "Exported-chat"
+        path = (folder / filename).resolve()
+        if path.parent != folder.resolve() or path.suffix.lower() != ".json":
+            return jsonify({"error": "Invalid exported chat filename."}), 400
+        if not path.exists():
+            return jsonify({"error": "Exported chat file not found."}), 404
+        path.unlink()
+        return jsonify({"ok": True, "filename": filename})
+
     @staticmethod
     def _conversation_summary(name, messages, *, last_saved="", filename=""):
         """Build a compact summary for a saved or exported conversation."""

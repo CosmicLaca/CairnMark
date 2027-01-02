@@ -171,7 +171,10 @@
         };
 
         tabs.forEach((tab, index) => {
-            tab.addEventListener("click", () => activate(tab));
+            tab.addEventListener("click", (event) => {
+                if (event.target.closest("[data-maint-conversation-delete]")) return;
+                activate(tab);
+            });
             tab.addEventListener("keydown", (event) => {
                 if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
                 event.preventDefault();
@@ -1442,8 +1445,10 @@
         if (!panel || !window.JSONEditor) return;
         const loadSavedUrl = panel.getAttribute("data-maint-saved-chat-load-url");
         const saveSavedUrl = panel.getAttribute("data-maint-saved-chat-save-url");
+        const deleteSavedUrl = panel.getAttribute("data-maint-saved-chat-delete-url");
         const loadExportedUrl = panel.getAttribute("data-maint-exported-chat-load-url");
         const saveExportedUrl = panel.getAttribute("data-maint-exported-chat-save-url");
+        const deleteExportedUrl = panel.getAttribute("data-maint-exported-chat-delete-url");
 
         const postJson = async (url, payload) => {
             const response = await fetch(url, {
@@ -1827,7 +1832,8 @@
 
         // Load editor when a conversation tab becomes active.
         panel.querySelectorAll("[data-maint-conversation-tab]").forEach((tab) => {
-            tab.addEventListener("click", () => {
+            tab.addEventListener("click", (event) => {
+                if (event.target.closest("[data-maint-conversation-delete]")) return;
                 const panelId = tab.getAttribute("aria-controls");
                 const tabPanel = panelId ? panel.querySelector(`#${CSS.escape(panelId)}`) : null;
                 const editorWrap = tabPanel?.querySelector("[data-maint-conversation-editor]");
@@ -1838,6 +1844,58 @@
                     void api.load();
                 }
             });
+        });
+
+        panel.addEventListener("click", async (event) => {
+            const deleteBtn = event.target.closest("[data-maint-conversation-delete]");
+            if (!deleteBtn) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const kind = deleteBtn.getAttribute("data-maint-conversation-delete") || "";
+            const name = deleteBtn.getAttribute("data-conversation-name") || "";
+            const isSaved = kind === "saved";
+            const url = isSaved ? deleteSavedUrl : deleteExportedUrl;
+            if (!url || !name) return;
+            const label = isSaved ? "saved chat" : "exported chat file";
+            const ok = window.confirm(`Delete ${label} "${name}" permanently?\n\nThis cannot be undone.`);
+            if (!ok) return;
+            deleteBtn.disabled = true;
+            try {
+                const payload = isSaved ? { name } : { filename: name };
+                await postJson(url, payload);
+                const tab = deleteBtn.closest("[data-maint-tab]");
+                const panelId = tab?.getAttribute("aria-controls");
+                const tabPanel = panelId ? panel.querySelector(`#${CSS.escape(panelId)}`) : null;
+                const tabList = tab?.parentElement;
+                const wasActive = tab?.classList.contains("is-active");
+                tab?.remove();
+                tabPanel?.remove();
+                if (tabList) {
+                    const remainingTabs = [...tabList.querySelectorAll("[data-maint-tab]")];
+                    if (wasActive && remainingTabs.length) {
+                        remainingTabs[0].click();
+                    }
+                    const group = tabList.closest("[data-maint-conversation-group]");
+                    const groupCount = group?.querySelector(".maint-preset-meta");
+                    if (groupCount) {
+                        const n = remainingTabs.length;
+                        groupCount.textContent = isSaved ? `${n} chat${n === 1 ? "" : "s"}` : `${n} file${n === 1 ? "" : "s"}`;
+                    }
+                    if (!remainingTabs.length) {
+                        const body = group?.querySelector(".maint-family-body");
+                        if (body) {
+                            body.innerHTML = `<p class="maint-empty">${isSaved ? "No saved chats found." : "No exported chat JSON files found in <code>Exported-chat</code>."}</p>`;
+                        }
+                    }
+                }
+                const savedCount = panel.querySelectorAll('[data-maint-conversation-tab="saved"]').length;
+                const exportedCount = panel.querySelectorAll('[data-maint-conversation-tab="exported"]').length;
+                const countEl = panel.querySelector(".maint-panel-count");
+                if (countEl) countEl.textContent = `${savedCount} saved • ${exportedCount} exported`;
+            } catch (error) {
+                window.alert(error.message || "Delete failed.");
+                deleteBtn.disabled = false;
+            }
         });
 
         panel.querySelectorAll("details.maint-family[data-maint-conversation-group]").forEach((details) => {
