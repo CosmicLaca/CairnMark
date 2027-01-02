@@ -8,7 +8,7 @@
 
 ---
 
-Benchmark-spørgsmænge gemmes som almindelige JSON-filer, som ejes af brugeren. Arbejdsgangen dækker oprettelse af et sæt, gennemgang og redigering heraf, kørsel mod modeller, scoring af de optagne svar og sammenligning af resultaterne.
+Benchmark-spørgsmålene gemmes som almindelige JSON-filer, som ejes af brugeren. Arbejdsgangen dækker oprettelse af et sæt, gennemgang og redigering heraf, kørsel mod modeller, scoring af de optagne svar og sammenligning af resultaterne.
 
 <img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark-browser og forhåndsvisning">
 
@@ -32,7 +32,7 @@ Benchmark-spørgsmænge gemmes som almindelige JSON-filer, som ejes af brugeren.
 | Emne | Afsnit |
 | --- | --- |
 | Begreber og svarformer | [1.3](#13-key-terms) |
-| Generering af et spørgsmænge | [2.1](#21-steps) |
+| Generering af et spørgsmål | [2.1](#21-steps) |
 | Ændring af et forventet svar eller en indstilling for et punkt | [3.3](#33-edit-an-item) |
 | Kørsel af en fil mod en model | [4.1](#41-steps) |
 | Modelbaseret kontrol af et punkt | [5](#5-auto-review-optional) |
@@ -47,7 +47,7 @@ Benchmark-spørgsmænge gemmes som almindelige JSON-filer, som ejes af brugeren.
 
 ## 1. Oversigt
 
-### 1.1 Processen overblikket
+### 1.1 Overblik over processen
 
 | Trin | Side | Resultat |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ Benchmark-spørgsmænge gemmes som almindelige JSON-filer, som ejes af brugeren.
 | Vurdere igen | Kun svar uden en `score` scoren. Eksisterende scoringer bevares, herunder en tom. |
 | Afbryde en evaluering | Allerede skrevne scoringer bevares. En senere evaluering fortsætter med de resterende svar. |
 | Auto-gennemgå et punkt | Ikke muligt, når et svar i punktet har en score, eller punktet har bestået gennemgang. |
-| Anvende en gennemgang | Gemmer gennemgangsstatusen. Foreslåede feltændringer forbliver kun i visningen, indtil punktabs **Save** skriver dem. |
+| Anvende en gennemgang | Gemmer gennemgangsstatusen. Foreslåede feltændringer forbliver kun i visningen, indtil punktets **Save** skriver dem. |
 | Vurdere samme fil igen | Den tidligere evalueringslog for den fil erstattes. |
 
 ---
@@ -111,12 +111,12 @@ Oprettesiden modtager disse input, i denne rækkefølge:
 4. De tilladte svarformer, og hvorvidt detaljerede `open`-svar må bruge nøglepunkter.
 5. Et eller flere emner, hvert med antallet af spørgsmål-svar-par.
 6. System- og user-prompts. Ændringer gælder kun den aktuelle oprettelse.
-7. Sidelinjen **Benchmark setup** ([2.2](#22-settings)).
+7. Sidelinen **Benchmark setup** ([2.2](#22-settings)).
 8. Generering af filen.
 
 <img src="./benchmark/benchmark-setup01.jpg" width="82%" alt="Siden Create benchmark">
 
-Fremdriven følger emnerne, mens modellen skriver. **Abort** i fremdriven meddelelse standser oprettelsen. Den nye fil gemmes i `Benchmark-prompts/` sammen med sin kategori, sværhedsgrad, genereringsprompt og model.
+Fremdrivningen følger emnerne, mens modellen skriver. **Abort** i fremdrivningsmeddelelsen standser oprettelsen. Den nye fil gemmes i `Benchmark-prompts/` sammen med sin kategori, sværhedsgrad, genereringsprompt og model.
 
 ### 2.2 Indstillinger
 
@@ -135,7 +135,7 @@ Sidelinen **Benchmark setup** til højre gælder kun benchmark-oprettelse, ikke 
 | **Use LoRA** (llama.cpp) | Vises, når den valgte model har gemte LoRA-indstillinger. Til: de gemte skalaer bruges. Fra: adapterne forbliver indlæst med skala `0`. |
 | **Quick tool setting** | Vælger de værktøjer, modellen må bruge under genereringen. Kun værktøjer aktiveret systembredt er opført. En tjeneste kan vælges som helhed eller pr. værktøj. Starter slået fra. |
 | **Create log** | Skriver hvert anmodningsforsøg, svar og afvist kandidat til `Benchmark-prompts/logs/`, grupperet efter hovedemne. En afbrudt oprettelse efterlader sin log. |
-| **Save setup** | Gemmer genereringsparametrene, More variants og dens intervaller, Similarity cutoff og valget for Create log til næste besøg. |
+| **Save setup** | Gemmer genereringsparametrene, More variants og dets intervaller, Similarity cutoff og valget for Create log til næste besøg. |
 
 Den valgte model, værktøjer og LoRA-valg huskes ved oprettelsen.
 
@@ -164,7 +164,7 @@ Konfigurationshjulet ved **More variants** åbner intervaleditoren.
 
 ### 3.1 Gennemse og forhåndsvis
 
-Siden **Run benchmark** opfiler `.json`-filerne i `Benchmark-prompts/`. Dens kategorifiltere og filtre for sværhedsgrad bruger de detaljer, der er gemt i hver fil.
+Siden **Run benchmark** opregner `.json`-filerne i `Benchmark-prompts/`. Dens kategorifiltere og filtre for sværhedsgrad bruger de detaljer, der er gemt i hver fil.
 
 - Et filkort viser den udbyder og model, der oprettede filen (`provider::model`).
 - Værktøjstippen viser kategori, sværhedsgrad, noter (når de findes), hvert hovedemne med sit punktantal og det samlede punktantal.
@@ -172,7 +172,7 @@ Siden **Run benchmark** opfiler `.json`-filerne i `Benchmark-prompts/`. Dens kat
 
 ### 3.2 Rediger filedetaljer
 
-Valg af en fil giver mulighed for at redigere dens kategori, sværhedsgrad, noter, genereringsprompt og modelnavn. Kategorinaver er ikke versalfølsomme. En kategori, der er oprettet, før nogen fil bruger den, bevares.
+Valg af en fil giver mulighed for at redigere dens kategori, sværhedsgrad, noter, genereringsprompt og modelnavn. Kategorinavne er ikke versalfølsomme. En kategori, der er oprettet, før nogen fil bruger den, bevares.
 
 ### 3.3 Rediger et punkt
 
@@ -207,7 +207,7 @@ Kørslen følger denne rækkefølge:
 5. Logning er valgfrit.
 6. **Run benchmark** starter kørslen.
 
-Fremdriven meddelelsen over opsætningen viser det aktuelle punkt. **Abort** standser kørslen.
+Fremdrivningsmeddelelsen over opsætningen viser det aktuelle punkt. **Abort** standser kørslen.
 
 **Create benchmark setup** (til venstre) indeholder model og prompt. **Benchmark setup** (til højre) indeholder de genereringsparametre og indstillinger, der kun gælder kørsler.
 
@@ -222,7 +222,7 @@ Fremdriven meddelelsen over opsætningen viser det aktuelle punkt. **Abort** sta
 
 ### 4.3 Hvad der sendes og gemmes
 
-- Hver anmodning sender kun punktabs spørgsmål. Referencesvaret og alle andre felter forbliver lokale.
+- Hver anmodning sender kun punktets spørgsmål. Referencesvaret og alle andre felter forbliver lokale.
 - Modellens svar, dets navn og svartiden tilføjes punktets svar. En senere kørsel tilføjer flere svar og overskriver aldrig tidligere.
 - Alt andet indhold i filen bevares.
 
@@ -251,7 +251,7 @@ Knappen med hjulet åbner **Auto review settings**.
 | **Auto review system prompt** | Redigerbar. **Reset to default** gendanner den oprindelige prompt. |
 | **Auto review user prompt** | En redigerbar forhåndsvisning, udfyldt med punktet (spørgsmål, øvrige felter, kategori, emne, sværhedsgrad). Den gemmes ikke. |
 | **Set review generation parameters** | Parametre kun til gennemgange. |
-| **Use LoRA** | Vises kun, når gennemgangsmodellen har gemte LoRA-indstillinger (se [chat.md, afsnit 1.4](chat.md#14-lora-adapters-llamacpp)). Slået fra som standard. Ikonets værktøjstip oplicerer de gemte navne og skalaer. LoRA anvendes kun, hvis den kørende llama.cpp-model understøtter det. |
+| **Use LoRA** | Vises kun, når gennemgangsmodellen har gemte LoRA-indstillinger (se [chat.md, afsnit 1.4](chat.md#14-lora-adapters-llamacpp)). Slået fra som standard. Ikonets værktøjetip oplyser de gemte navne og skalaer. LoRA anvendes kun, hvis den kørende llama.cpp-model understøtter det. |
 
 **Save settings** bevarer gennemgangsmodellen, systemprompten, parametrene og LoRA-valget. Punktgennemgang og emnegennemgang deler disse indstillinger. Hjulene i begge overskrifter åbner den samme opsætning.
 
@@ -266,7 +266,7 @@ Auto-gennemgang åbner **Check the review**.
 5. **Apply** opdaterer punktet i visningen, herunder referencesvaret. Den skriver ikke filen.
 6. **Cancel** lukker dialogen uden ændringer.
 
-Gemning sker i to trin. Efter **Apply** skriver punktabs **Save**-knap ændringerne til filen ([3.3](#33-edit-an-item)).
+Gemning sker i to trin. Efter **Apply** skriver punktets **Save**-knap ændringerne til filen ([3.3](#33-edit-an-item)).
 
 - **Save** skriver det viste forslag og markerer punktet som bestået.
 - **Reset** kasserer det viste forslag og gendanner de værdier, der sidst blev læst fra filen. Gennemgangsanbefalingen bevares.
@@ -283,7 +283,7 @@ En mislykket gennemgang viser fejlen og deaktiverer **Apply**. Debug-knappen (ø
 
 Under kørslen er siden og sidelinen låst. **Abort** standser de resterende punkter og lader dialogen være åben, så det sidste resultat kan efterses.
 
-Emnegennemgang gemmer aldrig foreslåede referencefelter. Den registrerer kun gennemgangsstatus i JSON-filen. Hver foreslået indholdsændring forbliver en ugemt ændring, indtil punktabs **Save** udføres.
+Emnegennemgang gemmer aldrig foreslåede referencefelter. Den registrerer kun gennemgangsstatus i JSON-filen. Hver foreslået indholdsændring forbliver en ugemt ændring, indtil punktets **Save** udføres.
 
 ### 5.4 Statuslamper
 
@@ -305,7 +305,7 @@ Siden **Evaluate benchmark** tilføjer scoringer til de optagne svar.
 
 Evalueringen følger denne rækkefølge:
 
-1. Der vælges en fil. Værktøjstippen oplicerer dens kategori, sværhedsgrad, noter og punktantal.
+1. Der vælges en fil. Værktøjstippen oplyser dens kategori, sværhedsgrad, noter og punktantal.
 2. **Evaluate benchmark** åbner opsætningen.
 3. Der vælges en sprogmodel til sammenligninger med sprogmodeller.
 4. Der vælges en lokal embedding-model, når filen har korte `open`-punkter med tekst og nøglepunkter. Modellen kræver en indbygget kalibrering. Den oprindeligt kalibrerede model er `Qwen3-Embedding-0.6B`.
@@ -313,7 +313,7 @@ Evalueringen følger denne rækkefølge:
 6. **Evaluation setup** til højre (genereringsparametre og **Create log**) justeres og gemmes valgfrit.
 7. Evalueringen starter.
 
-Evalueringsindstillinger er adskilte fra indstillingerne for Chat, Create benchmark og Run benchmark. Fremdriven meddelelsen viser det aktuelle emne, punkt og svar, og tilbyder **Abort**.
+Evalueringsindstillinger er adskilte fra indstillingerne for Chat, Create benchmark og Run benchmark. Fremdrivningsmeddelelsen viser det aktuelle emne, punkt og svar, og tilbyder **Abort**.
 
 Opsætningen af evalueringsmodellen omfatter de samme **Use LoRA**- og **Quick tool setting**-kontroller som Create benchmark: gemte LoRA-adaptereskalaer (llama.cpp, når tilgængeligt) og et valg af globalt aktiverede MCP-værktøjer. Disse valg gemmes med Evaluation setup og gælder kun denne side.
 
@@ -333,7 +333,7 @@ Hvert svar scores af én metode. Metoden afhænger af punkttypen, dets nøglepun
 | `code`, andre sprog | **Kodevurdering med sprogmodel** uden syntakskontrollen |
 | Alle andre kombinationer | Forbliver uden score |
 
-- et divisions tegn i en formler forbliver en del af formlen.
+- et divisionstegn i en formler forbliver en del af formlen.
 - Tekstlighed hjælper med formuleringer og formelvarianter. Den afgør ikke numerisk korrekthed, fordi et numerisk forkert svar kan ligne meget i tekst.
 - Gyldig Python-syntaks beviser ikke, at koden virker, så en syntakskontrol alene kan ikke give `100`.
 - Kode i Markdown-indhegninger læses fra indeni indhegningerne. Et `exact`-punkt, hvis anmodning og reference klart kræver Python-kode, får den samme syntakskontrol. Ingen andre punkter behandles som kode.
@@ -342,7 +342,7 @@ Hvert svar scores af én metode. Metoden afhænger af punkttypen, dets nøglepun
 
 - Modellen køres på den lokale computer. Evaluering downloader intet og afvikler intet eksternt.
 - Hvert nøglepunkt og hver acceptable reference sammenlignes med svaret. Kategori og spørgsmål tjener som fælles kontekst på begge sider.
-- Dækning af nøglepunkter, lighed med den bedste acceptable reference og ordoverlaps kombineres. Manglende tal, initialer eller navne fra nøglepunkterne begrænser scoren.
+- Dækning af nøglepunkter, lighed med den bedste acceptable reference og ordoverlap kombineres. Manglende tal, initialer eller navne fra nøglepunkterne begrænser scoren.
 - En direkte negationsomvending mellem overlappende påstande giver `0`. Ikke relaterede anvendelser af et negationsord gør ikke svaret ugyldigt.
 - Uden reel dokumentation for noget nøglepunkt er scoren `0`, når ingen ord overlapper, og højst `40` (needs review) ellers. Svag eller modstridende dækning beholder sin score og markeres som needs review.
 - Hver understøttet model har sin egen indbyggede kalibrering. Ukendte modeller afvises.
@@ -394,7 +394,7 @@ Et svar med en `score` springes over, herunder en tom score. Det forhindrer dobb
 
 <img src="./benchmark/benchmark-chart01.jpg" width="96%" alt="Siden Run benchmark">
 
-**Show benchmarks** opfiler de filer, der indeholder evaluerede svar. En valgt fil sammenlignes pr. model efter score og svartid.
+**Show benchmarks** opregner de filer, der indeholder evaluerede svar. En valgt fil sammenlignes pr. model efter score og svartid.
 
 ### 7.1 Kontroller
 
@@ -405,12 +405,12 @@ Et svar med en `score` springes over, herunder en tom score. Det forhindrer dobb
 | **Chart type** | Søjle, vandret bjælke, linje, spredning, boble, radar, cirkel, blanding, stakket, standard tabel eller Fancy table. |
 | **Table** | Et kompakt modelresumé med det samme aktive omfang, de samme måler, aggregering og filtre som diagrammerne. |
 | **Fancy table** | En sammenligningsmatrix efter opgave pr. model. Cellerne bruger scorefarver og viser scoren, en svarforhåndsvisning, svartid eller hastighed, evalueringsstatus og scoringmetode. Gennemsnits- eller medianresultater vises over og under opgaverækkerne. |
-| **Results scope** | Kategoriresume, et eller flere emner eller begge. Resumeværdier forbliver visuelt adskilte fra emneværdier. |
+| **Results scope** | Kategoriresumé, et eller flere emner eller begge. Resumeværdier forbliver visuelt adskilte fra emneværdier. |
 | **Answer types** | Medtager kun `exact`-, `numeric`-, `open`- eller `code`-punkter. Typer, der mangler i filen, er nedtonet. |
 | **Method** | Filtrerer efter den optagne scoringmetode. Modelbaserede metoder bruger korte etiketter som **LLM**, **Embedding** og **AST + LLM** (Python-syntakskontrollen plus sprogmodellen). Værktøjstippen viser modelnavnet. Kun metoder, der findes i filen, vises. |
 | **Evaluation status** | Viser svar med en eller flere evaluerings tilstande, for eksempel **Scored** eller **Needs review**. Kun statusser, der findes i den valgte fil, vises. |
 | **Score banding** | Afrunder de viste procenter til bånd: **None** (præcise værdier), **Tens**, **15-point** (0, 15, 30, 45, 60, 75, 90, 100), **Fifths**, **Quarters**, **Thirds** eller **Halves**. Ét tilstand er aktivt. Banding ændrer kun visningen. Scorerne i filen forbliver uændrede. |
-| **Merge** | Mens resultaterne af en benchmark er åbne, viser andre filer i samme samling en **Merge**-kontakt. Til: filens resultater deltager i det aktuelle diagram- og tabelbillede. Flere filer i samme samling kan fusioneres. Billedet opdateres omgående, når en fusionen kontaktes. Fusionerede resultater gemmes ikke som en ny fil. Når fusionerede filer bruger forskellige sværhedsgrader, vises et filter for **Difficulty** til de kombinerede resultater. |
+| **Merge** | Mens resultaterne af en benchmark er åbne, viser andre filer i samme samling en **Merge**-kontakt. Til: filens resultater deltager i det aktuelle diagram- og tabelbillede. Flere filer i samme samling kan fusioneres. Billedet opdateres omgående, når en Merge-kontakt aktiveres. Fusionerede resultater gemmes ikke som en ny fil. Når fusionerede filer bruger forskellige sværhedsgrader, vises et filter for **Difficulty** til de kombinerede resultater. |
 | **Quality / Speed** | Quality viser scorer. Speed vises som en relativ procentdel (`%`, hurtigste resultat = `100 %`) eller som tokens pr. sekund (`t/sec`), valgt med den lille kontakt ved **Speed**. Enten eller begge kan vises. Den valgte `%`- / `t/sec`-tilstand huskes til næste åbne resultatbillede. |
 | **Speed weight** | Det lille tal under **Speed** angiver, hvor meget hastighed tæller i det kombinerede Quality + Speed-resultat. `100` er den normale balance. Lavere værdier formindsker hastighedens indflydelse. `0` fjerner hastighed fra den kombinerede rangering, så en hurtig, men lavere kvalitet model ikke rangeres over bedre svar. Værdien huskes til næste åbne benchmarkbillede. |
 | **Average / Median** | Vælger aggregeringen. Tabellen bruger det samme omfang, de samme måler og den samme aggregering som diagrammerne. |
@@ -435,7 +435,7 @@ Eksporter bruger de aktuelle emner, resumeet, målerne og aggregeringen.
 | --- | --- |
 | **SVG** | Diagrammet som vektorgrafik med redigerbar tekst, i den viste størrelse og det viste layout |
 | **JPG** | Et billede med 2048 pixel i bredden med diagrammets sideforhold |
-| **PDF**, **DOC**, **XLS**, **MD** | Diagrammets data som en tabel, uden først at skifte til en tabelvisning. PDF- og DOC-eksporter af Fancy table bevarer dens scorefarver og visuelle hierarki på liggende A4-sider. DOC bruger den udbredte kompatible RTF-format. |
+| **PDF**, **DOC**, **XLS**, **MD** | Diagrammets data som en tabel, uden først at skifte til en tabelvisning. PDF- og DOC-eksporter af Fancy table bevarer dens scorefarver og visuelle hierarki på liggende A4-sider. DOC bruger det udbredte kompatible RTF-format. |
 
 <img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Siden Run benchmark">
 
@@ -445,7 +445,7 @@ Diagrameksporter navngives efter den valgte fil. Eksporter fra den synlige tabel
 
 ## 8. Filformat
 
-En benchmarkfil er en `.json`-fil, der er placeret direkte i `Benchmark-prompts/`. Den oplicerer emner. Hvert emne indeholder sine punkter. Hvert punkt bruger disse felter:
+En benchmarkfil er en `.json`-fil, der er placeret direkte i `Benchmark-prompts/`. Den opregner emner. Hvert emne indeholder sine punkter. Hvert punkt bruger disse felter:
 
 | Felt | Krævet | Betydning |
 | --- | --- | --- |
@@ -478,8 +478,8 @@ Indhold fra filer og modeller vises som ren tekst og kan ikke afvikle noget i br
 | Problem | Årsag og løsning |
 | --- | --- |
 | En fil mangler i listen | Kontrollér `.json`-endelsen, at filen ligger direkte i `Benchmark-prompts/`, og JSON-syntaksen. Genindlæs herefter siden. |
-| Gennemgangsændringer er væk efter genåbning af filen | **Apply** skriver ikke filen. Punktabs **Save** gør det ([5.2](#52-the-review-result)). |
-| Redigerede punkt felter er væk | Ugemte ændringer går tabt, når forhåndsvisningen lukkes eller genindlæses. **Save** kommer først ([3.3](#33-edit-an-item)). |
+| Gennemgangsændringer er væk efter genåbning af filen | **Apply** skriver ikke filen. Punktets **Save** gør det ([5.2](#52-the-review-result)). |
+| Redigerede punktfelter er væk | Ugemte ændringer går tabt, når forhåndsvisningen lukkes eller genindlæses. **Save** kommer først ([3.3](#33-edit-an-item)). |
 | **Apply** er deaktiveret | Gennemgangen mislykkedes. Debug-knappen (øjet) viser det rå svar. |
 | **Auto review** er deaktiveret for ét punkt | Punktet har en score eller en grøn **Review passed**-status. Evaluerede eller beståede referencesvar er låst mod en ny automatisk gennemgang. |
 | **Use LoRA** mangler | Den valgte model har ingen gemte LoRA-indstillinger. De sættes op i chatten (se chat.md, afsnit 1.4). |

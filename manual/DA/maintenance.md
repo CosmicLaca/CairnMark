@@ -4,11 +4,11 @@
 
 | <a href="maintenance.md"><img src="../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="DE/maintenance.md"><img src="../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="FR/maintenance.md"><img src="../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="IT/maintenance.md"><img src="../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="ES/maintenance.md"><img src="../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="PT/maintenance.md"><img src="../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="NL/maintenance.md"><img src="../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <a href="FI/maintenance.md"><img src="../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"></a> | <img src="../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="HU/maintenance.md"><img src="../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
 |:-------------------------------------------------------------------------------------------------------------------------:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-|                                                    <ins>**ENG**</ins>                                                     | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> | <sub>DEU</sub> | <sub>GSW</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+|                                                    <ins>**ENG**</ins>                                                     | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <sub>DAN</sub> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
-Siden **Maintenance** undersøger og korrigerer lokale data: modelprofiler, benchmark-JSON-filer og gemte eller eksporterede chat-samtaler. Den tjener fejlfinding.
+Siden **Vedligeholdelse** undersøger og korrigerer lokale data: modelprofiler, benchmark-JSON-filer og gemte eller eksporterede chat-samtaler. Den tjener fejlfinding.
 
 ---
 
@@ -30,7 +30,7 @@ Siden **Maintenance** undersøger og korrigerer lokale data: modelprofiler, benc
 | Detaljer for preset/profil og opdatering | [3.2](#32-preset-actions) |
 | LoRA-badge og LoRA-opsætning | [3.3](#33-lora) |
 | Rækker med mislykkede/inkompatible presets | [3.4](#34-failed-presets) |
-| Venskabeligt preset-navn (i stedet for hash) | [3.5](#35-friendly-preset-name) |
+| Læsevenligt preset-navn (i stedet for hash) | [3.5](#35-friendly-preset-name) |
 | Slet / fjern svar / fjern point | [4.2](#42-file-actions) |
 | Redigér kun JSON-værdier | [5](#5-json-value-editor) |
 | Gemte chats (database) | [6.1](#61-saved) |
@@ -72,7 +72,7 @@ Modeldata er grupperet efter modelfamilie. En udvidet familie viser dens gemte p
 
 | Kolonne | Betydning |
 | --- | --- |
-| **Preset** | Hash for det gemte preset/profil, eller det venskabelige preset-navn, hvis et er angivet. Info-ikonet åbner en tooltip med profilets detaljer. Peger man på et venskabeligt navn, vises den oprindelige hash. |
+| **Preset** | Hash for det gemte preset/profil, eller det læsevenlige preset-navn, hvis et er angivet. Info-ikonet åbner en tooltip med profilets detaljer. Peger man på et læsevenligt navn, vises den oprindelige hash. |
 | **Size** | Modellens filstørrelse, hvis tilgængelig. |
 | **VRAM (MiB)** | Estimeret eller optegnet VRAM-værdi, hvis tilgængelig. |
 | **Ctx.** | Kontekststørrelse. |
@@ -117,23 +117,23 @@ En mislykket preset-række vises, når et gemt llama.cpp-preset/profil ikke kunn
 | Udenad | Betydning |
 | --- | --- |
 | **Grå række** | Det gemte preset/profil er markeret som mislykket eller inkompatibelt. |
-| **`-` i kolonnerne service og n_ctx** | Der findes ingen brugbar capability- eller kontekstdata for det preset. |
+| **`-` i kolonnerne service og n_ctx** | Der findes ingen brugbare capability- eller kontekstdata for det preset. |
 | **Delete** | Fjerner de gemte data for det mislykkede preset/profil. |
 | **Refresh** | Kun tilgængelig, når det mislykkede preset er det aktuelle aktive llama.cpp-preset. Læser preset- og modeldata på ny fra den kørende model. |
 
-### 3.5 Venskabeligt preset-navn
+### 3.5 Læsevenligt preset-navn
 
 <br><a id="35-friendly-preset-name"></a>
 
-Preset-hashes forbliver på plads for at muliggøre præcis preset-matchning. Der kan tilføjes et læsevenligt venskabeligt navn ved siden af:
+Preset-hashes forbliver på plads for at muliggøre præcis preset-matchning. Der kan tilføjes et læsevenligt navn ved siden af:
 
 - Et dobbeltklik på preset-hashen eller navnet i kolonnen **Preset** starter redigering.
 - **Enter** eller et klik et andet sted gemmer navnet. **Esc** afbryder.
-- En tom værdi, der gemmes, fjerner det venskabelige navn.
+- En tom værdi, der gemmes, fjerner det læsevenlige navn.
 
-Når der er angivet et venskabeligt navn:
+Når der er angivet et læsevenligt navn:
 
-- Viser Maintenance det venskabelige navn i stedet for hashen.
+- Viser Maintenance det læsevenlige navn i stedet for hashen.
 - Viser Chat det i labelen for modelpresetet, for eksempel `fit_on::<preset_name>`.
 - Viser en tooltip på navnet den oprindelige hash.
 
@@ -153,7 +153,7 @@ Visningen Benchmarks grupperer JSON-filerne fra `Benchmark-prompts/` efter statu
 
 Grupperne er sammentrukkede som udgangspunkt og kan åbnes for at vise deres filer.
 
-En filrække viser filnavnet, labelen på den skabende model ("Creator model not recorded", hvis den mangler), og handlingsikoner. Peger man på en række, vises de gemte metadata: kategori, sværhedsgrad, emnetællinger, samlede punkter og bemærkninger.
+En filrække viser filnavnet, labelen på den skabende model ("Creator model not recorded", hvis den mangler), og handlingsikoner. Peger man på en række, vises de gemte metadata: kategori, sværhedsgrad, emnetællinger, samlede point og bemærkninger.
 
 ### 4.1 Åbn JSON-editoren
 
@@ -246,7 +246,7 @@ Under resumés viser editoren **JSON file editing** indholdet af den valgte eksp
 
 <br><a id="63-delete-conversation"></a>
 
-Hvert overskriftsfelt for en fanen under Saved og Exported indeholder et lille papirkurv-ikon.
+Hvert overskriftsfelt for en fane under Saved og Exported indeholder et lille papirkurv-ikon.
 
 - Der klikkes på papirkurv-ikonet for at slette den pågældende samtale.
 - Der vises en bekræftelsesmeddelelse før sletningen. **Cancel** beholder samtalen.

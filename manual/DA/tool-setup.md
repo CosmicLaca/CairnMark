@@ -10,7 +10,7 @@
 
 Denne guide beskriver konfigurationen af en lokal SearXNG-instans og forbindelsen til CairnMark via værktøjstyper administreret af llama.cpp eller Custom MCP-værktøjer. SearXNG styrer, hvilke søgemaskiner der køres. CairnMark styrer, hvilken tjeneste, hvilke subværktøjer og hvilke standardværdier for forespørgsler en model må bruge. Begge parter kræver konfiguration.
 
-Alle tjenester forbliverbundet til localhost. Opsætningen er målrettet CairnMarks miljø med en enkelt bruger lokalt og er ikke egnet til en offentlig SearXNG-driftsætning.
+Alle tjenester er bundet til localhost. Opsætningen er målrettet CairnMarks miljø med en enkelt bruger lokalt og er ikke egnet til en offentlig SearXNG-driftsætning.
 
 ## 1. Konfigurér lokal SearXNG
 
@@ -72,13 +72,13 @@ engines:
     disabled: false
 ```
 
-Placeholders hemmeligheden erstattes med en unik værdi, for eksempel:
+Pladsholderen hemmeligheden erstattes med en unik værdi, for eksempel:
 
 ```powershell
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Motorlisten er et konservativt udgangspunkt. Offentlige motorer kan ændre adfærd, afvise automatiseret trafik, anvende regionale begrænsninger eller midlertidigt suspendere forespørgsler. En lille, fungerende sæt, justeret efter test, er mere pålidelig end at aktivere hver eneste motor.
+Motorlisten er et konservativt udgangspunkt. Offentlige motorer kan ændre adfærd, afvise automatiseret trafik, anvende regionale begrænsninger eller midlertidigt suspendere forespørgsler. En lille, fungerende sæt, der justeres efter test, er mere pålidelig end at aktivere hver eneste motor.
 
 `safe_search: 0` er ubegrænset/Slået fra, `1` moderat, `2` streng. At deaktivere limiteren er kun egnet til en privat localhost-instans.
 
@@ -92,7 +92,7 @@ $query = [uri]::EscapeDataString("who is the current singer of Axel Rudi Pell")
 Invoke-RestMethod "http://127.0.0.1:8888/search?q=$query&format=json&categories=general"
 ```
 
-Svar fra søgningen indeholder en `results`-liste, der ikke er tom. En motor i `unresponsive_engines` kan være blokeret, begrænset i hastighed eller midlertidigt suspenderet. Når den direkte forespørgsel heller ikke returnerer resultater, rettes SearXNG-konfigurationen, før chatten eller modellen undersøges.
+Svar fra søgningen indeholder en `results`-liste, der ikke er tom. En motor i `unresponsive_engines` kan være blokeret, hastighedsbegrænset eller midlertidigt suspenderet. Når den direkte forespørgsel heller ikke returnerer resultater, rettes SearXNG-konfigurationen, før chatten eller modellen undersøges.
 
 ## 3. Konfigurér og test billedsøgning
 
@@ -116,7 +116,7 @@ search:
     - json
 ```
 
-Motorernes navne og tilgængelighed afhænger af den installerede SearXNG-version. Andre udgivelser kan omfatte motorer som `duckduckgo images` eller `openverse`. Kun navne, der rapporteres af `http://127.0.0.1:8888/config` på den kørende server, er gyldige. En motor kan stadig være blokeret, begrænset i hastighed eller suspenderet, så yderligere navne garanterer ikke flere resultater.
+Motorernes navne og tilgængelighed afhænger af den installerede SearXNG-version. Andre udgivelser kan omfatte motorer som `duckduckgo images` eller `openverse`. Kun navne, der rapporteres af `http://127.0.0.1:8888/config` på den kørende server, er gyldige. En motor kan stadig være blokeret, hastighedsbegrænset eller suspenderet, så yderligere navne garanterer ikke flere resultater.
 
 Efter en ændring af `settings.yml` og en genstart af SearXNG udføres en direkte test af billedsøgning:
 
@@ -129,7 +129,7 @@ $result.unresponsive_engines
 
 Et fungerende svar har en `results`-liste, der ikke er tom. Tomme direkte svar og rapporterede `unresponsive_engines` rettes i SearXNG, før CairnMark testes.
 
-I **MCP settings** aktiveres SearXNG's overordnede tjeneste og dens subværktøj til billedsøgning. En tom motorvalg lader serveren bruge alle billedmotorer i dens aktive konfiguration, hvilket passer til den første test. Eksempel på en forespørgsel i chatten:
+I **MCP settings** aktiveres SearXNG's overordnede tjeneste og dens subværktøj til billedsøgning. Et tomt motorvalg lader serveren bruge alle billedmotorer i dens aktive konfiguration, hvilket passer til den første test. Eksempel på en forespørgsel i chatten:
 
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
@@ -142,7 +142,7 @@ Søgning med omvendt retning bruger søgeikonet på det uploadede billedminiatur
 
 ## 4. Konfigurér og test lyd- og videosøgning
 
-SearXNG adskiller mediasøgninger i kategorier. Videoværktøjer forespørger normalt kategorien `videos`. Musik- og radioværktøjer forespørger normalt `music`. En almindelig websøgemotor leverer ingen resultater i nogen af de to mediekategorier.
+SearXNG adskiller mediasøgninger i kategorier. Videoværktøjer forespørger normalt kategorien `videos`. Musik- og radioværktøjer forespørger normalt `music`. En almindelig websøgemaskine leverer ingen resultater i nogen af de to mediekategorier.
 
 Med `keep_only` tilføjes mediemotorerne til den aktive `settings.yml`. Et praktisk udgangspunkt, som skal kombineres med de generelle og billedmotorer, der allerede er i brug:
 
@@ -216,7 +216,7 @@ I **MCP settings**:
 2. Subværktøjerne til videosøgning og/eller musikssøgning aktiveres. Værktøjsnavne stammer fra den tilsluttede MCP-tjeneste og kan bære præfikset `searxng_`.
 3. **Search engine names** forbliver tomt under den første test, så SearXNG bruger alle motorer, der er aktiveret for den forespurgte kategori.
 4. Efter en vellykket test kan flere præcise motornavne vælges. Feltet accepterer flere værdier og sender dem som en liste.
-5. **Response Format** forbliver på JSON til brug af værktøjet. SafeSearch-niveauet vælges, modalen gemmes, og global værktøjsbrug aktiveres.
+5. **Response Format** forbliver på JSON til brug af værktøjet. SafeSearch-niveauet vælges, modalen gemmes, og globalt værktøjsbrug aktiveres.
 
 Eksempel på en videoforespørgsel:
 
@@ -243,16 +243,16 @@ Eksempel på en radioforespørgsel:
 > 
 > <img src="./tools/tool-example-01.jpg" width="600px" alt="Eksempel på MCP-værktøj">
 
-Genkendte direkte stream-links bliver til lydafgørelseskontroller, der indlæses sent. Et direkte link genkendes ved en almindelig lydendelse eller en eksplicit etiket som f.eks. **Stream URL**. Playlister og almindelige websidelinks forbliver links. YouTube- og Vimeo-URL'er til videosider bliver til indlejrede afspillere. Andre videoudbydere forbliver eksterne links, medmindre de returnerer en understøttet direkte media-URL.
+Genkendte direkte stream-links bliver til lydafspilningskontroller, der indlæses sent. Et direkte link genkendes ved en almindelig lydendelse eller en eksplicit etiket som f.eks. **Stream URL**. Playlister og almindelige websidelinks forbliver links. YouTube- og Vimeo-URL'er til videosider bliver til indlejrede afspillere. Andre videoudbydere forbliver eksterne links, medmindre de returnerer en understøttet direkte media-URL.
 
 ## 5. De to CairnMark-forbindelsestyper
 
 CairnMark kan vise én MCP-tjeneste gennem to uafhængige udbydere:
 
 - **llama.cpp**-værktøjer opdages fra den aktive llama.cpp-udbyder. llama.cpp-serveren skal allerede være startet med sin MCP-konfiguration, f.eks. `--mcp-servers-config <path-to-mcp.json>`.
-- **Custom**-værktøjer er erklæret i `services/mcp.json` og startes eller adskilles af CairnMark.
+- **Custom**-værktøjer er erklæret i `services/mcp.json` og startes eller afbrydes af CairnMark.
 
-Begge typer kan eksistere samtidig og har hver deres gemte indstillinger. Værktøjstippen på hovedsiden identificerer dem som `[provider]::[service]`, for eksempel `llama.cpp::searxng` og `custom::searxng`. Ændringer gælder for den post for den udbyder, der er i brug.
+Begge typer kan eksistere samtidig og har hver deres gemte indstillinger. Værktøjsmærkaten på hovedsiden identificerer dem som `[provider]::[service]`, for eksempel `llama.cpp::searxng` og `custom::searxng`. Ændringer gælder for den post for den udbyder, der er i brug.
 
 ## 6. Anbefalede CairnMark-indstillinger for SearXNG
 
@@ -270,7 +270,7 @@ Værktøjsikonet på chatten åbner **MCP settings** for SearXNG-tjenesten:
 
 Når et opsætningsfelt understøtter flere værdier, sender CairnMark valget som en liste. At vælge flere motorer installerer eller aktiverer dem ikke på SearXNG. Det begrænser en forespørgsel til navne, der allerede er tilgængelige på serveren.
 
-**Status check** gentager endpointkontrollerne uden at genopfde alle MCP-værktøjer. **Refresh** bruges, når der er tilføjet, fjernet eller omdøbt tjenester eller subværktøjer. Det opdaterer de cachelagrede metadata for Custom-værktøjer.
+**Status check** gentager endpointkontrollerne uden at genindlæse alle MCP-værktøjer. **Refresh** bruges, når der er tilføjet, fjernet eller omdøbt tjenester eller subværktøjer. Det opdaterer de cachelagrede metadata for Custom-værktøjer.
 
 ## 7. Test værktøjsbrug i chatten
 
@@ -283,14 +283,14 @@ Under eksekveringen viser assistentens boble udbyderen, værktøjet og værktjek
 
 ### Formateringsforventninger
 
-SearXNG omfatter normalt `json`, `csv` og `rss` som maskinlæsbare svarsformater ud over sin HTML-grænseflade. En MCP-server kan omdanne et resultat til Markdown til modellen og accepterer kun de felter, der er erklæret i sit eget værktøjskema. CairnMark videresender understøttede gemte standardværdier og tilføjer intet ikke-understøttet formatargument til et værktjekald.
+SearXNG omfatter normalt `json`, `csv` og `rss` som maskinlæsbare svarsformater ud over sin HTML-grænseflade. En MCP-server kan omdanne et resultat til Markdown til modellen og accepterer kun de felter, der er erklæret i sit eget værktøjskema. CairnMark videresender understøttede gemte standardværdier og tilføjer ikke et ikke-understøttet formatargument til et værktjekald.
 
 ## Fejlfinding
 
 | Problem | Årsag og løsning |
 | --- | --- |
 | Direkte SearXNG-forespørgsler returnerer ingen resultater | Problemet ligger uden for CairnMark. `unresponsive_engines` opregner motorer, der fejler. Blokerede motorer fjernes, den aktive `settings.yml` gennemgås, og SearXNG genstartes. Søgemaskiner kan returnere HTTP 403/429-svar eller blive suspenderet efter en tidligere vellykket forespørgsel. |
-| Generel søgning virker, men billedsøgning returnerer ingen resultater | Kategorien `images` forespørges direkte, som i afsnit 3. Den aktive `settings.yml` skal indeholde mindst én billedmotor, fordi en lignende navngivet generel søgemotor ikke leverer billeder. `unresponsive_engines` viser fejl af typen adgang nægtet, suspendering, timeout eller hastighedsbegrænsning. CairnMarks motorvalg forbliver tomt, indtil serverens standardbilledsøgning virker, og begrænses derefter til præcise navne fra `/config`. Mere end én fungerende billedmotor er en fordel, fordi offentlige motorer uafhængigt afviser automatiserede forespørgsler. |
+| Generel søgning virker, men billedsøgning returnerer ingen resultater | Kategorien `images` forespørges direkte, som i afsnit 3. Den aktive `settings.yml` skal indeholde mindst én billedmotor, fordi en lignende navngivet generel søgemaskine ikke leverer billeder. `unresponsive_engines` viser fejl af typen adgang nægtet, suspendering, timeout eller hastighedsbegrænsning. CairnMarks motorvalg forbliver tomt, indtil serverens standardbilledsøgning virker, og begrænses derefter til præcise navne fra `/config`. Mere end én fungerende billedmotor er en fordel, fordi offentlige motorer uafhængigt afviser automatiserede forespørgsler. |
 | Et billede vises i søgedata, men indlæses ikke i chatboblen | Kildesiden begrænser billedet gennem en CAPTCHA, et udløbet token, en hotlink-begrænsning eller login. MCP-forbindelsen virker. |
 | Generel søgning virker, men lyd- eller videosøgning returnerer ingen resultater | Kategorien `music` eller `videos` forespørges direkte med PowerShell-eksemplerne i afsnit 4. Den aktive `settings.yml` skal indeholde motorer, der leverer den pågældende kategori. `unresponsive_engines` opregner motorer, der er blokeret, suspenderet, hastighedsbegrænset eller ikke-understøttet, og som fjernes eller udskiftes. CairnMarks motorvalg forbliver tomt, indtil den direkte kategorisøgning virker, og begrænses derefter til præcise navne fra `/config`. Subværktøjet til musik- eller videosøgning, dets overordnede tjeneste og globalt værktøjsbrug skal alle være aktiveret. |
 | Der vises resultater, men ingen afspiller | Søgesider, playlisteindekssider og ikke-understøttede videohostinger forbliver almindelige links. En forespørgsel om en direkte stream-URL eller en direkte YouTube/Vimeo-watch-URL, med instruktionen om ikke at opfinde medialinks, returnerer afspillbare URL'er. |

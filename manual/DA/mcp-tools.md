@@ -150,7 +150,7 @@ En afsluttet assistent-blære viser et værktøjsikon ved siden af **Show API re
 
 Brugerdefinerede stdio-tjenester forbliver forbundet gennem hele assistentens værktøjsløb. Stateful servere som LibreOffice kan derfor oprette et dokument, genbruge dets dokument-id på tværs af redigeringskald, gemme det og lukke det, inden MCP-processen afsluttes.
 
-En vellykket LibreOffice-lagring i `Generated-documents` giver et dokumentkort med en download-handling. Kortet genoprettes, når aktiv historie indlæses, en gemt samtale genoptages eller en chat importeres, så længe filen findes lokalt. Et eksisterende gem-til-mål får et filnavn med tidsstempel og blive ikke overskrevet.
+En vellykket LibreOffice-lagring i `Generated-documents` giver et dokumentkort med en download-handling. Kortet genoprettes, når aktiv historie indlæses, en gemt samtale genoptages eller en chat importeres, så længe filen findes lokalt. Et eksisterende gem-til-mål får et filnavn med tidsstempel og bliver ikke overskrevet.
 
 ---
 

@@ -1,4 +1,3 @@
-<a id="custom-mcp-tool-examples-wikipedia-and-yahoo-finance"></a>
 # Eksempler på brugerdefinerede MCP-værktøjer: Wikipedia og Yahoo Finance
 
 ---
@@ -9,7 +8,7 @@
 
 ---
 
-Denne vejledning installerer og konfigurerer tre MCP-tjenester uden API-nøgler direkte i CairnMark:
+Denne vejledning viser, hvordan der installeres og konfigureres tre MCP-tjenester uden API-nøgler direkte i CairnMark:
 
 - Wikipedia MCP: artikel-søgning, resuméer, sektioner, links, nøgleoplysninger og relaterede emner
 - `yfmcp`: den funktionsrige Yahoo Finance-server
@@ -24,22 +23,22 @@ Wikipedia kræver ingen API-nøgle. Begge finance-servere bruger ikke-officielle
 <a id="1-prepare-cairnmark"></a>
 ## 1. Forbered CairnMark
 
-Den almindelige CairnMark-installation kommer først. PowerShell åbnes i repository-roden, og den absolute projektsti bevares til de følgende kommandoer:
+Først udføres den almindelige CairnMark-installation. PowerShell åbnes i repository-roden, og den absolute projektsti gemmes til de følgende kommandoer:
 
 ```powershell
 Set-Location "C:\path\to\CairnMark"
 $ProjectRoot = (Get-Location).Path
 ```
 
-Hver server tilføjes via **Add new custom MCP service** under værktøjsikonet under chat-inputfeltet på **Home**. Når en tjeneste er accepteret:
+Hver server tilføjes via **Add new custom MCP service** under værktøjsikonet under chat-inputfeltet på **Home**. Når en tjeneste er tilføjet:
 
-1. Dens Custom-parent-kontakt aktiveres.
+1. Dens tilknyttede kontakt til forældreelementet Custom aktiveres.
 2. Tjenesten udvides, og de påkrævede underværktøjer aktiveres.
 3. **Save** i MCP-indstillinger gemmer opsætningen.
 4. Et højreklik på værktøjsikonet aktiverer global værktøjsbrug efterfulgt af en lagring.
 5. **Refresh** anvendes først efter installation af en version, der ændrer værktøjslisten.
 
-Den første opdagelse kan tage længere tid, fordi pipx eller uv opretter en isoleret Python-miljø. **Command** modtager en absolut eksekverbar sti, og **Args** modtager en gyldig JSON-array.
+Den første opdagelse kan tage længere tid, fordi pipx eller uv opretter et isoleret Python-miljø. **Command** modtager en absolut eksekverbar sti, og **Args** modtager en gyldig JSON-array.
 
 ---
 
@@ -91,7 +90,7 @@ Den sidste kontrol returnerer `True`. De fire `PIPX_*`-variabler forbliver sat t
 | --- | --- |
 | Name | `Wikipedia` |
 | Timeout (ms) | `30000` |
-| Command | Værdien der skrives ud som `$WikipediaCommand` |
+| Command | Værdien, der skrives ud som `$WikipediaCommand` |
 | Args | `[]` |
 
 Endpoint, brugernavn og adgangskode forbliver tomme. `--language` og `--enable-cache` er ikke hardcodet i **Args**. Opsætningsformularen giver mulighed for:
@@ -101,7 +100,7 @@ Endpoint, brugernavn og adgangskode forbliver tomme. `--language` og `--enable-c
 
 CairnMark omdanner disse to gemte felter til argumenterne `--language` og `--enable-cache` for serveren. En sprogændring kræver kun **Set up**, sprogvalget og **Save**.
 
-Den oprindelige server offentliggør hver funktion under et kort navn og en sekundær alias med præfikset `wikipedia_`. Begge er ligestillingede offentlige MCP-værktøjer. Kun ét sæt er aktiveret. De kortere navne er lettere for en model at vælge, så de præfiksede aliaser forbliver deaktiverede.
+Den oprindelige server offentliggør hver funktion under et kort navn og et sekundært alias med præfikset `wikipedia_`. Begge er ligestillede offentlige MCP-værktøjer. Kun ét sæt er aktiveret. De kortere navne er lettere for en model at vælge, så de præfiksede aliaser forbliver deaktiverede.
 
 <a id="wikipedia-test-prompts"></a>
 ### Wikipedia-testprompts
@@ -112,7 +111,7 @@ Den oprindelige server offentliggør hver funktion under et kort navn og en seku
 > 
 > <img src="./tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
 
-Med opsætnings sproget ændret til ungarsk og gemt:
+Med opsætningens sprog ændret til ungarsk og gemt:
 
 > Search for “Béla Bartók,” summarize the article in Hungarian, list five important facts, 
 > and then list three related topics. At the end, list the tools you used.
@@ -148,7 +147,7 @@ En manglende kommando installeres med Windows Package Manager:
 winget install --id=astral-sh.uv -e
 ```
 
-PowerShell lukkes og genåbnes efter installationen, repository-roden åbnes igen, og `$ProjectRoot` oprettes på ny. Den absolute runner-sti:
+PowerShell lukkes og genåbnes efter installationen, repository-roden åbnes igen, og `$ProjectRoot` oprettes på ny. Den absolute kommandosti:
 
 ```powershell
 $Uvx = (Get-Command uvx).Source
@@ -198,8 +197,8 @@ ConvertTo-Json -InputObject $YfmcpArgs -Compress
 | --- | --- |
 | Name | `yfmcp` |
 | Timeout (ms) | `120000` |
-| Command | Værdien der skrives ud som `$Uvx` |
-| Args | JSON der skrives ud fra `$YfmcpArgs` |
+| Command | Værdien, der skrives ud som `$Uvx` |
+| Args | JSON, der skrives ud fra `$YfmcpArgs` |
 
 Endpoint, brugernavn og adgangskode forbliver tomme. Argumentet `--offline` får normale opstarter til at bruge den lokale cache og springer PyPI-tjekket over.
 
@@ -266,7 +265,7 @@ New-Item -ItemType Directory -Path $YahooServerCache -Force | Out-Null
 & $Uvx --isolated --cache-dir $YahooServerCache "yahoo-finance-mcp-server"
 ```
 
-`Ctrl+C` stopper serveren, efter den har meldt, at den er startet. Formuleringsargumenterne:
+`Ctrl+C` stopper serveren, efter den har meldt, at den er startet. Argumenterne dannes:
 
 ```powershell
 $YahooServerArgs = @(
@@ -286,8 +285,8 @@ ConvertTo-Json -InputObject $YahooServerArgs -Compress
 | --- | --- |
 | Name | `yahoo-finance-mcp-server` |
 | Timeout (ms) | `120000` |
-| Command | Værdien der skrives ud som `$Uvx` |
-| Args | JSON der skrives ud fra `$YahooServerArgs` |
+| Command | Værdien, der skrives ud som `$Uvx` |
+| Args | JSON, der skrives ud fra `$YahooServerArgs` |
 
 Endpoint, brugernavn og adgangskode forbliver tomme. Opsætningsformularen giver standardværdier for:
 
@@ -338,7 +337,7 @@ Ligesom med `yfmcp` tilføjes en standardværdi kun, når det kaldte værktøj u
 
 Begge servere bruger `yfinance`, så tjenesterne overlapper. Deres MCP-grænseflader er forskellige. `yfmcp` er bredere og omfatter ticker-søgning, fonde, screenere og mere detaljerede analytikerfunktioner. `yahoo-finance-mcp-server` er mindre og lettere for en model at navigere i.
 
-Almindelig chat bruger én finance-tjeneste, hvilket reducerer tvetydigheden mellem værktøjer. Begge forbliver aktiverede ved sammenligning af skemaer, ved kontrol af, om den ene server clearer en ticker bedre, eller ved demonstration af ligestillingede kilder.
+Almindelig chat bruger én finance-tjeneste, hvilket reducerer tvetydigheden mellem værktøjer. Begge forbliver aktiverede ved sammenligning af skemaer, ved kontrol af, om den ene server clearer en ticker bedre, eller ved demonstration af ligestillede kilder.
 
 Sammenligningsprompt:
 
@@ -349,7 +348,7 @@ Sammenligningsprompt:
 > 
 > <img src="./tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
 
-De to svar kan afvige, fordi serverne kan vælge forskellige `yfinance`-felter, formateringer, dependency-versioner eller forespørgselstidspunkter. Overensstemmelse mellem de to wrappers er ikke en uafhængig bekræftelse, fordi begge bruger Yahoo Finance.
+De to svar kan afvige, fordi serverne kan bruge forskellige `yfinance`-felter, formateringer, dependency-versioner eller forespørgselstidspunkter. Overensstemmelse mellem de to wrappers er ikke en uafhængig bekræftelse, fordi begge bruger Yahoo Finance.
 
 ---
 

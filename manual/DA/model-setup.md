@@ -1,4 +1,4 @@
-# Opsætning af modeludbyder
+# Opsætning af modeludbydere
 
 ---
 
@@ -18,10 +18,10 @@ Et udbyder-arbejdsrum dækker lokale servere, hostede API'er og brugerdefinerede
 
 | Type | Udbydere | Opdagelsesadfærd |
 | --- | --- | --- |
-| Lokal multi-model | llama.cpp | Læser den aktuelle katalog og gemmer enkelte modelkontakter |
+| Lokal multi-model | llama.cpp | Læser den aktuelle katalog og gemmer enkelte modelforbindelser |
 | Lokal single-model | vLLM | Gemmer endpointet og læser den aktuelt indlæste model live |
-| Hostede API'er | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | Læser udbyderkataloget med en API-nøgle og gemmer modelkontakter. Udvalgte udbydere kan i stedet bruge en installerede CLI |
-| Brugerdefineret | En hvilken som helst kompatibel lokalt endpoint | Læser et OpenAI-kompatibelt modelkatalog |
+| Hostede API'er | OpenRouter, OpenAI, Google Gemini, Anthropic, Mistral, DeepSeek, OpenCode, OpenCode-ZEN, Z.ai, Grok | Læser udbyderkataloget med en API-nøgle og gemmer modelforbindelser. Udvalgte udbydere kan i stedet bruge en installeret CLI |
+| Brugerdefineret | Et hvilket som helst kompatibelt lokalt endpoint | Læser et OpenAI-kompatibelt modelkatalog |
 
 **Model providers**-vælgeren filtrerer opsætningskortene. Det valgte filter gemmes omgående og genindlæses ved næste besøg. **Show all providers** rydder filteret. **Add custom provider** åbner dialogen til brugerdefinerede udbydere og lader filteret være uændret.
 
@@ -37,7 +37,7 @@ Den numrerede cirkel i hvert udbyderfilter opsummerer udbyderens tilstand. Selve
 | Online, udbyder slukket | Inaktiv midte med en tynd gul kant |
 | Online, udbyder tændt | Aktiv fremtoning med gul fyldning |
 
-Markøren viser, om udbyderen kan nås, og udbyderens overordnede kontakt. Modelkontakter er uafhængige og administreres inde i udbyderopsætningen.
+Markøren viser, om udbyderen kan nås, og udbyderens overordnede forbindelse. Modelforbindelser er uafhængige og administreres inde i udbyderopsætningen.
 
 ---
 
@@ -56,13 +56,13 @@ Følgeordenen i opsætningen på **Setup models**:
 3. **Read Models** indlæser kataloget.
 4. De katalogposter, der skal beholdes, aktiveres.
 5. **Save Configuration** gemmer opsætningen.
-6. Udbyderen tændes, efter at dens status rapporterer online.
+6. Udbyderen tændes, efter at dens status er rapporteret som online.
 
 Nye udbyderkonfigurationer starter deaktiverede. En aktiveret udbyder, der ikke kan nås, slukkes automatisk, så en utilgængelig model ikke kan forblive aktiv.
 
 <img src="./setup/setup-models-04.jpg" width="600px" alt="Arbejdsrum til modelopsætning">
 
-### Brug en installerede udbyder-CLI
+### Brug en installeret udbyder-CLI
 
 OpenAI, Anthropic, Google Gemini, OpenCode og Grok kan køre gennem deres lokalt installerede kommandolinjeklienter. CairnMark sender da ingen direkte API-anmodninger. Kommandoerne er `codex`, `claude`, `gemini`, `opencode` og `grok` henholdsvis.
 
@@ -76,11 +76,11 @@ Med **Via CLI** tændt:
 
 - API-nøgleinputtet ignoreres. CLI'en bruger sin egen godkendelse og konfiguration. En tidligere gemt CairnMark API-nøgle bevares til senere brug med det direkte API og videregives ikke til CLI-processen.
 - **Read Models** læser fra den installerede klient. Codex, Claude og Gemini bruger den model, der findes i deres lokale konfiguration, eller viser **Client-configured default**, når ingen eksplicit model findes. OpenCode og Grok kan returnere deres tilgængelige CLI-modellister.
-- De returnerede poster bruger de normale modelkontakter. **Client-configured default** står for et modelvalg, der administreres fuldstændigt af udbyderklienten.
+- De returnerede poster bruger de normale modelforbindelser. **Client-configured default** står for et modelvalg, der administreres fuldstændigt af udbyderklienten.
 - Modelvælgerne navngiver transporten, for eksempel `OpenCode.CLI::model-name` eller `OpenAI.CLI::Client-configured default`.
 - Chat, oprettelse af benchmarks, benchmark-kørsler og modelbaseret evaluering bruger CLI-transporten, når den valgte udbyder er gemt i CLI-tilstand.
 
-Direkte API-nøgletilstand genoptages med **Via CLI** slukket, en ny kataloglæsning og en lagring. De to transporte deler én overordnet tænd/sluk-tilstand for udbyderen. Den gemte transport afgør, hvilket katalog og hvilken eksekveringssti der bruges.
+Direkte API-nøgletilstand genoptages med **Via CLI** slukket, en ny kataloglæsning og en lagring. De to transporter deler én overordnet tænd/sluk-tilstand for udbyderen. Den gemte transport afgør, hvilket katalog og hvilken eksekveringssti der bruges.
 
 CLI-tilstand understøtter kun tekstanmodninger. CairnMark-bilag og CairnMark MCP-værktøjskald er ikke tilgængelige gennem CLI-adapterne.
 
@@ -155,6 +155,6 @@ Rullemenuerne i modelvælgeren på siderne til chat, oprettelse af benchmark og 
 | Problem | Årsag og løsning |
 | --- | --- |
 | En udbyder kan ikke aktiveres | Kontroller, at konfigurationen er gemt, samt adresse, port, type af API-nøgle, kontorettigheder og udbyderens tilgængelighed. Læs kataloget igen efter ændring af legitimationsoplysninger. For vLLM skal serveren have en indlæst model. |
-| En model mangler på chat- eller benchmark-sider | Udbyderen skal være online og aktiveret, og modelkontakten skal være aktiveret. Konfigurationen skal gemmes efter ændring af modelkontakter. For en live single-model-udbyder skal siden genindlæses, efter at serveren har skiftet model. |
+| En model mangler på chat- eller benchmark-sider | Udbyderen skal være online og aktiveret, og modelforbindelsen skal være aktiveret. Konfigurationen skal gemmes efter ændring af modelforbindelser. For en live single-model-udbyder skal siden genindlæses, efter at serveren har skiftet model. |
 | En forespørgsel til et hostet katalog mislykkes | Udbyderfejl opsummeres uden at afsløre hemmeligheder. Nøglen skal høre til den valgte udbyder. En Groq-nøgle fungerer f.eks. ikke som en xAI Grok-nøgle. Når nøglen accepteres, men adgang til kataloget nægtes, gælder fakturerings- og brugsrettighederne i udbyderens dashboard. |
 | En CLI-udbyder kan ikke læse modeller eller køre en forespørgsel | Kontroller, at CLI'en ligger på `PATH`, og at opsætningsdialogen viser **CLI installed**. Kør udbyderklienten direkte for at bekræfte, at den er godkendt, og gennemfører en forespørgsel med sin aktuelle konfiguration. Åbn udbyderopsætningen igen, kør **Read Models**, og gem det opdaterede CLI-katalog. **Client-configured default** ændres i konfigurationen til udbyderens CLI. **Via CLI** slukket med en gemt API-nøglekonfiguration genopretter direkte API-adgang. |

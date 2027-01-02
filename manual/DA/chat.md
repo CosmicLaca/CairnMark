@@ -58,7 +58,7 @@ Hver assistent-boble viser udbyder, model, svartid, tokenantal og anmodningskrop
 
 Udbyderknapper over vælgeren begrænser listen til én udbyder. Ikonrækken nedenfor filtrerer efter evne, hastighed og kvalitet. Et ikon bliver grønt, når dets filter er tændt, og gråt, når det er slukket.
 
-| Filter | niveauer | Logik |
+| Filter | Niveauer | Logik |
 | --- | --- | --- |
 | Evne | billede, video, lyd, værktøjer, ræsonnement, spekulativ decoding | **OG**: billede + spekulativ decoding viser kun modeller med begge |
 | Hastighed | fem niveauer (4.5) | **ELLER**: ingen valg eller alle fem valgt slår filteret fra |
@@ -133,12 +133,12 @@ En model, som llama.cpp ikke kan indlæse med den aktuelle preset, markeres som 
 | **Stream responses** | Gengiver svaret som Markdown, mens det genereres. Fra: en indlæsningsboble viser tegnfremgang. Gemmes ved afsendelse. |
 | **Cache** | Promptcaching. Til: samtalens uændrede begyndelse genbruges, så opfølgninger normalt starter hurtigere. Fra: hver anmodning behandles fra bunden, hvilket giver sammenlignelige tider. |
 | **Weights** | Prioriterer den aktuelle anmodning og nyere kontekst frem for ældre ture. Relevant for chats med flere brugeranmodninger. Fra (standard): historikken sendes uvejet. Den globale indstilling gemmes ved afsendelse. |
-| **Thr. Det.** | Tru- og skjult malware-detektion af modelsvaret. Tændt som standard. Fra returnerer ufiltrerede svar, for eksempel til sikkerhedsforskning. |
+| **Thr. Det.** | Trusler og skjult malware i modelsvaret. Tændt som standard. Fra returnerer ufiltrerede svar, for eksempel til sikkerhedsforskning. |
 | **Abort** | Stopper den aktive anmodning og fjerner den ubesvarede sidste besked. Fuldførte assistentmeddelelser bevares. |
 
 Den røde **Thr. Det.**-kontakt sidder ved siden af **Cache**, adskilt fra de andre kontroller af en lodret linje. Dets indstilling gemmes pr. model ved **Send**. En ændring af kontakten uden afsendelse gemmes ikke. Ved valg af en anden model indlæses modellens gemte indstilling, eller **On**, hvis ingen findes.
 
-Den gemte indstilling gælder for modellen i hele CairnMark: chat, oprettelse af benchmarks, benchmarkkørsler og andre arbejdsgange med modelsvaret. Sider uden kontakten viser et skjoldemærke nær modelvælgeren. Et afkrydset skjold betyder, at detektion er tændt; et overstreget skjold betyder slukket. Detektion reducerer risikoen fra mistænligt svarindhold. Den identificerer ikke ethvert ondsindet svar.
+Den gemte indstilling gælder for modellen i hele CairnMark: chat, oprettelse af benchmarks, benchmarkkørsler og andre arbejdsgange med modelsvaret. Sider uden kontakten viser et skjoldemærke nær modelvælgeren. Et afkrydset skjold betyder, at detektion er tændt; et overstreget skjold betyder slukket. Detektion reducerer risikoen fra mistænkt svarindhold. Den identificerer ikke ethvert ondsindet svar.
 
 ### 2.2 Ræsonnement
 
@@ -168,7 +168,7 @@ Skills er genbrugelige instruktionsmængder, som kan tændes for en anmodning. N
 1. Opret en mappe til skillen i mappen `Skills`.
 2. Læg en filen `SKILL.md` i den mappe.
 3. Tilføj i `SKILL.md` en kort beskrivelse og de instruktioner, modellen skal følge.
-4. Genindlæs Chat-siden. Den nye skill vises i **User Skills**.
+4. Genindlæs chatsiden. Den nye skill vises i **User Skills**.
 
 Fordele: hurtigere gentagelige arbejdsgange, mere konsistente resultater og mindre promptskrivning til opgaver, der udføres ofte.
 
@@ -206,7 +206,7 @@ Gearikonet til venstre for en faneoverskrift åbner **[tab name] tab related set
 
 <img src="./chat/per-tab-setup.jpg" width="40%" alt="Brugerbesked med ikonerne Copy, Re-use og Answer again">
 
-- **Enable tab setup:** til bruger fanen sin egen opsætning. Fra bruger fanen den globale **Chat setup** i den højre sidepanel.
+- **Enable tab setup:** tildeler fanen sin egen opsætning. Fra bruger fanen den globale **Chat setup** i sidepanelet til højre.
 - Fanens opsætning indeholder model, LoRA (til/fra og scale, fra modellens gemte LoRA-indstillinger), systemprompt, genereringsparametre og yderligere modelparametre.
 - **Prev. messages** / **Send all previous messages** tilsidesætter den globale historikindstilling for fanen. De globale historikkontroller er låst, mens en fanopsætning er tændt. Konteksttælleren bruger fanens værdi.
 - **Weights** under **Generation parameters** tilsidesætter den globale **Weights**-kontakt, mens fanopsætningen er aktiveret.
@@ -370,7 +370,7 @@ Hastighed er output-tokens pr. sekund. Mislykkede svar, svar under 30 output-tok
 | Langsom | 0,5× til under 0,77× |
 | Meget langsom | under 0,5× |
 
-Værktøjstippen viser tokens/s, forholdet til medianen og antallet af svar. niveauerne skifter, indtil flere svar er målt. Hastighedsfilteret i modellisten (1.2) bruger disse niveauer.
+Værktøjstippen viser tokens/s, forholdet til medianen og antallet af svar. Niveauerne skifter, indtil flere svar er målt. Hastighedsfilteret i modellisten (1.2) bruger disse niveauer.
 
 <img src="./chat/speedomaters.jpg" width="50%" alt="Hastighedsmålerikoner, der viser relative modelhastighedsniveauer">
 
@@ -532,7 +532,7 @@ Søgefeltet over chatfanerne søger i den aktive fane. **Word search** matcher d
 
 1. **Search** eller `Enter` kører forespørgslen. Søgning køres ikke under indtastning.
 2. **▲** og **▼** (der viser positionen, for eksempel 3/5), eller `Enter` og `Shift+Enter`, bevæger mellem matches.
-3. `Escape` ellerrydning af inputfeltet genopretter den fulde chat. Mens en søgning er aktiv, er bruger-/assistent-par uden et match skjult.
+3. `Escape` eller tømning af inputfeltet genopretter den fulde chat. Mens en søgning er aktiv, er bruger-/assistent-par uden et match skjult.
 
 Syntaks for ord-søgning: almindelige termer skal alle matche (OG), `-term` udelukker, `"phrase"` matcher præcist. Matches fremhæves. Søgning er ikke tilgængelig, når forespørgslen er tom, eller når **Body**, **#Tags** og **User** alle er slukket.
 
@@ -602,7 +602,7 @@ Assistentsvar viser et **#**-tagikon ved siden af historik-tommelfingrene. Ikone
 
 <img src="./chat/search-assistant-tags.jpg" width="90%" alt="Dialogen Response tags med tagliste og knapperne Generate tags, Regenerate embedding, Save tags og Delete tags">
 
-Tags er normaliserede nøgleord adskilt af et semikolon og et mellemrum, for eksempel `python; async-io; error-handling;`. Gemte tags tjener begge søgninger: deres embeddings driver semantisk søgning, og tagteksten søges efter nøgleord, når **#Tags** er tændt (7.1).
+Tags er normaliserede nøgleord adskilt af et semikolon og et mellemrum, for eksempel `python; async-io; error-handling;`. Gemte tags tjener begge søgninger: deres embeddings driver semantisk søgning, og tagteksten søges efter ord, når **#Tags** er tændt (7.1).
 
 ---
 

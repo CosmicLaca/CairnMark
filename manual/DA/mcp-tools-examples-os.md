@@ -8,7 +8,7 @@
 
 ---
 
-To læsevenlige Windows-diagnostik-MCP-servere er installeret og konfigureret direkte i CairnMark:
+Der er installeret og konfigureret to læsevenlige Windows-diagnostik-MCP-servere direkte i CairnMark:
 
 - **mcp-os-doctor:** Windows-eventlogs, tjenester, processer, boot-historik, GPU/DirectX-oplysninger og valgfri overvågning af hardware-sensorer
 - **windows-mcp-server:** system-, oppetid-, drev-, hukommelses-, CPU-, GPU-, netværks- og topprocesoplysninger
@@ -52,7 +52,7 @@ Eksekverbare stier og skriptstier er absolute, og **Args** er en gyldig JSON-arr
 | --- | --- |
 | `get_capabilities` | Rapporterer tilgængelige værktøjer, platform, ophøjelsesstatus og parameterhenvisninger |
 | `query_system_log` | Søger i Windows Event Log-Poster efter tid, alvorlighedsgrad, kilde og søgeord |
-| `list_log_sources` | Viser en liste over tilgængelige kilde til eventlogs |
+| `list_log_sources` | Viser en liste over tilgængelige eventlog-kilder |
 | `get_service_status` | Forespørger Windows-tjenester efter navn, mønster eller status |
 | `list_top_processes` | Viser de mest brugte processer efter CPU- eller hukommelsesforbrug |
 | `get_system_info` | Returnerer øjeblikkelige oplysninger om hardware og operativsystem |
@@ -65,7 +65,7 @@ Eksekverbare stier og skriptstier er absolute, og **Args** er en gyldig JSON-arr
 
 Valgfrie afhængigheder: `nvidia-smi` for GPU-detaljer, `dxdiag` for DirectX-detaljer og administratorrettigheder for fuld dækning af sensorer og eventlogs. Serveren er kun til Windows og kører via stdio.
 
-### Installationsprogrammet til release downloades
+### Release-download af installationsprogrammet
 
 Den officielle Windows x64-release downloades og udpakkes i MCP-mappen i appen:
 
@@ -161,7 +161,7 @@ Tilsvarende-deklaration i `services/mcp.json`:
 | `Windows-uptime` | Oppetid siden sidste opstart |
 | `Windows-drives` | Tilgængelige drevbogstaver |
 | `Windows-drive-status` | Brugt/ledig plads for ét drev |
-| `Windows-drives-status-simple` | Brugt/ledig plads for adskilte drev |
+| `Windows-drives-status-simple` | Brugt/ledig plads for adspurgte drev |
 | `Windows-memory-info` | Samlet, tilgængelig og brugt RAM |
 | `Windows-network-info` | IPv4-adresser pr. grænseflade |
 | `Windows-cpu-info` | CPU-model, logisk antal, frekvens |

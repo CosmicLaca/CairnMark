@@ -12,8 +12,8 @@ Denne vejledning konfigurerer fire MCP-tjenester direkte i CairnMark:
 
 - det medfølgende Python-vejrseksempel
 - det medfølgende Python-eksempel på aktieinformation
-- en lokalt installerede AntV Chart MCP-server
-- en lokalt installerede LibreOffice MCP-server
+- en lokalt installeret AntV Chart MCP-server
+- en lokalt installeret LibreOffice MCP-server
 
 Alle fire er **Custom**-tjenester i CairnMark. De kræver ingen llama.cpp MCP-konfiguration, og der konfigureres ingen værktøjer inde i llama.cpp.
 
@@ -37,7 +37,7 @@ Det primære Python-miljø leverer allerede den MCP Python-pakke, som `weather_s
 | Felt | Formål |
 | --- | --- |
 | Name | Unikt tjenestenavn, der vises i CairnMark |
-| Timeout (ms) | Maksimal opstartsduration, opdagelsestid og kaldvarighed |
+| Timeout (ms) | Maksimal opstartstid, opdagelsestid og kaldvarighed |
 | Command | Absolut sti til Python, Node.js eller en anden eksekverbar fil |
 | Args (JSON array) | JSON-array, der indeholder serverscriptet og argumenterne |
 
@@ -118,7 +118,7 @@ Den første output indsættes i **Command**, og JSON-arrayet indsættes i **Args
 | --- | --- |
 | Tvetydigt stednavn | Landet eller regionen tilføjes til prompten. |
 | `No location was found` | Open-Meteo geokodning returnerede intet match. |
-| Nårbarhedsfejl | Typisk et internet-, DNS-, proxy- eller firewallproblem, ikke et MCP-konfigurationsproblem. |
+| Netværksfejl | Typisk et internet-, DNS-, proxy- eller firewallproblem, ikke et MCP-konfigurationsproblem. |
 | Fejl i vejrudsigt | `days`-værdien skal være mellem 1 og 7. |
 
 ---
@@ -330,7 +330,7 @@ renewable-energy-outlook-2035-01-2026-11-23_16-37-53.docx
 
 En anden kollisionswithin samme sekund får et yderligere numerisk suffiks. Værktøjsresultatet returnerer den faktiske sti. CairnMark viser det filnavn i assistent-boblen som et dokumentkort med en download-pil.
 
-Dokumentkort genoprettes, når en aktiv chat genindlæses, en gemt conversation genoptages, eller en CairnMark chat-eksport importeres, så længe den refererede fil findes i `Generated-documents`. Chat-JSON indlejrer ikke dokumentets bytes. Flytning af en conversation til en anden installation kræver, at `Generated-documents` kopieres separat.
+Dokumentkort genoprettes, når en aktiv chat genindlæses, en gemt chat-genoptages, eller en CairnMark chat-eksport importeres, så længe den refererede fil findes i `Generated-documents`. Chat-JSON indlejrer ikke dokumentets bytes. Flytning af en chat til en anden installation kræver, at `Generated-documents` kopieres separat.
 
 ### Writer-testprompt
 
@@ -361,9 +361,9 @@ Serveren understøtter afsnitsstile og strukturerede tabeller. Dets `writer_inse
 
 | Problem | Årsag og løsning |
 | --- | --- |
-| Tjenesten afvises af **Add tool** | Kommandostien skal være absolut. **Args** skal være en gyldig JSON-array af strenge, ikke en PowerShell-array eller en almindelig kommandolinje. JSON-stier bruger skråstreg eller flugttegn for backslash. `Test-Path`-kommandoerne kontrollerer den eksekverbare fil og serverens indgangspunkt. En langsom LibreOffice-opstart kræver en længere timeout. |
+| Tjenesten afvises af **Add tool** | Kommandostien skal være absolut. **Args** skal være en gyldig JSON-array af strenge, ikke en PowerShell-array eller en almindelig kommandolinje. JSON-stier bruger skråstreg eller et flugttegn for backslash. `Test-Path`-kommandoerne kontrollerer den eksekverbare fil og serverens indgangspunkt. En langsom LibreOffice-opstart kræver en længere timeout. |
 | Tjenesten er online, men modellen bruger den ikke | Globalt værktøjsbrug, kontakten for Custom-overordnetjenesten og kontakten for det enkelte underværktøj skal alle være aktiveret. **Refresh** anvendes efter installation af en anden pakkeversion eller ændring af eksponerede værktøjer. Testprompten nævner værktøjet eksplicit. |
-| Rå værktøjskaldstekst vises i assistentens svar | Modellen har brug for pålidelig støtte til værktøjskald. CairnMark gendanner understøttede llama.cpp skabeloner for rå kald, inklusive fljretext til Writer. Eksekveringen standser stadig ved den konfigurerede grænse for runder, kald i alt eller fejlkald. |
+| Rå værktøjskaldstekst vises i assistentens svar | Modellen har brug for pålidelig støtte til værktøjskald. CairnMark gendanner understøttede llama.cpp skabeloner for rå kald, inklusive flertekst til Writer. Eksekveringen standser stadig ved den konfigurerede grænse for runder, kald i alt eller fejlkald. |
 | En gemt eller importeret chat har ingen download | Dokumentkort genopbygges fra verificerede LibreOffice-gemningsresultater. Den refererede fil skal findes i `Generated-documents`. Samtaleposten er ikke en sikkerhedskopi af dokumentet. |
 
 Med hensyn til den globale kontakt, eksekveringspolitik, tjenestetilstande og refresh-adfærd henvises der til **[MCP tool handling](./mcp-tools.md)**. SearXNG har sin egen **[local SearXNG setup guide](./tool-setup.md)**.

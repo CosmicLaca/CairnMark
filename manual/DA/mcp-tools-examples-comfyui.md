@@ -8,9 +8,9 @@
 
 ---
 
-CairnMark opretter forbindelse til en eksisterende ComfyUI-installation gennem tjenesten `comfyui-mcp`. Installationen af ComfyUI, modeller, custom nodes og MCP-pakken hører ikke under denne vejledning og fuldføres, inden CairnMark konfigureres.
+CairnMark opretter forbindelse til en eksisterende ComfyUI-installation via tjenesten `comfyui-mcp`. Installationen af ComfyUI, modeller, custom nodes og MCP-pakken hører ikke under denne vejledning og fuldføres, inden CairnMark konfigureres.
 
-ComfyUI tilgængeliggør sin lokale API, normalt på `http://127.0.0.1:8188`. CairnMark bruger dette endpoint til sundhedstjek, sporning af genereringer og hentning af billeder.
+ComfyUI stiller sin lokale API til rådighed, normalt på `http://127.0.0.1:8188`. CairnMark bruger dette endpoint til sundhedstjek, sporning af genereringer og hentning af billeder.
 
 > **Lokal adgang:** Et lokalt ComfyUI-endpoint forbliver bundet til localhost, medmindre godkendelse og sikker fjernadgang konfigureres bevidst. Et fjernendpoint modtager prompts, workflows, uploadede input og genererede medier.
 
@@ -52,7 +52,7 @@ I quick-menuen for automatisk værktøjsområde forbliver en offline tjeneste me
 
 ## Valg af ComfyUI-underværktøjer
 
-`comfyui-mcp` tilgængeliggør mange værktøjer. Det anbefales ikke at aktivere dem alle til almindelig billedgenerering, fordi hvert aktiveret skema forbruger modelkontekst og tilføjer mulige handlinger, som modellen kan vælge mellem.
+`comfyui-mcp` stiller mange værktøjer til rådighed. Det anbefales ikke at aktivere dem alle til almindelig billedgenerering, fordi hvert aktiveret skema forbruger modelkontekst og tilføjer mulige handlinger, som modellen kan vælge mellem.
 
 Anbefalede små profiler:
 
@@ -105,7 +105,7 @@ SDXL-test, hvor pladsholderen er erstattet af et præcist installeret filnavn:
 > 
 > <img src="./tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
 
-Et eksplicit seed gør en generering reproducerbar. Samme graf, prompt, checkpoint og seed lader ComfyUI genbruge sine cachede noder. En executionstid i terminalen på omkring `0.01 sekunder` er derfor et velfuldt cachede resultat og ikke en fejl. Et ændret seed giver en ny kørsel.
+Et eksplicit seed gør en generering reproducerbar. Samme graf, prompt, checkpoint og seed lader ComfyUI genbruge sine cachede noder. En executionstid i terminalen på omkring `0,01 sekunder` er derfor et velfuldt cachede resultat og ikke en fejl. Et ændret seed giver en ny kørsel.
 
 ## Opstilling af modeller uden at overbelaste svaret
 
@@ -136,7 +136,7 @@ Kandidater i grupper:
 > 
 > <img src="./tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
 
-`list_local_models` returnerer primært filnavne og modelkategorier. En arkitektur, der udledes fra et filnavn, er kun en sandsynlig klassificering. Til en lille kandidatmængde aktiveres `model_metadata` midlertidigt, og assistenten verificerer højst fem præcise filnavne.
+`list_local_models` returnerer primært filnavne og modelkategorier. En arkitektur, der udledes fra et filnavn, er kun en sandsynlig klassificering. Til en lille kandidatmængde aktiveres `model_metadata` midlertidigt, og assistenten verificerer op til fem præcise filnavne.
 
 ## Standardindstillinger og genbrugelige workflows
 
@@ -180,7 +180,7 @@ Efter at `generate_image` har returneret sit prompt-ID fuldfører CairnMark de r
 3. Den henter de originale billedbytes fra ComfyUI.
 4. Den gemmer dem uden at ændre størrelse eller omkode som en forhåndsvisningskopi i mappen `instance/preview`.
 
-Assistentboblen viser forhåndsvisningen med kontrollerne larger-preview, reverse-image-search og download. Det originale ComfyUI-output forbliver i sit eget output-mappe. Chatten refererer til forhåndsvisningskopien, så gemte og importerede samtaler bevarer deres lokale medietilknytning.
+Assistentboblen viser forhåndsvisningen med kontrollerne larger-preview, reverse-image-search og download. Det originale ComfyUI-output forbliver i sin egen output-mappe. Chatten refererer til forhåndsvisningskopien, så gemte og importerede samtaler bevarer deres lokale medietilknytning.
 
 ## Fejlfinding
 

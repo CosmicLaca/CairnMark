@@ -8,7 +8,7 @@
 
 ---
 
-[ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp) er installeret og konfigureret som en **brugerdefineret** CairnMark MCP-tjeneste. Tjenesten gør lokale FFmpeg-handlinger tilgængelige som MCP-værktøjer. En kapabel chatmodel kan derefter søge, undersøger, klippe, konkatenere, skalere, lægge ovenpå, afspille og extrahere frames fra lokale mediefiler.
+[ffmpeg-mcp](https://github.com/video-creator/ffmpeg-mcp) er installeret og konfigureret som en **brugerdefineret** CairnMark MCP-tjeneste. Tjenesten gør lokale FFmpeg-handlinger tilgængelige som MCP-værktøjer. En kapabel chatmodel kan derefter søge, inspicere, klippe, konkatenere, skalere, lægge ovenpå, afspille og extrahere frames fra lokale mediefiler.
 
 Tjenesten tilføjes kun til CairnMark, ikke til OpenCode eller llama.cpp. Den installerede pakke, det lokale virtuelle miljø og den private `services/mcp.json`-erklæring er lokale data. En frisk kloning af repositoryet kræver, at de genoprettes.
 
@@ -142,7 +142,7 @@ Det opstrøms ffmpeg-mcp gør i øjeblikket følgende værktøjer tilgængelige:
 | `get_video_info` | Returnerer videometadata som varighed, fps, codec, bredde og højde |
 | `clip_video` | Klipper en video efter start-/sluttidspunkt eller varighed |
 | `concat_videos` | Konkaterer videoer. Bruger hurtig tilstand, når formaterne er kompatible |
-| `play_video` | Afspiller video/video via `ffplay` |
+| `play_video` | Afspiller video via `ffplay` |
 | `overlay_video` | Lægger en video ovenpå en anden med position/forskydning |
 | `scale_video` | Skalerer en video. `-2` bevarer sideforholdet |
 | `extract_frames_from_video` | Extraherer frames som PNG/JPG/WEBP med et valgt interval |
@@ -157,7 +157,7 @@ Testerne udføres, efter at tjenesten kan nås, og de nødvendige underværktøj
 
 ### A. Find og undersøg en video
 
-> Find en video med navnet `sample.mp4` under `D:\Media` ( eller den mappe, jeg har valgt),
+> Find en video med navnet `sample.mp4` under `D:\Media` (eller den mappe, jeg har valgt),
 > undersøg den derefter, og opgiv varighed, opløsning, fps og codec. Angiv de
 > præcise MCP-værktøjer, du kaldte.
 > 
@@ -171,7 +171,7 @@ Testerne udføres, efter at tjenesten kan nås, og de nødvendige underværktøj
 > opgiv stien til filen. Angiv hvilket værktøj, du har brugt, og de parametre,
 > du har sendt.
 
-**Forventet resultat:** et `clip_video`-kald med start/slut eller varighed. Outputstien oplyses præcist.
+**Forventet resultat:** et `clip_video`-kald med start-/sluttidspunkt eller varighed. Outputstien oplyses præcist.
 
 ### C. Extraher frames
 

@@ -30,7 +30,7 @@ Et privat, lokalt chat-arbejdsområde til lokale og hostede AI-modeller med unde
 
 Udviklet af **Primere Development** · [GitHub-repository](https://github.com/CosmicLaca/CairnMark) · [MIT-licens](LICENSE)
 
-CairnMark tilbyder ét browsergrænseflade til lokale og hostede modeludbydere. Anmodningskroppe, chat-kontekst, indstillinger og chathistorik gemmes på den lokale computer og kan undersøges der. Anmodninger til hostede modeller følger udbyderens vilkår og privatlivspolitik.
+CairnMark tilbyder én browsergrænseflade til lokale og hostede modeludbydere. Anmodningskroppe, chat-kontekst, indstillinger og chathistorik gemmes på den lokale computer og kan undersøges der. Anmodninger til hostede modeller følger udbyderens vilkår og privatlivspolitik.
 
 ---
 
@@ -58,7 +58,7 @@ Chat-arbejdsområdet virker med alle aktive modeller. Det tilbyder gemte systemp
 
 - **Faner:** parallele samtaler med individuelle genereringsindstillinger pr. fane. **Svarfaner** indeholder gentagne svar på ét prompt fra andre modeller eller indstillinger.
 - **Kontekst:** manuelt historikgrænse eller fuld historik, manuel og automatisk komprimering (kan fortrydes), kontekstmåling og 👍/👎-historikkontrol pr. besvarelse. Valgfrie **Weights** prioriterer den aktuelle anmodning og nyere kontekst frem for ældre ture.
-- **Besvarelser:** kode med syntaksfremhævning og gemmeknapper, HTML- og SVG-forhåndsvisning, dokumenter som downloadkort, inline-visning af billeder, lyd og video samt skærmbilleder af webstedlinks. Besvarelser eksporteres som `.txt`, `.md`, `.rtf` og `.pdf`.
+- **Besvarelser:** kode med syntaksfremhævning og gemmeknapper, HTML- og SVG-forhåndsvisning, dokumenter som downloadkort, inline-visning af billeder, lyd og video samt skærmbilleder af webstedslinks. Besvarelser eksporteres som `.txt`, `.md`, `.rtf` og `.pdf`.
 - **Modelliste:** funktionsflag (medier, værktøjer, ræsonnement) og relative hastighedsvurderinger, begge kan bruges som filtre.
 - **Vedhæftninger:** billeder, dokumenter, lyd og video med FPS-kontrol og separat lydanalyse for video. Dokumenter behandles lokalt eller af en ekstern MinerU-instans. En accordion for chat-vedhæftninger viser filerne i en fane.
 - **Loop Document Processor**: Gentagelsesbehandling af dokumenter pr. mappe. Vælg individuelle filnavne fra den valgte sti.
@@ -68,7 +68,7 @@ Chat-arbejdsområdet virker med alle aktive modeller. Det tilbyder gemte systemp
 - **Sikkerhedsvagt for besvarelser:** registrerer mistænkelige kommando- og tag-mønstre i modelbesvarelser og blokerer markerede besvarelser. Registrerede MCP-værktøjer i appen og opdateringsforløbet forbliver tilladt. Den røde kontakt **Thr. Det.** på-siden Home er tændt som standard. Den gemmes pr. model, når en anmodning sendes, og gælder for alle besvarelsesforløb for den model, herunder chat og benchmarks. Sider uden kontakten viser dens tilstand som et skjoldemblem. Detaljer: [chat-manual](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
 - **Clean branch** opretter en ren ny chat-krop i en ny fane med kun faktiske `Response [n]`-faner, indtil den klikkede anmodning, og uden ekskluderede anmodnings-besvarelse-par i historikken
 - **Grundlæggende vedligeholdelse på data niveau** af modelegenskaber, benchmarks og chats.
-- **Support for færdigheder** på app-niveau og brugerdefinerede brugdefinerede færdigheder i **Agent Skills-format** samt understøttelse af indexeret vidensbase
+- **Support for færdigheder** på app-niveau og brugerdefinerede færdigheder i **Agent Skills-format** samt understøttelse af indexeret vidensbase
 
 **[Chat, vedhæftninger, kontekst og gemte samtaler →](manual/chat.md)**
 

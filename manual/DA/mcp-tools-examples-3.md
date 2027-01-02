@@ -8,7 +8,7 @@
 
 ---
 
-Den officielle [Time MCP Server](https://github.com/modelcontextprotocol/servers/tree/main/src/time) er installeret og konfigureret direkte i CairnMark. Den returnerer den aktuelle tid i et IANA-tidszone og omregner et tidspunkt mellem to IANA-tidszoner. Den kræver ingen API-nøgle eller ekstern konto. Dens to værktøjer tilføjer en lille prompt-omkostning.
+Den officielle [Time MCP Server](https://github.com/modelcontextprotocol/servers/tree/main/src/time) er installeret og konfigureret direkte i CairnMark. Den returnerer den aktuelle tid i en IANA-tidszone og omregner et tidspunkt mellem to IANA-tidszoner. Den kræver ingen API-nøgle eller ekstern konto. Dens to værktøjer tilføjer en lille prompt-omkostning.
 
 Det er en **Custom**-tjeneste i CairnMark, og den bliver ikke tilføjet til OpenCode eller llama.cpp. uv-cachen og den private `services/mcp.json` er lokale data. En frisk kloning af repositoryet kræver, at de oprettes på ny.
 
@@ -171,6 +171,6 @@ Cachen opdateres ved at køre den online kommando med `--refresh` på ny, efterf
 & $Uvx --refresh --isolated --cache-dir $TimeCache "mcp-server-time" --local-timezone=Europe/Budapest
 ```
 
-Efter en opdatering genindlæser **Refresh** i MCP-indstillingerne værktøjslisten. Nytttilføjede eller omdøbte værktøjer gennemgås, før de aktiveres.
+Efter en opdatering genindlæser **Refresh** i MCP-indstillingerne værktøjslisten. Nytilføjede eller omdøbte værktøjer gennemgås, før de aktiveres.
 
 For globale switches, kørselsgrænser, tjenestestatus, refresh-adfærd og generel fejlfinding henvises der til **[MCP tool handling](./mcp-tools.md)**. Eksemplerne med Wikipedia og Yahoo Finance findes i **[Custom MCP tool examples 2](./mcp-tools-examples-2.md)**.

@@ -16,7 +16,7 @@ Der er fire MinerU MCP-muligheder til rådighed for CairnMark:
 3. `mineru-open-mcp`: MinerUs officielle cloud-MCP-tjeneste
 4. `mineru-fastmcp-wrapper`: en lille lokal wrapper til et kompatibelt synkront MinerU-endpoint
 
-Kommandoenes nedenfor er udelukkende anvisninger. CairnMark installerer ingen af disse pakker automatisk, og repositoryet indeholder ingen downloadede MCP-pakker, erklæringer om private tjenester, tokens eller genererede dokumenter.
+Kommandoerne nedenfor er udelukkende anvisninger. CairnMark installerer ingen af disse pakker automatisk, og repositoryet indeholder ingen downloadede MCP-pakker, erklæringer om private tjenester, tokens eller genererede dokumenter.
 
 Pakkebeskrivelserne findes på PyPI for [`mineru-selfhosted-mcp`](https://pypi.org/project/mineru-selfhosted-mcp/), [`mineru-mcp`](https://pypi.org/project/mineru-mcp/) og [`mineru-open-mcp`](https://pypi.org/project/mineru-open-mcp/). Det aktuelle self-hosted-API er dokumenteret i [det officielle MinerU-repository](https://github.com/opendatalab/MinerU).
 
@@ -29,7 +29,7 @@ MCP-mulighederne gør MinerU kaldbart af chatassistenten, så der ikke er behov 
 
 | Mulighed | Behandlingssted | Vigtigste fordel | Kompatibelt API | Bedst anvendelse | Vigtigste begrænsning |
 | --- | --- | --- | --- | --- | --- |
-| `mineru-selfhosted-mcp` | Lokal eller ekstern self-hosted-server | Det mest fuldstændige værktøjssæt (health, parsing, trinvis uploads, biblioteker, vedligehold) og den bedste automatisering | Nuværende opgavebaserede MinerU-APIer som `/v1/tasks` | Gentagne workflows med private dokumenter styret fra chatten | Flere værktøjer og mere konfiguration, end en simpel upload kræver |
+| `mineru-selfhosted-mcp` | Lokal eller ekstern self-hosted-server | Det mest fuldstændige værktøjssæt (health, parsing, trinvis upload, biblioteker, vedligehold) og den bedste automatisering | Nuværende opgavebaserede MinerU-APIer som `/v1/tasks` | Gentagne workflows med private dokumenter styret fra chatten | Flere værktøjer og mere konfiguration, end en simpel upload kræver |
 | `mineru-mcp` | Lokalt API i lokal tilstand, cloud i ekstern tilstand | To-værktøjs-grænseflade med OCR-sprogopdagelse | Legacy-lokale APIer, der stiller `/file_parse` til rådighed | Test af en ældre kompatibel MinerU-deployment | Version 1.0.0 kræver workarounds vedrørende afhængigheder og stdio, og parser ikke via MinerU 4.1.7 |
 | `mineru-open-mcp` | MinerU cloud | Officiel tjeneste uden lokal MinerU-server, der skal vedligeholdes | MinerU cloud API | Hurtige tests med offentlige eller fortrolighedsfri filer | Dokumenter forlader maskinen. Flash-tilstand har grænser for filer og output |
 | `mineru-fastmcp-wrapper` | Den konfigurerede MinerU-server | Lille, reviderbar kode med ét fokuseret værktøj | Synkron `/file_parse` eller `/v1/file_parse` | Et brugerdefineret eller legacy-API med et kendt svarformat | Kræver tilpasning til opgavebaserede APIer og andre svarformater |
@@ -72,7 +72,7 @@ $Uvx
 $Python
 ```
 
-**Home → MCP settings → Add new custom MCP service** tilføjer hver tjeneste. Tjenaveneden angives præcis, som den fremgår af denne vejledning, fordi navnet vælger den tilsvarende opsætningspanel. Når en ny tjeneste er gemt, indlæser **Refresh** dens værktøjer, de krævede underværktøjer aktiveres, og MCP-indstillingerne gemmes.
+**Home → MCP settings → Add new custom MCP service** tilføjer hver tjeneste. Tjenavenavnet angives præcis, som det fremgår af denne vejledning, fordi navnet vælger det tilsvarende opsætningspanel. Når en ny tjeneste er gemt, indlæser **Refresh** dens værktøjer, de krævede underværktøjer aktiveres, og MCP-indstillingerne gemmes.
 
 ---
 
@@ -174,7 +174,7 @@ Oprydningstest:
 Pakken stiller `parse_documents` og `get_ocr_languages` til rådighed. Dens lokale tilstand aktiveres via opsætningsfeltet **Use local MinerU API**. PyPI indeholder pakker med lignende navne og forks. Den installerede pakke verificeres som præcis [`mineru-mcp`](https://pypi.org/project/mineru-mcp/), og dens vedligeholder og ruter gennemgås, før private filer behandles.
 
 <a id="install-into-an-isolated-application-local-environment"></a>
-### Installér i en isoleret, applikationslokal miljø
+### Installér i et isoleret, applikationslokalt miljø
 
 ```powershell
 $CommunityRoot = Join-Path $ProjectRoot "mcp_tools\mineru-mcp"
@@ -291,7 +291,7 @@ Test med ekstern URL:
 <a id="5-minimal-fastmcp-wrapper-mineru-fastmcp-wrapper"></a>
 ## 5. Minimal FastMCP-wrapper: `mineru-fastmcp-wrapper`
 
-Wrapperen anvendes, når et self-hosted API stiller en synkron multipart-route til rådighed, der er kompatibel med `/file_parse` eller `/v1/file_parse`. Det generelle `/v1/tasks` API i MinerU 4.x bruger trinene oprettelse, upload, polling og download. `mineru-selfhosted-mcp` leverer dette API, og den letvægts wrapper forbliver udvidelsesfri.
+Wrapperen anvendes, når et self-hosted API stiller en synkron multipart-route til rådighed, der er kompatibel med `/file_parse` eller `/v1/file_parse`. Det generelle `/v1/tasks` API i MinerU 4.x bruger trinene oprettelse, upload, polling og download. `mineru-selfhosted-mcp` leverer dette API, og den letvægts wrapper forbliver uden udvidelser.
 
 Der oprettes et isoleret miljø:
 
@@ -410,7 +410,7 @@ Wrapper-test:
 <a id="6-updating-secrets-and-troubleshooting"></a>
 ## 6. Opdatering, hemmeligheder og fejlfinding
 
-Opsætningsværdier videregives kun til den MCP-proces, der startes. Felter af type password gemmes krypteret og viseskenken i Args eller i formularen efter lagring.
+Opsætningsværdier videregives kun til den MCP-proces, der startes. Felter af typen password gemmes krypteret og viseskenken i Args eller i formularen efter lagring.
 
 CairnMarks timeout måles i millisekunder. `1800000` svarer til den almindelige parsingstimeout på 1800 sekunder for pakkerne.
 

@@ -9,11 +9,11 @@
 
 ---
 
-CairnMark opretter forbindelse til en allerede kørende lokal LanguageTool-server gennem wrapperen [`languagetool-mcp-server`](https://github.com/BaconDroid/languagetool-mcp-server), som ikke er officiel. Wrapperen bruger MCP over stdio og videresender kontroller til den lokale LanguageTool HTTP-API.
+CairnMark opretter forbindelse til en allerede kørende lokal LanguageTool-server gennem wrapperen [`languagetool-mcp-server`](https://github.com/BaconDroid/languagetool-mcp-server), som ikke er officiel. Wrapperen bruger MCP over stdio og videresender kontrolanmodninger til den lokale LanguageTool HTTP-API.
 
 LanguageTool antages at være tilgængelig på `http://127.0.0.1:8081`. Dens egen installation og konfiguration hører ikke under denne vejledning.
 
-> **Krav om lokal behandling:** Base-URL'en for LanguageTool API'en i opsætningsformularen sættes eksplicit til `http://127.0.0.1:8081/v2`. Wrapperens standardendepunkt er en ekstern LanguageTool-server. Med den lokale URL bliver den kontrollerede tekst på maskinen, og der kræves ingen API-nøgle.
+> **Krav om lokal betjening:** Base-URL'en for LanguageTool API'en i opsætningsformularen sættes eksplicit til `http://127.0.0.1:8081/v2`. Wrapperens standardendepunkt er en ekstern LanguageTool-server. Med den lokale URL forbliver den kontrollerede tekst på maskinen, og der kræves ingen API-nøgle.
 
 LanguageTool kontrollerer stavning, grammatik, tegnsætning og stil. Den oversætter ikke tekst.
 
@@ -105,7 +105,7 @@ Kun som eksempel:
 
 Endepunkt, brugernavn og adgangskode forbliver tomme. Tjenesten kommunikerer med CairnMark gennem stdio.
 
-**Add tool** tilføjer tjenesten. Tool-opdagelse indsender ikke tekst til LanguageTool.
+**Add tool** tilføjer tjenesten. Tool-indlæsning indsender ikke tekst til LanguageTool.
 
 ---
 
@@ -116,8 +116,8 @@ Når Custom-tjenesten er dukket op, tager dens opsætningsformular disse værdie
 
 | Opsætningsfelt | Lokal værdi | Formål |
 | --- | --- | --- |
-| LanguageTool API base URL | `http://127.0.0.1:8081/v2` | Ruterer kontroller til det lokale LanguageTool API |
-| Maximum text length | `40000` | Begrænser størrelsen af en kontrolforespørgsel |
+| LanguageTool API base URL | `http://127.0.0.1:8081/v2` | Ruterer kontrolanmodninger til det lokale LanguageTool API |
+| Maximum text length | `40000` | Begrænser størrelsen af en kontrolanmodning |
 
 **Save** i opsætningsformularen gemmer værdierne for denne MCP-tjeneste. CairnMark videresender dem til wrapperen, når den starter processen. Der kræves ingen Windows-bruger- eller systemmiljøvariable.
 
@@ -145,7 +145,7 @@ Wrapperen stiller i øjeblikket disse tools til rådighed:
 <a id="5-test-from-chat"></a>
 ## 5. Test fra chat
 
-Opdagelsen verificeres først, uden at der sendes et dokument:
+Indlæsningen verificeres først, uden at der sendes et dokument:
 
 > Call `lt_list_languages`. Confirm whether `en-US`, `de-DE`, and `hu-HU` are
 > available from my local LanguageTool server.

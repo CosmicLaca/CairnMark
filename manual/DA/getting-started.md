@@ -82,14 +82,14 @@ CairnMark lytter kun på `127.0.0.1`. Det er en lokal applikation til enkeltbrug
 | `instance/cairnmark.db` | Udbyderkonfiguration, benchmark-metadata, kategorier og chat-opsætning |
 | `instance/chathistory.db` | Aktiv historik, gemte chats og gemte systemprompts |
 | `instance/parameters.db` | Cache'de lokale parametre for generering |
-| `instance/tools.db` | MCP-kontakter, indstillinger, krypterede adgangskoder og cache'de definitioner |
+| `instance/tools.db` | MCP-forbindelser, indstillinger, krypterede adgangskoder og cache'de definitioner |
 | `.secret/` | Krypteringsnøgle til udbyder- og MCP-legitimationsoplysninger |
 | `Benchmark-prompts/` | Benchmark-JSON-filer og eventuelle logfiler |
 | `System-prompts/` | Redigerbare prompts til generering, kørsel, evaluering og komprimering |
 | `Exported-chat/` | Eksporterede samtaler, klar til import |
 | `services/mcp.json` | Private erklæringer for Custom MCP |
 
-En fuld sikkerhedskopi kopierer `instance/`, `.secret/`, `Benchmark-prompts/`, `System-prompts/`, `Exported-chat/` og `services/mcp.json` samlet, med CairnMark stoppet. Disse elementer kan indeholde legitimationsoplysninger, private prompts, vedhæftede filer og modelsvar, og er ikke egnede til offentliggørelse.
+En fuld sikkerhedskopi med CairnMark stoppet kopierer `instance/`, `.secret/`, `Benchmark-prompts/`, `System-prompts/`, `Exported-chat/` og `services/mcp.json` samlet. Disse elementer kan indeholde legitimationsoplysninger, private prompts, vedhæftede filer og modelsvar, og er ikke egnede til offentliggørelse.
 
 ---
 
