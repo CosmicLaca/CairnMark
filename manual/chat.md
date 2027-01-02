@@ -39,6 +39,8 @@ The Home page is the chat workspace. It contains the model selector, system prom
 | Grammar check of text/Markdown attachments | [5.2](#52-grammar-check-languagetool) |
 | Limiting the tools offered to a model | [6](#6-mcp-tools) |
 | Reusable task instructions (skills) | [2.4](#24-skills) |
+| Response shape, tone, or language | [2.5](#25-style-and-language) |
+| Table export or chart view | [4.2](#42-table-export-and-chart-view) |
 
 ---
 
@@ -170,6 +172,17 @@ Skills are reusable instruction sets you can turn on for a request. When a skill
 
 Benefits: faster repeatable workflows, more consistent results, and less prompt writing for tasks you do often.
 
+### 2.5 Style and language
+
+The **Style and language** block in Chat setup adds optional response instructions to the next request.
+
+- **Shape** sets the response format (for example table, checklist, JSON, report).
+- **Tone** sets the writing style (for example business, concise, academic).
+- **Language** sets the response language.
+- Leave a selector on **None** to skip it. Multiple selected values can be used together.
+
+Benefit: consistent output format, tone, and language without repeating the same instruction in every message.
+
 ---
 
 ## 3. Conversations
@@ -292,9 +305,12 @@ A rendered HTML or SVG preview keeps its full height. The accordion arrow is dis
 
 <img src="./chat/chat-code01.jpg" width="90%" alt="HTML reply shown as highlighted source code in the chat bubble">
 
-### 4.2 Table export
+### 4.2 Table export and chart view
 
-Rendered Markdown tables have an export footer. Each icon exports only that table:
+Rendered Markdown tables have a footer with a chart icon and export icons. Each action applies only to that table.
+
+- **Chart icon** opens a table view modal. Available views: Column, Horizontal, Line, Scatter, Bubble, Doughnut, Radar, Table, and Fancy table.
+- **SVG / JPG / PDF / DOC / XLS / MD** in the modal exports the current chart or table data.
 
 | Icon | Output |
 | --- | --- |
@@ -302,8 +318,11 @@ Rendered Markdown tables have an export footer. Each icon exports only that tabl
 | **DOC** | Word-compatible RTF (`.rtf`) |
 | **XLS** | Excel SpreadsheetML (`.xls`) |
 | **MD** | Markdown table (`.md`) |
+| **JSON** | JSON data (`.json`) |
 
-Each icon opens the standard save dialog, or a browser download when the dialog is unavailable. PDF export requires the `fpdf2` Python package.
+Export icons open the standard save dialog, or a browser download when the dialog is unavailable. PDF export requires the `fpdf2` Python package.
+
+Benefit: table results can be reused as files or quickly inspected as charts without leaving the chat.
 
 ### 4.3 Response export
 
