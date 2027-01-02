@@ -2,9 +2,9 @@
 
 ---
 
-| <a href="README.md"><img src="static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="34"></a> | <a href="manual/DE/README.md"><img src="static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="manual/FR/README.md"><img src="static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="manual/IT/README.md"><img src="static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="manual/ES/README.md"><img src="static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="manual/PT/README.md"><img src="static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="manual/NL/README.md"><img src="static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <a href="manual/FI/README.md"><img src="static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"></a> | <img src="static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="30"> | <img src="static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="manual/HU/README.md"><img src="static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
-|:---:|:-----------------------------------------------------------------------------------------------------------------:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>ENG</sub> |                                                  <sub>DEU</sub>                                                   | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <ins>**DAN**</ins> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
+| <a href="../../README.md"><img src="../../static/icons/flags/gbr.svg" alt="English (US)" title="English (US)" height="30"></a> | <a href="../DE/README.md"><img src="../../static/icons/flags/deu.svg" alt="Deutsch" title="Deutsch" height="30"></a> | <a href="../FR/README.md"><img src="../../static/icons/flags/fra.svg" alt="Français" title="Français" height="30"></a> | <a href="../IT/README.md"><img src="../../static/icons/flags/ita.svg" alt="Italiano" title="Italiano" height="30"></a> | <a href="../ES/README.md"><img src="../../static/icons/flags/esp.svg" alt="Español" title="Español" height="30"></a> | <a href="../PT/README.md"><img src="../../static/icons/flags/prt.svg" alt="Português" title="Português" height="30"></a> | <a href="../NL/README.md"><img src="../../static/icons/flags/nld.svg" alt="Nederlands" title="Nederlands" height="30"></a> | <a href="../FI/README.md"><img src="../../static/icons/flags/fin.svg" alt="Suomi" title="Suomi" height="30"></a> | <a href="README.md"><img src="../../static/icons/flags/dnk.svg" alt="Dansk" title="Dansk" height="34"></a> | <img src="../../static/icons/flags/nor.svg" alt="Norsk" title="Norsk" height="30"> | <img src="../../static/icons/flags/swe.svg" alt="Svenska" title="Svenska" height="30"> | <img src="../../static/icons/flags/ltu.svg" alt="Lietuvių" title="Lietuvių" height="30"> | <img src="../../static/icons/flags/grc.svg" alt="Ελληνικά" title="Ελληνικά" height="30"> | <a href="../HU/README.md"><img src="../../static/icons/flags/hun.svg" alt="Magyar" title="Magyar" height="30"></a> |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| <sub>ENG</sub> | <sub>DEU</sub> | <sub>FRA</sub> | <sub>ITA</sub> | <sub>SPA</sub> | <sub>POR</sub> | <sub>NLD</sub> | <sub>FIN</sub> | <ins>**DAN**</ins> | <sub>NOR</sub> | <sub>SWE</sub> | <sub>LIT</sub> | <sub>ELL</sub> | <sub>HUN</sub> |
 
 ---
 
@@ -13,7 +13,7 @@
 [![Status: Beta relase](https://img.shields.io/badge/status-Beta%20relase-orange)](#version-and-updates)
 [![Platform: Windows | Linux | macOS](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#quick-start)
 [![Local first](https://img.shields.io/badge/data-local%20only-informational)](#main-features)
-[![MCP tools](https://img.shields.io/badge/MCP-supported-8A2BE2)](manual/mcp-tools.md)
+[![MCP tools](https://img.shields.io/badge/MCP-supported-8A2BE2)](./mcp-tools.md)
 [![Last commit](https://img.shields.io/github/last-commit/CosmicLaca/CairnMark)](https://github.com/CosmicLaca/CairnMark/commits/main)
 [![GitHub stars](https://img.shields.io/github/stars/CosmicLaca/CairnMark?style=flat)](https://github.com/CosmicLaca/CairnMark/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/CosmicLaca/CairnMark?style=flat)](https://github.com/CosmicLaca/CairnMark/forks)
@@ -34,7 +34,7 @@ CairnMark tilbyder én browsergrænseflade til lokale og hostede modeludbydere. 
 
 ---
 
-<img src="./manual/homepage.jpg" width="98%" alt="Dashboard">
+<img src="../homepage.jpg" width="98%" alt="Dashboard">
 
 ---
 
@@ -42,17 +42,17 @@ CairnMark tilbyder én browsergrænseflade til lokale og hostede modeludbydere. 
 
 ### Modelopsætning
 
-<img src="manual/setup/setup-models.jpg" width="50%" alt="Arbejdsområde til modelopsætning">
+<img src="../setup/setup-models.jpg" width="50%" alt="Arbejdsområde til modelopsætning">
 
 Understøttede udbydere: llama.cpp, vLLM, større hostede API'er og brugerdefinerede OpenAI-kompatible endpoints. Siden finder modelkataloger, tænder og slukker modeller individuelt og kontrollerer den aktuelle nåbarhed. Nøgler til hostede API'er gemmes krypteret.
 
-**[Opsætning og fejlfinding af modeludbydere →](manual/model-setup.md)**
+**[Opsætning og fejlfinding af modeludbydere →](./model-setup.md)**
 
 ---
 
 ### Chat-arbejdsområde
 
-<img src="./manual/chat/chat-main.jpg" width="50%" alt="Chat-arbejdsområde">
+<img src="../chat/chat-main.jpg" width="50%" alt="Chat-arbejdsområde">
 
 Chat-arbejdsområdet virker med alle aktive modeller. Det tilbyder gemte systemprompts, genereringskontroller, Markdown-svar i streaming, vedhæftninger og kontekstmåling. Samtaler kan gemmes, importeres og eksporteres. En mislykket anmodning forbliver synlig som en diagnostisk besvarelse med den fulde anmodningskrop.
 
@@ -65,12 +65,12 @@ Chat-arbejdsområdet virker med alle aktive modeller. Det tilbyder gemte systemp
 - **Søgning:** automatiske eller manuelle svar-`#tags`, søgning efter nøgleord og valgfri semantisk søgning med en lokal eller ekstern embedding-model.
 - **LoRA:** LoRA-adaptere konfigureret gennem llama.cpp kan aktiveres eller deaktiveres i applikationen.
 - **Spekulativ afkodning:** **MTP** (herunder integreret MTP), **DFlash/DFlash2**, **EAGLE-3**, **DSpark**, **LiLiCorr** og **n-gram**.
-- **Sikkerhedsvagt for besvarelser:** registrerer mistænkelige kommando- og tag-mønstre i modelbesvarelser og blokerer markerede besvarelser. Registrerede MCP-værktøjer i appen og opdateringsforløbet forbliver tilladt. Den røde kontakt **Thr. Det.** på-siden Home er tændt som standard. Den gemmes pr. model, når en anmodning sendes, og gælder for alle besvarelsesforløb for den model, herunder chat og benchmarks. Sider uden kontakten viser dens tilstand som et skjoldemblem. Detaljer: [chat-manual](manual/chat.md#21-streaming-cache-threat-detection-and-abort).
+- **Sikkerhedsvagt for besvarelser:** registrerer mistænkelige kommando- og tag-mønstre i modelbesvarelser og blokerer markerede besvarelser. Registrerede MCP-værktøjer i appen og opdateringsforløbet forbliver tilladt. Den røde kontakt **Thr. Det.** på-siden Home er tændt som standard. Den gemmes pr. model, når en anmodning sendes, og gælder for alle besvarelsesforløb for den model, herunder chat og benchmarks. Sider uden kontakten viser dens tilstand som et skjoldemblem. Detaljer: [chat-manual](../chat.md#21-streaming-cache-threat-detection-and-abort.)
 - **Clean branch** opretter en ren ny chat-krop i en ny fane med kun faktiske `Response [n]`-faner, indtil den klikkede anmodning, og uden ekskluderede anmodnings-besvarelse-par i historikken
 - **Grundlæggende vedligeholdelse på data niveau** af modelegenskaber, benchmarks og chats.
 - **Support for færdigheder** på app-niveau og brugerdefinerede færdigheder i **Agent Skills-format** samt understøttelse af indexeret vidensbase
 
-**[Chat, vedhæftninger, kontekst og gemte samtaler →](manual/chat.md)**
+**[Chat, vedhæftninger, kontekst og gemte samtaler →](./chat.md)**
 
 ---
 
@@ -88,11 +88,11 @@ Alle skabeloner tilbyder de samme sider og kontroller.
 
 ### MCP-værktøjer
 
-<img src="manual/tools/tool-setting.jpg" width="50%" alt="Indstilling for MCP-værktøj">
+<img src="../tools/tool-setting.jpg" width="50%" alt="Indstilling for MCP-værktøj">
 
 MCP-servere administreret af llama.cpp og af CairnMark er tilgængelige side om side. Servere kan importeres fra OpenCode. Lokale endpoints startes og standses automatisk. Globale, service- og subtool-kontroller begrænser, hvad en model kan kalde, og værktøjsomfanget kan angives pr. anmodning. Køringsgrænser, politik for brug af værktøjer og indstillinger for websteds-forhåndsvisning gemmes lokalt. Hver besvarelse viser de værktøjer, den har brugt.
 
-**[Håndtering af MCP-værktøjer →](manual/mcp-tools.md)**
+**[Håndtering af MCP-værktøjer →](./mcp-tools.md)**
 
 Vejledninger til opsætning og eksempler er listet under [Manual](#manual).
 
@@ -100,11 +100,11 @@ Vejledninger til opsætning og eksempler er listet under [Manual](#manual).
 
 ### Oprettelse og gennemgang af benchmarks
 
-<img src="manual/benchmark/create-benchmark.jpg" width="50%" alt="Benchmark-skaber">
+<img src="../benchmark/create-benchmark.jpg" width="50%" alt="Benchmark-skaber">
 
 Benchmark-forløbet genererer benchmark-JSON-filer fra emner og brugerdefinerede prompts og organiserer dem efter kategori og sværhedsgrad. Metadata kan redigeres. Hvert element køres mod en aktiv model. Optagne svar scoren og sammenlignes i diagrammer og tabeller.
 
-**[Oprettelse, gennemgang, kørsel, evaluering og resultater af benchmarks →](manual/benchmarks.md)**
+**[Oprettelse, gennemgang, kørsel, evaluering og resultater af benchmarks →](./benchmarks.md)**
 
 ---
 
@@ -147,7 +147,7 @@ python -m pip install -r requirements.txt
 
 Applikationen er tilgængelig på [http://127.0.0.1:5000](http://127.0.0.1:5000). CairnMark binder kun til `127.0.0.1`.
 
-**[Installation, sikkerhedskopier, fejlfinding og udvikling →](manual/getting-started.md)**
+**[Installation, sikkerhedskopier, fejlfinding og udvikling →](./getting-started.md)**
 
 ---
 
@@ -175,27 +175,27 @@ Opdateringer blokeres, når installationen ikke er på `main`, når sporede file
 
 Undersøger og retter lokale data: gemte preset-profiler til llama.cpp (opdatering, sletning, vennelige navne), benchmark-JSON-filer (nulstilling af svar eller scores, sletning) samt gemte eller eksporterede chats. En JSON-editor til kun værdier ændrer benchmark- og chat-filer uden at ændre deres struktur.
 
-**[Siden Vedligeholdelse →](manual/maintenance.md)**
+**[Siden Vedligeholdelse →](./maintenance.md)**
 
 ---
 
 ## Manual
 
-- [Installation, lokale data, sikkerhedskopier og udvikling](manual/getting-started.md)
-- [Opsætning af modeludbydere](manual/model-setup.md)
-- [Chat-arbejdsområde](manual/chat.md)
-- [Håndtering af MCP-værktøjer](manual/mcp-tools.md)
-- [Opsætning af MCP-værktøj og lokal SearXNG](manual/tool-setup.md)
-- [Eksempler for Weather, Stock, AntV Chart og LibreOffice](manual/mcp-tools-examples.md)
-- [MCP-eksempler for Wikipedia og Yahoo Finance](manual/mcp-tools-examples-2.md)
-- [MCP-eksempel for Official Time](manual/mcp-tools-examples-3.md)
-- [Installation og tests af MinerU MCP](manual/mcp-tools-examples-mineru.md)
-- [Indstillinger og brug af ComfyUI MCP](manual/mcp-tools-examples-comfyui.md)
-- [Indstillinger og brug af OS info MCP](manual/mcp-tools-examples-os.md)
-- [Indstillinger og brug af ffmpeg MCP](manual/mcp-tools-example-ffmpeg.md)
-- [Installation og opsætning af LanguageTool MCP](manual/mcp-tools-examples-languagetool.md)
-- [Benchmark-forløb](manual/benchmarks.md)
-- [Vedligeholdelse](manual/maintenance.md)
+- [Installation, lokale data, sikkerhedskopier og udvikling](./getting-started.md)
+- [Opsætning af modeludbydere](./model-setup.md)
+- [Chat-arbejdsområde](./chat.md)
+- [Håndtering af MCP-værktøjer](./mcp-tools.md)
+- [Opsætning af MCP-værktøj og lokal SearXNG](./tool-setup.md)
+- [Eksempler for Weather, Stock, AntV Chart og LibreOffice](./mcp-tools-examples.md)
+- [MCP-eksempler for Wikipedia og Yahoo Finance](./mcp-tools-examples-2.md)
+- [MCP-eksempel for Official Time](./mcp-tools-examples-3.md)
+- [Installation og tests af MinerU MCP](./mcp-tools-examples-mineru.md)
+- [Indstillinger og brug af ComfyUI MCP](./mcp-tools-examples-comfyui.md)
+- [Indstillinger og brug af OS info MCP](./mcp-tools-examples-os.md)
+- [Indstillinger og brug af ffmpeg MCP](./mcp-tools-example-ffmpeg.md)
+- [Installation og opsætning af LanguageTool MCP](./mcp-tools-examples-languagetool.md)
+- [Benchmark-forløb](./benchmarks.md)
+- [Vedligeholdelse](./maintenance.md)
 
 ---
 
