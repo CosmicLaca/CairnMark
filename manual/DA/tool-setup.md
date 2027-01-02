@@ -134,7 +134,7 @@ I **MCP settings** aktiveres SearXNG's overordnede tjeneste og dens subværktøj
 > Use the SearXNG image-search tool to find ten Axel Rudi Pell concert photos.
 > Return each source-page URL and direct-image URL.
 > 
-> <img src="./tools/tool-example-05.jpg" height="650px" alt="Eksempel på MCP-værktøj">
+> <img src="../tools/tool-example-05.jpg" height="650px" alt="Eksempel på MCP-værktøj">
 
 En status for SearXNG-værktjekald i assistentens boble bekræfter, at værktøjet kørte. Fraser som "simulerede resultater" eller eksempel-URL'er uden et værktjekaldsrunde betyder, at modellen valgte ikke at kalde værktøjet. Sådanne resultater er ikke et bevis på en vellykket søgning.
 
@@ -225,7 +225,7 @@ Eksempel på en videoforespørgsel:
 > title, publication date, channel name, and direct YouTube watch URL. Do not
 > invent or simulate results.
 > 
-> <img src="./tools/tool-example-06.jpg" width="600px" alt="Eksempel på MCP-værktøj">
+> <img src="../tools/tool-example-06.jpg" width="600px" alt="Eksempel på MCP-værktøj">
 
 Eksempel på en musikforespørgsel:
 
@@ -233,7 +233,7 @@ Eksempel på en musikforespørgsel:
 > Return the track title, provider, source-page URL, and direct playable URL when the search result supplies one. 
 > Do not replace missing URLs with examples.
 > 
-> <img src="./tools/tool-example-07.jpg" width="600px" alt="Eksempel på MCP-værktøj">
+> <img src="../tools/tool-example-07.jpg" width="600px" alt="Eksempel på MCP-værktøj">
 
 Eksempel på en radioforespørgsel:
 
@@ -241,7 +241,7 @@ Eksempel på en radioforespørgsel:
 > Return station name, codec, bitrate, source page, and the direct stream URL in
 > a table whose final column is named Stream URL.
 > 
-> <img src="./tools/tool-example-01.jpg" width="600px" alt="Eksempel på MCP-værktøj">
+> <img src="../tools/tool-example-01.jpg" width="600px" alt="Eksempel på MCP-værktøj">
 
 Genkendte direkte stream-links bliver til lydafspilningskontroller, der indlæses sent. Et direkte link genkendes ved en almindelig lydendelse eller en eksplicit etiket som f.eks. **Stream URL**. Playlister og almindelige websidelinks forbliver links. YouTube- og Vimeo-URL'er til videosider bliver til indlejrede afspillere. Andre videoudbydere forbliver eksterne links, medmindre de returnerer en understøttet direkte media-URL.
 

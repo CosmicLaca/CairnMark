@@ -10,7 +10,7 @@
 
 Et udbyder-arbejdsrum dækker lokale servere, hostede API'er og brugerdefinerede OpenAI-kompatible endpoints. En model er tilgængelig på chat- og benchmark-siderne, når dens udbyder kan nås, og både udbyderen og modellen er aktiveret.
 
-<img src="./setup/setup-models.jpg" width="82%" alt="Side til opsætning af modeludbydere">
+<img src="../setup/setup-models.jpg" width="82%" alt="Side til opsætning af modeludbydere">
 
 ---
 
@@ -29,7 +29,7 @@ Et udbyder-arbejdsrum dækker lokale servere, hostede API'er og brugerdefinerede
 
 Den numrerede cirkel i hvert udbyderfilter opsummerer udbyderens tilstand. Selve filterknappen er uændret.
 
-<img src="./setup/setup-models-top.jpg" width="95%" alt="Side til opsætning af modeludbydere">
+<img src="../setup/setup-models-top.jpg" width="95%" alt="Side til opsætning af modeludbydere">
 
 | Udbyderens tilstand | Numreret cirkel |
 | --- | --- |
@@ -43,7 +43,7 @@ Markøren viser, om udbyderen kan nås, og udbyderens overordnede forbindelse. M
 
 | Kendt udbyderopsætning                                                         | Brugerdefineret opsætning                                                                 | Brugerdefineret udbyder                                                                                       |
 |------------------------------------------------------------------------------|------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| <img src="./setup/setup-models-01.jpg" height="300px" alt="Arbejdsrum til modelopsætning"> | <img src="./setup/setup-models-02.jpg" height="300px" alt="Arbejdsrum til modelopsætning"> | <img src="./setup/setup-models-03.jpg" height="300px" alt="Arbejdsrum til modelopsætning"> |
+| <img src="../setup/setup-models-01.jpg" height="300px" alt="Arbejdsrum til modelopsætning"> | <img src="../setup/setup-models-02.jpg" height="300px" alt="Arbejdsrum til modelopsætning"> | <img src="../setup/setup-models-03.jpg" height="300px" alt="Arbejdsrum til modelopsætning"> |
 
 ---
 
@@ -60,7 +60,7 @@ Følgeordenen i opsætningen på **Setup models**:
 
 Nye udbyderkonfigurationer starter deaktiverede. En aktiveret udbyder, der ikke kan nås, slukkes automatisk, så en utilgængelig model ikke kan forblive aktiv.
 
-<img src="./setup/setup-models-04.jpg" width="600px" alt="Arbejdsrum til modelopsætning">
+<img src="../setup/setup-models-04.jpg" width="600px" alt="Arbejdsrum til modelopsætning">
 
 ### Brug en installeret udbyder-CLI
 
@@ -70,7 +70,7 @@ CLI'en installeres, godkendes og konfigureres uden for CairnMark. I dialogen **C
 
 Kontakten viser **CLI installed**, når kørbaren findes. Ellers forbliver den deaktiveret og viser **CLI not installed**. CLI'ens tilgængelighed afgør også, om en gemt CLI-udbyder kan rapportere online og aktiveres.
 
-<img src="./setup/provider-cli.jpg" width="600px" alt="Arbejdsrum til modelopsætning">
+<img src="../setup/provider-cli.jpg" width="600px" alt="Arbejdsrum til modelopsætning">
 
 Med **Via CLI** tændt:
 
@@ -128,7 +128,7 @@ Sletningen af den cachede række for en lokal model får næste åbning af ruden
 
 Hver modelrække i en udbyderopsætning har en knap **Model setup**. Den åbner ruden **Model settings**, hvor kontekststørrelse og capability-flag defineres, når udbyderen ikke rapporterer dem gennem et API (hostede udbydere).
 
-<img src="./setup/model-setup.jpg" width="400px" alt="Arbejdsrum til modelopsætning">
+<img src="../setup/model-setup.jpg" width="400px" alt="Arbejdsrum til modelopsætning">
 
 - **n_ctx**: kontekststørrelse i tokens. For llama.cpp følger den den registrerede starttilstand (`n_ctx`, `fit_off` eller `fit_on`). For hostede udbydere gemmes den under det valgte API-niveau (standard `Free`).
 - **Modalities**: support for billed-, video- og lydinput. Gemte værdier styrer uploadknapperne til medier i chat.
@@ -143,7 +143,7 @@ Standardværdier: `4096` tokens for `n_ctx`, alle kontakter for modalitet og too
 
 Rullemenuerne i modelvælgeren på siderne til chat, oprettelse af benchmark og kørsel af benchmark indeholder et kompakt udbyderfilter over listen.
 
-<img src="./chat/model-filter.jpg" width="400px" alt="Arbejdsrum til modelopsætning">
+<img src="../chat/model-filter.jpg" width="400px" alt="Arbejdsrum til modelopsætning">
 
 - **All** er altid tilgængelig og viser alle aktive modeller.
 - Yderligere knapper vises kun for udbydere, der er online og aktiveret.

@@ -10,7 +10,7 @@
 
 Hjemmesiden er chat-arbejdsområdet. Den indeholder modelvælgeren, systemprompt, genereringskontroller, vedhæftninger, chatfaner, gemte samtaler, søgning og MCP-værktøjer.
 
-<img src="./chat/chat-main.jpg" width="82%" alt="CairnMark-hjemmeside med chat-arbejdsområdet, modelvælgeren og komposeringsfeltet">
+<img src="../chat/chat-main.jpg" width="82%" alt="CairnMark-hjemmeside med chat-arbejdsområdet, modelvælgeren og komposeringsfeltet">
 
 ## Indholdsfortegnelse
 
@@ -52,7 +52,7 @@ En besked kræver en aktiveret model. Udbydere og modeller aktiveres på **[Setu
 
 Hver assistent-boble viser udbyder, model, svartid, tokenantal og anmodningskroppen (**Show API request body**). **Use this model** vælger boblens model igen, hvis den stadig er tilgængelig.
 
-<img src="./chat/dialog-01.jpg" width="82%" alt="Chatsamtale med detaljer om assistentsvaret">
+<img src="../chat/dialog-01.jpg" width="82%" alt="Chatsamtale med detaljer om assistentsvaret">
 
 ### 1.2 Filtre i modellisten
 
@@ -64,7 +64,7 @@ Udbyderknapper over vælgeren begrænser listen til én udbyder. Ikonrækken ned
 | Hastighed | fem niveauer (4.5) | **ELLER**: ingen valg eller alle fem valgt slår filteret fra |
 | Kvalitet | glad ansigt over 4, neutralt ansigt 3 til 4, trist ansigt under 3 (4.6) | **ELLER**: modeller uden kvalitetsværdi skjules, mens et ikon er tændt. Alle tre ikoner viser alle modeller med en kvalitetsværdi. Intet valg slår filteret fra |
 
-<img src="./chat/model-filter-01.jpg" width="50%" alt="Modelliste filtreret efter udbyder-, evne-, hastigheds- og kvalitetsikoner">
+<img src="../chat/model-filter-01.jpg" width="50%" alt="Modelliste filtreret efter udbyder-, evne-, hastigheds- og kvalitetsikoner">
 
 Udbyder, evne, hastighed, kvalitet og navnesøgning kombineres med **OG**. Resultatet kan være tomt.
 
@@ -72,13 +72,13 @@ Udbyder, evne, hastighed, kvalitet og navnesøgning kombineres med **OG**. Resul
 
 **Save setup** gemmer den valgte model, systemprompt, temperatur, top p, top k, min p, seed og grænsen for seneste beskeder. Modalen for yderligere parametre er undtaget.
 
-<img src="./chat/chat-setup.jpg" width="30%" alt="Knappen Save setup og gemte formularværdier">
+<img src="../chat/chat-setup.jpg" width="30%" alt="Knappen Save setup og gemte formularværdier">
 
 ### 1.4 LoRA-adaptere (llama.cpp)
 
 **LoRA setup** under modelvælgeren administrerer LoRA-adaptere for den valgte llama.cpp-model.
 
-<img src="./chat/chat-lora.jpg" width="40%" alt="Chatkontroller: streaming-, ræsonnement-, kontekst- og komprimeringsmuligheder">
+<img src="../chat/chat-lora.jpg" width="40%" alt="Chatkontroller: streaming-, ræsonnement-, kontekst- og komprimeringsmuligheder">
 
 | Handling | Adfærd |
 | --- | --- |
@@ -98,7 +98,7 @@ Spekulativ decoding accelererer genereringen. En draft-mekanisme foreslår flere
 
 Når **Set more parameters** åbnes for en lokal llama.cpp-model, registreres og gemmes dens spekulativ decoding-support. Det gemte resultat, herunder "unsupported", genbruges ved senere åbninger. Efter en ændring af llama.cpp-opstartsconfigurationsfilen gentages registreringen af **Delete from local DB** efterfulgt af genåbning af modalen.
 
-<img src="./chat/model-params.jpg" width="80%" alt="Chatkontroller: streaming-, ræsonnement-, kontekst- og komprimeringsmuligheder">
+<img src="../chat/model-params.jpg" width="80%" alt="Chatkontroller: streaming-, ræsonnement-, kontekst- og komprimeringsmuligheder">
 
 Ikonet vises ved siden af understøttede modeller, i overskriften **Additional model parameters** og som filter under chat-modelvælgeren. Filteret viser kun modeller med registreret support. Ikonet viser, at den indlæste model er konfigureret til spekulation. Det viser ikke, at et bestemt svar accepterede draft-tokens.
 
@@ -124,7 +124,7 @@ En model, som llama.cpp ikke kan indlæse med den aktuelle preset, markeres som 
 
 ## 2. Genereringskontroller
 
-<img src="./chat/chat-controls.jpg" width="80%" alt="Chatkontroller: streaming-, ræsonnement-, kontekst- og komprimeringsmuligheder">
+<img src="../chat/chat-controls.jpg" width="80%" alt="Chatkontroller: streaming-, ræsonnement-, kontekst- og komprimeringsmuligheder">
 
 ### 2.1 Streaming, cache, vægte, trusdetektion og afbrydelse
 
@@ -191,7 +191,7 @@ Fordel: konsistent outputformat, tone og sprog uden at gentage den samme instruk
 
 Hver fane er en uafhængig samtale med sine egne beskeder, kontekstmåler og vedhæftningsliste.
 
-<img src="./chat/chat-tabs.jpg" width="90%" alt="Chatfaner over samtalen med knappen til at tilføje en fane">
+<img src="../chat/chat-tabs.jpg" width="90%" alt="Chatfaner over samtalen med knappen til at tilføje en fane">
 
 - **+** opretter en tom fane (`Chat 1`, `Chat 2`, …). Op til 10 faner kan være åbne.
 - Dubbelklik på en titel omdøber fanen. `Enter` eller et klik et andet sted gemmer.
@@ -204,7 +204,7 @@ Søgning (7), vedhæftnings-accordionen (5.3), kontekstværdierne og handlingern
 
 Gearikonet til venstre for en faneoverskrift åbner **[tab name] tab related settings**.
 
-<img src="./chat/per-tab-setup.jpg" width="40%" alt="Brugerbesked med ikonerne Copy, Re-use og Answer again">
+<img src="../chat/per-tab-setup.jpg" width="40%" alt="Brugerbesked med ikonerne Copy, Re-use og Answer again">
 
 - **Enable tab setup:** tildeler fanen sin egen opsætning. Fra bruger fanen den globale **Chat setup** i sidepanelet til højre.
 - Fanens opsætning indeholder model, LoRA (til/fra og scale, fra modellens gemte LoRA-indstillinger), systemprompt, genereringsparametre og yderligere modelparametre.
@@ -224,7 +224,7 @@ Brugerbeskeder har seks ikoner:
 - **Open as new tab** opretter en ny chatfane, der indeholder samtalen indtil og med det pågældende anmodnings-/svarpar. Den nye fane aktiveres ikke automatisk. Den beholder kun det valgte svar for hver anmodning (ingen inaktive `Response n`-faner) og udelader anmodnings-/svarpar, der var blevet udeladt fra historikken. Beskeder efter den klikkede anmodning er ikke medtaget.
 - **Delete** fjerner anmodningen og alle tilhørende assistentsvar fra chatten. Hvis anmodningen har flere svarfaner, fjernes de alle sammen. Sletning af en anmodning nulstiller også valget i **Saved conversations** til standardværdien.
 
-<img src="./chat/chat-icons.jpg" width="90%" alt="Brugerbesked med ikonerne Copy, Re-use og Answer again">
+<img src="../chat/chat-icons.jpg" width="90%" alt="Brugerbesked med ikonerne Copy, Re-use og Answer again">
 
 Når musen holdes over **Answer again**, forhåndsvises konteksten. Begge målere viser værdierne for den anmodning, der ville blive sendt: historik før den pågældende besked, nyeste komprimeringsopsummering, **Prev. messages** (2.3), ingen 👎-par (3.5), ingen uvalgte svarfaner. Når musen føres væk, genoprettes de aktuelle værdier.
 
@@ -238,7 +238,7 @@ Genveje, der er anført over beskedfeltet: `Enter` sender, `Shift+Enter` tilføj
 
 Hver **Answer again** tilføjer en **Response n**-fane under beskeden, op til 10 pr. anmodning.
 
-<img src="./chat/chat-responses.jpg" width="90%" alt="Svarfaner under en brugerbesked">
+<img src="../chat/chat-responses.jpg" width="90%" alt="Svarfaner under en brugerbesked">
 
 - Et klik på en fane skifter svaret. Værktøjstippen nævner modellen.
 - Den sidste klikkede fane er anmodningens standard og forbliver aktiv efter en genindlæsning.
@@ -253,7 +253,7 @@ Hvert assistentsvar har to tommelfingre i højre ende af den nederste række, ve
 - **👍 Use in history** (standard) beholder svaret i historikken og i kontekstberegningen.
 - **👎 Exclude from history** fjerner svaret og dets brugerbesked fra den historik, der sendes til modellen, og fra kontekstmålerne.
 
-<img src="./chat/chat-history.jpg" width="90%" alt="Række under et svar med Raw, Copy, bedømmelses stjerner og historik-tommelfingre">
+<img src="../chat/chat-history.jpg" width="90%" alt="Række under et svar med Raw, Copy, bedømmelses stjerner og historik-tommelfingre">
 
 En tommelfinger kan ændres når som helst. Den aktive tommelfinger er blå, den inaktive grå. Målerne opdateres omgående.
 
@@ -274,8 +274,8 @@ Fejlbobler, link-screenshots (4.8) og dokumentkort (4.9) bevares på tværs af g
 
 Filen `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json` er et eksempel til **Import**.
 
-<img src="./chat/chat-controls.jpg" width="70%" alt="Knapperne Save chat, Load, Replace, Delete, Export og Import">
-<img src="./chat/chat-controls-02.jpg" width="70%" alt="Valg af gemt chat og dialog til import eller eksport">
+<img src="../chat/chat-controls.jpg" width="70%" alt="Knapperne Save chat, Load, Replace, Delete, Export og Import">
+<img src="../chat/chat-controls-02.jpg" width="70%" alt="Valg af gemt chat og dialog til import eller eksport">
 
 ---
 
@@ -285,7 +285,7 @@ Filen `Exported-chat/Exported-Alpha_moonbase-2026-11-26_20-48-35.json` er et eks
 
 Svar gengiver Markdown med kodeblokke med syntaksfremhævning.
 
-<img src="./chat/codeblock-header.jpg" width="90%" alt="Kodeblokkens overskrift med sprogmærkat, Copy, Save og accordion-pil">
+<img src="../chat/codeblock-header.jpg" width="90%" alt="Kodeblokkens overskrift med sprogmærkat, Copy, Save og accordion-pil">
 
 | Blok | Kontrol | Virkning |
 | --- | --- | --- |
@@ -299,11 +299,11 @@ Svar gengiver Markdown med kodeblokke med syntaksfremhævning.
 
 En gengivet HTML- eller SVG-forhåndsvisning beholder sin fulde højde. Accordion-pilen er deaktiveret, indtil **Code** vises igen.
 
-<img src="./chat/html-preview.jpg" width="90%" alt="HTML-kodeblok med Show, Save, Copy, åbn-i-ny-fane- og Preview HTML-kontroller samt en flydende sideforhåndsvisning">
+<img src="../chat/html-preview.jpg" width="90%" alt="HTML-kodeblok med Show, Save, Copy, åbn-i-ny-fane- og Preview HTML-kontroller samt en flydende sideforhåndsvisning">
 
-<img src="./chat/chat-code02.jpg" width="90%" alt="HTML-svar vist som en gengivet forhåndsvisning i chat-boblen">
+<img src="../chat/chat-code02.jpg" width="90%" alt="HTML-svar vist som en gengivet forhåndsvisning i chat-boblen">
 
-<img src="./chat/chat-code01.jpg" width="90%" alt="HTML-svar vist som fremhævet kildekode i chat-boblen">
+<img src="../chat/chat-code01.jpg" width="90%" alt="HTML-svar vist som fremhævet kildekode i chat-boblen">
 
 ### 4.2 Tabeleksport og diagramvisning
 
@@ -348,7 +348,7 @@ To tynde linjer i bobleoverskriften viser:
 - **Øverste linje:** input- + output-tokens for udvekslingen i forhold til modellens maksimale kontekststørrelse. Farven løber fra grøn gennem blå og orange til rød, efterhånden som linjen fyldes.
 - **Nederste linje:** svarets hastighed sammenlignet med modellens sædvanlige hastighed (4.5).
 
-<img src="./chat/assistant-icons.jpg" width="85%" alt="Assistent-boblens overskrift med linjer til kontekst- og hastighedsmåler samt værktøjsikon">
+<img src="../chat/assistant-icons.jpg" width="85%" alt="Assistent-boblens overskrift med linjer til kontekst- og hastighedsmåler samt værktøjsikon">
 
 En værktøjstip på hver linje giver præcise værdier. Kontekstlinjen er grå, når kontekststørrelsen er ukendt. **Set more parameters** læser størrelsen fra en lokal model.
 
@@ -372,7 +372,7 @@ Hastighed er output-tokens pr. sekund. Mislykkede svar, svar under 30 output-tok
 
 Værktøjstippen viser tokens/s, forholdet til medianen og antallet af svar. Niveauerne skifter, indtil flere svar er målt. Hastighedsfilteret i modellisten (1.2) bruger disse niveauer.
 
-<img src="./chat/speedomaters.jpg" width="50%" alt="Hastighedsmålerikoner, der viser relative modelhastighedsniveauer">
+<img src="../chat/speedomaters.jpg" width="50%" alt="Hastighedsmålerikoner, der viser relative modelhastighedsniveauer">
 
 **Svarets hastighedslinje.** Den nederste overskriftslinje sammenligner ét svar med modellens sædvanlige hastighed (modeltotalerne uden det pågældende svar):
 
@@ -393,7 +393,7 @@ Hvert assistentsvar undtagen et mislykket har en femstjernet bedømmelse i den n
 - Stjernerne er grå og bliver blå ved hover. Værdierne løber fra 0,5 til 5 i trin på 0,5.
 - Et klik gemmer bedømmelsen. Et klik på den samme bedømmelse rydder den.
 
-<img src="./chat/qualitymeters.jpg" width="50%" alt="Hastighedsmålerikoner, der viser relative modelhastighedsniveauer">
+<img src="../chat/qualitymeters.jpg" width="50%" alt="Hastighedsmålerikoner, der viser relative modelhastighedsniveauer">
 
 En kvalitetsring vises ved siden af hastighedsmåleren, når en model har mindst 3 bedømmelser. Den fyldes i forhold til scoren og viser den afrundede score i midten.
 
@@ -407,13 +407,13 @@ En kvalitetsring vises ved siden af hastighedsmåleren, når en model har mindst
 - **Lyd og video:** direkte lyd-URL'er bliver til kompakte afspillere. Understøttede YouTube- og Vimeo-watch-URL'er bliver til videoafspillere. Søgesider og ikke-understøttede værter forbliver links.
 - **Omvendt søgning:** uploadede billedforhåndsvisninger tilbyder **Google Lens**, **TinEye** og **Yandex**. For uploadede billeder åbner CairnMark udbyderens upload-side, og billedet sendes derhen. For offentlige eksterne billeder videresender CairnMark billed-URL'en til udbyderen.
 
-<img src="./chat/embedd-images.jpg" width="80%" alt="Billedforhåndsvisning i et svar med knapper til download og omvendt søgning">
+<img src="../chat/embedd-images.jpg" width="80%" alt="Billedforhåndsvisning i et svar med knapper til download og omvendt søgning">
 
 ### 4.8 Screenshots af websidelinks
 
 Når musen holdes over et offentligt HTTP/HTTPS-link, kan der vises et screenshot på 320 pixel i højden. CairnMark optager op til fem forskellige sider pr. svar. Sider, der ikke returnerer HTTP 200, ikke er sikre offentlige destinationer, eller indlæser for langsomt, springes over.
 
-<img src="./chat/link-screenshot.jpg" width="80%" alt="Screenshot-forhåndsvisning, der vises ved hover over et websidelink">
+<img src="../chat/link-screenshot.jpg" width="80%" alt="Screenshot-forhåndsvisning, der vises ved hover over et websidelink">
 
 Et højreklik på chat-værktøjsikonet tænder eller slukker **Capture webpage preview** og angiver dets timeout (1–30 sekunder, standard tændt og 2 sekunder). De øvrige muligheder i den dialog beskrives i **[Global tool status and execution policy](mcp-tools.md#global-tool-status-and-execution-policy)**.
 
@@ -434,7 +434,7 @@ Forhåndsvisninger virker uden LibreOffice. Den downloadede original giver præc
 
 ### 5.1 Vedhæftning af filer
 
-<img src="./chat/chat-attachments-01.jpg" width="70%" alt="Vedhæftningsknap i chatkomposeringsfeltet">
+<img src="../chat/chat-attachments-01.jpg" width="70%" alt="Vedhæftningsknap i chatkomposeringsfeltet">
 
 Understøttede filer kontrolleres, inden de sendes til en udbyder.
 
@@ -451,18 +451,18 @@ Mediepræference-kontakter gemmes separat. Annullering af parametermodalen kasse
 
 **Billede**
 
-<img src="./chat/media-01.jpg" width="70%" alt="Billede vedhæftet en chatbesked">
-<img src="./chat/media-01a.jpg" width="70%" alt="Modellens analyse af det vedhæftede billede">
+<img src="../chat/media-01.jpg" width="70%" alt="Billede vedhæftet en chatbesked">
+<img src="../chat/media-01a.jpg" width="70%" alt="Modellens analyse af det vedhæftede billede">
 
 **Video**
 
-<img src="./chat/media-02.jpg" width="70%" alt="Video vedhæftet med FPS-indstilling">
-<img src="./chat/media-02a.jpg" width="70%" alt="Modellens analyse af den vedhæftede video">
+<img src="../chat/media-02.jpg" width="70%" alt="Video vedhæftet med FPS-indstilling">
+<img src="../chat/media-02a.jpg" width="70%" alt="Modellens analyse af den vedhæftede video">
 
 **Lyd**
 
-<img src="./chat/media-03.jpg" width="70%" alt="Lydfil vedhæftet en chatbesked">
-<img src="./chat/media-03a.jpg" width="70%" alt="Modellens analyse af den vedhæftede lyd">
+<img src="../chat/media-03.jpg" width="70%" alt="Lydfil vedhæftet en chatbesked">
+<img src="../chat/media-03a.jpg" width="70%" alt="Modellens analyse af den vedhæftede lyd">
 
 ### 5.2 Stavekontrol (LanguageTool)
 
@@ -472,7 +472,7 @@ En **Grammar check**-vælger vises nær vedhæftningskontrollerne, når en `.txt
 - **Auto**: registrerer sproget automatisk.
 - **Language code**: kontrollerer med det valgte sprog.
 
-<img src="./chat/language-tool01.jpg" width="40%" alt="Language tool">
+<img src="../chat/language-tool01.jpg" width="40%" alt="Language tool">
 
 **Level**-kontakten aktiverer strengere kontrol (`picky`). Normal kontrol, som er standard, passer typisk til teknisk tekst.
 
@@ -481,7 +481,7 @@ Gearknappen åbner **LanguageTool settings**:
 - **API access**: **Endpoint URL** (påkrævet). **Username** og **Access token** er valgfrie og gælder for en officiel LanguageTool API-konto. Gemte indstillinger bruges til senere stavekontroller.
 - **Request parameters**: valgfrie kontroller som **Mother tongue**, **Preferred variants**, **Disabled/Enabled categories**, **Disabled/Enabled rules**, **Enabled only** og **Dictionary**. Til tekniske manualer reducerer deaktivering af `TYPOS` falske positiver for produktnavne og kodelignende termer.
 
-<img src="./chat/language-tool02.jpg" width="50%" alt="Language tool">
+<img src="../chat/language-tool02.jpg" width="50%" alt="Language tool">
 
 Med et sprog andet end **None** valgt kontrolleres den vedhæftede tekst-/Markdown-fil inden afsendelse. Den rettede tekst bruges til anmodningen. Den rettede fil gemmes og tilbydes som en downloadbar dokument i svaret.
 
@@ -493,7 +493,7 @@ En foldet **Chat attachments**-række vises over samtalen, når den aktive fane 
 - Når musen holdes over et filnavn på et billede, vises en flydende forhåndsvisning.
 - En flyttet eller slettet fil beholder sit navn med en **Missing**-meddelelse.
 
-<img src="./chat/chat-attachments.jpg" width="70%" alt="Vedhæftnings-accordion for chat, der opregner billeder, dokumenter og links">
+<img src="../chat/chat-attachments.jpg" width="70%" alt="Vedhæftnings-accordion for chat, der opregner billeder, dokumenter og links">
 
 Sletning eller rydning af en fane fjerner kun forhåndsvisningskopier, som ingen anden fane eller gemt chat bruger. Filer i `Generated-documents/` slettes aldrig sammen med en chat. Mappen administreres manuelt.
 
@@ -511,9 +511,9 @@ Ved **Send** behandles de valgte filer én ad gangen med det samme prompt og den
 
 Værktøjsknappen vises for modeller, der understøtter kald af værktøjer. Med **Automatic tool scope** tændt opregner et hurtigt felt ved siden af knappen hver aktiveret tjeneste. En tjeneste åbner sin værktøjsliste. Enkelte værktøjer tændes (rød LED) eller slukkes (grå LED) til den næste anmodning. Kun de valgte værktøjer sendes til modellen, hvilket holder værktøjsdefinitionerne små.
 
-<img src="./tools/tool-connect.jpg" width="35%" alt="Chat-værktøjsknap til tilslutning af MCP-værktøjer">
+<img src="../tools/tool-connect.jpg" width="35%" alt="Chat-værktøjsknap til tilslutning af MCP-værktøjer">
 
-<img src="./chat/mcp-quick.jpg" width="70%" alt="Hurtigt værktøjsfelt under beskedfeltet med tjeneste-LED'er og en værktøjsdropdown">
+<img src="../chat/mcp-quick.jpg" width="70%" alt="Hurtigt værktøjsfelt under beskedfeltet med tjeneste-LED'er og en værktøjsdropdown">
 
 - **[MCP tool handling](mcp-tools.md)**: kontakter, status og global politik
 - **[Automatic tool scope](mcp-tools.md#automatic-tool-scope)**: det hurtige felt i detaljer
@@ -526,7 +526,7 @@ Værktøjsknappen vises for modeller, der understøtter kald af værktøjer. Med
 
 Søgefeltet over chatfanerne søger i den aktive fane. **Word search** matcher den indtastede tekst. **Semantic search** matcher betydningen af svar-tags.
 
-<img src="./chat/searchbar.jpg" width="90%" alt="Søgefelt med kontakt til semantisk søgning, kontakter for Body, tags, user, case og match samt resultattæller">
+<img src="../chat/searchbar.jpg" width="90%" alt="Søgefelt med kontakt til semantisk søgning, kontakter for Body, tags, user, case og match samt resultattæller">
 
 ### 7.1 Søgning i en chat
 
@@ -550,13 +550,13 @@ Syntaks for ord-søgning: almindelige termer skal alle matche (OG), `-term` udel
 
 Semantisk søgning sammenligner forespørgslen med tags for hvert assistentsvar, så et svar kan matche med andre ord. Den søger kun i tags. Svar uden en brugbar embedding udløser en meddelelse (for eksempel "Semantic partial: 1 assistant responses missing/stale embeddings; body word fallback used") og søges efter ord i brødteksten. Generering af tags eller regenerering af embedding (7.3) omfatter dem.
 
-<img src="./chat/search-results.jpg" width="90%" alt="Søgeresultater med ikke-matchende beskedpar skjult og en matchtæller">
+<img src="../chat/search-results.jpg" width="90%" alt="Søgeresultater med ikke-matchende beskedpar skjult og en matchtæller">
 
 ### 7.2 Indstillinger for tags og søgning
 
 Gearknappen til højre for søgefeltet åbner **Tag and search settings**. **Save settings** gemmer og lukker dialogen.
 
-<img src="./chat/search-global-setup.jpg" width="70%" alt="Dialogen Tag and search settings med muligheder for taggenerering og embeddings">
+<img src="../chat/search-global-setup.jpg" width="70%" alt="Dialogen Tag and search settings med muligheder for taggenerering og embeddings">
 
 Semantisk søgning kræver tre trin:
 
@@ -600,7 +600,7 @@ Assistentsvar viser et **#**-tagikon ved siden af historik-tommelfingrene. Ikone
 | **Regenerate embedding** | Genopbygger embeddingen ud fra de gemte tags med de aktuelle embedding-indstillinger. Kræver gemte tags. |
 | **Delete tags** | Fjerner tags og embedding. |
 
-<img src="./chat/search-assistant-tags.jpg" width="90%" alt="Dialogen Response tags med tagliste og knapperne Generate tags, Regenerate embedding, Save tags og Delete tags">
+<img src="../chat/search-assistant-tags.jpg" width="90%" alt="Dialogen Response tags med tagliste og knapperne Generate tags, Regenerate embedding, Save tags og Delete tags">
 
 Tags er normaliserede nøgleord adskilt af et semikolon og et mellemrum, for eksempel `python; async-io; error-handling;`. Gemte tags tjener begge søgninger: deres embeddings driver semantisk søgning, og tagteksten søges efter ord, når **#Tags** er tændt (7.1).
 

@@ -15,7 +15,7 @@ Aktiverede MCP-værktøjer kan gøres tilgængelige for kompatible chatmodeller.
 
 | Opsætning af hovedværktøj                                                              | Værktøjsopsætning                                                                   | Endpoint-indstilling                                                                 |
 |-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| <img src="./tools/tool-setting-01.jpg" height="300px" alt="Indstilling af MCP-værktøj"> | <img src="./tools/tool-setting-02.jpg" height="300px" alt="Indstilling af MCP-værktøj"> | <img src="./tools/tool-setting-03.jpg" height="300px" alt="Indstilling af MCP-værktøj"> |
+| <img src="../tools/tool-setting-01.jpg" height="300px" alt="Indstilling af MCP-værktøj"> | <img src="../tools/tool-setting-02.jpg" height="300px" alt="Indstilling af MCP-værktøj"> | <img src="../tools/tool-setting-03.jpg" height="300px" alt="Indstilling af MCP-værktøj"> |
  
 ---
 
@@ -43,7 +43,7 @@ Værktøjsknappen på Home åbner **MCP settings**. Første opsætning foregår 
 5. **Save** gemmer opsætningen.
 6. Et højreklik på værktøjsknappen aktiverer global værktøjsbrug, efterfulgt af en yderligere lagring.
 
-<img src="./tools/first-mcp.jpg" height="400px" alt="Indstilling af MCP-værktøj">
+<img src="../tools/first-mcp.jpg" height="400px" alt="Indstilling af MCP-værktøj">
 
 OpenCode-importen tilbydes kun ved første opsætning og køres aldrig automatisk. Private forbindelsesdeklarationer forbliver i `services/mcp.json`.
 
@@ -66,7 +66,7 @@ Felter med adgangskode gemmes krypteret. Værdierne bruges kun til tjenestekald 
 - **Refresh** finder Custom-subtools på ny og erstatter de cachede definitioner for den pågældende tjeneste.
 - **Cancel** lukker modalen uden at gemme redigerede felter.
 
-<img src="./tools/tool-setup.jpg" height="400px" alt="Global indstilling af MCP-værktøj">
+<img src="../tools/tool-setup.jpg" height="400px" alt="Global indstilling af MCP-værktøj">
 
 **Status check** bruges til problemer med tilgængelighed. **Refresh** anvendes, når en tjeneste tilføjer, fjerner eller omdøber værktøjer.
 
@@ -91,7 +91,7 @@ Et højreklik på værktøjsikonet under chat-inputfeltet åbner **Tool status**
 | Capture webpage preview | Til | Opretter hover-screenshots af almindelige offentlige sidelinks i assistentsvar |
 | Webpage preview timeout | 2 sekunder | Begrænser hver sideoptagelse; interval 1–30 sekunder |
 
-<img src="./tools/tool-global.jpg" height="550px" alt="Global indstilling af MCP-værktøj">
+<img src="../tools/tool-global.jpg" height="550px" alt="Global indstilling af MCP-værktøj">
 
 Den globale switch lader valg af tjeneste og subtools uændrede. Fra sætter dem på pause. Til genopretter det tidligere valgte sæt.
 
@@ -106,7 +106,7 @@ En tjeneste med mere end fire subtools viser en switch **All sub-tools** i den f
 
 Genvejområdet er en anmodnings-allowlist oven på **MCP settings**:
 
-<img src="./tools/tool-autoscope.jpg" width="95%" alt="Global indstilling af MCP-værktøj">
+<img src="../tools/tool-autoscope.jpg" width="95%" alt="Global indstilling af MCP-værktøj">
 
 - Det aktiverer aldrig en tjeneste eller et subtool, der er deaktiveret i MCP settings.
 - En hovedtjeneste bliver automatisk grå, når alle dens subtools er slået fra.
@@ -125,7 +125,7 @@ Available tools:
 
 Denne vejledning tilføjes den udgående systemprompt, og kun de værktøjer, hvis `Service: tool`-navne optræder i den genererede liste, gøres tilgængelige. Brugerpromptens ordning spiller ingen rolle for værktøjsvalget. Model-synlige skemaer og systemvejledning svarer derfor til accordionen.
 
-<img src="./tools/auto-scope.jpg" width="95%" alt="Global indstilling af MCP-værktøj">
+<img src="../tools/auto-scope.jpg" width="95%" alt="Global indstilling af MCP-værktøj">
 
 Med **Automatic tool scope** slået fra er accordionen skjult, og det fulde aktiverede værktøjsset forbliver aktivt. `{tools}` bevarer da de kvalificerede identiteter, f.eks. `custom::Time::get_current_time`.
 
@@ -170,12 +170,12 @@ Lokal SearXNG-installation, maskinkonfiguration, direkte API-tjek, eksempler på
 
 | Søg radiostation (afspiller ved resultatet)                              | Søg aktuelle oplysninger                                                     |
 |-----------------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| <img src="./tools/tool-example-01.jpg" height="400px" alt="Eksempel på MCP-værktøj"> | <img src="./tools/tool-example-02.jpg" height="400px" alt="Eksempel på MCP-værktøj"> |
+| <img src="../tools/tool-example-01.jpg" height="400px" alt="Eksempel på MCP-værktøj"> | <img src="../tools/tool-example-02.jpg" height="400px" alt="Eksempel på MCP-værktøj"> |
 
 
 | Læs indhold fra lokalt og fra webbet                                      | Opsummér oplysninger via websøgning                                           |
 |-----------------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| <img src="./tools/tool-example-03.jpg" height="400px" alt="Eksempel på MCP-værktøj"> | <img src="./tools/tool-example-04.jpg" height="400px" alt="Eksempel på MCP-værktøj"> |
+| <img src="../tools/tool-example-03.jpg" height="400px" alt="Eksempel på MCP-værktøj"> | <img src="../tools/tool-example-04.jpg" height="400px" alt="Eksempel på MCP-værktøj"> |
 
 <a id="troubleshooting"></a>
 ## Fejlfinding

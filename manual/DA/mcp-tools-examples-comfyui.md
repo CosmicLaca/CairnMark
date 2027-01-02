@@ -83,7 +83,7 @@ SD 1.x-test med et præcist checkpoint:
 > scheduler, and seed 12345. Prompt: “a small stone lighthouse on a moonlit
 > coast, cinematic photograph.” Wait for completion and display the resulting image.
 > 
-> <img src="./tools/tool-comfy-01.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/tool-comfy-01.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
 
 Test med andet seed:
 
@@ -93,7 +93,7 @@ Test med andet seed:
 > coast at sunset, cinematic photograph.” Wait for completion and display the
 > resulting image.
 > 
-> <img src="./tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/tool-comfy-02.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
 
 SDXL-test, hvor pladsholderen er erstattet af et præcist installeret filnavn:
 
@@ -103,7 +103,7 @@ SDXL-test, hvor pladsholderen er erstattet af et præcist installeret filnavn:
 > cinematic architectural photograph.” Wait for completion and display the
 > resulting image.
 > 
-> <img src="./tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/tool-comfy-03.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
 
 Et eksplicit seed gør en generering reproducerbar. Samme graf, prompt, checkpoint og seed lader ComfyUI genbruge sine cachede noder. En executionstid i terminalen på omkring `0,01 sekunder` er derfor et velfuldt cachede resultat og ikke en fejl. Et ændret seed giver en ny kørsel.
 
@@ -118,14 +118,14 @@ SDXL-kandidater:
 > sorted alphabetically. Do not list LoRAs, VAEs, embeddings, or other model
 > types. Do not generate an image.
 > 
-> <img src="./tools/tool-comfy-04.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/tool-comfy-04.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
 
 SD 1.x-kandidater:
 
 > List at most 5 installed ComfyUI checkpoints that appear to use the Stable Diffusion 1.5 architecture from the Photo folder. 
 > Small ~2 GB files only. Return exact checkpoint filenames only. Do not generate anything.
 > 
-> <img src="./tools/tool-comfy-05.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/tool-comfy-05.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
 
 Kandidater i grupper:
 
@@ -134,7 +134,7 @@ Kandidater i grupper:
 > filenames per group. Do not include LoRAs or other model types and do not
 > generate anything.
 > 
-> <img src="./tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/tool-comfy-06.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
 
 `list_local_models` returnerer primært filnavne og modelkategorier. En arkitektur, der udledes fra et filnavn, er kun en sandsynlig klassificering. Til en lille kandidatmængde aktiveres `model_metadata` midlertidigt, og assistenten verificerer op til fem præcise filnavne.
 
@@ -146,11 +146,11 @@ Kandidater i grupper:
 > width 768, height 512, 25 steps, CFG 6, Euler sampler, and normal scheduler. 
 > Show the saved values and do not generate an image.
 > 
-> <img src="./tools/tool-comfy-07.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/tool-comfy-07.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
 >
 > ---
 > 
-> <img src="./tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/tool-comfy-08.jpg" width="90%" alt="CairnMark chat-arbejdsområde">
 
 
 Eksplicitte værdier i et senere `generate_image`-kald tilsidesætter de gemte standardindstillinger.

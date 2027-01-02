@@ -161,7 +161,7 @@ Testerne udføres, efter at tjenesten kan nås, og de nødvendige underværktøj
 > undersøg den derefter, og opgiv varighed, opløsning, fps og codec. Angiv de
 > præcise MCP-værktøjer, du kaldte.
 > 
-> <img src="./tools/tool-ffmpeg.jpg" width="90%" alt="Os Doctor MCP">
+> <img src="../tools/tool-ffmpeg.jpg" width="90%" alt="Os Doctor MCP">
 
 **Forventet resultat:** `find_video_path` efterfulgt af `get_video_info`, med en tydelig sti og en oversigt over metadatas. Ved flere matchende filer oplyser modellen, hvilken den har valgt.
 

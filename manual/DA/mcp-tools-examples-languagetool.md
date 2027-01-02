@@ -150,21 +150,21 @@ Indlæsningen verificeres først, uden at der sendes et dokument:
 > Call `lt_list_languages`. Confirm whether `en-US`, `de-DE`, and `hu-HU` are
 > available from my local LanguageTool server.
 > 
-> <img src="./tools/langtool01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/langtool01.jpg" width="90%" alt="CairnMark chat workspace">
 
 Kort korrektionstest:
 
 > Use `lt_check_text` with language `en-US` to check: “This are a local test.”
 > Explain each issue and provide the corrected sentence.
 > 
-> <img src="./tools/langtool02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/langtool02.jpg" width="90%" alt="CairnMark chat workspace">
 
 Tysk eksempel:
 
 > Use `lt_check_text` with language `de-DE` to check: “Das ist ein Tesst.”
 > Return the original sentence, the suggested changes, and a corrected version.
 > 
-> <img src="./tools/langtool03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/langtool03.jpg" width="90%" alt="CairnMark chat workspace">
 
 Længere uddrag af et dokument:
 

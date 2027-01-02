@@ -102,13 +102,13 @@ Den første output indsættes i **Command**, og JSON-arrayet indsættes i **Args
 > Include observation time, temperature, apparent temperature, humidity,
 > precipitation, wind speed, and source.
 > 
-> <img src="./tools/mcp-weather.jpg" width="80%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/mcp-weather.jpg" width="80%" alt="CairnMark chat-arbejdsområde">
 
 > Use the Weather forecast tool for a five-day forecast for London, United
 > Kingdom. Return a Markdown table with date, conditions, minimum and maximum
 > temperature, and maximum precipitation probability.
 > 
-> <img src="./tools/mcp-weather-1.jpg" width="80%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/mcp-weather-1.jpg" width="80%" alt="CairnMark chat-arbejdsområde">
 
 ---
 
@@ -176,7 +176,7 @@ Endpoint og brugernavn forbliver tomme. API-nøglen indsættes kun i **Password*
 > trading date, open, high, low, price, previous close, change, change percent,
 > volume, data freshness, and source.
 > 
-> <img src="./tools/mcp-stock.jpg" width="80%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/mcp-stock.jpg" width="80%" alt="CairnMark chat-arbejdsområde">
 
 > Use the Stock tool to retrieve the ten most recent daily prices for MSFT and
 > present date, open, high, low, close, and volume in a table.
@@ -233,13 +233,13 @@ Endpoint, brugernavn og adgangskode forbliver tomme. **Add tool** tilføjer tjen
 > February 14500, March 13200, April 17800, May 19300, June 22100. Title it
 > “First Half Revenue”, label the Y axis “USD”, and return the generated chart.
 > 
-> <img src="./tools/mcp-antv.jpg" width="82%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/mcp-antv.jpg" width="82%" alt="CairnMark chat-arbejdsområde">
 
 > Use AntV Chart to create a dual-axis chart. Months: Jan, Feb, Mar, Apr, May.
 > Sales: 120, 150, 135, 180, 210. Profit-margin percentages: 12, 15, 14, 18, 21. 
 > Use columns for sales and a line for profit margin.
 > 
-> <img src="./tools/mcp-antv-1.jpg" width="82%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/mcp-antv-1.jpg" width="82%" alt="CairnMark chat-arbejdsområde">
 
 ### Chart-svar og downloads
 
@@ -341,7 +341,7 @@ Dokumentkort genoprettes, når en aktiv chat genindlæses, en gemt chat-genoptag
 > Efficiency, Main Advantage, Main Challenge, and Outlook. Add a conclusion.
 > Save the document as `renewable-energy-outlook-2035.docx`, then close it.
 > 
-> <img src="./tools/mcp-libre.jpg" width="80%" alt="CairnMark chat-arbejdsområde">
+> <img src="../tools/mcp-libre.jpg" width="80%" alt="CairnMark chat-arbejdsområde">
 
 Serveren understøtter afsnitsstile og strukturerede tabeller. Dets `writer_insert_table`-værktøj tilbyder ingen detaljerede celbaggrundsfarver og ingen fed formatting af enkelte celler. Modellen rapporterer ikke-understøttet formatering og påstår ikke, at den er anvendt.
 

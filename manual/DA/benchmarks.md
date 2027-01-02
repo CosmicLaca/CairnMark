@@ -10,7 +10,7 @@
 
 Benchmark-spørgsmålene gemmes som almindelige JSON-filer, som ejes af brugeren. Arbejdsgangen dækker oprettelse af et sæt, gennemgang og redigering heraf, kørsel mod modeller, scoring af de optagne svar og sammenligning af resultaterne.
 
-<img src="./benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark-browser og forhåndsvisning">
+<img src="../benchmark/benchmark-chart.jpg" width="98%" alt="Benchmark-browser og forhåndsvisning">
 
 <hr>
 
@@ -99,7 +99,7 @@ Benchmark-spørgsmålene gemmes som almindelige JSON-filer, som ejes af brugeren
 
 ## 2. Opret en benchmark
 
-<img src="./benchmark/create-benchmark.jpg" width="82%" alt="Siden Create benchmark">
+<img src="../benchmark/create-benchmark.jpg" width="82%" alt="Siden Create benchmark">
 
 ### 2.1 Trin
 
@@ -114,7 +114,7 @@ Oprettesiden modtager disse input, i denne rækkefølge:
 7. Sidelinen **Benchmark setup** ([2.2](#22-settings)).
 8. Generering af filen.
 
-<img src="./benchmark/benchmark-setup01.jpg" width="82%" alt="Siden Create benchmark">
+<img src="../benchmark/benchmark-setup01.jpg" width="82%" alt="Siden Create benchmark">
 
 Fremdrivningen følger emnerne, mens modellen skriver. **Abort** i fremdrivningsmeddelelsen standser oprettelsen. Den nye fil gemmes i `Benchmark-prompts/` sammen med sin kategori, sværhedsgrad, genereringsprompt og model.
 
@@ -122,7 +122,7 @@ Fremdrivningen følger emnerne, mens modellen skriver. **Abort** i fremdrivnings
 
 Sidelinen **Benchmark setup** til højre gælder kun benchmark-oprettelse, ikke Chat eller Run benchmark.
 
-<img src="./benchmark/benchmark-setup02.jpg" width="40%" alt="Siden Create benchmark">
+<img src="../benchmark/benchmark-setup02.jpg" width="40%" alt="Siden Create benchmark">
 
 | Indstilling | Virkning |
 | --- | --- |
@@ -143,7 +143,7 @@ Den valgte model, værktøjer og LoRA-valg huskes ved oprettelsen.
 
 Konfigurationshjulet ved **More variants** åbner intervaleditoren.
 
-<img src="./benchmark/benchmark-setup03.jpg" width="40%" alt="Siden Create benchmark">
+<img src="../benchmark/benchmark-setup03.jpg" width="40%" alt="Siden Create benchmark">
 
 - Standardværdier: Temperature `0,55–1,30`, Top P `0,75–1,00`, Top K `20–90`, Min P `0,00–0,12`.
 - Grænser: Temperature `0–2`, Top P og Min P `0–1`, Top K `0–200`. Et minimum må ikke overstige sit maksimum.
@@ -160,7 +160,7 @@ Konfigurationshjulet ved **More variants** åbner intervaleditoren.
 
 ## 3. Gennemse og rediger filer
 
-<img src="./benchmark/view-benchmark.jpg" width="82%" alt="Benchmark-browser og forhåndsvisning">
+<img src="../benchmark/view-benchmark.jpg" width="82%" alt="Benchmark-browser og forhåndsvisning">
 
 ### 3.1 Gennemse og forhåndsvis
 
@@ -194,7 +194,7 @@ I forhåndsvisningen viser hvert punkt redigerbare felter under dets spørgsmål
 
 ## 4. Kør en benchmark
 
-<img src="./benchmark/run-benchmark.jpg" width="82%" alt="Siden Run benchmark">
+<img src="../benchmark/run-benchmark.jpg" width="82%" alt="Siden Run benchmark">
 
 ### 4.1 Trin
 
@@ -230,7 +230,7 @@ Fremdrivningsmeddelelsen over opsætningen viser det aktuelle punkt. **Abort** s
 
 ## 5. Auto-gennemgang (valgfrit)
 
-<img src="./benchmark/auto-review.jpg" width="82%" alt="Siden Run benchmark">
+<img src="../benchmark/auto-review.jpg" width="82%" alt="Siden Run benchmark">
 
 Auto-gennemgang kontrollerer benchmarkspørgsmål og reference data før evaluering. Den er tilgængelig i **View benchmark**, inde i et udvidet emne:
 
@@ -243,7 +243,7 @@ Punkter med en `score` for modelsvar er låst. Punkter, der har bestået gennemg
 
 Knappen med hjulet åbner **Auto review settings**.
 
-<img src="./benchmark/auto-review-set.jpg" width="50%" alt="Siden Run benchmark">
+<img src="../benchmark/auto-review-set.jpg" width="50%" alt="Siden Run benchmark">
 
 | Indstilling | Virkning |
 | --- | --- |
@@ -299,7 +299,7 @@ Emnegennemgang gemmer aldrig foreslåede referencefelter. Den registrerer kun ge
 
 Siden **Evaluate benchmark** tilføjer scoringer til de optagne svar.
 
-<img src="./benchmark/evaluate.jpg" width="96%" alt="Siden Run benchmark">
+<img src="../benchmark/evaluate.jpg" width="96%" alt="Siden Run benchmark">
 
 ### 6.1 Trin
 
@@ -392,13 +392,13 @@ Et svar med en `score` springes over, herunder en tom score. Det forhindrer dobb
 
 ## 7. Vis resultater
 
-<img src="./benchmark/benchmark-chart01.jpg" width="96%" alt="Siden Run benchmark">
+<img src="../benchmark/benchmark-chart01.jpg" width="96%" alt="Siden Run benchmark">
 
 **Show benchmarks** opregner de filer, der indeholder evaluerede svar. En valgt fil sammenlignes pr. model efter score og svartid.
 
 ### 7.1 Kontroller
 
-<img src="./benchmark/benchmark-chart-header.jpg" width="96%" alt="Siden Run benchmark">
+<img src="../benchmark/benchmark-chart-header.jpg" width="96%" alt="Siden Run benchmark">
 
 | Kontrol | Hvad den gør |
 | --- | --- |
@@ -419,7 +419,7 @@ Et svar med en `score` springes over, herunder en tom score. Det forhindrer dobb
 
 | Almindelig tabelvisning                                                          | Fancy table-visning                                                         | Diagramvisning                                                         |
 |----------------------------------------------------------------------------|--------------------------------------------------------------------------|--------------------------------------------------------------------|
-| <img src="./benchmark/table-normal.jpg" height="200px" alt="Tabel, normal"> | <img src="./benchmark/table-fancy.jpg" height="200px" alt="Tabel, fancy"> | <img src="./benchmark/table-chart.jpg" height="200px" alt="Diagram"> |
+| <img src="../benchmark/table-normal.jpg" height="200px" alt="Tabel, normal"> | <img src="../benchmark/table-fancy.jpg" height="200px" alt="Tabel, fancy"> | <img src="../benchmark/table-chart.jpg" height="200px" alt="Diagram"> |
 
 ---
 
@@ -437,7 +437,7 @@ Eksporter bruger de aktuelle emner, resumeet, målerne og aggregeringen.
 | **JPG** | Et billede med 2048 pixel i bredden med diagrammets sideforhold |
 | **PDF**, **DOC**, **XLS**, **MD** | Diagrammets data som en tabel, uden først at skifte til en tabelvisning. PDF- og DOC-eksporter af Fancy table bevarer dens scorefarver og visuelle hierarki på liggende A4-sider. DOC bruger det udbredte kompatible RTF-format. |
 
-<img src="./benchmark/benchmark-chart-export.jpg" width="96%" alt="Siden Run benchmark">
+<img src="../benchmark/benchmark-chart-export.jpg" width="96%" alt="Siden Run benchmark">
 
 Diagrameksporter navngives efter den valgte fil. Eksporter fra den synlige tabel bevarer deres tabelspecifikke navn. Tabel eksporter indeholder fuld spørgsmål- og svar tekst, selv om browserens visning viser en kortere forhåndsvisning.
 

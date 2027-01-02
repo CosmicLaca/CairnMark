@@ -128,14 +128,14 @@ Test af aktuelle tid:
 > their UTC offsets, whether daylight saving time is active, and list the exact
 > tools you called.
 > 
-> <img src="./tools/tool-time-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-time-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 Test af omregning:
 
 > Convert 09:30 from `Europe/Budapest` to `America/New_York`. Report the source time, converted time, and time
 > difference. List the exact tool called.
 > 
-> <img src="./tools/tool-time-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-time-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 Test af lokal tidszone:
 
@@ -143,7 +143,7 @@ Test af lokal tidszone:
 > timezone? State the timezone name, ISO timestamp, UTC offset, and whether
 > daylight saving time is active.
 > 
-> <img src="./tools/tool-time-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-time-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 Når **Local IANA timezone** er ændret til `America/New_York`, og tjenesten er gemt, returnerer testen af lokal tidszone den nye tidszone. Det grundlæggende **Args**-felt forbliver uændret.
 

@@ -109,14 +109,14 @@ Den oprindelige server offentliggør hver funktion under et kort navn og et seku
 > suggest three related Wikipedia topics. Answer in English and list the exact
 > tools you called.
 > 
-> <img src="./tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-wiki.jpg" width="90%" alt="CairnMark chat workspace">
 
 Med opsætningens sprog ændret til ungarsk og gemt:
 
 > Search for “Béla Bartók,” summarize the article in Hungarian, list five important facts, 
 > and then list three related topics. At the end, list the tools you used.
 > 
-> <img src="./tools/tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-wiki-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 <a id="wikipedia-troubleshooting"></a>
 ### Fejlfinding af Wikipedia
@@ -221,19 +221,19 @@ Dette er standardværdier til kald af værktøjer og ikke uvx-opstartsargumenter
 > information, latest news, and five-day daily price history. Present the
 > prices in a Markdown table and list every tool called.
 > 
-> <img src="./tools/tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Retrieve AAPL option expiration dates, select the nearest
 > available date, and summarize both calls and puts for that date. Clearly show
 > the expiration date and identify the tools used.
 > 
-> <img src="./tools/tool-yfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Show the ten largest Technology-sector companies and then
 > retrieve detailed ticker information for the first company. State that the
 > Yahoo Finance source is unofficial.
 > 
-> <img src="./tools/tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 <a id="yfmcp-troubleshooting"></a>
 ### Fejlfinding af yfmcp
@@ -306,19 +306,19 @@ Ligesom med `yfmcp` tilføjes en standardværdi kun, når det kaldte værktøj u
 > one-month daily history, recent news, corporate actions, and analyst
 > recommendations from the last six months. List every tool called.
 > 
-> <img src="./tools/tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-jfmcp-01.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Retrieve NVIDIA's quarterly income
 > statement and institutional holders. Summarize the important values without
 > presenting them as investment advice.
 > 
-> <img src="./tools/tool-jfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-jfmcp-02.jpg" width="90%" alt="CairnMark chat workspace">
 
 > Find the available SPY option expiration
 > dates, select the nearest date, and retrieve its call option chain. State the
 > selected expiration date and the exact tools used.
 > 
-> <img src="./tools/tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-jfmcp-03.jpg" width="90%" alt="CairnMark chat workspace">
 
 <a id="alternative-server-troubleshooting"></a>
 ### Fejlfinding af alternativ server
@@ -346,7 +346,7 @@ Sammenligningsprompt:
 > label which service supplied each result, report any differences, and list
 > every tool called. Do not provide investment advice.
 > 
-> <img src="./tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
+> <img src="../tools/tool-yfcomp.jpg" width="90%" alt="CairnMark chat workspace">
 
 De to svar kan afvige, fordi serverne kan bruge forskellige `yfinance`-felter, formateringer, dependency-versioner eller forespørgselstidspunkter. Overensstemmelse mellem de to wrappers er ikke en uafhængig bekræftelse, fordi begge bruger Yahoo Finance.
 
