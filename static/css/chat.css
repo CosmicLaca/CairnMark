@@ -29,6 +29,7 @@
 .chat-main {
     display: grid;
     gap: 18px;
+    min-width: 75%;
 }
 
 .chat-panel-header,
@@ -4267,7 +4268,7 @@
 .chat-setup {
     display: grid;
     gap: 16px;
-    max-width: 550px;
+    max-width: 750px;
 }
 
 .chat-setup-header {
@@ -6069,7 +6070,6 @@
     align-items: center;
     justify-content: flex-end;
     flex-wrap: wrap;
-    gap: 6px;
     margin-top: 3px;
 }
 
