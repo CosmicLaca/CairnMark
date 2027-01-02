@@ -147,6 +147,28 @@
         return [header, separator, ...body].join("\n");
     };
 
+    const toJson = ({ headers, rows }) => {
+        const cols = Array.isArray(headers) ? headers : [];
+        const result = {};
+        const dataHeaders = cols.slice(1);
+        dataHeaders.forEach((header) => {
+            const key = String(header || "").trim();
+            if (!key) return;
+            result[key] = {};
+        });
+        (Array.isArray(rows) ? rows : []).forEach((row) => {
+            const cells = Array.isArray(row) ? row : [];
+            const rowKey = String(cells[0] || "").trim();
+            if (!rowKey) return;
+            dataHeaders.forEach((header, index) => {
+                const key = String(header || "").trim();
+                if (!key) return;
+                result[key][rowKey] = String(cells[index + 1] ?? "");
+            });
+        });
+        return JSON.stringify(result, null, 2);
+    };
+
     const saveBlob = async (blob, suggestedName, types) => {
         if (typeof window.showSaveFilePicker === "function") {
             try {
@@ -176,12 +198,13 @@
         if (!table) return;
         const format = (button.dataset.tableExport || "").toLowerCase();
         const data = extract(table);
-        const extension = { pdf: "pdf", docx: "rtf", xls: "xls", md: "md" }[format];
+        const extension = { pdf: "pdf", docx: "rtf", xls: "xls", md: "md", json: "json" }[format];
         const mimeType = {
             pdf: "application/pdf",
             docx: "application/rtf",
             xls: "application/vnd.ms-excel",
             md: "text/markdown",
+            json: "application/json",
         }[format];
         if (!extension || !mimeType) return;
         const oldTitle = button.title;
@@ -190,6 +213,8 @@
             let blob;
             if (format === "md") {
                 blob = new Blob([toMarkdown(data)], { type: mimeType });
+            } else if (format === "json") {
+                blob = new Blob([toJson(data)], { type: mimeType });
             } else {
                 const response = await fetch("/chat/export_table", {
                     method: "POST",

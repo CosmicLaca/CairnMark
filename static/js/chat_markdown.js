@@ -650,6 +650,7 @@
                     docx: '<svg viewBox="0 0 34 18" width="34" height="18" aria-hidden="true"><text x="17" y="13" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor">DOC</text></svg>',
                     xls: '<svg viewBox="0 0 30 18" width="30" height="18" aria-hidden="true"><text x="15" y="13" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor">XLS</text></svg>',
                     md: '<svg viewBox="0 0 26 18" width="26" height="18" aria-hidden="true"><text x="13" y="13" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor">MD</text></svg>',
+                    json: '<svg viewBox="0 0 40 18" width="40" height="18" aria-hidden="true"><text x="20" y="13" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor">JSON</text></svg>',
                 };
                 const tableExportFooter = (
                     `<div class="chat-table-export-footer" aria-label="Export table">`
@@ -658,6 +659,7 @@
                     + `<button type="button" class="chat-table-export-btn" data-table-export="docx" title="Export as Word" aria-label="Export table as Word document">${tableExportIcons.docx}</button>`
                     + `<button type="button" class="chat-table-export-btn" data-table-export="xls" title="Export as Excel" aria-label="Export table as Excel">${tableExportIcons.xls}</button>`
                     + `<button type="button" class="chat-table-export-btn" data-table-export="md" title="Export as Markdown" aria-label="Export table as Markdown">${tableExportIcons.md}</button>`
+                    + `<button type="button" class="chat-table-export-btn" data-table-export="json" title="Export as JSON" aria-label="Export table as JSON">${tableExportIcons.json}</button>`
                     + `</div>`
                 );
                 output.push(
