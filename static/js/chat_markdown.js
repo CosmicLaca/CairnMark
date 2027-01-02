@@ -652,9 +652,11 @@
                     md: '<svg viewBox="0 0 26 18" width="26" height="18" aria-hidden="true"><text x="13" y="13" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor">MD</text></svg>',
                     json: '<svg viewBox="0 0 40 18" width="40" height="18" aria-hidden="true"><text x="20" y="13" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor">JSON</text></svg>',
                 };
+                const tableChartIcon = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-7"/></svg>';
                 const tableExportFooter = (
                     `<div class="chat-table-export-footer" aria-label="Export table">`
                     + `<span class="chat-table-export-label">Export</span>`
+                    + `<button type="button" class="chat-table-chart-btn" data-table-chart title="Show chart" aria-label="Show chart">${tableChartIcon}</button>`
                     + `<button type="button" class="chat-table-export-btn" data-table-export="pdf" title="Export as PDF" aria-label="Export table as PDF">${tableExportIcons.pdf}</button>`
                     + `<button type="button" class="chat-table-export-btn" data-table-export="docx" title="Export as Word" aria-label="Export table as Word document">${tableExportIcons.docx}</button>`
                     + `<button type="button" class="chat-table-export-btn" data-table-export="xls" title="Export as Excel" aria-label="Export table as Excel">${tableExportIcons.xls}</button>`

@@ -7190,3 +7190,36 @@
     transform: translateX(-50%);
 }
 
+
+
+/* Chat table chart modal */
+.chat-table-chart-modal-content { width: min(1120px, 96vw); max-height: 92vh; }
+.chat-table-chart-modal-body { display: flex; flex-direction: column; gap: 10px; }
+.chat-table-chart-types { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chat-table-chart-modal .benchmark-chart-type {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border: 1px solid var(--line, #d7ddd9);
+  border-radius: 6px; background: #fff; color: #345; cursor: pointer;
+  font-size: 0.74rem; line-height: 1;
+}
+.chat-table-chart-modal .benchmark-chart-type img { width: 16px; height: 16px; display: block; }
+.chat-table-chart-modal .benchmark-chart-type.is-active {
+  background: rgba(107, 163, 214, 0.14); border-color: #7aa7d3; color: #245f96;
+}
+.chat-table-chart-status { min-height: 1.1em; margin: 0; font-size: 0.74rem; color: #6a7f7a; }
+.chat-table-chart-canvas-wrap { position: relative; min-height: 320px; max-height: 58vh; }
+.chat-table-chart-canvas-wrap canvas { width: 100% !important; height: 100% !important; max-height: 58vh; }
+.chat-table-chart-table-wrap { max-height: 58vh; overflow: auto; }
+.chat-table-chart-export-footer { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding-top: 4px; }
+.chat-table-chart-export-footer span { margin-right: auto; color: #6a879f; font-size: 0.72rem; }
+.chat-table-chart-export-footer button {
+  padding: 4px 8px; border: 1px solid var(--line, #d7ddd9); border-radius: 4px;
+  background: #fff; color: #4f79a1; cursor: pointer; font-size: 0.72rem;
+}
+.chat-table-chart-export-footer button:hover { background: rgba(107,163,214,0.10); }
+
+.chat-table-chart-preview-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.chat-table-chart-preview-table th, .chat-table-chart-preview-table td { border: 1px solid var(--line, #d7ddd9); padding: 6px 8px; text-align: left; }
+.chat-table-chart-preview-table thead th { background: rgba(107,163,214,0.10); color: #345; }
+.chat-table-chart-preview-table.is-fancy thead th { background: #3f6f97; color: #fff; }
+.chat-table-chart-preview-table.is-fancy tbody tr:nth-child(even) { background: rgba(107,163,214,0.06); }

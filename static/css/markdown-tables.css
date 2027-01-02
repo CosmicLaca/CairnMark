@@ -73,10 +73,40 @@
 }
 
 .chat-table-export-label {
-    margin-right: auto;
+    margin-right: 0;
     color: #6a879f;
     font-size: 0.7rem;
     letter-spacing: 0.02em;
+}
+
+.chat-table-chart-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    padding: 0.1rem 0.35rem;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: #6ba3d6;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.chat-table-chart-btn:hover {
+    color: #3d86c6;
+    background: rgba(107, 163, 214, 0.12);
+}
+
+.chat-table-chart-btn:focus-visible {
+    outline: 2px solid rgba(107, 163, 214, 0.45);
+    outline-offset: 1px;
+}
+
+.chat-table-chart-btn svg {
+    display: block;
+    width: 18px;
+    height: 18px;
 }
 
 .chat-table-export-btn {

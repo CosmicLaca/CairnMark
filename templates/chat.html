@@ -2165,8 +2165,52 @@
   <script src="{{ url_for('static', filename='js/api_client.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/model_threat_detection_badge.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat_attachment_preferences.js') }}" defer></script>
+  <div class="modal chat-table-chart-modal" data-chat-table-chart-modal hidden aria-modal="true" role="dialog" aria-labelledby="chat-table-chart-title">
+    <div class="modal-content chat-table-chart-modal-content">
+      <header class="modal-header">
+        <div>
+          <span class="modal-eyebrow">Table view</span>
+          <h2 class="modal-title" id="chat-table-chart-title">Table chart</h2>
+        </div>
+        <button type="button" class="close-modal-button" data-chat-table-chart-close>&times;</button>
+      </header>
+      <div class="modal-body chat-table-chart-modal-body">
+        <div class="chat-table-chart-types" role="group" aria-label="Choose chart type">
+          <button class="benchmark-chart-type is-active" type="button" data-chat-chart-type="bar" aria-pressed="true"><img src="{{ url_for('static', filename='icons/chart-bar.svg') }}" alt="" aria-hidden="true"><span>Column</span></button>
+          <button class="benchmark-chart-type" type="button" data-chat-chart-type="horizontal" aria-pressed="false"><img src="{{ url_for('static', filename='icons/chart-horizontal.svg') }}" alt="" aria-hidden="true"><span>Horizontal</span></button>
+          <button class="benchmark-chart-type" type="button" data-chat-chart-type="line" aria-pressed="false"><img src="{{ url_for('static', filename='icons/chart-line.svg') }}" alt="" aria-hidden="true"><span>Line</span></button>
+          <button class="benchmark-chart-type" type="button" data-chat-chart-type="scatter" aria-pressed="false"><img src="{{ url_for('static', filename='icons/chart-scatter.svg') }}" alt="" aria-hidden="true"><span>Scatter</span></button>
+          <button class="benchmark-chart-type" type="button" data-chat-chart-type="bubble" aria-pressed="false"><img src="{{ url_for('static', filename='icons/chart-bubble.svg') }}" alt="" aria-hidden="true"><span>Bubble</span></button>
+          <button class="benchmark-chart-type" type="button" data-chat-chart-type="doughnut" aria-pressed="false"><img src="{{ url_for('static', filename='icons/chart-doughnut.svg') }}" alt="" aria-hidden="true"><span>Doughnut</span></button>
+          <button class="benchmark-chart-type" type="button" data-chat-chart-type="radar" aria-pressed="false"><img src="{{ url_for('static', filename='icons/chart-radar.svg') }}" alt="" aria-hidden="true"><span>Radar</span></button>
+          <button class="benchmark-chart-type" type="button" data-chat-chart-type="table" aria-pressed="false"><img src="{{ url_for('static', filename='icons/chart-table.svg') }}" alt="" aria-hidden="true"><span>Table</span></button>
+          <button class="benchmark-chart-type" type="button" data-chat-chart-type="fancy-table" aria-pressed="false"><img src="{{ url_for('static', filename='icons/chart-fancy-table.svg') }}" alt="" aria-hidden="true"><span>Fancy table</span></button>
+        </div>
+        <p class="chat-table-chart-status" data-chat-table-chart-status></p>
+        <div class="chat-table-chart-canvas-wrap" data-chat-table-chart-canvas-wrap>
+          <canvas data-chat-table-chart-canvas aria-label="Table chart" role="img"></canvas>
+        </div>
+        <div class="chat-table-chart-table-wrap markdown-table-wrap" data-chat-table-chart-table-wrap hidden></div>
+        <div class="benchmark-chart-export-footer chat-table-chart-export-footer" data-chat-table-chart-export-footer>
+          <span>Save chart / data</span>
+          <button type="button" data-chat-table-chart-export="svg">SVG</button>
+          <button type="button" data-chat-table-chart-export="jpg">JPG</button>
+          <button type="button" data-chat-table-chart-export="pdf">PDF</button>
+          <button type="button" data-chat-table-chart-export="docx">DOC</button>
+          <button type="button" data-chat-table-chart-export="xls">XLS</button>
+          <button type="button" data-chat-table-chart-export="md">MD</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="cancel-modal-button" data-chat-table-chart-close>Close</button>
+      </div>
+    </div>
+  </div>
+
   <script src="{{ url_for('static', filename='js/chat_markdown.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/table_tools.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/vendor/chartjs/chart.umd.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/chat_table_chart.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat_media.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chat_context.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/model_select_filter.js') }}" defer></script>
