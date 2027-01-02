@@ -1063,3 +1063,10 @@
 }
 .maint-conversation-delete:hover { background: rgba(180, 70, 70, 0.10); color: #b33a3a; }
 .maint-conversation-delete img { width: 14px; height: 14px; display: block; }
+
+
+/* Conversations JSON editor: hide structure/context-menu controls (values only) */
+.maint-conversation-json-editor .jsoneditor-contextmenu-button,
+.maint-conversation-json-editor .jsoneditor-dragarea {
+  display: none !important;
+}

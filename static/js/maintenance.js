@@ -1731,6 +1731,11 @@
                     mainMenuBar: false,
                     navigationBar: false,
                     statusBar: false,
+                    enableSort: false,
+                    enableTransform: false,
+                    onEditable() {
+                        return false;
+                    },
                     onChangeJSON: () => { markArrayKeys(); decorateEditableValues(); }
                 });
                 editor.set(content);
